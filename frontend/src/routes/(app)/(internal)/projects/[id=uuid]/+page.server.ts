@@ -43,8 +43,23 @@ export const load: PageServerLoad = async (event) => {
 	const rawSnapshots = snapshotsRes.ok ? await snapshotsRes.json() : [];
 	const snapshots = Array.isArray(rawSnapshots) ? [...rawSnapshots].reverse() : [];
 
+	// Journeys of this project (newest first = current) and unattached ones of its domain to pick from.
+	const [journeys, domainJourneys] = await Promise.all([
+		fetchAllPages(event.fetch, `${BASE_API_URL}/journeys/?project=${event.params.id}`).catch(
+			() => []
+		),
+		detail.data?.folder?.id
+			? fetchAllPages(
+					event.fetch,
+					`${BASE_API_URL}/journeys/?folder=${detail.data.folder.id}`
+				).catch(() => [])
+			: []
+	]);
+
 	return {
 		...detail,
+		journeys,
+		attachableJourneys: domainJourneys.filter((j: any) => !j.project),
 		priorityOptions,
 		kindOptions,
 		currencyOptions,

@@ -4344,9 +4344,10 @@ export const URL_MODEL_MAP: ModelMap = {
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'preset', urlModel: 'presets' },
+			{ field: 'project', urlModel: 'projects' },
 			{ field: 'applied_by', urlModel: 'users' }
 		],
-		filters: [{ field: 'folder' }, { field: 'preset' }]
+		filters: [{ field: 'folder' }, { field: 'preset' }, { field: 'project' }]
 	},
 	presets: {
 		name: 'preset',

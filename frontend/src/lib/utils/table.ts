@@ -4048,10 +4048,14 @@ export const listViewFields = {
 		body: ['users']
 	},
 	journeys: {
-		head: ['name', 'preset', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
-		body: ['name', 'preset', 'folder', 'applied_version', 'applied_at', 'applied_by'],
+		head: ['name', 'preset', 'project', 'folder', 'appliedVersion', 'appliedAt', 'appliedBy'],
+		body: ['name', 'preset', 'project', 'folder', 'applied_version', 'applied_at', 'applied_by'],
 		filters: {
-			folder: DOMAIN_FILTER
+			folder: DOMAIN_FILTER,
+			project: {
+				component: AutocompleteSelect,
+				props: { lazy: true, optionsEndpoint: 'projects', label: 'project', multiple: true }
+			}
 		}
 	}
 } as const satisfies ListViewFieldsConfig;

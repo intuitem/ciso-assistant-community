@@ -76,6 +76,28 @@
 	const { form: workspaceFormData } = workspaceForm;
 
 	let activeTab = $state('overview');
+
+	let journeyToAttach = $state('');
+	let journeyError = $state('');
+	async function setJourneyProject(journeyId: string, projectId: string | null) {
+		journeyError = '';
+		const res = await fetch(`/journeys/${journeyId}`, {
+			method: 'PATCH',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ project: projectId })
+		});
+		if (!res.ok) {
+			journeyError = m.anErrorOccurred();
+			return;
+		}
+		journeyToAttach = '';
+		await refreshAll();
+	}
+	function journeyProgress(j: any) {
+		const steps = j.steps ?? [];
+		const done = steps.filter((s: any) => s.status === 'done' || s.status === 'skipped').length;
+		return `${done}/${steps.length}`;
+	}
 	// Opening a section resets workspaceForm — only one section can edit at a time.
 	type EditSection = 'basics' | 'overview' | 'charter' | 'schedule' | 'scope' | 'linked' | 'people';
 	let editingSection: EditSection | null = $state(null);
@@ -836,6 +858,12 @@
 				class="px-4 py-3 text-sm font-medium text-surface-600-400 hover:text-surface-700-300 border-b-2 border-transparent transition-colors aria-[selected=true]:!text-primary-700 aria-[selected=true]:!border-primary-500"
 			>
 				<i class="fa-solid fa-users mr-2"></i>{m.people()}
+			</Tabs.Trigger>
+			<Tabs.Trigger
+				value="journeys"
+				class="px-4 py-3 text-sm font-medium text-surface-600-400 hover:text-surface-700-300 border-b-2 border-transparent transition-colors aria-[selected=true]:!text-primary-700 aria-[selected=true]:!border-primary-500"
+			>
+				<i class="fa-solid fa-route mr-2"></i>{m.journeys()}
 			</Tabs.Trigger>
 			<Tabs.Trigger
 				value="analytics"
@@ -1610,6 +1638,59 @@
 					{/if}
 				</div>
 			</div>
+		</Tabs.Content>
+		<Tabs.Content value="journeys" class="p-6">
+			{#if journeyError}
+				<div class="card preset-tonal-error p-3 mb-4 text-sm">{journeyError}</div>
+			{/if}
+			{#if data.journeys.length === 0}
+				<p class="text-sm text-surface-600-400 mb-4">{m.projectNoJourney()}</p>
+			{:else}
+				<ul class="divide-y divide-surface-200-800 border border-surface-200-800 rounded-lg mb-6">
+					{#each data.journeys as journey, i (journey.id)}
+						<li class="flex items-center gap-4 px-4 py-3 text-sm">
+							<Anchor
+								href="/journeys/{journey.id}"
+								class="font-medium text-primary-700 hover:underline">{journey.name}</Anchor
+							>
+							{#if i === 0}
+								<span class="badge preset-tonal-primary text-xs">{m.current()}</span>
+							{/if}
+							<span class="text-surface-600-400">{journey.preset?.str ?? ''}</span>
+							<span class="ml-auto tabular-nums text-surface-700-300" title={m.progress()}
+								>{journeyProgress(journey)}</span
+							>
+							<span class="text-surface-600-400 tabular-nums"
+								>{new Date(journey.applied_at).toLocaleDateString()}</span
+							>
+							<button
+								class="btn btn-sm preset-tonal-surface"
+								onclick={() => setJourneyProject(journey.id, null)}
+								aria-label={m.detachJourney()}
+								title={m.detachJourney()}><i class="fa-solid fa-link-slash"></i></button
+							>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			{#if data.attachableJourneys.length > 0}
+				<div class="flex items-end gap-2">
+					<label class="flex flex-col gap-1 text-sm">
+						<span class="font-medium">{m.attachJourney()}</span>
+						<select class="select" bind:value={journeyToAttach}>
+							<option value=""></option>
+							{#each data.attachableJourneys as journey (journey.id)}
+								<option value={journey.id}>{journey.name}</option>
+							{/each}
+						</select>
+					</label>
+					<button
+						class="btn preset-filled-primary-500 btn-sm"
+						disabled={!journeyToAttach}
+						onclick={() => setJourneyProject(journeyToAttach, project.id)}>{m.link()}</button
+					>
+				</div>
+			{/if}
 		</Tabs.Content>
 		<Tabs.Content value="analytics" class="p-6">
 			{#if snapshots.length === 0}

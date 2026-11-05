@@ -23,7 +23,7 @@ from core.utils import get_global_currency, time_state
 from ebios_rm.models import EbiosRMStudy, Stakeholder
 from tprm.models import Contract, Solution
 from threat_modeling.models import ThreatModel
-from pmbok.models import GenericCollection
+from pmbok.models import GenericCollection, Project
 from doc_management.models import DocumentContainer
 from global_settings.utils import ff_is_enabled
 
@@ -6767,6 +6767,7 @@ class PresetJourneyReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     preset = FieldsRelatedField(["id", "name", "urn", "version"])
     applied_by = FieldsRelatedField(["id", "email"])
+    project = FieldsRelatedField()
     latest_version = serializers.SerializerMethodField()
 
     class Meta:
@@ -6798,7 +6799,18 @@ class PresetJourneyReadSerializer(BaseModelSerializer):
 class PresetJourneyWriteSerializer(BaseModelSerializer):
     class Meta:
         model = PresetJourney
-        fields = ["name", "description"]
+        fields = ["name", "description", "project"]
+
+    def validate_project(self, project):
+        if project is None:
+            return project
+        # The journey's steps point at objects in its domain, so the project must live there too.
+        if self.instance is None or project.folder_id != self.instance.folder_id:
+            raise serializers.ValidationError(
+                "The project must be in the journey's domain."
+            )
+        self._check_object_perm(project, "view", model=Project)
+        return project
 
 
 class QuickStartSerializer(serializers.Serializer):

@@ -7808,5 +7808,8 @@
 	"staircaseBlocking": "{count} exigence(s) bloquant le niveau suivant",
 	"staircaseOverall": "Niveau le plus bas parmi les {count} {unit}",
 	"staircaseSections": "sections",
-	"staircaseLowerLevelsHelpText": "Les niveaux inférieurs à la cible sont ajoutés : ils servent à déterminer le niveau atteint."
+	"staircaseLowerLevelsHelpText": "Les niveaux inférieurs à la cible sont ajoutés : ils servent à déterminer le niveau atteint.",
+	"projectNoJourney": "Aucun parcours n'est rattaché à ce projet.",
+	"attachJourney": "Rattacher un parcours",
+	"detachJourney": "Détacher le parcours"
 }

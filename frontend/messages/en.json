@@ -7808,5 +7808,8 @@
 	"staircaseBlocking": "{count} requirement(s) blocking the next level",
 	"staircaseOverall": "Lowest level across the {count} {unit}",
 	"staircaseSections": "sections",
-	"staircaseLowerLevelsHelpText": "Levels below the target are added: they are needed to tell which level is reached."
+	"staircaseLowerLevelsHelpText": "Levels below the target are added: they are needed to tell which level is reached.",
+	"projectNoJourney": "No journey is attached to this project yet.",
+	"attachJourney": "Attach a journey",
+	"detachJourney": "Detach journey"
 }

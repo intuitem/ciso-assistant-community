@@ -12335,7 +12335,7 @@ class PresetViewSet(BaseModelViewSet):
 
 class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
-    filterset_fields = ["folder", "preset"]
+    filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
 
     @action(detail=True, methods=["get"])

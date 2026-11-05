@@ -13815,6 +13815,14 @@ class PresetJourney(NameDescriptionMixin, FolderMixin):
     applied_by = models.ForeignKey(
         User, null=True, on_delete=models.SET_NULL, related_name="preset_journeys"
     )
+    project = models.ForeignKey(
+        "pmbok.Project",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="journeys",
+        verbose_name=_("Project"),
+    )
 
     class Meta:
         ordering = ["-applied_at"]
