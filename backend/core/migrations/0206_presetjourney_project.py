@@ -6,7 +6,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0203_requirementnode_evidence_required"),
+        ("core", "0205_cyfun_enablers"),
         ("pmbok", "0009_collection_items"),
     ]
 
