@@ -13840,10 +13840,16 @@ class PresetJourneyStep(AbstractBaseModel):
         DONE = "done", _("Done")
         SKIPPED = "skipped", _("Skipped")
 
+    class Kind(models.TextChoices):
+        ACTIVITY = "activity", _("Activity")
+        GATE = "gate", _("Gate")
+
     journey = models.ForeignKey(
         PresetJourney, related_name="steps", on_delete=models.CASCADE
     )
     key = models.CharField(max_length=100)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.ACTIVITY)
+    family = models.CharField(max_length=100, blank=True, default="")
     order = models.IntegerField()
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)

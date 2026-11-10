@@ -6,7 +6,7 @@ from typing import Any
 
 from rest_framework.exceptions import ValidationError
 
-from core.models import LoadedLibrary, Preset
+from core.models import LoadedLibrary, Preset, PresetJourneyStep
 
 
 REF_RE = re.compile(r"^[A-Za-z0-9_]+$")
@@ -428,6 +428,32 @@ def _validate_steps(steps: list, scaffold_refs: set[str], strict: bool = True) -
                     {f"steps[{i}].translations": "Must be an object."}
                 )
             normalized["translations"] = translations
+
+        condition = step.get("condition")
+        if condition is not None:
+            if not isinstance(condition, list) or not all(
+                isinstance(ref_id, str) for ref_id in condition
+            ):
+                raise ValidationError(
+                    {f"steps[{i}].condition": "Must be a list of outcome ref_ids."}
+                )
+            normalized["condition"] = condition
+
+        kind = step.get("kind")
+        if kind is not None:
+            if kind not in PresetJourneyStep.Kind.values:
+                raise ValidationError(
+                    {
+                        f"steps[{i}].kind": (
+                            f"Must be one of: {PresetJourneyStep.Kind.values}."
+                        )
+                    }
+                )
+            normalized["kind"] = kind
+
+        family = _coerce_str(step.get("family"), f"steps[{i}].family", trim=True)
+        if family:
+            normalized["family"] = family
 
         normalized["order"] = i
         out.append(normalized)

@@ -184,7 +184,8 @@ export const REFERENCEABLE_MODELS = [
 	'perimeter',
 	'entity',
 	'solution',
-	'processing'
+	'processing',
+	'project'
 ] as const;
 
 /** Map from composite value to Font Awesome icon class. */

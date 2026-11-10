@@ -6804,7 +6804,6 @@ class PresetJourneyWriteSerializer(BaseModelSerializer):
     def validate_project(self, project):
         if project is None:
             return project
-        # The journey's steps point at objects in its domain, so the project must live there too.
         if self.instance is None or project.folder_id != self.instance.folder_id:
             raise serializers.ValidationError(
                 "The project must be in the journey's domain."

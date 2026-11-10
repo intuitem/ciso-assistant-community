@@ -7811,5 +7811,10 @@
 	"staircaseLowerLevelsHelpText": "Les niveaux inférieurs à la cible sont ajoutés : ils servent à déterminer le niveau atteint.",
 	"projectNoJourney": "Aucun parcours n'est rattaché à ce projet.",
 	"attachJourney": "Rattacher un parcours",
-	"detachJourney": "Détacher le parcours"
+	"detachJourney": "Détacher le parcours",
+	"gate": "Jalon",
+	"presetRequired": "Indiquez le preset à partir duquel ce formulaire construit le parcours",
+	"presetNotFound": "Le preset est absent de la bibliothèque",
+	"stepConditionUnknownOutcome": "Une étape du preset dépend d'un résultat absent de ce formulaire",
+	"noStepApplies": "Aucune étape du preset ne s'applique à cette réponse"
 }

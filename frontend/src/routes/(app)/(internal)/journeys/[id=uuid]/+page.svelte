@@ -483,6 +483,17 @@
 										>
 											{style.label()}
 										</span>
+										{#if step.kind === 'gate'}
+											<span
+												class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-tight bg-amber-100 text-amber-800"
+												data-testid="journey-step-{i}-gate"
+											>
+												{m.gate()}
+											</span>
+										{/if}
+										{#if step.family}
+											<span class="text-[11px] text-surface-600-400">{step.family}</span>
+										{/if}
 									</div>
 									{#if step.description && !compactMode}
 										<p class="text-sm text-surface-600-400 mt-1">{step.description}</p>

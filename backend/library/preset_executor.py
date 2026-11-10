@@ -13,6 +13,11 @@ _PARAM_REF_RE = re.compile(r"^\{\{ref:([A-Za-z0-9_]+)\}\}$")
 _DEFAULT_PERIMETER_REF = "__default_perimeter__"
 
 
+def step_applies(step_def: dict, outcomes: set | None) -> bool:
+    condition = step_def.get("condition")
+    return not condition or outcomes is None or bool(outcomes & set(condition))
+
+
 def _resolve_param_refs(params: dict | None, object_refs: dict) -> dict | None:
     """Substitute {{ref:<name>}} placeholders in target_params with UUIDs from object_refs.
 
@@ -150,6 +155,8 @@ class PresetExecutor:
         folder_id: str | None = None,
         create_objects: bool = True,
         apply_feature_flags: bool = True,
+        project=None,
+        outcomes: set | None = None,
     ) -> PresetJourney:
         self._load_dependencies()
         if apply_feature_flags:
@@ -183,8 +190,9 @@ class PresetExecutor:
             sequence=self._sequence,
             object_refs=object_refs,
             applied_by=self._user,
+            project=project,
         )
-        self._create_steps(journey, object_refs)
+        self._create_steps(journey, object_refs, outcomes)
         return journey
 
     def _localized_name_description(self) -> tuple[str, str]:
@@ -269,8 +277,10 @@ class PresetExecutor:
                 step.target_ref = step_target_ref
                 step.target_url = step_def.get("target_url")
                 step.target_params = resolved_params
+                step.kind = step_def.get("kind", PresetJourneyStep.Kind.ACTIVITY)
+                step.family = step_def.get("family", "")
                 to_update.append(step)
-            else:
+            elif not step_def.get("condition"):
                 PresetJourneyStep.objects.create(
                     journey=journey,
                     key=key,
@@ -282,6 +292,8 @@ class PresetExecutor:
                     target_ref=step_target_ref,
                     target_url=step_def.get("target_url"),
                     target_params=resolved_params,
+                    kind=step_def.get("kind", PresetJourneyStep.Kind.ACTIVITY),
+                    family=step_def.get("family", ""),
                     status=PresetJourneyStep.Status.NOT_STARTED,
                 )
 
@@ -297,6 +309,8 @@ class PresetExecutor:
                     "target_ref",
                     "target_url",
                     "target_params",
+                    "kind",
+                    "family",
                 ],
             )
 
@@ -903,8 +917,14 @@ class PresetExecutor:
             raise ValueError(f"Library {urn} is not loaded. Check dependencies.")
         return model_class.objects.get(library=loaded_lib)
 
-    def _create_steps(self, journey: PresetJourney, object_refs: dict):
-        steps_config = self._preset.steps or []
+    def _create_steps(
+        self, journey: PresetJourney, object_refs: dict, outcomes: set | None = None
+    ):
+        steps_config = [
+            step_def
+            for step_def in self._preset.steps or []
+            if step_applies(step_def, outcomes)
+        ]
         for order, step_def in enumerate(steps_config):
             target_ref_key = step_def.get("target_ref")
             resolved_ref = object_refs.get(target_ref_key) if target_ref_key else None
@@ -926,5 +946,7 @@ class PresetExecutor:
                 target_params=_resolve_param_refs(
                     step_def.get("target_params"), object_refs
                 ),
+                kind=step_def.get("kind", PresetJourneyStep.Kind.ACTIVITY),
+                family=step_def.get("family", ""),
                 status=PresetJourneyStep.Status.NOT_STARTED,
             )

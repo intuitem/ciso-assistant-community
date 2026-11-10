@@ -7811,5 +7811,10 @@
 	"staircaseLowerLevelsHelpText": "Levels below the target are added: they are needed to tell which level is reached.",
 	"projectNoJourney": "No journey is attached to this project yet.",
 	"attachJourney": "Attach a journey",
-	"detachJourney": "Detach journey"
+	"detachJourney": "Detach journey",
+	"gate": "Gate",
+	"presetRequired": "Name the preset this form builds the journey from",
+	"presetNotFound": "The preset is not in the library store",
+	"stepConditionUnknownOutcome": "A preset step depends on an outcome this form does not have",
+	"noStepApplies": "No preset step applies to this response"
 }
