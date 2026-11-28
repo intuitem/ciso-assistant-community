@@ -77,7 +77,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Prefetch, Sum, F, FloatField, TextField, Case, When, Value
 from django.db.models.functions import Cast, Greatest, Coalesce, Round
 
-from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES
+from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES, DATA_LOCATION_CHOICES
 from core.dora import (
     DORA_ENTITY_TYPE_CHOICES,
     DORA_ENTITY_HIERARCHY_CHOICES,
@@ -208,6 +208,7 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                 "label": "description",
                 "escape": True,
             },
+            "is_active": {"source": "is_active", "label": "is_active"},
             "mission": {"source": "mission", "label": "mission", "escape": True},
             "country": {"source": "country", "label": "country"},
             "currency": {"source": "currency", "label": "currency"},
@@ -260,6 +261,10 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
         "tier": "tier__rank",
     }
     ordering_nulls_last = ("last_assessment_date", "tier__rank")
+
+    @action(detail=False, name="Get is_active choices")
+    def is_active(self, request):
+        return Response({"true": str(_("Yes")), "false": str(_("No"))})
 
     @action(detail=False, name="Get last assessment status choices")
     def last_assessment_status(self, request):
@@ -1102,6 +1107,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                     status=status.HTTP_404_NOT_FOUND,
                 )
 
+            if not RoleAssignment.is_access_allowed(
+                user=request.user,
+                perm=Permission.objects.get(codename="add_entity"),
+                folder=folder,
+            ):
+                return Response(
+                    {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
+                )
+
             # Parse the entities text
             lines = [line.strip() for line in entities_text.split("\n") if line.strip()]
             created_entities = []
@@ -1200,10 +1214,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     API endpoint that allows entity assessments to be viewed or edited.
     """
 
+    search_fields = ["name", "description", "ref_id"]
+
     model = EntityAssessment
     export_config = {
         "filename": "entity_assessments_export",
         "fields": {
+            "ref_id": {"source": "ref_id", "label": "ref_id", "escape": True},
             "name": {"source": "name", "label": "name", "escape": True},
             "version": {"source": "version", "label": "version", "escape": True},
             "description": {
@@ -2164,6 +2181,7 @@ class SolutionViewSet(ExportMixin, BaseModelViewSet):
                 "label": "provider",
                 "escape": True,
             },
+            "is_active": {"source": "is_active", "label": "is_active"},
             "criticality": {"source": "criticality", "label": "criticality"},
         },
         "select_related": ["provider_entity"],
@@ -2176,6 +2194,10 @@ class SolutionViewSet(ExportMixin, BaseModelViewSet):
         "tier": "tier__rank",
     }
     ordering_nulls_last = ("tier__rank",)
+
+    @action(detail=False, name="Get is_active choices")
+    def is_active(self, request):
+        return Response({"true": str(_("Yes")), "false": str(_("No"))})
 
     def get_autocomplete_serializer_class(self):
         from tprm.serializers import SolutionAutocompleteSerializer
@@ -2209,11 +2231,11 @@ class SolutionViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=False, name="Get data location storage choices")
     def data_location_storage(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data location processing choices")
     def data_location_processing(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data sensitiveness choices")
     def dora_data_sensitiveness(self, request):

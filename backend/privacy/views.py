@@ -4,7 +4,11 @@ import uuid
 
 import pandas as pd
 
-from core.constants import COUNTRY_CHOICES, EU_COUNTRIES_SET
+from core.constants import (
+    GDPR_INTERNAL_LOCATIONS,
+    NON_MAPPABLE_COUNTRY_CODES,
+    PRIVACY_COUNTRY_CHOICES,
+)
 from core.models import Terminology, ValidationFlow
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
@@ -13,6 +17,7 @@ from core.views import (
     escape_excel_formula,
 )
 from django_filters.rest_framework import DjangoFilterBackend
+from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.http import HttpResponse
 from django.utils.translation import gettext as _
@@ -20,7 +25,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db import transaction
-from django.db.models import Case, Count, F, Prefetch, Q, When
+from django.db.models import Case, Count, Exists, F, OuterRef, Prefetch, Q, When
 from itertools import chain
 from collections import defaultdict
 
@@ -142,6 +147,15 @@ class PersonalDataViewSet(BaseModelViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_personaldata"),
+            folder=processing.folder,
+        ):
+            return Response(
+                {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
+            )
+
         category_terms = {
             str(t.id): t
             for t in Terminology.objects.filter(
@@ -258,7 +272,7 @@ class DataContractorViewSet(BaseModelViewSet):
     # this should be cached
     @action(detail=False, name="Get countries list")
     def country(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(PRIVACY_COUNTRY_CHOICES))
 
 
 class DataTransferViewSet(BaseModelViewSet):
@@ -272,7 +286,7 @@ class DataTransferViewSet(BaseModelViewSet):
     # this should be cached
     @action(detail=False, name="Get countries list")
     def country(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(PRIVACY_COUNTRY_CHOICES))
 
     @action(detail=False, name="Get transfer mechanism choices")
     def transfer_mechanism(self, request):
@@ -294,17 +308,30 @@ def agg_countries(viewable_data_transfers, viewable_data_contractors):
     for item in chain(transfer_countries, contractor_countries):
         country_counts[item["country"]] += item["count"]
 
-    # if country code is in EU (GDPR scope) set the dict color to #A7CC74 otherwise to #F4B83D
+    # green inside the EEA (GDPR applies directly), amber for third countries
     countries = [
         {
             "id": country,
             "count": count,
-            "color": "#A7CC74" if country in EU_COUNTRIES_SET else "#F4B83D",
+            "color": "#A7CC74" if country in GDPR_INTERNAL_LOCATIONS else "#F4B83D",
         }
         for country, count in country_counts.items()
+        if country and country not in NON_MAPPABLE_COUNTRY_CODES
     ]
 
-    return countries
+    # The map topology is keyed on ISO alpha-2, so regions and "Other Countries"
+    # have no feature to paint; surface their counts next to it instead.
+    regions = [
+        {
+            "id": code,
+            "count": country_counts[code],
+            "color": "#A7CC74" if code in GDPR_INTERNAL_LOCATIONS else "#F4B83D",
+        }
+        for code in sorted(NON_MAPPABLE_COUNTRY_CODES)
+        if country_counts.get(code)
+    ]
+
+    return countries, regions
 
 
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
@@ -325,9 +352,11 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
         "dpia_required",
         "dpia_required_source",
     ]
+    # The flag is computed on read, so sorting on it goes through an annotation
+    ordering_remap = {"has_sensitive_personal_data": "sensitive_personal_data_sort"}
 
     def get_queryset(self):
-        return (
+        qs = (
             super()
             .get_queryset()
             .select_related("folder", "dpia_screening")
@@ -347,6 +376,17 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 ),
             )
         )
+        if "has_sensitive_personal_data" in self.request.query_params.get(
+            "ordering", ""
+        ):
+            qs = qs.annotate(
+                sensitive_personal_data_sort=Exists(
+                    PersonalData.objects.filter(
+                        processing=OuterRef("pk"), is_sensitive=True
+                    )
+                )
+            )
+        return qs
 
     export_config = {
         "fields": {
@@ -1073,11 +1113,14 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         }
                     )
 
+        countries, regions = agg_countries(
+            viewable_data_transfers, viewable_data_contractors
+        )
+
         return Response(
             {
-                "countries": agg_countries(
-                    viewable_data_transfers, viewable_data_contractors
-                ),
+                "countries": countries,
+                "country_regions": regions,
                 "processings_count": processings_count,
                 "recipients_count": recipients_count,
                 "pd_categories": pd_categories,

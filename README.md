@@ -333,7 +333,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 81. India's Digital Personal Data Protection Act (DPDPA) - 2023 🇮🇳
 82. E-ITS (Estonia's national cyber security standard) - 2024 🇪🇪
 83. Microsoft cloud security benchmark v1 - ☁️🌐
-84. Baseline informatiebeveiliging Overheid 2 (BIO2) 🇳🇱
+84. Baseline informatiebeveiliging Overheid 2 (BIO2) v1.2 & v1.3 🇳🇱
 85. ANSSI : Questionnaire MonAideCyber 🇫🇷
 86. ITSP.10.171 - Protecting specified information in non-Government of Canada systems and organizations 🇨🇦
 87. CISA Vendor Supply Chain Risk Management (SCRM) Template 🇺🇸
@@ -688,6 +688,9 @@ export LOG_FORMAT=plain # optional, default value is plain. Available options: j
 export AUTH_TOKEN_TTL=3600 # optional, default value is 3600 seconds (60 minutes). It defines the time to live of the authentication token
 export AUTH_TOKEN_AUTO_REFRESH=True # optional, default value is True. It defines if the token TTL should be refreshed automatically after each request authenticated with the token
 export AUTH_TOKEN_AUTO_REFRESH_TTL=36000 # optional, default value is 36000 seconds (10 hours). It defines the time to live of the authentication token after auto refresh. You can disable it by setting it to 0.
+
+# Evidence export of the framework report
+export EVIDENCE_EXPORT_MAX_SIZE_MB=2048 # optional, default value is 2048. Total size of the files in one evidence zip; 0 disables the limit.
 ```
 
 <details>
