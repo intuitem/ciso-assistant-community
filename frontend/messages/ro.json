@@ -874,6 +874,8 @@
 	"blocker": "Blocant",
 	"createUser": "Creați utilizator",
 	"createUserHelpText": "Creați sau legați un utilizator terță parte la reprezentant pe baza emailului",
+	"preferredRepresentative": "Reprezentant preferat",
+	"preferredRepresentativeHelpText": "Preselectat ca responsabil pentru sarcinile create în spațiul de lucru al acestui terț. Dacă niciunul dintre respondenții săi nu este preferat, sunt preselectați toți.",
 	"nameDuplicate": "Numele există deja",
 	"noAnswer": "Nici un răspuns",
 	"clearAnswer": "Ștergeți răspunsul",
@@ -2289,5 +2291,7 @@
 	"sumpageP1": "P1 în așteptare",
 	"viewAll": "Vezi tot",
 	"briefingOfAssessedRequirements": "din {total} cerințe evaluate",
-	"briefingPartialCount": "{count} parțial"
+	"briefingPartialCount": "{count} parțial",
+	"onlyTheReviewerCanDoThis": "Doar evaluatorul poate efectua acest pas",
+	"commitmentChangedMeanwhile": "Acest angajament s-a schimbat între timp: reîncărcați pagina pentru a vedea starea actuală"
 }
