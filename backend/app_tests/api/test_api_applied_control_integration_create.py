@@ -91,3 +91,56 @@ def test_remote_object_id_links_existing_object(
     assert mapping.remote_id == "CA-1"
     task.schedule.assert_called_once()
     assert task.schedule.call_args.kwargs["args"][2] == [jira.id]
+
+
+def _edit(client, captured, control_id, **fields):
+    task = MagicMock()
+    with (
+        patch("core.views.sync_object_to_integrations", task),
+        patch("integrations.tasks.sync_object_to_integrations", task),
+        captured(execute=True),
+    ):
+        resp = client.patch(f"{URL}{control_id}/", fields, format="json")
+    assert resp.status_code == 200, resp.content
+    return task
+
+
+@pytest.mark.django_db
+def test_update_only_pushes_to_linked_provider(
+    authenticated_client, django_capture_on_commit_callbacks
+):
+    jira = _config("jira", {"project_key": "CA"})
+    _config("servicenow", {"table_name": "incident"})
+    _, control_id = _create(
+        authenticated_client,
+        django_capture_on_commit_callbacks,
+        integration_config=str(jira.id),
+        remote_object_id="CA-1",
+    )
+
+    task = _edit(
+        authenticated_client,
+        django_capture_on_commit_callbacks,
+        control_id,
+        status="active",
+    )
+
+    task.schedule.assert_called_once()
+    assert task.schedule.call_args.kwargs["args"][2] == [jira.id]
+
+
+@pytest.mark.django_db
+def test_update_of_unlinked_control_pushes_nothing(
+    authenticated_client, django_capture_on_commit_callbacks
+):
+    _config("jira", {"project_key": "CA"})
+    _, control_id = _create(authenticated_client, django_capture_on_commit_callbacks)
+
+    task = _edit(
+        authenticated_client,
+        django_capture_on_commit_callbacks,
+        control_id,
+        status="active",
+    )
+
+    task.schedule.assert_not_called()

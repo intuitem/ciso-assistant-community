@@ -68,7 +68,11 @@ class IntegrationSyncableMixin:
     def _trigger_sync(self, is_new: bool, changed_fields: list[str]) -> None:
         """Queue an outbound sync for every active ITSM integration that has a
         mapping configured for this model. No-op when nothing relevant changed
-        or no configured integration applies."""
+        or no configured integration applies.
+
+        When ``INTEGRATION_SYNC_ON_CREATE`` is False, updates only go to the
+        integrations this object is already linked to: a push to an unlinked
+        one would create a remote object the user never asked for."""
         if not (is_new or changed_fields):
             return
         if is_new and not self.INTEGRATION_SYNC_ON_CREATE:
@@ -85,6 +89,19 @@ class IntegrationSyncableMixin:
 
         content_type = ContentType.objects.get_for_model(self)
         pk = self.pk
+        if not self.INTEGRATION_SYNC_ON_CREATE:
+            from integrations.models import SyncMapping
+
+            config_ids = list(
+                SyncMapping.objects.filter(
+                    content_type=content_type,
+                    local_object_id=pk,
+                    configuration_id__in=config_ids,
+                ).values_list("configuration_id", flat=True)
+            )
+            if not config_ids:
+                return
+
         transaction.on_commit(
             lambda: sync_object_to_integrations.schedule(
                 args=(content_type, pk, config_ids, changed_fields),
