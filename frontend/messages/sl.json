@@ -1425,6 +1425,8 @@
 	"blocker": "Blokator (Blocker)",
 	"createUser": "Ustvari uporabnika",
 	"createUserHelpText": "Ustvarite ali povežite uporabnika tretje osebe z zastopnikom na podlagi e-pošte",
+	"preferredRepresentative": "Prednostni zastopnik",
+	"preferredRepresentativeHelpText": "Vnaprej izbran kot izvajalec nalog, ustvarjenih v delovnem prostoru te tretje osebe. Če nobeden od njenih anketirancev ni prednosten, so vnaprej izbrani vsi.",
 	"userLinkedToRepresentative": "Uporabnik je že povezan s tem zastopnikom.",
 	"nameDuplicate": "Ime že obstaja",
 	"noAnswer": "Ni odgovora",
@@ -5881,5 +5883,7 @@
 	"commandKeywordAsk": "vprašaj",
 	"commandKeywordSearch": "išči",
 	"briefingOfAssessedRequirements": "od {total} ocenjenih zahtev",
-	"briefingPartialCount": "{count} delno"
+	"briefingPartialCount": "{count} delno",
+	"onlyTheReviewerCanDoThis": "Ta korak lahko izvede samo pregledovalec",
+	"commitmentChangedMeanwhile": "Ta zaveza se je medtem spremenila: znova naložite stran, da vidite njeno trenutno stanje"
 }

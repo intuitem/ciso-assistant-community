@@ -876,6 +876,8 @@
 	"blocker": "Blockerare",
 	"createUser": "Skapa användare",
 	"createUserHelpText": "Skapa eller koppla en tredje parts användare till representanten baserat på e-posten",
+	"preferredRepresentative": "Föredragen representant",
+	"preferredRepresentativeHelpText": "Förvald som ansvarig för uppgifter som skapas i den här tredje partens arbetsyta. Om ingen av dess respondenter är föredragen förväljs alla.",
 	"nameDuplicate": "Namnet finns redan",
 	"noAnswer": "Inget svar",
 	"clearAnswer": "Rensa svar",
@@ -2284,5 +2286,7 @@
 	"sumpageP1": "Väntande P1",
 	"viewAll": "Visa alla",
 	"briefingOfAssessedRequirements": "av {total} bedömda krav",
-	"briefingPartialCount": "{count} delvis"
+	"briefingPartialCount": "{count} delvis",
+	"onlyTheReviewerCanDoThis": "Endast granskaren kan utföra detta steg",
+	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status"
 }
