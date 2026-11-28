@@ -879,6 +879,8 @@
 	"blocker": "Penghalang",
 	"createUser": "Buat pengguna",
 	"createUserHelpText": "Buat atau tautkan pengguna pihak ketiga ke perwakilan berdasarkan email",
+	"preferredRepresentative": "Perwakilan utama",
+	"preferredRepresentativeHelpText": "Dipilih sebelumnya sebagai penerima tugas yang dibuat di ruang kerja pihak ketiga ini. Jika tidak ada responden yang diutamakan, semuanya dipilih sebelumnya.",
 	"nameDuplicate": "Nama sudah ada",
 	"noAnswer": "Tidak ada jawaban",
 	"clearAnswer": "Hapus jawaban",
@@ -2418,5 +2420,7 @@
 	"sumpageExpiredEvidences": "Bukti kedaluwarsa",
 	"viewAll": "Lihat semua",
 	"briefingOfAssessedRequirements": "dari {total} persyaratan yang dinilai",
-	"briefingPartialCount": "{count} sebagian"
+	"briefingPartialCount": "{count} sebagian",
+	"onlyTheReviewerCanDoThis": "Hanya peninjau yang dapat melakukan langkah ini",
+	"commitmentChangedMeanwhile": "Komitmen ini telah berubah sementara itu: muat ulang untuk melihat statusnya saat ini"
 }

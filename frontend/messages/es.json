@@ -839,6 +839,8 @@
 	"blocker": "Bloqueador",
 	"createUser": "Crear usuario",
 	"createUserHelpText": "Crear o vincular un usuario de terceros al representante en función del correo electrónico",
+	"preferredRepresentative": "Representante preferente",
+	"preferredRepresentativeHelpText": "Preseleccionado como responsable de las tareas creadas en el espacio de trabajo de este tercero. Si ninguno de sus encuestados es preferente, se preseleccionan todos.",
 	"nameDuplicate": "El nombre ya existe",
 	"noAnswer": "No hay respuesta",
 	"clearAnswer": "Limpiar respuesta",
@@ -4018,5 +4020,7 @@
 	"searchPagesAndObjects": "Buscar páginas y objetos...",
 	"viewAll": "Ver todo",
 	"briefingOfAssessedRequirements": "de {total} requisitos evaluados",
-	"briefingPartialCount": "{count} parciales"
+	"briefingPartialCount": "{count} parciales",
+	"onlyTheReviewerCanDoThis": "Solo el revisor puede realizar este paso",
+	"commitmentChangedMeanwhile": "Este compromiso cambió mientras tanto: recargue la página para ver su estado actual"
 }
