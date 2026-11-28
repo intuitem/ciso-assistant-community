@@ -921,6 +921,8 @@
 	"blocker": "Blokiranje",
 	"createUser": "Kreiraj korisnika",
 	"createUserHelpText": "Kreiraj ili poveži korisnika treće strane s predstavnikom na temelju e-mail adrese",
+	"preferredRepresentative": "Preferirani predstavnik",
+	"preferredRepresentativeHelpText": "Unaprijed odabran kao izvršitelj zadataka stvorenih u radnom prostoru ove treće strane. Ako nijedan od njezinih ispitanika nije preferiran, unaprijed su odabrani svi.",
 	"nameDuplicate": "Ime već postoji",
 	"noAnswer": "Nema odgovora",
 	"clearAnswer": "Obriši odgovor",
@@ -4472,5 +4474,7 @@
 	"searchPagesAndObjects": "Pretraži stranice i objekte...",
 	"viewAll": "Prikaži sve",
 	"briefingOfAssessedRequirements": "od {total} procijenjenih zahtjeva",
-	"briefingPartialCount": "{count} djelomično"
+	"briefingPartialCount": "{count} djelomično",
+	"onlyTheReviewerCanDoThis": "Samo recenzent može izvršiti ovaj korak",
+	"commitmentChangedMeanwhile": "Ova se obveza u međuvremenu promijenila: ponovno učitajte stranicu da biste vidjeli njezino trenutno stanje"
 }
