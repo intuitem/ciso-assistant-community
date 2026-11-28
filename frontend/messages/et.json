@@ -1397,6 +1397,8 @@
 	"blocker": "Takistus",
 	"createUser": "Loo kasutaja",
 	"createUserHelpText": "Loo või seo e-posti alusel kolmanda osapoole kasutaja esindajaga",
+	"preferredRepresentative": "Eelistatud esindaja",
+	"preferredRepresentativeHelpText": "Eelvalitakse selle kolmanda osapoole tööruumis loodud ülesannete täitjaks. Kui ükski selle vastaja pole eelistatud, eelvalitakse kõik.",
 	"userLinkedToRepresentative": "Kasutaja on selle esindajaga juba seotud.",
 	"nameDuplicate": "Nimi on juba olemas",
 	"noAnswer": "Vastus puudub",
@@ -3662,12 +3664,11 @@
 	"deleteSyncMapping": "Kustuta sünkroonivastendus",
 	"integrationProvider": "Integratsiooni teenusepakkuja",
 	"integrationProviderHelpText": "Vali integratsiooni teenusepakkuja objekti taseme sünkrooni seadistamiseks",
+	"integrationProviderCreateHelpText": "Vali integratsiooni teenusepakkuja. Selle kirje salvestamisel luuakse teenusepakkuja juures päriselt vastav objekt (nt Jira pilet).",
 	"remoteObject": "Kaugobjekt",
 	"remoteObjectHelpText": "Vali kaugobjekt, millega sünkroonida",
 	"webhookEndpointUrl": "Webhooki lõpp-punkti URL",
 	"webhookEndpointUrlHelpText": "URL, kuhu rakendus võtab vastu kolmanda osapoole teenusest tulevad webhookid.",
-	"createRemoteObject": "Loo kaugobjekt",
-	"createRemoteObjectHelpText": "Lubamisel luuakse vastav objekt kolmanda osapoole teenuses, kui see kirje luuakse.",
 	"metricDefinition": "Mõõdiku definitsioon",
 	"metricDefinitions": "Mõõdikute definitsioonid",
 	"addMetricDefinition": "Lisa mõõdiku definitsioon",
@@ -5121,5 +5122,7 @@
 	"commandKeywordAsk": "küsi",
 	"commandKeywordSearch": "otsi",
 	"briefingOfAssessedRequirements": "{total} hinnatud nõudest",
-	"briefingPartialCount": "{count} osaliselt"
+	"briefingPartialCount": "{count} osaliselt",
+	"onlyTheReviewerCanDoThis": "Selle sammu saab teha ainult ülevaataja",
+	"commitmentChangedMeanwhile": "See kohustus on vahepeal muutunud: laadige leht uuesti, et näha selle praegust olekut"
 }

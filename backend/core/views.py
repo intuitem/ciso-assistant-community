@@ -2931,9 +2931,10 @@ class AssetCapabilityViewSet(BaseModelViewSet):
 class IntegrationLinkViewSetMixin:
     """Viewset hooks to link a local object to a remote ITSM record.
 
-    Reads the write-only integration_config/remote_object_id/create_remote_object
-    fields and, after the local object is saved, either creates a remote object
-    (create_remote_object) or links to an existing one (remote_object_id). The
+    Reads the write-only integration_config/remote_object_id fields and, after
+    the local object is saved, either creates a remote object (on create, when
+    an integration_config is selected) or links to an existing one
+    (remote_object_id, on update). The
     push field list is derived from the model's syncable spec. Requires the
     model to define INTEGRATION_MODEL_KEY.
     """
@@ -2945,15 +2946,21 @@ class IntegrationLinkViewSetMixin:
         return list(mappable_field_keys(key)) if key else []
 
     def perform_create(self, serializer):
-        create_remote_object = serializer.validated_data.pop(
-            "create_remote_object", False
-        )
         integration_config = serializer.validated_data.pop("integration_config", None)
-        serializer.validated_data.pop("remote_object_id", None)
+        remote_object_id = serializer.validated_data.pop("remote_object_id", None)
 
         super().perform_create(serializer)
 
-        if create_remote_object and integration_config:
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
+        # Skip configs already pushed to by the model's save(), which would
+        # otherwise create a duplicate remote object.
+        elif (
+            integration_config
+            and integration_config.id not in self.model.auto_sync_config_ids()
+        ):
             from django.contrib.contenttypes.models import ContentType
 
             try:
@@ -2976,13 +2983,15 @@ class IntegrationLinkViewSetMixin:
     def perform_update(self, serializer):
         integration_config = serializer.validated_data.pop("integration_config", None)
         remote_object_id = serializer.validated_data.pop("remote_object_id", None)
-        serializer.validated_data.pop("create_remote_object", None)
 
         super().perform_update(serializer)
 
-        if not (integration_config and remote_object_id):
-            return
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
 
+    def _link_remote_object(self, instance, integration_config, remote_object_id):
         from django.contrib.contenttypes.models import ContentType
 
         try:
@@ -2992,7 +3001,7 @@ class IntegrationLinkViewSetMixin:
             sync_mapping, _ = SyncMapping.objects.update_or_create(
                 configuration=integration_config,
                 content_type=ContentType.objects.get_for_model(self.model),
-                local_object_id=serializer.instance.id,
+                local_object_id=instance.id,
                 defaults={
                     "remote_id": remote_object_id,
                     "sync_status": SyncMapping.SyncStatus.PENDING,
@@ -3003,7 +3012,7 @@ class IntegrationLinkViewSetMixin:
             sync_object_to_integrations.schedule(
                 args=(
                     sync_mapping.content_type,
-                    serializer.instance.id,
+                    instance.id,
                     [integration_config.id],
                     [],
                 ),
@@ -3708,6 +3717,13 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
                     escape_excel_formula(o.name) for o in qs.all()
                 ),
             },
+            "child_assets": {
+                "source": "child_assets",
+                "label": "child_assets",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(o.name) for o in qs.all()
+                ),
+            },
             "labels": {
                 "source": "filtering_labels",
                 "label": "labels",
@@ -3731,6 +3747,7 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         "prefetch_related": [
             "owner",
             "parent_assets",
+            "child_assets",
             "overridden_children_capabilities",
             "filtering_labels",
         ],
@@ -6511,6 +6528,11 @@ class CommitmentActionsMixin:
         if getattr(obj, "is_recurrent", False):
             return {"state": obj.commitment_state, "transitions": []}
 
+        may_transition = RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="transition_commitment"),
+            folder=Folder.get_folder(obj),
+        )
         transitions = []
         for target, config in commitment.allowed_targets(obj.commitment_state).items():
             transitions.append(
@@ -6522,9 +6544,8 @@ class CommitmentActionsMixin:
                     "requires_date": bool(config.get("requires_date")),
                     # Through `user_may_take`, not `side_allows`: the UI must not offer
                     # a step the write serializer will refuse.
-                    "allowed": commitment.user_may_take(
-                        obj, request.user, config["side"]
-                    ),
+                    "allowed": may_transition
+                    and commitment.user_may_take(obj, request.user, config["side"]),
                 }
             )
         current = obj.commitment
@@ -6861,17 +6882,21 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         return Response(result)
 
     def perform_create(self, serializer):
-        create_remote_object = serializer.validated_data.pop(
-            "create_remote_object", False
-        )
         integration_config = serializer.validated_data.pop("integration_config", None)
-        serializer.validated_data.pop("remote_object_id", None)  # Remove if present
+        remote_object_id = serializer.validated_data.pop("remote_object_id", None)
 
         # Create the local object first
         super().perform_create(serializer)
         instance = serializer.instance
 
-        if create_remote_object and integration_config:
+        if not integration_config:
+            return
+        # save() pushes nothing on creation (INTEGRATION_SYNC_ON_CREATE), so
+        # only the selected provider is touched: link the given remote object,
+        # or create a new one there.
+        if remote_object_id:
+            self._link_remote_object(instance, integration_config, remote_object_id)
+        else:
             try:
                 logger.info(
                     "Creating remote object for Applied Control",
@@ -6898,39 +6923,41 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     def perform_update(self, serializer):
         integration_config = serializer.validated_data.pop("integration_config", None)
         remote_object_id = serializer.validated_data.pop("remote_object_id", None)
-        serializer.validated_data.pop("create_remote_object", None)  # Remove if present
 
         super().perform_update(serializer)
-        if not integration_config or not remote_object_id:
-            return
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
+
+    def _link_remote_object(self, instance, integration_config, remote_object_id):
         try:
-            if remote_object_id:
-                logger.info(
-                    "Attaching applied control to external object",
-                    applied_control_id=serializer.instance.id,
-                    remote_id=remote_object_id,
-                )
-                # Upsert: SyncMapping is unique on (configuration, content_type,
-                # local_object_id); relinking must reuse the row instead of
-                # raising IntegrityError (swallowed below → silent relink loss).
-                sync_mapping, _ = SyncMapping.objects.update_or_create(
-                    configuration=integration_config,
-                    content_type=ContentType.objects.get_for_model(self.model),
-                    local_object_id=serializer.instance.id,
-                    defaults={
-                        "remote_id": remote_object_id,
-                        "sync_status": SyncMapping.SyncStatus.PENDING,
-                    },
-                )
-                sync_object_to_integrations.schedule(
-                    args=(
-                        sync_mapping.content_type,
-                        serializer.instance.id,
-                        [integration_config.id],
-                        ["status"],
-                    ),
-                    delay=1,  # Small delay to ensure transaction is committed
-                )
+            logger.info(
+                "Attaching applied control to external object",
+                applied_control_id=instance.id,
+                remote_id=remote_object_id,
+            )
+            # Upsert: SyncMapping is unique on (configuration, content_type,
+            # local_object_id); relinking must reuse the row instead of
+            # raising IntegrityError (swallowed below → silent relink loss).
+            sync_mapping, _ = SyncMapping.objects.update_or_create(
+                configuration=integration_config,
+                content_type=ContentType.objects.get_for_model(self.model),
+                local_object_id=instance.id,
+                defaults={
+                    "remote_id": remote_object_id,
+                    "sync_status": SyncMapping.SyncStatus.PENDING,
+                },
+            )
+            sync_object_to_integrations.schedule(
+                args=(
+                    sync_mapping.content_type,
+                    instance.id,
+                    [integration_config.id],
+                    ["status"],
+                ),
+                delay=1,  # Small delay to ensure transaction is committed
+            )
 
         except Exception:
             logger.error("Error creating SyncMapping", exc_info=True)
@@ -6999,6 +7026,12 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         return Response(
             ActionPlanBudgetOverview.compute_budget_overview(qs, request.user)
         )
+
+    @action(detail=False, methods=["get"], name="Get experimental control reliance")
+    def reliance(self, request):
+        from core.control_reliance import build
+
+        return Response(build(super().get_queryset(), request.user))
 
     @action(
         detail=False, name="Something"
@@ -9414,6 +9447,14 @@ class ValidationFlowViewSet(BaseModelViewSet):
 
 
 class ActorViewSet(BaseModelViewSet):
+    """
+    Users, teams and entities that can own or be assigned to objects.
+
+    Lists hide third-party users and deactivated users by default; pass
+    `include_third_parties=true` or `include_inactive=true` to include them.
+    A deactivated user's actor can still be retrieved by id.
+    """
+
     http_method_names = ["get", "head", "options"]
 
     model = Actor
@@ -9475,6 +9516,18 @@ class ActorViewSet(BaseModelViewSet):
         )
         if self.request.query_params.get("respondents_only", "").lower() == "true":
             queryset = queryset.filter(user__in=respondents)
+        if self.request.query_params.get("preferred_only", "").lower() == "true":
+            # A user may represent several vendors: only the one audited here counts.
+            preferred = (
+                Representative.objects.filter(
+                    user=OuterRef("user"),
+                    is_preferred=True,
+                    entity__entityassessment__compliance_assessment__folder_id=workspace,
+                )
+                if workspace
+                else Representative.objects.none()
+            )
+            queryset = queryset.filter(Exists(preferred))
 
         include_third_parties = self.request.query_params.get(
             "include_third_parties", "false"
@@ -9484,6 +9537,16 @@ class ActorViewSet(BaseModelViewSet):
                 user__in=respondents
             )
             queryset = queryset.exclude(id__in=third_parties)
+
+        # Deactivated users are hidden from browsing (list, autocomplete) so they
+        # stop crowding pickers, but still resolve by id from the objects they
+        # own. Filters and selected-value hydration pass include_inactive=true.
+        include_inactive = self.request.query_params.get("include_inactive", "false")
+        if (
+            self.action in ("list", "autocomplete")
+            and include_inactive.lower() != "true"
+        ):
+            queryset = queryset.filter(Q(user__isnull=True) | Q(user__is_active=True))
 
         # Service account users are managed via /api/iam/service-accounts/
         # and must never surface in owner/assignee pickers.
@@ -15096,36 +15159,13 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         user_lang = request.user.preferences.get("lang") or "en"
 
         audit_obj = self.get_object()
-        _framework = audit_obj.framework
-        tree = get_sorted_requirement_nodes(
-            list(
-                RequirementNode.objects.filter(framework=_framework).prefetch_related(
-                    "questions__choices"
-                )
-            ),
-            list(
-                audit_obj.get_requirement_assessments(
-                    include_non_assessable=True, lightweight=True, skip_ig_filter=True
-                )
-            ),
-            audit_obj.max_score
-            if audit_obj.max_score is not None
-            else _framework.max_score,
-            audit_obj.min_score
-            if audit_obj.min_score is not None
-            else _framework.min_score,
-        )
-        implementation_groups = audit_obj.selected_implementation_groups
-        # Don't reassign the return value: the Word spider chart depends on
-        # empty top-level sections still being present (filter mutates
-        # children in place but the returned dict drops them).
-        filter_graph_by_implementation_groups(tree, implementation_groups)
-        annotate_tree_with_aggregated_scores(tree, audit_obj)
+        assessments, tree = scoped_requirement_tree(audit_obj, request.user)
         reader_role = audit_reader_role(request.user, audit_obj)
         context = gen_audit_context(
             pk,
             tree,
             user_lang,
+            assessments=assessments,
             tz=get_report_timezone(),
             readable=ViewableFilter(request.user).allows,
             score_layers=visible_layers(audit_obj, reader_role),
@@ -15200,26 +15240,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         audit = self.get_object()
         role = audit_reader_role(request.user, audit)
 
-        framework = audit.framework
-        # Object-level permission is not enough: a respondent sees only their
-        # assigned requirements, and CEL-hidden ones do not apply at all.
-        assessments, hidden_urns = scoped_requirement_assessments(audit, request.user)
-        nodes = RequirementNode.objects.filter(framework=framework).prefetch_related(
-            "questions__choices"
-        )
-        if hidden_urns:
-            nodes = nodes.exclude(urn__in=hidden_urns)
-        tree = get_sorted_requirement_nodes(
-            list(nodes),
-            assessments,
-            audit.max_score if audit.max_score is not None else framework.max_score,
-            audit.min_score if audit.min_score is not None else framework.min_score,
-        )
-        # Don't reassign: empty top-level sections must survive for the charts.
-        filter_graph_by_implementation_groups(
-            tree, audit.selected_implementation_groups
-        )
-        annotate_tree_with_aggregated_scores(tree, audit)
+        assessments, tree = scoped_requirement_tree(audit, request.user)
 
         profile = request.query_params.get("profile", "full")
         if profile not in REPORT_PROFILES:
@@ -15228,6 +15249,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             )
 
         lang = request.user.preferences.get("lang") or "en"
+        tz = get_report_timezone()
         wants_charts = "charts" in REPORT_PROFILES[profile]["sections"]
         viewable = ViewableFilter(request.user)
         context = gen_audit_context(
@@ -15236,7 +15258,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             lang,
             assessments=assessments,
             charts=wants_charts,
-            tz=get_report_timezone(),
+            tz=tz,
             readable=viewable.allows,
             # Scores this reader may see, so the radar is drawn for them.
             score_layers=visible_layers(audit, report_reader_role(role, profile)),
@@ -15249,6 +15271,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             profile,
             assessments=assessments,
             readable=viewable.allows,
+            tz=tz,
         )
 
         template = localized_template(REPORT_PROFILES[profile]["template"], lang)
@@ -15843,10 +15866,11 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         create_applied_controls = serializer.validated_data.pop(
             "create_applied_controls_from_suggestions", False
         )
+        reset_status = serializer.validated_data.pop("reset_status", False)
 
         with transaction.atomic():
             instance: ComplianceAssessment = serializer.save()
-            instance.create_requirement_assessments(baseline)
+            instance.create_requirement_assessments(baseline, reset_status=reset_status)
 
             if baseline and baseline.framework != instance.framework:
                 # Built here rather than above: it reads the whole mapping
@@ -15896,6 +15920,8 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                         "documentation_score",
                         "mapping_inference",
                     ]:
+                        if reset_status and field == "status":
+                            continue
                         value = source.get(field)
                         if value is not None:
                             setattr(req, field, value)
@@ -20041,10 +20067,80 @@ class FindingFilterSet(GenericFilterSet):
         }
 
 
-class FindingViewSet(BaseModelViewSet):
+class FindingViewSet(ExportMixin, BaseModelViewSet):
     model = Finding
     filterset_class = FindingFilterSet
     ordering = ["ref_id"]
+    search_fields = [
+        "ref_id",
+        "name",
+        "description",
+        "observation",
+        "recommendation",
+    ]
+
+    export_config = {
+        "fields": {
+            "internal_id": {"source": "id", "label": "internal_id"},
+            "ref_id": {"source": "ref_id", "label": "ref_id", "escape": True},
+            "name": {"source": "name", "label": "name", "escape": True},
+            "description": {
+                "source": "description",
+                "label": "description",
+                "escape": True,
+            },
+            "findings_assessment": {
+                "source": "findings_assessment.name",
+                "label": "findings_assessment",
+                "escape": True,
+            },
+            "status": {"source": "get_status_display", "label": "status"},
+            "severity": {"source": "get_severity_display", "label": "severity"},
+            "priority": {"source": "get_priority_display", "label": "priority"},
+            "requirement": {
+                "source": "requirement_node.display_short",
+                "label": "requirement",
+                "escape": True,
+            },
+            "asset": {"source": "asset.name", "label": "asset", "escape": True},
+            "owner": {
+                "source": "owner",
+                "label": "owner",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(str(o)) for o in qs.all()
+                ),
+            },
+            "applied_controls": {
+                "source": "applied_controls",
+                "label": "applied_controls",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(str(o)) for o in qs.all()
+                ),
+            },
+            "observation": {
+                "source": "observation",
+                "label": "observation",
+                "escape": True,
+            },
+            "recommendation": {
+                "source": "recommendation",
+                "label": "recommendation",
+                "escape": True,
+            },
+            "eta": {"source": "eta", "label": "eta"},
+            "due_date": {"source": "due_date", "label": "due_date"},
+            "folder": {"source": "folder.name", "label": "folder", "escape": True},
+        },
+        "filename": "findings_export",
+        "wrap_columns": ["name", "description", "observation", "recommendation"],
+        "select_related": [
+            "folder",
+            "findings_assessment",
+            "requirement_node",
+            "asset",
+        ],
+        "prefetch_related": ["owner", "applied_controls"],
+    }
 
     def get_queryset(self) -> models.query.QuerySet:
         return (
