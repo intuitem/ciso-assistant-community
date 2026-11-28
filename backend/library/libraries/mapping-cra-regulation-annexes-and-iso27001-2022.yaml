@@ -253,10 +253,6 @@ objects:
       relationship: intersect
       rationale: semantic
     - source_requirement_urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.k
-      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.7
-      relationship: intersect
-      rationale: semantic
-    - source_requirement_urn: urn:intuitem:risk:req_node:cra-resolution-annexes:1.1.2.k
       target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.25
       relationship: intersect
       rationale: semantic
@@ -426,12 +422,6 @@ objects:
       rationale: semantic
       annotation: Overlap is limited to identifying and addressing applicable legal requirements; this control is
         not a substitute for the specified CRA conformity evidence.
-    - source_requirement_urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.7
-      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
-      relationship: intersect
-      rationale: semantic
-      annotation: Security-support commitments can inform supplier agreements from the customer perspective; this
-        does not establish the manufacturer's CRA support-period obligations.
     - source_requirement_urn: urn:intuitem:risk:req_node:cra-resolution-annexes:2.7
       target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
       relationship: intersect
