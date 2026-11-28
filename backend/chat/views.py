@@ -2653,22 +2653,6 @@ _WORKFLOW_ROUTES: list[tuple[str, set[str], str]] = [
         },
         "ebios_rm_assist",
     ),
-    (
-        "folder",
-        {
-            # EN
-            "ebios",
-            "ebios rm",
-            "study",
-            "risk study",
-            # FR
-            "étude",
-            "etude",
-            "analyse de risque",
-            "analyse des risques",
-        },
-        "ebios_rm_assist",
-    ),
 ]
 
 
@@ -2689,5 +2673,5 @@ def _match_workflow(user_message: str, parsed_context) -> "Workflow | None":
 
                 return get_workflow_by_tool_name(f"workflow_{workflow_name}")
 
-    # No global keyword route: a question that merely mentions EBIOS RM goes to the
-    # model, which picks workflow_ebios_rm_assist (offered on every page) only to run a study.
+    # No keyword route from domain or general pages: a question that merely mentions
+    # EBIOS RM goes to the model, which picks workflow_ebios_rm_assist only to run a study.
