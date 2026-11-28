@@ -106,7 +106,10 @@ def test_chat_ebios_assist_needs_write_permission(app_config):
     with mock.patch("chat.views.get_llm", return_value=StubLLM()):
         r = c.post(
             f"/api/chat/sessions/{sid}/message/",
-            {"content": "help me with ebios"},
+            {
+                "content": "help me with ebios",
+                "page_context": {"path": f"/folders/{dom.id}"},
+            },
             format="json",
         )
         body = b"".join(r.streaming_content)
