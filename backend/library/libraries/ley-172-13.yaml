@@ -86,7 +86,7 @@ objects:
       name: núm. 4
       description: A los tratamientos de datos referidos a personas jurídicas, ni a los archivos de datos personales que se limiten a incorporar los datos de las personas físicas que presten sus servicios en aquellas, consistentes en sus nombres y apellidos, las funciones o puestos desempeñados, así como la dirección postal o electrónica, teléfono y número de fax profesionales.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:5
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-i.secc-i
       ref_id: '5'
@@ -100,7 +100,7 @@ objects:
       name: núm. 1
       description: Licitud de los archivos de datos personales. Los archivos de datos personales no pueden tener finalidades contrarias a las leyes o al orden público, siendo debidamente registrados y apegados a los principios establecidos en esta ley.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:5.2
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:5
       ref_id: '5.2'
@@ -135,7 +135,7 @@ objects:
       name: lit. d)
       description: Los datos deben ser almacenados de modo que permitan el ejercicio del derecho de acceso de su titular.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:5.3
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:5
       ref_id: '5.3'
@@ -175,7 +175,7 @@ objects:
         Será responsabilidad de los usuarios contratantes de los servicios de las Sociedades de Información Crediticia (SIC) recabar y guardar los permisos de los titulares de la información por un período de seis (6) meses, a partir del momento en que dicho permiso fue firmado por el titular de la información. Dentro de este plazo, el titular no alegará la falta de su autorización para la consulta a la Sociedad de Información Crediticia (SIC).
         Los usuarios o suscriptores deberán guardar absoluta confidencialidad respecto al contenido de los reportes de crédito que les sean proporcionados por las Sociedades de Información Crediticia (SIC). En caso de violación al deber de confidencialidad por parte del usuario o suscriptor, éste será el único responsable por su actuación dolosa, así como por su negligencia e imprudencia.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:5.5
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:5
       ref_id: '5.5'
@@ -203,7 +203,7 @@ objects:
       name: lit. c)
       description: Las Sociedades de Información Crediticia (SIC) deben adoptar medidas apropiadas para proteger sus bases de datos contra los riesgos naturales, como la pérdida accidental o la destrucción por siniestro, y contra los riesgos humanos, como el acceso sin autorización, la utilización encubierta de datos o la contaminación por virus informáticos.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:5.6
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:5
       ref_id: '5.6'
@@ -666,7 +666,7 @@ objects:
       name: Art. 12 – Plazo
       description: La Sociedad de Información Crediticia (SIC) deberá presentar el reporte de crédito solicitado en forma clara, completa y accesible, y deberá ponerlo a disposición del titular de los datos en un plazo no mayor de cinco (5) días hábiles, contados a partir de la fecha en que la Sociedad de Información Crediticia (SIC) hubiera recibido la solicitud correspondiente. Igual disposición aplica para las demás entidades que manejan bancos de datos, públicos o privados.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:13
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-ii.secc-i
       ref_id: '13'
@@ -797,7 +797,7 @@ objects:
       name: Art. 24 – Ampliación de la demanda de hábeas data
       description: Contestado el informe por parte del demandado, en el término de diez (10) días hábiles, el demandante deberá presentar las pruebas fehacientes de que su caso se trata de una información incorrecta, errónea o inexacta, y podrá exigir la suspensión, rectificación y actualización de aquellas informaciones que afecten ilegítimamente sus derechos.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:25
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-ii.secc-i
       ref_id: '25'
@@ -1029,14 +1029,14 @@ objects:
       name: Art. 31
       description: La solicitud para operar como Sociedad de Información Crediticia (SIC) se formalizará por ante la Superintendencia de Bancos, la cual tramitará la solicitud con su opinión a la Junta Monetaria.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:32
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iii.secc-i
       ref_id: '32'
       name: Art. 32
       description: 'La Junta Monetaria sólo autorizará a una sociedad comercial a operar como una Sociedad de Información Crediticia (SIC), cuando ésta:'
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:32.1
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:32
       ref_id: '32.1'
@@ -1071,7 +1071,7 @@ objects:
       name: núm. 2
       description: Presente constancia de la existencia real en las cuentas de la sociedad de los recursos aportados por los socios para constituir el capital social suscrito y pagado de la sociedad.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:32.3
-      assessable: true
+      assessable: false
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:32
       ref_id: '32.3'
@@ -1134,7 +1134,7 @@ objects:
       name: Párr.
       description: Estas disposiciones no serán aplicables a la Sociedad de Información Crediticia (S1C) que al momento de promulgación de la presente ley tengan al menos cinco (5) años operando como tales.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:33
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iii.secc-i
       ref_id: '33'
@@ -1215,7 +1215,7 @@ objects:
       name: Art. 37 – Creación, modificación o supresión
       description: La creación, modificación o supresión de los archivos de datos personales de la administración pública sólo puede hacerse por medio de las disposiciones contenidas en la Ley de Función Pública, y por medio de la Ley General de Libre Acceso a la Información Pública.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:38
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-i
       ref_id: '38'
@@ -1428,7 +1428,7 @@ objects:
       name: núm. 4
       description: Se trate de acceder a las informaciones de crédito relativas a una persona jurídica definida y contemplada en el Código de Comercio.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:52
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-iii
       ref_id: '52'
@@ -1498,7 +1498,7 @@ objects:
       name: Art. 55
       description: Está prohibido a las Sociedades de Información Crediticia (SIC) otorgar o traspasar, de manera total o parcial, las informaciones suministradas por un aportante de datos, para ser utilizadas por otro aportante de datos, usuario, suscriptor o afiliado, o un tercero, en prácticas de competencia desleal; las Sociedades de Información Crediticia (SIC) no confeccionarán, prepararán, ni venderán o cederán, listas de deudores o consumidores selectos a sus suscriptores o afiliados, ni a ninguna otra persona física o jurídica, siempre y cuando dichas listas de prospectos no hayan sido previamente elaboradas y entregadas a las Sociedades de Información Crediticia (SIC) por los mismos suscriptores o afiliados, para los fines de hacer consultas en lotes.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:56
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-iii
       ref_id: '56'
@@ -1577,7 +1577,7 @@ objects:
       name: Art. 63
       description: Las Sociedades de Información Crediticia (SIC) deberán adoptar las medidas de seguridad y control que resulten necesarias para evitar el manejo indebido de la información; asimismo, deberán proteger, bajo las más estrictas medidas de seguridad y confidencialidad, los algoritmos y tecnologías que utilizan para la prestación de los servicios.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:64
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-iii
       ref_id: '64'
@@ -1612,7 +1612,7 @@ objects:
       name: Art. 65
       description: Los plazos especificados en el artículo anterior no serán aplicables en los casos en que exista una sentencia definitiva en la que se condene al cliente o consumidor por la comisión de un delito o cuasidelito relacionado con algún crédito y que se haya hecho del conocimiento de la Sociedad de Información Crediticia (SIC).
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:66
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-iii
       ref_id: '66'
@@ -1689,7 +1689,7 @@ objects:
       name: núm. 10
       description: Información sobre la conducta, preferencia u orientación sexual.
     - urn: urn:soluciones-ge:risk:req_node:ley-172-13:67
-      assessable: true
+      assessable: false
       depth: 3
       parent_urn: urn:soluciones-ge:risk:req_node:ley-172-13:cap-iv.secc-iii
       ref_id: '67'
