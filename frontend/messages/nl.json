@@ -835,6 +835,8 @@
 	"blocker": "Blokker",
 	"createUser": "Gebruiker aanmaken",
 	"createUserHelpText": "Maak of koppel een derde partijgebruiker aan de vertegenwoordiger op basis van het e-mailadres",
+	"preferredRepresentative": "Voorkeursvertegenwoordiger",
+	"preferredRepresentativeHelpText": "Vooraf geselecteerd als toegewezene van taken die in de werkruimte van deze derde partij worden aangemaakt. Als geen van haar respondenten de voorkeur heeft, worden ze allemaal vooraf geselecteerd.",
 	"nameDuplicate": "Naam bestaat al",
 	"noAnswer": "Geen antwoord",
 	"clearAnswer": "Antwoord wissen",
@@ -5869,7 +5871,10 @@
 	"lbListNewLibraryDraft": "Nieuw bibliotheekconcept",
 	"lbListNewMatrix": "Nieuwe matrix",
 	"lbListNoDrafts": "Nog geen bibliotheekontwerpen. Maak er een helemaal zelf of gebruik een van je aangepaste bibliotheken.",
-	"lbListPackagerPattern": "Packager moet overeenkomen met [a-z0-9_-]+",
+	"lbListPackagerPattern": "Packager mag alleen kleine letters, cijfers, - en _ bevatten, maximaal 32 tekens",
+	"packagerTooLong": "Packager mag maximaal 32 tekens bevatten.",
+	"packagerNotUrnSafe": "Packager mag alleen kleine letters, cijfers, - en _ bevatten.",
+	"identityFrozenAfterPublication": "De identiteit is bevroren na de eerste publicatie.",
 	"lbListPublished": "Gepubliceerd",
 	"lbListPublishedModified": "Gepubliceerd · niet gepubliceerde wijzigingen",
 	"lbListQuickHelpFramework": "De naam en de pakkageerder bepalen elke URN van het kader. De pakkageerder wordt onthouden voor de volgende keer; de omhullende bibliotheek blijft op de achtergrond en blijft bewerkbaar in de volledige weergave van het concept tot de eerste publicatie.",
@@ -6408,5 +6413,7 @@
 	"commandKeywordAsk": "vraag",
 	"commandKeywordSearch": "zoek",
 	"briefingOfAssessedRequirements": "van {total} beoordeelde eisen",
-	"briefingPartialCount": "{count} gedeeltelijk"
+	"briefingPartialCount": "{count} gedeeltelijk",
+	"onlyTheReviewerCanDoThis": "Alleen de beoordelaar kan deze stap uitvoeren",
+	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien"
 }
