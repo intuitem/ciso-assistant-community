@@ -8329,5 +8329,19 @@
 	"noMatchingDefinition": "Keine passende Definition",
 	"connectionProfile": "Verbindungsprofil",
 	"personalAccessToken": "Persönliches Zugriffstoken",
-	"inactiveAssessment": "Entwurf oder veraltete Bewertung"
+	"inactiveAssessment": "Entwurf oder veraltete Bewertung",
+	"autoRefId": "Automatische Referenz-IDs",
+	"backfillRefIds": "Leere Referenz-IDs auffüllen",
+	"backfillRefIdsSuccess": "{count} Referenz-IDs vergeben",
+	"weakestLinkOverall": "Über die {count} {unit}",
+	"implementing": "In Einführung",
+	"phasingOut": "Wird ausgemustert",
+	"retired": "Außer Betrieb",
+	"assetLifecycleStage": "Asset-Lebenszyklus",
+	"briefingOverdueVulnerabilities": "Schwachstellen über SLA",
+	"briefingRightRequestsDue": "Fällige Betroffenenanträge",
+	"briefingShowLess": "Weniger anzeigen",
+	"glpiIntegrationConfig": "GLPI-Integrationskonfiguration",
+	"glpiResetSecrets": "Secrets zurücksetzen",
+	"glpiField": "GLPI-Feld"
 }
