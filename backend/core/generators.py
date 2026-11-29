@@ -1881,7 +1881,6 @@ REPORT_PROFILES = {
         "override_key": "audit_posture",
         # The reader's own role still applies on top; this is the ceiling.
         "role": "auditor",
-        "discloses": (),
         "sections": (
             "summary",
             "charts",
@@ -1898,13 +1897,8 @@ REPORT_PROFILES = {
     "attestation": {
         "template": "attestation",
         "override_key": "audit_attestation",
+        # Follows the audit's field visibility for respondents, verdict included.
         "role": "respondent",
-        # The questionnaire deliberately withholds the auditor's verdict while the
-        # respondent is answering (THIRD_PARTY_VISIBILITY marks `result` auditor-only).
-        # The attestation exists to state that verdict for agreement, so it is
-        # disclosed back — explicitly and in one place, rather than by a parallel
-        # redaction list that could drift from the audit's own configuration.
-        "discloses": ("result",),
         # A record of what was recorded, not an analysis: no aggregate counts,
         # percentages, drift tallies or charts — the same content selection as the
         # zip's `audit_report.html`, which walks the requirements and prints what
@@ -2122,15 +2116,6 @@ def audit_context_for_typst(
         field
         for field in _REDACTABLE_RA_FIELDS
         if not is_field_visible_to(audit, field, effective_role)
-    }
-    # Disclose only what the auditor themselves can see: a field the *framework*
-    # hides from everyone (a maturity questionnaire that does not use `result`, say)
-    # is a stronger statement than the third-party base's auditor-only default, and
-    # the external copy must never show more than the internal one.
-    hidden -= {
-        field
-        for field in spec["discloses"]
-        if is_field_visible_to(audit, field, "auditor")
     }
     if hidden:
         dropped = hidden | {

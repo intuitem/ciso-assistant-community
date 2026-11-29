@@ -15,6 +15,7 @@ from core.models import (
     StoredLibrary,
 )
 from core.startup import startup
+from core.views import ComplianceAssessmentViewSet
 from iam.models import Folder, User
 from tprm.models import Entity, EntityAssessment, Representative
 from tprm.services import create_enclave_audit, grant_respondent_access
@@ -201,7 +202,7 @@ def test_word_report_has_no_internal_email_or_tally(setup):
 
 
 @pytest.mark.django_db
-def test_attestation_only_after_submission(setup):
+def test_attestation_only_after_closed_review(setup):
     client, audit, ra1, ra2, other_audit, a1 = setup
     url = _url(audit, "posture-pdf") + "?profile=attestation"
     detail = f"/api/compliance-assessments/{audit.id}/"
@@ -216,6 +217,11 @@ def test_attestation_only_after_submission(setup):
         status=RequirementAssignment.Status.DRAFT,
     )
     draft.actor.set([a1.actor])
+    assert client.get(detail).json()["attestation_ready"] is False
+    assert client.get(url).status_code == 403
+    RequirementAssignment.objects.filter(
+        actor=a1.actor, status=RequirementAssignment.Status.SUBMITTED
+    ).update(status=RequirementAssignment.Status.CLOSED)
     assert client.get(detail).json()["attestation_ready"] is True
     assert client.get(url).status_code == 200
 
@@ -227,3 +233,47 @@ def test_attestation_only_after_submission(setup):
 def test_no_access_to_another_vendor(setup, action):
     client, audit, ra1, ra2, other_audit, a1 = setup
     assert client.get(_url(other_audit, action)).status_code in (403, 404)
+
+
+@pytest.mark.django_db
+def test_every_other_detail_action_is_forbidden(setup):
+    """Deny by default: a new detail action stays closed to respondents until
+    it is scoped and added to RESPONDENT_ACTIONS."""
+    client, audit, *_ = setup
+    for action in ComplianceAssessmentViewSet.get_extra_actions():
+        if not action.detail or action.__name__ in (
+            ComplianceAssessmentViewSet.RESPONDENT_ACTIONS
+        ):
+            continue
+        for method in action.mapping:
+            response = getattr(client, method)(_url(audit, action.url_path))
+            assert response.status_code == 403, (action.__name__, method)
+
+
+@pytest.mark.django_db
+def test_object_and_patch_responses_are_redacted(setup):
+    client, audit, ra1, *_ = setup
+    ra_url = f"/api/requirement-assessments/{ra1.id}/"
+    for body in (
+        client.get(ra_url + "object/").json(),
+        client.patch(ra_url, {"observation": "new"}, format="json").json(),
+    ):
+        assert "result" not in body
+        assert "score" not in body
+    audit_object = client.get(_url(audit, "object")).json()
+    assert "computed_outcome" not in audit_object
+
+
+@pytest.mark.django_db
+def test_representatives_must_represent_the_entity(setup, admin_user):
+    _, audit, ra1, ra2, other_audit, a1 = setup
+    admin = APIClient()
+    admin.force_authenticate(user=admin_user)
+    ea = EntityAssessment.objects.get(compliance_assessment=audit)
+    url = f"/api/entity-assessments/{ea.id}/"
+    outsider = User.objects.get(email="b1@b.test")
+    response = admin.patch(url, {"representatives": [str(outsider.id)]}, format="json")
+    assert response.status_code == 400
+    assert "representatives" in response.json()
+    response = admin.patch(url, {"representatives": [str(a1.id)]}, format="json")
+    assert response.status_code == 200

@@ -4252,7 +4252,7 @@ AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
 
 
 def attestation_ready(user, audit) -> bool:
-    """A respondent's sent assignments on the audit are all submitted or closed."""
+    """A respondent's sent assignments on the audit are all closed by review."""
     statuses = set(
         RequirementAssignment.objects.filter(
             compliance_assessment=audit, actor__in=Actor.get_all_for_user(user)
@@ -4260,10 +4260,26 @@ def attestation_ready(user, audit) -> bool:
         .exclude(status=RequirementAssignment.Status.DRAFT)
         .values_list("status", flat=True)
     )
-    return bool(statuses) and statuses <= {
-        RequirementAssignment.Status.SUBMITTED,
-        RequirementAssignment.Status.CLOSED,
-    }
+    return statuses == {RequirementAssignment.Status.CLOSED}
+
+
+def redact_requirement_assessment(data, instance, context):
+    """Strip the fields the reader may not read, through the visibility cascade
+    (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT), so default-hidden keys
+    like `score` go even when the CA's field_visibility map is empty."""
+    from core.utils import is_applicability_readable, is_field_visible_to
+
+    ca = getattr(instance, "compliance_assessment", None)
+    if ca is None:
+        return data
+    role = context.get("viewer_role") or reader_role_from_context(context, ca)
+    for field_name in list(data.keys()):
+        if not is_field_visible_to(ca, field_name, role):
+            data.pop(field_name, None)
+    if not is_applicability_readable(ca, role):
+        data.pop("not_applicable", None)
+        data.pop("anchored_score", None)
+    return data
 
 
 def drop_outcome_for_respondent(data, context, audit):
@@ -4962,6 +4978,13 @@ class ComplianceAssessmentWriteSerializer(
                 f"Failed to send ComplianceAssessment assignment notification: {str(e)}"
             )
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return drop_outcome_for_respondent(data, self.context, instance)
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
@@ -5134,30 +5157,9 @@ class RequirementAssessmentReadSerializer(BaseModelSerializer):
         return build_answers_dict(obj.answers.all())
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-
-        ca = getattr(instance, "compliance_assessment", None)
-        if ca is None:
-            return data
-        viewer_role = self.context.get("viewer_role") or reader_role_from_context(
-            self.context, ca
+        return redact_requirement_assessment(
+            super().to_representation(instance), instance, self.context
         )
-
-        # Strip fields the viewer is not allowed to read. Resolve through the
-        # cascade (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT) so that
-        # default-hidden keys like `score` are stripped even when the CA has
-        # an empty/incomplete field_visibility map. Structural fields (id,
-        # name, etc.) resolve to EVERYONE_EDIT and are never stripped.
-        from core.utils import is_applicability_readable, is_field_visible_to
-
-        for field_name in list(data.keys()):
-            if not is_field_visible_to(ca, field_name, viewer_role):
-                data.pop(field_name, None)
-        if not is_applicability_readable(ca, viewer_role):
-            data.pop("not_applicable", None)
-            data.pop("anchored_score", None)
-
-        return data
 
     class Meta:
         model = RequirementAssessment
@@ -5587,6 +5589,13 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                     )
 
             return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return redact_requirement_assessment(data, instance, self.context)
 
     class Meta:
         model = RequirementAssessment

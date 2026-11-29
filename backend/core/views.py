@@ -2633,7 +2633,11 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
     def object(self, request, pk):
         serializer_class = self.get_serializer_class(action="update")
 
-        return Response(serializer_class(super().get_object()).data)
+        return Response(
+            serializer_class(
+                super().get_object(), context=self.get_serializer_context()
+            ).data
+        )
 
 
 # Content types
@@ -10865,7 +10869,7 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         }
         for ca in ComplianceAssessment.objects.filter(
             folder__in=folders, id__in=viewable_ca_ids
-        ):
+        ).exclude(folder_id__in=get_respondent_scoped_folder_ids(user)):
             res[str(ca.folder_id)]["compliance_assessments"]["objects"][str(ca.id)] = {
                 "object": {"id": ca.id, "name": ca.name},
                 "quality_check": keep(ca.quality_check()),
@@ -14550,6 +14554,38 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     """
 
     model = ComplianceAssessment
+    # Detail actions scoped to a respondent's own rows and visible fields. Any
+    # other detail action reads or writes the whole audit: respondents get 403.
+    RESPONDENT_ACTIONS = frozenset(
+        {
+            "compliance_assessment_csv",
+            "donut_data",
+            "framework_export",
+            "global_score",
+            "is_auditee",
+            "object",
+            "posture_pdf",
+            "requirements_list",
+            "threats_metrics",
+            "tree",
+            "word_report",
+            "xlsx",
+        }
+    )
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.action in self.RESPONDENT_ACTIONS or not any(
+            a.detail and a.__name__ == self.action for a in self.get_extra_actions()
+        ):
+            return
+        try:
+            audit = ComplianceAssessment.objects.filter(pk=kwargs.get("pk")).first()
+        except ValueError, ValidationError:
+            return
+        if audit and audit_reader_role(request.user, audit) == "respondent":
+            raise PermissionDenied
+
     filterset_class = ComplianceAssessmentFilterSet
     filterset_fields = ComplianceAssessmentFilterSet.Meta.fields
     search_fields = ["name", "description", "ref_id", "framework__name"]
@@ -15317,7 +15353,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             and not attestation_ready(request.user, audit)
         ):
             return Response(
-                {"error": "attestationRequiresSubmission"},
+                {"error": "attestationRequiresClosedReview"},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -15676,7 +15712,9 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             )
             return response
         else:
-            return Response({"error": "Permission denied"})
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
 
     @action(
         detail=True,
@@ -16156,7 +16194,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
         compliance_assessments = ComplianceAssessment.objects.filter(
             id__in=viewable_objects
-        )
+        ).exclude(folder_id__in=get_respondent_scoped_folder_ids(request.user))
         keep = linked_findings_filter(request.user)
         res = [
             {"id": a.id, "name": a.name, "quality_check": keep(a.quality_check())}
@@ -16451,8 +16489,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
 
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         _framework = compliance_assessment.framework
         requirement_assessments = list(
             compliance_assessment.get_requirement_assessments(
@@ -16547,8 +16583,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         """Returns the requirement tree enriched with applied controls and
         optionally linked risk scenarios, for Statement of Applicability generation."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         _framework = compliance_assessment.framework
 
         # Build the base tree (same as tree() endpoint)
@@ -17885,8 +17919,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def section_compliance(self, request, pk):
         """Aggregates compliance results and scores per top-level requirement group."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         framework = compliance_assessment.framework
         ig = (
             set(compliance_assessment.selected_implementation_groups)
@@ -17990,8 +18022,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def controls_coverage(self, request, pk):
         """Controls coverage analysis for this compliance assessment."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         ig = (
             set(compliance_assessment.selected_implementation_groups)
             if compliance_assessment.selected_implementation_groups
@@ -18080,8 +18110,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def evidence_coverage(self, request, pk):
         """Evidence coverage analysis — direct (on RA) and indirect (via applied controls)."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         ig = (
             set(compliance_assessment.selected_implementation_groups)
             if compliance_assessment.selected_implementation_groups
@@ -18193,8 +18221,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def exceptions_summary(self, request, pk):
         """Security exceptions summary for this compliance assessment."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         ig = (
             set(compliance_assessment.selected_implementation_groups)
             if compliance_assessment.selected_implementation_groups
@@ -18279,8 +18305,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def compliance_timeline(self, request, pk):
         """Returns compliance metrics over time from HistoricalMetric snapshots."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
 
         # Get historical data for this assessment
         metrics = HistoricalMetric.objects.filter(
@@ -18310,8 +18334,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def implementation_groups_breakdown(self, request, pk):
         """Breakdown of compliance results by implementation group."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         framework = compliance_assessment.framework
 
         ig_definition = framework.get_implementation_groups_definition_translated()
@@ -18529,7 +18551,12 @@ class RequirementAssessmentViewSet(BaseModelViewSet):
         The audit-level check at /compliance-assessments/{id}/quality_check runs
         the very same rules over every requirement in scope.
         """
-        return Response(self.get_object().quality_check())
+        requirement_assessment = self.get_object()
+        if denied := respondent_forbidden(
+            request.user, requirement_assessment.compliance_assessment
+        ):
+            return denied
+        return Response(requirement_assessment.quality_check())
 
     @action(detail=True, methods=["post"], url_path="findings-binder")
     def findings_binder(self, request, pk=None):

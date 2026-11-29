@@ -174,9 +174,7 @@ def test_scores_follow_the_audit_visibility_map(audit):
 
 
 @pytest.mark.django_db
-def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit):
-    """Mirrors THIRD_PARTY_VISIBILITY: the verdict is auditor-only during the
-    questionnaire, and the attestation is where it gets stated for agreement."""
+def test_attestation_follows_the_respondent_visibility(audit):
     audit.field_visibility = {
         "result": {"auditor": "edit", "respondent": "hidden"},
         "score": {"auditor": "edit", "respondent": "hidden"},
@@ -191,10 +189,9 @@ def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit
     # Configured hidden-from-respondent fields drop, even for an auditor caller.
     assert "score" in att["hidden_fields"]
     assert "applied_controls" in att["hidden_fields"]
-    # ... except the one the document exists to communicate.
-    assert "result" not in att["hidden_fields"]
+    assert "result" in att["hidden_fields"]
     for ra in att["requirement_assessments"]:
-        assert "result" in ra
+        assert "result" not in ra
         assert "score" not in ra
         assert "applied_controls" not in ra
 
