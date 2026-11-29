@@ -4251,6 +4251,21 @@ def reader_role_from_context(context, audit):
 AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
 
 
+def attestation_ready(user, audit) -> bool:
+    """A respondent's sent assignments on the audit are all submitted or closed."""
+    statuses = set(
+        RequirementAssignment.objects.filter(
+            compliance_assessment=audit, actor__in=Actor.get_all_for_user(user)
+        )
+        .exclude(status=RequirementAssignment.Status.DRAFT)
+        .values_list("status", flat=True)
+    )
+    return bool(statuses) and statuses <= {
+        RequirementAssignment.Status.SUBMITTED,
+        RequirementAssignment.Status.CLOSED,
+    }
+
+
 def drop_outcome_for_respondent(data, context, audit):
     if reader_role_from_context(context, audit) == "respondent":
         for field in AUDIT_OUTCOME_FIELDS:
@@ -4387,9 +4402,16 @@ class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     progress_status_enabled = serializers.BooleanField(read_only=True)
 
     def to_representation(self, instance):
-        return drop_outcome_for_respondent(
+        data = drop_outcome_for_respondent(
             super().to_representation(instance), self.context, instance
         )
+        request = self.context.get("request")
+        if (
+            request is not None
+            and reader_role_from_context(self.context, instance) == "respondent"
+        ):
+            data["attestation_ready"] = attestation_ready(request.user, instance)
+        return data
 
     class Meta:
         model = ComplianceAssessment

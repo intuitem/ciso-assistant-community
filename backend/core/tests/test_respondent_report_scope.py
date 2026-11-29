@@ -9,6 +9,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from core.models import (
+    Evidence,
     Framework,
     RequirementAssignment,
     StoredLibrary,
@@ -125,11 +126,53 @@ def test_csv_and_xlsx_hold_only_assigned_rows_without_hidden_fields(setup):
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "action",
-    ["export", "soa", "section_compliance", "controls_coverage", "evidence_coverage"],
+    [
+        "export",
+        "soa",
+        "section_compliance",
+        "controls_coverage",
+        "evidence_coverage",
+        "combined_tree",
+    ],
 )
 def test_audit_wide_views_are_forbidden(setup, action):
     client, audit, *_ = setup
     assert client.get(_url(audit, action)).status_code == 403
+
+
+@pytest.mark.django_db
+def test_compare_is_forbidden(setup):
+    client, audit, ra1, ra2, other_audit, a1 = setup
+    url = _url(audit, "compare") + f"?compare_id={audit.id}"
+    assert client.get(url).status_code == 403
+
+
+@pytest.mark.django_db
+def test_recap_skips_respondent_audits(setup):
+    client, audit, *_ = setup
+    rows = client.get("/api/compliance-assessments/recap/").json()
+    assert str(audit.id) not in json.dumps(rows)
+
+
+@pytest.mark.django_db
+def test_inspect_requirement_has_no_metrics_from_respondent_audits(setup):
+    client, audit, ra1, *_ = setup
+    response = client.get(
+        f"/api/requirement-nodes/{ra1.requirement_id}/inspect_requirement/"
+    )
+    assert response.status_code == 200
+    assert "compliant_count" not in json.dumps(response.json().get("metrics"))
+
+
+@pytest.mark.django_db
+def test_tree_drops_evidence_flag_when_evidences_are_hidden(setup):
+    client, audit, ra1, *_ = setup
+    ra1.evidences.add(Evidence.objects.create(name="ev", folder=audit.folder))
+    assert '"has_evidence"' in json.dumps(client.get(_url(audit, "tree")).json())
+    audit.field_visibility = {"evidences": {"auditor": "edit", "respondent": "hidden"}}
+    audit.save()
+    body = json.dumps(client.get(_url(audit, "tree")).json())
+    assert '"has_evidence"' not in body
 
 
 @pytest.mark.django_db
@@ -161,10 +204,19 @@ def test_word_report_has_no_internal_email_or_tally(setup):
 def test_attestation_only_after_submission(setup):
     client, audit, ra1, ra2, other_audit, a1 = setup
     url = _url(audit, "posture-pdf") + "?profile=attestation"
+    detail = f"/api/compliance-assessments/{audit.id}/"
     assert client.get(url).status_code == 403
+    assert client.get(detail).json()["attestation_ready"] is False
     RequirementAssignment.objects.filter(actor=a1.actor).update(
         status=RequirementAssignment.Status.SUBMITTED
     )
+    draft = RequirementAssignment.objects.create(
+        compliance_assessment=audit,
+        folder=audit.folder,
+        status=RequirementAssignment.Status.DRAFT,
+    )
+    draft.actor.set([a1.actor])
+    assert client.get(detail).json()["attestation_ready"] is True
     assert client.get(url).status_code == 200
 
 

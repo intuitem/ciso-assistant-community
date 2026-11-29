@@ -212,6 +212,7 @@ from core.pagination import CustomLimitOffsetPagination
 from core.serializers import (
     USER_FULL_VIEW_FIELDS,
     ComplianceAssessmentReadSerializer,
+    attestation_ready,
     full_user_view_folder_ids,
 )
 from core.utils import (
@@ -12832,22 +12833,28 @@ class RequirementViewSet(BaseModelViewSet):
         )
 
         # Group by Domain and Perimeter
-        grouped_data = requirement_assessments.values(
-            "folder__name", "compliance_assessment__perimeter__name"
-        ).annotate(
-            compliant_count=Count(
-                "id", filter=Q(result=RequirementAssessment.Result.COMPLIANT)
-            ),
-            total_count=Count("id"),
-            assessed_count=Count(
-                "id", filter=~Q(status=RequirementAssessment.Status.TODO)
-            ),
-            assessment_completion_rate=ExpressionWrapper(
-                Count("id", filter=~Q(status=RequirementAssessment.Status.TODO))
-                * 100.0
-                / Count("id"),
-                output_field=FloatField(),
-            ),
+        grouped_data = (
+            requirement_assessments.exclude(
+                compliance_assessment__folder_id__in=get_respondent_scoped_folder_ids(
+                    request.user
+                )
+            )
+            .values("folder__name", "compliance_assessment__perimeter__name")
+            .annotate(
+                compliant_count=Count(
+                    "id", filter=Q(result=RequirementAssessment.Result.COMPLIANT)
+                ),
+                total_count=Count("id"),
+                assessed_count=Count(
+                    "id", filter=~Q(status=RequirementAssessment.Status.TODO)
+                ),
+                assessment_completion_rate=ExpressionWrapper(
+                    Count("id", filter=~Q(status=RequirementAssessment.Status.TODO))
+                    * 100.0
+                    / Count("id"),
+                    output_field=FloatField(),
+                ),
+            )
         )
 
         # Collect all data by domain for calculations
@@ -15304,21 +15311,15 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             return Response(
                 {"error": "unknownProfile"}, status=status.HTTP_400_BAD_REQUEST
             )
-        if profile == "attestation" and role == "respondent":
-            statuses = set(
-                RequirementAssignment.objects.filter(
-                    compliance_assessment=audit,
-                    actor__in=Actor.get_all_for_user(request.user),
-                ).values_list("status", flat=True)
+        if (
+            profile == "attestation"
+            and role == "respondent"
+            and not attestation_ready(request.user, audit)
+        ):
+            return Response(
+                {"error": "attestationRequiresSubmission"},
+                status=status.HTTP_403_FORBIDDEN,
             )
-            if not statuses or not statuses <= {
-                RequirementAssignment.Status.SUBMITTED,
-                RequirementAssignment.Status.CLOSED,
-            }:
-                return Response(
-                    {"error": "attestationRequiresSubmission"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
 
         lang = request.user.preferences.get("lang") or "en"
         tz = get_report_timezone()
@@ -16172,6 +16173,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 compliance_assessment, request.user, include_non_assessable=False
             )
             scores = compliance_assessment.get_global_score(ras)
+            total_max_score = compliance_assessment.get_total_max_score(ras)
             show_score = is_field_visible_to(
                 compliance_assessment, "score", "respondent"
             )
@@ -16184,6 +16186,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 scores["implementation_score"] = scores["maturity_score"] = -1
         else:
             scores = compliance_assessment.get_global_score()
+            total_max_score = compliance_assessment.get_total_max_score()
         # The audit's own copy is the only source of labels (the framework's are
         # copied once, at creation); an empty list means no labels.
         scores_definition = compliance_assessment.get_scale_levels() or []
@@ -16192,7 +16195,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 **scores,
                 "max_score": compliance_assessment.max_score,
                 "min_score": compliance_assessment.min_score,
-                "total_max_score": compliance_assessment.get_total_max_score(),
+                "total_max_score": total_max_score,
                 "scores_definition": scores_definition,
                 "score_scale_preset": compliance_assessment.score_scale_preset,
                 "framework": str(compliance_assessment.framework_id),
@@ -16448,6 +16451,8 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
 
         compliance_assessment = self.get_object()
+        if denied := respondent_forbidden(request.user, compliance_assessment):
+            return denied
         _framework = compliance_assessment.framework
         requirement_assessments = list(
             compliance_assessment.get_requirement_assessments(
@@ -16542,8 +16547,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         """Returns the requirement tree enriched with applied controls and
         optionally linked risk scenarios, for Statement of Applicability generation."""
         compliance_assessment = self.get_object()
-        if denied := respondent_forbidden(request.user, compliance_assessment):
-            return denied
         if denied := respondent_forbidden(request.user, compliance_assessment):
             return denied
         _framework = compliance_assessment.framework
@@ -16958,6 +16961,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
 
         compliance_assessments = (
             self.get_queryset_minimalistic()
+            .exclude(folder_id__in=get_respondent_scoped_folder_ids(request.user))
             .select_related("folder", "framework")
             .prefetch_related(
                 Prefetch(
@@ -17214,6 +17218,9 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 {"error": "One or both audits not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        for audit in (base_audit, compare_audit):
+            if denied := respondent_forbidden(request.user, audit):
+                return denied
 
         # Validate same framework
         if base_audit.framework.id != compare_audit.framework.id:

@@ -2857,6 +2857,7 @@ _TREE_FIELD_KEYS = {
     "is_scored": ("is_scored",),
     "documentation_score": ("documentation_score", "aggregated_documentation_score"),
     "applied_controls": ("has_applied_controls",),
+    "evidences": ("has_evidence",),
     "answers": ("answers",),
 }
 

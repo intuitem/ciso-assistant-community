@@ -569,11 +569,7 @@
 				href: `/compliance-assessments/${id}/export/posture-pdf?profile=full`,
 				testId: 'export-option-posture-pdf'
 			},
-			(isInternal ||
-				(activeAssignments.length > 0 &&
-					activeAssignments.every((a: { status?: string }) =>
-						['submitted', 'closed'].includes(a.status ?? '')
-					))) && {
+			(isInternal || compliance_assessment.attestation_ready) && {
 				titleKey: 'exportAuditAttestation',
 				descriptionKey: 'exportAuditAttestationDesc',
 				format: 'PDF' as const,
