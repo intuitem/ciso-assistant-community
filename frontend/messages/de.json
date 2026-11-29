@@ -8273,5 +8273,22 @@
 	"prereadEndTime": "Ende",
 	"prereadLocation": "Ort oder Link",
 	"prereadWho": "Wer antwortet",
-	"prereadNoDate": "Noch kein Datum"
+	"prereadNoDate": "Noch kein Datum",
+	"reviewStatus": "Prüfstatus",
+	"reviewScope": "Prüfumfang",
+	"reviewLoadingMore": "Weitere werden geladen",
+	"reviewViewingVersion": "Ansicht v{version}",
+	"reviewBackToLatest": "zurück zur neuesten",
+	"reviewStaleVersion": "Zwischenzeitlich wurde eine neuere Version hochgeladen. Prüfen Sie sie vor Ihrer Entscheidung.",
+	"reviewKeyMove": "verschieben",
+	"reviewSameFileApprovedBy": "Gleiche Datei wie v{version}, genehmigt von {name}",
+	"reviewRejectPlaceholder": "Der Eigentümer sieht diesen Text",
+	"reviewReasonIllegible": "Unlesbar",
+	"reviewReasonWrongDocument": "Nicht das erwartete Dokument",
+	"reviewRequirementsCount": "Anforderungen ({count})",
+	"reviewNotLinked": "Mit keiner Anforderung verknüpft.",
+	"reviewOpenRequirement": "Anforderung öffnen",
+	"reviewToastApproved": "Genehmigt: {name}",
+	"reviewToastRejected": "Abgelehnt: {name}",
+	"reviewUndoError": "Die Entscheidung konnte nicht rückgängig gemacht werden."
 }
