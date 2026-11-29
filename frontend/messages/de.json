@@ -8299,5 +8299,15 @@
 	"domainsSelected": "{count} Bereiche",
 	"searchDomains": "Bereiche suchen",
 	"byAudit": "Nach Audit",
-	"exportSelectedRequirementsEvidences": "Nachweise exportieren ({count} Anforderungen)"
+	"exportSelectedRequirementsEvidences": "Nachweise exportieren ({count} Anforderungen)",
+	"clearFilterValues": "Leeren",
+	"loadMoreOptions": "Mehr laden",
+	"selectionFilterLabel": "{filter}:",
+	"scenarioSelectionCount": "{count} von {total} Szenarien",
+	"scenarioCount": "{count} Szenarien",
+	"selectionRestored": "Auswahl aus Ihrem letzten Besuch wiederhergestellt.",
+	"outsideSelectionHidden": "{count} Szenarien außerhalb der Auswahl ausgeblendet",
+	"noScenarioMatchesSelection": "Kein Szenario passt zur Auswahl",
+	"linkTypeAdditional": "Umzusetzen",
+	"outsideSelectionCount": "+{count} außerhalb der Auswahl"
 }
