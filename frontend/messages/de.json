@@ -8309,5 +8309,15 @@
 	"outsideSelectionHidden": "{count} Szenarien außerhalb der Auswahl ausgeblendet",
 	"noScenarioMatchesSelection": "Kein Szenario passt zur Auswahl",
 	"linkTypeAdditional": "Umzusetzen",
-	"outsideSelectionCount": "+{count} außerhalb der Auswahl"
+	"outsideSelectionCount": "+{count} außerhalb der Auswahl",
+	"mergeDefinitionAction": "Zusammenführen in…",
+	"measuredIn": "gemessen in {domains}",
+	"useIt": "Übernehmen",
+	"keepMine": "Meine behalten",
+	"forPeriod": "Für Zeitraum",
+	"mergeDefinition": "In eine andere Definition zusammenführen",
+	"mergeTarget": "Zusammenführen in",
+	"mergeTargetSearch": "Definition nach Namen suchen",
+	"mergeDone": "Zusammengeführt: {count} Kennzahl(en) verschoben",
+	"mergeFailed": "Das Zusammenführen war nicht möglich"
 }
