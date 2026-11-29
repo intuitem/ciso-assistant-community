@@ -8319,5 +8319,10 @@
 	"mergeTarget": "Zusammenführen in",
 	"mergeTargetSearch": "Definition nach Namen suchen",
 	"mergeDone": "Zusammengeführt: {count} Kennzahl(en) verschoben",
-	"mergeFailed": "Das Zusammenführen war nicht möglich"
+	"mergeFailed": "Das Zusammenführen war nicht möglich",
+	"controlPlanLastYear": "Letztes Jahr",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanNothingOutstanding": "Nichts offen",
+	"controlPlanIncludeSubdomains": "Unterbereiche einbeziehen"
 }
