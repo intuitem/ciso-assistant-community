@@ -2,6 +2,9 @@
 
 from datetime import datetime, timedelta, timezone as dt_timezone
 from io import BytesIO
+import json
+import os
+import subprocess
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -12,7 +15,11 @@ from pypdf import PdfReader
 import pytest
 
 from core.generators import (
+    REPORT_PROFILES,
+    TYPST_SAMPLE_DIR,
+    TYPST_SAMPLE_READERS,
     audit_context_for_typst,
+    check_typst_override,
     gen_audit_context,
     questionnaire_submissions,
 )
@@ -23,7 +30,7 @@ from core.models import (
     RequirementAssignment,
     RequirementAssignmentEvent,
 )
-from core.typst_render import localized_template, render_pdf
+from core.typst_render import TEMPLATE_DIR, localized_template, render_pdf
 from core.helpers import (
     annotate_tree_with_aggregated_scores,
     get_sorted_requirement_nodes,
@@ -827,3 +834,44 @@ def test_submissions_queries_do_not_grow_with_respondents(
         questionnaire_submissions(audit, assessments, dt_timezone.utc)
 
     assert len(three_respondents) == len(one_respondent)
+
+
+def _shape(value):
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(value[0])] if value else []
+    return None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("profile,role", TYPST_SAMPLE_READERS)
+def test_upload_samples_match_the_payload(audit, profile, role):
+    """Rewrite the samples with UPDATE_TYPST_SAMPLES=1 after a payload change."""
+    payload, images = audit_context_for_typst(
+        _context(audit), audit, role, "en", profile
+    )
+    fresh = json.loads(
+        json.dumps({"payload": payload, "images": sorted(images)}, default=str)
+    )
+    path = TYPST_SAMPLE_DIR / f"{profile}_{role}.json"
+    if os.environ.get("UPDATE_TYPST_SAMPLES"):
+        path.write_text(json.dumps(fresh, indent=1, ensure_ascii=False) + "\n")
+    assert _shape(json.loads(path.read_text())) == _shape(fresh)
+
+
+@pytest.mark.parametrize(
+    "override_key,template",
+    [
+        (spec["override_key"], path.name)
+        for spec in REPORT_PROFILES.values()
+        for path in sorted(TEMPLATE_DIR.glob(f"{spec['template']}_*.typ"))
+    ],
+)
+def test_shipped_templates_pass_the_upload_check(override_key, template):
+    check_typst_override(override_key, (TEMPLATE_DIR / template).read_bytes())
+
+
+def test_upload_check_refuses_a_broken_template():
+    with pytest.raises(subprocess.CalledProcessError):
+        check_typst_override("audit_attestation", b"#data.missing.key")
