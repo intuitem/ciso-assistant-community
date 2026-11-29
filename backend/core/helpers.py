@@ -26,6 +26,7 @@ from .utils import (
     build_answers_dict,
     camel_case,
     escape_excel_formula,
+    is_field_visible_to,
     restrict_to_respondent_assignments,
 )
 
@@ -2838,6 +2839,47 @@ def scoped_requirement_assessments(
             ra for ra in assessments if ra.requirement.urn not in hidden_urns
         ]
     return assessments, hidden_urns
+
+
+# Tree keys carrying, or computed from, each governed field.
+_TREE_FIELD_KEYS = {
+    "status": ("status", "status_display", "status_i18n"),
+    "result": ("result", "result_i18n", "mapping_inference"),
+    "extended_result": ("extended_result",),
+    "score": (
+        "score",
+        "is_scored",
+        "aggregated_score",
+        "aggregated_min_score",
+        "aggregated_max_score",
+        "aggregated_documentation_score",
+    ),
+    "is_scored": ("is_scored",),
+    "documentation_score": ("documentation_score", "aggregated_documentation_score"),
+    "applied_controls": ("has_applied_controls",),
+    "answers": ("answers",),
+}
+
+
+def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dict:
+    """Drop from a requirement tree the fields `role` may not read."""
+    dropped = {
+        key
+        for field, keys in _TREE_FIELD_KEYS.items()
+        if not is_field_visible_to(compliance_assessment, field, role)
+        for key in keys
+    }
+    if not dropped:
+        return tree
+
+    def walk(nodes):
+        for node in nodes.values():
+            for key in dropped:
+                node.pop(key, None)
+            walk(node.get("children") or {})
+
+    walk(tree)
+    return tree
 
 
 def scoped_requirement_tree(compliance_assessment, user) -> tuple[list, dict]:

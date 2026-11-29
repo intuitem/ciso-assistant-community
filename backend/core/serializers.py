@@ -4232,6 +4232,32 @@ class CampaignWriteSerializer(BaseModelSerializer):
         return super().create(validated_data)
 
 
+def reader_role_from_context(context, audit):
+    """Role of the request user on `audit`; "respondent" without a request."""
+    from core.utils import get_respondent_scoped_folder_ids
+
+    if "_respondent_folders" not in context:
+        request = context.get("request")
+        user = getattr(request, "user", None)
+        context["_respondent_folders"] = (
+            None if user is None else get_respondent_scoped_folder_ids(user)
+        )
+    folders = context["_respondent_folders"]
+    if folders is None or audit.folder_id in folders:
+        return "respondent"
+    return "auditor"
+
+
+AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
+
+
+def drop_outcome_for_respondent(data, context, audit):
+    if reader_role_from_context(context, audit) == "respondent":
+        for field in AUDIT_OUTCOME_FIELDS:
+            data.pop(field, None)
+    return data
+
+
 class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     path = PathField(read_only=True)
     perimeter = FieldsRelatedField(["id", "folder"])
@@ -4360,6 +4386,11 @@ class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     extended_result_enabled = serializers.BooleanField(read_only=True)
     progress_status_enabled = serializers.BooleanField(read_only=True)
 
+    def to_representation(self, instance):
+        return drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
@@ -4391,6 +4422,11 @@ class ComplianceAssessmentListSerializer(BaseModelSerializer):
         # No optimized context (serializer used outside the list action):
         # fall back to the model's cascade counts.
         return obj.progress
+
+    def to_representation(self, instance):
+        return drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
 
     class Meta:
         model = ComplianceAssessment
@@ -5078,10 +5114,12 @@ class RequirementAssessmentReadSerializer(BaseModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
 
-        viewer_role = self.context.get("viewer_role", "auditor")
         ca = getattr(instance, "compliance_assessment", None)
         if ca is None:
             return data
+        viewer_role = self.context.get("viewer_role") or reader_role_from_context(
+            self.context, ca
+        )
 
         # Strip fields the viewer is not allowed to read. Resolve through the
         # cascade (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT) so that
@@ -7120,7 +7158,9 @@ class QuickStartSerializer(serializers.Serializer):
         created_objects = {
             "folder": FolderReadSerializer(folder).data,
             "perimeter": PerimeterReadSerializer(perimeter).data,
-            "complianceassessment": ComplianceAssessmentReadSerializer(audit).data,
+            "complianceassessment": ComplianceAssessmentReadSerializer(
+                audit, context=self.context
+            ).data,
         }
 
         if not validated_data["create_risk_assessment"]:

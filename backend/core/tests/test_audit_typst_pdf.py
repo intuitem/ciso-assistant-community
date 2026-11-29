@@ -555,16 +555,15 @@ def test_posture_pdf_uses_the_custom_override(admin_client, audit):
 
 
 @pytest.mark.django_db
-def test_broken_override_falls_back_to_the_default(admin_client, audit):
+def test_broken_override_fails_instead_of_falling_back(admin_client, audit):
     _override(
         "audit_posture", "#let d = json(bytes(sys.inputs.data))\n#d.no_such_key\n"
     )
     url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
 
     response = admin_client.get(url)
-    assert response.status_code == status.HTTP_200_OK
-    doc = PdfReader(BytesIO(response.content)).pages
-    assert len(doc) >= 2
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "customWordTemplateFailed"}
 
 
 def test_override_compile_is_killed_past_the_timeout(monkeypatch):
@@ -680,9 +679,21 @@ def test_contributors_have_no_dangling_separator_without_reviewers(
     audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
     audit.reviewers.clear()
 
-    _, payload = _render(audit, "auditor", profile="attestation")
+    _, payload = _render(audit, "auditor", profile="full")
 
     assert payload["contributors"] == "author@contributors.test"
+
+
+@pytest.mark.django_db
+def test_external_attestation_has_no_internal_emails(
+    audit: ComplianceAssessment,
+) -> None:
+    author = User.objects.create_user("author@contributors.test")
+    audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
+
+    _, payload = _render(audit, "auditor", profile="attestation")
+
+    assert payload["contributors"] == ""
 
 
 @pytest.mark.django_db

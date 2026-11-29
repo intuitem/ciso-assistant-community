@@ -2066,6 +2066,24 @@ def report_reader_role(role, profile):
     return "respondent" if "respondent" in (role, spec["role"]) else "auditor"
 
 
+def redact_docx_context(context, audit, role, lang, assessments, readable):
+    """`gen_audit_context` output with what `role` may not read emptied, as
+    `audit_context_for_typst` drops it. Emptied rather than dropped: the Word
+    template reads `req.total` and the like unguarded."""
+    payload, images = audit_context_for_typst(
+        context, audit, role, lang, assessments=assessments, readable=readable
+    )
+    redacted = {}
+    for key, value in context.items():
+        if key in AUDIT_CHART_KEYS:
+            redacted[key] = value if f"{key}.png" in images else None
+        elif key in payload:
+            redacted[key] = payload[key]
+        else:
+            redacted[key] = type(value)() if isinstance(value, (dict, list)) else ""
+    return redacted
+
+
 def _implementation_only(entry):
     """A score entry without the documentation and maturity scores, headlined
     by the implementation score."""
@@ -2123,6 +2141,9 @@ def audit_context_for_typst(
             for ra in payload.get("requirement_assessments", [])
         ]
     payload["hidden_fields"] = sorted(hidden)
+    if effective_role == "respondent":
+        # Author and reviewer emails are internal.
+        payload["contributors"] = ""
 
     # The context's headline is the maturity score when it was built for a
     # reader who sees the documentation score (gen_audit_context's
