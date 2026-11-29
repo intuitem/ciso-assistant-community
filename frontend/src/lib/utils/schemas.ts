@@ -365,7 +365,6 @@ export const AppliedControlSchema = z.object({
 	observation: z.string().optional().nullable(),
 	integration_config: z.string().optional().nullable(),
 	remote_object_id: z.string().optional().nullable(),
-	create_remote_object: z.boolean().optional().default(false),
 	custom_fields: z.record(z.string(), z.any()).optional()
 });
 
@@ -1092,7 +1091,8 @@ export const representativeSchema = z.object({
 	last_name: z.string().optional(),
 	phone: z.string().optional(),
 	role: z.string().optional(),
-	description: z.string().optional()
+	description: z.string().optional(),
+	is_preferred: z.boolean().optional().default(false)
 });
 
 export const entityScoreSchema = z.object({
