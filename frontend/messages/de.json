@@ -8290,5 +8290,14 @@
 	"reviewOpenRequirement": "Anforderung öffnen",
 	"reviewToastApproved": "Genehmigt: {name}",
 	"reviewToastRejected": "Abgelehnt: {name}",
-	"reviewUndoError": "Die Entscheidung konnte nicht rückgängig gemacht werden."
+	"reviewUndoError": "Die Entscheidung konnte nicht rückgängig gemacht werden.",
+	"allButDeprecated": "Alle außer veraltet",
+	"fromMonths": "Von",
+	"auditsCount": "{count} Audits",
+	"byDomain": "Nach Bereich",
+	"showDomainRequirements": "Anforderungen dieses Bereichs anzeigen",
+	"domainsSelected": "{count} Bereiche",
+	"searchDomains": "Bereiche suchen",
+	"byAudit": "Nach Audit",
+	"exportSelectedRequirementsEvidences": "Nachweise exportieren ({count} Anforderungen)"
 }
