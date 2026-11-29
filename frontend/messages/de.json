@@ -8324,5 +8324,10 @@
 	"controlPlanQuarterLabel": "Q{number}",
 	"controlPlanSemesterLabel": "H{number}",
 	"controlPlanNothingOutstanding": "Nichts offen",
-	"controlPlanIncludeSubdomains": "Unterbereiche einbeziehen"
+	"controlPlanIncludeSubdomains": "Unterbereiche einbeziehen",
+	"addActor": "Akteur hinzufügen",
+	"noMatchingDefinition": "Keine passende Definition",
+	"connectionProfile": "Verbindungsprofil",
+	"personalAccessToken": "Persönliches Zugriffstoken",
+	"inactiveAssessment": "Entwurf oder veraltete Bewertung"
 }
