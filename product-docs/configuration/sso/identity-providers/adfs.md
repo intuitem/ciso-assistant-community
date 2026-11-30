@@ -68,11 +68,11 @@ Open your **Server Manager**
 
 20.  Click **Next >**
 
-    ![](../../../.gitbook/assets/sso/adfs_wizard_step_8.png)
+  ![](../../../.gitbook/assets/sso/adfs_wizard_step_8.png)
 
 21.  Click **Close**
 
-    ![](../../../.gitbook/assets/sso/adfs_wizard_step_9.png)
+  ![](../../../.gitbook/assets/sso/adfs_wizard_step_9.png)
 
 22.  A new window opens. Click **Add Rule**
 
