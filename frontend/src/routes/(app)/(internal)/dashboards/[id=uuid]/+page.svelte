@@ -30,7 +30,9 @@
 			height: number;
 		}
 
-		const filteredWidgets: Widget[] = widgets.filter(({ display_title }) => selectedTitles.includes(display_title));
+		const filteredWidgets: Widget[] = widgets.filter(({ display_title }) =>
+			selectedTitles.includes(display_title)
+		);
 
 		let finalWidgets: Widget[] = [];
 		let currentX = 0;
