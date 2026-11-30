@@ -7,6 +7,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.test import APIClient
 
 from pypdf import PdfReader
 import pytest
@@ -197,6 +198,70 @@ def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit
         assert "result" in ra
         assert "score" not in ra
         assert "applied_controls" not in ra
+
+
+@pytest.mark.django_db
+def test_a_respondent_attestation_keeps_the_verdict_hidden(audit):
+    """Downloaded by the respondent, the attestation is not issued for agreement:
+    the verdict the audit hides from them stays hidden."""
+    audit.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "hidden"},
+        "status": {"auditor": "edit", "respondent": "edit"},
+    }
+    audit.save()
+    RequirementAssessment.objects.filter(compliance_assessment=audit).update(
+        result="non_compliant"
+    )
+
+    pdf, att = _render(audit, "respondent", profile="attestation")
+
+    assert "result" in att["hidden_fields"]
+    assert "status" not in att["hidden_fields"]
+    for ra in att["requirement_assessments"]:
+        assert "result" not in ra
+        assert "result_key" not in ra
+        assert "status" in ra
+    text = "".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages)
+    assert "Non compliant" not in text
+
+
+@pytest.mark.django_db
+def test_a_respondent_attestation_shows_the_verdict_they_may_see(audit):
+    audit.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "read"},
+    }
+    audit.save()
+
+    _, att = _render(audit, "respondent", profile="attestation")
+
+    assert "result" not in att["hidden_fields"]
+    assert all("result" in ra for ra in att["requirement_assessments"])
+
+
+@pytest.mark.django_db
+def test_attestation_endpoint_hides_the_verdict_from_its_respondent(
+    audit_with_groups: ComplianceAssessment,
+) -> None:
+    audit = audit_with_groups
+    audit.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "hidden"},
+    }
+    audit.save()
+    RequirementAssessment.objects.filter(compliance_assessment=audit).update(
+        result="non_compliant"
+    )
+    user = respondent(
+        audit, "respondent@attestation.test", assessable_assessments(audit)
+    )
+    client = APIClient()
+    client.force_authenticate(user)
+
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = client.get(url, {"profile": "attestation"})
+
+    assert response.status_code == status.HTTP_200_OK
+    pages = PdfReader(BytesIO(response.content)).pages
+    assert "Non compliant" not in "".join(page.extract_text() for page in pages)
 
 
 @pytest.mark.django_db

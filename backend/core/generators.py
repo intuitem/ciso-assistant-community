@@ -1904,6 +1904,8 @@ REPORT_PROFILES = {
         # The attestation exists to state that verdict for agreement, so it is
         # disclosed back — explicitly and in one place, rather than by a parallel
         # redaction list that could drift from the audit's own configuration.
+        # Only when an auditor issues it: a respondent downloading it themselves
+        # gets the audit's visibility as configured for them.
         "discloses": ("result",),
         # A record of what was recorded, not an analysis: no aggregate counts,
         # percentages, drift tallies or charts — the same content selection as the
@@ -2109,11 +2111,14 @@ def audit_context_for_typst(
     # hides from everyone (a maturity questionnaire that does not use `result`, say)
     # is a stronger statement than the third-party base's auditor-only default, and
     # the external copy must never show more than the internal one.
-    hidden -= {
-        field
-        for field in spec["discloses"]
-        if is_field_visible_to(audit, field, "auditor")
-    }
+    # A respondent exporting it themselves is not handed the verdict for agreement:
+    # nothing is disclosed beyond what the audit lets them see.
+    if role == "auditor":
+        hidden -= {
+            field
+            for field in spec["discloses"]
+            if is_field_visible_to(audit, field, "auditor")
+        }
     if hidden:
         dropped = hidden | {
             key for field in hidden for key in _RA_DERIVED_KEYS.get(field, ())
