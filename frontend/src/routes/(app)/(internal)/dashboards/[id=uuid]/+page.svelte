@@ -30,7 +30,7 @@
 			height: number;
 		}
 
-		const filteredWidgets: Widget[] = widgets.filter(({ title }) => selectedTitles.includes(title));
+		const filteredWidgets: Widget[] = widgets.filter(({ display_title }) => selectedTitles.includes(display_title));
 
 		let finalWidgets: Widget[] = [];
 		let currentX = 0;
@@ -68,9 +68,9 @@
 		const widgetTitleList = widgets
 			.filter(
 				// Adding the "text"-widgets in the filter options would be useless and confusing.
-				({ chart_type, title }) => chart_type !== 'text' && Boolean(title)
+				({ chart_type, display_title }) => chart_type !== 'text' && Boolean(display_title)
 			)
-			.map(({ title }) => title);
+			.map(({ display_title }) => display_title);
 		const uniqueWidgetTitleList = [...new Set(widgetTitleList)];
 		const sortedTitles = uniqueWidgetTitleList.toSorted((a, b) => a.localeCompare(b));
 
