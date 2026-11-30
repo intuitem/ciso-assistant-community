@@ -66,12 +66,27 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         "privacy.Processing", blank=True, related_name="documents"
     )
     assets = models.ManyToManyField("core.Asset", blank=True, related_name="documents")
+    # When set, only these actors may approve or request changes on a revision, and
+    # they are the ones asked when one is submitted for review.
+    reviewers = models.ManyToManyField(
+        "core.Actor",
+        blank=True,
+        related_name="reviewed_document_containers",
+        verbose_name=_("Reviewers"),
+    )
 
     fields_to_check = ["name"]
 
     class Meta:
         verbose_name = _("Document container")
         verbose_name_plural = _("Document containers")
+        # Read access limited to the revision in force: no drafts, history or diffs.
+        permissions = [
+            (
+                "view_published_documentcontainer",
+                "Can view published document containers",
+            )
+        ]
 
     def save(self, *args, **kwargs):
         propagate = False
@@ -95,6 +110,16 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
 
     def __str__(self):
         return self.name or str(self.id)
+
+    def may_review(self, user) -> bool:
+        """With no reviewers set, review is open to anyone the permissions allow."""
+        if not self.reviewers.exists():
+            return True
+        from core.models import Actor
+
+        return self.reviewers.filter(
+            id__in=[a.id for a in Actor.get_all_for_user(user)]
+        ).exists()
 
 
 class ManagedDocument(AbstractBaseModel, FolderMixin, I18nObjectMixin):
@@ -124,6 +149,8 @@ class ManagedDocument(AbstractBaseModel, FolderMixin, I18nObjectMixin):
     class Meta:
         verbose_name = _("Managed document")
         verbose_name_plural = _("Managed documents")
+
+    folder_from = "container"
 
     def save(self, *args, **kwargs):
         if self.container_id:
@@ -233,6 +260,8 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             instance._loaded_content = instance.content
         return instance
 
+    folder_from = "document"
+
     def save(self, *args, **kwargs):
         self.folder = self.document.folder
 
@@ -290,11 +319,8 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             else None
         )
         super().delete(*args, **kwargs)
-        # Only drop the blobs once the row deletion is durable.
-        if self.pdf_snapshot:
-            self.pdf_snapshot.delete(save=False)
-        if self.file:
-            self.file.delete(save=False)
+        # Files go through the shared pre_delete handler, which waits for commit
+        # and keeps a name another row still uses.
         if container:
             recompute_references(container)
 
@@ -327,14 +353,11 @@ class DocumentAttachment(AbstractBaseModel, FolderMixin):
         verbose_name = _("Document attachment")
         verbose_name_plural = _("Document attachments")
 
+    folder_from = "document"
+
     def save(self, *args, **kwargs):
         self.folder = self.document.folder
         super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
 
     def __str__(self):
         return f"Attachment for {self.document.display_name}"
@@ -364,6 +387,8 @@ class DocumentEdit(AbstractBaseModel, FolderMixin):
         ordering = ["-created_at"]
         verbose_name = _("Document edit")
         verbose_name_plural = _("Document edits")
+
+    folder_from = "revision"
 
     def save(self, *args, **kwargs):
         self.folder = self.revision.folder

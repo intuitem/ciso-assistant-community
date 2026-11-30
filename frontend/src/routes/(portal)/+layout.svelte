@@ -1,24 +1,22 @@
 <script lang="ts">
+	import Kbd from '#lib/components/utils/Kbd.svelte';
 	import '../../app.css';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
-	import { page } from '$app/stores';
-	import { m } from '$paraglide/messages';
-	import CommandPalette from '$lib/components/CommandPalette/CommandPalette.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle/ThemeToggle.svelte';
-	import { initThemeFromUser } from '$lib/utils/theme';
+	import { page } from '$app/state';
+	import { m } from '#paraglide/messages.js';
+	import CommandPalette from '#lib/components/CommandPalette/CommandPalette.svelte';
+	import Logo from '#lib/components/Logo/Logo.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
+	import { initThemeFromUser } from '#lib/utils/theme.js';
 	import type { LayoutData } from './$types';
 
 	let { data, children }: { data: LayoutData; children?: import('svelte').Snippet } = $props();
-
-	const isMac = browser && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-	const modifierKey = isMac ? '⌘' : 'Ctrl';
 
 	let commandPalette: ReturnType<typeof CommandPalette> | undefined = $state();
 	let menuOpen = $state(false);
 	let switcherOpen = $state(false);
 
-	const current = $derived(data.portals.find((p) => p.id === $page.params.id));
+	const current = $derived(data.portals.find((p) => p.id === page.params.id));
 
 	// Admins-only nudge: personal folders enabled but no parent set, so "My space" is off.
 	const personalFoldersMisconfigured = $derived(
@@ -35,8 +33,9 @@
 		class="sticky top-0 z-50 flex items-center justify-between border-b border-surface-200-800 bg-surface-50-950/80 px-6 py-3 backdrop-blur"
 	>
 		<div class="flex items-center gap-3">
-			<!-- Brand mark: overridable on the PRO plan (branding) -->
-			<img src="/favicon.ico" alt="" class="h-7 w-7" />
+			<span class="flex items-center [&_img]:h-8 [&_img]:w-auto [&_p]:hidden">
+				<Logo />
+			</span>
 			<!-- Portal switcher -->
 			<div class="relative">
 				<button
@@ -85,10 +84,7 @@
 				>
 					<i class="fa-solid fa-magnifying-glass"></i>
 					<span class="hidden sm:inline">{m.searchEllipsis()}</span>
-					<kbd
-						class="hidden sm:inline rounded border border-surface-200-800 px-1.5 py-0.5 font-mono text-[10px]"
-						>{modifierKey}K</kbd
-					>
+					<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
 				</button>
 			{/if}
 			<a

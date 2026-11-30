@@ -1,12 +1,12 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
-	import TextField from '$lib/components/Forms/TextField.svelte';
+	import TextField from '#lib/components/Forms/TextField.svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
-	import type { ModelInfo, CacheLock } from '$lib/utils/types';
-	import { m } from '$paraglide/messages';
-	import Checkbox from '$lib/components/Forms/Checkbox.svelte';
-	import Select from '$lib/components/Forms/Select.svelte';
-	import { languageOptions } from '$lib/utils/locales';
+	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
+	import { m } from '#paraglide/messages.js';
+	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
+	import Select from '#lib/components/Forms/Select.svelte';
+	import { languageOptions } from '#lib/utils/locales.js';
 	interface Props {
 		form: SuperForm<any>;
 		model: ModelInfo;
@@ -120,4 +120,12 @@
 	label={m.role()}
 	cacheLock={cacheLocks['role']}
 	bind:cachedValue={formDataCache['role']}
+/>
+<Checkbox
+	{form}
+	field="is_preferred"
+	label={m.preferredRepresentative()}
+	helpText={m.preferredRepresentativeHelpText()}
+	cacheLock={cacheLocks['is_preferred']}
+	bind:cachedValue={formDataCache['is_preferred']}
 />

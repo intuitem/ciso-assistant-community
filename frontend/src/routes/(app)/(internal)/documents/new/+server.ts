@@ -1,5 +1,5 @@
-import { BASE_API_URL } from '$lib/utils/constants';
-import { error, json } from '@sveltejs/kit';
+import { BASE_API_URL } from '#lib/utils/constants.js';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 const LINK_FIELDS = [
@@ -7,6 +7,7 @@ const LINK_FIELDS = [
 	'applied_controls',
 	'task_templates',
 	'processings',
+	'reviewers',
 	'filtering_labels'
 ] as const;
 
@@ -21,6 +22,7 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
 	const locale = String(fd.get('locale') ?? 'en');
 	const classification = String(fd.get('classification') ?? '');
 	const ref_id = String(fd.get('ref_id') ?? '');
+	const initial_version = String(fd.get('initial_version') ?? '1');
 	const links: Record<string, string[]> = {};
 	for (const f of LINK_FIELDS) links[f] = fd.getAll(f).map(String);
 
@@ -33,6 +35,7 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
 		out.append('document_type', document_type);
 		out.append('folder', folder);
 		out.append('locale', locale);
+		out.append('initial_version', initial_version);
 		res = await fetch(`${BASE_API_URL}/document-containers/upload/`, { method: 'POST', body: out });
 	} else if (source === 'link') {
 		res = await fetch(`${BASE_API_URL}/document-containers/link/`, {
@@ -43,7 +46,8 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
 				name,
 				document_type,
 				folder,
-				locale
+				locale,
+				initial_version
 			})
 		});
 	} else {
@@ -63,7 +67,7 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
 	}
 
 	const data = await res.json().catch(() => null);
-	if (!res.ok) return json(data ?? { error: 'Failed' }, { status: res.status });
+	if (!res.ok) return Response.json(data ?? { error: 'Failed' }, { status: res.status });
 
 	// upload/link go through custom actions that don't accept object-links or
 	// classification — set them in a follow-up PATCH when present.
@@ -81,10 +85,10 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
 			})
 		});
 		if (!patchRes.ok) {
-			return json(await patchRes.json().catch(() => ({ error: 'Failed to set links' })), {
+			return Response.json(await patchRes.json().catch(() => ({ error: 'Failed to set links' })), {
 				status: patchRes.status
 			});
 		}
 	}
-	return json(data);
+	return Response.json(data);
 };

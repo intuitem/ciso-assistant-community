@@ -1,6 +1,11 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { svelteTesting } from '@testing-library/svelte/vite';
 import path from 'path';
+
+// Only tests that render a component need Svelte's browser build; the rest
+// keep the default resolution they have always run with.
+const COMPONENT_TESTS = 'src/**/*.svelte.test.ts';
 
 export default defineConfig({
 	plugins: [svelte({ hot: !process.env.VITEST })],
@@ -8,18 +13,35 @@ export default defineConfig({
 		globals: true,
 		environment: 'jsdom',
 		setupFiles: ['./vitest-setup.ts'],
-		exclude: [...configDefaults.exclude, '**/tests/**']
+		exclude: [...configDefaults.exclude, '**/tests/**'],
+		coverage: {
+			// Generated translation bundles are not application coverage targets.
+			exclude: [...coverageConfigDefaults.exclude, 'src/paraglide/**']
+		},
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: 'unit',
+					exclude: [...configDefaults.exclude, '**/tests/**', COMPONENT_TESTS]
+				}
+			},
+			{
+				extends: true,
+				plugins: [svelteTesting()],
+				test: { name: 'component', include: [COMPONENT_TESTS] }
+			}
+		]
 	},
 	resolve: {
 		alias: {
-			$lib: path.resolve(__dirname, 'src/lib'),
-			$paraglide: path.resolve(__dirname, 'src/paraglide'),
-			'$app/environment': path.resolve(__dirname, 'vitest-mocks/app-environment.ts'),
+			// before '$app/env': string aliases also match as path prefixes
+			'$app/env/public': path.resolve(__dirname, 'vitest-mocks/app-env-public.ts'),
+			'$app/env': path.resolve(__dirname, 'vitest-mocks/app-env.ts'),
 			'$app/navigation': path.resolve(__dirname, 'vitest-mocks/app-navigation.ts'),
+			'$app/paths': path.resolve(__dirname, 'vitest-mocks/app-paths.ts'),
 			'$app/forms': path.resolve(__dirname, 'vitest-mocks/app-forms.ts'),
-			'$app/state': path.resolve(__dirname, 'vitest-mocks/app-state.ts'),
-			'$app/stores': path.resolve(__dirname, 'vitest-mocks/app-stores.ts'),
-			'$env/dynamic/public': path.resolve(__dirname, 'vitest-mocks/env-dynamic-public.ts')
+			'$app/state': path.resolve(__dirname, 'vitest-mocks/app-state.ts')
 		}
 	}
 });

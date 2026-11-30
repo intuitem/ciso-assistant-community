@@ -4,8 +4,10 @@ import structlog
 import time
 
 from django.apps import apps
+from django.conf import settings as django_settings
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.db.models import Q
 from django.http import StreamingHttpResponse
 from django.utils import timezone
 from rest_framework import status
@@ -17,7 +19,7 @@ from rest_framework.throttling import UserRateThrottle
 
 
 class ChatMessageThrottle(UserRateThrottle):
-    rate = "120/hour"
+    rate = django_settings.CHAT_MESSAGE_THROTTLE_RATE
 
 
 from core.views import BaseModelViewSet as AbstractBaseModelViewSet
@@ -89,6 +91,33 @@ class ChatSessionViewSet(BaseModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        # The folder only gates creation (sessions are filtered by owner). It defaults
+        # to the root folder, where users limited to some domains may not add: give
+        # them the first domain where they may.
+        data = request.data
+        if not data.get("folder"):
+            from django.contrib.auth.models import Permission
+
+            from iam.models import Folder, RoleAssignment
+
+            from .rag import get_accessible_folder_ids
+
+            allowed_in_root = RoleAssignment.is_access_allowed(
+                user=request.user,
+                perm=Permission.objects.get(codename="add_chatsession"),
+                folder=Folder.get_root_folder(),
+            )
+            domains = get_accessible_folder_ids(
+                request.user, codename="add_chatsession"
+            )
+            if not allowed_in_root and domains:
+                data = {**data, "folder": domains[0]}
+        serializer = self.get_serializer(data=data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -172,7 +201,11 @@ class ChatSessionViewSet(BaseModelViewSet):
 
         # Step 1: Route to tool or workflow
         from .workflows import get_workflow_tools, get_workflow_by_tool_name
-        from .workflows.base import WorkflowContext
+        from .workflows.base import (
+            WorkflowContext,
+            discussion_language,
+            localize_event,
+        )
 
         llm = get_llm()
         logger.info(
@@ -195,6 +228,12 @@ class ChatSessionViewSet(BaseModelViewSet):
             d.content_type in TABULAR_CONTENT_TYPES for d in documents
         ) or should_resume(session.workflow_state, user_content):
             pre_routed_workflow = get_workflow_by_tool_name("workflow_import_document")
+        elif (session.workflow_state or {}).get("workflow") == "ebios_rm_assist" and (
+            session.workflow_state.get("data") or {}
+        ).get("phase") != "finished":
+            # A study in progress answers its own turns: the workflow tells answers,
+            # side questions and "stop" apart, so routing never drops the study.
+            pre_routed_workflow = get_workflow_by_tool_name("workflow_ebios_rm_assist")
         else:
             pre_routed_workflow = _match_workflow(user_content, parsed_context)
         if pre_routed_workflow:
@@ -280,7 +319,12 @@ class ChatSessionViewSet(BaseModelViewSet):
                     scope=scope,
                     llm=llm,
                     history=wf_history,
-                    user_lang=request.META.get("HTTP_ACCEPT_LANGUAGE", "en")[:2],
+                    user_lang=discussion_language(
+                        llm,
+                        user_content,
+                        wf_history,
+                        fallback=request.META.get("HTTP_ACCEPT_LANGUAGE", "en")[:2],
+                    ),
                     session=session,
                     documents=documents,
                     request=request,
@@ -290,8 +334,12 @@ class ChatSessionViewSet(BaseModelViewSet):
                     full_response = ""
                     wf_context_refs = []
                     wf_start = time.time()
+                    translations: dict = {}
                     try:
                         for event in workflow.run(wf_ctx):
+                            event = localize_event(
+                                event, llm, wf_ctx.user_lang, translations
+                            )
                             if event.type == "token":
                                 full_response += (
                                     event.content
@@ -368,6 +416,42 @@ class ChatSessionViewSet(BaseModelViewSet):
                 user_message=user_content,
             )
             logger.info("tool_dispatch_complete", duration=round(time.time() - t1, 2))
+
+            # One correction round: the chat routes once, so a filter value that
+            # matches no stored value ("open", "inactive") would be answered as
+            # "none". The result's note lists the valid values for the model to map onto.
+            if (
+                not pre_routed_workflow
+                and isinstance(query_result, dict)
+                and query_result.get("note")
+                and any(
+                    f.endswith("(unknown)")
+                    for f in query_result.get("filters_applied", [])
+                )
+            ):
+                retry = llm.tool_call(
+                    f"{tool_prompt}\n\nYour previous call "
+                    f"{tool_response['name']}({json.dumps(tool_response.get('arguments', {}))}) "
+                    f"matched nothing: {query_result['note']} "
+                    "Call the tool again, choosing the valid values that mean what the user asked.",
+                    all_tools,
+                    history=history_for_tool,
+                )
+                if retry and retry.get("name") == tool_response["name"]:
+                    logger.info(
+                        "Tool call: %s(%s)",
+                        retry["name"],
+                        retry.get("arguments", {}),
+                    )
+                    retried = dispatch_tool_call(
+                        retry["name"],
+                        retry.get("arguments", {}),
+                        scope,
+                        parsed_context,
+                        user_message=user_content,
+                    )
+                    if retried:
+                        tool_response, query_result = retry, retried
 
             # Only query_objects/search_library have the right shape;
             # other tools fall through to build_replay_payload returning None
@@ -517,10 +601,18 @@ class ChatSessionViewSet(BaseModelViewSet):
             # general questions — skip when on action pages (detail/edit)
             # where workflows and attach proposals are the expected path.
             graph_context = ""
+            frameworks = []
             if not (parsed_context and parsed_context.object_id):
                 graph_context = _get_graph_context(user_content)
+                frameworks = _named_frameworks(user_content)
 
-            results = search(user_content, request.user, top_k=10, scope=scope)
+            results = search(
+                user_content,
+                request.user,
+                top_k=10,
+                scope=scope,
+                frameworks=frameworks,
+            )
 
             structured = [r for r in results if r.get("source_type") == "model"]
             expanded = graph_expand(structured, scope) if structured else []
@@ -631,7 +723,17 @@ class ChatSessionViewSet(BaseModelViewSet):
             if not enrichment:
                 enrichment = _enrich_context(parsed_context, scope)
             if enrichment:
-                ctx_builder.add("enrichment", enrichment, priority=5)
+                # "this audit" / "this assessment" means the page's object
+                ctx_builder.add(
+                    "enrichment",
+                    "CURRENT PAGE (the object the user calls 'this'). Items are "
+                    "markdown links: keep them as-is when you cite an item.\n"
+                    f"{enrichment}",
+                    # the user's own page outranks generic framework knowledge
+                    priority=10
+                    if query_result and query_result.get("type") == "search_library"
+                    else 5,
+                )
 
         context = ctx_builder.build()
 
@@ -1064,6 +1166,19 @@ class IndexedDocumentViewSet(BaseModelViewSet):
 
     model = IndexedDocument
     filterset_fields = ["folder", "source_type", "status"]
+
+    def get_queryset(self):
+        from .rag import owned_chat_session_ids
+
+        # Chat uploads stay with the session's owner, whatever the folder's readers.
+        return (
+            super()
+            .get_queryset()
+            .exclude(
+                Q(source_type=IndexedDocument.SourceType.CHAT)
+                & ~Q(source_object_id__in=owned_chat_session_ids(self.request.user))
+            )
+        )
 
 
 def _excel_safe(value):
@@ -2143,6 +2258,18 @@ def _build_context_prompt(page_context: dict, parsed_context) -> str:
     return "\n".join(parts) + "\n"
 
 
+def _page_link(label: str, model_key: str, object_id) -> str:
+    """A markdown link to the object's page, as query results give them."""
+    from django.conf import settings
+
+    from .tools import MODEL_MAP
+
+    base_url = getattr(settings, "CISO_ASSISTANT_URL", "").rstrip("/")
+    if not base_url:
+        return label
+    return f"[{label}]({base_url}/{MODEL_MAP[model_key][3]}/{object_id})"
+
+
 def _enrich_context(parsed_context, scope) -> str:
     """
     Enrich the LLM context with domain objects relevant to the current page.
@@ -2168,14 +2295,28 @@ def _enrich_context(parsed_context, scope) -> str:
         if scale:
             parts.append(f"RISK MATRIX LEVELS (lowest to highest): {scale}")
 
+        from django.db.models import Prefetch
+
         RiskScenario = apps.get_model("core", "RiskScenario")
-        scenarios = scope.queryset(RiskScenario).filter(
-            risk_assessment_id=parent_obj.id
-        )[:20]
+        readable_controls = scope.queryset(apps.get_model("core", "AppliedControl"))
+        scenarios = (
+            scope.queryset(RiskScenario)
+            .filter(risk_assessment_id=parent_obj.id)
+            .prefetch_related(
+                *(
+                    Prefetch(field, queryset=readable_controls)
+                    for field in ("existing_applied_controls", "applied_controls")
+                )
+            )[:20]
+        )
         if scenarios:
             parts.append("\nEXISTING RISK SCENARIOS (already identified):")
             for s in scenarios:
-                line = f"  - {s.name}"
+                line = "  - " + _page_link(
+                    f"[{s.ref_id}] {s.name}" if s.ref_id else s.name,
+                    "risk_scenario",
+                    s.id,
+                )
                 extras = []
                 for level_scope, level_field in LEVEL_FIELDS.items():
                     level = getattr(s, level_field, None)
@@ -2183,6 +2324,23 @@ def _enrich_context(parsed_context, scope) -> str:
                         extras.append(f"{level_scope}={level_label(matrix, level)}")
                 if s.treatment:
                     extras.append(f"treatment={s.get_treatment_display()}")
+                # questions about a scenario's treatment need its controls
+                for label, controls in (
+                    ("existing controls", s.existing_applied_controls.all()),
+                    ("additional controls", s.applied_controls.all()),
+                ):
+                    if controls:
+                        extras.append(
+                            f"{label}: "
+                            + "; ".join(
+                                _page_link(
+                                    f"[{c.ref_id}] {c.name}" if c.ref_id else c.name,
+                                    "applied_control",
+                                    c.id,
+                                )
+                                for c in controls
+                            )
+                        )
                 if extras:
                     line += f" ({', '.join(extras)})"
                 parts.append(line)
@@ -2192,7 +2350,7 @@ def _enrich_context(parsed_context, scope) -> str:
         if assets:
             parts.append("\nASSETS IN THIS DOMAIN:")
             for asset in assets:
-                line = f"  - {asset.name}"
+                line = f"  - {_page_link(asset.name, 'asset', asset.id)}"
                 extras = []
                 if hasattr(asset, "type") and asset.type:
                     extras.append(
@@ -2217,33 +2375,47 @@ def _enrich_context(parsed_context, scope) -> str:
         if framework:
             header += f" — framework: {framework.name}"
         parts.append(header)
-        parts.append(f"Progress: {parent_obj.progress}%")
-
         # The model's own accessor, so these agree with the figures on the page
         # (assessable requirements only, narrowed to the selected groups).
+        counts = parent_obj.get_requirements_result_count()
+        total = sum(count for count, _ in counts)
+        not_assessed = sum(
+            count for count, result in counts if result == Result.NOT_ASSESSED
+        )
+        parts.append(
+            f"Progress: {parent_obj.progress}% ({total - not_assessed} of {total} "
+            f"requirements assessed, {not_assessed} not assessed)"
+        )
         breakdown = ", ".join(
-            f"{Result(result).label}={count}"
-            for count, result in parent_obj.get_requirements_result_count()
+            f"{Result(result).label}={count}" for count, result in counts
         )
         if breakdown:
             parts.append(f"Requirement results: {breakdown}")
 
-        gaps = (
-            scope.queryset(RequirementAssessment)
-            .filter(
-                compliance_assessment=parent_obj,
-                requirement__assessable=True,
-                result__in=[Result.NON_COMPLIANT, Result.PARTIALLY_COMPLIANT],
+        # non-compliant first and complete: a cap shared with partial results cut
+        # non-compliant requirements out of "which requirements are non-compliant?"
+        for result, cap in (
+            (Result.NON_COMPLIANT, 40),
+            (Result.PARTIALLY_COMPLIANT, 25),
+        ):
+            gaps = (
+                scope.queryset(RequirementAssessment)
+                .filter(
+                    compliance_assessment=parent_obj,
+                    requirement__assessable=True,
+                    result=result,
+                )
+                .select_related("requirement")[:cap]
             )
-            .select_related("requirement")[:25]
-        )
-        if gaps:
-            parts.append("\nREQUIREMENTS NOT FULLY MET:")
+            if gaps:
+                parts.append(f"\n{Result(result).label.upper()} REQUIREMENTS:")
             for ra in gaps:
                 ref_id = getattr(ra.requirement, "ref_id", "") or ""
                 name = ra.requirement.name or ra.requirement.description or ""
                 label = f"[{ref_id}] {name}".strip() if ref_id else name
-                parts.append(f"  - {label[:160]} ({Result(ra.result).label})")
+                parts.append(
+                    f"  - {_page_link(label[:160], 'requirement_assessment', ra.id)}"
+                )
 
     elif parsed_context.model_key == "findings_assessment":
         from django.db.models import Count
@@ -2288,7 +2460,7 @@ def _enrich_context(parsed_context, scope) -> str:
                 )
             )
             for f in findings:
-                line = f"  - {f.name} (severity={f.get_severity_display()}, status={f.get_status_display()}"
+                line = f"  - {_page_link(f.name, 'finding', f.id)} (severity={f.get_severity_display()}, status={f.get_status_display()}"
                 if f.priority:
                     line += f", priority=P{f.priority}"
                 if f.eta:
@@ -2296,6 +2468,14 @@ def _enrich_context(parsed_context, scope) -> str:
                 parts.append(line + ")")
 
     return "\n".join(parts)
+
+
+def _named_frameworks(user_message: str) -> list[str]:
+    from .knowledge_graph import get_graph
+    from .tools import _detect_framework_names
+
+    graph = get_graph()
+    return [graph[urn]["name"] for urn in _detect_framework_names(user_message)]
 
 
 def _get_graph_context(user_message: str) -> str:
@@ -2473,22 +2653,6 @@ _WORKFLOW_ROUTES: list[tuple[str, set[str], str]] = [
         },
         "ebios_rm_assist",
     ),
-    (
-        "folder",
-        {
-            # EN
-            "ebios",
-            "ebios rm",
-            "study",
-            "risk study",
-            # FR
-            "étude",
-            "etude",
-            "analyse de risque",
-            "analyse des risques",
-        },
-        "ebios_rm_assist",
-    ),
 ]
 
 
@@ -2509,8 +2673,5 @@ def _match_workflow(user_message: str, parsed_context) -> "Workflow | None":
 
                 return get_workflow_by_tool_name(f"workflow_{workflow_name}")
 
-    # Global routes — match from ANY page when keywords are strong enough
-    if any(kw in msg_lower for kw in ("ebios", "ebios rm")):
-        from .workflows import get_workflow_by_tool_name
-
-        return get_workflow_by_tool_name("workflow_ebios_rm_assist")
+    # No keyword route from domain or general pages: a question that merely mentions
+    # EBIOS RM goes to the model, which picks workflow_ebios_rm_assist only to run a study.

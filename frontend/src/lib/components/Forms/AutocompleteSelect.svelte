@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { safeTranslate, translateChoiceLabel } from '$lib/utils/i18n';
-	import { fetchAllByIds, fetchAllPages } from '$lib/utils/pagination';
-	import type { CacheLock } from '$lib/utils/types';
+	import { safeTranslate, translateChoiceLabel } from '#lib/utils/i18n.js';
+	import { fetchAllByIds, fetchAllPages } from '#lib/utils/pagination.js';
+	import { findHiddenIds } from '#lib/utils/related-visibility.js';
+	import type { CacheLock } from '#lib/utils/types.js';
 	import { onMount, untrack } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
-	import { getSearchTarget, normalizeSearchString } from '$lib/utils/helpers';
+	import { getSearchTarget, normalizeSearchString } from '#lib/utils/helpers.js';
 	import MultiSelect, { type LoadOptionsParams } from 'svelte-multiselect';
 	import { getContext, onDestroy } from 'svelte';
-	import * as m from '$paraglide/messages.js';
+	import * as m from '#paraglide/messages.js';
 	import { run } from 'svelte/legacy';
 
 	interface Option {
@@ -175,6 +176,8 @@
 	const { value, errors, constraints } = formFieldProxy(form, valuePath);
 
 	const initialValue = resetForm ? undefined : $value;
+	// Set by the form or page that edits an existing object; elsewhere hidden ids are dropped.
+	const formKeepsHiddenLinks = getContext<boolean | undefined>('formKeepsHiddenLinks') ?? false;
 
 	type SelectValue = string | number | undefined;
 
@@ -185,6 +188,9 @@
 			item != null && typeof item === 'object' ? (item.value ?? item.label) : item
 		)
 	);
+	// Ids of the initial value the user cannot see: no option carries them, so they
+	// stay in the value apart from `selected` until the user removes them.
+	let hiddenIds: string[] = $state([]);
 	let isInternalUpdate = false;
 	let optionsLoaded = $state(Boolean(options.length));
 	const default_value = nullable ? null : '';
@@ -330,6 +336,24 @@
 						updateMissingConstraint(field, isMissing);
 					}
 				}
+				// The browsable list can omit a current value the user may still see
+				// (a deactivated owner): resolve it by id so it shows by name, like
+				// lazy mode does, instead of being dropped or counted as hidden
+				// below. Only id-valued fields can be resolved this way.
+				if (!effectiveLazy && !resetForm && optionsValueField === 'id' && !allowUserOptions) {
+					try {
+						await fetchSelectedItems();
+					} catch (error) {
+						console.warn(`Could not resolve the selection from ${optionsEndpoint}:`, error);
+					}
+					// An empty list was flagged above as missing options: the
+					// resolved value means the field has one after all.
+					if (updateMissingConstraint && options.length > 0) {
+						updateMissingConstraint(field, false);
+					}
+				}
+				// Before optionsLoaded: the value sync must see them from its first run.
+				hiddenIds = await detectHiddenIds();
 				optionsLoaded = true;
 			}
 			// Only seed the selection when the user hasn't picked anything yet:
@@ -355,6 +379,17 @@
 		}
 	}
 
+	async function detectHiddenIds(): Promise<string[]> {
+		if (!formKeepsHiddenLinks || fieldContext !== 'form-input' || optionsValueField !== 'id')
+			return [];
+		if (initialValue === undefined || initialValue === null || initialValue === '') return [];
+		const known = new Set(options.map((o) => String(o.value)));
+		const missing = (Array.isArray(initialValue) ? initialValue : [initialValue])
+			.map(String)
+			.filter((id) => !known.has(id));
+		return findHiddenIds(cachedFetch, optionsEndpoint, missing);
+	}
+
 	// fetch with the component's cache mode, for the paging helpers.
 	const cachedFetch: typeof fetch = (input, init) => fetch(input, { cache: browserCache, ...init });
 
@@ -376,23 +411,32 @@
 		// selection and drop what the user just picked.
 		const current = $value ?? initialValue;
 		if (current === undefined || current === null || current === '') return;
-		const ids = Array.isArray(current) ? current : [current];
+		// Eager mode already holds the browsable options: only resolve the rest.
+		const known = new Set(effectiveLazy ? [] : options.map((o) => String(o.value)));
+		const ids = (Array.isArray(current) ? current : [current])
+			.map(String)
+			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
 
 		const lazyBase = effectiveLazy ? autocompleteBase() : undefined;
 		// Chunked and paged: the id list can exceed both the URL length budget
 		// and the server page size, and a truncated hydration would sync a
 		// truncated selection back into the form value (silent data loss).
+		// Actors hide deactivated users from browsing: a lookup by id asks for
+		// them, so a value an object already holds still resolves.
+		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
 		const data = await fetchAllByIds(
 			cachedFetch,
-			buildEndpoint(undefined, lazyBase),
-			ids.map(String)
+			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lazyBase),
+			ids
 		);
 		if (data.length > 0) {
 			const hydrated = processOptions(data);
 			const hydratedValues = new Set(hydrated.map((o) => String(o.value)));
-			// Keep already-selected options the hydration did not return.
-			options = [...selected.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
+			// Keep what is already known: the selection in lazy mode, the full
+			// list in eager mode.
+			const kept = effectiveLazy ? selected : options;
+			options = [...kept.filter((o) => !hydratedValues.has(String(o.value))), ...hydrated];
 		}
 	}
 
@@ -583,6 +627,9 @@
 						: [$value]
 					: []
 			).map(String);
+			// An external change (reset, dependent field) decides the hidden ids too.
+			const keptHidden = untrack(() => hiddenIds).filter((id) => valueArray.includes(id));
+			if (keptHidden.length !== untrack(() => hiddenIds).length) hiddenIds = keptHidden;
 			if (valueArray.length === 0) {
 				selected = [];
 			} else {
@@ -659,19 +706,27 @@
 	});
 
 	run(() => {
+		// A single-value field links one object: picking one replaces the hidden one.
+		if (!multiple && selectedValues.length > 0 && untrack(() => hiddenIds.length > 0)) {
+			hiddenIds = [];
+		}
+	});
+
+	run(() => {
 		// Only update value after options are loaded.
 		// Read $value with untrack so this run() only fires on selected changes (user actions),
 		// not on external form resets — preventing fight-back against programmatic value clears.
+		const nextValues = [...selectedValues, ...hiddenIds];
 		if (
 			!isInternalUpdate &&
 			optionsLoaded &&
 			!arraysEqual(
-				selectedValues,
+				nextValues,
 				untrack(() => $value)
 			)
 		) {
 			isInternalUpdate = true;
-			$value = multiple ? selectedValues : (selectedValues[0] ?? default_value);
+			$value = multiple ? nextValues : (nextValues[0] ?? default_value);
 			handleSelectChange();
 			isInternalUpdate = false;
 		}
@@ -749,13 +804,13 @@
 	{#if $errors && $errors._errors}
 		<div>
 			{#each $errors._errors as error}
-				<p class="text-error-500 text-xs font-medium">{error}</p>
+				<p class="text-error-500 text-xs font-medium">{safeTranslate(error)}</p>
 			{/each}
 		</div>
 	{:else if $errors && $errors.length > 0}
 		<div>
 			{#each $errors as error}
-				<p class="text-error-500 text-xs font-medium">{error}</p>
+				<p class="text-error-500 text-xs font-medium">{safeTranslate(error)}</p>
 			{/each}
 		</div>
 	{/if}
@@ -891,6 +946,25 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
+		{#if hiddenIds.length > 0}
+			<span
+				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
+				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-hidden-links"
+			>
+				<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+				{m.hiddenLinksCount({ count: hiddenIds.length })}
+				{#if !_disabled}
+					<button
+						type="button"
+						aria-label={m.removeHiddenLinks()}
+						title={m.removeHiddenLinks()}
+						onclick={() => (hiddenIds = [])}
+					>
+						<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+					</button>
+				{/if}
+			</span>
+		{/if}
 		{#if isLoading}
 			<svg
 				class="animate-spin h-5 w-5 text-primary-500 loading-spinner"

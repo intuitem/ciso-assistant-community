@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { m } from '$paraglide/messages';
+	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
-	import Anchor from '$lib/components/Anchor/Anchor.svelte';
+	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 
 	interface Props {
 		nodeId: string;
@@ -35,6 +35,8 @@
 				return { label: m.onHold(), classes: 'bg-yellow-100 text-yellow-700' };
 			case 'deprecated':
 				return { label: m.deprecated(), classes: 'bg-red-100 text-red-700' };
+			case 'degraded':
+				return { label: m.degraded(), classes: 'bg-orange-100 text-orange-700' };
 			case 'to_do':
 				return { label: m.toDo(), classes: 'bg-gray-100 text-gray-600' };
 			default:
@@ -156,6 +158,10 @@
 			{/if}
 		</td>
 	</tr>
+	<!-- An assessable requirement can still carry sub-requirements -->
+	{#each children as [childId, childNode], i}
+		<svelte:self nodeId={childId} node={childNode} depth={depth + 1} index={i} />
+	{/each}
 {:else if hasChildren}
 	<!-- Section header -->
 	<tr class="{sectionStyles} print:break-inside-avoid print:break-after-avoid">

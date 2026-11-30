@@ -1,20 +1,24 @@
 <script lang="ts">
-	import { m } from '$paraglide/messages';
-	import { invalidateAll } from '$app/navigation';
-	import { safeTranslate } from '$lib/utils/i18n';
-	import { getToastStore } from '$lib/components/Toast/stores';
+	import { m } from '#paraglide/messages.js';
+	import { refreshAll } from '$app/navigation';
+	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import {
 		getModalStore,
 		type ModalStore,
 		type ModalComponent,
 		type ModalSettings
-	} from '$lib/components/Modals/stores';
-	import BatchActionModal from '$lib/components/Modals/BatchActionModal.svelte';
-	import { applyUnreadCount } from '$lib/utils/stores';
-	import MergeAppliedControlsModal from '$lib/components/Modals/MergeAppliedControlsModal.svelte';
-	import type { BatchActionConfig, TableBatchAction } from '$lib/utils/table';
-	import type { urlModel } from '$lib/utils/types';
+	} from '#lib/components/Modals/stores.js';
+	import BatchActionModal from '#lib/components/Modals/BatchActionModal.svelte';
+	import { applyUnreadCount } from '#lib/utils/stores.js';
+	import MergeAppliedControlsModal from '#lib/components/Modals/MergeAppliedControlsModal.svelte';
+	import MergeLabelsModal from '#lib/components/Modals/MergeLabelsModal.svelte';
+	import ComposeMetricModal from '#lib/components/Modals/ComposeMetricModal.svelte';
+	import BatchMoveFoldersModal from '#lib/components/Modals/BatchMoveFoldersModal.svelte';
+	import type { BatchActionConfig, TableBatchAction } from '#lib/utils/table.js';
+	import type { urlModel } from '#lib/utils/types.js';
 	import type { DataHandler } from '@vincjo/datatables/remote';
+	import { get } from 'svelte/store';
 
 	interface Props {
 		selectedIds: Set<string>;
@@ -77,7 +81,7 @@
 							background: 'preset-filled-success-500'
 						});
 						handler.invalidate();
-						await invalidateAll();
+						await refreshAll();
 						onClearSelection();
 					} catch (e) {
 						console.error('Parent batch action failed', e);
@@ -87,6 +91,21 @@
 						});
 					}
 				}
+			});
+			return;
+		}
+
+		if (action.type === 'compose') {
+			if (action.maxSelection !== undefined && count > action.maxSelection) {
+				toastStore.trigger({
+					message: m.composeMaxSelection({ n: action.maxSelection }),
+					background: 'preset-filled-warning-500'
+				});
+				return;
+			}
+			modalStore.trigger({
+				type: 'component',
+				component: { ref: ComposeMetricModal, props: { instanceIds: ids } }
 			});
 			return;
 		}
@@ -108,6 +127,22 @@
 				});
 				return;
 			}
+			if (URLModel === 'filtering-labels') {
+				modalStore.trigger({
+					type: 'component',
+					component: {
+						ref: MergeLabelsModal,
+						props: {
+							labels: get(handler.getRows())
+								.map((r: any) => r.meta)
+								.filter((row: any) => selectedIds.has(row?.id)),
+							handler,
+							onClearSelection
+						}
+					}
+				});
+				return;
+			}
 			const modal: ModalSettings = {
 				type: 'component',
 				component: {
@@ -125,77 +160,81 @@
 			return;
 		}
 
-		const modalComponent: ModalComponent = {
-			ref: BatchActionModal,
-			props: {
-				actionType: action.type,
-				count,
-				optionsEndpoint: action.optionsEndpoint,
-				enableDoubleDash: action.enableDoubleDash ?? false,
-				multiSelect: action.multiSelect ?? false,
-				inputType: action.inputType,
-				confirmMessage: action.confirmMessage,
-				fixedValue: action.value,
-				onConfirm: async (value?: string | string[]) => {
-					try {
-						const res = await fetch(`/${URLModel}/batch-action`, {
-							method: 'POST',
-							headers: { 'Content-Type': 'application/json' },
-							body: JSON.stringify({
-								action: action.type,
-								ids,
-								field: action.field ?? null,
-								value: value ?? null
-							})
-						});
+		const onConfirm = async (value?: string | string[]) => {
+			try {
+				const res = await fetch(`/${URLModel}/batch-action`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						action: action.type,
+						ids,
+						field: action.field ?? null,
+						value: value ?? null
+					})
+				});
 
-						if (!res.ok) {
-							toastStore.trigger({
-								message: m.batchActionAllFailed({ count }),
-								background: 'preset-filled-error-500'
-							});
-							return;
-						}
-
-						const result = await res.json();
-						// Any endpoint reporting an unread count updates the badge.
-						applyUnreadCount(result);
-						const succeededCount = result.succeeded?.length ?? 0;
-						const failedCount = result.failed?.length ?? 0;
-
-						if (failedCount === 0) {
-							toastStore.trigger({
-								message: m.batchActionSuccess({ count: succeededCount }),
-								background: 'preset-filled-success-500'
-							});
-						} else if (succeededCount === 0) {
-							toastStore.trigger({
-								message: m.batchActionAllFailed({ count: failedCount }),
-								background: 'preset-filled-error-500'
-							});
-						} else {
-							toastStore.trigger({
-								message: m.batchActionPartialSuccess({
-									succeeded: succeededCount,
-									failed: failedCount
-								}),
-								background: 'preset-filled-warning-500'
-							});
-						}
-
-						handler.invalidate();
-						await invalidateAll();
-						onClearSelection();
-					} catch (e) {
-						console.error('Batch action failed', e);
-						toastStore.trigger({
-							message: m.batchActionAllFailed({ count }),
-							background: 'preset-filled-error-500'
-						});
-					}
+				if (!res.ok) {
+					toastStore.trigger({
+						message: m.batchActionAllFailed({ count }),
+						background: 'preset-filled-error-500'
+					});
+					return;
 				}
+
+				const result = await res.json();
+				// Any endpoint reporting an unread count updates the badge.
+				applyUnreadCount(result);
+				const succeededCount = result.succeeded?.length ?? 0;
+				const failedCount = result.failed?.length ?? 0;
+
+				if (failedCount === 0) {
+					toastStore.trigger({
+						message: m.batchActionSuccess({ count: succeededCount }),
+						background: 'preset-filled-success-500'
+					});
+				} else if (succeededCount === 0) {
+					toastStore.trigger({
+						message: m.batchActionAllFailed({ count: failedCount }),
+						background: 'preset-filled-error-500'
+					});
+				} else {
+					toastStore.trigger({
+						message: m.batchActionPartialSuccess({
+							succeeded: succeededCount,
+							failed: failedCount
+						}),
+						background: 'preset-filled-warning-500'
+					});
+				}
+
+				handler.invalidate();
+				await refreshAll();
+				onClearSelection();
+			} catch (e) {
+				console.error('Batch action failed', e);
+				toastStore.trigger({
+					message: m.batchActionAllFailed({ count }),
+					background: 'preset-filled-error-500'
+				});
 			}
 		};
+
+		const modalComponent: ModalComponent = action.moveFolders
+			? { ref: BatchMoveFoldersModal, props: { ids, onConfirm } }
+			: {
+					ref: BatchActionModal,
+					props: {
+						actionType: action.type,
+						count,
+						optionsEndpoint: action.optionsEndpoint,
+						enableDoubleDash: action.enableDoubleDash ?? false,
+						multiSelect: action.multiSelect ?? false,
+						inputType: action.inputType,
+						confirmMessage: action.confirmMessage,
+						fixedValue: action.value,
+						onConfirm
+					}
+				};
 
 		const title = action.type === 'delete' ? m.delete() : safeTranslate(action.label);
 

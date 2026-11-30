@@ -1,28 +1,29 @@
 <script lang="ts">
-	import { m } from '$paraglide/messages';
+	import { m } from '#paraglide/messages.js';
 	import { onMount, onDestroy } from 'svelte';
-	import DiffViewer from '$lib/components/PolicyEditor/DiffViewer.svelte';
-	import MarkdownRenderer from '$lib/components/MarkdownRenderer.svelte';
+	import DiffViewer from '#lib/components/PolicyEditor/DiffViewer.svelte';
+	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import DocumentReferencesPanel from './DocumentReferencesPanel.svelte';
 	import DocumentLinkModal from './DocumentLinkModal.svelte';
-	import { documentTypeLabel } from '$lib/utils/documentTypes';
-	import { fetchAllPages } from '$lib/utils/pagination';
+	import { documentTypeLabel } from '#lib/utils/documentTypes.js';
+	import { fetchAllPages } from '#lib/utils/pagination.js';
 	import {
 		pickWorkingRevision,
 		pickInForceRevisionToShow,
 		APPROVED_REVISION_STATUSES
-	} from '$lib/utils/documentRevisions';
-	import PromptConfirmModal from '$lib/components/Modals/PromptConfirmModal.svelte';
+	} from '#lib/utils/documentRevisions.js';
+	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
 		getModalStore,
 		type ModalComponent,
 		type ModalSettings,
 		type ModalStore
-	} from '$lib/components/Modals/stores';
-	import { LOCALE_MAP } from '$lib/utils/locales';
-	import { getToastStore } from '$lib/components/Toast/stores';
+	} from '#lib/components/Modals/stores.js';
+	import { LOCALE_MAP } from '#lib/utils/locales.js';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { page } from '$app/state';
-	import { canPerformActionOnObject } from '$lib/utils/access-control';
+	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 
 	interface Props {
 		parent: any;
@@ -166,7 +167,9 @@
 			.clone()
 			.json()
 			.catch(() => null);
-		notifyError(data?.detail || data?.error || data?.message || m.error());
+		notifyError(
+			data?.detail || (data?.error && safeTranslate(data.error)) || data?.message || m.error()
+		);
 	}
 
 	// Callers only branch on res.ok, so a refused transition would fail silently.
@@ -225,6 +228,12 @@
 		};
 		if (templateId) {
 			body.template_used = templateId;
+		}
+		// Translations start their own history at 1.
+		if (!locale) {
+			const v = initialVersion;
+			if (!Number.isInteger(v) || v < 1 || v > 9999) return notifyError(m.initialVersionInvalid());
+			body.initial_version = v;
 		}
 
 		const res = await proxyPost(body);
@@ -303,6 +312,7 @@
 	}
 
 	let addingTranslationLocale = $state('');
+	let initialVersion = $state(1);
 	let newTranslationLocale = $state('');
 
 	async function refreshData() {
@@ -1148,6 +1158,21 @@
 						{/if}
 						<span class="uppercase">{addingTranslationLocale}</span>
 					</div>
+				{/if}
+
+				{#if !addingTranslationLocale}
+					<label class="label mb-3 max-w-xs">
+						<span class="text-sm font-medium">{m.initialVersion()}</span>
+						<input
+							type="number"
+							min="1"
+							max="9999"
+							step="1"
+							class="input"
+							bind:value={initialVersion}
+						/>
+						<span class="text-xs text-surface-500">{m.initialVersionHelpText()}</span>
+					</label>
 				{/if}
 
 				{#if templates.length > 8}

@@ -101,14 +101,14 @@ most likely because the initialization took longer than expected. Make sure you 
 
 ### Update the backend healthcheck in your docker-compose
 
-The backend image now runs on a hardened base. `curl` is still installed for the time being, so an existing healthcheck keeps working, but it will be removed in a future release. If you maintain your own `docker-compose.yml`, replace the `healthcheck` of the `backend` service now:
+The backend image now runs on a hardened base. `curl` is still installed for the time being, so an existing healthcheck keeps working, but it will be removed in a future release. If you maintain your own `docker-compose.yml`, or generated `config/docker-compose-custom.yml` with `config/make_config.py` before this change, replace the `test` line of the `backend` service's `healthcheck` in the file you actually start, and keep its other settings (`interval`, `retries`, `start_period`) as they are:
 
 ```yaml
 healthcheck:
   test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
 ```
 
-then run `docker compose up -d`. The check uses the Python standard library, which is always present in the image.
+then run `docker compose up -d` (for a generated config, `docker compose -f docker-compose-custom.yml up -d` from `config/`). The check uses the Python standard library, which is always present in the image.
 
 If you skip this and `curl` is gone from a later image, the healthcheck fails on every attempt and nothing else comes up, because `frontend`, `caddy`, `huey` and `mcp` all wait for the backend to be healthy:
 
@@ -121,6 +121,16 @@ You can confirm that case from the health log, which shows `curl: not found`:
 ```bash
 docker inspect --format '{{json .State.Health}}' backend
 ```
+
+### All users are locked out
+
+Login rate limiting relies on your reverse proxy passing the client IP address. If you enabled the optional `memcached` container and it is stopped, every login is refused, even with the correct password, until it is back. Users who are already logged in can keep working, except for actions that ask for their password again:
+
+```
+docker compose up -d memcached
+```
+
+If all users are blocked at the same time after a few wrong passwords, the backend probably sees the same IP address for everyone. See [Shared cache and login rate limiting](shared-cache.md#troubleshooting).
 
 ### Don't want / Can't run the init script
 
@@ -139,9 +149,14 @@ wait for the init to finish and then trigger the first user creation manually:
 docker compose exec backend uv run python manage.py createsuperuser
 ```
 
-### "Payload too large" when uploading a file to the frontend
+### What is the maximum attachment size? ("Payload too large" when uploading a file)
 
-By default, the `BODY_SIZE_LIMIT` environment variable is set to 50 MB in the frontend Dockerfile:
+The maximum attachment size is 50 MB by default. Two settings enforce it, and both must be raised to upload larger files:
+
+* `BODY_SIZE_LIMIT` on the frontend, in bytes (default `50000000`). A larger file is refused with "Payload too large".
+* `ATTACHMENT_MAX_SIZE_MB` on the backend, in MB (default `50`). A larger file is refused with "The maximum file size that can be uploaded is 50 MB".
+
+The frontend default is set in its Dockerfile:
 
 ```docker
 # frontend/Dockerfile
@@ -149,7 +164,7 @@ By default, the `BODY_SIZE_LIMIT` environment variable is set to 50 MB in the fr
 ENV BODY_SIZE_LIMIT=50000000
 ```
 
-In order to upload larger files, this value must be increased. How to do so depends on you rmode of deployment. Here are relevant docs:
+For example, to allow files up to 200 MB, set `BODY_SIZE_LIMIT=200000000` on the frontend and `ATTACHMENT_MAX_SIZE_MB=200` on the backend and the Huey worker. How to set environment variables depends on your mode of deployment. Here are relevant docs:
 
 * [https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/)
 * [https://helm.sh/docs/helm/helm\_env/](https://helm.sh/docs/helm/helm_env/)
@@ -158,3 +173,7 @@ In order to upload larger files, this value must be increased. How to do so depe
 {% hint style="info" %}
 If you use helm, this value is overwritten by the `bodySizeLimit`  variable. Note the camel case here.
 {% endhint %}
+
+### "URL must point to a public address" for a service on my network
+
+The backend refuses private, loopback and internal addresses by default. Set `ALLOW_PRIVATE_NETWORK_REQUESTS=True` on both the backend and the Huey worker. See [Reaching services on a private network](private-network-requests.md) for the features it covers and its security impact.

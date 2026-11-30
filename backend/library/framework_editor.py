@@ -27,7 +27,7 @@ import re
 
 from core.quick_form_scoring import PAGE_AGGREGATIONS
 from core.utils import extract_node_id
-from library.builder import BuilderError, rebase_tree, urn_safe_leaf
+from library.builder import BuilderError, highest_index, rebase_tree, urn_safe_leaf
 
 # Node keys owned by the editor: everything else on an existing node is
 # preserved verbatim across a save.
@@ -43,6 +43,7 @@ EDITOR_NODE_KEYS = {
     "visibility_expression",
     "aggregation",
     "typical_evidence",
+    "evidence_required",
     "weight",
     "importance",
     "display_mode",
@@ -67,6 +68,14 @@ EDITOR_FRAMEWORK_KEYS = {
     "outcomes_definition",
     "field_visibility",
 }
+
+# Audit defaults the editor sets. Not in EDITOR_FRAMEWORK_KEYS: a payload
+# without them (older client) keeps the document's values.
+EDITOR_SCORING_KEYS = (
+    "score_calculation_method",
+    "anchor_na_to_target",
+    "target_score",
+)
 
 QUESTION_KEYS = {
     "type",
@@ -156,6 +165,11 @@ def framework_to_editor_doc(framework: dict, *, locale: str = "en") -> dict:
         ),
         "outcomes_definition": framework.get("outcomes_definition"),
         "field_visibility": framework.get("field_visibility") or {},
+        "score_calculation_method": framework.get(
+            "score_calculation_method", "average"
+        ),
+        "anchor_na_to_target": bool(framework.get("anchor_na_to_target")),
+        "target_score": framework.get("target_score"),
         "urn_namespace": urn.split(":")[1] if urn.startswith("urn:") else "custom",
         "ref_id": framework.get("ref_id"),
     }
@@ -181,6 +195,7 @@ def framework_to_editor_doc(framework: dict, *, locale: str = "en") -> dict:
                 "visibility_expression": node.get("visibility_expression"),
                 "aggregation": node.get("aggregation"),
                 "typical_evidence": node.get("typical_evidence"),
+                "evidence_required": bool(node.get("evidence_required")),
                 "weight": node.get("weight", 1),
                 "importance": node.get("importance"),
                 "display_mode": node.get("display_mode", "default"),
@@ -269,6 +284,29 @@ def _clean(mapping: dict) -> dict:
     return {key: value for key, value in mapping.items() if value is not None}
 
 
+def _apply_scoring_defaults(framework: dict, meta: dict) -> None:
+    """Write the editor's audit defaults, leaving out what it clears."""
+    if "score_calculation_method" in meta:
+        from core.models import ComplianceAssessment
+
+        method = meta["score_calculation_method"]
+        if method not in ComplianceAssessment.CalculationMethod.values:
+            raise BuilderError("Unknown score calculation method")
+    target = meta.get("target_score")
+    if target is not None and (
+        isinstance(target, bool) or not isinstance(target, (int, float))
+    ):
+        raise BuilderError("The target score must be a number")
+    anchor = meta.get("anchor_na_to_target")
+    if anchor is not None and not isinstance(anchor, bool):
+        raise BuilderError("Anchoring N/A to the target must be true or false")
+    for key in EDITOR_SCORING_KEYS:
+        if key in meta:
+            framework.pop(key, None)
+            if meta[key] is not None and meta[key] is not False:
+                framework[key] = meta[key]
+
+
 def editor_doc_to_framework_object(
     editor_doc: dict,
     *,
@@ -327,16 +365,19 @@ def editor_doc_to_framework_object(
                 taken_leaves.add(leaf)
 
     minted = []
-    for index, node in enumerate(doc_nodes):
+    for node in doc_nodes:
         node_id = str(node.get("id") or "").lower()
         node_urn = str(node.get("urn") or "").lower()
         if node_urn and node_urn in existing_nodes:
             canonical = node_urn
         else:
-            leaf = (
-                urn_safe_leaf(node.get("ref_id") or "")
-                or urn_safe_leaf(node.get("name") or "")
-                or f"node{index + 1}"
+            # A node without a ref_id gets node{N}, never its name slug: a
+            # 200-char name would blow the URN length budget (see the ADR).
+            # N is the highest already used + 1, not the node's position: a
+            # deleted node's URN must not be revived for new content, or an
+            # audit's answers would follow it.
+            leaf = urn_safe_leaf(node.get("ref_id") or "") or (
+                f"node{highest_index(existing_nodes.keys() | set(minted), f'{base}:node') + 1}"
             )
             canonical = f"{base}:{_dedup_leaf(leaf, taken_leaves)}"
             if node_urn:
@@ -376,7 +417,10 @@ def editor_doc_to_framework_object(
         if q_urn and q_urn in existing_question_urns and q_urn not in claimed:
             claimed.add(q_urn)
         else:
-            leaf = urn_safe_leaf(question.get("ref_id") or "") or str(len(claimed) + 1)
+            leaf = urn_safe_leaf(question.get("ref_id") or "") or str(
+                highest_index(existing_question_urns | claimed, f"{node_urn}:question:")
+                + 1
+            )
             candidate = f"{node_urn}:question:{leaf}"
             suffix = 2
             while candidate in existing_question_urns or candidate in claimed:
@@ -400,7 +444,7 @@ def editor_doc_to_framework_object(
 
         q_choices = []
         claimed_choices: set = set()
-        next_index = 1
+        next_index = highest_index(existing_choice_urns, f"{q_urn}:choice:") + 1
         seen_choice_ids = set()
         for choice in raw_choices:
             choice_key = id(choice)
@@ -529,6 +573,13 @@ def editor_doc_to_framework_object(
             )
         if aggregation and aggregation != "sum":
             node_dict["aggregation"] = aggregation
+        evidence_required = (
+            node.get("evidence_required")
+            if "evidence_required" in node
+            else (previous or {}).get("evidence_required")
+        )
+        if evidence_required is True:
+            node_dict["evidence_required"] = True
         node_questions = questions_by_node.get(canonical)
         if node_questions:
             node_dict["questions"] = node_questions
@@ -599,6 +650,7 @@ def editor_doc_to_framework_object(
             }
         )
     )
+    _apply_scoring_defaults(framework, meta)
     if meta.get("ref_id"):
         framework["ref_id"] = meta["ref_id"]
     framework["urn"] = framework_urn

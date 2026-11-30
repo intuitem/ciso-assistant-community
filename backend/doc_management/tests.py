@@ -1,5 +1,6 @@
 """Integration coverage for SSRF guard wiring in doc_management."""
 
+from datetime import UTC, datetime
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -19,12 +20,13 @@ from doc_management.serializers import (
     DocumentContainerReadSerializer,
     ManagedDocumentWriteSerializer,
 )
-from core.views import BaseModelViewSet
+from doc_management.access import PublishedReadMixin
 from doc_management.views import (
     DocumentContainerViewSet,
     DocumentRevisionViewSet,
     _safe_url_fetcher,
 )
+from global_settings.models import GlobalSettings
 from iam.models import Folder, User
 
 
@@ -300,6 +302,17 @@ class TestContainerGrouping:
         html = DocumentRevisionViewSet()._resolve_document_html(rev, {"title": "T"})
         assert "OVERRIDE-MARKER" not in html
 
+    def test_initial_version_sets_first_revision_number(self):
+        folder = Folder.objects.create(
+            name="IV", parent_folder=Folder.get_root_folder()
+        )
+        doc = self._create(folder=str(folder.id), locale="en", initial_version=4)
+        assert doc.current_revision.version_number == 4
+        default = self._create(folder=str(folder.id), locale="en")
+        assert default.current_revision.version_number == 1
+        with pytest.raises(Exception):
+            self._create(folder=str(folder.id), locale="en", initial_version=0)
+
     def test_linked_document_revision(self):
         folder = Folder.objects.create(
             name="LK", parent_folder=Folder.get_root_folder()
@@ -363,6 +376,53 @@ class TestPdfApproverRow:
     def test_validated_revision_names_its_approver(self):
         rev = self._revision(DocumentRevision.Status.VALIDATED)
         assert self._reviewer_name(rev) == str(rev.reviewer)
+
+
+@pytest.mark.django_db
+class TestPdfDatesInReportTimezone:
+    """The PDF prints local days in the report time zone: 23:30 UTC on 1 July is
+    already 2 July in Paris."""
+
+    LATE_EVENING_UTC = datetime(2026, 7, 1, 23, 30, tzinfo=UTC)
+
+    def _dates(self, report_timezone):
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {**(settings.value or {}), "report_timezone": report_timezone}
+        settings.save()
+        folder = Folder.objects.create(
+            name="PDF-dates", parent_folder=Folder.get_root_folder()
+        )
+        s = ManagedDocumentWriteSerializer(
+            data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
+            context={},
+        )
+        s.is_valid(raise_exception=True)
+        rev = s.save().revisions.first()
+        DocumentRevision.objects.filter(pk=rev.pk).update(
+            published_at=self.LATE_EVENING_UTC
+        )
+        rev.refresh_from_db()
+        user = User.objects.create_user(email="pdf-dates@test.com")
+
+        view = DocumentRevisionViewSet()
+        captured = {}
+
+        def capture(revision, context):
+            captured.update(context)
+            return "<html></html>"
+
+        view._resolve_document_html = capture
+        with patch(
+            "doc_management.views.timezone.now", return_value=self.LATE_EVENING_UTC
+        ):
+            view._render_pdf_bytes(rev, user)
+        return captured["published_at"], captured["date"]
+
+    def test_dates_are_local_days_in_the_report_time_zone(self):
+        assert self._dates("Europe/Paris") == ("2026-07-02", "2026-07-02")
+
+    def test_dates_stay_utc_days_by_default(self):
+        assert self._dates("UTC") == ("2026-07-01", "2026-07-01")
 
 
 @pytest.mark.django_db
@@ -499,7 +559,7 @@ class TestCatalogQueryCount:
             folder__name__startswith=f"CAT-{batch}"
         )
         view = DocumentContainerViewSet()
-        with patch.object(BaseModelViewSet, "get_queryset", return_value=scoped):
+        with patch.object(PublishedReadMixin, "get_queryset", return_value=scoped):
             with CaptureQueriesContext(connection) as ctx:
                 response = view.catalog(request=None)
         assert len(response.data) == count
@@ -509,3 +569,29 @@ class TestCatalogQueryCount:
 
     def test_catalog_does_not_query_per_published_revision(self):
         assert self._revision_queries(3) == self._revision_queries(1)
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        (None, 1),
+        ("", 1),
+        (4, 4),
+        ("4", 4),
+        (9999, 9999),
+        (0, None),
+        ("0", None),
+        (2.5, None),
+        ("2.5", None),
+        (True, None),
+        (10000, None),
+        ("abc", None),
+    ],
+)
+def test_upload_link_initial_version_parsing(raw, expected):
+    from types import SimpleNamespace
+
+    from doc_management.views import _initial_version
+
+    data = {} if raw is None else {"initial_version": raw}
+    assert _initial_version(SimpleNamespace(data=data)) == expected
