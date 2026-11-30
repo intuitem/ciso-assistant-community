@@ -2563,7 +2563,8 @@ def send_quick_form_reopened_notification(response_id):
     )
 
 
-@task(retries=3, retry_delay=60)
+# Five minutes apart, so a burst that hit a TSA rate limit has drained.
+@task(retries=3, retry_delay=300)
 def timestamp_evidence_revision(revision_id):
     """Fetch an RFC 3161 timestamp for a revision's attachment hash.
 
@@ -2592,6 +2593,15 @@ def timestamp_evidence_revision(revision_id):
             "Evidence timestamp refused", revision_id=str(revision_id), error=str(exc)
         )
         return
+    except Exception as exc:
+        # Huey retries; once retries run out, `manage.py timestamp_evidence`
+        # queues every revision still without a timestamp.
+        logger.warning(
+            "Evidence timestamp failed, will retry",
+            revision_id=str(revision_id),
+            error=str(exc),
+        )
+        raise
     # The hash filter drops the token if the file changed in the meantime.
     # The null filter keeps the first token if two tasks ran for one revision.
     EvidenceRevision.objects.filter(
