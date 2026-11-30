@@ -149,7 +149,8 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
         `email_verified` (standard) and `xms_edov` (Microsoft Entra ID) are read
         from every claim source. An explicit false anywhere rejects the login.
-        An explicit true accepts it. No claim at all is accepted only when the
+        An explicit true accepts it, and so does 1, which some IdPs send in
+        place of the boolean. No claim at all is accepted only when the
         operator enabled "trust email without verification claim" for this
         provider, which Entra ID tenants need because Entra emits neither claim
         by default. Anything else present is not proof and is rejected rather
@@ -168,7 +169,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             if claim in source
         ]
         if verdicts:
-            if all(verdict == "true" for verdict in verdicts):
+            if all(verdict in ("true", "1") for verdict in verdicts):
                 return True
             logger.error(
                 "pre_social_login: IdP does not vouch for the email, refusing login",

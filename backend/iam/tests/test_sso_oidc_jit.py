@@ -90,6 +90,11 @@ class TestOIDCPreSSOMainBehavior:
         [
             {"email": "alice@example.com", "email_verified": True},
             {"userinfo": {"email": "alice@example.com", "email_verified": "true"}},
+            {"email": "alice@example.com", "email_verified": "True"},
+            # some IdPs send a number in place of the boolean
+            {"email": "alice@example.com", "email_verified": 1},
+            {"id_token": {"email": "alice@example.com", "email_verified": "1"}},
+            {"id_token": {"email": "alice@example.com", "xms_edov": 1}},
         ],
     )
     def test_true_email_verified_is_linked(self, extra_data):
@@ -186,6 +191,8 @@ class TestOIDCEmailVerification:
             {"userinfo": {"email": "alice@example.com", "email_verified": False}},
             {"email": "alice@example.com", "id_token": {"email_verified": False}},
             {"email": "alice@example.com", "xms_edov": False},
+            {"email": "alice@example.com", "email_verified": 0},
+            {"email": "alice@example.com", "email_verified": "0"},
             # userinfo vouches, the id_token does not: the refusal wins
             {
                 "userinfo": {"email": "alice@example.com", "email_verified": True},
