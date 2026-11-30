@@ -44,6 +44,21 @@
 
 	let { data, form }: Props = $props();
 
+	/** Applied control statuses meaning "not implemented yet" ('--' is "Undefined"). */
+	const PENDING_CONTROL_STATUSES = ['to_do', 'in_progress', 'on_hold', '--'];
+
+	const lateExtraControlsCount = $derived.by(() => {
+		const target: string | null = data.scenario.target_treatment_date;
+		if (target === null) {
+			return 0;
+		};
+
+		return data.scenario.applied_controls.filter(
+			({ eta, status }: { eta: string | null; status: string }) =>
+				PENDING_CONTROL_STATUSES.includes(status) && eta !== null && eta > target
+		).length;
+	});
+
 	const modalStore: ModalStore = getModalStore();
 
 	let relationsOpen = $state(false);
@@ -561,10 +576,10 @@
 			<h4 class="h4 font-semibold">{m.residualRisk()}</h4>
 			<p class="flex items-center gap-2 text-sm font-semibold text-surface-400-600">
 				{m.extraAppliedControls()}
-				{#if data.scenario.late_extra_controls_count > 0}
+				{#if lateExtraControlsCount > 0}
 					<span class="badge preset-tonal-warning text-xs">
 						<i class="fa-solid fa-triangle-exclamation mr-1"></i>
-						{m.controlsEtaAfterTargetDate({ count: data.scenario.late_extra_controls_count })}
+						{m.controlsEtaAfterTargetDate({ count: lateExtraControlsCount })}
 					</span>
 				{/if}
 			</p>
