@@ -864,6 +864,7 @@
 					label={m.evidenceFourEyes()}
 					helpText={m.evidenceFourEyesHelpText()}
 				/>
+				<TextField {form} field="tsa_url" label={m.tsaUrl()} helpText={m.tsaUrlHelpText()} />
 				<Checkbox
 					{form}
 					field="auto_lock_overdue_assessments"

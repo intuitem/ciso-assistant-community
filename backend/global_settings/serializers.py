@@ -122,6 +122,7 @@ GENERAL_SETTINGS_KEYS = [
     "documentation_score_first",
     "use_risk_category_label",
     "disabled_email_templates",
+    "tsa_url",
 ]
 
 LLM_URL_DEFAULTS = {
@@ -198,6 +199,38 @@ def _normalize_organisation_score_scale(value):
     }
 
 
+def _validate_tsa_url(value):
+    """RFC 3161 TSAs commonly serve plain http: the reply is signed itself."""
+    if not isinstance(value, str):
+        raise serializers.ValidationError({"tsa_url": "URL must be a string."})
+    value = value.strip()
+    parsed = urlparse(value)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must use http or https scheme."}
+        )
+    if "#" in value:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must not contain a fragment (#)."}
+        )
+    if parsed.username or parsed.password:
+        # General settings are readable by every user: no credentials in here.
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must not contain a username or password."}
+        )
+    try:
+        assert_public_url_unless_dev(value, allowed_schemes=("http", "https"))
+    except BlockedRequestError:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must point to a public address."}
+        )
+    except DnsLookupError:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL hostname could not be resolved."}
+        )
+    return value
+
+
 class GeneralSettingsSerializer(serializers.ModelSerializer):
     conversion_rate = serializers.FloatField(
         write_only=True, required=False, default=1.0
@@ -259,6 +292,10 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                         raise serializers.ValidationError(
                             {key: "URL hostname could not be resolved."}
                         )
+            # The form sends every key: re-checking an unchanged URL would let a
+            # DNS hiccup block saving any other setting.
+            if key == "tsa_url" and value and value != (instance.value or {}).get(key):
+                validated_data["value"][key] = _validate_tsa_url(value)
             # Validate builtin_metrics_retention_days minimum value
             if key == "organisation_score_scale":
                 validated_data["value"][key] = _normalize_organisation_score_scale(

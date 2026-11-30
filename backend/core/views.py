@@ -13549,6 +13549,28 @@ class EvidenceRevisionViewSet(BaseModelViewSet):
                 )
         return response
 
+    @action(methods=["get"], detail=True)
+    def timestamp_token(self, request, pk):
+        """The RFC 3161 reply for the attachment, checkable offline with
+        `openssl ts -verify -data <file> -in <file>.tsr -CAfile <tsa-root>`."""
+        object_ids_view = RoleAssignment.get_viewable_object_ids(
+            request.user, EvidenceRevision
+        )
+        if UUID(pk) not in object_ids_view:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        revision = self.get_object()
+        if not revision.timestamp_token:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        return HttpResponse(
+            bytes(revision.timestamp_token),
+            content_type="application/timestamp-reply",
+            headers={
+                "Content-Disposition": safe_filename_header(
+                    "attachment", f"{revision.filename()}.tsr"
+                )
+            },
+        )
+
     @action(methods=["post"], detail=True)
     def delete_attachment(self, request, pk):
         object_ids_delete = RoleAssignment.get_deletable_object_ids(

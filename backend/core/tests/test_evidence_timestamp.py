@@ -1,0 +1,287 @@
+"""RFC 3161 timestamps on evidence attachments.
+
+fixtures/timestamp/reply.tsr is a real TimeStampResp from a throwaway test TSA
+(root in test-tsa-root.pem) for the 4 bytes b"test", nonce 0x6C74A77F3F4F9EBE.
+`openssl ts -verify -data <(printf test) -in reply.tsr -CAfile test-tsa-root.pem`
+prints "Verification: OK".
+"""
+
+import hashlib
+from datetime import timezone
+from pathlib import Path
+from unittest import mock
+
+import pytest
+from asn1crypto import tsp
+from django.core.files.base import ContentFile
+from knox.models import AuthToken
+from rest_framework import serializers as drf_serializers
+from rest_framework.test import APIClient
+
+from core.apps import startup
+from core.models import Evidence, EvidenceRevision
+from core.tasks import timestamp_evidence_revision
+from core.timestamping import TimestampError, build_request, check_response
+from global_settings.models import GlobalSettings
+from global_settings.serializers import GeneralSettingsSerializer
+from iam.models import Folder, User, UserGroup
+
+FIXTURES = Path(__file__).parent / "fixtures" / "timestamp"
+REPLY = (FIXTURES / "reply.tsr").read_bytes()
+DATA = b"test"
+DIGEST = hashlib.sha256(DATA).hexdigest()
+NONCE = 0x6C74A77F3F4F9EBE
+TSA_URL = "http://tsa.example.com/tsr"
+
+
+@pytest.fixture
+def app_config():
+    startup(sender=None)
+
+
+@pytest.fixture
+def general(app_config):
+    general, _ = GlobalSettings.objects.get_or_create(name="general")
+    return general
+
+
+@pytest.fixture
+def tsa_enabled(general):
+    general.value = {**(general.value or {}), "tsa_url": TSA_URL}
+    general.save()
+
+
+@pytest.fixture
+def evidence(app_config, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    root = Folder.objects.get(content_type=Folder.ContentType.ROOT)
+    folder = Folder.objects.create(name="folder-timestamp", parent_folder=root)
+    return Evidence.objects.create(name="Timestamped evidence", folder=folder)
+
+
+def _revision(evidence, content=DATA):
+    return EvidenceRevision.objects.create(
+        evidence=evidence, attachment=ContentFile(content, name="proof.txt")
+    )
+
+
+def _fake_tsa(reply=REPLY, status_code=200):
+    response = mock.MagicMock(status_code=status_code)
+    response.__enter__.return_value = response
+    response.raw.read.side_effect = [reply, b""]
+    return response
+
+
+def _rejection():
+    """A TimeStampResp without token. asn1crypto refuses to build one (it
+    marks the token required), so wrap the status in a SEQUENCE by hand."""
+    status = tsp.PKIStatusInfo(
+        {"status": "rejection", "status_string": ["bad request"]}
+    ).dump()
+    return bytes([0x30, len(status)]) + status
+
+
+class TestRequestAndResponse:
+    def test_request_carries_digest_and_nonce(self):
+        raw, nonce = build_request(DIGEST)
+        request = tsp.TimeStampReq.load(raw)
+        imprint = request["message_imprint"]
+        assert imprint["hash_algorithm"]["algorithm"].native == "sha256"
+        assert imprint["hashed_message"].native.hex() == DIGEST
+        assert request["nonce"].native == nonce
+        assert request["cert_req"].native is True
+
+    def test_request_rejects_a_non_sha256_digest(self):
+        with pytest.raises(ValueError):
+            build_request("abcd")
+
+    def test_valid_reply_gives_the_tsa_time(self):
+        gen_time = check_response(REPLY, DIGEST, NONCE)
+        assert gen_time.tzinfo == timezone.utc
+
+    def test_reply_for_another_digest_is_refused(self):
+        with pytest.raises(TimestampError, match="different digest"):
+            check_response(REPLY, hashlib.sha256(b"other").hexdigest(), NONCE)
+
+    def test_reply_with_another_nonce_is_refused(self):
+        with pytest.raises(TimestampError, match="nonce"):
+            check_response(REPLY, DIGEST, NONCE + 1)
+
+    def test_rejection_is_refused(self):
+        with pytest.raises(TimestampError, match="rejection"):
+            check_response(_rejection(), DIGEST, None)
+
+    def test_garbage_is_refused(self):
+        with pytest.raises(TimestampError, match="Unreadable"):
+            check_response(b"<html>not a timestamp</html>", DIGEST, None)
+
+
+@pytest.mark.django_db
+class TestTsaUrlSetting:
+    def _update(self, general, url):
+        GeneralSettingsSerializer().update(general, {"value": {"tsa_url": url}})
+
+    def test_empty_disables(self, general):
+        self._update(general, "")
+        general.refresh_from_db()
+        assert general.value["tsa_url"] == ""
+
+    def test_plain_http_is_accepted(self, general):
+        with mock.patch("global_settings.serializers.assert_public_url_unless_dev"):
+            self._update(general, f"  {TSA_URL} ")
+        general.refresh_from_db()
+        assert general.value["tsa_url"] == TSA_URL
+
+    @pytest.mark.parametrize(
+        "url",
+        ["ftp://tsa.example.com/", "tsa.example.com", "http://tsa.example.com/#x"],
+    )
+    def test_malformed_url_is_rejected(self, general, url):
+        with pytest.raises(drf_serializers.ValidationError):
+            self._update(general, url)
+
+    def test_private_address_is_rejected(self, general):
+        with pytest.raises(drf_serializers.ValidationError, match="public"):
+            self._update(general, "http://127.0.0.1/tsr")
+
+
+@pytest.mark.django_db
+class TestScheduling:
+    def test_no_tsa_url_queues_nothing(self, general, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f: f()):
+                _revision(evidence)
+        task.assert_not_called()
+
+    def test_new_file_queues_a_timestamp(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f: f()):
+                revision = _revision(evidence)
+        task.assert_called_once_with(revision.pk)
+
+    def test_new_row_with_preset_hash_queues_a_timestamp(self, tsa_enabled, evidence):
+        """Answer promotion creates the revision with its hash already set."""
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f: f()):
+                revision = EvidenceRevision.objects.create(
+                    evidence=evidence,
+                    attachment=ContentFile(DATA, name="proof.txt"),
+                    attachment_hash=DIGEST,
+                )
+        task.assert_called_once_with(revision.pk)
+
+    def test_new_file_clears_the_old_token(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+            EvidenceRevision.objects.filter(pk=revision.pk).update(
+                timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
+            )
+            revision.refresh_from_db()
+            revision.attachment = ContentFile(b"changed", name="proof.txt")
+            revision.save()
+        revision.refresh_from_db()
+        assert revision.timestamp_token is None
+        assert revision.timestamped_at is None
+
+
+@pytest.mark.django_db
+class TestTask:
+    def _run(self, revision, reply=REPLY):
+        with (
+            mock.patch("core.timestamping.public_post", return_value=_fake_tsa(reply)),
+            mock.patch("core.timestamping.secrets.randbits", return_value=NONCE),
+        ):
+            timestamp_evidence_revision.call_local(revision.pk)
+        revision.refresh_from_db()
+
+    def test_stores_token_and_time(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        self._run(revision)
+        assert bytes(revision.timestamp_token) == REPLY
+        assert revision.timestamped_at is not None
+
+    def test_refusal_stores_nothing(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        self._run(revision, reply=_rejection())
+        assert revision.timestamp_token is None
+
+    def test_client_error_is_not_retried(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with mock.patch(
+            "core.timestamping.public_post", return_value=_fake_tsa(status_code=404)
+        ):
+            timestamp_evidence_revision.call_local(revision.pk)  # no exception
+        revision.refresh_from_db()
+        assert revision.timestamp_token is None
+
+    def test_changed_file_drops_the_late_token(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with mock.patch(
+            "core.timestamping.request_timestamp",
+            side_effect=lambda url, digest: (
+                EvidenceRevision.objects.filter(pk=revision.pk).update(
+                    attachment_hash="0" * 64
+                ),
+                (REPLY, check_response(REPLY, DIGEST, NONCE)),
+            )[1],
+        ):
+            timestamp_evidence_revision.call_local(revision.pk)
+        revision.refresh_from_db()
+        assert revision.timestamp_token is None
+
+
+@pytest.mark.django_db
+class TestDownload:
+    @pytest.fixture
+    def admin_client(self, app_config):
+        admin = User.objects.create_superuser("admin@timestamp-tests.com")
+        admin_group = UserGroup.objects.get(name="BI-UG-ADM")
+        admin.folder = admin_group.folder
+        admin.save()
+        admin_group.user_set.add(admin)
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=admin)[1]}"
+        )
+        return client
+
+    def test_token_is_served_as_tsr(self, admin_client, evidence):
+        revision = _revision(evidence)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(timestamp_token=REPLY)
+        response = admin_client.get(
+            f"/api/evidence-revisions/{revision.pk}/timestamp_token/"
+        )
+        assert response.status_code == 200
+        assert response.content == REPLY
+        assert response["Content-Type"] == "application/timestamp-reply"
+        assert "proof.txt.tsr" in response["Content-Disposition"]
+
+    def test_missing_token_is_404(self, admin_client, evidence):
+        revision = _revision(evidence)
+        response = admin_client.get(
+            f"/api/evidence-revisions/{revision.pk}/timestamp_token/"
+        )
+        assert response.status_code == 404
+
+    def test_token_stays_out_of_the_json(self, admin_client, evidence):
+        revision = _revision(evidence)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(timestamp_token=REPLY)
+        data = admin_client.get(f"/api/evidence-revisions/{revision.pk}/").json()
+        assert "timestamp_token" not in data
+        assert "timestamped_at" in data
+
+    def test_without_view_rights_is_403(self, app_config, evidence):
+        revision = _revision(evidence)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(timestamp_token=REPLY)
+        outsider = User.objects.create_user(email="outsider@timestamp-tests.com")
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=outsider)[1]}"
+        )
+        response = client.get(f"/api/evidence-revisions/{revision.pk}/timestamp_token/")
+        assert response.status_code in (403, 404)
+        assert response.content != REPLY

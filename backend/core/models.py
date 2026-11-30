@@ -6773,6 +6773,20 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         verbose_name=_("Attachment SHA256 Hash"),
         help_text=_("SHA256 hash of the attachment file for integrity verification"),
     )
+    timestamp_token = models.BinaryField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Timestamp token"),
+        help_text=_("RFC 3161 timestamp response (DER) for the attachment hash"),
+    )
+    timestamped_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Timestamped at"),
+        help_text=_("Time certified by the timestamp authority"),
+    )
     original_filename = models.CharField(
         max_length=255,
         blank=True,
@@ -6943,6 +6957,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.review_comment = ""
             kwargs.pop("update_fields", None)
 
+        previous_hash = self.attachment_hash
         # Compute attachment hash if attachment exists and has changed
         if self.attachment:
             # Uncommitted: not yet in storage, so `.name` is still the client's.
@@ -6997,7 +7012,18 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             # No attachment, clear the hash
             self.attachment_hash = None
 
+        # A new row may arrive with its hash preset (answer promotion).
+        hash_changed = self._state.adding or self.attachment_hash != previous_hash
+        if hash_changed:
+            # The token certifies the old bytes, not these.
+            self.timestamp_token = None
+            self.timestamped_at = None
+            kwargs.pop("update_fields", None)
+
         super().save(*args, **kwargs)
+
+        if hash_changed and self.attachment_hash:
+            self.schedule_timestamp()
 
         if review_voided:
             self.reopen_evidence_review()
@@ -7006,6 +7032,19 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         if not self.attachment:
             return None
         return self.original_filename or os.path.basename(self.attachment.name)
+
+    def schedule_timestamp(self) -> bool:
+        """Queue an RFC 3161 timestamp request once the transaction commits.
+        Returns False when no timestamp authority is configured."""
+        from core.timestamping import get_tsa_url
+
+        if not get_tsa_url():
+            return False
+        from core.tasks import timestamp_evidence_revision
+
+        revision_id = self.pk
+        transaction.on_commit(lambda: timestamp_evidence_revision(revision_id))
+        return True
 
     def set_new_attachment(
         self, uploaded_file: UploadedFile | ContentFile
@@ -14509,7 +14548,8 @@ auditlog.register(
 )
 auditlog.register(
     EvidenceRevision,
-    exclude_fields=common_exclude,
+    # Binary: the audit diff str()s every field. timestamped_at records the change.
+    exclude_fields=[*common_exclude, "timestamp_token"],
 )
 auditlog.register(
     OrganisationIssue,

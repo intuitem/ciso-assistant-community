@@ -2561,3 +2561,38 @@ def send_quick_form_reopened_notification(response_id):
         _quick_form_context(response),
         response,
     )
+
+
+@task(retries=3, retry_delay=60)
+def timestamp_evidence_revision(revision_id):
+    """Fetch an RFC 3161 timestamp for a revision's attachment hash.
+
+    Network failures raise so huey retries; a refusal or a bad response is
+    logged and dropped, since asking again would get the same answer.
+    """
+    from core.models import EvidenceRevision
+    from core.net_safety import BlockedRequestError
+    from core.timestamping import TimestampError, get_tsa_url, request_timestamp
+
+    row = (
+        EvidenceRevision.objects.filter(pk=revision_id)
+        .values("attachment_hash", "timestamped_at")
+        .first()
+    )
+    if not row or not row["attachment_hash"] or row["timestamped_at"]:
+        return
+    url = get_tsa_url()
+    if not url:
+        return
+    digest = row["attachment_hash"]
+    try:
+        token, gen_time = request_timestamp(url, digest)
+    except (TimestampError, BlockedRequestError) as exc:
+        logger.warning(
+            "Evidence timestamp refused", revision_id=str(revision_id), error=str(exc)
+        )
+        return
+    # The hash filter drops the token if the file changed in the meantime.
+    EvidenceRevision.objects.filter(pk=revision_id, attachment_hash=digest).update(
+        timestamp_token=token, timestamped_at=gen_time
+    )
