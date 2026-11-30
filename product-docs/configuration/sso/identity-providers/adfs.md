@@ -102,7 +102,7 @@ Open your **Server Manager**
     | Surname | Surname |
 
   {% hint style="warning" %}
-  CISO Assistant matches users by email. Without the **E-Mail Address** claim, login only works when the user's UPN is identical to their CISO Assistant email, and just-in-time provisioning cannot create accounts.
+  CISO Assistant matches users by email. Without the **E-Mail Address** claim, login only works when the user's **User-Principal-Name** is identical to their CISO Assistant email, and just-in-time provisioning cannot create accounts.
   {% endhint %}
 
 28. Click **Finish**
@@ -126,7 +126,7 @@ Open your **Server Manager**
 
   ![](../../../.gitbook/assets/sso/adfs_final_step_2.png)
 
-33. Click **Service > Endpoints** and search for the endpoint of type **SAML 2.0/WS-Federation**. The **URL Path** of the endpoint corresponds to the end of the URL for the **SSO URL** and **SLO URL** in CISO Assistant. Combine the host name of your AD FS federation service (not your Active Directory domain name, if they differ) with this path, and use the result for both <mark style="color:purple;">**SSO URL**</mark> and <mark style="color:purple;">**SLO URL**</mark> in CISO Assistant (for example if your AD FS host is `sts.example.com`, the URL will be `https://sts.example.com/adfs/ls/`)
+33. Click **Service > Endpoints** and search for the endpoint of type **SAML 2.0/WS-Federation**. The **URL Path** of the endpoint corresponds to the end of the URL for the **SSO URL** and **SLO URL** in CISO Assistant. Combine the host name of your AD FS federation service (not your Active Directory domain name, if they differ) with this path, and use the result for both <mark style="color:purple;">**SSO URL**</mark> and <mark style="color:purple;">**SLO URL**</mark> in CISO Assistant (for example if your AD FS host is `octopus.example.com`, the URL will be `https://octopus.example.com/adfs/ls/`)
 
   ![](../../../.gitbook/assets/sso/adfs_final_step_3.png)
 
@@ -162,7 +162,7 @@ Open your **Server Manager**
 
   ![](../../../.gitbook/assets/sso/adfs_final_step_10.png)
 
-45. Copy everything in the file, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines, as it is the <mark style="color:purple;">**x509 certificate**</mark> in CISO Assistant
+45. Copy everything in the file, including the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines, as it is for the <mark style="color:purple;">**x509 certificate**</mark> in CISO Assistant
 
 
 ## If you get an error when logging in with SSO
