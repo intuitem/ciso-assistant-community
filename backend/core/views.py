@@ -14548,14 +14548,39 @@ def requirement_assessments_payload(view, requirement_assessments, viewer_role) 
     return view._filter_related_fields(data, field_models, allowed_ids)
 
 
-class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
+class RespondentActionGuardMixin:
+    """Detail actions scoped to a respondent's own rows and visible fields are
+    listed in RESPONDENT_ACTIONS. Any other one, added later included, reads or
+    writes the whole audit: respondents get 403."""
+
+    RESPONDENT_ACTIONS = frozenset({"object"})
+    # Path from ComplianceAssessment to this viewset's model.
+    audit_lookup = "pk"
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.action in self.RESPONDENT_ACTIONS or not any(
+            a.detail and a.__name__ == self.action for a in self.get_extra_actions()
+        ):
+            return
+        try:
+            audit = ComplianceAssessment.objects.filter(
+                **{self.audit_lookup: kwargs.get("pk")}
+            ).first()
+        except ValueError, ValidationError:
+            return
+        if audit and audit_reader_role(request.user, audit) == "respondent":
+            raise PermissionDenied
+
+
+class ComplianceAssessmentViewSet(
+    RespondentActionGuardMixin, XRaysMixin, BaseModelViewSet
+):
     """
     API endpoint that allows compliance assessments to be viewed or edited.
     """
 
     model = ComplianceAssessment
-    # Detail actions scoped to a respondent's own rows and visible fields. Any
-    # other detail action reads or writes the whole audit: respondents get 403.
     RESPONDENT_ACTIONS = frozenset(
         {
             "compliance_assessment_csv",
@@ -14572,19 +14597,6 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "xlsx",
         }
     )
-
-    def initial(self, request, *args, **kwargs):
-        super().initial(request, *args, **kwargs)
-        if self.action in self.RESPONDENT_ACTIONS or not any(
-            a.detail and a.__name__ == self.action for a in self.get_extra_actions()
-        ):
-            return
-        try:
-            audit = ComplianceAssessment.objects.filter(pk=kwargs.get("pk")).first()
-        except ValueError, ValidationError:
-            return
-        if audit and audit_reader_role(request.user, audit) == "respondent":
-            raise PermissionDenied
 
     filterset_class = ComplianceAssessmentFilterSet
     filterset_fields = ComplianceAssessmentFilterSet.Meta.fields
@@ -18534,12 +18546,13 @@ class RequirementAssessmentFilterSet(GenericFilterSet):
         }
 
 
-class RequirementAssessmentViewSet(BaseModelViewSet):
+class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet):
     """
     API endpoint that allows requirement assessments to be viewed or edited.
     """
 
     model = RequirementAssessment
+    audit_lookup = "requirement_assessments__pk"
     # Raising a finding is an edit of the requirement assessment, not an "add" of one:
     # nobody has add_requirementassessment, they are created with the audit.
     permission_overrides = {"findings_binder": "change_requirementassessment"}
@@ -18552,10 +18565,6 @@ class RequirementAssessmentViewSet(BaseModelViewSet):
         the very same rules over every requirement in scope.
         """
         requirement_assessment = self.get_object()
-        if denied := respondent_forbidden(
-            request.user, requirement_assessment.compliance_assessment
-        ):
-            return denied
         return Response(requirement_assessment.quality_check())
 
     @action(detail=True, methods=["post"], url_path="findings-binder")

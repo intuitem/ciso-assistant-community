@@ -1598,7 +1598,7 @@
 	"reportTemplatesDescription": "A jelentések előállításához használt sablonok testreszabása: Word-dokumentumok (.docx) és PDF-elrendezések (.typ). A beépített alapértelmezések felülírásához töltse fel saját sablonjait.",
 	"typstTemplateUploadHelp": "Töltsön fel egy .typ fájlt, amely az alapértelmezettel azonos adatokat olvassa. Kiindulásként töltse le előbb az alapértelmezett sablont.",
 	"typstTemplateSyntaxHelp": "A sablonok Typst-szintaxist használnak. Az adatok a `#let d = json(bytes(sys.inputs.data))` utasítással olvashatók be, a diagramok pedig az `image(\"<name>.png\")` hívással tölthetők be. Ha egy egyéni sablon feldolgozása sikertelen, a rendszer a beépített alapértelmezettet használja helyette.",
-	"invalidTypstTemplate": "Érvénytelen .typ sablonfájl. A fájlnak UTF-8 kódolású szövegnek kell lennie.",
+	"invalidTypstTemplate": "Érvénytelen .typ sablon: UTF-8 kódolású szövegnek kell lennie, és egy mintajelentéssel le kell fordulnia.",
 	"templateAuditPostureName": "Audithelyzet (PDF)",
 	"templateAuditPostureDescription": "Teljes részletesség: eredmények, pontszámok, diagramok és észrevételek követelményenként",
 	"templateAuditAttestationName": "Ellenjegyzendő nyilatkozat (PDF)",

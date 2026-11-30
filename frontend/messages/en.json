@@ -1595,7 +1595,7 @@
 	"reportTemplatesDescription": "Customize the templates used to generate reports: Word documents (.docx) and PDF layouts (.typ). Upload your own to override the built-in defaults.",
 	"typstTemplateUploadHelp": "Upload a .typ file reading the same data as the default. Download the default first to use as a starting point.",
 	"typstTemplateSyntaxHelp": "Templates use Typst syntax. The data is read with `#let d = json(bytes(sys.inputs.data))`, and charts are loaded with `image(\"<name>.png\")`. If a custom template fails to render, the built-in default is used instead.",
-	"invalidTypstTemplate": "Invalid .typ template file. The file must be UTF-8 text.",
+	"invalidTypstTemplate": "Invalid .typ template: it must be UTF-8 text and compile against a sample report.",
 	"templateAuditPostureName": "Audit posture (PDF)",
 	"templateAuditPostureDescription": "Full detail: results, scores, charts and observations per requirement",
 	"templateAuditAttestationName": "Attestation to countersign (PDF)",

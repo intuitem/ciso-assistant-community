@@ -15,7 +15,7 @@ from core.models import (
     StoredLibrary,
 )
 from core.startup import startup
-from core.views import ComplianceAssessmentViewSet
+from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
 from iam.models import Folder, User
 from tprm.models import Entity, EntityAssessment, Representative
 from tprm.services import create_enclave_audit, grant_respondent_access
@@ -236,17 +236,23 @@ def test_no_access_to_another_vendor(setup, action):
 
 
 @pytest.mark.django_db
-def test_every_other_detail_action_is_forbidden(setup):
+@pytest.mark.parametrize(
+    "viewset,base",
+    [
+        (ComplianceAssessmentViewSet, "compliance-assessments"),
+        (RequirementAssessmentViewSet, "requirement-assessments"),
+    ],
+)
+def test_every_other_detail_action_is_forbidden(setup, viewset, base):
     """Deny by default: a new detail action stays closed to respondents until
     it is scoped and added to RESPONDENT_ACTIONS."""
-    client, audit, *_ = setup
-    for action in ComplianceAssessmentViewSet.get_extra_actions():
-        if not action.detail or action.__name__ in (
-            ComplianceAssessmentViewSet.RESPONDENT_ACTIONS
-        ):
+    client, audit, ra1, *_ = setup
+    pk = audit.id if viewset is ComplianceAssessmentViewSet else ra1.id
+    for action in viewset.get_extra_actions():
+        if not action.detail or action.__name__ in viewset.RESPONDENT_ACTIONS:
             continue
         for method in action.mapping:
-            response = getattr(client, method)(_url(audit, action.url_path))
+            response = getattr(client, method)(f"/api/{base}/{pk}/{action.url_path}/")
             assert response.status_code == 403, (action.__name__, method)
 
 

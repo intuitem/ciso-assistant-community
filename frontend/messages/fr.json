@@ -1675,7 +1675,7 @@
 	"reportTemplatesDescription": "Personnalisez les modèles utilisés pour générer les rapports : documents Word (.docx) et mises en page PDF (.typ). Téléversez vos propres modèles pour remplacer ceux par défaut.",
 	"typstTemplateUploadHelp": "Téléversez un fichier .typ qui lit les mêmes données que le modèle par défaut. Téléchargez d'abord le modèle par défaut pour partir d'une base.",
 	"typstTemplateSyntaxHelp": "Les modèles utilisent la syntaxe Typst. Les données se lisent avec `#let d = json(bytes(sys.inputs.data))` et les graphiques se chargent avec `image(\"<nom>.png\")`. Si un modèle personnalisé ne se génère pas, le modèle par défaut est utilisé à la place.",
-	"invalidTypstTemplate": "Fichier .typ invalide. Le fichier doit être un texte UTF-8.",
+	"invalidTypstTemplate": "Modèle .typ invalide : il doit être en texte UTF-8 et compiler sur un rapport d'exemple.",
 	"templateAuditPostureName": "État de conformité (PDF)",
 	"templateAuditPostureDescription": "Détail complet : résultats, scores, graphiques et observations par exigence",
 	"templateAuditAttestationName": "Attestation à contresigner (PDF)",
