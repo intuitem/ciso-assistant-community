@@ -145,9 +145,8 @@ class TestOIDCPreSSOMainBehavior:
         assert not User.objects.filter(email="ghost@example.com").exists()
 
     def test_no_email_in_extra_data_returns_401(self):
-        sociallogin = FakeSocialLogin(
-            extra_data={"sub": "1234", "email_verified": True}
-        )
+        _make_sso_settings(trust_unverified_email=True)
+        sociallogin = FakeSocialLogin(extra_data={"sub": "1234"})
         request = RequestFactory().get("/")
 
         response = SocialAccountAdapter().pre_social_login(request, sociallogin)
@@ -225,6 +224,52 @@ class TestOIDCEmailVerification:
         user = User.objects.create_user(email="alice@example.com", password="pw")
         sociallogin = FakeSocialLogin(
             extra_data={"id_token": {"email": "alice@example.com", "xms_edov": True}}
+        )
+        request = RequestFactory().get("/")
+
+        SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        sociallogin.connect.assert_called_once_with(request, user)
+
+    @pytest.mark.parametrize(
+        "extra_data",
+        [
+            # no email claim at all
+            {"sub": "1234", "email_verified": True},
+            # the verdict covers the email claim, not the username
+            {"email_verified": True, "preferred_username": "alice@example.com"},
+            {
+                "userinfo": {
+                    "email": None,
+                    "email_verified": True,
+                    "preferred_username": "alice@example.com",
+                },
+                "id_token": {"email_verified": True, "upn": "alice@example.com"},
+            },
+            {"email_verified": True, "attributes": {"email": "alice@example.com"}},
+            {"xms_edov": True, "contact": "alice@example.com"},
+        ],
+    )
+    def test_verified_verdict_without_email_claim_is_refused(self, extra_data):
+        User.objects.create_user(email="alice@example.com", password="pw")
+        # the trust switch is for a missing verdict, not for a missing email
+        _make_sso_settings(trust_unverified_email=True)
+        sociallogin = FakeSocialLogin(extra_data=extra_data)
+
+        with pytest.raises(ValidationError) as exc:
+            SocialAccountAdapter().pre_social_login(
+                RequestFactory().get("/"), sociallogin
+            )
+
+        assert exc.value.code == "ssoEmailVerificationClaimMissing"
+        sociallogin.connect.assert_not_called()
+
+    def test_trust_switch_keeps_the_username_fallback(self):
+        # Entra ID: no verification claim, no email claim, the UPN is the address
+        user = User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings(trust_unverified_email=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"id_token": {"preferred_username": "alice@example.com"}}
         )
         request = RequestFactory().get("/")
 

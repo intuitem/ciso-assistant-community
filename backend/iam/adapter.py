@@ -154,6 +154,9 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         provider, which Entra ID tenants need because Entra emits neither claim
         by default. Anything else present is not proof and is rejected rather
         than guessed at.
+
+        Returns True when the IdP vouched for the email, False when the email
+        is trusted by the operator's setting.
         """
         from .sso.errors import AuthError
 
@@ -166,7 +169,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         ]
         if verdicts:
             if all(verdict == "true" for verdict in verdicts):
-                return
+                return True
             logger.error(
                 "pre_social_login: IdP does not vouch for the email, refusing login",
                 verdicts=verdicts,
@@ -181,7 +184,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             logger.debug(
                 "pre_social_login: no email verification claim, trusted by setting"
             )
-            return
+            return False
         logger.error(
             "pre_social_login: IdP sent no email verification claim and "
             "'trust email without verification claim' is off, refusing login"
@@ -236,8 +239,9 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         # SAML assertions are resolved by the SAML ACS view; the verification
         # claim rule is OIDC's. Keyed on this login's provider class, not on the
         # stored configuration or the configurable provider_id.
+        idp_vouched_for_email = False
         if sociallogin.provider.id != "saml":
-            self._require_verified_email(extra, sso_settings)
+            idp_vouched_for_email = self._require_verified_email(extra, sso_settings)
 
         # Primary lookup (legacy format)
         email_address = extra.get("email") or extra.get("email_address")
@@ -249,6 +253,20 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         if not email_address:
             id_token = extra.get("id_token", {})
             email_address = id_token.get("email") or id_token.get("email_address")
+        # The IdP's verdict is about its email claim. The fallbacks below read
+        # other claims, which that verdict does not cover.
+        if not email_address and idp_vouched_for_email:
+            from .sso.errors import AuthError
+
+            logger.error(
+                "pre_social_login: IdP reports a verified email but sent no "
+                "email claim, refusing login",
+                provider=sociallogin.account.provider,
+            )
+            raise ValidationError(
+                "The identity provider sent no email claim.",
+                code=AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
+            )
         # Fallback: check preferred_username / upn (common in Entra ID / Azure AD)
         if not email_address:
             for source in [extra, extra.get("userinfo", {}), extra.get("id_token", {})]:
