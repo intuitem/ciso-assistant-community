@@ -100,6 +100,8 @@
 					aria-label={m.widgets()}
 					closeDropdownOnSelect={false}
 					outerDivClass="!input !bg-surface-100-900 !px-2 !flex min-w-64 max-w-1/2!"
+					liSelectedClass="!chip !bg-surface-300-700 !text-surface-900-100"
+					inputClass="focus:ring-0! focus:outline-hidden!"
 				/>
 			{/if}
 			<button class="btn preset-tonal" onclick={() => window.print()}>
