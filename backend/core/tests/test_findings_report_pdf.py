@@ -12,7 +12,7 @@ from rest_framework import status as http
 from rest_framework.test import APIClient
 
 from core.generators import findings_assessment_context
-from core.models import Finding, FilteringLabel, FindingsAssessment
+from core.models import Asset, Finding, FilteringLabel, FindingsAssessment, Threat
 from core.typst_render import TEMPLATE_DIR, localized_template, render_pdf
 from core.tests.test_audit_word_export import (  # noqa: F401
     admin_client,
@@ -57,6 +57,16 @@ def _findings(assessment_obj, severities, rich=False):
     return made
 
 
+def _link_threats_and_asset(finding):
+    folder = finding.folder
+    finding.threats.add(
+        Threat.objects.create(name="Phishing", folder=folder),
+        Threat.objects.create(name="Ransomware", folder=folder),
+    )
+    finding.asset = Asset.objects.create(name="Mail server", folder=folder)
+    finding.save()
+
+
 def _render(assessment_obj, lang="en"):
     findings = Finding.objects.filter(findings_assessment=assessment_obj).order_by(
         "ref_id"
@@ -67,7 +77,7 @@ def _render(assessment_obj, lang="en"):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("lang", ["en", "fr", "tr"])
+@pytest.mark.parametrize("lang", ["en", "fr", "hu", "tr"])
 def test_renders_in_each_locale(assessment, lang):
     _findings(assessment, [4, 2])
     pdf, _ = _render(assessment, lang)
@@ -139,6 +149,7 @@ def test_endpoint_returns_a_pdf(admin_client, assessment):  # noqa: F811
 def test_locale_fallback_is_whole_document():
     assert localized_template("findings_report", "de") == "findings_report_en.typ"
     assert localized_template("findings_report", "fr") == "findings_report_fr.typ"
+    assert localized_template("findings_report", "hu") == "findings_report_hu.typ"
     assert localized_template("findings_report", "tr") == "findings_report_tr.typ"
 
 
@@ -151,11 +162,21 @@ def test_turkish_status_label_names_the_undefined_marker():
     assert '"--":' in block
 
 
+def test_hungarian_status_label_names_the_undefined_marker():
+    """`Finding.Status.UNDEFINED` is stored as "--", so the status badge needs
+    that key, not only `undefined`."""
+    src = (TEMPLATE_DIR / "findings_report_hu.typ").read_text()
+    block = src[src.index("#let status-label = (") :]
+    block = block[: block.index("\n)")]
+    assert '"--":' in block
+
+
 def test_templates_avoid_auto_column_sizing():
     """`auto` overflows and overlaps once content is wider than the page."""
     for name in (
         "findings_report_en.typ",
         "findings_report_fr.typ",
+        "findings_report_hu.typ",
         "findings_report_tr.typ",
     ):
         src = (TEMPLATE_DIR / name).read_text()
@@ -163,7 +184,7 @@ def test_templates_avoid_auto_column_sizing():
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("lang", ["en", "fr", "tr"])
+@pytest.mark.parametrize("lang", ["en", "fr", "hu", "tr"])
 def test_every_optional_block_compiles(assessment, lang):
     """Optional blocks are only compiled when their data is present: a fixture
     with empty labels never reaches the label branch, which is how a broken
@@ -232,6 +253,7 @@ def test_actors_are_named_and_observations_are_whole(assessment):
     [
         ("en", "Pentest", "In progress"),
         ("fr", "Test d'intrusion", "En cours"),
+        ("hu", "Behatolásteszt", "Folyamatban"),
         ("tr", "Sızma testi", "Devam ediyor"),
     ],
 )
@@ -253,7 +275,7 @@ def test_assessment_category_and_status_are_localised(
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("lang", ["en", "fr", "tr"])
+@pytest.mark.parametrize("lang", ["en", "fr", "hu", "tr"])
 def test_recommendation_and_priority_reach_the_report(assessment, lang):
     """Issue #4944: the report dropped the recommendation and the priority."""
     _findings(assessment, [3], rich=True)
@@ -269,11 +291,12 @@ def test_recommendation_and_priority_reach_the_report(assessment, lang):
 
 
 @pytest.mark.django_db
-def test_markdown_export_carries_recommendation_and_priority(
+def test_markdown_export_carries_recommendation_priority_threats_and_asset(
     admin_client,  # noqa: F811
     assessment,
 ):
-    _findings(assessment, [3], rich=True)
+    (finding,) = _findings(assessment, [3], rich=True)
+    _link_threats_and_asset(finding)
     url = reverse("findings-assessments-md", kwargs={"pk": str(assessment.pk)})
     response = admin_client.get(url)
     assert response.status_code == http.HTTP_200_OK
@@ -281,11 +304,24 @@ def test_markdown_export_carries_recommendation_and_priority(
     content = response.content.decode()
     assert "- **Priority**: P1" in content
     assert "- **Recommendation**: Rotate the key." in content
+    # Threat has no default ordering, so the joined names come in any order
+    (threats,) = [
+        line for line in content.splitlines() if line.startswith("- **Threats**: ")
+    ]
+    assert set(threats.removeprefix("- **Threats**: ").split(", ")) == {
+        "Phishing",
+        "Ransomware",
+    }
+    assert "- **Asset**: Mail server" in content
 
 
 @pytest.mark.django_db
-def test_xlsx_export_carries_recommendation(admin_client, assessment):  # noqa: F811
-    _findings(assessment, [3], rich=True)
+def test_xlsx_export_carries_recommendation_threats_and_asset(
+    admin_client,  # noqa: F811
+    assessment,
+):
+    (finding,) = _findings(assessment, [3], rich=True)
+    _link_threats_and_asset(finding)
     url = reverse("findings-assessments-xlsx", kwargs={"pk": str(assessment.pk)})
     response = admin_client.get(url)
     assert response.status_code == http.HTTP_200_OK
@@ -295,6 +331,11 @@ def test_xlsx_export_carries_recommendation(admin_client, assessment):  # noqa: 
     header, first = rows[0], rows[1]
     assert "recommendation" in header
     assert first[header.index("recommendation")] == "Rotate the key."
+    assert set(first[header.index("threats")].split(",")) == {
+        "Phishing",
+        "Ransomware",
+    }
+    assert first[header.index("asset")] == "Mail server"
 
 
 @pytest.mark.django_db

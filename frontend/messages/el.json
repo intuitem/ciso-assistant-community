@@ -922,6 +922,8 @@
 	"blocker": "Εμπόδιο",
 	"createUser": "Δημιουργία χρήστη",
 	"createUserHelpText": "Δημιουργήστε ή συνδέστε έναν χρήστη τρίτου μέρους στον εκπρόσωπο με βάση το email",
+	"preferredRepresentative": "Προτιμώμενος εκπρόσωπος",
+	"preferredRepresentativeHelpText": "Προεπιλέγεται ως υπεύθυνος για τις εργασίες που δημιουργούνται στον χώρο εργασίας αυτού του τρίτου μέρους. Αν κανένας από τους ερωτώμενους δεν είναι προτιμώμενος, προεπιλέγονται όλοι.",
 	"nameDuplicate": "Το όνομα υπάρχει ήδη",
 	"noAnswer": "Καμία απάντηση",
 	"clearAnswer": "Εκκαθάριση απάντησης",
@@ -2843,5 +2845,7 @@
 	"sumpageExpiredEvidences": "Ληγμένα αποδεικτικά",
 	"viewAll": "Προβολή όλων",
 	"briefingOfAssessedRequirements": "από {total} αξιολογημένες απαιτήσεις",
-	"briefingPartialCount": "{count} μερικώς"
+	"briefingPartialCount": "{count} μερικώς",
+	"onlyTheReviewerCanDoThis": "Μόνο ο αξιολογητής μπορεί να εκτελέσει αυτό το βήμα",
+	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της"
 }
