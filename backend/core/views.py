@@ -5651,6 +5651,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     name=scenario.name,
                     description=scenario.description,
                     treatment=scenario.treatment,
+                    target_treatment_date=scenario.target_treatment_date,
                     inherent_proba=scenario.inherent_proba,
                     inherent_impact=scenario.inherent_impact,
                     current_proba=scenario.current_proba,
