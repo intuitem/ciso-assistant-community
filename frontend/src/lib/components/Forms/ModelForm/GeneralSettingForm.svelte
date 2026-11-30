@@ -39,7 +39,30 @@
 	let formDataCache = $state({});
 
 	const formStore = form.form;
+	const formErrors = form.errors;
 	const tainted = form.tainted;
+
+	// Public RFC 3161 TSAs whose roots verify out of the box (EU trusted list
+	// for the qualified one, the common CA bundles for the others).
+	const TSA_PRESETS = [
+		{ value: 'http://timestamp.sectigo.com/qualified', label: 'Sectigo (eIDAS qualified)' },
+		{ value: 'http://timestamp.digicert.com', label: 'DigiCert' },
+		{ value: 'http://timestamp.globalsign.com/tsa/r6advanced1', label: 'GlobalSign' },
+		{ value: 'http://timestamp.sectigo.com', label: 'Sectigo' },
+		{ value: 'https://freetsa.org/tsr', label: 'FreeTSA' }
+	];
+	const TSA_CUSTOM = 'custom';
+	let tsaChoice = $state(
+		!$formStore.tsa_url
+			? ''
+			: TSA_PRESETS.some((p) => p.value === $formStore.tsa_url)
+				? $formStore.tsa_url
+				: TSA_CUSTOM
+	);
+	function chooseTsa(choice: string) {
+		tsaChoice = choice;
+		if (choice !== TSA_CUSTOM) $formStore.tsa_url = choice;
+	}
 	const modalStore = getModalStore();
 	const toastStore = getToastStore();
 
@@ -864,7 +887,31 @@
 					label={m.evidenceFourEyes()}
 					helpText={m.evidenceFourEyesHelpText()}
 				/>
-				<TextField {form} field="tsa_url" label={m.tsaUrl()} helpText={m.tsaUrlHelpText()} />
+				<div>
+					<label class="text-sm font-semibold" for="tsa-choice">{m.tsaUrl()}</label>
+					{#if tsaChoice !== TSA_CUSTOM}
+						{#each $formErrors.tsa_url ?? [] as error}
+							<p class="text-error-500 text-xs font-medium">{error}</p>
+						{/each}
+					{/if}
+					<select
+						id="tsa-choice"
+						class="select"
+						data-testid="form-input-tsa-choice"
+						value={tsaChoice}
+						onchange={(e) => chooseTsa(e.currentTarget.value)}
+					>
+						<option value="">{m.tsaOff()}</option>
+						{#each TSA_PRESETS as preset}
+							<option value={preset.value}>{preset.label}</option>
+						{/each}
+						<option value={TSA_CUSTOM}>{m.tsaCustom()}</option>
+					</select>
+					<p class="text-sm text-surface-600-400">{m.tsaUrlHelpText()}</p>
+				</div>
+				{#if tsaChoice === TSA_CUSTOM}
+					<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} />
+				{/if}
 				<Checkbox
 					{form}
 					field="auto_lock_overdue_assessments"

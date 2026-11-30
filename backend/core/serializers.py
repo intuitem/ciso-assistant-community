@@ -4002,6 +4002,7 @@ class EvidenceRevisionWriteSerializer(BaseModelSerializer):
         model = EvidenceRevision
         exclude = ["timestamp_token"]
         read_only_fields = [
+            "attachment_hash",  # computed from the file; timestamps are issued for it
             "version",
             "uploaded_by",
             "review_status",

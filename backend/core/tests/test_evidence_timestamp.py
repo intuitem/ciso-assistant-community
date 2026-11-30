@@ -7,13 +7,16 @@ prints "Verification: OK".
 """
 
 import hashlib
+from io import StringIO
 from datetime import timezone
 from pathlib import Path
 from unittest import mock
 
 import pytest
+import requests
 from asn1crypto import tsp
 from django.core.files.base import ContentFile
+from django.core.management import CommandError, call_command
 from knox.models import AuthToken
 from rest_framework import serializers as drf_serializers
 from rest_framework.test import APIClient
@@ -68,7 +71,7 @@ def _revision(evidence, content=DATA):
 def _fake_tsa(reply=REPLY, status_code=200):
     response = mock.MagicMock(status_code=status_code)
     response.__enter__.return_value = response
-    response.raw.read.side_effect = [reply, b""]
+    response.raw.read1.side_effect = [reply, b""]
     return response
 
 
@@ -134,7 +137,15 @@ class TestTsaUrlSetting:
 
     @pytest.mark.parametrize(
         "url",
-        ["ftp://tsa.example.com/", "tsa.example.com", "http://tsa.example.com/#x"],
+        [
+            "ftp://tsa.example.com/",
+            "tsa.example.com",
+            "http://tsa.example.com/#x",
+            "https://user:secret@tsa.example.com/",
+            "http://tsa.example.com:abc/",
+            "http://tsa.example.com:70000/",
+            "http://[",
+        ],
     )
     def test_malformed_url_is_rejected(self, general, url):
         with pytest.raises(drf_serializers.ValidationError):
@@ -183,6 +194,33 @@ class TestScheduling:
         assert revision.timestamp_token is None
         assert revision.timestamped_at is None
 
+    def test_stale_copy_keeps_a_fresh_token(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        stale = EvidenceRevision.objects.get(pk=revision.pk)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(
+            timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
+        )
+        stale.observation = "edited"
+        stale.save()
+        stale.refresh_from_db()
+        assert bytes(stale.timestamp_token) == REPLY
+
+    def test_restored_bytes_drop_the_token_and_requeue(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(
+            timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
+        )
+        revision.refresh_from_db()
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f: f()):
+                revision.write_restored_attachment(revision.attachment.name, "1" * 64)
+        revision.refresh_from_db()
+        assert revision.timestamp_token is None
+        assert revision.timestamped_at is None
+        task.assert_called_once_with(revision.pk)
+
 
 @pytest.mark.django_db
 class TestTask:
@@ -207,6 +245,22 @@ class TestTask:
         self._run(revision, reply=_rejection())
         assert revision.timestamp_token is None
 
+    def test_second_task_keeps_the_first_token(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with mock.patch(
+            "core.timestamping.request_timestamp",
+            side_effect=lambda url, digest: (
+                EvidenceRevision.objects.filter(pk=revision.pk).update(
+                    timestamp_token=b"first", timestamped_at="2026-01-01T00:00:00Z"
+                ),
+                (REPLY, check_response(REPLY, DIGEST, NONCE)),
+            )[1],
+        ):
+            timestamp_evidence_revision.call_local(revision.pk)
+        revision.refresh_from_db()
+        assert bytes(revision.timestamp_token) == b"first"
+
     def test_client_error_is_not_retried(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):
             revision = _revision(evidence)
@@ -216,6 +270,15 @@ class TestTask:
             timestamp_evidence_revision.call_local(revision.pk)  # no exception
         revision.refresh_from_db()
         assert revision.timestamp_token is None
+
+    def test_rate_limit_is_retried(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        response = _fake_tsa(status_code=429)
+        response.raise_for_status.side_effect = requests.HTTPError("429")
+        with mock.patch("core.timestamping.public_post", return_value=response):
+            with pytest.raises(requests.HTTPError):  # huey retries on raise
+                timestamp_evidence_revision.call_local(revision.pk)
 
     def test_changed_file_drops_the_late_token(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):
@@ -274,6 +337,16 @@ class TestDownload:
         assert "timestamp_token" not in data
         assert "timestamped_at" in data
 
+    def test_hash_cannot_be_set_through_the_api(self, admin_client, evidence):
+        revision = _revision(evidence)
+        admin_client.patch(
+            f"/api/evidence-revisions/{revision.pk}/",
+            {"attachment_hash": "2" * 64},
+            format="json",
+        )
+        revision.refresh_from_db()
+        assert revision.attachment_hash == DIGEST
+
     def test_without_view_rights_is_403(self, app_config, evidence):
         revision = _revision(evidence)
         EvidenceRevision.objects.filter(pk=revision.pk).update(timestamp_token=REPLY)
@@ -285,3 +358,16 @@ class TestDownload:
         response = client.get(f"/api/evidence-revisions/{revision.pk}/timestamp_token/")
         assert response.status_code in (403, 404)
         assert response.content != REPLY
+
+
+@pytest.mark.django_db
+class TestBackfillCommand:
+    def test_dry_run_counts_without_a_tsa_url(self, general, evidence):
+        _revision(evidence)
+        out = StringIO()
+        call_command("timestamp_evidence", "--dry-run", stdout=out)
+        assert "1 revision(s)" in out.getvalue()
+
+    def test_queueing_needs_a_tsa_url(self, general, evidence):
+        with pytest.raises(CommandError):
+            call_command("timestamp_evidence")

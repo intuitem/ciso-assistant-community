@@ -2593,6 +2593,7 @@ def timestamp_evidence_revision(revision_id):
         )
         return
     # The hash filter drops the token if the file changed in the meantime.
-    EvidenceRevision.objects.filter(pk=revision_id, attachment_hash=digest).update(
-        timestamp_token=token, timestamped_at=gen_time
-    )
+    # The null filter keeps the first token if two tasks ran for one revision.
+    EvidenceRevision.objects.filter(
+        pk=revision_id, attachment_hash=digest, timestamped_at__isnull=True
+    ).update(timestamp_token=token, timestamped_at=gen_time)

@@ -204,7 +204,11 @@ def _validate_tsa_url(value):
     if not isinstance(value, str):
         raise serializers.ValidationError({"tsa_url": "URL must be a string."})
     value = value.strip()
-    parsed = urlparse(value)
+    try:
+        parsed = urlparse(value)
+        parsed.port  # raises ValueError on a non-numeric or out-of-range port
+    except ValueError:
+        raise serializers.ValidationError({"tsa_url": "URL is not valid."})
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise serializers.ValidationError(
             {"tsa_url": "URL must use http or https scheme."}

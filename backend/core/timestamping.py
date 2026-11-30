@@ -61,8 +61,9 @@ def request_timestamp(url: str, sha256_hex: str) -> tuple[bytes, datetime]:
         stream=True,
     )
     with response:
-        if 400 <= response.status_code < 500:
+        if 400 <= response.status_code < 500 and response.status_code != 429:
             # A wrong URL or a rejected request: retrying will not help.
+            # 429 (rate limited) falls through to raise_for_status and is retried.
             raise TimestampError(f"TSA answered HTTP {response.status_code}")
         response.raise_for_status()
         # Content-Type is not checked: some TSAs send non-standard values.
@@ -75,7 +76,9 @@ def _read_bounded(response) -> bytes:
     bounds each read, so a trickling server could hold a worker for hours."""
     deadline = time.monotonic() + TIMEOUT_SECONDS
     raw = b""
-    while chunk := response.raw.read(64 * 1024, decode_content=True):
+    # read1 returns as soon as any bytes arrive, so the deadline is checked
+    # while a small reply trickles in; read() would wait for 64 KiB or EOF.
+    while chunk := response.raw.read1(64 * 1024, decode_content=True):
         raw += chunk
         if len(raw) > MAX_RESPONSE_BYTES:
             raise TimestampError("TSA response too large")

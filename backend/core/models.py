@@ -6935,10 +6935,17 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
         # A review covers the content it saw: new content on a reviewed revision voids it.
         content_changed = False
+        old = None
         if not self._state.adding:
             old = (
                 EvidenceRevision.objects.filter(pk=self.pk)
-                .values("attachment", "link")
+                .values(
+                    "attachment",
+                    "link",
+                    "attachment_hash",
+                    "timestamp_token",
+                    "timestamped_at",
+                )
                 .first()
             )
             new_file = bool(self.attachment) and not self.attachment._committed
@@ -7019,6 +7026,11 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.timestamp_token = None
             self.timestamped_at = None
             kwargs.pop("update_fields", None)
+        elif old and old["attachment_hash"] == self.attachment_hash:
+            # The task stores the token with update(): keep it when a copy
+            # loaded before that is saved.
+            self.timestamp_token = old["timestamp_token"]
+            self.timestamped_at = old["timestamped_at"]
 
         super().save(*args, **kwargs)
 
@@ -7032,6 +7044,19 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         if not self.attachment:
             return None
         return self.original_filename or os.path.basename(self.attachment.name)
+
+    def write_restored_attachment(self, path: str, digest: str) -> None:
+        """Store restored bytes with update(), since save() would void the
+        imported review decision. New bytes drop the old timestamp."""
+        fields = {"attachment": path, "attachment_hash": digest}
+        changed = self.attachment_hash != digest
+        if changed:
+            fields.update(timestamp_token=None, timestamped_at=None)
+        EvidenceRevision.objects.filter(pk=self.pk).update(**fields)
+        for name, value in fields.items():
+            setattr(self, name, value)
+        if changed and digest:
+            self.schedule_timestamp()
 
     def schedule_timestamp(self) -> bool:
         """Queue an RFC 3161 timestamp request once the transaction commits.

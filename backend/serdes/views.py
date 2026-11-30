@@ -547,12 +547,7 @@ class FullRestoreView(APIView):
                         other_bytes = bool(revision.attachment_hash) and (
                             revision.attachment_hash != actual_hash
                         )
-                        revision.attachment = saved_path
-                        revision.attachment_hash = actual_hash
-                        # Skip save() so restoring the reviewed bytes keeps the imported decision.
-                        EvidenceRevision.objects.filter(pk=revision.pk).update(
-                            attachment=saved_path, attachment_hash=actual_hash
-                        )
+                        revision.write_restored_attachment(saved_path, actual_hash)
                         if other_bytes and (
                             revision.review_status
                             != EvidenceRevision.ReviewStatus.PENDING
@@ -1003,12 +998,7 @@ class BatchUploadAttachmentsView(APIView):
                     other_bytes = bool(revision.attachment_hash) and (
                         revision.attachment_hash != actual_hash
                     )
-                    revision.attachment = saved_path
-                    revision.attachment_hash = actual_hash
-                    # Skip save() so restoring the reviewed bytes keeps the imported decision.
-                    EvidenceRevision.objects.filter(pk=revision.pk).update(
-                        attachment=saved_path, attachment_hash=actual_hash
-                    )
+                    revision.write_restored_attachment(saved_path, actual_hash)
                     if other_bytes and (
                         revision.review_status != EvidenceRevision.ReviewStatus.PENDING
                     ):

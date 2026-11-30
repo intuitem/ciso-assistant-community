@@ -26,8 +26,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        if not get_tsa_url():
-            raise CommandError("No TSA URL set in the general settings.")
         interval = max(options["interval"], 0)
         pending = (
             EvidenceRevision.objects.filter(timestamped_at__isnull=True)
@@ -39,6 +37,8 @@ class Command(BaseCommand):
         if options["dry_run"]:
             self.stdout.write(f"{pending.count()} revision(s) without a timestamp.")
             return
+        if not get_tsa_url():
+            raise CommandError("No TSA URL set in the general settings.")
         count = 0
         for count, pk in enumerate(pending.iterator(), start=1):
             timestamp_evidence_revision.schedule(
