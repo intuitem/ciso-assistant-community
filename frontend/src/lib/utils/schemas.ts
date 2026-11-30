@@ -365,7 +365,6 @@ export const AppliedControlSchema = z.object({
 	observation: z.string().optional().nullable(),
 	integration_config: z.string().optional().nullable(),
 	remote_object_id: z.string().optional().nullable(),
-	create_remote_object: z.boolean().optional().default(false),
 	custom_fields: z.record(z.string(), z.any()).optional()
 });
 
@@ -644,6 +643,7 @@ export const ComplianceAssessmentSchema = z.object({
 	authors: z.array(z.string().optional()).optional(),
 	reviewers: z.array(z.string().optional()).optional(),
 	baseline: z.string().optional().nullable(),
+	reset_status: z.boolean().optional().default(false),
 	create_applied_controls_from_suggestions: z.boolean().optional().default(false),
 	observation: z.string().optional().nullable(),
 	ebios_rm_studies: z.string().uuid().optional().array().optional(),
@@ -1091,7 +1091,8 @@ export const representativeSchema = z.object({
 	last_name: z.string().optional(),
 	phone: z.string().optional(),
 	role: z.string().optional(),
-	description: z.string().optional()
+	description: z.string().optional(),
+	is_preferred: z.boolean().optional().default(false)
 });
 
 export const entityScoreSchema = z.object({
@@ -2266,7 +2267,8 @@ export const ManagedDocumentSchema = z.object({
 	document_type: z.string().optional().default('policy'),
 	policy: z.string().uuid().optional().nullable(),
 	folder: z.string(),
-	template_used: z.string().optional().nullable()
+	template_used: z.string().optional().nullable(),
+	initial_version: z.number().int().min(1).max(9999).optional()
 });
 
 export const DocumentRevisionSchema = z.object({
