@@ -51,7 +51,7 @@
 		const target: string | null = data.scenario.target_treatment_date;
 		if (target === null) {
 			return 0;
-		};
+		}
 
 		return data.scenario.applied_controls.filter(
 			({ eta, status }: { eta: string | null; status: string }) =>
