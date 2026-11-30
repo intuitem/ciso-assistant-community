@@ -81,8 +81,9 @@ Open your **Server Manager**
   {% hint style="info" %}
   If for some reason this window didn't open itself automatically, go back on **AD FS Management**, click **Relying Party Trust**, right-click **CISO Assistant**, then click **Edit Claim Issuance Policy...**
 
-  ![](../../../.gitbook/assets/sso/adfs_policy_rule_step_0.png)
   {% endhint %}
+
+  ![](../../../.gitbook/assets/sso/adfs_policy_rule_step_0.png)
 
 23. A Wizard opens. For **Claim rule template**, select **Send LDAP Attributes as Claims** in the drop-down menu.
 24. Click **Next >**
@@ -175,7 +176,7 @@ To solve this problem, go to SSO settings in CISO Assistant. In the **Advanced s
 ## I want to log in from the AD FS Login Portal
 
 {% hint style="warning" %}
-Only enable this if you need it. When IdP-initiated SSO is accepted, CISO Assistant cannot tie the SAML response to a login it started, which exposes users to login CSRF: an attacker can make a victim's browser sign in to the attacker's account.
+Only enable this if you need it. When IdP-initiated SSO is accepted, CISO Assistant cannot tie the SAML response to a login it started, which exposes users to login CSRF (an attacker can make a victim's browser sign in to the attacker's account).
 {% endhint %}
 
 If you want to be able to log in directly from the AD FS Login Portal:
