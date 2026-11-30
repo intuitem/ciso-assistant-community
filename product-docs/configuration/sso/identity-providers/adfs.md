@@ -58,9 +58,9 @@ Open your **Server Manager**
 
 18. Choose your preferred **Access Control Policy**
 
-    {% hint style="warning" %}
-    You can skip this step if you're in a test environment, but please keep in mind that it's strongly recommended that you configure your **Access Control Policy** correctly on a production server.
-    {% endhint %}
+  {% hint style="warning" %}
+  You can skip this step if you're in a test environment, but please keep in mind that it's strongly recommended that you configure your **Access Control Policy** correctly on a production server.
+  {% endhint %}
 
 19. Click **Next >**
 
@@ -78,11 +78,11 @@ Open your **Server Manager**
 
   ![](../../../.gitbook/assets/sso/adfs_policy_rule_step_1.png)
 
-    {% hint style="info" %}
-    If for some reason this window didn't open itself automatically, go back on **AD FS Management**, click **Relying Party Trust**, right-click **CISO Assistant**, then click **Edit Claim Issuance Policy...**
+  {% hint style="info" %}
+  If for some reason this window didn't open itself automatically, go back on **AD FS Management**, click **Relying Party Trust**, right-click **CISO Assistant**, then click **Edit Claim Issuance Policy...**
 
   ![](../../../.gitbook/assets/sso/adfs_policy_rule_step_0.png)
-    {% endhint %}
+  {% endhint %}
 
 23. A Wizard opens. For **Claim rule template**, select **Send LDAP Attributes as Claims** in the drop-down menu.
 24. Click **Next >**
@@ -100,9 +100,9 @@ Open your **Server Manager**
     | Given-Name | Given Name |
     | Surname | Surname |
 
-    {% hint style="warning" %}
-    CISO Assistant matches users by email. Without the **E-Mail Address** claim, login only works when the user's UPN is identical to their CISO Assistant email, and just-in-time provisioning cannot create accounts.
-    {% endhint %}
+  {% hint style="warning" %}
+  CISO Assistant matches users by email. Without the **E-Mail Address** claim, login only works when the user's UPN is identical to their CISO Assistant email, and just-in-time provisioning cannot create accounts.
+  {% endhint %}
 
 28. Click **Finish**
 
@@ -112,9 +112,9 @@ Open your **Server Manager**
 
   ![](../../../.gitbook/assets/sso/adfs_policy_rule_step_4.png)
 
-    {% hint style="info" %}
-    If your CISO Assistant instance can reach AD FS, you can skip steps 30 to 45: in the SSO settings, use **Option 1: Fill the metadata url** with `https://<adfs_host>/FederationMetadata/2007-06/FederationMetadata.xml`. The metadata also follows token-signing certificate rollovers, which a pasted certificate does not.
-    {% endhint %}
+  {% hint style="info" %}
+  If your CISO Assistant instance can reach AD FS, you can skip steps 30 to 45: in the SSO settings, use **Option 1: Fill the metadata url** with `https://<adfs_host>/FederationMetadata/2007-06/FederationMetadata.xml`. The metadata also follows token-signing certificate rollovers, which a pasted certificate does not.
+  {% endhint %}
 
 30. Go back to **AD FS Management** and click **AD FS**
 31. Click **Edit Federation Service Properties...**
