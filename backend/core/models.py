@@ -167,9 +167,26 @@ def defer_outcome_evaluation(compliance_assessment_pk) -> None:
     def _evaluate():
         from core.cel_service import evaluate_outcomes
 
-        ca = ComplianceAssessment.objects.filter(pk=compliance_assessment_pk).first()
-        if ca is not None:
-            evaluate_outcomes(ca)
+        try:
+            ca = ComplianceAssessment.objects.filter(
+                pk=compliance_assessment_pk
+            ).first()
+            if ca is not None:
+                evaluate_outcomes(ca)
+        except Exception:
+            # This runs from a transaction.on_commit hook, so the transaction
+            # has already committed: letting an error escape would fail the
+            # request (or crash the worker) after the write has landed, with
+            # nothing to roll back — and when the trigger is a library publish,
+            # the published snapshot is already saved, so the caller cannot even
+            # retry. Outcome evaluation is best-effort and idempotent (the next
+            # audit change recomputes it), so a failure here is logged and
+            # swallowed rather than propagated.
+            logger.warning(
+                "deferred_outcome_evaluation_failed",
+                compliance_assessment_id=str(compliance_assessment_pk),
+                exc_info=True,
+            )
 
     _defer_once("_pending_cel_evaluations", compliance_assessment_pk, _evaluate)
 
@@ -1365,6 +1382,10 @@ class LibraryDraft(NameDescriptionMixin, FolderMixin):
     # packager/ref_id columns of LibraryMixin (legacy libraries hold values
     # like "Paul Flatt" there).
     IDENTITY_REGEX = r"^[a-z0-9_-]+$"
+    # The packager is the URN namespace (an RFC 8141 NID is at most 32
+    # characters). Checked when set or changed; the column stays wider so
+    # drafts predating the cap keep theirs.
+    PACKAGER_MAX_LENGTH = 32
 
     packager = models.CharField(
         max_length=100,
@@ -4554,11 +4575,6 @@ class RequirementNodeAttachment(AbstractBaseModel, FolderMixin):
             self.folder = self.framework.folder
         super().save(*args, **kwargs)
 
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
-
     def __str__(self):
         return f"Attachment for {self.requirement_node}"
 
@@ -7613,6 +7629,9 @@ class AppliedControl(
     CommitmentMixin,
 ):
     INTEGRATION_MODEL_KEY = "applied_control"
+    # Remote objects are created only for the provider selected on creation
+    # (see AppliedControlViewSet.perform_create).
+    INTEGRATION_SYNC_ON_CREATE = False
 
     class Status(models.TextChoices):
         TO_DO = "to_do", _("To do")
@@ -14606,11 +14625,6 @@ class CustomWordTemplate(AbstractBaseModel, FolderMixin):
 
     fields_to_check = ["template_key", "language"]
 
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
-
     def __str__(self):
         return f"{self.template_key} ({self.language})"
 
@@ -14642,11 +14656,6 @@ class CustomDocHtmlTemplate(AbstractBaseModel, FolderMixin):
     is_active = models.BooleanField(default=True)
 
     fields_to_check = ["template_key", "language"]
-
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
 
     def __str__(self):
         return f"{self.template_key} ({self.language})"

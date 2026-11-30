@@ -48,7 +48,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
 
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 import pytz
 from uuid import UUID
 from itertools import chain, cycle
@@ -2931,9 +2931,10 @@ class AssetCapabilityViewSet(BaseModelViewSet):
 class IntegrationLinkViewSetMixin:
     """Viewset hooks to link a local object to a remote ITSM record.
 
-    Reads the write-only integration_config/remote_object_id/create_remote_object
-    fields and, after the local object is saved, either creates a remote object
-    (create_remote_object) or links to an existing one (remote_object_id). The
+    Reads the write-only integration_config/remote_object_id fields and, after
+    the local object is saved, either creates a remote object (on create, when
+    an integration_config is selected) or links to an existing one
+    (remote_object_id, on update). The
     push field list is derived from the model's syncable spec. Requires the
     model to define INTEGRATION_MODEL_KEY.
     """
@@ -2945,15 +2946,21 @@ class IntegrationLinkViewSetMixin:
         return list(mappable_field_keys(key)) if key else []
 
     def perform_create(self, serializer):
-        create_remote_object = serializer.validated_data.pop(
-            "create_remote_object", False
-        )
         integration_config = serializer.validated_data.pop("integration_config", None)
-        serializer.validated_data.pop("remote_object_id", None)
+        remote_object_id = serializer.validated_data.pop("remote_object_id", None)
 
         super().perform_create(serializer)
 
-        if create_remote_object and integration_config:
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
+        # Skip configs already pushed to by the model's save(), which would
+        # otherwise create a duplicate remote object.
+        elif (
+            integration_config
+            and integration_config.id not in self.model.auto_sync_config_ids()
+        ):
             from django.contrib.contenttypes.models import ContentType
 
             try:
@@ -2976,13 +2983,15 @@ class IntegrationLinkViewSetMixin:
     def perform_update(self, serializer):
         integration_config = serializer.validated_data.pop("integration_config", None)
         remote_object_id = serializer.validated_data.pop("remote_object_id", None)
-        serializer.validated_data.pop("create_remote_object", None)
 
         super().perform_update(serializer)
 
-        if not (integration_config and remote_object_id):
-            return
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
 
+    def _link_remote_object(self, instance, integration_config, remote_object_id):
         from django.contrib.contenttypes.models import ContentType
 
         try:
@@ -2992,7 +3001,7 @@ class IntegrationLinkViewSetMixin:
             sync_mapping, _ = SyncMapping.objects.update_or_create(
                 configuration=integration_config,
                 content_type=ContentType.objects.get_for_model(self.model),
-                local_object_id=serializer.instance.id,
+                local_object_id=instance.id,
                 defaults={
                     "remote_id": remote_object_id,
                     "sync_status": SyncMapping.SyncStatus.PENDING,
@@ -3003,7 +3012,7 @@ class IntegrationLinkViewSetMixin:
             sync_object_to_integrations.schedule(
                 args=(
                     sync_mapping.content_type,
-                    serializer.instance.id,
+                    instance.id,
                     [integration_config.id],
                     [],
                 ),
@@ -6874,17 +6883,21 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         return Response(result)
 
     def perform_create(self, serializer):
-        create_remote_object = serializer.validated_data.pop(
-            "create_remote_object", False
-        )
         integration_config = serializer.validated_data.pop("integration_config", None)
-        serializer.validated_data.pop("remote_object_id", None)  # Remove if present
+        remote_object_id = serializer.validated_data.pop("remote_object_id", None)
 
         # Create the local object first
         super().perform_create(serializer)
         instance = serializer.instance
 
-        if create_remote_object and integration_config:
+        if not integration_config:
+            return
+        # save() pushes nothing on creation (INTEGRATION_SYNC_ON_CREATE), so
+        # only the selected provider is touched: link the given remote object,
+        # or create a new one there.
+        if remote_object_id:
+            self._link_remote_object(instance, integration_config, remote_object_id)
+        else:
             try:
                 logger.info(
                     "Creating remote object for Applied Control",
@@ -6911,39 +6924,41 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     def perform_update(self, serializer):
         integration_config = serializer.validated_data.pop("integration_config", None)
         remote_object_id = serializer.validated_data.pop("remote_object_id", None)
-        serializer.validated_data.pop("create_remote_object", None)  # Remove if present
 
         super().perform_update(serializer)
-        if not integration_config or not remote_object_id:
-            return
+        if integration_config and remote_object_id:
+            self._link_remote_object(
+                serializer.instance, integration_config, remote_object_id
+            )
+
+    def _link_remote_object(self, instance, integration_config, remote_object_id):
         try:
-            if remote_object_id:
-                logger.info(
-                    "Attaching applied control to external object",
-                    applied_control_id=serializer.instance.id,
-                    remote_id=remote_object_id,
-                )
-                # Upsert: SyncMapping is unique on (configuration, content_type,
-                # local_object_id); relinking must reuse the row instead of
-                # raising IntegrityError (swallowed below → silent relink loss).
-                sync_mapping, _ = SyncMapping.objects.update_or_create(
-                    configuration=integration_config,
-                    content_type=ContentType.objects.get_for_model(self.model),
-                    local_object_id=serializer.instance.id,
-                    defaults={
-                        "remote_id": remote_object_id,
-                        "sync_status": SyncMapping.SyncStatus.PENDING,
-                    },
-                )
-                sync_object_to_integrations.schedule(
-                    args=(
-                        sync_mapping.content_type,
-                        serializer.instance.id,
-                        [integration_config.id],
-                        ["status"],
-                    ),
-                    delay=1,  # Small delay to ensure transaction is committed
-                )
+            logger.info(
+                "Attaching applied control to external object",
+                applied_control_id=instance.id,
+                remote_id=remote_object_id,
+            )
+            # Upsert: SyncMapping is unique on (configuration, content_type,
+            # local_object_id); relinking must reuse the row instead of
+            # raising IntegrityError (swallowed below → silent relink loss).
+            sync_mapping, _ = SyncMapping.objects.update_or_create(
+                configuration=integration_config,
+                content_type=ContentType.objects.get_for_model(self.model),
+                local_object_id=instance.id,
+                defaults={
+                    "remote_id": remote_object_id,
+                    "sync_status": SyncMapping.SyncStatus.PENDING,
+                },
+            )
+            sync_object_to_integrations.schedule(
+                args=(
+                    sync_mapping.content_type,
+                    instance.id,
+                    [integration_config.id],
+                    ["status"],
+                ),
+                delay=1,  # Small delay to ensure transaction is committed
+            )
 
         except Exception:
             logger.error("Error creating SyncMapping", exc_info=True)
@@ -15150,36 +15165,13 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         user_lang = request.user.preferences.get("lang") or "en"
 
         audit_obj = self.get_object()
-        _framework = audit_obj.framework
-        tree = get_sorted_requirement_nodes(
-            list(
-                RequirementNode.objects.filter(framework=_framework).prefetch_related(
-                    "questions__choices"
-                )
-            ),
-            list(
-                audit_obj.get_requirement_assessments(
-                    include_non_assessable=True, lightweight=True, skip_ig_filter=True
-                )
-            ),
-            audit_obj.max_score
-            if audit_obj.max_score is not None
-            else _framework.max_score,
-            audit_obj.min_score
-            if audit_obj.min_score is not None
-            else _framework.min_score,
-        )
-        implementation_groups = audit_obj.selected_implementation_groups
-        # Don't reassign the return value: the Word spider chart depends on
-        # empty top-level sections still being present (filter mutates
-        # children in place but the returned dict drops them).
-        filter_graph_by_implementation_groups(tree, implementation_groups)
-        annotate_tree_with_aggregated_scores(tree, audit_obj)
+        assessments, tree = scoped_requirement_tree(audit_obj, request.user)
         reader_role = audit_reader_role(request.user, audit_obj)
         context = gen_audit_context(
             pk,
             tree,
             user_lang,
+            assessments=assessments,
             tz=get_report_timezone(),
             readable=ViewableFilter(request.user).allows,
             score_layers=visible_layers(audit_obj, reader_role),
@@ -15254,26 +15246,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         audit = self.get_object()
         role = audit_reader_role(request.user, audit)
 
-        framework = audit.framework
-        # Object-level permission is not enough: a respondent sees only their
-        # assigned requirements, and CEL-hidden ones do not apply at all.
-        assessments, hidden_urns = scoped_requirement_assessments(audit, request.user)
-        nodes = RequirementNode.objects.filter(framework=framework).prefetch_related(
-            "questions__choices"
-        )
-        if hidden_urns:
-            nodes = nodes.exclude(urn__in=hidden_urns)
-        tree = get_sorted_requirement_nodes(
-            list(nodes),
-            assessments,
-            audit.max_score if audit.max_score is not None else framework.max_score,
-            audit.min_score if audit.min_score is not None else framework.min_score,
-        )
-        # Don't reassign: empty top-level sections must survive for the charts.
-        filter_graph_by_implementation_groups(
-            tree, audit.selected_implementation_groups
-        )
-        annotate_tree_with_aggregated_scores(tree, audit)
+        assessments, tree = scoped_requirement_tree(audit, request.user)
 
         profile = request.query_params.get("profile", "full")
         if profile not in REPORT_PROFILES:
@@ -15282,6 +15255,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             )
 
         lang = request.user.preferences.get("lang") or "en"
+        tz = get_report_timezone()
         wants_charts = "charts" in REPORT_PROFILES[profile]["sections"]
         viewable = ViewableFilter(request.user)
         context = gen_audit_context(
@@ -15290,7 +15264,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             lang,
             assessments=assessments,
             charts=wants_charts,
-            tz=get_report_timezone(),
+            tz=tz,
             readable=viewable.allows,
             # Scores this reader may see, so the radar is drawn for them.
             score_layers=visible_layers(audit, report_reader_role(role, profile)),
@@ -15303,6 +15277,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             profile,
             assessments=assessments,
             readable=viewable.allows,
+            tz=tz,
         )
 
         template = localized_template(REPORT_PROFILES[profile]["template"], lang)
@@ -19701,10 +19676,11 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
         findings_assessment = FindingsAssessment.objects.get(id=pk)
         findings = (
             Finding.objects.filter(findings_assessment=pk)
-            .select_related("folder")
+            .select_related("folder", "asset")
             .prefetch_related(
                 "applied_controls",
                 "evidences",
+                "threats",
                 "vulnerabilities",
                 "filtering_labels",
             )
@@ -19721,6 +19697,15 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
                 "name": finding.name,
                 "description": finding.description,
                 "status": finding.status,
+                "threats": ",".join(
+                    [
+                        threat.get_name_translated or threat.ref_id or ""
+                        for threat in viewable(finding.threats.all())
+                    ]
+                ),
+                "asset": finding.asset.name
+                if finding.asset and viewable.allows(finding.asset)
+                else "",
                 "severity": finding.get_severity_display(),
                 "priority": str(finding.get_priority_display())
                 if finding.priority
@@ -19825,15 +19810,18 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
         )
         findings = (
             Finding.objects.filter(findings_assessment_id=pk)
-            .select_related("folder")
+            .select_related("folder", "asset")
             .prefetch_related(
                 "applied_controls",
                 "evidences",
+                "threats",
                 actor_prefetch("owner"),
                 "filtering_labels",
             )
             .order_by("ref_id")
         )
+        viewable = ViewableFilter(request.user)
+        findings = viewable(findings)
 
         # Calculate closed and open findings counts
         closed_statuses = [
@@ -19851,8 +19839,8 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
             Finding.Status.IN_PROGRESS,
         ]
 
-        closed_findings_count = findings.filter(status__in=closed_statuses).count()
-        open_findings_count = findings.filter(status__in=open_statuses).count()
+        closed_findings_count = sum(f.status in closed_statuses for f in findings)
+        open_findings_count = sum(f.status in open_statuses for f in findings)
 
         tz = get_report_timezone()
 
@@ -19875,35 +19863,34 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
         md_content += f"- **Created**: {format_report_timestamp(findings_assessment.created_at, tz, 'N/A')}\n\n"
 
         # Metrics summary
-        metrics = findings_assessment.get_findings_metrics()
+        severity_counts = Counter(f.severity for f in findings)
+        status_counts = Counter(f.status for f in findings)
         md_content += "## Summary\n\n"
         md_content += "| Metric | Count |\n"
         md_content += "|--------|-------|\n"
-        md_content += f"| Total Findings | {metrics['total_count']} |\n"
+        md_content += f"| Total Findings | {len(findings)} |\n"
         md_content += f"| Closed Findings | {closed_findings_count} |\n"
         md_content += f"| Open Findings | {open_findings_count} |\n\n"
 
         # Severity distribution
-        if metrics["severity_distribution"]:
+        if findings:
             md_content += "### Severity Distribution\n\n"
             md_content += "| Severity | Count |\n"
             md_content += "|----------|-------|\n"
-            for severity, count in metrics["severity_distribution"].items():
+            for severity, label in Severity.choices:
+                count = severity_counts[severity]
                 if count > 0:
-                    md_content += f"| {severity.capitalize()} | {count} |\n"
+                    md_content += f"| {label.capitalize()} | {count} |\n"
             md_content += "\n"
 
         # Status distribution
-        if metrics["status_distribution"]:
+        if findings:
             md_content += "### Status Distribution\n\n"
             md_content += "| Status | Count |\n"
             md_content += "|--------|-------|\n"
-            status_choices = dict(Finding.Status.choices)
-            for status, count in metrics["status_distribution"].items():
+            for status, status_display in Finding.Status.choices:
+                count = status_counts[status]
                 if count > 0:
-                    status_display = status_choices.get(
-                        status, status.replace("_", " ").title()
-                    )
                     md_content += f"| {status_display} | {count} |\n"
             md_content += "\n"
 
@@ -19912,17 +19899,30 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
         for finding in findings:
             md_content += f"### {finding.ref_id or 'N/A'} - {finding.name}\n\n"
             md_content += f"- **Status**: {finding.get_status_display()}\n"
+            threats = viewable(finding.threats.all())
+            if threats:
+                threat_names = [
+                    threat.get_name_translated or threat.ref_id or ""
+                    for threat in threats
+                ]
+                md_content += f"- **Threats**: {', '.join(threat_names)}\n"
+            if finding.asset and viewable.allows(finding.asset):
+                md_content += f"- **Asset**: {finding.asset.name}\n"
             md_content += f"- **Severity**: {finding.get_severity_display()}\n"
             md_content += f"- **Priority**: {finding.get_priority_display() if finding.priority else 'N/A'}\n"
             md_content += f"- **Description**: {finding.description or 'N/A'}\n"
             md_content += f"- **Observation**: {finding.observation or 'N/A'}\n"
             md_content += f"- **Recommendation**: {finding.recommendation or 'N/A'}\n"
-            if finding.applied_controls.exists():
+            applied_controls = viewable(finding.applied_controls.all())
+            if applied_controls:
                 md_content += "- **Applied Controls**:\n"
-                for ac in finding.applied_controls.all():
+                for ac in applied_controls:
                     md_content += f"  - {ac.name} [{ac.get_status_display().lower()}]\n"
-            if finding.evidences.exists():
-                md_content += f"- **Evidences**: {', '.join([ev.name for ev in finding.evidences.all()])}\n"
+            evidences = viewable(finding.evidences.all())
+            if evidences:
+                md_content += (
+                    f"- **Evidences**: {', '.join([ev.name for ev in evidences])}\n"
+                )
             if finding.eta:
                 md_content += f"- **ETA**: {finding.eta.strftime('%Y-%m-%d')}\n"
             if finding.due_date:
@@ -24336,6 +24336,8 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         if attachment is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         evidence, created = promote_to_evidence(attachment, request.user)
+        if evidence is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         return Response(
             {
                 "evidence": str(evidence.id),
