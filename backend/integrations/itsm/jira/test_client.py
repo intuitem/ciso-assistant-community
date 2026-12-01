@@ -979,9 +979,8 @@ def test_legacy_issue_type_setting_creates_by_id(mock_jira, configuration):
     assert fields["issuetype"] == {"id": "10001"}
 
 
-# A legacy name matching none of the project's (translated) issue types, such
-# as the "Task" default for a French API user, is referenced by name: Jira's
-# create API, JQL and createmeta ``issuetypeNames`` take the untranslated name.
+# A legacy name matching none of the project's issue types, translated or
+# not, is referenced by name as before.
 
 
 @patch("integrations.itsm.jira.client.JIRA")
@@ -990,6 +989,7 @@ def test_unmatched_legacy_issue_type_creates_by_name(mock_jira, configuration):
     mock_jira.return_value.project.return_value = SimpleNamespace(
         issueTypes=[SimpleNamespace(id="10001", name="Tâche")]
     )
+    mock_jira.return_value.createmeta.return_value = {"projects": []}
     mock_jira.return_value.create_issue.return_value = MagicMock(key="PROJ-1")
 
     client = JiraClient(configuration)
@@ -1027,7 +1027,10 @@ def test_failed_issue_type_lookup_creates_by_name_and_retries(mock_jira, configu
 
 
 @patch("integrations.itsm.jira.client.JIRA")
-def test_unmatched_legacy_issue_type_columns_filter_by_name(mock_jira, configuration):
+def test_untranslated_legacy_issue_type_resolved_via_createmeta(
+    mock_jira, configuration
+):
+    """The legacy "Task" default resolves even when the API user sees "Tâche"."""
     mock_jira.return_value.project.return_value = SimpleNamespace(
         issueTypes=[SimpleNamespace(id="10001", name="Tâche")]
     )
@@ -1054,30 +1057,13 @@ def test_unmatched_legacy_issue_type_columns_filter_by_name(mock_jira, configura
 
     client = JiraClient(configuration)
     columns = client.get_table_columns("KAN:Task")
+    client.get_table_columns("KAN:Task")
 
     assert "summary" in {c["name"] for c in columns}
-    kwargs = mock_jira.return_value.createmeta.call_args.kwargs
-    assert kwargs["issuetypeNames"] == ["Task"]
-    assert kwargs["issuetypeIds"] is None
-
-
-@patch("integrations.itsm.jira.client.JIRA")
-def test_legacy_issue_type_matches_untranslated_name(mock_jira, configuration):
-    """The legacy "Task" default resolves even when the API user sees "Tâche"."""
-    configuration.settings = {"project_key": "PROJ", "issue_type": "task"}
-    mock_jira.return_value.project.return_value = SimpleNamespace(
-        issueTypes=[
-            SimpleNamespace(id="10000", name="Epic", untranslatedName="Epic"),
-            SimpleNamespace(id="10001", name="Tâche", untranslatedName="Task"),
-        ]
-    )
-    mock_jira.return_value.create_issue.return_value = MagicMock(key="PROJ-1")
-
-    client = JiraClient(configuration)
-    client.create_remote_object(AppliedControl(folder_id=None, name="Control"))
-
-    fields = mock_jira.return_value.create_issue.call_args.kwargs["fields"]
-    assert fields["issuetype"] == {"id": "10001"}
+    lookup, *fetches = mock_jira.return_value.createmeta.call_args_list
+    assert lookup.kwargs == {"projectKeys": "KAN", "issuetypeNames": ["Task"]}
+    assert len(fetches) == 2
+    assert all(f.kwargs["issuetypeIds"] == ["10001"] for f in fetches)
 
 
 # The settings page resolves a stored name-based table to its id form on load,
@@ -1114,10 +1100,11 @@ def test_resolve_table_name_keeps_unmatched_name(mock_jira, configuration):
     mock_jira.return_value.project.return_value = SimpleNamespace(
         issueTypes=[SimpleNamespace(id="10002", name="Tâche")]
     )
+    mock_jira.return_value.createmeta.return_value = {"projects": []}
 
     client = JiraClient(configuration)
 
-    assert client.resolve_table_name("KAN:Task") == "KAN:Task"
+    assert client.resolve_table_name("KAN:Nope") == "KAN:Nope"
 
 
 @patch("integrations.itsm.jira.client.JIRA")

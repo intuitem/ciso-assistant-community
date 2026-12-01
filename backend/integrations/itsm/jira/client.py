@@ -99,13 +99,14 @@ class JiraClient(BaseIntegrationClient):
         into the API user's language ("Task" -> "Tâche") while its filters
         (createmeta ``issuetypeNames``) only accept the untranslated name.
         Configs saved before that hold the name: look it up among the
-        project's issue types, matching the translated name the picker saved
-        as well as the untranslated one.
+        project's issue types, which list the translated name the picker
+        saved, then through createmeta ``issuetypeNames``, which matches the
+        untranslated one (the legacy "Task" default). The project endpoint
+        can't do the latter: Jira Cloud returns ``untranslatedName: null``.
 
-        A name that matches none of them comes back unchanged, for callers to
-        reference the issue type by name: the legacy ``issue_type`` default
-        is "Task" whatever the API user's language, and Jira's create API and
-        JQL accept that untranslated name although the project lists "Tâche".
+        A name neither lookup matches (and on Jira Server/DC 9+, which has no
+        single createmeta call, an untranslated one) comes back unchanged, for
+        callers to reference the issue type by name as before.
         """
         if not project_key or not issue_type:
             return ""
@@ -115,7 +116,7 @@ class JiraClient(BaseIntegrationClient):
         cache_key = (project_key, issue_type)
         if cache_key not in self._resolved_issue_types:
             try:
-                project = self.jira.project(project_key)
+                resolved = self._find_issue_type_id(project_key, issue_type)
             except Exception:
                 # A failed lookup isn't a miss: use the name as before, without
                 # caching it, so the next call retries the lookup.
@@ -126,24 +127,28 @@ class JiraClient(BaseIntegrationClient):
                     exc_info=True,
                 )
                 return issue_type
-            wanted = issue_type.casefold()
-            resolved = issue_type
-            for it in getattr(project, "issueTypes", []) or []:
-                names = (
-                    getattr(it, "name", None),
-                    getattr(it, "untranslatedName", None),
-                )
-                if any(name and name.casefold() == wanted for name in names):
-                    resolved = str(it.id)
-                    break
-            else:
+            if not resolved:
                 logger.warning(
                     "Jira issue type not found in project, referencing it by name",
                     project_key=project_key,
                     issue_type=issue_type,
                 )
-            self._resolved_issue_types[cache_key] = resolved
+            self._resolved_issue_types[cache_key] = resolved or issue_type
         return self._resolved_issue_types[cache_key]
+
+    def _find_issue_type_id(self, project_key: str, name: str) -> str | None:
+        project = self.jira.project(project_key)
+        for it in getattr(project, "issueTypes", []) or []:
+            if self._issue_type_matches(name, it.id, getattr(it, "name", None)):
+                return str(it.id)
+        if not self._legacy_createmeta_supported():
+            return None
+        meta = self.jira.createmeta(projectKeys=project_key, issuetypeNames=[name])
+        for meta_project in meta.get("projects", []) or []:
+            for it in meta_project.get("issuetypes", []) or []:
+                if it.get("id"):
+                    return str(it["id"])
+        return None
 
     @staticmethod
     def _is_issue_type_id(issue_type: str) -> bool:
