@@ -4252,7 +4252,7 @@ AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
 
 
 def attestation_ready(user, audit) -> bool:
-    """A respondent's sent assignments on the audit are all closed by review."""
+    """A respondent's sent assignments on the audit are all submitted or closed."""
     statuses = set(
         RequirementAssignment.objects.filter(
             compliance_assessment=audit, actor__in=Actor.get_all_for_user(user)
@@ -4260,7 +4260,10 @@ def attestation_ready(user, audit) -> bool:
         .exclude(status=RequirementAssignment.Status.DRAFT)
         .values_list("status", flat=True)
     )
-    return statuses == {RequirementAssignment.Status.CLOSED}
+    return bool(statuses) and statuses <= {
+        RequirementAssignment.Status.SUBMITTED,
+        RequirementAssignment.Status.CLOSED,
+    }
 
 
 def redact_requirement_assessment(data, instance, context):

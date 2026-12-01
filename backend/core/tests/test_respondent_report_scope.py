@@ -202,7 +202,7 @@ def test_word_report_has_no_internal_email_or_tally(setup):
 
 
 @pytest.mark.django_db
-def test_attestation_only_after_closed_review(setup):
+def test_attestation_only_after_submission(setup):
     client, audit, ra1, ra2, other_audit, a1 = setup
     url = _url(audit, "posture-pdf") + "?profile=attestation"
     detail = f"/api/compliance-assessments/{audit.id}/"
@@ -217,11 +217,6 @@ def test_attestation_only_after_closed_review(setup):
         status=RequirementAssignment.Status.DRAFT,
     )
     draft.actor.set([a1.actor])
-    assert client.get(detail).json()["attestation_ready"] is False
-    assert client.get(url).status_code == 403
-    RequirementAssignment.objects.filter(
-        actor=a1.actor, status=RequirementAssignment.Status.SUBMITTED
-    ).update(status=RequirementAssignment.Status.CLOSED)
     assert client.get(detail).json()["attestation_ready"] is True
     assert client.get(url).status_code == 200
 

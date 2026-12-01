@@ -1,7 +1,7 @@
 {
  "payload": {
   "audit": {
-   "id": "0e672d26-79f8-451e-8bb8-6a911618b0fc",
+   "id": "f11aae1a-7955-4c4e-9ea6-1d5d5d31d674",
    "name": "Audit Word Export Regression",
    "description": "-",
    "ref_id": "-",
@@ -17,8 +17,8 @@
    },
    "selected_implementation_groups": []
   },
-  "date": "29/11/2026",
-  "generated_at": "2026-11-29 23:05:44 (UTC)",
+  "date": "01/12/2026",
+  "generated_at": "2026-12-01 14:25:02 (UTC)",
   "timezone": "UTC",
   "contributors": "",
   "req": {
@@ -35,9 +35,27 @@
     "drift_count": 4
    }
   ],
-  "p1_controls": [],
-  "full_controls": [],
-  "ac_count": 0,
+  "p1_controls": [
+   {
+    "name": "Sample control",
+    "description": "-",
+    "status": "-",
+    "category": "-",
+    "coverage": 1
+   }
+  ],
+  "full_controls": [
+   {
+    "name": "Sample control",
+    "description": "-",
+    "prio": "P1",
+    "status": "-",
+    "eta": "-",
+    "category": "-",
+    "coverage": 1
+   }
+  ],
+  "ac_count": 1,
   "igs": "",
   "score_layers": [
    "implementation_score"
@@ -54,6 +72,7 @@
     "observation": "-",
     "answers": [],
     "evidences": [],
+    "task_templates": [],
     "applied_controls": "-"
    },
    {
@@ -67,6 +86,7 @@
     "observation": "-",
     "answers": [],
     "evidences": [],
+    "task_templates": [],
     "applied_controls": "-"
    },
    {
@@ -80,6 +100,7 @@
     "observation": "-",
     "answers": [],
     "evidences": [],
+    "task_templates": [],
     "applied_controls": "-"
    },
    {
@@ -91,19 +112,57 @@
     "result_key": "not_assessed",
     "extended_result": "-",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    }
   ],
   "ra_count": 4,
   "hidden_fields": [
    "documentation_score",
-   "score",
-   "task_templates"
+   "score"
   ],
-  "commitments": [],
-  "tasks": [],
+  "commitments": [
+   {
+    "kind": "control",
+    "name": "Sample control",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   },
+   {
+    "kind": "task",
+    "name": "Sample task",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   }
+  ],
+  "tasks": [
+   {
+    "kind": "task",
+    "name": "Sample task",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   }
+  ],
   "counterparty": null,
   "profile": "full",
   "sections": [

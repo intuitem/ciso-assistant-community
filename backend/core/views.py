@@ -15365,7 +15365,7 @@ class ComplianceAssessmentViewSet(
             and not attestation_ready(request.user, audit)
         ):
             return Response(
-                {"error": "attestationRequiresClosedReview"},
+                {"error": "attestationRequiresSubmission"},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -15414,6 +15414,8 @@ class ComplianceAssessmentViewSet(
                 logger.warning(
                     "Custom Typst template failed",
                     template_key=custom.template_key,
+                    language=custom.language,
+                    template_id=str(custom.id),
                     error=e,
                 )
                 failure = (
@@ -16224,9 +16226,7 @@ class ComplianceAssessmentViewSet(
             )
             scores = compliance_assessment.get_global_score(ras)
             total_max_score = compliance_assessment.get_total_max_score(ras)
-            show_score = is_field_visible_to(
-                compliance_assessment, "score", "respondent"
-            )
+            show_score = bool(visible_layers(compliance_assessment, "respondent"))
             if not is_field_visible_to(
                 compliance_assessment, "documentation_score", "respondent"
             ):

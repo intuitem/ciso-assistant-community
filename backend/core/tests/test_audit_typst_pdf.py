@@ -193,14 +193,19 @@ def test_attestation_follows_the_respondent_visibility(audit):
     assert "score" not in full["hidden_fields"]
 
     _, att = _render(audit, "auditor", profile="attestation")
-    # Configured hidden-from-respondent fields drop, even for an auditor caller.
+    # Configured hidden-from-respondent fields drop, even for an auditor caller...
     assert "score" in att["hidden_fields"]
     assert "applied_controls" in att["hidden_fields"]
-    assert "result" in att["hidden_fields"]
+    # ...except the verdict the auditor sends for countersignature.
+    assert "result" not in att["hidden_fields"]
     for ra in att["requirement_assessments"]:
-        assert "result" not in ra
+        assert "result" in ra
         assert "score" not in ra
         assert "applied_controls" not in ra
+
+    _, own = _render(audit, "respondent", profile="attestation")
+    assert "result" in own["hidden_fields"]
+    assert all("result" not in ra for ra in own["requirement_assessments"])
 
 
 @pytest.mark.django_db
@@ -844,10 +849,43 @@ def _shape(value):
     return None
 
 
+def _fill_every_loop(audit_obj):
+    """One row in each loop a template walks, so the upload check reaches them."""
+    from core.models import AppliedControl, Commitment, Evidence, Question, TaskTemplate
+
+    ra = RequirementAssessment.objects.filter(
+        compliance_assessment=audit_obj, requirement__assessable=True
+    ).first()
+    folder = audit_obj.folder
+    control = AppliedControl.objects.create(
+        name="Sample control", folder=folder, priority=1
+    )
+    task = TaskTemplate.objects.create(name="Sample task", folder=folder)
+    ra.applied_controls.add(control)
+    ra.task_templates.add(task)
+    ra.evidences.add(Evidence.objects.create(name="Sample evidence", folder=folder))
+    for target in (control, task):
+        Commitment.objects.create(target=target, state=Commitment.State.COMMITTED)
+    Question.objects.create(
+        requirement_node=ra.requirement,
+        urn="urn:sample:question:q1",
+        text="Sample question",
+        type=Question.Type.TEXT,
+        folder=folder,
+    )
+    # As third-party questionnaires set it: the verdict is the auditor's.
+    audit_obj.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "hidden"},
+        "task_templates": {"auditor": "edit", "respondent": "edit"},
+    }
+    audit_obj.save()
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize("profile,role", TYPST_SAMPLE_READERS)
 def test_upload_samples_match_the_payload(audit, profile, role):
     """Rewrite the samples with UPDATE_TYPST_SAMPLES=1 after a payload change."""
+    _fill_every_loop(audit)
     payload, images = audit_context_for_typst(
         _context(audit), audit, role, "en", profile
     )
