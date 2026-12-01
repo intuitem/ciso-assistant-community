@@ -17,6 +17,7 @@ from core.views import (
 )
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
+from core.base_models import auto_ref_id_enabled
 from core.models import Asset, RiskAssessment, Terminology
 from core.utils import escape_excel_formula
 from openpyxl.styles import Alignment
@@ -203,7 +204,7 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             source,
             name=data["name"],
             description=data.get("description", source.description),
-            ref_id=data.get("ref_id", source.ref_id),
+            ref_id=data.get("ref_id", None if auto_ref_id_enabled() else source.ref_id),
             version=data.get("version", source.version),
             folder=target_folder,
             # a cross-domain clone copies the shared objects (assets, threats,
@@ -1179,6 +1180,7 @@ class FearedEventViewSet(BaseModelViewSet):
         """
         from rest_framework import status as http_status
         from ebios_rm.serializers import FearedEventWriteSerializer
+        from iam.models import RoleAssignment
         import structlog
 
         logger = structlog.get_logger(__name__)
@@ -1199,9 +1201,12 @@ class FearedEventViewSet(BaseModelViewSet):
                     status=http_status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Verify study exists
             try:
                 study = EbiosRMStudy.objects.get(id=uuid.UUID(str(study_id)))
+                if not RoleAssignment.is_object_readable(
+                    request.user, EbiosRMStudy, study.id
+                ):
+                    raise EbiosRMStudy.DoesNotExist
             except ValueError, AttributeError, EbiosRMStudy.DoesNotExist:
                 return Response(
                     {"error": "EBIOS RM Study not found"},

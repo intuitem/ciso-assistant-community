@@ -77,7 +77,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Prefetch, Sum, F, FloatField, TextField, Case, When, Value
 from django.db.models.functions import Cast, Greatest, Coalesce, Round
 
-from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES
+from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES, DATA_LOCATION_CHOICES
 from core.dora import (
     DORA_ENTITY_TYPE_CHOICES,
     DORA_ENTITY_HIERARCHY_CHOICES,
@@ -965,6 +965,7 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                     "description": esc(representative.description),
                     "phone": esc(representative.phone),
                     "role": esc(representative.role),
+                    "is_preferred": "Yes" if representative.is_preferred else "No",
                     "provider_entity_ref_id": esc(representative.entity.ref_id),
                     "provider": esc(representative.entity.name),
                 }
@@ -1019,6 +1020,7 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
             "description",
             "phone",
             "role",
+            "is_preferred",
             "provider_entity_ref_id",
             "provider",
         ]
@@ -1105,6 +1107,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                 return Response(
                     {"error": "Folder not found"},
                     status=status.HTTP_404_NOT_FOUND,
+                )
+
+            if not RoleAssignment.is_access_allowed(
+                user=request.user,
+                perm=Permission.objects.get(codename="add_entity"),
+                folder=folder,
+            ):
+                return Response(
+                    {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
                 )
 
             # Parse the entities text
@@ -1205,10 +1216,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     API endpoint that allows entity assessments to be viewed or edited.
     """
 
+    search_fields = ["name", "description", "ref_id"]
+
     model = EntityAssessment
     export_config = {
         "filename": "entity_assessments_export",
         "fields": {
+            "ref_id": {"source": "ref_id", "label": "ref_id", "escape": True},
             "name": {"source": "name", "label": "name", "escape": True},
             "version": {"source": "version", "label": "version", "escape": True},
             "description": {
@@ -2084,6 +2098,11 @@ class RepresentativeViewSet(ExportMixin, BaseModelViewSet):
             },
             "phone": {"source": "phone", "label": "phone", "escape": True},
             "role": {"source": "role", "label": "role", "escape": True},
+            "is_preferred": {
+                "source": "is_preferred",
+                "label": "is_preferred",
+                "format": lambda x: "Yes" if x else "No",
+            },
             "provider_entity_ref_id": {
                 "source": "entity.ref_id",
                 "label": "provider_entity_ref_id",
@@ -2219,11 +2238,11 @@ class SolutionViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=False, name="Get data location storage choices")
     def data_location_storage(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data location processing choices")
     def data_location_processing(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data sensitiveness choices")
     def dora_data_sensitiveness(self, request):
