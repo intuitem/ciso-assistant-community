@@ -7,6 +7,7 @@
 	import FrameworkPicker from './mapping/FrameworkPicker.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { apiErrorMessage } from '#lib/utils/api-error.js';
 	import { createCopyHandler } from '#lib/components/FrameworkBuilder/builder-utils.svelte.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
@@ -77,12 +78,24 @@
 
 	const base = () => `/experimental/library-builder/${draft.id}`;
 
-	async function reload() {
-		const res = await fetch(`${base()}?action=read`);
-		if (res.ok) {
-			draft = await res.json();
-			resetForms();
+	let reloadSeq = 0;
+	// Returns whether the draft now reflects the server. A stale read that
+	// resolves after a newer reload (e.g. a concurrent metadata save that
+	// reloaded too) is dropped so it cannot overwrite fresher state.
+	async function reload(): Promise<boolean> {
+		const seq = ++reloadSeq;
+		let res: Response;
+		try {
+			res = await fetch(`${base()}?action=read`);
+		} catch {
+			return false;
 		}
+		if (!res.ok) return false;
+		const data = await res.json();
+		if (seq !== reloadSeq) return true; // superseded by a newer reload
+		draft = data;
+		resetForms();
+		return true;
 	}
 
 	// --- Metadata form ------------------------------------------------------
@@ -158,10 +171,7 @@
 		});
 		if (!res.ok) {
 			const err = await res.json().catch(() => ({}));
-			setStatus(
-				err.detail || (err.error ? safeTranslate(err.error) : JSON.stringify(err)),
-				'error'
-			);
+			setStatus(apiErrorMessage(err), 'error');
 			return false;
 		}
 		await reload();
@@ -370,7 +380,6 @@
 			if (res.ok) {
 				setStatus(m.lbDraftPublished({ urn: result.urn, version: result.version }), 'success');
 				validation = null;
-				await reload();
 				return;
 			}
 			if (result.error === 'libraryVersionOutdated') {
@@ -410,6 +419,15 @@
 			setStatus(safeTranslate(e.message), 'error');
 		} finally {
 			publishing = false;
+			// Reload after EVERY publish response (and after a failed request),
+			// not only on success: a publish can bump the draft's version on the
+			// backend and then fail to load, so a stale local copy would keep
+			// offering a fresh bump on each retry. Re-reading re-syncs the version.
+			// A failed refresh must surface (and never escape this finally), so
+			// the user knows the shown state may be stale and can reload.
+			if (!(await reload())) {
+				setStatus(m.lbDraftReloadFailed(), 'error');
+			}
 		}
 	}
 
@@ -1058,6 +1076,7 @@
 								class="input"
 								type="text"
 								bind:value={meta.packager}
+								maxlength="32"
 								disabled={draft.identity_locked}
 							/>
 						</label>
