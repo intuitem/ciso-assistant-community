@@ -27,7 +27,16 @@
 		reveal();
 		const observer = new MutationObserver(reveal);
 		observer.observe(content, { childList: true, subtree: true });
-		return () => observer.disconnect();
+		const form = content.closest('form');
+		const onSubmit = () => {
+			hadError = false;
+			reveal();
+		};
+		form?.addEventListener('submit', onSubmit);
+		return () => {
+			observer.disconnect();
+			form?.removeEventListener('submit', onSubmit);
+		};
 	});
 </script>
 
