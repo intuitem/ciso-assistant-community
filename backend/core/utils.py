@@ -1311,7 +1311,8 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                         "Choice not found for answer", q_urn=q_urn, value=answer_value
                     )
             else:
-                answer.selected_choices.clear()
+                # Using `.set([])` instead of `clear()` prevent `django-auditlog` from create an incorrect `LogEntry`.
+                answer.selected_choices.set([])
             answer.value = None
             answer.save(update_fields=["value"])
         elif question.type == Question.Type.MULTIPLE_CHOICE:
@@ -1327,7 +1328,8 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                         missing_values=list(missing),
                     )
             else:
-                answer.selected_choices.clear()
+                # Using `.set([])` instead of `clear()` prevent `django-auditlog` from create an incorrect `LogEntry`.
+                answer.selected_choices.set([])
             answer.value = None
             answer.save(update_fields=["value"])
         elif question.type == Question.Type.OBJECT_REFERENCE:
