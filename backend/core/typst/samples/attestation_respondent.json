@@ -1,7 +1,7 @@
 {
  "payload": {
   "audit": {
-   "id": "130041ce-5c8d-4bb8-a9cc-a7bf545c0847",
+   "id": "a0b15e76-0fe7-46e7-8a24-df6b39672d09",
    "name": "Audit Word Export Regression",
    "description": "-",
    "ref_id": "-",
@@ -18,7 +18,7 @@
    "selected_implementation_groups": []
   },
   "date": "01/12/2026",
-  "generated_at": "2026-12-01 14:25:04 (UTC)",
+  "generated_at": "2026-12-01 19:22:28 (UTC)",
   "timezone": "UTC",
   "contributors": "",
   "p1_controls": [
@@ -27,7 +27,7 @@
     "description": "-",
     "status": "-",
     "category": "-",
-    "coverage": 1
+    "coverage": 4
    }
   ],
   "full_controls": [
@@ -38,7 +38,7 @@
     "status": "-",
     "eta": "-",
     "category": "-",
-    "coverage": 1
+    "coverage": 4
    }
   ],
   "ac_count": 1,
@@ -52,20 +52,38 @@
     "name": "Requirement 1.1",
     "description": "First assessable requirement",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    },
    {
     "ref_id": "REQ-1.2",
     "name": "Requirement 1.2",
     "description": "Second assessable requirement",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    },
    {
     "ref_id": "REQ-1.3",
@@ -91,10 +109,19 @@
     "name": "Requirement 1.4",
     "description": "Fourth assessable requirement",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    }
   ],
   "ra_count": 4,

@@ -853,26 +853,30 @@ def _fill_every_loop(audit_obj):
     """One row in each loop a template walks, so the upload check reaches them."""
     from core.models import AppliedControl, Commitment, Evidence, Question, TaskTemplate
 
-    ra = RequirementAssessment.objects.filter(
-        compliance_assessment=audit_obj, requirement__assessable=True
-    ).first()
     folder = audit_obj.folder
     control = AppliedControl.objects.create(
         name="Sample control", folder=folder, priority=1
     )
     task = TaskTemplate.objects.create(name="Sample task", folder=folder)
-    ra.applied_controls.add(control)
-    ra.task_templates.add(task)
-    ra.evidences.add(Evidence.objects.create(name="Sample evidence", folder=folder))
+    evidence = Evidence.objects.create(name="Sample evidence", folder=folder)
     for target in (control, task):
         Commitment.objects.create(target=target, state=Commitment.State.COMMITTED)
-    Question.objects.create(
-        requirement_node=ra.requirement,
-        urn="urn:sample:question:q1",
-        text="Sample question",
-        type=Question.Type.TEXT,
-        folder=folder,
-    )
+    # Every row, so _shape (which reads the first) does not depend on row order.
+    for i, ra in enumerate(
+        RequirementAssessment.objects.filter(
+            compliance_assessment=audit_obj, requirement__assessable=True
+        )
+    ):
+        ra.applied_controls.add(control)
+        ra.task_templates.add(task)
+        ra.evidences.add(evidence)
+        Question.objects.create(
+            requirement_node=ra.requirement,
+            urn=f"urn:sample:question:q{i}",
+            text="Sample question",
+            type=Question.Type.TEXT,
+            folder=folder,
+        )
     # As third-party questionnaires set it: the verdict is the auditor's.
     audit_obj.field_visibility = {
         "result": {"auditor": "edit", "respondent": "hidden"},

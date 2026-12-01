@@ -1,7 +1,7 @@
 {
  "payload": {
   "audit": {
-   "id": "3a953932-643e-4b68-b910-d333b3d930e4",
+   "id": "8b06dd2a-8165-4b8b-a874-49932dad2843",
    "name": "Audit Word Export Regression",
    "description": "-",
    "ref_id": "-",
@@ -18,7 +18,7 @@
    "selected_implementation_groups": []
   },
   "date": "01/12/2026",
-  "generated_at": "2026-12-01 14:25:03 (UTC)",
+  "generated_at": "2026-12-01 19:22:27 (UTC)",
   "timezone": "UTC",
   "contributors": "",
   "req": {
@@ -41,7 +41,7 @@
     "description": "-",
     "status": "-",
     "category": "-",
-    "coverage": 1
+    "coverage": 4
    }
   ],
   "full_controls": [
@@ -52,7 +52,7 @@
     "status": "-",
     "eta": "-",
     "category": "-",
-    "coverage": 1
+    "coverage": 4
    }
   ],
   "ac_count": 1,
@@ -68,10 +68,19 @@
     "result": "Not assessed",
     "result_key": "not_assessed",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    },
    {
     "ref_id": "REQ-1.2",
@@ -80,10 +89,19 @@
     "result": "Not assessed",
     "result_key": "not_assessed",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    },
    {
     "ref_id": "REQ-1.3",
@@ -113,10 +131,19 @@
     "result": "Not assessed",
     "result_key": "not_assessed",
     "observation": "-",
-    "answers": [],
-    "evidences": [],
-    "task_templates": [],
-    "applied_controls": "-"
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
    }
   ],
   "ra_count": 4,
