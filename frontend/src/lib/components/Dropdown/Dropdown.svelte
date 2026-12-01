@@ -14,6 +14,21 @@
 
 	let { header, open = false, icon, style, compact = false, children }: Props = $props();
 	let value = $derived([open.toString()]);
+	let content: HTMLDivElement | undefined = $state();
+
+	$effect(() => {
+		if (!content) return;
+		let hadError = false;
+		const reveal = () => {
+			const hasError = !!content?.querySelector('p.text-error-500');
+			if (hasError && !hadError) value = ['true'];
+			hadError = hasError;
+		};
+		reveal();
+		const observer = new MutationObserver(reveal);
+		observer.observe(content, { childList: true, subtree: true });
+		return () => observer.disconnect();
+	});
 </script>
 
 <Accordion {value} onValueChange={(e) => (value = e.value)} collapsible>
@@ -40,7 +55,9 @@
 			</Accordion.ItemIndicator>
 		</Accordion.ItemTrigger>
 		<Accordion.ItemContent>
-			{@render children?.()}
+			<div bind:this={content} class="contents">
+				{@render children?.()}
+			</div>
 		</Accordion.ItemContent>
 	</Accordion.Item>
 </Accordion>
