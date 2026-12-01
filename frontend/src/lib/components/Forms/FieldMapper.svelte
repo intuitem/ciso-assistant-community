@@ -113,8 +113,9 @@
 	// options: the pickers would otherwise clear them, and saving would wipe
 	// the table or its mappings. Picking another table drops them.
 	const savedTable: string = initialConfig?.table_name || '';
-	const savedFieldMap: Record<string, any> = initialConfig?.field_map || {};
-	const savedValueMap: Record<string, Record<string, any>> = initialConfig?.value_map || {};
+	type SavedValueMap = Record<string, Record<string, string | number>>;
+	const savedFieldMap: Record<string, string> = initialConfig?.field_map || {};
+	const savedValueMap: SavedValueMap = initialConfig?.value_map || {};
 	const isSavedTable = (tableName: string) => Boolean(savedTable) && tableName === savedTable;
 	const unverifiedLabel = (value: string) => m.unverifiedOption({ value });
 
