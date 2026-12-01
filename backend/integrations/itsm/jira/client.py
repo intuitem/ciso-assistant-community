@@ -31,6 +31,11 @@ ISSUE_KEY_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_]*-\d+$")
 # Numeric issue ids are the other id form Jira accepts besides keys.
 ISSUE_ID_PATTERN = re.compile(r"^\d+$")
 
+# Jira project keys are ASCII letters, digits and underscores, starting with a
+# letter. ``table_name`` comes from the RPC caller and its key is formatted
+# into REST paths (where "../" would be normalized away) and JQL.
+PROJECT_KEY_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
 # Each hydration id costs one remote call; cap the client-supplied list. The
 # picker only hydrates selected values, so a handful is plenty.
 MAX_HYDRATION_IDS = 20
@@ -165,10 +170,11 @@ class JiraClient(BaseIntegrationClient):
     def _parse_table_name(table_name: str | None) -> tuple[str, str]:
         if not table_name:
             return "", ""
-        if TABLE_NAME_SEPARATOR not in table_name:
-            return table_name, ""
-        project_key, issue_type = table_name.split(TABLE_NAME_SEPARATOR, 1)
-        return project_key.strip(), issue_type.strip()
+        project_key, _, issue_type = table_name.partition(TABLE_NAME_SEPARATOR)
+        project_key, issue_type = project_key.strip(), issue_type.strip()
+        if project_key and not PROJECT_KEY_PATTERN.fullmatch(project_key):
+            raise ValueError("Invalid Jira project key in table_name")
+        return project_key, issue_type
 
     # CRUD
 

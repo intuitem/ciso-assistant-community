@@ -1087,6 +1087,15 @@ def test_resolve_table_name_turns_issue_type_name_into_id(mock_jira, configurati
 
 
 @patch("integrations.itsm.jira.client.JIRA")
+def test_table_name_rejects_path_like_project_key(mock_jira, configuration):
+    client = JiraClient(configuration)
+
+    with pytest.raises(ValueError):
+        client.get_table_columns("../issue/OTHER-1:Task")
+    mock_jira.return_value.project.assert_not_called()
+
+
+@patch("integrations.itsm.jira.client.JIRA")
 def test_resolve_table_name_keeps_id_and_unpinned_tables(mock_jira, configuration):
     client = JiraClient(configuration)
 
