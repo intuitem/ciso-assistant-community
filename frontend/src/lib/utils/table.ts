@@ -2769,8 +2769,8 @@ export const listViewFields = {
 			'folder'
 		],
 		optionalFields: {
-			head: ['ref_id', 'perimeter', 'expiryDate', 'filteringLabels'],
-			body: ['ref_id', 'perimeter', 'expiry_date', 'filtering_labels']
+			head: ['ref_id', 'perimeter', 'authors', 'expiryDate', 'filteringLabels'],
+			body: ['ref_id', 'perimeter', 'authors', 'expiry_date', 'filtering_labels']
 		},
 		filters: {
 			perimeter: PERIMETER_FILTER,
