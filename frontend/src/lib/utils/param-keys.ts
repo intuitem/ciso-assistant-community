@@ -291,6 +291,7 @@ export const FILTER_KEYS = new Set([
 	'asset_class',
 	'assets',
 	'assigned_to',
+	'assignment_status',
 	'attack_stage',
 	'authority',
 	'authority_notified_on',
