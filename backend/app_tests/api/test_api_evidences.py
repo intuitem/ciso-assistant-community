@@ -712,7 +712,9 @@ class TestEvidenceUploadUrl:
     def test_empty_body_is_a_400(self, authenticated_client):
         evidence = self._evidence()
         path = self._issue(authenticated_client, evidence)
-        assert self._put(path, b"").status_code == 400
+        # Like curl: an empty body is sent with Content-Length: 0 (the Django
+        # test client omits the header when there is no data).
+        assert self._put(path, b"", CONTENT_LENGTH="0").status_code == 400
 
     def test_upload_reopens_a_decided_review(self, authenticated_client):
         evidence = self._evidence()
