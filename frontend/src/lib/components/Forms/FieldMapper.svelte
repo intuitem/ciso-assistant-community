@@ -411,6 +411,8 @@
 
 							<div class="col-span-6">
 								{#key columns}
+									<!-- Labels come from the remote system, already localized; translating
+									     by value would also drop the "(unverified)" marker. -->
 									<AutocompleteSelect
 										{form}
 										field={`${fieldPrefix}${field.key}`}
@@ -419,6 +421,7 @@
 										cachedValue={fieldMap[field.key]}
 										onChange={(val) => (fieldMap[field.key] = val)}
 										nullable={true}
+										translateOptions={false}
 										baseClass="w-full"
 									/>
 								{/key}
@@ -474,6 +477,7 @@
 														valueMap[field.key][choice.value] = val;
 													}}
 													nullable={true}
+													translateOptions={false}
 													baseClass="w-full"
 												/>
 											{/key}
