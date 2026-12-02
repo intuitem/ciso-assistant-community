@@ -8373,5 +8373,10 @@
 	"reviewOlderVersionShown": "Sie sahen eine ältere Version. Jetzt wird die neueste angezeigt: Prüfen Sie sie und entscheiden Sie dann.",
 	"reviewFourEyesBlocked": "Sie haben diese Datei hochgeladen. Mit aktiver Vier-Augen-Prüfung entscheidet jemand anderes.",
 	"reviewRejectWhy": "Warum wird sie abgelehnt?",
-	"reviewNoContent": "Keine Datei und kein Link in dieser Version."
+	"reviewNoContent": "Keine Datei und kein Link in dieser Version.",
+	"lbMappingSaved": "Gespeichert",
+	"lbMappingLegendLink": "Verknüpfung",
+	"lbMappingLegendSuggestion": "Vorschlag",
+	"lbMappingSourceSide": "Quelle",
+	"lbMappingTargetSide": "Ziel"
 }
