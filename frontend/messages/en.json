@@ -4011,7 +4011,7 @@
 	"noCostDataAvailable": "Add costs to applied controls to see a budget overview",
 	"budgetOverviewHint": "Costs broken down by control status. Based on {x} of {y} controls with cost data.",
 	"actionPlanProgress": "Action plan progress",
-	"actionPlanProgressHint": "Average progress of the {count} controls in this action plan.",
+	"actionPlanProgressHint": "Average progress of the controls in this action plan.",
 	"appliedControlsAnalytics": "Applied controls analytics",
 	"totalControls": "Total controls",
 	"controlsByStatus": "By status",

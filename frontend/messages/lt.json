@@ -2918,7 +2918,7 @@
 	"noCostDataAvailable": "Pridėkite išlaidas prie taikomų kontrolių, kad matytumėte biudžeto apžvalgą",
 	"budgetOverviewHint": "Išlaidos suskirstytos pagal kontrolės statusą. Remiantis {x} iš {y} kontrolių, turinčių išlaidų duomenis.",
 	"actionPlanProgress": "Veiksmų plano pažanga",
-	"actionPlanProgressHint": "Vidutinė šio veiksmų plano {count} kontrolių pažanga.",
+	"actionPlanProgressHint": "Vidutinė šio veiksmų plano kontrolių pažanga.",
 	"annualCostDisplay": "Metinė kaina",
 	"amortizationPeriod": "Amortizacijos laikotarpis (metais)",
 	"amortizationPeriodHelpText": "Laikotarpis, per kurį bus amortizuojamos kūrimo išlaidos",

@@ -2290,5 +2290,5 @@
 	"onlyTheReviewerCanDoThis": "Endast granskaren kan utföra detta steg",
 	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status",
 	"actionPlanProgress": "Handlingsplanens framsteg",
-	"actionPlanProgressHint": "Genomsnittliga framsteg för de {count} kontrollerna i denna handlingsplan."
+	"actionPlanProgressHint": "Genomsnittliga framsteg för kontrollerna i denna handlingsplan."
 }

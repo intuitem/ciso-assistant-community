@@ -3078,7 +3078,7 @@
 	"noCostDataAvailable": "Ak chcete zobraziť prehľad rozpočtu, pridajte k použitým ovládacím prvkom náklady",
 	"budgetOverviewHint": "Náklady rozdelené podľa stavu opatrení. Zohľadňuje {x} z {y} opatrení, pri ktorých sú vyplnené údaje o nákladoch.",
 	"actionPlanProgress": "Pokrok akčného plánu",
-	"actionPlanProgressHint": "Priemerný pokrok {count} opatrení v tomto akčnom pláne.",
+	"actionPlanProgressHint": "Priemerný pokrok opatrení v tomto akčnom pláne.",
 	"annualCostDisplay": "Ročné náklady",
 	"amortizationPeriod": "Doba amortizácie (roky)",
 	"amortizationPeriodHelpText": "Obdobie, počas ktorého sa budú odpisovať investičné náklady.",

@@ -3966,7 +3966,7 @@
 	"noCostDataAvailable": "Adjon meg költségeket az alkalmazott kontrollokhoz a költségvetési áttekintés megjelenítéséhez",
 	"budgetOverviewHint": "Költségek a kontrollok állapota szerinti bontásban. Alapja: a(z) {y} kontrollból {x} rendelkezik költségadattal.",
 	"actionPlanProgress": "Az intézkedési terv előrehaladása",
-	"actionPlanProgressHint": "Az intézkedési terv {count} kontrolljának átlagos előrehaladása.",
+	"actionPlanProgressHint": "Az intézkedési terv kontrolljainak átlagos előrehaladása.",
 	"appliedControlsAnalytics": "Alkalmazott kontrollok elemzése",
 	"totalControls": "Összes kontroll",
 	"controlsByStatus": "Állapot szerint",

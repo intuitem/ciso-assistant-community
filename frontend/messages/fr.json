@@ -3951,7 +3951,7 @@
 	"noCostDataAvailable": "Ajoutez des coûts aux mesures appliquées pour voir un aperçu budgétaire",
 	"budgetOverviewHint": "Répartition des coûts par statut des mesures. Basée sur {x} mesures sur {y} avec des données de coût.",
 	"actionPlanProgress": "Avancement du plan d'action",
-	"actionPlanProgressHint": "Moyenne de la progression des {count} mesures de ce plan d'action.",
+	"actionPlanProgressHint": "Moyenne de la progression des mesures de ce plan d'action.",
 	"appliedControlsAnalytics": "Analyse des mesures appliquées",
 	"totalControls": "Total des mesures",
 	"controlsByStatus": "Par statut",

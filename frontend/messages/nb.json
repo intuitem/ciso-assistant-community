@@ -5613,5 +5613,5 @@
 	"onlyTheReviewerCanDoThis": "Bare den som gjennomgår kan utføre dette trinnet",
 	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status",
 	"actionPlanProgress": "Handlingsplanens fremdrift",
-	"actionPlanProgressHint": "Gjennomsnittlig fremdrift for de {count} tiltakene i denne handlingsplanen."
+	"actionPlanProgressHint": "Gjennomsnittlig fremdrift for tiltakene i denne handlingsplanen."
 }

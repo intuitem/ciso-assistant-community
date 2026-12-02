@@ -3868,7 +3868,7 @@
 	"noCostDataAvailable": "Adicione custos aos controles aplicados para ver uma visão geral do orçamento",
 	"budgetOverviewHint": "Custos detalhados por status do controle. Baseado em {x} de {y} controles com dados de custo.",
 	"actionPlanProgress": "Progressão do plano de ação",
-	"actionPlanProgressHint": "Progressão média dos {count} controles deste plano de ação.",
+	"actionPlanProgressHint": "Progressão média dos controles deste plano de ação.",
 	"appliedControlsAnalytics": "Análises de controles aplicados",
 	"totalControls": "Total de controles",
 	"controlsByStatus": "Por status",

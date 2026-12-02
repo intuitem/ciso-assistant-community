@@ -2295,5 +2295,5 @@
 	"onlyTheReviewerCanDoThis": "Doar evaluatorul poate efectua acest pas",
 	"commitmentChangedMeanwhile": "Acest angajament s-a schimbat între timp: reîncărcați pagina pentru a vedea starea actuală",
 	"actionPlanProgress": "Progresul planului de acțiune",
-	"actionPlanProgressHint": "Progresul mediu al celor {count} controale din acest plan de acțiune."
+	"actionPlanProgressHint": "Progresul mediu al controalelor din acest plan de acțiune."
 }

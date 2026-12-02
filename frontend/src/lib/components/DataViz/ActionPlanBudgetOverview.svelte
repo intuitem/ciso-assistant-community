@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { getLocale } from '#paraglide/runtime.js';
 	import SimpleCard from './SimpleCard.svelte';
 	import CardGroup from './CardGroup.svelte';
 
@@ -41,6 +42,12 @@
 	let loading = $state(true);
 	let error = $state(false);
 	let collapsed = $state(false);
+
+	// Locale-aware, so a 60.5 average reads "60,5 %" in French.
+	const formatProgress = (value: number) =>
+		new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(
+			value / 100
+		);
 
 	let latest = 0;
 
@@ -85,7 +92,7 @@
 				<i class="fa-solid fa-bars-progress text-primary-500" aria-hidden="true"></i>
 				<span class="text-lg font-semibold text-surface-800-200">{m.actionPlanProgress()}</span>
 				<span class="ml-auto text-xl font-bold text-surface-800-200"
-					>{budgetData.average_progress}%</span
+					>{formatProgress(budgetData.average_progress)}</span
 				>
 			</div>
 			<div
@@ -102,7 +109,7 @@
 				></div>
 			</div>
 			<p class="text-xs text-surface-500 italic mt-2">
-				{m.actionPlanProgressHint({ count: String(budgetData.count) })}
+				{m.actionPlanProgressHint()}
 			</p>
 		</div>
 	{/if}

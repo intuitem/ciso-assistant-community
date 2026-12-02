@@ -4783,7 +4783,7 @@
 	"noCostDataAvailable": "Fügen Sie den angewendeten Maßnahmen Kosten hinzu, um eine Budgetübersicht anzuzeigen",
 	"budgetOverviewHint": "Kosten nach Maßnahmenstatus. Grundlage: {x} von {y} Maßnahmen mit Kostendaten.",
 	"actionPlanProgress": "Fortschritt des Aktionsplans",
-	"actionPlanProgressHint": "Durchschnittlicher Fortschritt der {count} Maßnahmen dieses Aktionsplans.",
+	"actionPlanProgressHint": "Durchschnittlicher Fortschritt der Maßnahmen dieses Aktionsplans.",
 	"appliedControlsAnalytics": "Maßnahmenanalyse",
 	"totalControls": "Totale Maßnahmen",
 	"controlsByStatus": "Nach Status",
