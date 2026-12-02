@@ -171,7 +171,7 @@
 		<AutocompleteSelect
 			{form}
 			mandatory
-			optionsEndpoint="compliance-assessments?is_tprm=false"
+			optionsEndpoint="compliance-assessments?is_tprm=false&is_editable=true"
 			optionsExtraFields={[['folder', 'str']]}
 			field="link_audit"
 			cacheLock={cacheLocks['link_audit']}
