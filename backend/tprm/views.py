@@ -218,7 +218,7 @@ class EntityAssessmentFilterSet(GenericFilterSet):
         method="filter_assignment_status",
     )
 
-    class Meta:
+    class Meta(GenericFilterSet.Meta):
         model = EntityAssessment
         fields = ENTITY_ASSESSMENT_FILTERSET_FIELDS
 
