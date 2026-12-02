@@ -8388,5 +8388,20 @@
 	"connectedAppRevokeGroupDeletes": "Da diese App sich selbst registriert hat, wird ihre Registrierung ebenfalls gelöscht. Sie kann sich später erneut registrieren; Benutzer müssen sie dann erneut bestätigen.",
 	"mcpServerUrl": "MCP-Server-URL",
 	"mcpServerUrlHelp": "Tragen Sie diese URL in Ihrem KI-Assistenten ein, damit er sich mit CISO Assistant verbinden kann.",
-	"apiAllowedIpsHint": "Wenn Ihre Installation es erzwingt, werden direkte API-Aufrufe (persönliche Zugriffstoken, Power BI, KI-Assistenten, Skripte) nur von den unter „Erlaubte IPs“ eingetragenen Adressen angenommen. Die Weboberfläche ist nicht betroffen. Bitten Sie Ihren Administrator, die Adressen hinzuzufügen, von denen aus diese Werkzeuge zugreifen."
+	"apiAllowedIpsHint": "Wenn Ihre Installation es erzwingt, werden direkte API-Aufrufe (persönliche Zugriffstoken, Power BI, KI-Assistenten, Skripte) nur von den unter „Erlaubte IPs“ eingetragenen Adressen angenommen. Die Weboberfläche ist nicht betroffen. Bitten Sie Ihren Administrator, die Adressen hinzuzufügen, von denen aus diese Werkzeuge zugreifen.",
+	"autoLockOverdueAssessmentsHelpText": "Wenn aktiviert, werden Audits aus einer Kampagne oder einer Drittanbieter-Bewertung in der Nacht nach ihrem Fälligkeitsdatum gesperrt und nach „In Prüfung“ verschoben",
+	"direction": "Richtung",
+	"noDirection": "Keine Richtung",
+	"metricDefinitionCreatedAs": "Die Definition wurde als {name} angelegt",
+	"useTriggeringObject": "Das Objekt verwenden, das diesen Lauf ausgelöst hat",
+	"triggeringObjectHint": "Das Objekt, dessen Ereignis diesen Lauf ausgelöst hat.",
+	"scimToken": "SCIM-Token",
+	"startFromAllScenarios": "Mit allen Szenarien beginnen",
+	"applySelectionHelp": "Exporte enthalten nur diese Szenarien und die mit ihnen verknüpften Maßnahmen.",
+	"actionPlanSelectionNote": "Es werden nur Maßnahmen angezeigt, die mit mindestens einem ausgewählten Szenario verknüpft sind.",
+	"builderRuleKindWeakestLink": "Schwächstes Glied",
+	"builderWeakestLinkSummary": "bewertet auf Ebene {depth}",
+	"builderWeakestLinkResultLabels": "Namen der Ergebnisse (optional)",
+	"briefingAllClearHint": "Alle Fristen sind eingehalten, alle Warteschlangen leer. Gut gemacht.",
+	"evidenceExportTooLarge": "Die Auswahl umfasst {size} MB an Dateien und liegt über der Grenze von {max} MB. Verkleinern Sie die Auswahl und exportieren Sie erneut."
 }
