@@ -24,6 +24,7 @@ from core.views import (
     GenericFilterSet,
     NullableModelChoiceFilter,
     actor_prefetch,
+    annotate_actor_ordering,
     escape_excel_formula,
 )
 from core.models import (
@@ -1394,11 +1395,15 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     filterset_class = EntityAssessmentFilterSet
 
     # Ordering the raw string would be alphabetical; the annotation ranks it by
-    # workflow position.
-    ordering_remap = {"assignment_status": "assignment_status_rank"}
+    # workflow position. `authors` is an M2M: see annotate_actor_ordering.
+    ordering_remap = {
+        "assignment_status": "assignment_status_rank",
+        "authors": "authors_label",
+    }
+    ordering_nulls_last = ("authors_label",)
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = annotate_actor_ordering(super().get_queryset(), self)
         order = RequirementAssignment.WORKFLOW_ORDER
         rank = Case(
             *[
