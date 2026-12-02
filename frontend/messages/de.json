@@ -8378,5 +8378,15 @@
 	"lbMappingLegendLink": "Verknüpfung",
 	"lbMappingLegendSuggestion": "Vorschlag",
 	"lbMappingSourceSide": "Quelle",
-	"lbMappingTargetSide": "Ziel"
+	"lbMappingTargetSide": "Ziel",
+	"connectedAppRedirectsTo": "Weiterleitungsziel",
+	"connectedAppRevokeConfirm": "Zugriff von {name} entziehen? Die App wird sofort getrennt und muss beim nächsten Verbinden erneut Ihre Zustimmung einholen.",
+	"mcpConnectionsDescription": "Erlaubt Benutzern, KI-Assistenten wie Copilot oder Claude mit ihrem Konto mit CISO Assistant zu verbinden. Verbinden darf nur, wer in seinem Profil dafür freigeschaltet ist. Deaktivieren sperrt alle Verbindungen auf einmal; beim erneuten Aktivieren kommen bestehende Verbindungen zurück.",
+	"mcpWriteDescription": "Erlaubt Benutzern, einer verbundenen KI-App das Anlegen, Ändern oder Löschen von Daten im Rahmen ihrer eigenen Rechte zu gestatten. Deaktiviert dürfen Apps nur lesen. KI-Apps können durch gelesenen Text in die Irre geführt werden; aktivieren Sie das nur, wenn Sie es brauchen.",
+	"canConnectAppsHelpText": "Erlaubt diesem Benutzer, Assistenten wie Copilot oder Claude mit seinem Konto zu verbinden. Beim Abwählen werden alle seine Apps sofort getrennt.",
+	"connectAppsNotAllowed": "Ihr Administrator hat Ihrem Konto das Verbinden von KI-Apps nicht erlaubt. Wenden Sie sich an Ihren CISO-Assistant-Administrator, wenn Sie Copilot, Claude oder einen anderen Assistenten verbinden möchten.",
+	"connectedAppRevokeGroupDeletes": "Da diese App sich selbst registriert hat, wird ihre Registrierung ebenfalls gelöscht. Sie kann sich später erneut registrieren; Benutzer müssen sie dann erneut bestätigen.",
+	"mcpServerUrl": "MCP-Server-URL",
+	"mcpServerUrlHelp": "Tragen Sie diese URL in Ihrem KI-Assistenten ein, damit er sich mit CISO Assistant verbinden kann.",
+	"apiAllowedIpsHint": "Wenn Ihre Installation es erzwingt, werden direkte API-Aufrufe (persönliche Zugriffstoken, Power BI, KI-Assistenten, Skripte) nur von den unter „Erlaubte IPs“ eingetragenen Adressen angenommen. Die Weboberfläche ist nicht betroffen. Bitten Sie Ihren Administrator, die Adressen hinzuzufügen, von denen aus diese Werkzeuge zugreifen."
 }
