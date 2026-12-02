@@ -1734,6 +1734,8 @@
 	"assessmentMode": "Assessment mode",
 	"createAudit": "Create audit",
 	"createAuditHelpText": "Create an audit alongside the entity assessment",
+	"linkExistingAudit": "Link existing audit",
+	"linkExistingAuditHelpText": "Only audits not yet linked to a third party are listed. The audit moves into this third party's workspace, leaves its current domain and loses its perimeter.",
 	"questionnaire": "Questionnaire",
 	"conclusion": "Conclusion",
 	"blocker": "Blocker",
