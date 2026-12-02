@@ -2847,5 +2847,7 @@
 	"briefingOfAssessedRequirements": "από {total} αξιολογημένες απαιτήσεις",
 	"briefingPartialCount": "{count} μερικώς",
 	"onlyTheReviewerCanDoThis": "Μόνο ο αξιολογητής μπορεί να εκτελέσει αυτό το βήμα",
-	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της"
+	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της",
+	"actionPlanProgress": "Πρόοδος σχεδίου δράσης",
+	"actionPlanProgressHint": "Μέση πρόοδος των {count} ελέγχων αυτού του σχεδίου δράσης."
 }

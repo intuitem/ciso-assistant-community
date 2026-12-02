@@ -2725,6 +2725,8 @@
 	"controlsWithCostData": "비용 데이터가 있는 통제",
 	"noCostDataAvailable": "예산 개요를 보려면 적용 통제에 비용을 추가하세요.",
 	"budgetOverviewHint": "통제 상태별로 비용을 분류합니다. 비용 데이터가 있는 {x}개 통제 중 {y}개를 기준으로 합니다.",
+	"actionPlanProgress": "실행 계획 진행률",
+	"actionPlanProgressHint": "이 실행 계획에 포함된 통제 {count}개의 평균 진행률입니다.",
 	"annualCostDisplay": "연간 비용",
 	"amortizationPeriod": "상각 기간(년)",
 	"amortizationPeriodHelpText": "구축 비용을 상각할 기간입니다.",

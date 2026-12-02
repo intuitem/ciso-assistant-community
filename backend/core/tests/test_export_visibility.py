@@ -120,6 +120,19 @@ def test_action_plan_exports_write_readable_status(setup):
 
 
 @pytest.mark.django_db
+def test_action_plan_exports_write_each_control_progress(setup):
+    client, ca = setup
+    AppliedControl.objects.filter(name="seen-control").update(progress_field=42)
+    xlsx = client.get(f"/api/compliance-assessments/{ca.id}/action_plan_xlsx/")
+    assert pd.read_excel(io.BytesIO(xlsx.content))["progress"][0] == 42
+    csv_text = b"".join(
+        client.get(f"/api/compliance-assessments/{ca.id}/action_plan_csv/")
+    ).decode("utf-8-sig")
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    assert rows[0]["Progress (%)"] == "42"
+
+
+@pytest.mark.django_db
 def test_list_export_drops_hidden_evidences(setup):
     client, _ = setup
     response = client.get("/api/applied-controls/export_csv/")

@@ -3121,6 +3121,8 @@
 	"controlsWithCostData": "Kuludega kontrollmeetmed",
 	"noCostDataAvailable": "Eelarve ülevaate nägemiseks lisa rakendatud kontrollmeetmetele kulud",
 	"budgetOverviewHint": "Kulud kontrollmeetme oleku järgi. Arvestatud {x}/{y} kontrollmeetme põhjal, millel on kuluandmed.",
+	"actionPlanProgress": "Tegevusplaani edenemine",
+	"actionPlanProgressHint": "Selle tegevusplaani {count} kontrollmeetme keskmine edenemine.",
 	"annualCostDisplay": "Aastane kulu",
 	"amortizationPeriod": "Amortisatsiooniperiood (aastat)",
 	"amortizationPeriodHelpText": "Periood, mille jooksul jaotame loomiskulu",

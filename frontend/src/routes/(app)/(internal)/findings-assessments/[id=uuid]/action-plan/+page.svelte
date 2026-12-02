@@ -29,6 +29,7 @@
 		findings: 'associated_findings',
 		owner: 'owner',
 		status: 'status',
+		progress_field: 'progress',
 		priority: 'priority',
 		category: 'category',
 		csf_function: 'csfFunction',
@@ -78,7 +79,8 @@
 		'owner',
 		'eta',
 		...(showCommitment ? ['commitment_state'] : []),
-		'status'
+		'status',
+		'progress_field'
 	]);
 
 	const taskTemplatesColumns = $derived([

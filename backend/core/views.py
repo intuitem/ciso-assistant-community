@@ -5133,6 +5133,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "CSF Function",
             "Priority",
             "Status",
+            "Progress (%)",
             "ETA",
             "Expiry date",
             "Effort",
@@ -5152,6 +5153,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 item.get("csf_function"),
                 item.get("priority"),
                 item.get("status"),
+                item.get("progress_field"),
                 item.get("eta"),
                 item.get("expiry_date"),
                 item.get("effort"),
@@ -7946,6 +7948,7 @@ class ActionPlanBudgetOverview:
         folder_counts: dict = {}
         total_annual_cost = 0.0
         count_with_cost = 0
+        progress_total = 0
         # Raw sums per build/run (cost vs man-days), not amortized/rate-converted
         build_fixed_total = 0.0
         build_days_total = 0.0
@@ -7958,6 +7961,7 @@ class ActionPlanBudgetOverview:
             if cost > 0:
                 count_with_cost += 1
             total_annual_cost += cost
+            progress_total += ctrl.progress_field or 0
 
             if ctrl.cost:
                 build_cost = ctrl.cost.get("build", {})
@@ -8104,6 +8108,8 @@ class ActionPlanBudgetOverview:
         return {
             "count": count,
             "count_with_cost": count_with_cost,
+            # Plain mean of the controls' progress; null when the plan is empty.
+            "average_progress": round(progress_total / count, 1) if count else None,
             "total_annual_cost": round(total_annual_cost, 2),
             "total_annual_cost_display": fmt(round(total_annual_cost, 2)),
             "currency": currency,
@@ -15486,6 +15492,7 @@ class ComplianceAssessmentViewSet(
                 "CSF Function",
                 "Priority",
                 "Status",
+                "Progress (%)",
                 "ETA",
                 "Expiry date",
                 "Effort",
@@ -15509,6 +15516,7 @@ class ComplianceAssessmentViewSet(
                         item.get("csf_function"),
                         item.get("priority"),
                         item.get("status"),
+                        item.get("progress_field"),
                         item.get("eta"),
                         item.get("expiry_date"),
                         item.get("effort"),
@@ -15591,6 +15599,7 @@ class ComplianceAssessmentViewSet(
                 "csf_function": item.get("csf_function"),
                 "priority": item.get("priority"),
                 "status": item.get("status"),
+                "progress": item.get("progress_field"),
                 "eta": item.get("eta"),
                 "expiry_date": item.get("expiry_date"),
                 "effort": item.get("effort"),

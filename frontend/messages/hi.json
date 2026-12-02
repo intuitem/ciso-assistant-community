@@ -2261,5 +2261,7 @@
 	"briefingOfAssessedRequirements": "{total} मूल्यांकित आवश्यकताओं में से",
 	"briefingPartialCount": "{count} आंशिक",
 	"onlyTheReviewerCanDoThis": "केवल समीक्षक ही यह चरण पूरा कर सकता है",
-	"commitmentChangedMeanwhile": "इस बीच यह प्रतिबद्धता बदल गई है: इसकी वर्तमान स्थिति देखने के लिए पेज फिर से लोड करें"
+	"commitmentChangedMeanwhile": "इस बीच यह प्रतिबद्धता बदल गई है: इसकी वर्तमान स्थिति देखने के लिए पेज फिर से लोड करें",
+	"actionPlanProgress": "कार्रवाई योजना की प्रगति",
+	"actionPlanProgressHint": "इस कार्रवाई योजना के {count} नियंत्रणों की औसत प्रगति।"
 }

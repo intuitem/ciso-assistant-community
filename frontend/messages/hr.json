@@ -4476,5 +4476,7 @@
 	"briefingOfAssessedRequirements": "od {total} procijenjenih zahtjeva",
 	"briefingPartialCount": "{count} djelomično",
 	"onlyTheReviewerCanDoThis": "Samo recenzent može izvršiti ovaj korak",
-	"commitmentChangedMeanwhile": "Ova se obveza u međuvremenu promijenila: ponovno učitajte stranicu da biste vidjeli njezino trenutno stanje"
+	"commitmentChangedMeanwhile": "Ova se obveza u međuvremenu promijenila: ponovno učitajte stranicu da biste vidjeli njezino trenutno stanje",
+	"actionPlanProgress": "Napredak akcijskog plana",
+	"actionPlanProgressHint": "Prosječni napredak {count} kontrola u ovom akcijskom planu."
 }

@@ -2517,5 +2517,7 @@
 	"briefingOfAssessedRequirements": "af {total} vurderede krav",
 	"briefingPartialCount": "{count} delvist",
 	"onlyTheReviewerCanDoThis": "Kun bedømmeren kan udføre dette trin",
-	"commitmentChangedMeanwhile": "Denne forpligtelse er ændret i mellemtiden: genindlæs for at se dens aktuelle status"
+	"commitmentChangedMeanwhile": "Denne forpligtelse er ændret i mellemtiden: genindlæs for at se dens aktuelle status",
+	"actionPlanProgress": "Handlingsplanens fremskridt",
+	"actionPlanProgressHint": "Gennemsnitligt fremskridt for de {count} kontroller i denne handlingsplan."
 }

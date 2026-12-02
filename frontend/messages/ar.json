@@ -4154,6 +4154,8 @@
 	"controlsWithCostData": "الضوابط التي لها بيانات تكلفة",
 	"noCostDataAvailable": "أضف تكاليف إلى الضوابط المطبقة لعرض نظرة عامة على الميزانية",
 	"budgetOverviewHint": "التكاليف مفصّلة حسب حالة الضابط. بناءً على {x} من أصل {y} ضابطًا لها بيانات تكلفة.",
+	"actionPlanProgress": "تقدم خطة العمل",
+	"actionPlanProgressHint": "متوسط تقدم {count} من الضوابط في خطة العمل هذه.",
 	"appliedControlsAnalytics": "تحليلات الضوابط المطبقة",
 	"totalControls": "إجمالي الضوابط",
 	"controlsByStatus": "حسب الحالة",
