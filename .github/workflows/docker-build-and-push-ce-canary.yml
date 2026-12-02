@@ -81,6 +81,7 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository }}/frontend:${{ needs.prepare.outputs.version }}-${{ matrix.arch }}
           platforms: linux/${{ matrix.arch }}
+          sbom: true
           labels: ${{ steps.meta-frontend.outputs.labels }}
           annotations: ${{ steps.meta-frontend.outputs.annotations }}
 
@@ -145,6 +146,7 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository }}/backend:${{ needs.prepare.outputs.version }}-${{ matrix.arch }}
           platforms: linux/${{ matrix.arch }}
+          sbom: true
           labels: ${{ steps.meta-backend.outputs.labels }}
           annotations: ${{ steps.meta-backend.outputs.annotations }}
 
@@ -204,3 +206,38 @@ jobs:
             -t "ghcr.io/$REPO/backend:canary" \
             "ghcr.io/$REPO/backend:$VERSION-amd64" \
             "ghcr.io/$REPO/backend:$VERSION-arm64"
+
+  attest:
+    needs: [prepare, merge-manifests]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    strategy:
+      matrix:
+        component: [frontend, backend]
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve index digest
+        id: digest
+        shell: bash
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.component }}:${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          digest="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest}}' | jq -r .digest)"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository }}/${{ matrix.component }}
+          subject-digest: ${{ steps.digest.outputs.digest }}
+          push-to-registry: true
