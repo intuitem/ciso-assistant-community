@@ -8364,5 +8364,14 @@
 	"prereadPrepNone": "Stufe, Termine und Zertifizierungsstelle noch nicht festgelegt",
 	"prereadStageNone": "Nicht festgelegt",
 	"prereadLastDayHint": "Nachweise müssen an diesem Tag noch gültig sein.",
-	"prereadSetAsideReason": "Warum? Der Auditor wird fragen."
+	"prereadSetAsideReason": "Warum? Der Auditor wird fragen.",
+	"evidenceFourEyesHelpText": "Wenn aktiviert, kann niemand eine Datei genehmigen oder ablehnen, die er selbst hochgeladen hat",
+	"reviewNothingHere": "Nichts vorhanden",
+	"reviewNoEvidenceMatches": "Kein Nachweis passt zu dieser Ansicht.",
+	"reviewAuditScope": "Nachweise dieses Audits, direkt und über seine Anforderungen, Maßnahmen und Aufgaben",
+	"reviewFourEyesError": "Sie haben diese Datei hochgeladen; jemand anderes muss sie prüfen.",
+	"reviewOlderVersionShown": "Sie sahen eine ältere Version. Jetzt wird die neueste angezeigt: Prüfen Sie sie und entscheiden Sie dann.",
+	"reviewFourEyesBlocked": "Sie haben diese Datei hochgeladen. Mit aktiver Vier-Augen-Prüfung entscheidet jemand anderes.",
+	"reviewRejectWhy": "Warum wird sie abgelehnt?",
+	"reviewNoContent": "Keine Datei und kein Link in dieser Version."
 }
