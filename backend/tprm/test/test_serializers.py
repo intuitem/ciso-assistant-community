@@ -328,6 +328,9 @@ class EntityAssessmentSerializersTestCase(TestCase):
         new_rep = User.objects.create_user(
             email="newrep@example.com", password="password"
         )
+        Representative.objects.create(
+            entity=self.assessment.entity, email=new_rep.email, user=new_rep
+        )
 
         data = {"name": "Updated Assessment", "representatives": [new_rep.id]}
 
