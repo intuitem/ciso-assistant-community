@@ -8403,5 +8403,9 @@
 	"builderWeakestLinkSummary": "bewertet auf Ebene {depth}",
 	"builderWeakestLinkResultLabels": "Namen der Ergebnisse (optional)",
 	"briefingAllClearHint": "Alle Fristen sind eingehalten, alle Warteschlangen leer. Gut gemacht.",
-	"evidenceExportTooLarge": "Die Auswahl umfasst {size} MB an Dateien und liegt über der Grenze von {max} MB. Verkleinern Sie die Auswahl und exportieren Sie erneut."
+	"evidenceExportTooLarge": "Die Auswahl umfasst {size} MB an Dateien und liegt über der Grenze von {max} MB. Verkleinern Sie die Auswahl und exportieren Sie erneut.",
+	"blockAppConnections": "KI-App-Verbindungen abschalten",
+	"lbMappingRemovePair": "Verknüpfung entfernen",
+	"lbMappingIssueDuplicate": "{pair} ist doppelt erfasst.",
+	"sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal."
 }
