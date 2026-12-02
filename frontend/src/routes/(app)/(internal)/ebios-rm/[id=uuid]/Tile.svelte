@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -57,8 +57,12 @@
 			actionsOpen[i] = false;
 			// The default update lands on the action's page (this study). If a step was
 			// opened before the response came back, that would send the user back here.
-			return async ({ action, update }) => {
-				if (page.url.pathname === action.pathname) await update();
+			return async ({ action, update, result }) => {
+				if (result.type === 'redirect' || result.type === 'error') {
+					await update();
+				} else if (!navigating.to && page.url.pathname === action.pathname) {
+					await update();
+				}
 			};
 		};
 	}
