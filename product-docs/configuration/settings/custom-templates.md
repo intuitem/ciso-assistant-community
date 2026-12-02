@@ -61,7 +61,9 @@ The audit PDF exports **Audit posture** and **Attestation to countersign** are r
 
 Download the built-in default first and start from it: your template reads the same data. The data is read with `#let d = json(bytes(sys.inputs.data))`, and the charts are loaded with `image("<name>.png")`. The data holds the audit, the export date, the contributors, the requirement rows (result, score, observation, answers, evidences, tasks, applied controls) and their sections; fields hidden from the reader by the audit's [field visibility](../../guides/customize-audit.md#field-visibility) are left out, and listed in `d.hidden_fields`.
 
-If a custom template fails to render, the built-in default is used instead, so a broken template never blocks an export.
+A template is compiled against a sample report when you upload it, and refused if it fails. If it still fails on a real audit, the export returns an error instead of falling back to the built-in default, since your template may leave out data the default prints.
+
+When no custom template exists for the export language, a custom template in another language is used, English first, and the built-in default only when there is no custom template at all. Upload one per language if you need localised PDFs.
 
 ## Operational notes
 
