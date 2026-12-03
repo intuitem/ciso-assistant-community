@@ -7,6 +7,8 @@ them live in ``core.views`` (``ComplianceAssessmentViewSet.map_from`` /
 in ``core.mappings.engine``.
 """
 
+from core.mappings.engine import OBSERVATION_SEPARATOR
+
 # Default ("no information") value for each scalar RequirementAssessment field a
 # merge can carry. A source field equal to its default carries no information,
 # so it never overwrites a real value on the target.
@@ -81,7 +83,9 @@ def merge_requirement(
     engine_obs = source_ra.get("observation") or ""
     if observation_allowed and engine_obs and engine_obs not in current_obs:
         merged = (
-            engine_obs if not current_obs else f"{current_obs}\n\n---\n{engine_obs}"
+            engine_obs
+            if not current_obs
+            else f"{current_obs}{OBSERVATION_SEPARATOR}{engine_obs}"
         )
         merged_fields["observation"] = merged
         field_changes["observation"] = {

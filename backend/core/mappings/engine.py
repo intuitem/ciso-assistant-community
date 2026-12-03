@@ -10,6 +10,7 @@ from django.db.models.query import QuerySet
 from collections import defaultdict, deque
 from typing import Optional
 import json
+import re
 import zlib
 
 # What a mapping link proves about its target, from its relationship (the
@@ -44,6 +45,18 @@ RESULT_ORDER = [
     "compliant",
     "not_applicable",
 ]
+
+
+# Between the observations of several sources gathered on one requirement.
+OBSERVATION_SEPARATOR = "\n\n---\n"
+
+
+def _natural_key(urn: str) -> list:
+    """Sort key putting urn:...:1.2 before urn:...:1.10."""
+    return [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in re.split(r"(\d+)", urn)
+    ]
 
 
 class MappingEngine:
@@ -680,18 +693,14 @@ class MappingEngine:
             target_assessment["result"] = result
             target_assessment["mapping_inference"]["result"] = result
 
-            # Status and observation come from the full-coverage links, scores
-            # from those whose scores are comparable, or else from the partial
-            # links whose scores are. On a contradiction, scores come only from
-            # the links that give the target's result, so its result and its
-            # score agree. One link supplies each group (_decisive_link), so
-            # the order of the links doesn't matter.
             status_link = self._decisive_link(full_links[dst])
             if status_link is not None:
                 _, src_assessment, _, _, _ = status_link
-                for field in ("status", "observation"):
-                    if field in src_assessment:
-                        target_assessment[field] = src_assessment[field]
+                if "status" in src_assessment:
+                    target_assessment["status"] = src_assessment["status"]
+            observation = self._merged_observation(full_links[dst])
+            if observation is not None:
+                target_assessment["observation"] = observation
             if contradiction:
                 score_link = self._decisive_link(
                     [
@@ -715,6 +724,25 @@ class MappingEngine:
                         )
 
         return target_audit
+
+    def _merged_observation(self, links) -> Optional[str]:
+        """The non-empty observations of the links, each once, separated as
+        map-from separates them (core/mappings/merge.py), in the natural order
+        of their source urns so the order of the links doesn't matter. None
+        when no link carries an observation."""
+        observations = [
+            link[1]["observation"]
+            for link in sorted(links, key=lambda link: _natural_key(link[0]))
+            if "observation" in link[1]
+        ]
+        if not observations:
+            return None
+        parts = []
+        for observation in observations:
+            text = (observation or "").strip()
+            if text and text not in parts:
+                parts.append(text)
+        return OBSERVATION_SEPARATOR.join(parts)
 
     def _decisive_link(self, links):
         """Returns the link that supplies a target's fields among several, the

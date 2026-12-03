@@ -667,14 +667,61 @@ class TestLinkOrderIndependence:
             ],
             reverse=reverse,
         )
-        assert [target[f] for f in MAPPED_FIELDS] == [
-            "non_compliant",
-            "in_progress",
-            "second",
-            20,
-            True,
-            0,
-        ]
+        fields = dict(zip(MAPPED_FIELDS, [target[f] for f in MAPPED_FIELDS]))
+        observation = fields.pop("observation")
+        assert list(fields.values()) == ["non_compliant", "in_progress", 20, True, 0]
+        assert observation == "first\n\n---\nsecond"
+
+    def test_full_links_observations_are_concatenated(self):
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": "Comment A"}),
+                ("superset", "compliant", {"observation": "  "}),
+                ("equal", "compliant", {"observation": "Comment B"}),
+                ("equal", "compliant", {"observation": "Comment A"}),
+            ]
+        )
+        assert target["observation"] == "Comment A\n\n---\nComment B"
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_observations_follow_natural_source_order(self, reverse):
+        engine = _make_engine(
+            frameworks={
+                "urn:fw:A": {"min_score": 0, "max_score": 100},
+                "urn:fw:B": {"min_score": 0, "max_score": 100},
+            }
+        )
+        engine.own_scales = {}
+        urns = ["urn:req:A:1.10", "urn:req:A:1.2"]
+        source = _source_audit(
+            {
+                urn: {
+                    "result": "compliant",
+                    "status": "done",
+                    "observation": f"obs {urn.rsplit(':', 1)[1]}",
+                    "name": urn,
+                    "id": urn,
+                }
+                for urn in urns
+            }
+        )
+        rms = _rms(
+            requirement_mappings=[
+                {
+                    "source_requirement_urn": urn,
+                    "target_requirement_urn": "urn:req:B1",
+                    "relationship": "equal",
+                }
+                for urn in (urns[::-1] if reverse else urns)
+            ]
+        )
+        result = engine.map_audit_results(
+            source, rms, hop_index=1, path=["urn:fw:A", "urn:fw:B"]
+        )
+        assert (
+            result["requirement_assessments"]["urn:req:B1"]["observation"]
+            == "obs 1.2\n\n---\nobs 1.10"
+        )
 
     # Partial links supply scores only when no full-coverage link does, and
     # never status or observation.
