@@ -8418,6 +8418,40 @@ class ComplianceAssessmentActionPlanBudgetOverview(
         return Response(self.compute_budget_overview(qs, request.user))
 
 
+class FindingsAssessmentActionPlanBudgetOverview(
+    ActionPlanBudgetOverview, ActionPlanList
+):
+    """Overview of a findings assessment's action plan: the controls linked to its findings.
+
+    Mirrors the `findings_assessments` filter of the applied controls list, which
+    feeds the action plan table of that page.
+    """
+
+    serializer_class = ActionPlanSerializer
+
+    def get_queryset(self):
+        """RBAC not automatic as we don't inherit from BaseModelViewSet -> enforce it explicitly"""
+        findings_assessment_id = self.kwargs["pk"]
+        if not RoleAssignment.is_object_readable(
+            self.request.user, FindingsAssessment, findings_assessment_id
+        ):
+            raise PermissionDenied()
+        viewable = RoleAssignment.get_viewable_object_ids(
+            self.request.user, AppliedControl
+        )
+        return (
+            AppliedControl.objects.filter(
+                findings__findings_assessment=findings_assessment_id
+            )
+            .distinct()
+            .filter(id__in=viewable)
+        )
+
+    def get(self, request, *args, **kwargs):
+        qs = self.filter_queryset(self.get_queryset())
+        return Response(self.compute_budget_overview(qs, request.user))
+
+
 class RiskAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, RiskAssessmentActionPlanList
 ):

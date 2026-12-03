@@ -6,6 +6,7 @@
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
+	import ActionPlanBudgetOverview from '#lib/components/DataViz/ActionPlanBudgetOverview.svelte';
 
 	let { data } = $props();
 
@@ -140,6 +141,9 @@
 	<p>/</p>
 </div>
 
+<ActionPlanBudgetOverview
+	budgetEndpoint={`/findings-assessments/${page.params.id}/action-plan/budget-overview`}
+/>
 <div class="bg-surface-50-950 shadow-sm rounded-lg">
 	<Tabs value={activeTab} onValueChange={(e) => (activeTab = e.value)} class="w-full">
 		<Tabs.List class="border-b border-surface-200-800 px-4">
