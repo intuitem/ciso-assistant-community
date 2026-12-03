@@ -46,6 +46,8 @@ from .tools.read_tools import (
     get_task_nodes,
     get_vulnerabilities,
     get_vulnerability,
+    get_security_advisories,
+    get_security_advisory,
     get_asset_classes,
     get_users,
     get_teams,
@@ -87,6 +89,7 @@ from .tools.write_tools import (
     refresh_quantitative_risk_study_simulations,
     create_task_template,
     create_vulnerability,
+    create_security_advisory,
     create_findings_assessment,
     create_finding,
     create_evidence,
@@ -121,6 +124,9 @@ from .tools.update_tools import (
     delete_task_template,
     update_vulnerability,
     delete_vulnerability,
+    update_security_advisory,
+    delete_security_advisory,
+    enrich_security_advisory,
     update_finding,
     update_incident,
     update_timeline_entry,
@@ -221,6 +227,8 @@ READ_TOOLS = [
     get_task_nodes,
     get_vulnerabilities,
     get_vulnerability,
+    get_security_advisories,
+    get_security_advisory,
     get_asset_classes,
     get_users,
     get_teams,
@@ -269,6 +277,7 @@ CREATE_TOOLS = [
     create_quantitative_risk_hypothesis,
     create_task_template,
     create_vulnerability,
+    create_security_advisory,
     create_findings_assessment,
     create_finding,
     create_evidence,
@@ -298,6 +307,8 @@ UPDATE_TOOLS = [
     sync_risk_assessment_from_ebios_rm,
     refresh_quantitative_risk_study_simulations,
     update_vulnerability,
+    update_security_advisory,
+    enrich_security_advisory,
     update_finding,
     update_evidence,
     review_evidence,
@@ -336,7 +347,7 @@ UPDATE_TOOLS = [
     update_kill_chain_step,
 ]
 
-DELETE_TOOLS = [delete_task_template, delete_vulnerability]
+DELETE_TOOLS = [delete_task_template, delete_vulnerability, delete_security_advisory]
 
 WRITE_TOOLS = CREATE_TOOLS + UPDATE_TOOLS + DELETE_TOOLS
 
@@ -360,6 +371,8 @@ ALSO_NEEDS = {
     approve_document.__name__: {actions.CREATE},
     request_document_changes.__name__: {actions.CREATE},
     publish_document.__name__: {actions.CREATE},
+    # the backend checks add_ on the enrich POST
+    enrich_security_advisory.__name__: {actions.CREATE},
     # sets the content on the revision it creates
     create_document.__name__: {actions.UPDATE},
 }
@@ -396,8 +409,18 @@ def _annotations(fn, is_read):
             read_only_hint=False, destructive_hint=True, idempotent_hint=True
         )
     # review_: overwrites an earlier decision and the evidence status
+    # enrich_: fills fields from NVD/EUVD and refreshes EPSS in place
     if name.startswith(
-        ("update_", "sync_", "review_", "submit_", "approve_", "request_", "publish_")
+        (
+            "update_",
+            "sync_",
+            "review_",
+            "submit_",
+            "approve_",
+            "request_",
+            "publish_",
+            "enrich_",
+        )
     ):
         return ToolAnnotations(
             read_only_hint=False, destructive_hint=True, idempotent_hint=True

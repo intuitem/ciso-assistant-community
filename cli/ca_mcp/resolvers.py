@@ -490,6 +490,48 @@ def resolve_vulnerability_id(vulnerability_name_or_id: str) -> str:
     return str(vulnerabilities[0]["id"])
 
 
+def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
+    """Resolve a security advisory UUID, ref_id (e.g. CVE-2021-44228) or name.
+
+    The advisory API has no name/ref_id filter, so the lookup goes through
+    `search` and keeps only exact (case-insensitive) matches: ref_id first,
+    then name.
+    """
+    if _is_uuid(advisory_ref_or_id):
+        return advisory_ref_or_id
+
+    ref = str(advisory_ref_or_id or "").strip()
+    if not ref:
+        raise ValueError("Security advisory reference is empty")
+
+    # No item cap: a truncated list could hide a duplicate and make an
+    # ambiguous reference look unique.
+    advisories, error = fetch_all_results(
+        "/security-advisories/", params={"search": ref}, max_items=None
+    )
+
+    if error:
+        raise ValueError(f"Security advisory '{ref}' API error: {error}")
+
+    wanted = ref.casefold()
+    for key in ("ref_id", "name"):
+        matches = [
+            a for a in advisories or [] if str(a.get(key) or "").casefold() == wanted
+        ]
+        if len(matches) == 1:
+            return str(matches[0]["id"])
+        if len(matches) > 1:
+            labels = [
+                f"{a.get('ref_id') or a.get('name')} ({a.get('id')})"
+                for a in matches[:5]
+            ]
+            raise ValueError(
+                f"Ambiguous security advisory '{ref}', found {len(matches)}: {labels}"
+            )
+
+    raise ValueError(f"Security advisory '{ref}' not found")
+
+
 def resolve_evidence_id(evidence_name_or_id: str) -> str:
     """Helper function to resolve evidence name to UUID
     If already a UUID, returns it. If a name, looks it up via API.

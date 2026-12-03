@@ -1672,6 +1672,7 @@ async def create_vulnerability(
     evidences: list = None,
     incidents: list = None,
     task_templates: list = None,
+    security_advisories: list = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1696,6 +1697,7 @@ async def create_vulnerability(
         evidences: List of evidence IDs/names
         incidents: List of incident IDs/names
         task_templates: List of task IDs/names
+        security_advisories: List of security advisory UUIDs, ref_ids (e.g. 'CVE-2021-44228') or names
         detected_at: Detection date (YYYY-MM-DD)
         published_date: Publication date of the advisory (YYYY-MM-DD)
         due_date: Due date (YYYY-MM-DD); computed from the SLA policy when left empty
@@ -1708,6 +1710,7 @@ async def create_vulnerability(
             resolve_asset_id,
             resolve_evidence_id,
             resolve_incident_id,
+            resolve_security_advisory_id,
             resolve_task_template_id,
         )
 
@@ -1757,6 +1760,10 @@ async def create_vulnerability(
             payload["task_templates"] = [
                 resolve_task_template_id(x) for x in task_templates
             ]
+        if security_advisories is not None:
+            payload["security_advisories"] = [
+                resolve_security_advisory_id(x) for x in security_advisories
+            ]
         if detected_at is not None:
             payload["detected_at"] = detected_at
         if published_date is not None:
@@ -1777,6 +1784,175 @@ async def create_vulnerability(
             return f"Error creating vulnerability: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in create_vulnerability: {str(e)}"
+
+
+# ---------------------------------------------------------------------------
+# Security advisories (CVE / EUVD / GHSA records)
+# ---------------------------------------------------------------------------
+
+# Backend sec_intel.models.SecurityAdvisory.Source
+ADVISORY_SOURCES = ("CVE", "EUVD", "GHSA", "other")
+
+# ref_id prefixes the backend enrich action can look up (NVD, then ENISA EUVD).
+ENRICHABLE_PREFIXES = ("CVE-", "EUVD-")
+
+
+def _advisory_source(value):
+    """The canonical source choice (case-insensitive), None if unknown."""
+    if not isinstance(value, str):
+        return None
+    for choice in ADVISORY_SOURCES:
+        if choice.casefold() == value.strip().casefold():
+            return choice
+    return None
+
+
+def _invalid_advisory_source_error(value) -> str:
+    return (
+        f"Error: invalid source '{value}'. Valid values: {', '.join(ADVISORY_SOURCES)}"
+    )
+
+
+def _is_enrichable(ref_id) -> bool:
+    return isinstance(ref_id, str) and ref_id.strip().upper().startswith(
+        ENRICHABLE_PREFIXES
+    )
+
+
+def _enrichment_unavailable(reason: str) -> str:
+    """Answer for an advisory kept without enrichment: the agent must ask first."""
+    return (
+        f"NVD/EUVD enrichment unavailable: {reason}\n"
+        "ACTION REQUIRED: tell the user that automatic enrichment from NVD/EUVD "
+        "is unavailable (give the reason above), then ask whether they want you "
+        "to fill the details yourself (description, CVSS score and vector, "
+        "published date, references) with update_security_advisory. Do not fill "
+        "them without the user's explicit consent."
+    )
+
+
+def _enrich_advisory(advisory_id: str) -> tuple[bool, str]:
+    """POST the backend enrich action; (enriched, answer line(s))."""
+    try:
+        res = make_post_request(f"/security-advisories/{advisory_id}/enrich/", {})
+    except Exception as e:
+        return False, _enrichment_unavailable(f"request failed ({e})")
+
+    if res.status_code != 200:
+        return False, _enrichment_unavailable(
+            f"backend returned {res.status_code} - {res.text}"
+        )
+
+    try:
+        data = res.json() or {}
+    except Exception:
+        data = {}
+    updated = data.get("updated") or []
+    if not updated:
+        detail = str(data.get("detail") or "No enrichment data found")
+        if detail.startswith("Enriched"):
+            # NVD/EUVD answered, but every field it has was already filled.
+            return True, "Already up to date: NVD/EUVD had nothing new to fill"
+        return False, _enrichment_unavailable(detail)
+    return True, f"Enriched from NVD/EUVD: {', '.join(updated)}"
+
+
+async def create_security_advisory(
+    ref_id: str,
+    name: str = None,
+    description: str = None,
+    source: str = None,
+    aliases: list = None,
+    references: list = None,
+    published_date: str = None,
+    cvss_base_score: float = None,
+    cvss_vector: str = None,
+    epss_score: float = None,
+    epss_percentile: float = None,
+    is_actively_exploited: bool = None,
+    exploited_date_added: str = None,
+    folder_id: str = None,
+    filtering_labels: list = None,
+    enrich: bool = True,
+) -> str:
+    """Create a security advisory (CVE, EUVD, GHSA or other record)
+
+    For a CVE-/EUVD- ref_id, leave the details empty and keep enrich=True: the
+    backend fills description, CVSS, EPSS, dates and references from NVD/EUVD.
+    Do not type CVSS/EPSS values yourself unless enrichment is unavailable and
+    the user agreed.
+
+    Args:
+        ref_id: Advisory identifier (e.g. 'CVE-2021-44228', 'EUVD-2025-1234', 'GHSA-xxxx-xxxx-xxxx')
+        name: Display name (defaults to ref_id)
+        description: Description
+        source: CVE | EUVD | GHSA | other (defaults to EUVD for an EUVD- ref_id, else CVE)
+        aliases: List of {"source": "GHSA", "id": "GHSA-..."} objects
+        references: List of {"url": "https://...", "source": "..."} objects
+        published_date: Publication date (YYYY-MM-DD)
+        cvss_base_score: CVSS base score, 0-10
+        cvss_vector: CVSS vector string
+        epss_score: EPSS score, 0-1
+        epss_percentile: EPSS percentile, 0-1
+        is_actively_exploited: Listed as actively exploited (e.g. CISA KEV)
+        exploited_date_added: Date added to the exploited list (YYYY-MM-DD)
+        folder_id: Folder ID/name (defaults to the global folder)
+        filtering_labels: List of label UUIDs
+        enrich: Enrich from NVD (CVE-) or EUVD (EUVD-) right after creation (default True)
+    """
+    if source is not None:
+        canonical = _advisory_source(source)
+        if canonical is None:
+            return _invalid_advisory_source_error(source)
+        source = canonical
+    try:
+        if not folder_id and GLOBAL_FOLDER_ID:
+            folder_id = GLOBAL_FOLDER_ID
+
+        if _is_enrichable(ref_id):
+            # The backend enrich action checks the prefix case-sensitively.
+            ref_id = ref_id.strip().upper()
+        payload = {"ref_id": ref_id, "name": name if name is not None else ref_id}
+        if source is None and str(ref_id or "").startswith("EUVD-"):
+            # The backend defaults to CVE, whose enrichment would refuse an EUVD id.
+            source = "EUVD"
+
+        for key, value in (
+            ("description", description),
+            ("source", source),
+            ("aliases", aliases),
+            ("references", references),
+            ("published_date", published_date),
+            ("cvss_base_score", cvss_base_score),
+            ("cvss_vector", cvss_vector),
+            ("epss_score", epss_score),
+            ("epss_percentile", epss_percentile),
+            ("is_actively_exploited", is_actively_exploited),
+            ("exploited_date_added", exploited_date_added),
+            ("filtering_labels", filtering_labels),
+        ):
+            if value is not None:
+                payload[key] = value
+        if folder_id:
+            payload["folder"] = resolve_folder_id(folder_id)
+
+        res = make_post_request("/security-advisories/", payload)
+
+        if res.status_code != 201:
+            return f"Error creating security advisory: {res.status_code} - {res.text}"
+
+        advisory = res.json()
+        advisory_id = advisory.get("id")
+        result = (
+            f"Created security advisory: "
+            f"{advisory.get('ref_id') or advisory.get('name')} (ID: {advisory_id})"
+        )
+        if enrich and advisory_id and _is_enrichable(advisory.get("ref_id") or ref_id):
+            _, line = _enrich_advisory(advisory_id)
+            result += f"\n{line}"
+        return result
+    except Exception as e:
+        return f"Error in create_security_advisory: {str(e)}"
 
 
 # ---------------------------------------------------------------------------

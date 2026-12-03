@@ -1921,6 +1921,195 @@ async def get_vulnerability(vulnerability_id: str):
         )
 
 
+def _folder_label(folder) -> str:
+    if isinstance(folder, dict):
+        return folder.get("str", folder.get("name", folder.get("id", "-")))
+    return str(folder) if folder else "-"
+
+
+def _advisory_exploited(advisory) -> str:
+    if not advisory.get("is_actively_exploited"):
+        return "No"
+    added = advisory.get("exploited_date_added")
+    return f"Yes (since {added})" if added else "Yes"
+
+
+async def get_security_advisories(
+    folder: str = None,
+    source: str = None,
+    search: str = None,
+    ordering: str = None,
+    limit: int = None,
+    offset: int = None,
+):
+    """List security advisories (CVE, EUVD, GHSA records) with optional filters
+
+    Args:
+        folder: Folder ID/name to filter by
+        source: Filter by source: CVE | EUVD | GHSA | other
+        search: Search in ref_id, name, description, CVSS vector and aliases (e.g. 'CVE-2021-44228', 'log4j')
+        ordering: Field to order by, '-' prefix for descending (e.g. '-cvss_base_score', '-published_date')
+        limit: Max rows to return (default 100)
+        offset: Row to start from, for paging
+    """
+    try:
+        from ..resolvers import resolve_folder_id
+        from .write_tools import _advisory_source, _invalid_advisory_source_error
+
+        params = {}
+        filters = {}
+
+        if folder:
+            params["folder"] = resolve_folder_id(folder)
+            filters["folder"] = folder
+        if source:
+            canonical = _advisory_source(source)
+            if canonical is None:
+                return _invalid_advisory_source_error(source)
+            params["source"] = canonical
+            filters["source"] = canonical
+        if search:
+            params["search"] = search
+            filters["search"] = search
+        if ordering:
+            params["ordering"] = ordering
+        if limit is not None:
+            params["limit"] = limit
+        if offset is not None:
+            params["offset"] = offset
+
+        res = make_get_request("/security-advisories/", params=params)
+
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+
+        advisories = get_paginated_results(res.json())
+
+        if not advisories:
+            return empty_response("security advisories", filters)
+
+        result = found_line(
+            advisories, "security advisories", paginated=True, offset=offset
+        )
+        if filters:
+            result += f" ({', '.join(f'{k}={v}' for k, v in filters.items())})"
+        result += "\n\n"
+        result += "|ID|Ref ID|Name|Source|CVSS|EPSS|Exploited|Published|Folder|\n"
+        result += "|---|---|---|---|---|---|---|---|---|\n"
+
+        for adv in advisories:
+            cvss = adv.get("cvss_base_score")
+            epss = adv.get("epss_score")
+            result += (
+                f"|{adv.get('id', 'N/A')}|{adv.get('ref_id') or '-'}"
+                f"|{adv.get('name') or '-'}|{adv.get('source') or '-'}"
+                f"|{cvss if cvss is not None else '-'}"
+                f"|{epss if epss is not None else '-'}"
+                f"|{_advisory_exploited(adv)}"
+                f"|{adv.get('published_date') or '-'}"
+                f"|{_folder_label(adv.get('folder'))}|\n"
+            )
+
+        return success_response(
+            result,
+            "get_security_advisories",
+            "Use get_security_advisory with an ID or ref_id for full details, or create_security_advisory to add one",
+        )
+    except Exception as e:
+        return error_response(
+            "Error", str(e), "Check parameters and retry", retry_allowed=True
+        )
+
+
+async def get_security_advisory(advisory_id: str):
+    """Retrieve a security advisory with all its fields and linked vulnerabilities
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+    """
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        res = make_get_request(f"/security-advisories/{resolved_id}/")
+
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+
+        adv = res.json()
+        cvss = adv.get("cvss_base_score")
+        epss = adv.get("epss_score")
+        percentile = adv.get("epss_percentile")
+
+        result = (
+            f"## Security advisory: {adv.get('ref_id') or adv.get('name') or 'N/A'}\n\n"
+        )
+        result += f"**ID:** {adv.get('id', 'N/A')}\n"
+        result += f"**Ref ID:** {adv.get('ref_id') or '-'}\n"
+        result += f"**Name:** {adv.get('name') or '-'}\n"
+        result += f"**Source:** {adv.get('source') or '-'}\n"
+        result += f"**Description:** {adv.get('description') or '-'}\n"
+        result += f"**Published date:** {adv.get('published_date') or '-'}\n"
+        result += f"**CVSS base score:** {cvss if cvss is not None else '-'}\n"
+        result += f"**CVSS vector:** {adv.get('cvss_vector') or '-'}\n"
+        result += f"**EPSS score:** {epss if epss is not None else '-'}\n"
+        result += (
+            f"**EPSS percentile:** {percentile if percentile is not None else '-'}\n"
+        )
+        result += f"**Actively exploited:** {_advisory_exploited(adv)}\n"
+        result += f"**Folder:** {_folder_label(adv.get('folder'))}\n"
+
+        library = adv.get("library")
+        if library:
+            result += f"**Library:** {_related_names([library])}\n"
+        if adv.get("urn"):
+            result += f"**URN:** {adv['urn']}\n"
+
+        labels = _related_names(adv.get("filtering_labels"))
+        if labels:
+            result += f"**Labels:** {labels}\n"
+
+        aliases = _related_names(adv.get("aliases"))
+        if aliases:
+            result += f"**Aliases:** {aliases}\n"
+
+        references = adv.get("references") or []
+        if references:
+            result += "**References:**\n"
+            for ref in references:
+                url = ref.get("str", "") if isinstance(ref, dict) else str(ref)
+                src = ref.get("source") if isinstance(ref, dict) else None
+                result += f"- {url}" + (f" ({src})" if src else "") + "\n"
+
+        linked = make_get_request(
+            "/vulnerabilities/", params={"security_advisories": resolved_id}
+        )
+        if linked.status_code == 200:
+            vulns = get_paginated_results(linked.json())
+            if vulns:
+                result += "**Linked vulnerabilities:**\n"
+                for v in vulns:
+                    result += f"- {v.get('name', 'N/A')} (ID: {v.get('id', 'N/A')})\n"
+                total = getattr(vulns, "total", None)
+                if total is not None and total > len(vulns):
+                    result += (
+                        f"(showing {len(vulns)} of {total}; use get_vulnerabilities "
+                        "to list all)\n"
+                    )
+            else:
+                result += "**Linked vulnerabilities:** none\n"
+
+        return success_response(
+            result,
+            "get_security_advisory",
+            "Use update_security_advisory to edit it, enrich_security_advisory to fill it from NVD/EUVD, or update_vulnerability(security_advisories=[...]) to link it",
+        )
+    except Exception as e:
+        return error_response(
+            "Error", str(e), "Check the advisory ID and retry", retry_allowed=True
+        )
+
+
 async def get_asset_classes(
     parent: str = None,
     search: str = None,
