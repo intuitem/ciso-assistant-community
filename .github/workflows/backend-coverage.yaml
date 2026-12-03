@@ -64,7 +64,7 @@ jobs:
       - name: Run coverage
         working-directory: ${{ env.backend-directory }}
         env:
-          PG_PORT: ${{ job.services.postgres.ports[5432] }}
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
         shell: bash
         run: |
           set -euo pipefail
@@ -75,7 +75,7 @@ jobs:
       - name: Display coverage report
         working-directory: ${{ env.backend-directory }}
         env:
-          PG_PORT: ${{ job.services.postgres.ports[5432] }}
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
         shell: bash
         run: |
           set -euo pipefail
