@@ -446,12 +446,14 @@
 
 	{#if page.data?.featureflags?.inherent_risk}
 		<div
-			class="card px-4 py-2 bg-surface-50-950 shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+			class="card px-4 py-2 bg-surface-50-950 shadow-lg flex flex-col lg:flex-row lg:items-center gap-6"
 		>
 			<h4 class="h4 font-semibold">{m.inherentRisk()}</h4>
 			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.probability()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600"
+						>{m.probability()}</span
+					>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							probaColors,
@@ -463,8 +465,8 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.impact()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							impactColors,
@@ -478,7 +480,7 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col">
+				<p class="flex flex-col items-stretch">
 					<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
 						>{m.inherentRiskLevel()}</span
 					>
@@ -497,14 +499,16 @@
 	{/if}
 
 	<div class="card px-4 py-2 bg-surface-50-950 shadow-lg">
-		<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+		<div class="flex flex-col lg:flex-row lg:items-center gap-6">
 			<div>
 				<h4 class="h4 font-semibold">{m.currentRisk()}</h4>
 				<p class="text-sm font-semibold text-surface-400-600">{m.existingControls()}</p>
 			</div>
 			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.probability()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600"
+						>{m.probability()}</span
+					>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							probaColors,
@@ -516,8 +520,8 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.impact()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							impactColors,
@@ -529,7 +533,7 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col">
+				<p class="flex flex-col items-stretch">
 					<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
 						>{m.currentRiskLevel()}</span
 					>
@@ -544,6 +548,7 @@
 				</p>
 			</div>
 		</div>
+		<hr class="mt-4 mb-2" />
 		<ModelTable
 			source={data.tables['risk_scenarios_e']}
 			URLModel="applied-controls"
@@ -551,14 +556,16 @@
 		/>
 	</div>
 	<div class="card px-4 py-2 bg-surface-50-950 shadow-lg">
-		<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+		<div class="flex flex-col lg:flex-row lg:items-center gap-6">
 			<div>
 				<h4 class="h4 font-semibold">{m.residualRisk()}</h4>
 				<p class="text-sm font-semibold text-surface-400-600">{m.extraAppliedControls()}</p>
 			</div>
 			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.probability()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600"
+						>{m.probability()}</span
+					>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							probaColors,
@@ -570,8 +577,8 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600">{m.impact()}</span>
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
 					<span
 						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 							impactColors,
@@ -585,8 +592,8 @@
 					</span>
 				</p>
 				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col">
-					<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
+				<p class="flex flex-col items-stretch">
+					<span class="text-sm text-center font-semibold text-surface-400-600 whitespace-nowrap"
 						>{m.residualRiskLevel()}</span
 					>
 					<span
@@ -600,6 +607,7 @@
 				</p>
 			</div>
 		</div>
+		<hr class="mt-4 mb-2" />
 		<ModelTable
 			source={data.tables['risk_scenarios']}
 			URLModel="applied-controls"
