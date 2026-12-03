@@ -182,7 +182,9 @@ class PresetExecutor:
         journey_name, journey_description = self._localized_name_description()
 
         journey = PresetJourney.objects.create(
-            name=journey_name,
+            name=f"{journey_name} - {project.name}"
+            if project is not None
+            else self._suffixed(journey_name),
             description=journey_description,
             folder=folder,
             preset=self._preset,
@@ -201,7 +203,7 @@ class PresetExecutor:
         translations = self._preset.translations or {}
         locale_tr = translations.get(locale, {}) or {}
         return (
-            self._suffixed(locale_tr.get("name", self._preset.name)),
+            locale_tr.get("name", self._preset.name),
             locale_tr.get("description", self._preset.description or ""),
         )
 

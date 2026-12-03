@@ -1,6 +1,11 @@
-from core.models import StoredLibrary
+from core.models import Answer, PresetJourneyStep, StoredLibrary
 from core.quick_form_targets import Proposal, Target, register
 from library.preset_executor import PresetExecutor, step_applies
+from pmbok.models import Project, ResponsibilityMatrix, ResponsibilityMatrixActivity
+from pmbok.serializers import (
+    ProjectWriteSerializer,
+    ResponsibilityMatrixWriteSerializer,
+)
 
 
 def _stored_preset(urn):
@@ -17,6 +22,7 @@ class ProjectJourneyTarget(Target):
     key = "project.journey"
     subject_model = "pmbok.Project"
     permission = "change_project"
+    create_permission = "add_project"
     label = "journey"
 
     def validate_config(self, config, quick_form) -> list[str]:
@@ -61,11 +67,59 @@ class ProjectJourneyTarget(Target):
             extra={"steps": [s["key"] for s in steps]},
         )
 
+    def new_subject(self, response, config) -> Proposal:
+        value = (
+            Answer.objects.filter(
+                response=response, question__urn=str(config.get("name_question"))
+            )
+            .values_list("value", flat=True)
+            .first()
+        )
+        name = value.strip() if isinstance(value, str) else ""
+        if not name:
+            return Proposal.refuse("projectNameMissing")
+        if Project.objects.filter(folder=response.folder, name=name).exists():
+            return Proposal.refuse("projectNameTaken")
+        return Proposal(ok=True, value={"name": name}, display=name)
+
+    def create_subject(self, fields, response, user):
+        serializer = ProjectWriteSerializer(
+            data={"folder": str(response.folder_id), "kind": "project", **fields}
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
     def apply(self, subject, proposal, *, response, user) -> None:
-        PresetExecutor(_stored_preset(proposal.value["preset"]), user).apply(
+        journey = PresetExecutor(_stored_preset(proposal.value["preset"]), user).apply(
             folder_id=str(subject.folder_id),
             create_objects=False,
             apply_feature_flags=False,
             project=subject,
             outcomes=set(proposal.value["outcomes"]),
         )
+        gates = journey.steps.filter(kind=PresetJourneyStep.Kind.GATE)
+        if not gates:
+            return
+        matrix = subject.responsibility_matrices.first() or self._matrix(subject)
+        for step in gates:
+            activity, _ = ResponsibilityMatrixActivity.objects.get_or_create(
+                matrix=matrix, name=step.title, defaults={"order": step.order}
+            )
+            step.target_params = {
+                **(step.target_params or {}),
+                "raci_activity": str(activity.id),
+            }
+            step.save(update_fields=["target_params"])
+
+    def _matrix(self, project) -> ResponsibilityMatrix:
+        serializer = ResponsibilityMatrixWriteSerializer(
+            data={
+                "folder": str(project.folder_id),
+                "name": f"{project.name} RACI",
+                "preset": ResponsibilityMatrix.Preset.RACI,
+            }
+        )
+        serializer.is_valid(raise_exception=True)
+        matrix = serializer.save()
+        matrix.projects.add(project)
+        return matrix

@@ -28,6 +28,7 @@ type SidebarBackendKeys = {
 	generic_collections: boolean;
 	accreditations: boolean;
 	projects: boolean;
+	projectPortfolio: boolean;
 	responsibility_matrices: boolean;
 	risk_management: boolean;
 	contracts: boolean;
@@ -85,6 +86,7 @@ type SidebarFrontendKeys = {
 	genericCollections: boolean;
 	accreditations: boolean;
 	projects: boolean;
+	projectPortfolio: boolean;
 	responsibilityMatrices: boolean;
 	risk: boolean;
 	contracts: boolean;
@@ -147,6 +149,7 @@ export function getSidebarVisibleItems(
 		genericCollections: featureFlags?.generic_collections ?? true,
 		accreditations: featureFlags?.accreditations ?? true,
 		projects: featureFlags?.projects ?? true,
+		projectPortfolio: featureFlags?.projects ?? true,
 		responsibilityMatrices: featureFlags?.responsibility_matrices ?? true,
 		risk: featureFlags?.risk_management ?? true,
 		contracts: featureFlags?.contracts ?? false,

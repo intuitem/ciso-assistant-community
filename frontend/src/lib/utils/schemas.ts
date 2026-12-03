@@ -407,6 +407,7 @@ export const ValidationFlowSchema = z.object({
 	processings: z.array(z.string()).optional(),
 	accreditations: z.array(z.string()).optional(),
 	contracts: z.array(z.string()).optional(),
+	projects: z.array(z.string()).optional(),
 	requirement_assessments: z.array(z.string()).optional(),
 	risk_scenarios: z.array(z.string()).optional()
 });

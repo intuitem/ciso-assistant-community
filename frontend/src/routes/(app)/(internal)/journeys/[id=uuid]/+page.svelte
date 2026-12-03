@@ -12,10 +12,38 @@
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { z } from 'zod';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 
 	let { data }: { data: PageData } = $props();
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
+
+	const isProjectGate = (step: any) => step.kind === 'gate' && !!data.journey?.project;
+	const gatePending = (step: any) =>
+		['submitted', 'change_requested'].includes(step.validation?.status);
+
+	async function requestValidation(stepId: string) {
+		const response = await fetch(`/journeys/${page.params.id}/step/${stepId}/request-validation`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: '{}'
+		});
+		await toastRefusal(response);
+		refreshAll();
+	}
+
+	async function toastRefusal(response: Response) {
+		if (response.ok) return;
+		const body = await response.json().catch(() => ({}));
+		const code = body?.error ?? body?.status?.[0];
+		toastStore.trigger({
+			message: code ? safeTranslate(code) : m.anErrorOccurred(),
+			background: 'preset-filled-error-500',
+			timeout: 6000
+		});
+	}
 
 	// Four-state progress counts
 	const stepTotal = $derived(data.steps.length || 1);
@@ -61,11 +89,12 @@
 	};
 
 	async function updateStepStatus(stepId: string, newStatus: string) {
-		await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
+		const response = await fetch(`/journeys/${page.params.id}/step/${stepId}`, {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ status: newStatus })
 		});
+		await toastRefusal(response);
 		refreshAll();
 	}
 
@@ -495,6 +524,20 @@
 											<span class="text-[11px] text-surface-600-400">{step.family}</span>
 										{/if}
 									</div>
+									{#if step.validation}
+										<Anchor
+											href="/validation-flows/{step.validation.id}"
+											class="mt-1 inline-flex items-center gap-2 text-xs text-surface-600-400 hover:text-violet-600"
+											data-testid="journey-step-{i}-validation"
+										>
+											<i class="fa-solid fa-stamp"></i>
+											<span class="font-mono">{step.validation.ref_id}</span>
+											<span class="font-medium">{safeTranslate(step.validation.status)}</span>
+											{#if step.validation.approver}
+												<span>{step.validation.approver}</span>
+											{/if}
+										</Anchor>
+									{/if}
 									{#if step.description && !compactMode}
 										<p class="text-sm text-surface-600-400 mt-1">{step.description}</p>
 									{/if}
@@ -520,7 +563,30 @@
 
 								<!-- Actions -->
 								<div class="flex items-center gap-1.5 shrink-0">
-									{#if step.status === 'not_started'}
+									{#if isProjectGate(step) && step.status !== 'done' && step.status !== 'skipped'}
+										{#if !gatePending(step)}
+											<button
+												type="button"
+												class="btn btn-sm preset-filled-warning-500"
+												data-testid="journey-step-{i}-request-validation"
+												onclick={() => requestValidation(step.id)}
+											>
+												<i class="fa-solid fa-stamp mr-1"></i>
+												{m.requestValidation()}
+											</button>
+										{/if}
+										{#if step.status === 'in_progress'}
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal-surface border border-surface-500"
+												data-testid="journey-step-{i}-skip"
+												title={m.markAsSkippedTooltip()}
+												onclick={() => updateStepStatus(step.id, 'skipped')}
+											>
+												{m.markAsSkipped()}
+											</button>
+										{/if}
+									{:else if step.status === 'not_started'}
 										<button
 											type="button"
 											class="btn btn-sm preset-filled-warning-500"
@@ -554,7 +620,7 @@
 										>
 											{m.markAsSkipped()}
 										</button>
-									{:else if step.status === 'done' || step.status === 'skipped'}
+									{:else if (step.status === 'done' || step.status === 'skipped') && !(isProjectGate(step) && step.validation?.status === 'accepted')}
 										<button
 											type="button"
 											class="btn btn-sm preset-tonal-surface border border-surface-500"

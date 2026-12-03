@@ -13679,6 +13679,10 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         "tprm.Contract",
         blank=True,
     )
+    projects = models.ManyToManyField(
+        "pmbok.Project",
+        blank=True,
+    )
     # per-requirement and per-risk sign-off, not only per assessment
     requirement_assessments = models.ManyToManyField(
         "core.RequirementAssessment",
@@ -13775,6 +13779,7 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             "processings",
             "accreditations",
             "contracts",
+            "projects",
             "requirement_assessments",
             "risk_scenarios",
         ]

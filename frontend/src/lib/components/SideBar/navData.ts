@@ -530,6 +530,12 @@ export const navData = {
 					permissions: ['view_project']
 				},
 				{
+					name: 'projectPortfolio',
+					fa_icon: 'fa-solid fa-route',
+					href: '/project-portfolio',
+					permissions: ['view_presetjourney']
+				},
+				{
 					name: 'responsibilityMatrices',
 					fa_icon: 'fa-solid fa-people-arrows',
 					href: '/responsibility-matrices',

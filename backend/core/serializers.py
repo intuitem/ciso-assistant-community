@@ -6935,6 +6935,14 @@ class PresetJourneyStepReadSerializer(BaseModelSerializer):
     description = serializers.CharField(
         source="get_description_translated", allow_blank=True
     )
+    validation = serializers.SerializerMethodField()
+
+    def get_validation(self, obj):
+        from pmbok.gates import gate_summary
+
+        if obj.kind != PresetJourneyStep.Kind.GATE:
+            return None
+        return gate_summary(obj)
 
     class Meta:
         model = PresetJourneyStep
@@ -6945,6 +6953,54 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
     class Meta:
         model = PresetJourneyStep
         fields = ["status", "notes", "target_ref"]
+
+    def validate_status(self, value):
+        from pmbok.gates import is_accountable
+
+        instance = self.instance
+        if (
+            instance is None
+            or value == instance.status
+            or instance.kind != PresetJourneyStep.Kind.GATE
+            or instance.journey.project_id is None
+        ):
+            return value
+        if value == PresetJourneyStep.Status.DONE:
+            raise serializers.ValidationError("gateNeedsValidation")
+        if value == PresetJourneyStep.Status.SKIPPED and not is_accountable(
+            instance, self.context["request"].user
+        ):
+            raise serializers.ValidationError("gateSkipNotAccountable")
+        return value
+
+    def _widen_audit_scope(self, step):
+        groups = (step.target_params or {}).get("implementation_groups")
+        if step.target_model != "compliance-assessments" or not groups:
+            return
+        audit = ComplianceAssessment.objects.filter(pk=step.target_ref).first()
+        if audit is None:
+            return
+        current = audit.selected_implementation_groups or []
+        groups = groups.split(",") if isinstance(groups, str) else groups
+        missing = [g for g in groups if g not in current]
+        if not missing:
+            return
+        request = self.context["request"]
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_complianceassessment"),
+            folder=audit.folder,
+        ):
+            raise serializers.ValidationError({"status": ["stepAuditScopeForbidden"]})
+        audit_serializer = ComplianceAssessmentWriteSerializer(
+            audit,
+            data={"selected_implementation_groups": current + missing},
+            partial=True,
+            context=self.context,
+        )
+        if not audit_serializer.is_valid():
+            raise serializers.ValidationError({"status": ["stepAuditScopeRefused"]})
+        audit_serializer.save()
 
     def update(self, instance, validated_data):
         if "status" in validated_data:
@@ -6960,6 +7016,11 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
                 validated_data["completed_by"] = None
 
         with transaction.atomic():
+            if validated_data.get("status") in (
+                PresetJourneyStep.Status.IN_PROGRESS,
+                PresetJourneyStep.Status.DONE,
+            ):
+                self._widen_audit_scope(instance)
             journey = instance.journey
             update_fields = ["updated_at"]
             # Sync target_ref change to parent journey's object_refs
@@ -7980,6 +8041,11 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                     updated_instance, current_status, new_status
                 )
 
+                if new_status != current_status:
+                    from pmbok.gates import sync_gate_steps
+
+                    sync_gate_steps(updated_instance, new_status)
+
                 # Cascade folder changes to events if needed
                 if old_folder_id != updated_instance.folder_id:
                     FlowEvent.objects.filter(validation_flow=updated_instance).update(
@@ -8183,6 +8249,7 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
     processings = FieldsRelatedField(many=True)
     accreditations = FieldsRelatedField(many=True)
     contracts = FieldsRelatedField(many=True)
+    projects = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(many=True)
     risk_scenarios = FieldsRelatedField(many=True)
     filtering_labels = FieldsRelatedField(many=True)
@@ -8211,6 +8278,7 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
             ("processings", "has_processings"),
             ("accreditations", "has_accreditations"),
             ("contracts", "has_contracts"),
+            ("projects", "has_projects"),
             ("requirement_assessments", "has_requirement_assessments"),
             ("risk_scenarios", "has_risk_scenarios"),
         ]

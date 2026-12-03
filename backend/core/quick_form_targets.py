@@ -65,6 +65,14 @@ class Target:
     def apply(self, subject, proposal: Proposal, *, response, user) -> None:
         raise NotImplementedError
 
+    create_permission: str = ""
+
+    def new_subject(self, response, config: dict) -> Proposal:
+        return Proposal.refuse("noSubject")
+
+    def create_subject(self, fields: dict, response, user):
+        raise NotImplementedError
+
 
 TARGETS: dict[str, Target] = {}
 

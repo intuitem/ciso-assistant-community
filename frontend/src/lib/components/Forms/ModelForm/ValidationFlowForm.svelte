@@ -213,6 +213,16 @@
 			multiple
 			disabled={initialData.contracts}
 		/>
+		<AutocompleteSelect
+			{form}
+			optionsEndpoint="projects"
+			field="projects"
+			cacheLock={cacheLocks['projects']}
+			bind:cachedValue={formDataCache['projects']}
+			label={m.projects()}
+			multiple
+			disabled={initialData.projects}
+		/>
 		<!-- Too many to browse: only shown, and only fetched, for the object it was requested from -->
 		{#if initialData.requirement_assessments}
 			<AutocompleteSelect

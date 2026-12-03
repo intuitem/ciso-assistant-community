@@ -18,6 +18,7 @@ export const VALIDATION_FLOW_MODEL_URLS: Record<string, string> = {
 	processings: 'processings',
 	accreditations: 'accreditations',
 	contracts: 'contracts',
+	projects: 'projects',
 	requirement_assessments: 'requirement-assessments',
 	risk_scenarios: 'risk-scenarios'
 };
@@ -37,6 +38,7 @@ export function validationFlowModelLabels(): Record<string, string> {
 		processings: m.processings(),
 		accreditations: m.accreditations(),
 		contracts: m.contracts(),
+		projects: m.projects(),
 		requirement_assessments: m.requirementAssessments(),
 		risk_scenarios: m.riskScenarios()
 	};

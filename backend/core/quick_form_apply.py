@@ -82,14 +82,18 @@ def _readable(user, subject) -> bool:
 
 
 def _allowed(user, target, subject) -> bool:
-    from iam.models import Folder, Permission, RoleAssignment
+    from iam.models import Folder
 
-    permission = Permission.objects.filter(codename=target.permission).first()
+    return _allowed_in(user, target.permission, Folder.get_folder(subject))
+
+
+def _allowed_in(user, codename, folder) -> bool:
+    from iam.models import Permission, RoleAssignment
+
+    permission = Permission.objects.filter(codename=codename).first()
     if permission is None or user is None:
         return False
-    return RoleAssignment.is_access_allowed(
-        user=user, perm=permission, folder=Folder.get_folder(subject)
-    )
+    return RoleAssignment.is_access_allowed(user=user, perm=permission, folder=folder)
 
 
 def plan(response, user, overrides: dict | None = None) -> list[dict]:
@@ -110,6 +114,22 @@ def plan(response, user, overrides: dict | None = None) -> list[dict]:
             "readable": False,
         }
         subject = _subject_for(response, target)
+        if subject is None and target.create_permission:
+            new = target.new_subject(response, entry.get("config") or {})
+            if new.ok and not _allowed_in(
+                user, target.create_permission, response.folder
+            ):
+                new = Proposal.refuse("subjectPermissionRequired")
+            if not new.ok:
+                item["proposal"] = new
+                items.append(item)
+                continue
+            item["new_subject"] = new
+            item["current"] = (None, "")
+            item["readable"] = True
+            item["proposal"] = _resolve(target, response, entry, overrides)
+            items.append(item)
+            continue
         if subject is None:
             item["proposal"] = Proposal.refuse("noSubject")
             items.append(item)
@@ -128,20 +148,24 @@ def plan(response, user, overrides: dict | None = None) -> list[dict]:
             item["proposal"] = Proposal.refuse("subjectPermissionRequired")
             items.append(item)
             continue
-        try:
-            item["proposal"] = target.resolve(
-                response, entry.get("config") or {}, override=overrides.get(target.key)
-            )
-        except Exception as e:
-            logger.error(
-                "on_accept_resolve_failed",
-                target=target.key,
-                response=str(response.pk),
-                error=e,
-            )
-            item["proposal"] = Proposal.refuse("targetError")
+        item["proposal"] = _resolve(target, response, entry, overrides)
         items.append(item)
     return items
+
+
+def _resolve(target, response, entry, overrides) -> Proposal:
+    try:
+        return target.resolve(
+            response, entry.get("config") or {}, override=overrides.get(target.key)
+        )
+    except Exception as e:
+        logger.error(
+            "on_accept_resolve_failed",
+            target=target.key,
+            response=str(response.pk),
+            error=e,
+        )
+        return Proposal.refuse("targetError")
 
 
 def serialize_plan(items: list[dict]) -> list[dict]:
@@ -158,6 +182,11 @@ def serialize_plan(items: list[dict]) -> list[dict]:
                 "subject": str(item["subject"])
                 if item["subject"] and readable
                 else None,
+                **(
+                    {"new_subject": item["new_subject"].display}
+                    if item.get("new_subject")
+                    else {}
+                ),
                 "ok": proposal.ok,
                 "reason": proposal.reason,
                 "current": current[1] if current else None,
@@ -172,6 +201,16 @@ def serialize_plan(items: list[dict]) -> list[dict]:
             }
         )
     return rows
+
+
+def subject_not_created(items: list[dict]) -> str | None:
+    """Why a target that would create its subject cannot: accepting then writes nothing."""
+    for item in items:
+        if item["subject"] is None and "new_subject" not in item:
+            target = get_target(item["target"])
+            if target is not None and target.create_permission:
+                return item["proposal"].reason
+    return None
 
 
 def apply_on_accept(
@@ -196,6 +235,12 @@ def apply_on_accept(
             # One savepoint per target: a failure rolls back that target's writes
             # and its log row together, and keeps the request's transaction usable.
             with transaction.atomic():
+                if subject is None:
+                    subject = target.create_subject(
+                        item["new_subject"].value, response=response, user=user
+                    )
+                    _point_at(response, subject)
+                    item["subject"] = subject
                 target.apply(subject, proposal, response=response, user=user)
                 QuickFormApplication.objects.create(
                     response=response,
@@ -227,6 +272,17 @@ def apply_on_accept(
     for row, item in zip(rows, items):
         row["applied"] = item["applied"]
     return rows
+
+
+def _point_at(response, subject) -> None:
+    from core.models import QuickFormResponse
+
+    content_type = ContentType.objects.get_for_model(subject)
+    QuickFormResponse.objects.filter(pk=response.pk).update(
+        subject_content_type=content_type, subject_object_id=subject.pk
+    )
+    response.subject_content_type = content_type
+    response.subject_object_id = subject.pk
 
 
 def target_choices() -> list[dict]:
@@ -319,6 +375,7 @@ def project(
     *,
     ready: bool = True,
     score: float | None = None,
+    response=None,
 ) -> list[dict]:
     """What each target would propose from these results. No subject and no
     permission involved: it reads the answers' results, never the object.
@@ -347,6 +404,15 @@ def project(
         except Exception as e:
             logger.error("on_accept_projection_failed", target=target.key, error=e)
             proposal = Proposal.refuse("targetError")
+        if (
+            proposal.ok
+            and response is not None
+            and target.create_permission
+            and _subject_for(response, target) is None
+        ):
+            new = target.new_subject(response, entry.get("config") or {})
+            if not new.ok:
+                proposal = new
         rows.append(
             {
                 "target": target.key,

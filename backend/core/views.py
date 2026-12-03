@@ -8901,6 +8901,10 @@ class ValidationFlowViewSet(BaseModelViewSet):
                 queryset=contract_model.objects.select_related("folder"),
             ),
             Prefetch(
+                "projects",
+                queryset=related_model("projects").objects.select_related("folder"),
+            ),
+            Prefetch(
                 "requirement_assessments",
                 queryset=RequirementAssessment.objects.select_related(
                     "folder", "requirement"
@@ -8926,6 +8930,7 @@ class ValidationFlowViewSet(BaseModelViewSet):
             "has_processings": ValidationFlow.processings.through,
             "has_accreditations": ValidationFlow.accreditations.through,
             "has_contracts": ValidationFlow.contracts.through,
+            "has_projects": ValidationFlow.projects.through,
             "has_requirement_assessments": ValidationFlow.requirement_assessments.through,
             "has_risk_scenarios": ValidationFlow.risk_scenarios.through,
         }
@@ -8959,6 +8964,7 @@ class ValidationFlowViewSet(BaseModelViewSet):
             "processings": "Processings",
             "accreditations": "Accreditations",
             "contracts": "Contracts",
+            "projects": "Projects",
             "requirement_assessments": "Requirement Assessments",
             "risk_scenarios": "Risk Scenarios",
         }
@@ -12658,6 +12664,53 @@ class JourneyViewSet(BaseModelViewSet):
             }
         )
 
+    @action(detail=False, methods=["get"])
+    def portfolio(self, request):
+        from pmbok.gates import gate_summary
+
+        open_statuses = (
+            PresetJourneyStep.Status.NOT_STARTED,
+            PresetJourneyStep.Status.IN_PROGRESS,
+        )
+        journeys = (
+            self.get_queryset()
+            .filter(project__isnull=False)
+            .select_related("project", "folder")
+            .prefetch_related("steps")
+            .order_by("project_id", "-applied_at")
+        )
+        rows, seen = [], set()
+        for journey in journeys:
+            if journey.project_id in seen:
+                continue
+            seen.add(journey.project_id)
+            steps = list(journey.steps.all())
+            pending = [s for s in steps if s.status in open_statuses]
+            gate = next(
+                (s for s in pending if s.kind == PresetJourneyStep.Kind.GATE), None
+            )
+            rows.append(
+                {
+                    "project": {
+                        "id": str(journey.project_id),
+                        "name": journey.project.name,
+                        "ref_id": journey.project.ref_id,
+                    },
+                    "folder": {
+                        "id": str(journey.folder_id),
+                        "str": journey.folder.name,
+                    },
+                    "journey": {"id": str(journey.id), "name": journey.name},
+                    "done": len(steps) - len(pending),
+                    "total": len(steps),
+                    "current_step": pending[0].title if pending else None,
+                    "next_gate": gate
+                    and {"title": gate.title, "validation": gate_summary(gate)},
+                    "updated_at": journey.updated_at,
+                }
+            )
+        return Response(sorted(rows, key=lambda r: r["project"]["name"].lower()))
+
     @action(detail=True, methods=["post"])
     def rename(self, request, pk=None):
         journey = self.get_object()
@@ -12765,6 +12818,79 @@ class JourneyStepViewSet(BaseModelViewSet):
     model = PresetJourneyStep
     filterset_fields = ["journey", "status"]
     search_fields = ["title", "description"]
+    permission_overrides = {"request_validation": "change_presetjourneystep"}
+
+    @action(detail=True, methods=["post"], url_path="request-validation")
+    def request_validation(self, request, pk=None):
+        from core.serializers import (
+            PresetJourneyStepReadSerializer,
+            ValidationFlowWriteSerializer,
+        )
+        from pmbok.gates import OPEN, accountable_user, gate_flow
+
+        step = self.get_object()
+        journey = step.journey
+        if step.kind != PresetJourneyStep.Kind.GATE:
+            return Response({"error": "notAGate"}, status=status.HTTP_400_BAD_REQUEST)
+        if journey.project_id is None:
+            return Response(
+                {"error": "gateNeedsProject"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        flow = gate_flow(step)
+        if flow is not None and flow.status in OPEN:
+            return Response(
+                {"error": "gateValidationPending"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        if flow is not None and flow.status == ValidationFlow.Status.ACCEPTED:
+            return Response(
+                {"error": "gateAlreadyValidated"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="add_validationflow"),
+            folder=journey.folder,
+        ):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        approver = accountable_user(step)
+        if approver is None:
+            return Response(
+                {"error": "gateApproverMissing"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        if not RoleAssignment.is_access_allowed(
+            user=approver,
+            perm=Permission.objects.get(codename="approve_riskacceptance"),
+            folder=journey.folder,
+        ) or (
+            approver == request.user
+            and not general_setting_is_enabled("allow_self_validation")
+        ):
+            return Response(
+                {"error": "gateApproverNotAllowed"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        notes = str(request.data.get("notes") or "").strip()
+        serializer = ValidationFlowWriteSerializer(
+            data={
+                "folder": str(journey.folder_id),
+                "approver": str(approver.id),
+                "projects": [str(journey.project_id)],
+                "request_notes": notes
+                or f"{step.get_title_translated} - {journey.project.name}",
+            },
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            flow = serializer.save()
+            step.target_params = {
+                **(step.target_params or {}),
+                "validation_flow": str(flow.id),
+            }
+            step.status = PresetJourneyStep.Status.IN_PROGRESS
+            step.completed_at = None
+            step.completed_by = None
+            step.save()
+        return Response(PresetJourneyStepReadSerializer(step).data)
 
 
 class OrganisationObjectiveViewSet(BaseModelViewSet):
@@ -21957,6 +22083,7 @@ def quick_form_response_content(response, user=None):
                 evaluation["computed_outcome"],
                 ready=evaluation["context"]["response"]["scored_complete"],
                 score=evaluation["score"],
+                response=response,
             )
             if response.quick_form.on_accept
             and (response.publication is None or response.publication.show_projection)
@@ -23078,6 +23205,17 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                             },
                             status=status.HTTP_400_BAD_REQUEST,
                         )
+            if resolution == QuickFormResponse.Resolution.ACCEPTED:
+                from core.quick_form_apply import plan, subject_not_created
+
+                if planned is None:
+                    planned = plan(response, request.user, overrides)
+                reason = subject_not_created(planned)
+                if reason:
+                    return Response(
+                        {"error": "subjectNotCreated", "reason": reason},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
             response.resolution = resolution
         elif response.resolution:
             # Reopening clears the verdict: the request is live again.
