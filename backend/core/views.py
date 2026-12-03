@@ -6685,6 +6685,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 "label": "status",
                 "format": lambda v: "" if v == "--" else (v or ""),
             },
+            "progress": {"source": "progress_field", "label": "progress"},
             "start_date": {"source": "start_date", "label": "start_date"},
             "eta": {"source": "eta", "label": "eta"},
             "expiry_date": {"source": "expiry_date", "label": "expiry_date"},
