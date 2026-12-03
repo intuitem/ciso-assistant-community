@@ -1248,3 +1248,49 @@ class TestMergeObservation:
 
     def test_empty_target_takes_the_source_text(self):
         assert self._merged_observation(None, "A\n\n---\nB") == "A\n\n---\nB"
+
+    def test_whole_parts_are_compared_not_substrings(self):
+        assert self._merged_observation("Not OK", "OK") == "Not OK\n\n---\nOK"
+
+    def test_parts_are_stored_as_written(self):
+        assert (
+            self._merged_observation(None, "Intro\n\n---\n    code")
+            == "Intro\n\n---\n    code"
+        )
+
+
+def test_observations_are_deduplicated_across_hops():
+    engine = _make_engine(
+        frameworks={
+            "urn:fw:B": {"min_score": 0, "max_score": 100},
+            "urn:fw:C": {"min_score": 0, "max_score": 100},
+        }
+    )
+    engine.own_scales = {}
+    source = _source_audit(
+        {
+            urn: {"result": "compliant", "status": "done", "observation": obs}
+            for urn, obs in (
+                ("urn:req:B1", "X"),
+                ("urn:req:B2", "X\n\n---\nY"),
+            )
+        }
+    )
+    rms = _rms(
+        source_framework_urn="urn:fw:B",
+        target_framework_urn="urn:fw:C",
+        requirement_mappings=[
+            {
+                "source_requirement_urn": urn,
+                "target_requirement_urn": "urn:req:C1",
+                "relationship": "equal",
+            }
+            for urn in ("urn:req:B1", "urn:req:B2")
+        ],
+    )
+    result = engine.map_audit_results(
+        source, rms, hop_index=2, path=["urn:fw:A", "urn:fw:B", "urn:fw:C"]
+    )
+    assert result["requirement_assessments"]["urn:req:C1"]["observation"] == (
+        "X\n\n---\nY"
+    )

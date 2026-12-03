@@ -51,6 +51,13 @@ RESULT_ORDER = [
 OBSERVATION_SEPARATOR = "\n\n---\n"
 
 
+def observation_parts(text: Optional[str]) -> list[str]:
+    """The non-blank parts of an observation, split on OBSERVATION_SEPARATOR,
+    each kept as written: an observation gathered from several sources is
+    compared part by part, so a source's text is never repeated."""
+    return [part for part in (text or "").split(OBSERVATION_SEPARATOR) if part.strip()]
+
+
 def _natural_key(urn: str) -> list:
     """Sort key putting urn:...:1.2 before urn:...:1.10."""
     return [
@@ -737,11 +744,12 @@ class MappingEngine:
         ]
         if not observations:
             return None
-        parts = []
+        parts, seen = [], set()
         for observation in observations:
-            text = (observation or "").strip()
-            if text and text not in parts:
-                parts.append(text)
+            for part in observation_parts(observation):
+                if part.strip() not in seen:
+                    seen.add(part.strip())
+                    parts.append(part)
         return OBSERVATION_SEPARATOR.join(parts)
 
     def _decisive_link(self, links):
