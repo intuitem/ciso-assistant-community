@@ -209,7 +209,7 @@ Both Business Rules can use the same REST Message and the same secret.
 
 Once the integration is configured and enabled, CISO Assistant will start synchronizing applied controls with ServiceNow records.
 
-* For each applied control, a new record will be created in the configured ServiceNow table if you check 'Create remote object' in the applied control creation form.
+* For each applied control, a new record will be created in the configured ServiceNow table when you select the ServiceNow integration provider in the applied control creation form.
 * The ServiceNow record will contain information from the applied control, such as its name, description, and status.
 * A link to the ServiceNow record will be displayed on the applied control page in CISO Assistant.
 
@@ -222,7 +222,6 @@ There are several ways to link an applied control to a ServiceNow record:
 * **On applied control creation:**
   * Open the `Integrations` dropdown menu located at the bottom of the form
   * Select the `ServiceNow` integration provider
-  * Check the `Create remote object` checkbox.
   * This will create a ServiceNow record on the board specified in CISO Assistant's ServiceNow integration settings. This record will then be linked to the applied control.
 
 <figure><img src="../../.gitbook/assets/image (76).png" alt=""><figcaption></figcaption></figure>
@@ -239,7 +238,7 @@ There are several ways to link an applied control to a ServiceNow record:
 
 Asset sync works differently from applied controls:
 
-* **Every new asset is pushed.** Once the **Assets** section has a target table, creating an asset in CISO Assistant creates a record in that table. There is no `Create remote object` checkbox.
+* **Every new asset is pushed.** Once the **Assets** section has a target table, creating an asset in CISO Assistant creates a record in that table. There is no integration provider to select.
 * **Existing assets are pushed when a synced field changes.** Assets created before you configured the table are not sent in bulk. Each one is created in ServiceNow the first time one of its Name, Description, ID, Type, Reference link or Observation fields is edited. Saving without changing these fields does not push it.
 * **Linking to an existing record is API-only.** To link an asset to a ServiceNow record that already exists, update the asset through the API (`PATCH /api/assets/<id>/`) with `integration_config` set to the integration's ID and `remote_object_id` set to the record's `sys_id`. Later edits then update that record instead of creating a new one.
 * **Incoming sync only updates linked assets.** Changes made in ServiceNow are applied to the asset that created the record. New records in the ServiceNow table do not create assets in CISO Assistant, so this is not a CMDB import.

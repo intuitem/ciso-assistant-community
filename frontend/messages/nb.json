@@ -1392,6 +1392,8 @@
 	"blocker": "Blokkerende",
 	"createUser": "Opprett bruker",
 	"createUserHelpText": "Opprett eller koble en tredjepartsbruker til kontaktpersonen basert på e-postadressen",
+	"preferredRepresentative": "Foretrukket kontaktperson",
+	"preferredRepresentativeHelpText": "Forhåndsvalgt som ansvarlig for oppgaver opprettet i denne tredjepartens arbeidsområde. Hvis ingen av respondentene er foretrukket, forhåndsvelges alle.",
 	"userLinkedToRepresentative": "En bruker er allerede koblet til denne kontaktpersonen.",
 	"auditAlreadyLinkedToEntityAssessment": "Denne samsvarsvurderingen er allerede koblet til en annen leverandørvurdering.",
 	"nameDuplicate": "Navnet finnes allerede",
@@ -3666,12 +3668,11 @@
 	"deleteSyncMapping": "Slett synkroniseringskobling",
 	"integrationProvider": "Integrasjonsleverandør",
 	"integrationProviderHelpText": "Velg integrasjonsleverandøren for å konfigurere synkronisering på objektnivå",
+	"integrationProviderCreateHelpText": "Velg integrasjonsleverandøren. Når dette elementet lagres, blir et tilsvarende objekt (f.eks. en Jira-sak) faktisk opprettet hos leverandøren.",
 	"remoteObject": "Eksternt objekt",
 	"remoteObjectHelpText": "Velg det eksterne objektet som skal synkroniseres",
 	"webhookEndpointUrl": "URL for webhook-endepunkt",
 	"webhookEndpointUrlHelpText": "URL-en der applikasjonen mottar innkommende webhooks fra tredjepartstjenesten.",
-	"createRemoteObject": "Opprett eksternt objekt",
-	"createRemoteObjectHelpText": "Når dette er aktivert, opprettes et tilsvarende objekt i tredjepartstjenesten når dette elementet opprettes.",
 	"metricDefinition": "Måledefinisjon",
 	"metricDefinitions": "Måledefinisjoner",
 	"addMetricDefinition": "Legg til måledefinisjon",
@@ -5608,5 +5609,7 @@
 	"searchPagesAndObjects": "Søk i sider og objekter...",
 	"viewAll": "Vis alle",
 	"briefingOfAssessedRequirements": "av {total} vurderte krav",
-	"briefingPartialCount": "{count} delvis"
+	"briefingPartialCount": "{count} delvis",
+	"onlyTheReviewerCanDoThis": "Bare den som gjennomgår kan utføre dette trinnet",
+	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status"
 }

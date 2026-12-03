@@ -26,6 +26,7 @@ from .utils import (
     build_answers_dict,
     camel_case,
     escape_excel_formula,
+    is_field_visible_to,
     restrict_to_respondent_assignments,
 )
 
@@ -2838,3 +2839,81 @@ def scoped_requirement_assessments(
             ra for ra in assessments if ra.requirement.urn not in hidden_urns
         ]
     return assessments, hidden_urns
+
+
+# Tree keys carrying, or computed from, each governed field.
+_TREE_FIELD_KEYS = {
+    "status": ("status", "status_display", "status_i18n"),
+    "result": ("result", "result_i18n", "mapping_inference"),
+    "extended_result": ("extended_result",),
+    "score": (
+        "score",
+        "is_scored",
+        "aggregated_score",
+        "aggregated_min_score",
+        "aggregated_max_score",
+        "aggregated_documentation_score",
+    ),
+    "is_scored": ("is_scored",),
+    "documentation_score": ("documentation_score", "aggregated_documentation_score"),
+    "applied_controls": ("has_applied_controls",),
+    "evidences": ("has_evidence",),
+    "answers": ("answers",),
+}
+
+
+def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dict:
+    """Drop from a requirement tree the fields `role` may not read."""
+    dropped = {
+        key
+        for field, keys in _TREE_FIELD_KEYS.items()
+        if not is_field_visible_to(compliance_assessment, field, role)
+        for key in keys
+    }
+    if not dropped:
+        return tree
+
+    def walk(nodes):
+        for node in nodes.values():
+            for key in dropped:
+                node.pop(key, None)
+            walk(node.get("children") or {})
+
+    walk(tree)
+    return tree
+
+
+def scoped_requirement_tree(compliance_assessment, user) -> tuple[list, dict]:
+    """Return `(assessments, tree)`: what `user` may see of `compliance_assessment`
+    (see `scoped_requirement_assessments`) and the report tree built from it, with
+    the aggregated scores.
+
+    Shared by the report views so their access rule cannot drift apart.
+    """
+    from core.models import RequirementNode
+
+    assessments, hidden_urns = scoped_requirement_assessments(
+        compliance_assessment, user
+    )
+    framework = compliance_assessment.framework
+    nodes = RequirementNode.objects.filter(framework=framework).prefetch_related(
+        "questions__choices"
+    )
+    if hidden_urns:
+        nodes = nodes.exclude(urn__in=hidden_urns)
+    tree = get_sorted_requirement_nodes(
+        list(nodes),
+        assessments,
+        compliance_assessment.max_score
+        if compliance_assessment.max_score is not None
+        else framework.max_score,
+        compliance_assessment.min_score
+        if compliance_assessment.min_score is not None
+        else framework.min_score,
+    )
+    # Don't reassign: empty top-level sections must survive for the charts.
+    filter_graph_by_implementation_groups(
+        tree, compliance_assessment.selected_implementation_groups
+    )
+    annotate_tree_with_aggregated_scores(tree, compliance_assessment)
+    return assessments, tree
