@@ -76,14 +76,30 @@ class TestResolveSecurityAdvisoryId:
         with patch.object(resolvers, "fetch_all_results", return_value=(results, None)):
             assert resolvers.resolve_security_advisory_id("Log4Shell") == UUID_C
 
-    @pytest.mark.parametrize("ref", ["INTERNAL-A", "log4shell"])
+    @pytest.mark.parametrize("ref", ["INTERNAL-A", "log4shell", "CVE-INTERNAL-A"])
     def test_a_case_only_variant_of_a_custom_reference_is_not_matched(self, ref):
-        results = [{"id": UUID_A, "ref_id": "INTERNAL-a", "name": "Log4Shell"}]
+        results = [
+            {"id": UUID_A, "ref_id": "INTERNAL-a", "name": "Log4Shell"},
+            {"id": UUID_B, "ref_id": "CVE-INTERNAL-a", "name": "custom"},
+        ]
         with (
             patch.object(resolvers, "fetch_all_results", return_value=(results, None)),
             pytest.raises(ValueError, match="not found"),
         ):
             resolvers.resolve_security_advisory_id(ref)
+
+    @pytest.mark.parametrize(
+        "ref,stored",
+        [
+            ("cve-2021-44228", "CVE-2021-44228"),
+            ("euvd-2025-12345", "EUVD-2025-12345"),
+            ("ghsa-JFH8-C2JP-5V3Q", "GHSA-jfh8-c2jp-5v3q"),
+        ],
+    )
+    def test_a_public_identifier_ignores_case(self, ref, stored):
+        results = [{"id": UUID_A, "ref_id": stored, "name": "x"}]
+        with patch.object(resolvers, "fetch_all_results", return_value=(results, None)):
+            assert resolvers.resolve_security_advisory_id(ref) == UUID_A
 
     def test_an_exact_match_wins_over_a_case_variant(self):
         results = [
