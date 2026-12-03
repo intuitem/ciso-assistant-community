@@ -8839,6 +8839,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 {"error": "Missing 'risk_assessment' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, RiskAssessment, risk_assessment_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             risk_assessment = RiskAssessment.objects.get(pk=risk_assessment_id)
 
             # Use the class method to compute the default ref_id
