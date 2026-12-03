@@ -14,9 +14,19 @@ from crq.models import (
     QuantitativeRiskScenario,
     QuantitativeRiskStudy,
 )
-from django.db.models import Case, CharField, IntegerField, Q, TextField, Value, When
+from django.db.models import (
+    Case,
+    CharField,
+    Exists,
+    IntegerField,
+    OuterRef,
+    Q,
+    TextField,
+    Value,
+    When,
+)
 from django.db.models.functions import Cast, Coalesce, Concat, NullIf, Trim
-from doc_management.models import DocumentContainer
+from doc_management.models import DocumentContainer, ManagedDocument
 from ebios_rm.models import AttackPath, EbiosRMStudy, FearedEvent, StrategicScenario
 from iam.models import Folder, RoleAssignment
 from metrology.models import Dashboard, MetricDefinition, MetricInstance
@@ -290,6 +300,17 @@ def global_search(request):
                 word_q |= Q(**{f"{field}__iregex": pattern})
             q_filter |= word_q
 
+        if model_class is DocumentContainer:
+            content_q = Q()
+            for word in words:
+                content_q |= Q(current_revision__content__iregex=_accent_regex(word))
+            qs = qs.annotate(
+                content_hit=Exists(
+                    ManagedDocument.objects.filter(content_q, container=OuterRef("pk"))
+                )
+            )
+            q_filter |= Q(content_hit=True)
+
         # Also add prefix-based matching for typo tolerance (name + ref_id only)
         for prefix in prefixes:
             prefix_pattern = _accent_regex(prefix)
@@ -308,6 +329,8 @@ def global_search(request):
             extra_fields.append("provider_entity__name")
         if model_class is RequirementNode:
             extra_fields.append("framework_id")
+        if model_class is DocumentContainer:
+            extra_fields.append("content_hit")
 
         # The cap truncates before ranking, so order first. `id` breaks ties: library
         # imports share one timestamp across thousands of rows.
@@ -346,6 +369,7 @@ def global_search(request):
                     "framework_id": str(row["framework_id"])
                     if row.get("framework_id")
                     else None,
+                    "content_hit": row.get("content_hit", False),
                 }
             )
 
@@ -383,7 +407,12 @@ def global_search(request):
         if query_norm in ref_norm:
             substring_bonus = max(substring_bonus, 95)
 
-        candidate["score"] = max(name_score, ref_score, desc_score, substring_bonus)
+        # Same ceiling as a full description match.
+        content_score = 40 if candidate["content_hit"] else 0
+
+        candidate["score"] = max(
+            name_score, ref_score, desc_score, substring_bonus, content_score
+        )
 
     # Sort by score descending, return top 50
     # Ties (e.g. many substring hits) go to the shorter, closer name
