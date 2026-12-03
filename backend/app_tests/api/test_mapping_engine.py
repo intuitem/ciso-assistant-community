@@ -692,7 +692,7 @@ class TestLinkOrderIndependence:
             }
         )
         engine.own_scales = {}
-        urns = ["urn:req:A:1.10", "urn:req:A:1.2"]
+        urns = ["urn:req:A:1.10", "urn:req:A:1.2", "urn:req:A:1.02"]
         source = _source_audit(
             {
                 urn: {
@@ -720,7 +720,7 @@ class TestLinkOrderIndependence:
         )
         assert (
             result["requirement_assessments"]["urn:req:B1"]["observation"]
-            == "obs 1.2\n\n---\nobs 1.10"
+            == "obs 1.02\n\n---\nobs 1.2\n\n---\nobs 1.10"
         )
 
     # Partial links supply scores only when no full-coverage link does, and
@@ -1225,3 +1225,26 @@ class TestTargetAuditRange:
         assert rescaled["requirement_assessments"]["urn:req:B1"]["score"] == 4
         allowed, _ = engine.best_mapping_inferences(source, "urn:fw:A", "urn:fw:B")
         assert allowed["requirement_assessments"]["urn:req:B1"]["score"] == 80
+
+
+class TestMergeObservation:
+    @staticmethod
+    def _merged_observation(current_obs, engine_obs):
+        from core.mappings.merge import merge_requirement
+
+        merged_fields, _, _ = merge_requirement(
+            {"observation": current_obs},
+            {"observation": engine_obs},
+            is_full_coverage=True,
+            same_framework=False,
+        )
+        return merged_fields.get("observation")
+
+    def test_only_missing_parts_are_appended(self):
+        assert self._merged_observation("A", "A\n\n---\nB") == "A\n\n---\nB"
+
+    def test_replaying_the_same_source_changes_nothing(self):
+        assert self._merged_observation("A\n\n---\nB", "A\n\n---\nB") is None
+
+    def test_empty_target_takes_the_source_text(self):
+        assert self._merged_observation(None, "A\n\n---\nB") == "A\n\n---\nB"

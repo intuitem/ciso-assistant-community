@@ -732,7 +732,7 @@ class MappingEngine:
         when no link carries an observation."""
         observations = [
             link[1]["observation"]
-            for link in sorted(links, key=lambda link: _natural_key(link[0]))
+            for link in sorted(links, key=lambda link: (_natural_key(link[0]), link[0]))
             if "observation" in link[1]
         ]
         if not observations:

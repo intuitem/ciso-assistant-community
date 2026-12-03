@@ -77,15 +77,16 @@ def merge_requirement(
             if engine_val != current_val:
                 field_changes[field] = {"current": current_val, "new": engine_val}
 
-    # Observation: append unless the source text is already present (keeps
-    # re-running from the same source idempotent).  Respect visibility.
     current_obs = current.get("observation") or ""
     engine_obs = source_ra.get("observation") or ""
-    if observation_allowed and engine_obs and engine_obs not in current_obs:
-        merged = (
-            engine_obs
-            if not current_obs
-            else f"{current_obs}{OBSERVATION_SEPARATOR}{engine_obs}"
+    new_parts = []
+    for part in engine_obs.split(OBSERVATION_SEPARATOR):
+        part = part.strip()
+        if part and part not in current_obs and part not in new_parts:
+            new_parts.append(part)
+    if observation_allowed and new_parts:
+        merged = OBSERVATION_SEPARATOR.join(
+            ([current_obs] if current_obs else []) + new_parts
         )
         merged_fields["observation"] = merged
         field_changes["observation"] = {
