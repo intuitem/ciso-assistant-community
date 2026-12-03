@@ -70,6 +70,7 @@ from global_settings.models import GlobalSettings
 from integrations.sync_mixin import IntegrationSyncableMixin
 
 from .base_models import (
+    AutoRefIdMixin,
     AbstractBaseModel,
     ActorSyncManager,
     ActorSyncMixin,
@@ -166,9 +167,26 @@ def defer_outcome_evaluation(compliance_assessment_pk) -> None:
     def _evaluate():
         from core.cel_service import evaluate_outcomes
 
-        ca = ComplianceAssessment.objects.filter(pk=compliance_assessment_pk).first()
-        if ca is not None:
-            evaluate_outcomes(ca)
+        try:
+            ca = ComplianceAssessment.objects.filter(
+                pk=compliance_assessment_pk
+            ).first()
+            if ca is not None:
+                evaluate_outcomes(ca)
+        except Exception:
+            # This runs from a transaction.on_commit hook, so the transaction
+            # has already committed: letting an error escape would fail the
+            # request (or crash the worker) after the write has landed, with
+            # nothing to roll back — and when the trigger is a library publish,
+            # the published snapshot is already saved, so the caller cannot even
+            # retry. Outcome evaluation is best-effort and idempotent (the next
+            # audit change recomputes it), so a failure here is logged and
+            # swallowed rather than propagated.
+            logger.warning(
+                "deferred_outcome_evaluation_failed",
+                compliance_assessment_id=str(compliance_assessment_pk),
+                exc_info=True,
+            )
 
     _defer_once("_pending_cel_evaluations", compliance_assessment_pk, _evaluate)
 
@@ -1364,6 +1382,10 @@ class LibraryDraft(NameDescriptionMixin, FolderMixin):
     # packager/ref_id columns of LibraryMixin (legacy libraries hold values
     # like "Paul Flatt" there).
     IDENTITY_REGEX = r"^[a-z0-9_-]+$"
+    # The packager is the URN namespace (an RFC 8141 NID is at most 32
+    # characters). Checked when set or changed; the column stays wider so
+    # drafts predating the cap keep theirs.
+    PACKAGER_MAX_LENGTH = 32
 
     packager = models.CharField(
         max_length=100,
@@ -1537,6 +1559,7 @@ class LibraryUpdater:
         self.threats = new_library_content.get("threats", [])
         self.reference_controls = new_library_content.get("reference_controls", [])
         self.metric_definitions = new_library_content.get("metric_definitions", [])
+        self.audit_guides = new_library_content.get("audit_guides", [])
 
         self.new_quick_forms = new_library_content.get("quick_forms")
         if isinstance(self.new_quick_forms, dict):
@@ -1694,6 +1717,44 @@ class LibraryUpdater:
                     **self.referential_object_dict,
                     **self.i18n_object_dict,
                     **reference_control,
+                    "library": self.old_library,
+                },
+            )
+
+    def audit_guides_error(self) -> str | None:
+        """Refuse, before anything changes, guides that would break the pre-read
+        or take over a guide another library owns."""
+        from library.utils import AuditGuideImporter
+
+        guides = self.audit_guides
+        if not isinstance(guides, list) or any(
+            AuditGuideImporter(g).is_valid() for g in guides
+        ):
+            return "invalidLibraryUpdate"
+        urns = [g["urn"].lower() for g in guides]
+        if (
+            len(set(urns)) != len(urns)
+            or AuditGuide.objects.filter(urn__in=urns)
+            .exclude(library=self.old_library)
+            .exists()
+        ):
+            return "invalidLibraryUpdate"
+        return None
+
+    def update_audit_guides(self):
+        # Guides the new version no longer ships go, so none lingers to compete.
+        AuditGuide.objects.filter(library=self.old_library).exclude(
+            urn__in=[g["urn"].lower() for g in self.audit_guides]
+        ).delete()
+        for guide in self.audit_guides:
+            fields = AuditGuide.fields_from(guide)
+            AuditGuide.objects.update_or_create(
+                urn=guide["urn"].lower(),
+                defaults=fields,
+                create_defaults={
+                    **self.referential_object_dict,
+                    **self.i18n_object_dict,
+                    **fields,
                     "library": self.old_library,
                 },
             )
@@ -2748,6 +2809,8 @@ class LibraryUpdater:
             return error_msg
         if (error_msg := self.quick_forms_error()) is not None:
             return error_msg
+        if (error_msg := self.audit_guides_error()) is not None:
+            return error_msg
         if (error_msg := self.update_dependencies()) is not None:
             return error_msg
 
@@ -2796,6 +2859,7 @@ class LibraryUpdater:
         self.update_tactics()
         self.update_threats()
         self.update_reference_controls()
+        self.update_audit_guides()
         self.update_techniques()
         self.update_metric_definitions()
 
@@ -3579,56 +3643,80 @@ class Terminology(NameDescriptionMixin, FolderMixin):
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "nombre"}},
+            "translations": {
+                "fr": {"name": "nombre"},
+                "hu": {"name": "darabszám"},
+            },
         },
         {
             "name": "users",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "utilisateurs"}},
+            "translations": {
+                "fr": {"name": "utilisateurs"},
+                "hu": {"name": "felhasználó"},
+            },
         },
         {
             "name": "bytes",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "octets"}},
+            "translations": {
+                "fr": {"name": "octets"},
+                "hu": {"name": "bájt"},
+            },
         },
         {
             "name": "percentage",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "pourcentage"}},
+            "translations": {
+                "fr": {"name": "pourcentage"},
+                "hu": {"name": "százalék"},
+            },
         },
         {
             "name": "score",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "score"}},
+            "translations": {
+                "fr": {"name": "score"},
+                "hu": {"name": "pontszám"},
+            },
         },
         {
             "name": "days",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "jours"}},
+            "translations": {
+                "fr": {"name": "jours"},
+                "hu": {"name": "nap"},
+            },
         },
         {
             "name": "hours",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "heures"}},
+            "translations": {
+                "fr": {"name": "heures"},
+                "hu": {"name": "óra"},
+            },
         },
         {
             "name": "events per second",
             "builtin": True,
             "field_path": FieldPath.METRIC_UNIT,
             "is_visible": True,
-            "translations": {"fr": {"name": "événements par seconde"}},
+            "translations": {
+                "fr": {"name": "événements par seconde"},
+                "hu": {"name": "esemény másodpercenként"},
+            },
         },
     ]
     field_path = models.CharField(
@@ -4216,7 +4304,8 @@ class Framework(ReferentialObjectMixin, I18nObjectMixin):
         return scoring
 
     def __str__(self) -> str:
-        return f"{self.provider} - {self.get_name_translated}"
+        name = self.get_name_translated
+        return f"{self.provider} - {name}" if self.provider else name
 
 
 class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
@@ -4486,11 +4575,6 @@ class RequirementNodeAttachment(AbstractBaseModel, FolderMixin):
             self.folder = self.framework.folder
         super().save(*args, **kwargs)
 
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
-
     def __str__(self):
         return f"Attachment for {self.requirement_node}"
 
@@ -4600,7 +4684,8 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
         )
 
     def __str__(self) -> str:
-        return f"{self.provider} - {self.get_name_translated}"
+        name = self.get_name_translated
+        return f"{self.provider} - {name}" if self.provider else name
 
 
 class QuickFormPage(ReferentialObjectMixin, I18nObjectMixin):
@@ -4978,7 +5063,7 @@ class RequirementMapping(models.Model):
 ########################### Domain objects #########################
 
 
-class Perimeter(NameDescriptionMixin, FolderMixin):
+class Perimeter(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
     PRJ_LC_STATUS = [
         ("undefined", _("Undefined")),
         ("in_design", _("Design")),
@@ -4987,6 +5072,9 @@ class Perimeter(NameDescriptionMixin, FolderMixin):
         ("eol", _("EndOfLife")),
         ("dropped", _("Dropped")),
     ]
+
+    auto_ref_id_prefix = "PER"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("reference id")
@@ -5030,7 +5118,9 @@ class Perimeter(NameDescriptionMixin, FolderMixin):
         return self.folder.name + "/" + self.name
 
 
-class SecurityException(NameDescriptionMixin, FolderMixin, CustomFieldsMixin):
+class SecurityException(
+    AutoRefIdMixin, NameDescriptionMixin, FolderMixin, CustomFieldsMixin
+):
     class Status(models.TextChoices):
         DRAFT = "draft", "draft"
         IN_REVIEW = "in_review", "in review"
@@ -5039,6 +5129,9 @@ class SecurityException(NameDescriptionMixin, FolderMixin, CustomFieldsMixin):
         RESOLVED = "resolved", "resolved"
         EXPIRED = "expired", "expired"
         DEPRECATED = "deprecated", "deprecated"
+
+    auto_ref_id_prefix = "EXC"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("Reference ID")
@@ -5125,6 +5218,7 @@ class AssetCapability(ReferentialObjectMixin, I18nObjectMixin):
 
 
 class Asset(
+    AutoRefIdMixin,
     IntegrationSyncableMixin,
     NameDescriptionMixin,
     FolderMixin,
@@ -5283,6 +5377,9 @@ class Asset(
     overridden_children_capabilities = models.ManyToManyField(
         AssetCapability, blank=True, verbose_name=_("Overridden children capabilities")
     )
+    auto_ref_id_prefix = "AST"
+    auto_ref_id_parent = "folder"
+
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
     )
@@ -5432,7 +5529,7 @@ class Asset(
     def _prefetch_graph_data(cls, initial_assets: list) -> dict:
         """
         Finds all ancestors and descendants of the initial assets using a constant
-        number of database queries (3), ideal for deep or complex hierarchies.
+        number of database queries (2), ideal for deep or complex hierarchies.
 
         This method pre-fetches all parent-child links into memory to build a
         complete graph, then traverses it without any further database calls to
@@ -5442,8 +5539,10 @@ class Asset(
             return {"child_to_parents": {}, "parent_to_children": {}}
 
         # First query: fetch all parent-child relationships in the entire table
-        all_links = cls.parent_assets.through.objects.values_list(
-            "from_asset_id", "to_asset_id"
+        all_links = list(
+            cls.parent_assets.through.objects.values_list(
+                "from_asset_id", "to_asset_id"
+            )
         )
 
         # Build in-memory maps of the entire graph
@@ -5484,11 +5583,13 @@ class Asset(
         # Second query: fetch all the actual assets
         asset_map = {a.id: a for a in cls.objects.filter(id__in=all_relevant_ids)}
 
-        # Third query: fetch only the links connecting the relevant assets
-        # This ensures we only build the subgraph we care about.
-        relevant_links = cls.parent_assets.through.objects.filter(
-            from_asset_id__in=all_relevant_ids, to_asset_id__in=all_relevant_ids
-        ).values_list("from_asset_id", "to_asset_id")
+        # Keep only the links inside the relevant subgraph, from the links already in
+        # memory: re-querying with two IN lists took 11 s on SQLite at 10k assets.
+        relevant_links = [
+            (child_id, parent_id)
+            for child_id, parent_id in all_links
+            if child_id in all_relevant_ids and parent_id in all_relevant_ids
+        ]
 
         # Build the final object maps for in-memory traversal by the caller
         obj_child_to_parents = {}
@@ -6571,7 +6672,7 @@ class AssetClass(NameDescriptionMixin, FolderMixin):
         ]
 
 
-class Evidence(NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
+class Evidence(AutoRefIdMixin, NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         MISSING = "missing", "Missing"
@@ -6580,6 +6681,12 @@ class Evidence(NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
         REJECTED = "rejected", "Rejected"
         EXPIRED = "expired", "Expired"
 
+    auto_ref_id_prefix = "EVD"
+    auto_ref_id_parent = "folder"
+
+    ref_id = models.CharField(
+        max_length=100, null=True, blank=True, verbose_name=_("Reference ID")
+    )
     owner = models.ManyToManyField(
         "core.Actor",
         verbose_name="Owner",
@@ -6680,6 +6787,39 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
     )
     observation = models.TextField(verbose_name="Observation", blank=True, null=True)
 
+    class ReviewStatus(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+
+    uploaded_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_evidence_revisions",
+        verbose_name=_("Uploaded by"),
+    )
+    review_status = models.CharField(
+        max_length=20,
+        choices=ReviewStatus.choices,
+        default=ReviewStatus.PENDING,
+        db_index=True,
+        verbose_name=_("Review status"),
+    )
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_evidence_revisions",
+        verbose_name=_("Reviewed by"),
+    )
+    reviewed_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_("Reviewed at")
+    )
+    review_comment = models.TextField(blank=True, verbose_name=_("Review comment"))
+
     fields_to_check = ["evidence", "version"]
 
     # A revision without a file or a link carries no evidence.
@@ -6706,10 +6846,102 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
     folder_from = "evidence"
 
+    def record_review(self, user, decision: str, comment: str = "") -> None:
+        """Record a reviewer's decision on this revision and mirror it on the evidence."""
+        if decision not in (self.ReviewStatus.APPROVED, self.ReviewStatus.REJECTED):
+            raise ValidationError({"decision": "invalid_decision"})
+        if (
+            self.uploaded_by_id
+            and self.uploaded_by_id == user.id
+            and GlobalSettings.objects.filter(
+                name="general", value__evidence_four_eyes=True
+            ).exists()
+        ):
+            raise ValidationError({"decision": "four_eyes_uploader_cannot_review"})
+        self.review_status = decision
+        self.reviewed_by = user
+        self.reviewed_at = now()
+        self.review_comment = comment.strip()
+        self.save(
+            update_fields=[
+                "review_status",
+                "reviewed_by",
+                "reviewed_at",
+                "review_comment",
+                "updated_at",
+            ]
+        )
+        if self.evidence.last_revision == self:
+            self.evidence.status = decision
+            self.evidence.save(update_fields=["status", "updated_at"])
+
+    def undo_review(self, user) -> None:
+        """Put a decision back in the queue; only the reviewer who made it can."""
+        if (
+            self.review_status == self.ReviewStatus.PENDING
+            or self.reviewed_by_id != user.id
+        ):
+            raise ValidationError({"decision": "cannot_undo"})
+        self.clear_review()
+        if self.evidence.last_revision == self:
+            self.evidence.status = Evidence.Status.IN_REVIEW
+            self.evidence.save(update_fields=["status", "updated_at"])
+
+    def clear_review(self) -> None:
+        """Back to pending, without touching the evidence status."""
+        self.review_status = self.ReviewStatus.PENDING
+        self.reviewed_by = None
+        self.reviewed_at = None
+        self.review_comment = ""
+        self.save(
+            update_fields=[
+                "review_status",
+                "reviewed_by",
+                "reviewed_at",
+                "review_comment",
+                "updated_at",
+            ]
+        )
+
+    def reopen_evidence_review(self) -> None:
+        """New, unreviewed content on the latest revision sends a decided evidence back to review.
+        Called from upload paths only: imports and seeds create revisions without new content."""
+        evidence = self.evidence
+        if (
+            evidence.status in (Evidence.Status.APPROVED, Evidence.Status.REJECTED)
+            and evidence.last_revision == self
+        ):
+            evidence.status = Evidence.Status.IN_REVIEW
+            evidence.save(update_fields=["status", "updated_at"])
+
     def save(self, *args, **kwargs):
         # Set folder to match the evidence's folder
         if hasattr(self.evidence, "folder") and self.evidence.folder:
             self.folder = self.evidence.folder
+
+        # A review covers the content it saw: new content on a reviewed revision voids it.
+        content_changed = False
+        if not self._state.adding:
+            old = (
+                EvidenceRevision.objects.filter(pk=self.pk)
+                .values("attachment", "link")
+                .first()
+            )
+            new_file = bool(self.attachment) and not self.attachment._committed
+            content_changed = bool(old) and (
+                new_file
+                or (old["attachment"] or None) != (self.attachment.name or None)
+                or (old["link"] or None) != (self.link or None)
+            )
+        review_voided = (
+            content_changed and self.review_status != self.ReviewStatus.PENDING
+        )
+        if review_voided:
+            self.review_status = self.ReviewStatus.PENDING
+            self.reviewed_by = None
+            self.reviewed_at = None
+            self.review_comment = ""
+            kwargs.pop("update_fields", None)
 
         # Compute attachment hash if attachment exists and has changed
         if self.attachment:
@@ -6767,6 +6999,9 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
         super().save(*args, **kwargs)
 
+        if review_voided:
+            self.reopen_evidence_review()
+
     def filename(self) -> str | None:
         if not self.attachment:
             return None
@@ -6800,7 +7035,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             return f"{size / 1024 / 1024:.1f} MB"
 
 
-class Incident(NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
+class Incident(AutoRefIdMixin, NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
     class Status(models.TextChoices):
         NEW = "new", "New"
         ONGOING = "ongoing", "Ongoing"
@@ -6824,6 +7059,9 @@ class Incident(NameDescriptionMixin, FolderMixin, FilteringLabelMixin):
         YES = "yes", "Yes"
         NO = "no", "No"
         UNCERTAIN = "uncertain", "Uncertain"
+
+    auto_ref_id_prefix = "INC"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
@@ -7382,6 +7620,7 @@ def _get_default_applied_control_cost():
 
 
 class AppliedControl(
+    AutoRefIdMixin,
     IntegrationSyncableMixin,
     NameDescriptionMixin,
     FolderMixin,
@@ -7390,6 +7629,9 @@ class AppliedControl(
     CommitmentMixin,
 ):
     INTEGRATION_MODEL_KEY = "applied_control"
+    # Remote objects are created only for the provider selected on creation
+    # (see AppliedControlViewSet.perform_create).
+    INTEGRATION_SYNC_ON_CREATE = False
 
     class Status(models.TextChoices):
         TO_DO = "to_do", _("To do")
@@ -7446,6 +7688,9 @@ class AppliedControl(
         blank=True,
         verbose_name=_("Reference Control"),
     )
+    auto_ref_id_prefix = "AC"
+    auto_ref_id_parent = "folder"
+
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("reference id")
     )
@@ -7792,6 +8037,7 @@ class AppliedControl(
 
 
 class OrganisationIssue(
+    AutoRefIdMixin,
     NameDescriptionMixin,
     FolderMixin,
 ):
@@ -7821,6 +8067,9 @@ class OrganisationIssue(
         DRAFT = "draft", _("Draft")
         ACTIVE = "active", _("Active")
         INACTIVE = "inactive", _("Inactive")
+
+    auto_ref_id_prefix = "ISS"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
@@ -7870,6 +8119,7 @@ class OrganisationIssue(
 
 
 class OrganisationObjective(
+    AutoRefIdMixin,
     NameDescriptionMixin,
     FolderMixin,
 ):
@@ -7912,6 +8162,9 @@ class OrganisationObjective(
         related_name="assigned_organisation_objectives",
         blank=True,
     )
+    auto_ref_id_prefix = "OBJ"
+    auto_ref_id_parent = "folder"
+
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
     )
@@ -7971,6 +8224,7 @@ class Policy(AppliedControl):
 
 
 class Vulnerability(
+    AutoRefIdMixin,
     NameDescriptionMixin,
     ETADueDateMixin,
     FolderMixin,
@@ -7990,6 +8244,9 @@ class Vulnerability(
     RESOLVED_STATUSES = frozenset(
         {Status.MITIGATED, Status.FIXED, Status.NOTEXPLOITABLE, Status.UNAFFECTED}
     )
+
+    auto_ref_id_prefix = "VUL"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
@@ -8318,15 +8575,19 @@ class Assessment(NameDescriptionMixin, ETADueDateMixin, FolderMixin):
     class Meta:
         abstract = True
 
-    def save(self, *args, **kwargs) -> None:
+    def resolve_auto_ref_id_parent(self) -> None:
+        """An assessment left on the root folder lands in its perimeter's domain."""
         if self.perimeter and (
             not self.folder or self.folder == Folder.get_root_folder()
         ):
             self.folder = self.perimeter.folder
+
+    def save(self, *args, **kwargs) -> None:
+        self.resolve_auto_ref_id_parent()
         return super().save(*args, **kwargs)
 
 
-class RiskAssessment(Assessment, FilteringLabelMixin):
+class RiskAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
     risk_matrix = models.ForeignKey(
         RiskMatrix,
         on_delete=models.PROTECT,
@@ -8336,6 +8597,9 @@ class RiskAssessment(Assessment, FilteringLabelMixin):
     risk_tolerance = models.SmallIntegerField(
         default=-1, verbose_name=_("Risk tolerance")
     )
+    auto_ref_id_prefix = "RA"
+    auto_ref_id_parent = "folder"
+
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("reference id")
     )
@@ -8807,7 +9071,9 @@ def risk_scoring(probability, impact, risk_matrix: RiskMatrix) -> int:
     return risk_index
 
 
-class RiskScenario(NameDescriptionMixin, FilteringLabelMixin, FolderMixin):
+class RiskScenario(
+    AutoRefIdMixin, NameDescriptionMixin, FilteringLabelMixin, FolderMixin
+):
     TREATMENT_OPTIONS = [
         ("open", _("Open")),
         ("mitigate", _("Mitigate")),
@@ -8989,6 +9255,12 @@ class RiskScenario(NameDescriptionMixin, FilteringLabelMixin, FolderMixin):
         verbose_name=_("Treatment status"),
     )
 
+    auto_ref_id_prefix = "R"
+    auto_ref_id_parent = "risk_assessment"
+
+    def next_ref_id(self, prefix: str) -> str:
+        return self.get_default_ref_id(self.risk_assessment, prefix)
+
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
     )
@@ -9037,16 +9309,23 @@ class RiskScenario(NameDescriptionMixin, FilteringLabelMixin, FolderMixin):
         return self.risk_assessment.is_locked
 
     @classmethod
-    def get_default_ref_id(cls, risk_assessment: RiskAssessment):
+    def get_default_ref_id(
+        cls, risk_assessment: RiskAssessment, prefix: str | None = None
+    ):
         """return associated risk assessment id"""
+        prefix = prefix or cls.current_auto_ref_id_prefix()
         scenarios_ref_ids = list(
             cls.objects.filter(risk_assessment=risk_assessment).values_list(
                 "ref_id", flat=True
             )
         )
         nb_scenarios = len(scenarios_ref_ids) + 1
-        candidates = [f"R.{i:02d}" for i in range(1, nb_scenarios + 1)]
-        return next(x for x in candidates if x not in scenarios_ref_ids)
+        candidates = [f"{prefix}.{i:02d}" for i in range(1, nb_scenarios + 1)]
+        return next(
+            x
+            for x in candidates
+            if x.lower() not in {r.lower() for r in scenarios_ref_ids if r}
+        )
 
     def parent_perimeter(self):
         return self.risk_assessment.perimeter
@@ -9376,7 +9655,7 @@ def rescale_score(value, old_range, new_range, integer=True):
     return float(exact.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
-class ComplianceAssessment(Assessment, FilteringLabelMixin):
+class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
     class CalculationMethod(models.TextChoices):
         AVG = "average", "Average"
         SUM = "sum", "Sum"
@@ -9388,6 +9667,9 @@ class ComplianceAssessment(Assessment, FilteringLabelMixin):
     selected_implementation_groups = models.JSONField(
         blank=True, null=True, verbose_name=_("Selected implementation groups")
     )
+    auto_ref_id_prefix = "AUD"
+    auto_ref_id_parent = "folder"
+
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("reference id")
     )
@@ -9407,6 +9689,10 @@ class ComplianceAssessment(Assessment, FilteringLabelMixin):
     computed_outcome = models.JSONField(null=True, blank=True)
     computed_values = models.JSONField(
         blank=True, null=True, verbose_name=_("Computed values")
+    )
+    # ref_ids of outcome rules whose last evaluation failed.
+    outcome_errors = models.JSONField(
+        blank=True, null=True, verbose_name=_("Outcome errors")
     )
 
     assets = models.ManyToManyField(
@@ -9700,7 +9986,7 @@ class ComplianceAssessment(Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None
+        self, baseline: Self | None = None, reset_status: bool = False
     ) -> list["RequirementAssessment"]:
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
@@ -9815,7 +10101,8 @@ class ComplianceAssessment(Assessment, FilteringLabelMixin):
                 if baseline_assessment:
                     # Update scalar fields
                     assessment.result = baseline_assessment.result
-                    assessment.status = baseline_assessment.status
+                    if not reset_status:
+                        assessment.status = baseline_assessment.status
                     assessment.score = carried(
                         baseline_assessment.score, assessment.requirement
                     )
@@ -11396,7 +11683,7 @@ class RequirementAssessment(AbstractBaseModel, FolderMixin, ETADueDateMixin):
                         name=reference_control.get_name_translated
                         or reference_control.ref_id,
                         ref_id=reference_control.ref_id,
-                        description=reference_control.description,
+                        description=reference_control.get_description_translated,
                     ),
                     "status": "create",
                 }
@@ -11449,7 +11736,7 @@ class RequirementAssessment(AbstractBaseModel, FolderMixin, ETADueDateMixin):
                         name=reference_control.get_name_translated
                         or reference_control.ref_id,
                         ref_id=reference_control.ref_id,
-                        description=reference_control.description,
+                        description=reference_control.get_description_translated,
                     )
                     if not dry_run:
                         applied_control.save()
@@ -12348,16 +12635,14 @@ class QuickFormResponse(
         """A draft can be deleted by whoever holds it. A submitted or in-review
         request cannot: it is abandoned by dropping it, which leaves a record.
 
-        A closed request is a record and is administrator-only — the decision has
-        been made and neither the requester nor the reviewer may erase it. Without a
-        user this returns the conservative answer, which is what the UI shows when it
+        An administrator may delete any request, e.g. to clean up test answers;
+        nobody else may erase a submitted, in-review or closed one. Without a user
+        this returns the conservative answer, which is what the UI shows when it
         does not know who is asking.
         """
         if self.status == self.Status.DRAFT:
             return True
-        if self.status == self.Status.CLOSED and user is not None:
-            return user.is_admin()
-        return False
+        return user is not None and user.is_admin()
 
     class Meta:
         verbose_name = _("Quick form response")
@@ -12885,7 +13170,7 @@ class Answer(AbstractBaseModel, FolderMixin):
         self._defer_cel_evaluation()
 
 
-class FindingsAssessment(Assessment, FilteringLabelMixin):
+class FindingsAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
     class Meta(Assessment.Meta, FilteringLabelMixin.Meta):
         pass
 
@@ -12913,6 +13198,9 @@ class FindingsAssessment(Assessment, FilteringLabelMixin):
         related_name="findings_assessments",
         verbose_name=_("Evidences"),
     )
+
+    auto_ref_id_prefix = "FA"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name=_("reference id")
@@ -12960,6 +13248,33 @@ class FindingsAssessment(Assessment, FilteringLabelMixin):
         help_text=_("External url for follow-up (eg. report, Jira ticket)"),
         verbose_name=_("Reference link"),
     )
+
+    @classmethod
+    def binder_of(cls, audit):
+        """The findings binder of an audit, or None: where findings raised on its
+        requirements live. An audit can carry more than one findings assessment,
+        so get_or_create would raise MultipleObjectsReturned. Oldest wins, for a
+        stable choice."""
+        return (
+            cls.objects.filter(compliance_assessment=audit)
+            .order_by("created_at")
+            .first()
+        )
+
+    @classmethod
+    def create_binder(cls, audit):
+        """A new findings binder for `audit`. Callers authorize it and look for
+        an existing one first (binder_of)."""
+        return cls.objects.create(
+            compliance_assessment=audit,
+            # Distinguishable at a glance from the audit it belongs to.
+            name=str(_("%(audit)s (findings)")) % {"audit": audit.name},
+            folder=audit.folder,
+            perimeter=audit.perimeter,
+            category=cls.Category.AUDIT,
+            description=str(_("Findings raised from %(audit)s"))
+            % {"audit": audit.name},
+        )
 
     def get_findings_metrics(self):
         findings = self.findings.all()
@@ -13027,7 +13342,13 @@ class FindingsAssessment(Assessment, FilteringLabelMixin):
         self.upsert_daily_metrics()
 
 
-class Finding(NameDescriptionMixin, FolderMixin, FilteringLabelMixin, ETADueDateMixin):
+class Finding(
+    AutoRefIdMixin,
+    NameDescriptionMixin,
+    FolderMixin,
+    FilteringLabelMixin,
+    ETADueDateMixin,
+):
     class Status(models.TextChoices):
         UNDEFINED = "--", _("Undefined")
         IDENTIFIED = "identified", _("Identified")
@@ -13085,6 +13406,9 @@ class Finding(NameDescriptionMixin, FolderMixin, FilteringLabelMixin, ETADueDate
         verbose_name=_("Owner"),
         related_name="findings",
     )
+
+    auto_ref_id_prefix = "F"
+    auto_ref_id_parent = "findings_assessment"
 
     ref_id = models.CharField(
         max_length=100, blank=True, verbose_name=_("Reference ID")
@@ -13168,7 +13492,7 @@ class Finding(NameDescriptionMixin, FolderMixin, FilteringLabelMixin, ETADueDate
 ########################### RiskAcesptance is a domain object relying on secondary objects #########################
 
 
-class RiskAcceptance(NameDescriptionMixin, FolderMixin):
+class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
     ACCEPTANCE_STATE = [
         ("created", "Created"),
         ("submitted", "Submitted"),
@@ -13177,6 +13501,12 @@ class RiskAcceptance(NameDescriptionMixin, FolderMixin):
         ("revoked", "Revoked"),
     ]
 
+    auto_ref_id_prefix = "RAC"
+    auto_ref_id_parent = "folder"
+
+    ref_id = models.CharField(
+        max_length=100, null=True, blank=True, verbose_name=_("Reference ID")
+    )
     risk_scenarios = models.ManyToManyField(
         RiskScenario,
         verbose_name=_("Risk scenarios"),
@@ -13283,7 +13613,11 @@ class TaskTemplateManager(models.Manager):
 
 
 class TaskTemplate(
-    NameDescriptionMixin, FolderMixin, FilteringLabelMixin, CommitmentMixin
+    AutoRefIdMixin,
+    NameDescriptionMixin,
+    FolderMixin,
+    FilteringLabelMixin,
+    CommitmentMixin,
 ):
     # A recurrent template is a definition, not a single promise: commitment lives
     # on one-time tasks only (hidden entirely otherwise).
@@ -13353,6 +13687,9 @@ class TaskTemplate(
     task_date = models.DateField(null=True, blank=True, verbose_name="Date")
 
     is_recurrent = models.BooleanField(default=False)
+
+    auto_ref_id_prefix = "TSK"
+    auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(
         max_length=100, null=True, blank=True, verbose_name="reference id"
@@ -14302,11 +14639,6 @@ class CustomWordTemplate(AbstractBaseModel, FolderMixin):
 
     fields_to_check = ["template_key", "language"]
 
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
-
     def __str__(self):
         return f"{self.template_key} ({self.language})"
 
@@ -14338,11 +14670,6 @@ class CustomDocHtmlTemplate(AbstractBaseModel, FolderMixin):
     is_active = models.BooleanField(default=True)
 
     fields_to_check = ["template_key", "language"]
-
-    def delete(self, *args, **kwargs):
-        if self.file:
-            self.file.delete(save=False)
-        super().delete(*args, **kwargs)
 
     def __str__(self):
         return f"{self.template_key} ({self.language})"
@@ -14399,3 +14726,210 @@ auditlog.register(LoadedLibrary, exclude_fields=common_exclude)
 auditlog.register(RiskMatrix, exclude_fields=common_exclude)
 auditlog.register(CustomEmailTemplate, exclude_fields=common_exclude)
 auditlog.register(CustomWordTemplate, exclude_fields=common_exclude)
+
+
+class EvidenceRequestLink(AbstractBaseModel):
+    """Experimental: an evidence marked by hand as answering one request of an
+    audit guide. Keyed by the guide and the domain of the audit where it was
+    made, not the audit: it holds at every audit of that domain."""
+
+    IAM_SCOPE_FIELD = "evidence"
+
+    evidence = models.ForeignKey(
+        Evidence, on_delete=models.CASCADE, related_name="guide_request_links"
+    )
+    # Framework URN the guide is written for, entry (requirement number) and
+    # request id inside it; ids are never reused, so the link stays stable.
+    guide = models.CharField(max_length=255)
+    entry = models.CharField(max_length=64)
+    request = models.CharField(max_length=16)
+    # The audited domain, not the evidence's: it stays if the audit moves.
+    domain = models.ForeignKey(Folder, on_delete=models.CASCADE, related_name="+")
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["evidence", "guide", "entry", "request", "domain"],
+                name="unique_evidence_request_link",
+            )
+        ]
+
+
+class AuditPreparation(AbstractBaseModel):
+    """Experimental: what an organisation decides while preparing one audit
+    with the auditor pre-read. Created on the first stored decision."""
+
+    # Scoped by its audit's domain, so it follows the audit if it moves.
+    IAM_SCOPE_FIELD = "compliance_assessment"
+
+    class Stage(models.TextChoices):
+        STAGE_1 = "stage_1", _("Stage 1")
+        STAGE_2 = "stage_2", _("Stage 2")
+        SURVEILLANCE = "surveillance", _("Surveillance")
+        RECERTIFICATION = "recertification", _("Recertification")
+
+    compliance_assessment = models.OneToOneField(
+        ComplianceAssessment, on_delete=models.CASCADE, related_name="preparation"
+    )
+    # Guide forced for a framework the numbering only partly matches; blank
+    # means the one resolved automatically.
+    guide = models.CharField(max_length=255, blank=True)
+    stage = models.CharField(max_length=20, choices=Stage.choices, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    certification_body = models.ForeignKey(
+        "tprm.Entity",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    auditors = models.CharField(max_length=255, blank=True)
+    # Last person who changed the preparation: who to send a missing document to.
+    updated_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # Hook for later: the real audit's result, to set against the forecast.
+    findings_assessment = models.ForeignKey(
+        FindingsAssessment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+
+    def clean(self):
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValidationError(
+                {"end_date": _("The audit cannot end before it starts")}
+            )
+
+
+class AuditPreparationSetAside(AbstractBaseModel):
+    """A request of the guide that does not apply to this audit, and why."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="set_asides"
+    )
+    # Request ids belong to a guide: another guide's "r1" is another document.
+    guide = models.CharField(max_length=255)
+    entry = models.CharField(max_length=64)
+    request = models.CharField(max_length=16)
+    reason = models.TextField()
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["preparation", "guide", "entry", "request"],
+                name="unique_preparation_set_aside",
+            )
+        ]
+
+
+class AuditPreparationRole(AbstractBaseModel):
+    """Who answers for one interview role of the guide (ciso, hr, dpo...)."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="roles"
+    )
+    role = models.CharField(max_length=32)
+    actors = models.ManyToManyField(Actor, blank=True, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["preparation", "role"], name="unique_preparation_role"
+            )
+        ]
+
+
+class AuditPreparationSession(AbstractBaseModel):
+    """When and where one session of the guide takes place, and who attends."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="sessions"
+    )
+    session = models.CharField(max_length=32)
+    date = models.DateField(null=True, blank=True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    location = models.CharField(max_length=255, blank=True)
+    attendees = models.ManyToManyField(Actor, blank=True, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["preparation", "session"], name="unique_preparation_session"
+            )
+        ]
+
+    def clean(self):
+        if self.start_time and self.end_time and self.start_time > self.end_time:
+            raise ValidationError(
+                {"end_time": _("The session cannot end before it starts")}
+            )
+
+
+class AuditGuide(ReferentialObjectMixin, I18nObjectMixin):
+    """Experimental: what a certification auditor will ask per requirement of a
+    framework (questions, records, sampling, pitfalls) and the sessions they run.
+    Ships in libraries, so anyone can load their own wording and content.
+
+    `entries` is keyed by the requirement number the guide is written for (the
+    URN suffix, e.g. "a.5.18"); every item has an id, stable across versions,
+    that translations, pairings and set-asides key on. `translations` holds, per
+    locale, `name`/`description` and the item texts keyed the same way.
+    """
+
+    library = models.ForeignKey(
+        LoadedLibrary,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="audit_guides",
+    )
+    framework_urn = models.CharField(max_length=255)
+    entries = models.JSONField(default=dict)
+    sessions = models.JSONField(default=list)
+
+    @staticmethod
+    def fields_from(data: dict) -> dict:
+        """Model fields from a guide as written in a library, its requirement
+        numbers normalized the way requirements are matched ("A.05.18" -> "a.5.18")."""
+        from core.auditor_preread import normalize_key
+
+        def keyed(entries):
+            return {normalize_key(k): v for k, v in (entries or {}).items()}
+
+        translations = {
+            locale: {**t, "entries": keyed(t.get("entries"))} if "entries" in t else t
+            for locale, t in (data.get("translations") or {}).items()
+        }
+        return {
+            "ref_id": data["ref_id"],
+            "name": data.get("name"),
+            "description": data.get("description"),
+            "framework_urn": data["framework"].lower(),
+            "entries": keyed(data.get("entries")),
+            "sessions": [
+                {**s, "members": [normalize_key(m) for m in s.get("members") or []]}
+                for s in data.get("sessions") or []
+            ],
+            "translations": translations,
+        }
+
+    class Meta:
+        verbose_name = _("Audit guide")
+        verbose_name_plural = _("Audit guides")

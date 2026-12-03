@@ -349,6 +349,7 @@ class RepresentativeImportExportSerializer(BaseModelSerializer):
             "phone",
             "role",
             "description",
+            "is_preferred",
             "created_at",
             "updated_at",
         ]
@@ -602,6 +603,24 @@ class EntityAssessmentWriteSerializer(
                 if requested
                 else perimeter.folder
             )
+        entity = attrs.get("entity", getattr(instance, "entity", None))
+        representatives = attrs.get("representatives")
+        if representatives is None and instance is not None and "entity" in attrs:
+            representatives = list(instance.representatives.all())
+        if entity and representatives:
+            linked = set(
+                Representative.objects.filter(
+                    entity=entity, user__in=representatives
+                ).values_list("user_id", flat=True)
+            )
+            if any(user.id not in linked for user in representatives):
+                raise serializers.ValidationError(
+                    {
+                        "representatives": [
+                            _("Every representative must represent the entity")
+                        ]
+                    }
+                )
         return super().validate(attrs)
 
     def _extract_audit_data(self, validated_data):
@@ -995,6 +1014,14 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
 
     def validate_entity(self, value):
         self._ensure_immutable("entity", value)
+        return value
+
+    def validate_create_user(self, value):
+        from iam.delegation import is_delegated
+
+        # creates a user account and emails an invitation: control plane
+        if value and is_delegated():
+            raise serializers.ValidationError("AI apps cannot create user accounts.")
         return value
 
     def to_representation(self, instance):

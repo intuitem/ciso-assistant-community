@@ -15,6 +15,17 @@
   not_applicable: "Not applicable",
   not_assessed: "Not assessed",
 )
+// Score layers in display order; more than one when the audit has a
+// documentation score.
+#let layers = d.at("score_layers", default: ("implementation_score",))
+#let layered = layers.len() > 1
+#let layer-label = (
+  implementation_score: "Implementation",
+  documentation_score: "Documentation",
+  maturity_score: "Maturity",
+)
+#let score-text(value) = if value == none { "–" } else { str(value) }
+#let out-of(ra) = if field(ra, "max_score", fallback: none) != none [\/#ra.max_score]
 // Keyed on the raw value: labels are localised.
 #let result-color(key) = (
   compliant: rgb("#dcfce7"),
@@ -181,23 +192,29 @@
 // -------------------------------------------------------------- category view
 
 #let categories = field(d, "category_scores", fallback: (:))
+#let overall = field(d, "overall_scores", fallback: none)
 #if shown("score") and categories.len() > 0 [
   = Scores per category
 
+  // Implementation, documentation and maturity scores when the audit has a
+  // documentation score; the one score otherwise.
+  #let heads = if layered { layers.map(l => [*#layer-label.at(l)*]) } else { ([*Average*],) }
+  #let scores(c) = if layered {
+    layers.map(l => align(right)[#score-text(c.at(l, default: none))])
+  } else { (align(right)[#field(c, "average_score", fallback: 0)],) }
+  #let row(name, c) = (
+    name,
+    ..scores(c),
+    align(right)[#field(c, "scored_count", fallback: 0)],
+    align(right)[#field(c, "item_count", fallback: 0)],
+  )
   #table(
-    columns: (1fr, auto, auto, auto),
+    columns: (1fr, ..heads.map(h => auto), auto, auto),
     stroke: 0.5pt + rgb("#cbd5e1"),
     fill: (_, y) => if y == 0 { rgb("#e8edf7") },
-    [*Category*], [*Average*], [*Scored*], [*Items*],
-    ..categories
-      .values()
-      .map(c => (
-        field(c, "name"),
-        align(right)[#field(c, "average_score", fallback: 0)],
-        align(right)[#field(c, "scored_count", fallback: 0)],
-        align(right)[#field(c, "item_count", fallback: 0)],
-      ))
-      .flatten(),
+    [*Category*], ..heads, [*Scored*], [*Items*],
+    ..categories.values().map(c => row(field(c, "name"), c)).flatten(),
+    ..if overall != none { row([*Overall*], overall) } else { () },
   )
 
   #v(0.8em)
@@ -262,10 +279,10 @@
         + if "extended_result" in ra and ra.extended_result != "-" {
           ([*Result detail:* #ra.extended_result],)
         } else { () }
-        + if "score" in ra and ra.score != none {
-          ([*Score:* #ra.score#if field(ra, "max_score", fallback: none) != none [
-              \/#ra.max_score
-            ]],)
+        + if layered and ra.at("maturity_score", default: none) != none {
+          layers.map(l => [*#layer-label.at(l):* #score-text(ra.at(l, default: none))#if ra.at(l, default: none) != none { out-of(ra) }])
+        } else if "score" in ra and ra.score != none {
+          ([*Score:* #ra.score#out-of(ra)],)
         } else { () }
     )
     #if meta.len() > 0 [#meta.join(h(10pt))]
@@ -285,21 +302,21 @@
     ]
     #if field(ra, "observation") != "-" [
       #v(2pt)
-      *"Observation":* #ra.observation
+      *Observation:* #ra.observation
     ]
     #let ra-tasks = ra.at("task_templates", default: ())
     #if ra-tasks.len() > 0 [
       #v(2pt)
-      #text(8pt, fill: accent)["Tasks": #ra-tasks.join(", ")]
+      #text(8pt, fill: accent)[Tasks: #ra-tasks.join(", ")]
     ]
     #let ra-evidences = ra.at("evidences", default: ())
     #if ra-evidences.len() > 0 [
       #v(2pt)
-      #text(8pt, fill: accent)["Evidences": #ra-evidences.join(", ")]
+      #text(8pt, fill: accent)[Evidences: #ra-evidences.join(", ")]
     ]
     #if field(ra, "applied_controls") != "-" [
       #v(2pt)
-      #text(8pt, fill: accent)["Applied controls": #ra.applied_controls]
+      #text(8pt, fill: accent)[Applied controls: #ra.applied_controls]
     ]
   ]
 ]
@@ -318,7 +335,7 @@
       [
         #field(row, "name")
         #if field(row, "notes", fallback: "") != "" [
-          \ #text(8pt, fill: muted)["Notes": #row.notes]
+          \ #text(8pt, fill: muted)[Notes: #row.notes]
         ]
       ],
       field(row, "state"),
@@ -326,7 +343,7 @@
       align(right)[
         #field(row, "current_date")
         #if row.at("has_slipped", default: false) [
-          #text(8pt, fill: rgb("#b91c1c"))[("slipped")]
+          #text(8pt, fill: rgb("#b91c1c"))[(slipped)]
         ]
       ],
     ))

@@ -1,8 +1,9 @@
 """The incident report, rendered by Typst."""
 
+from io import BytesIO
 from datetime import datetime, timezone
 
-import pymupdf
+from pypdf import PdfReader
 import pytest
 from django.urls import reverse
 from rest_framework import status as http
@@ -64,7 +65,7 @@ def _render(incident_obj, lang="en"):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("lang", ["en", "fr", "tr"])
+@pytest.mark.parametrize("lang", ["en", "fr", "hu", "tr"])
 def test_renders_in_each_locale(incident, lang):
     _entries(incident, ["detection", "mitigation"])
     pdf, _ = _render(incident, lang)
@@ -72,7 +73,7 @@ def test_renders_in_each_locale(incident, lang):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("lang", ["en", "fr", "tr"])
+@pytest.mark.parametrize("lang", ["en", "fr", "hu", "tr"])
 def test_every_entry_type_and_optional_block_compiles(incident, lang):
     """Each entry type takes its own branch for label and accent colour, and the
     optional blocks only compile when their data exists — the trap that let a
@@ -113,7 +114,7 @@ def test_scope_sections_are_omitted_when_empty(incident):
     _entries(incident, ["detection"])
     pdf, payload = _render(incident)
     assert payload["incident"]["assets"] == []
-    text = "".join(page.get_text() for page in pymupdf.open(stream=pdf, filetype="pdf"))
+    text = "".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages)
     assert "Affected assets" not in text
 
 
@@ -122,7 +123,7 @@ def test_cover_carries_traceability(incident):
     _entries(incident, ["detection"])
     pdf, payload = _render(incident)
     assert payload["generated_at"]
-    cover = pymupdf.open(stream=pdf, filetype="pdf")[0].get_text()
+    cover = PdfReader(BytesIO(pdf)).pages[0].extract_text()
     assert str(incident.id) in cover
 
 
@@ -139,6 +140,7 @@ def test_endpoint_returns_a_pdf(admin_client, incident):  # noqa: F811
 def test_locale_fallback_is_whole_document():
     assert localized_template("incident_report", "de") == "incident_report_en.typ"
     assert localized_template("incident_report", "fr") == "incident_report_fr.typ"
+    assert localized_template("incident_report", "hu") == "incident_report_hu.typ"
     assert localized_template("incident_report", "tr") == "incident_report_tr.typ"
 
 
@@ -154,6 +156,7 @@ def test_no_weasyprint_template_remains():
     [
         ("en", "Critical", "Ongoing", "Internal"),
         ("fr", "Critique", "En cours", "Interne"),
+        ("hu", "Kritikus", "Folyamatban", "Belső"),
         ("tr", "Kritik", "Devam ediyor", "İç"),
     ],
 )
@@ -169,7 +172,7 @@ def test_incident_enums_are_localised(incident, lang, severity, status, detectio
     assert payload["incident"]["status_key"] == "ongoing"
     assert payload["incident"]["detection_key"] == "internally_detected"
 
-    text = "".join(page.get_text() for page in pymupdf.open(stream=pdf, filetype="pdf"))
+    text = "".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages)
     assert severity in text and status in text and detection in text
 
 
@@ -196,9 +199,7 @@ def _summer_incident(incident_obj: Incident) -> Incident:
 
 
 def _pdf_text(content: bytes) -> str:
-    return "".join(
-        page.get_text() for page in pymupdf.open(stream=content, filetype="pdf")
-    )
+    return "".join(page.extract_text() for page in PdfReader(BytesIO(content)).pages)
 
 
 @pytest.mark.django_db

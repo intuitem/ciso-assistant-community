@@ -25,7 +25,7 @@ installJsonConsole();
 const fallbackLocaleStore = new WeakMap<Request, string>();
 
 defineCustomServerStrategy('custom-fallback', {
-	getLocale: (request) => fallbackLocaleStore.get(request) ?? DEFAULT_LANGUAGE
+	getLocale: (request) => (request && fallbackLocaleStore.get(request)) ?? DEFAULT_LANGUAGE
 });
 
 const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
@@ -336,6 +336,17 @@ export const handleFetch: HandleFetch = async ({ request, fetch, event }) => {
 			request.headers.set('Content-Type', 'application/json');
 		}
 		request.headers.set('Accept-Language', currentLang);
+
+		try {
+			// (Note that `getClientAddress` is adapter-dependent)
+			request.headers.set('X-Forwarded-For', event.getClientAddress());
+		} catch {
+			// The above `getClientAddress` can fail if the `ADDRESS_HEADER`/`XFF_DEPTH` config can't resolve the IP.
+			const clientAddress = event.platform?.req?.socket?.remoteAddress;
+			if (clientAddress !== undefined) {
+				request.headers.set('X-Forwarded-For', clientAddress);
+			}
+		}
 
 		const token = event.cookies.get('token');
 		const csrfToken = event.cookies.get('csrftoken');

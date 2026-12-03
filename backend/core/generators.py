@@ -1,4 +1,8 @@
+import base64
 import io
+import json
+from collections import Counter
+from collections.abc import Iterable
 import multiprocessing
 import resource
 import traceback
@@ -7,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone, tzinfo
 from decimal import Decimal
 from math import ceil
 from multiprocessing.connection import Connection
+from pathlib import Path
 from typing import ClassVar
 from uuid import UUID
 
@@ -14,7 +19,8 @@ import jinja2.filters
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
-from django.db.models import Count
+from django.db.models import Prefetch
+from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
 from docx.shared import Cm
@@ -28,18 +34,23 @@ from jinja2.runtime import (
 )
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from jinja2.utils import Cycler, Joiner, Namespace
+from global_settings.models import GlobalSettings
 from library.helpers import get_referential_translation
 from markupsafe import Markup
 
+from .framework_report import visible_layers
 from .utils import format_report_timestamp, is_field_visible_to
 
 from .models import (
+    Actor,
     AppliedControl,
     Commitment,
     ComplianceAssessment,
     RequirementAssessment,
+    RequirementAssignment,
     RequirementNode,
     TaskTemplate,
+    round_score,
 )
 
 matplotlib.use("Agg")
@@ -414,6 +425,59 @@ _ACTION_PLAN_STATUS_FILLS = {
 }
 
 
+def _all_readable(obj) -> bool:
+    return True
+
+
+def questionnaire_submissions(
+    audit: ComplianceAssessment,
+    assessments: Iterable[RequirementAssessment],
+    tz: tzinfo,
+) -> list[dict[str, str]]:
+    """Return the assignments of `audit` covering any of `assessments`, each with its
+    respondents, its status and, while submitted or closed, the time of its last
+    submission in `tz` (`-` otherwise).
+
+    Scoped by `assessments` so a respondent's export lists their own assignment only.
+    """
+    in_scope = {ra.id for ra in assessments}
+    submissions = []
+    for assignment in audit.requirement_assignments.prefetch_related(
+        Prefetch(
+            "actor", queryset=Actor.objects.select_related("user", "team", "entity")
+        ),
+        "requirement_assessments",
+        "events",
+    ):
+        if in_scope.isdisjoint(
+            ra.id for ra in assignment.requirement_assessments.all()
+        ):
+            continue
+        submitted_at = None
+        if assignment.status in (
+            RequirementAssignment.Status.SUBMITTED,
+            RequirementAssignment.Status.CLOSED,
+        ):
+            submitted_at = max(
+                (
+                    event.created_at
+                    for event in assignment.events.all()
+                    if event.event_type == RequirementAssignment.Status.SUBMITTED
+                ),
+                default=None,
+            )
+        submissions.append(
+            {
+                "respondents": ", ".join(
+                    str(actor) for actor in assignment.actor.all()
+                ),
+                "status_key": assignment.status,
+                "submitted_at": format_report_timestamp(submitted_at, tz),
+            }
+        )
+    return submissions
+
+
 def _report_time_context(tz: tzinfo) -> dict[str, str]:
     """Return the report's `date`, `generated_at` and `timezone`, in `tz`."""
     moment = now()
@@ -425,7 +489,12 @@ def _report_time_context(tz: tzinfo) -> dict[str, str]:
 
 
 def action_plan_context(
-    assessment, controls, lang="en", linked=None, tz: tzinfo = timezone.utc
+    assessment,
+    controls,
+    lang="en",
+    linked=None,
+    tz: tzinfo = timezone.utc,
+    readable=_all_readable,
 ):
     """Payload for the action plan, grouped by status and sorted by ETA.
 
@@ -439,15 +508,17 @@ def action_plan_context(
     which item — and drops CSF function, effort, cost and expiry date.
     """
     linked = linked or {}
+    seen = lambda objs: [o for o in objs if readable(o)]  # noqa: E731
     buckets = {key: [] for key in _ACTION_PLAN_STATUS_FILLS}
 
-    for control in controls:
+    for control in seen(controls):
         buckets.setdefault(control.status or "--", []).append(
             {
                 "name": control.name or "-",
                 "description": control.description or "-",
                 "category_key": control.category or "",
-                "owner": ", ".join(str(actor) for actor in control.owner.all()) or "-",
+                "owner": ", ".join(str(actor) for actor in seen(control.owner.all()))
+                or "-",
                 "eta": _date_str(control.eta),
                 "linked": linked.get(control.id, []),
             }
@@ -464,6 +535,7 @@ def action_plan_context(
     ]
 
     perimeter = getattr(assessment, "perimeter", None)
+    perimeter = perimeter if perimeter and readable(perimeter) else None
     framework = getattr(assessment, "framework", None)
     return {
         "subject": {
@@ -502,7 +574,7 @@ _CLOSED_FINDING_STATUSES = (
 
 
 def findings_assessment_context(
-    assessment, findings, lang="en", tz: tzinfo = timezone.utc
+    assessment, findings, lang="en", tz: tzinfo = timezone.utc, readable=_all_readable
 ):
     """Payload for the findings report.
 
@@ -510,8 +582,20 @@ def findings_assessment_context(
     and one block per page (what the HTML template did) turns fifty findings into
     fifty pages.
     """
-    metrics = assessment.get_findings_metrics()
-    severity_counts = metrics.get("severity_distribution", {})
+    seen = lambda objs: [o for o in objs if readable(o)]  # noqa: E731
+    findings = seen(findings)
+    # counted from the listed findings, so the summary never covers hidden ones
+    severity_counts = Counter(
+        _SEVERITY_KEYS.get(f.severity, "undefined") for f in findings
+    )
+    status_counts = Counter(f.status for f in findings)
+    unresolved_important = sum(
+        1
+        for f in findings
+        if f.severity is not None
+        and f.severity >= 3
+        and f.status not in ("mitigated", "resolved", "dismissed", "closed")
+    )
 
     rows = []
     for finding in findings:
@@ -527,12 +611,14 @@ def findings_assessment_context(
                 "priority": str(finding.get_priority_display())
                 if finding.priority
                 else "-",
-                "owners": ", ".join(str(a) for a in finding.owner.all()) or "-",
+                "owners": ", ".join(str(a) for a in seen(finding.owner.all())) or "-",
                 "eta": _date_str(finding.eta),
                 "due_date": _date_str(finding.due_date),
-                "controls": [c.name for c in finding.applied_controls.all()],
-                "evidences": [e.name for e in finding.evidences.all()],
-                "labels": [str(label) for label in finding.filtering_labels.all()],
+                "controls": [c.name for c in seen(finding.applied_controls.all())],
+                "evidences": [e.name for e in seen(finding.evidences.all())],
+                "labels": [
+                    str(label) for label in seen(finding.filtering_labels.all())
+                ],
             }
         )
 
@@ -549,10 +635,10 @@ def findings_assessment_context(
 
     closed = sum(
         count
-        for status, count in metrics.get("status_distribution", {}).items()
+        for status, count in status_counts.items()
         if status in _CLOSED_FINDING_STATUSES
     )
-    total = metrics.get("total_count", 0)
+    total = len(findings)
 
     return {
         "assessment": {
@@ -563,8 +649,9 @@ def findings_assessment_context(
             "status_key": assessment.status or "",
             "folder": str(assessment.folder) if assessment.folder else "-",
             "observation": getattr(assessment, "observation", "") or "",
-            "authors": ", ".join(str(a) for a in assessment.authors.all()) or "-",
-            "reviewers": ", ".join(str(r) for r in assessment.reviewers.all()) or "-",
+            "authors": ", ".join(str(a) for a in seen(assessment.authors.all())) or "-",
+            "reviewers": ", ".join(str(r) for r in seen(assessment.reviewers.all()))
+            or "-",
         },
         "id": str(assessment.id),
         **_report_time_context(tz),
@@ -572,7 +659,7 @@ def findings_assessment_context(
             "total": total,
             "closed": closed,
             "open": total - closed,
-            "unresolved_important": metrics.get("unresolved_important_count", 0),
+            "unresolved_important": unresolved_important,
         },
         "severity_rows": [
             {
@@ -585,23 +672,32 @@ def findings_assessment_context(
     }
 
 
-def incident_context(incident, timeline_entries, lang="en", tz: tzinfo = timezone.utc):
+def incident_context(
+    incident,
+    timeline_entries,
+    lang="en",
+    tz: tzinfo = timezone.utc,
+    readable=_all_readable,
+):
     """Payload for the incident report.
 
     The timeline is the substance: entries in chronological order, each keyed by
     its raw `entry_type` so the locale template supplies the label and the accent
     colour without depending on a translated string.
     """
+    seen = lambda objs: [o for o in objs if readable(o)]  # noqa: E731
     entries = []
-    for entry in timeline_entries:
+    for entry in seen(timeline_entries):
         entries.append(
             {
                 "entry": entry.entry or "-",
                 "type_key": entry.entry_type or "observation",
                 "timestamp": format_report_timestamp(entry.timestamp, tz),
-                "author": str(entry.author) if entry.author else "",
+                "author": str(entry.author)
+                if entry.author and readable(entry.author)
+                else "",
                 "observation": entry.observation or "",
-                "evidences": [e.name for e in entry.evidences.all()],
+                "evidences": [e.name for e in seen(entry.evidences.all())],
             }
         )
 
@@ -620,11 +716,11 @@ def incident_context(incident, timeline_entries, lang="en", tz: tzinfo = timezon
             "description": incident.description or "",
             "resolution": getattr(incident, "resolution", "") or "",
             "is_bcp_activated": bool(incident.is_bcp_activated),
-            "owners": ", ".join(str(o) for o in incident.owners.all()) or "-",
-            "qualifications": [q.name for q in incident.qualifications.all()],
-            "entities": [e.name for e in incident.entities.all()],
-            "assets": [a.name for a in incident.assets.all()],
-            "threats": [t.name for t in incident.threats.all()],
+            "owners": ", ".join(str(o) for o in seen(incident.owners.all())) or "-",
+            "qualifications": [q.name for q in seen(incident.qualifications.all())],
+            "entities": [e.name for e in seen(incident.entities.all())],
+            "assets": [a.name for a in seen(incident.assets.all())],
+            "threats": [t.name for t in seen(incident.threats.all())],
             "reported_at": format_report_timestamp(incident.reported_at, tz),
             "occurred_at": format_report_timestamp(incident.occurred_at, tz),
             "resolved_at": format_report_timestamp(incident.resolved_at, tz),
@@ -638,10 +734,6 @@ def incident_context(incident, timeline_entries, lang="en", tz: tzinfo = timezon
         },
         "timeline": entries,
     }
-
-
-def _all_readable(obj) -> bool:
-    return True
 
 
 def nis2_notification_context(
@@ -665,7 +757,7 @@ def nis2_notification_context(
             "ref_id": incident.ref_id or "",
             "name": incident.name or "",
             "folder": str(incident.folder) if incident.folder else "",
-            "owners": ", ".join(str(o) for o in incident.owners.all()),
+            "owners": ", ".join(str(o) for o in seen(incident.owners.all())),
             "description": incident.description or "",
             "severity_key": str(incident.severity or ""),
             "status_key": incident.status or "",
@@ -738,7 +830,7 @@ def breach_notification_context(
             "ref_id": breach.ref_id or "",
             "name": breach.name or "",
             "folder": str(breach.folder) if breach.folder else "",
-            "assigned_to": ", ".join(str(a) for a in breach.assigned_to.all()),
+            "assigned_to": ", ".join(str(a) for a in seen(breach.assigned_to.all())),
             "description": breach.description or "",
             "breach_type": breach.breach_type or "",
             "risk_level": breach.risk_level or "",
@@ -803,6 +895,7 @@ def risk_assessment_context(
     label_standard="ISO",
     use_risk_category_label=False,
     tz: tzinfo = timezone.utc,
+    readable=_all_readable,
 ):
     """Payload for the risk assessment report.
 
@@ -810,6 +903,10 @@ def risk_assessment_context(
     only to encode `swap_axes` x `flip_vertical`, which is a transform on the grid
     rather than four layouts.
     """
+    seen = lambda objs: [o for o in objs if readable(o)]  # noqa: E731
+    visible = seen(scenarios)
+    hidden_refs = {s.ref_id for s in scenarios} - {s.ref_id for s in visible}
+    scenarios = visible
     matrix = assessment.risk_matrix
     definition = matrix.parse_json_translated()
     grid = matrix.render_grid_as_colors()
@@ -857,7 +954,10 @@ def risk_assessment_context(
         if cluster is None:
             continue
         cells = [
-            [{**rows[r][c], "refs": sorted(cluster[r][c])} for c in range(len(rows[r]))]
+            [
+                {**rows[r][c], "refs": sorted(cluster[r][c] - hidden_refs)}
+                for c in range(len(rows[r]))
+            ]
             for r in range(len(rows))
         ]
         oriented, y_labels, x_labels = orient(cells, y_axis, x_axis)
@@ -872,6 +972,10 @@ def risk_assessment_context(
             }
         )
 
+    def with_status(control):
+        with translation.override(lang):
+            return f"{control.name} ({control.get_status_display()})"
+
     scenario_rows = []
     for scenario in scenarios:
         row = {
@@ -879,14 +983,15 @@ def risk_assessment_context(
             "name": scenario.name or "-",
             "description": getattr(scenario, "description", "") or "",
             "qualifications": [
-                str(q) for q in getattr(scenario, "qualifications", _EMPTY).all()
+                str(q) for q in seen(getattr(scenario, "qualifications", _EMPTY).all())
             ],
-            "assets": [a.name for a in scenario.assets.all()],
-            "threats": [t.get_name_translated for t in scenario.threats.all()],
+            "assets": [a.name for a in seen(scenario.assets.all())],
+            "threats": [t.get_name_translated for t in seen(scenario.threats.all())],
+            "owners": [str(o) for o in seen(scenario.owner.all())],
             "existing_controls": [
-                c.name for c in scenario.existing_applied_controls.all()
+                with_status(c) for c in seen(scenario.existing_applied_controls.all())
             ],
-            "controls": [c.name for c in scenario.applied_controls.all()],
+            "controls": [with_status(c) for c in seen(scenario.applied_controls.all())],
             "treatment_key": scenario.treatment or "",
             "justification": scenario.justification or "",
             "strength_of_knowledge": str(scenario.strength_of_knowledge or "-"),
@@ -906,8 +1011,9 @@ def risk_assessment_context(
             "matrix": str(matrix),
             "status_key": assessment.status or "",
             "description": assessment.description or "",
-            "authors": ", ".join(str(a) for a in assessment.authors.all()) or "-",
-            "reviewers": ", ".join(str(r) for r in assessment.reviewers.all()) or "-",
+            "authors": ", ".join(str(a) for a in seen(assessment.authors.all())) or "-",
+            "reviewers": ", ".join(str(r) for r in seen(assessment.reviewers.all()))
+            or "-",
             "eta": _date_str(assessment.eta),
             "due_date": _date_str(assessment.due_date),
         },
@@ -943,9 +1049,48 @@ def _risk_level(level):
     }
 
 
+def documentation_score_first():
+    """The general setting that shows documentation before implementation in
+    score pairs, as the CCB CyFun tools do."""
+    general = GlobalSettings.objects.filter(name="general").first()
+    return bool(general and general.value.get("documentation_score_first"))
+
+
+def report_score_layers(audit, visible):
+    """The score layers a report shows, in display order: the implementation
+    score alone, or with the documentation and maturity scores when the audit
+    has a documentation score and `visible` (the reader's layers) includes it.
+    The pair follows `documentation_score_first`, as in the app; the maturity
+    score, their average, comes last."""
+    if not (audit.show_documentation_score and "documentation_score" in visible):
+        return ["implementation_score"]
+    pair = ["implementation_score", "documentation_score"]
+    if documentation_score_first():
+        pair.reverse()
+    return [*pair, "maturity_score"]
+
+
 def gen_audit_context(
-    id, tree, lang, assessments=None, charts=True, tz: tzinfo = timezone.utc
+    id,
+    tree,
+    lang,
+    assessments=None,
+    charts=True,
+    tz: tzinfo = timezone.utc,
+    readable=_all_readable,
+    *,
+    score_layers=None,
 ):
+    """Report context of an audit.
+
+    `score_layers` are the score layers the reader may see
+    (`framework_report.visible_layers`); the auditor's when omitted. They
+    decide the headline score of the category view and its radar: the maturity
+    score when the documentation score is shown, the implementation score
+    otherwise.
+    """
+    seen = lambda objs: [o for o in objs if readable(o)]  # noqa: E731
+
     def count_category_results(data):
         def recursive_result_count(node_data):
             # Initialize result counts for this node
@@ -978,77 +1123,128 @@ def gen_audit_context(
 
         return category_result_counts
 
-    def aggregate_category_scores(data):
+    def aggregate_category_scores(data, audit, shown_layers, assessments):
         """
-        Aggregate scores per category from the tree structure, using existing score values.
-        Each scoreable item has a standard max_score of 100.
+        Aggregate scores per top-level category with audit.get_scores_for, so
+        each category is scored like the audit's global score, and once more
+        over every category for the audit as a whole.
 
-        Args:
-            data (dict): Tree structure containing assessment data with score values
+        Each entry carries the `shown_layers` (implementation, documentation,
+        maturity score); `average_score` is its headline, the maturity score
+        when shown and the implementation score otherwise.
+
+        Only `assessments` count when given, so a respondent's totals never
+        include requirements assigned to someone else.
 
         Returns:
-            dict: Dictionary with category URNs as keys and score information as values
+            tuple: the entries keyed by category URN, and the audit-wide entry
         """
+        na = RequirementAssessment.Result.NOT_APPLICABLE
+        ig = set(audit.selected_implementation_groups or [])
+        ca_min = audit.min_score if audit.min_score is not None else 0
+        ca_max = audit.max_score if audit.max_score is not None else 100
+        is_sum = (
+            audit.score_calculation_method == ComplianceAssessment.CalculationMethod.SUM
+        )
+        headline = (
+            "maturity_score"
+            if "maturity_score" in shown_layers
+            else "implementation_score"
+        )
+        pool = (
+            RequirementAssessment.objects.filter(
+                compliance_assessment=audit, requirement__assessable=True
+            ).select_related("requirement", "compliance_assessment")
+            if assessments is None
+            else [ra for ra in assessments if ra.requirement.assessable]
+        )
+        ras_by_urn = {
+            ra.requirement.urn: ra
+            for ra in pool
+            if not ig or ig & set(ra.requirement.implementation_groups or [])
+        }
 
-        def recursive_score_calculation(node_data):
-            # Initialize score tracking for this node
-            scores = {
-                "total_score": 0,  # Sum of all scores
-                "item_count": 0,  # Number of scoreable items
-                "scored_count": 0,  # Number of items that have been scored
-                "assessable_count": 0,
-                "not_applicable_count": 0,
+        def collect(node_data, group):
+            ra = ras_by_urn.get(node_data.get("urn"))
+            if ra is not None:
+                group.append(ra)
+            for child_data in (node_data.get("children") or {}).values():
+                collect(child_data, group)
+            return group
+
+        def on_audit_scale(score, counted):
+            """SUM yields a weighted total: project it onto the audit's scale
+            from the span its requirements can reach (Σ min × weight to
+            Σ max × weight), as the averages project their ratios."""
+            if score is None or not is_sum:
+                return score
+            low = high = 0
+            for ra in counted:
+                requirement = ra.requirement
+                weight = requirement.weight or 1
+                low += (
+                    requirement.min_score
+                    if requirement.min_score is not None
+                    else ca_min
+                ) * weight
+                high += (
+                    requirement.max_score
+                    if requirement.max_score is not None
+                    else ca_max
+                ) * weight
+            if high <= low:
+                return None
+            return ca_min + (score - low) / (high - low) * (ca_max - ca_min)
+
+        def scores_of(group):
+            counted = []
+            for ra in group:
+                layers = audit.requirement_layer_scores(
+                    result=ra.result,
+                    is_scored=ra.is_scored,
+                    score=ra.score,
+                    documentation_score=ra.documentation_score,
+                    min_score=ra.requirement.min_score,
+                    max_score=ra.requirement.max_score,
+                )
+                if layers["implementation_score"] is not None:
+                    counted.append((ra, layers["implementation_score"]))
+
+            computed = audit.get_scores_for(group)
+            values = {
+                layer: on_audit_scale(computed[layer], [ra for ra, _ in counted])
+                for layer in shown_layers
+            }
+            values = {
+                layer: None if value is None else round_score(value)
+                for layer, value in values.items()
+            }
+            return {
+                "total_score": sum(value for _, value in counted),
+                "item_count": sum(
+                    1
+                    for ra in group
+                    if (ra.is_scored and ra.result != na)
+                    or (audit.anchor_na_to_target and ra.result == na)
+                ),
+                "scored_count": len(counted),
+                **values,
+                "average_score": values[headline] or 0,
+                "nothing_applicable": all(ra.result == na for ra in group),
             }
 
-            if node_data.get("assessable", False) and node_data.get("ra_id"):
-                scores["assessable_count"] = 1
-                if node_data.get("result") == "not_applicable":
-                    scores["not_applicable_count"] = 1
-
-            # Check if the current node is scoreable
-            if node_data.get("is_scored", False):
-                scores["item_count"] = 1
-
-                if node_data.get("score") is not None:
-                    scores["total_score"] = node_data["score"]
-                    scores["scored_count"] = 1
-
-            # Recursively process children
-            for child_id, child_data in node_data.get("children", {}).items():
-                child_scores = recursive_score_calculation(child_data)
-
-                # Aggregate child scores
-                scores["total_score"] += child_scores["total_score"]
-                scores["item_count"] += child_scores["item_count"]
-                scores["scored_count"] += child_scores["scored_count"]
-                scores["assessable_count"] += child_scores["assessable_count"]
-                scores["not_applicable_count"] += child_scores["not_applicable_count"]
-
-            return scores
-
-        # Dictionary to store category scores
         category_scores = {}
-        for node_id, node_data in data.items():
-            # this acts only at the top level nodes since it's not crawling the children.
-            # TODO: we need a new param to control on which depth we want to report now that we have the depth map
-            scores = recursive_score_calculation(node_data)
-
-            # Calculate average score for the category
-            average_score = 0
-            if scores["scored_count"] > 0:
-                average_score = scores["total_score"] / scores["scored_count"]
-
+        everything = []
+        for node_data in data.values():
+            # Top-level nodes only.
+            group = collect(node_data, [])
+            everything += group
             category_scores[node_data["urn"]] = {
                 "name": node_data["node_content"].split(":")[0],
-                "total_score": scores["total_score"],
-                "item_count": scores["item_count"],
-                "scored_count": scores["scored_count"],
-                "average_score": round(average_score, 1),
-                "nothing_applicable": scores["not_applicable_count"]
-                == scores["assessable_count"],
+                **scores_of(group),
             }
 
-        return category_scores
+        return category_scores, scores_of(everything)
 
     def _build_safe_audit_context(audit):
         return {
@@ -1056,6 +1252,10 @@ def gen_audit_context(
             "name": audit.name or "-",
             "description": audit.description or "-",
             "ref_id": audit.ref_id or "-",
+            "observation": audit.observation or "",
+            "version": audit.version or "",
+            # Default templates still say "project"; it is the perimeter now.
+            "project": audit.perimeter.name if audit.perimeter else "",
             "framework": {
                 "name": audit.framework.name or "-",
                 "description": audit.framework.description or "-",
@@ -1077,10 +1277,14 @@ def gen_audit_context(
     context = dict()
 
     authors = ", ".join(
-        dict.fromkeys(email for a in audit.authors.all() for email in a.get_emails())
+        dict.fromkeys(
+            email for a in seen(audit.authors.all()) for email in a.get_emails()
+        )
     )
     reviewers = ", ".join(
-        dict.fromkeys(email for r in audit.reviewers.all() for email in r.get_emails())
+        dict.fromkeys(
+            email for r in seen(audit.reviewers.all()) for email in r.get_emails()
+        )
     )
 
     spider_data = list()
@@ -1088,8 +1292,13 @@ def gen_audit_context(
 
     agg_drifts = list()
 
-    # Calculate category scores
-    category_scores = aggregate_category_scores(tree)
+    shown_layers = report_score_layers(
+        audit,
+        visible_layers(audit, "auditor") if score_layers is None else score_layers,
+    )
+    category_scores, overall_scores = aggregate_category_scores(
+        tree, audit, shown_layers, assessments
+    )
 
     max_score = next(
         (s for s in (audit.max_score, audit.framework.max_score) if s is not None),
@@ -1175,6 +1384,31 @@ def gen_audit_context(
             "observation_sensitive_point": "Observation / point sensible",
             "opportunity_for_improvement": "Opportunité d'amélioration",
             "good_practice": "Bonne pratique",
+        },
+        "hu": {
+            "compliant": "Megfelel",
+            "partially_compliant": "Részben megfelel",
+            "non_compliant": "Nem felel meg",
+            "not_applicable": "Nem alkalmazható",
+            "not_assessed": "Nem értékelt",
+            "to_do": "Teendő",
+            "on_hold": "Felfüggesztve",
+            "in_progress": "Folyamatban",
+            "deprecated": "Elavult",
+            "active": "Aktív",
+            "degraded": "Leromlott",
+            "policy": "Szabályzat",
+            "process": "Folyamat",
+            "technical": "Technikai",
+            "physical": "Fizikai",
+            "procedure": "Eljárás",
+            "in_review": "Felülvizsgálat alatt",
+            "done": "Kész",
+            "major_nonconformity": "Súlyos nemmegfelelőség",
+            "minor_nonconformity": "Kisebb nemmegfelelőség",
+            "observation_sensitive_point": "Észrevétel / érzékeny pont",
+            "opportunity_for_improvement": "Fejlesztési lehetőség",
+            "good_practice": "Jó gyakorlat",
         },
         "nl": {
             "compliant": "Compliant",
@@ -1279,6 +1513,47 @@ def gen_audit_context(
         else assessments
     )
 
+    def row_layers(ra):
+        """The requirement's score layers when the report shows more than the
+        implementation score: the documentation score as recorded, like the
+        CSV, the others as its audit counts them. A not applicable requirement
+        has none: exports leave its scores empty."""
+        if len(shown_layers) == 1:
+            return {}
+        if ra.result == RequirementAssessment.Result.NOT_APPLICABLE:
+            return dict.fromkeys(shown_layers)
+        layers = {
+            **audit.requirement_layer_scores(
+                result=ra.result,
+                is_scored=ra.is_scored,
+                score=ra.score,
+                documentation_score=ra.documentation_score,
+                min_score=ra.requirement.min_score,
+                max_score=ra.requirement.max_score,
+            ),
+            "documentation_score": ra.documentation_score,
+        }
+        return {
+            layer: None if layers[layer] is None else round_score(layers[layer])
+            for layer in shown_layers
+        }
+
+    def row_max_score(ra):
+        """The top of the scale the requirement's scores are on: its own
+        maximum, else the audit's, else the framework's."""
+        return next(
+            (
+                bound
+                for bound in (
+                    ra.requirement.max_score,
+                    audit.max_score,
+                    audit.framework.max_score,
+                )
+                if bound is not None
+            ),
+            None,
+        )
+
     # Build flat list of requirement assessments for Word template
     requirement_assessments_list = []
     for ra in [
@@ -1298,39 +1573,43 @@ def gen_audit_context(
                 # The label is localised; the colour must key off the raw value.
                 "result_key": ra.result or "",
                 "extended_result": safe_translate(lang, ra.extended_result),
-                "score": ra.score,
-                "max_score": audit.framework.max_score if ra.is_scored else None,
+                "score": None if ra.result == "not_applicable" else ra.score,
+                "max_score": row_max_score(ra)
+                if ra.is_scored and ra.result != "not_applicable"
+                else None,
+                **row_layers(ra),
                 "observation": ra.observation or "-",
                 "answers": _answer_rows(ra),
-                "evidences": [e.name for e in ra.evidences.all()],
-                "task_templates": [t.name for t in ra.task_templates.all()],
+                "evidences": [e.name for e in seen(ra.evidences.all())],
+                "task_templates": [t.name for t in seen(ra.task_templates.all())],
                 "applied_controls": ", ".join(
-                    ac.name for ac in ra.applied_controls.all()
+                    ac.name for ac in seen(ra.applied_controls.all())
                 )
                 or "-",
             }
         )
 
-    applied_controls = AppliedControl.objects.filter(
-        requirement_assessments__in=requirement_assessments_objects
-    ).distinct()
-    ac_total = applied_controls.count()
-    status_cnt = applied_controls.values("status").annotate(count=Count("id"))
+    applied_controls = seen(
+        AppliedControl.objects.filter(
+            requirement_assessments__in=requirement_assessments_objects
+        ).distinct()
+    )
+    ac_total = len(applied_controls)
     ac_chart_data = [
-        {
-            "category": safe_translate(lang, item["status"]),
-            "value": item["count"],
-        }
-        for item in status_cnt
+        {"category": safe_translate(lang, status), "value": count}
+        for status, count in Counter(ac.status for ac in applied_controls).items()
     ]
+    coverage = Counter(
+        RequirementAssessment.applied_controls.through.objects.filter(
+            requirementassessment_id__in=[
+                ra.id for ra in requirement_assessments_objects
+            ]
+        ).values_list("appliedcontrol_id", flat=True)
+    )
     p1_controls = list()
     full_controls = list()
-    for ac in applied_controls.filter(priority=1):
-        requirements_count = (
-            RequirementAssessment.objects.filter(compliance_assessment=audit)
-            .filter(applied_controls=ac.id)
-            .count()
-        )
+    for ac in [ac for ac in applied_controls if ac.priority == 1]:
+        requirements_count = coverage[ac.id]
         print(f"[{ac.name}] {ac.category}: {type(ac.category)}")
         p1_controls.append(
             {
@@ -1342,12 +1621,8 @@ def gen_audit_context(
             }
         )
 
-    for ac in applied_controls.all():
-        requirements_count = (
-            RequirementAssessment.objects.filter(compliance_assessment=audit)
-            .filter(applied_controls=ac.id)
-            .count()
-        )
+    for ac in applied_controls:
+        requirements_count = coverage[ac.id]
         full_controls.append(
             {
                 "name": ac.name,
@@ -1380,7 +1655,7 @@ def gen_audit_context(
         "audit": _build_safe_audit_context(audit),
         # Traceability on the cover: which render, of which audit.
         **_report_time_context(tz),
-        "contributors": f"{authors}\n{reviewers}",
+        "contributors": "\n".join(names for names in (authors, reviewers) if names),
         "req": aggregated,
         "compliance_donut": donut_buffer,
         "completion_bar": completion_bar_buffer,
@@ -1392,6 +1667,8 @@ def gen_audit_context(
         "ac_count": ac_total,
         "igs": IGs,
         "category_scores": category_scores,
+        "overall_scores": overall_scores,
+        "score_layers": shown_layers,
         "category_radar": category_radar_buffer,
         "requirement_assessments": requirement_assessments_list,
         "ra_count": len(requirement_assessments_list),
@@ -1569,9 +1846,18 @@ _REDACTABLE_RA_FIELDS = (
     "result",
     "extended_result",
     "score",
+    "documentation_score",
     "observation",
     "applied_controls",
 )
+
+# Row keys computed from a governed field, dropped with it. The maturity score
+# averages both scores, so it goes with either.
+_RA_DERIVED_KEYS = {
+    "score": ("max_score", "implementation_score", "maturity_score"),
+    "documentation_score": ("maturity_score",),
+    "result": ("result_key",),
+}
 
 # Data derived from a governed field. Redacting the field does not redact an
 # aggregate or an image computed from it, so they have to be dropped together —
@@ -1581,7 +1867,7 @@ _FIELD_DERIVED_CHARTS = {
     "result": ("compliance_donut", "compliance_radar", "completion_bar"),
 }
 _FIELD_DERIVED_KEYS = {
-    "score": ("category_scores",),
+    "score": ("category_scores", "overall_scores"),
     "result": ("req", "drifts_per_domain"),
     "applied_controls": ("p1_controls", "full_controls", "ac_count"),
 }
@@ -1598,7 +1884,6 @@ REPORT_PROFILES = {
         "override_key": "audit_posture",
         # The reader's own role still applies on top; this is the ceiling.
         "role": "auditor",
-        "discloses": (),
         "sections": (
             "summary",
             "charts",
@@ -1616,11 +1901,8 @@ REPORT_PROFILES = {
         "template": "attestation",
         "override_key": "audit_attestation",
         "role": "respondent",
-        # The questionnaire deliberately withholds the auditor's verdict while the
-        # respondent is answering (THIRD_PARTY_VISIBILITY marks `result` auditor-only).
-        # The attestation exists to state that verdict for agreement, so it is
-        # disclosed back — explicitly and in one place, rather than by a parallel
-        # redaction list that could drift from the audit's own configuration.
+        # Shown only when an auditor issues it: a respondent's own download keeps
+        # the audit's respondent visibility.
         "discloses": ("result",),
         # A record of what was recorded, not an analysis: no aggregate counts,
         # percentages, drift tallies or charts — the same content selection as the
@@ -1628,6 +1910,7 @@ REPORT_PROFILES = {
         # is on them.
         "sections": (
             "scope",
+            "submissions",
             "requirements",
             "answers",
             "commitments",
@@ -1636,6 +1919,32 @@ REPORT_PROFILES = {
         ),
     },
 }
+
+# One payload per (profile, reader role), regenerated by test_audit_typst_pdf.py.
+TYPST_SAMPLE_DIR = Path(__file__).resolve().parent / "typst" / "samples"
+TYPST_SAMPLE_READERS = (
+    ("full", "auditor"),
+    ("full", "respondent"),
+    ("attestation", "auditor"),
+    ("attestation", "respondent"),
+)
+_BLANK_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+)
+
+
+def check_typst_override(override_key, source):
+    """Compile a custom template against the sample payloads of every report it
+    overrides; raises the compile error so an upload can be refused."""
+    from core.typst_render import render_pdf
+
+    for profile, role in TYPST_SAMPLE_READERS:
+        if REPORT_PROFILES[profile]["override_key"] != override_key:
+            continue
+        sample = json.loads((TYPST_SAMPLE_DIR / f"{profile}_{role}.json").read_text())
+        images = dict.fromkeys(sample["images"], _BLANK_PNG)
+        render_pdf("", sample["payload"], images=images, source=source)
+
 
 # Template chrome, keyed the way `frontend/messages/*.json` keys it so this can be
 # swapped for the shared catalog without touching the template. English literals
@@ -1659,6 +1968,13 @@ _STATE_LABELS = {
         Commitment.State.COMMITTED: "Engagé",
         Commitment.State.DECLINED: "Refusé",
         Commitment.State.FULFILLED: "Réalisé",
+    },
+    "hu": {
+        Commitment.State.UNDEFINED: "Nincs meghatározva",
+        Commitment.State.IN_NEGOTIATION: "Egyeztetés alatt",
+        Commitment.State.COMMITTED: "Vállalva",
+        Commitment.State.DECLINED: "Elutasítva",
+        Commitment.State.FULFILLED: "Teljesítve",
     },
     "tr": {
         Commitment.State.UNDEFINED: "Tanımsız",
@@ -1688,7 +2004,9 @@ def _commitment_row(obj, lang, kind):
     }
 
 
-def audit_undertakings(audit, lang="en", assessments=None, hidden=()):
+def audit_undertakings(
+    audit, lang="en", assessments=None, hidden=(), readable=_all_readable
+):
     """Applied controls and tasks attached to the audit, with commitment state.
 
     Returns ``(commitments, tasks)``: the first is everything carrying a live
@@ -1717,6 +2035,8 @@ def audit_undertakings(audit, lang="en", assessments=None, hidden=()):
         .order_by("name")
     )
 
+    controls = [c for c in controls if readable(c)]
+    task_templates = [t for t in task_templates if readable(t)]
     if "applied_controls" in hidden:
         controls = []
     if "task_templates" in hidden:
@@ -1733,14 +2053,18 @@ def audit_undertakings(audit, lang="en", assessments=None, hidden=()):
     return commitments, tasks
 
 
-def counterparty_context(audit):
+def counterparty_context(audit, readable=_all_readable):
     """The assessed entity behind this audit, when it is a third-party questionnaire.
 
     An audit reached through an entity assessment identifies a counterparty; a plain
     internal audit does not, and the cover simply omits the block.
     """
     entity_assessment = audit.entityassessment_set.select_related("entity").first()
-    if entity_assessment is None or entity_assessment.entity is None:
+    if (
+        entity_assessment is None
+        or entity_assessment.entity is None
+        or not readable(entity_assessment.entity)
+    ):
         return None
     entity = entity_assessment.entity
     identifiers = entity.legal_identifiers_dict
@@ -1758,8 +2082,54 @@ def counterparty_context(audit):
     }
 
 
+def report_reader_role(role, profile):
+    """The role a report is written for. Least privilege of the reader's own and
+    the profile's: an auditor exporting the external document gets the
+    respondent's field set, and a respondent never escalates by asking for the
+    internal one."""
+    spec = REPORT_PROFILES.get(profile, REPORT_PROFILES["full"])
+    return "respondent" if "respondent" in (role, spec["role"]) else "auditor"
+
+
+def redact_docx_context(context, audit, role, lang, assessments, readable):
+    """`gen_audit_context` output with what `role` may not read emptied, as
+    `audit_context_for_typst` drops it. Emptied rather than dropped: the Word
+    template reads `req.total` and the like unguarded."""
+    payload, images = audit_context_for_typst(
+        context, audit, role, lang, assessments=assessments, readable=readable
+    )
+    redacted = {}
+    for key, value in context.items():
+        if key in AUDIT_CHART_KEYS:
+            redacted[key] = value if f"{key}.png" in images else None
+        elif key in payload:
+            redacted[key] = payload[key]
+        else:
+            redacted[key] = type(value)() if isinstance(value, (dict, list)) else ""
+    return redacted
+
+
+def _implementation_only(entry):
+    """A score entry without the documentation and maturity scores, headlined
+    by the implementation score."""
+    kept = {
+        key: value
+        for key, value in entry.items()
+        if key not in ("documentation_score", "maturity_score")
+    }
+    kept["average_score"] = entry.get("implementation_score") or 0
+    return kept
+
+
 def audit_context_for_typst(
-    context, audit, role="auditor", lang="en", profile="full", assessments=None
+    context,
+    audit,
+    role="auditor",
+    lang="en",
+    profile="full",
+    assessments=None,
+    readable=_all_readable,
+    tz: tzinfo = timezone.utc,
 ):
     """Split `gen_audit_context` output into a JSON payload and chart images.
 
@@ -1772,36 +2142,47 @@ def audit_context_for_typst(
     }
 
     spec = REPORT_PROFILES.get(profile, REPORT_PROFILES["full"])
-    # Least privilege of the two: an auditor exporting the external document gets
-    # the respondent's field set, and a respondent never escalates by asking for
-    # the internal one.
-    effective_role = "respondent" if "respondent" in (role, spec["role"]) else "auditor"
+    effective_role = report_reader_role(role, profile)
     hidden = {
         field
         for field in _REDACTABLE_RA_FIELDS
         if not is_field_visible_to(audit, field, effective_role)
     }
-    # Disclose only what the auditor themselves can see: a field the *framework*
-    # hides from everyone (a maturity questionnaire that does not use `result`, say)
-    # is a stronger statement than the third-party base's auditor-only default, and
-    # the external copy must never show more than the internal one.
-    hidden -= {
-        field
-        for field in spec["discloses"]
-        if is_field_visible_to(audit, field, "auditor")
-    }
+    if role == "auditor":
+        hidden -= {
+            field
+            for field in spec.get("discloses", ())
+            if is_field_visible_to(audit, field, "auditor")
+        }
     if hidden:
+        dropped = hidden | {
+            key for field in hidden for key in _RA_DERIVED_KEYS.get(field, ())
+        }
         payload["requirement_assessments"] = [
-            {
-                key: value
-                for key, value in ra.items()
-                if key not in hidden
-                and not (key == "max_score" and "score" in hidden)
-                and not (key == "result_key" and "result" in hidden)
-            }
+            {key: value for key, value in ra.items() if key not in dropped}
             for ra in payload.get("requirement_assessments", [])
         ]
     payload["hidden_fields"] = sorted(hidden)
+    if effective_role == "respondent":
+        # Author and reviewer emails are internal.
+        payload["contributors"] = ""
+
+    # The context's headline is the maturity score when it was built for a
+    # reader who sees the documentation score (gen_audit_context's
+    # `score_layers`). For this reader, that maturity — in a figure or in the
+    # radar drawn from it — would give the documentation score away.
+    maturity_withheld = "documentation_score" in hidden and "maturity_score" in (
+        payload.get("score_layers") or ()
+    )
+    if maturity_withheld:
+        payload["score_layers"] = ["implementation_score"]
+        if "category_scores" in payload:
+            payload["category_scores"] = {
+                urn: _implementation_only(entry)
+                for urn, entry in payload["category_scores"].items()
+            }
+        if payload.get("overall_scores") is not None:
+            payload["overall_scores"] = _implementation_only(payload["overall_scores"])
 
     images = {}
     for key in AUDIT_CHART_KEYS:
@@ -1812,22 +2193,37 @@ def audit_context_for_typst(
         images[f"{key}.png"] = buffer.read()
     if "categories" not in spec["sections"]:
         payload.pop("category_scores", None)
+        payload.pop("overall_scores", None)
 
     for field in hidden:
         for key in _FIELD_DERIVED_KEYS.get(field, ()):
             payload.pop(key, None)
         for name in _FIELD_DERIVED_CHARTS.get(field, ()):
             images.pop(f"{name}.png", None)
+    if maturity_withheld:
+        # Drawn from the maturity score; cannot be redrawn from here.
+        images.pop("category_radar.png", None)
 
     if {"commitments", "tasks"} & set(spec["sections"]):
-        commitments, tasks = audit_undertakings(audit, lang, assessments, hidden)
+        commitments, tasks = audit_undertakings(
+            audit, lang, assessments, hidden, readable
+        )
         payload["commitments"] = commitments
         payload["tasks"] = tasks
+
+    if "submissions" in spec["sections"]:
+        payload["submissions"] = questionnaire_submissions(
+            audit,
+            audit.get_requirement_assessments(include_non_assessable=True)
+            if assessments is None
+            else assessments,
+            tz,
+        )
 
     if "charts" not in spec["sections"]:
         images = {}
 
-    payload["counterparty"] = counterparty_context(audit)
+    payload["counterparty"] = counterparty_context(audit, readable)
     payload["profile"] = profile
     payload["sections"] = list(spec["sections"])
     payload["charts"] = sorted(images)

@@ -19,6 +19,7 @@
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
 	import UpdateModal from '#lib/components/Modals/UpdateModal.svelte';
+	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import {
 		complianceResultColorMap,
 		complianceResultTailwindColorMap
@@ -468,8 +469,8 @@
 		for (const item of sorted) {
 			const parentUrn =
 				item.type === 'assessment'
-					? requirementHashmap[item.data.requirement?.id]?.parent_requirement
-					: item.data.parent_requirement;
+					? requirementHashmap[item.data.requirement?.id]?.parent_urn
+					: item.data.parent_urn;
 			if (parentUrn && !seenParents.has(parentUrn)) {
 				seenParents.add(parentUrn);
 				const parentNode = data.requirements.find(
@@ -488,15 +489,16 @@
 		navItems.filter((item): item is NavItem & { type: 'assessment' } => item.type === 'assessment')
 	);
 
+	// Section headers are ToC landmarks: reachable by click, skipped by prev/next.
+	const stops = $derived(navItems.flatMap((item, i) => (item.type === 'section' ? [] : [i])));
+
 	const focusRa = page.url.searchParams.get('ra');
 	const focusTask = page.url.searchParams.get('task');
 	let currentIndex = $state(
-		untrack(() =>
-			Math.max(
-				0,
-				navItems.findIndex((item) => item.data?.id === focusRa)
-			)
-		)
+		untrack(() => {
+			const focused = navItems.findIndex((item) => item.data?.id === focusRa);
+			return focused >= 0 ? focused : (stops[0] ?? 0);
+		})
 	);
 	const currentNavItem = $derived(navItems[currentIndex]);
 	const currentItem = $derived(currentNavItem?.type === 'assessment' ? currentNavItem.data : null);
@@ -512,6 +514,13 @@
 		if (index < 0 || index >= navItems.length || index === currentIndex) return;
 		currentIndex = index;
 		window.scrollTo({ top: 0 });
+	}
+
+	const prevStop = $derived(stops.filter((i) => i < currentIndex).at(-1));
+	const nextStop = $derived(stops.find((i) => i > currentIndex));
+	function step(dir: 1 | -1) {
+		const target = dir > 0 ? nextStop : prevStop;
+		if (target !== undefined) goTo(target);
 	}
 
 	// --- Progress (question-based when framework has questions, else result-based) ---
@@ -690,6 +699,10 @@
 	// --- Modals ---
 	const modalStore: ModalStore = getModalStore();
 
+	// Linked objects the viewer can see; the others come masked and are only counted.
+	const visibleLinks = (items: any[] | undefined): any[] =>
+		(items ?? []).filter((item) => !isMaskedPlaceholder(item));
+
 	function modalMeasureCreateForm(createform: SuperForm<any>): void {
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
@@ -777,7 +790,10 @@
 		await refreshAll();
 	}
 
-	function modalTaskTemplateCreateForm(createform: SuperForm<any>): void {
+	function modalTaskTemplateCreateForm(
+		createform: SuperForm<any>,
+		folderContentType?: string
+	): void {
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
 			props: {
@@ -785,6 +801,9 @@
 				formAction: '?/createTaskTemplate',
 				invalidateAll: true,
 				model: data.taskTemplateModel,
+				// A third-party audit lives in an enclave: offer it, else the prefilled
+				// domain is not in the picker and shows blank.
+				folderContentTypes: folderContentType === 'EN' ? ['DO', 'GL', 'EN'] : undefined,
 				debug: false
 			}
 		};
@@ -975,11 +994,11 @@
 		if (document.activeElement?.tagName !== 'BODY') return;
 		if (event.key === 'ArrowRight' || event.key === 'n') {
 			event.preventDefault();
-			goTo(currentIndex + 1);
+			step(1);
 		}
 		if (event.key === 'ArrowLeft' || event.key === 'p') {
 			event.preventDefault();
-			goTo(currentIndex - 1);
+			step(-1);
 		}
 	}
 
@@ -1017,6 +1036,16 @@
 		};
 	});
 </script>
+
+<!-- Linked objects the viewer cannot see: counted, never named. -->
+{#snippet hiddenLinksNote(items: any[] | undefined)}
+	{@const hidden = countMasked(items ?? [])}
+	{#if hidden > 0}
+		<span class="text-xs text-yellow-700" data-testid="hidden-links-note">
+			{m.objectsNotVisible({ count: hidden })}
+		</span>
+	{/if}
+{/snippet}
 
 <div class="flex flex-col p-4">
 	<div class="card px-6 py-4 bg-surface-50-950 flex flex-col shadow-lg w-full h-full space-y-3">
@@ -1146,6 +1175,17 @@
 							<i class="fa-solid fa-clock-rotate-left mr-2"></i>{m.eventsHistory()}
 							<span class="ml-1 text-xs text-surface-500">{assignment.events.length}</span>
 						</button>
+					{/if}
+					{#if !isAuditor && complianceAssessment.attestation_ready}
+						<a
+							href="/compliance-assessments/{complianceAssessment.id}/export/posture-pdf?profile=attestation"
+							class="btn btn-sm preset-tonal-surface whitespace-nowrap"
+							title={m.exportAuditAttestationDesc()}
+							data-testid="respondent-export-button"
+							download
+						>
+							<i class="fa-solid fa-file-pdf mr-2"></i>{m.exportAuditAttestation()}
+						</a>
 					{/if}
 					{#if canReview}
 						<button
@@ -1808,7 +1848,7 @@
 														</div>
 													{/if}
 													<div class="flex flex-wrap space-x-2 items-center">
-														{#each requirementAssessment.applied_controls ?? [] as ac}
+														{#each visibleLinks(requirementAssessment.applied_controls) as ac}
 															<p class="p-2">
 																<Anchor
 																	class="anchor"
@@ -1819,6 +1859,7 @@
 																</Anchor>
 															</p>
 														{/each}
+														{@render hiddenLinksNote(requirementAssessment.applied_controls)}
 													</div>
 												</Accordion.ItemContent>
 											</Accordion.Item>
@@ -1862,7 +1903,8 @@
 																data-testid="add-task-template-button"
 																onclick={() =>
 																	modalTaskTemplateCreateForm(
-																		requirementAssessment.taskTemplateCreateForm
+																		requirementAssessment.taskTemplateCreateForm,
+																		requirementAssessment.folder?.content_type
 																	)}
 															>
 																<i class="fa-solid fa-plus mr-2"></i>{m.addTaskTemplate()}
@@ -1893,7 +1935,7 @@
 																</tr>
 															</thead>
 															<tbody>
-																{#each requirementAssessment.task_templates ?? [] as task}
+																{#each visibleLinks(requirementAssessment.task_templates) as task}
 																	<tr
 																		id="task-{task.id}"
 																		class="border-b border-surface-100-900"
@@ -1955,17 +1997,14 @@
 																	{#if showCommitment && expandedTask === task.id}
 																		<tr>
 																			<td colspan="5" class="pb-3">
-																				<CommitmentPanel
-																					urlModel="task-templates"
-																					object={task}
-																					readOnly={!canEditTaskTemplates}
-																				/>
+																				<CommitmentPanel urlModel="task-templates" object={task} />
 																			</td>
 																		</tr>
 																	{/if}
 																{/each}
 															</tbody>
 														</table>
+														{@render hiddenLinksNote(requirementAssessment.task_templates)}
 													{/if}
 												</Accordion.ItemContent>
 											</Accordion.Item>
@@ -2036,7 +2075,7 @@
 														</div>
 													{/if}
 													<div class="flex flex-wrap space-x-2 items-center">
-														{#each requirementAssessment.evidences ?? [] as evidence}
+														{#each visibleLinks(requirementAssessment.evidences) as evidence}
 															<p class="p-2">
 																<Anchor
 																	class="anchor"
@@ -2048,6 +2087,7 @@
 																</Anchor>
 															</p>
 														{/each}
+														{@render hiddenLinksNote(requirementAssessment.evidences)}
 													</div>
 												</Accordion.ItemContent>
 											</Accordion.Item>
@@ -2083,23 +2123,23 @@
 				{/if}
 
 				<!-- Previous / Next navigation (shown for both splash and assessment items) -->
-				{#if currentSplashNode || currentItem}
+				{#if currentSplashNode || currentSectionNode || currentItem}
 					<div class="flex items-center justify-between card bg-surface-50-950 shadow-sm px-5 py-3">
 						<button
 							class="btn preset-tonal-surface"
-							disabled={currentIndex === 0}
-							onclick={() => goTo(currentIndex - 1)}
+							disabled={prevStop === undefined}
+							onclick={() => step(-1)}
 						>
 							<i class="fa-solid fa-arrow-left mr-2"></i>
 							{m.previous()}
 						</button>
 						<span class="text-sm text-surface-600-400">
-							{currentIndex + 1} / {navItems.length}
+							{stops.filter((i) => i <= currentIndex).length} / {stops.length}
 						</span>
 						<button
 							class="btn preset-filled-primary-500"
-							disabled={currentIndex >= navItems.length - 1}
-							onclick={() => goTo(currentIndex + 1)}
+							disabled={nextStop === undefined}
+							onclick={() => step(1)}
 						>
 							{m.next()}
 							<i class="fa-solid fa-arrow-right ml-2"></i>

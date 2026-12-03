@@ -233,7 +233,8 @@ export const LOCALE_DISPLAY_MAP = {
 	et: '🇪🇪 Eesti',
 	sk: '🇸🇰 Slovenčina',
 	sl: '🇸🇮 Slovenščina',
-	nb: '🇳🇴 Norsk bokmål'
+	nb: '🇳🇴 Norsk bokmål',
+	hu: '🇭🇺 Magyar'
 };
 
 export const ISO_8601_REGEX =
@@ -261,6 +262,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'expiry_date',
 	'exploited_date_added',
 	'last_assessment_date',
+	'last_refresh',
 	'nis2_early_warning_at',
 	'nis2_final_report_at',
 	'nis2_notification_at',
@@ -272,6 +274,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'reported_at',
 	'requested_on',
 	'resolved_at',
+	'reviewed_at',
 	'revoked_at',
 	'start_date',
 	'subjects_notified_on',
@@ -288,3 +291,17 @@ export const SECURITY_OBJECTIVE_SCALE_MAP = {
 	'1-5': ['1', '2', '3', '4', '5'],
 	'FIPS-199': ['low', 'moderate', 'moderate', 'high', 'high']
 };
+
+// GDPR Art. 9 + Art. 10 categories, mirrors PersonalData.SENSITIVE_CATEGORIES (backend forces is_sensitive on save)
+export const SENSITIVE_PERSONAL_DATA_CATEGORIES = new Set([
+	'privacy_health_data',
+	'privacy_genetic_data',
+	'privacy_biometric_data',
+	'privacy_racial_ethnic_origin',
+	'privacy_political_opinions',
+	'privacy_religious_beliefs',
+	'privacy_trade_union_membership',
+	'privacy_sexual_orientation',
+	'privacy_sex_life_data',
+	'privacy_criminal_records'
+]);
