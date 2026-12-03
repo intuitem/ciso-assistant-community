@@ -72,13 +72,10 @@ https://<splunk-host>:8088/services/collector/raw?sourcetype=_json&index=<index>
 https://http-inputs-<stack>.splunkcloud.com/services/collector/raw?sourcetype=_json&index=<index>
 ```
 
-**HTTP headers** — the HEC token, plus a channel identifier (any UUID you generate once):
+**HTTP headers** — the HEC token, plus a channel identifier (any UUID you generate once), as a JSON object on a single line:
 
 ```json
-{
-  "Authorization": "Splunk <hec-token>",
-  "X-Splunk-Request-Channel": "<any-uuid>"
-}
+{"Authorization": "Splunk <hec-token>", "X-Splunk-Request-Channel": "<any-uuid>"}
 ```
 
 The channel header is only required when indexer acknowledgement is on, but it is harmless otherwise, and some Splunk versions require it on the raw endpoint regardless.
