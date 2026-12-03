@@ -1,27 +1,51 @@
 """Smoke + redaction tests for the Typst audit posture PDF."""
 
+from datetime import datetime, timedelta, timezone as dt_timezone
 from io import BytesIO
+import json
+import os
+import subprocess
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework import status
 
 from pypdf import PdfReader
 import pytest
 
-from core.generators import audit_context_for_typst, gen_audit_context
-from core.models import RequirementAssessment
-from core.typst_render import localized_template, render_pdf
+from core.generators import (
+    REPORT_PROFILES,
+    TYPST_SAMPLE_DIR,
+    TYPST_SAMPLE_READERS,
+    audit_context_for_typst,
+    check_typst_override,
+    gen_audit_context,
+    questionnaire_submissions,
+)
+from core.models import (
+    Actor,
+    ComplianceAssessment,
+    RequirementAssessment,
+    RequirementAssignment,
+    RequirementAssignmentEvent,
+)
+from core.typst_render import TEMPLATE_DIR, localized_template, render_pdf
 from core.helpers import (
     annotate_tree_with_aggregated_scores,
     get_sorted_requirement_nodes,
     scoped_requirement_assessments,
 )
 from core.models import RequirementNode
+from iam.models import User
 
 from core.tests.test_audit_word_export import (  # noqa: F401  (fixtures)
     admin_client,
     app_config,
+    assessable_assessments,
     audit,
+    audit_with_groups,
+    respondent,
 )
 
 
@@ -157,9 +181,7 @@ def test_scores_follow_the_audit_visibility_map(audit):
 
 
 @pytest.mark.django_db
-def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit):
-    """Mirrors THIRD_PARTY_VISIBILITY: the verdict is auditor-only during the
-    questionnaire, and the attestation is where it gets stated for agreement."""
+def test_attestation_follows_the_respondent_visibility(audit):
     audit.field_visibility = {
         "result": {"auditor": "edit", "respondent": "hidden"},
         "score": {"auditor": "edit", "respondent": "hidden"},
@@ -171,15 +193,19 @@ def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit
     assert "score" not in full["hidden_fields"]
 
     _, att = _render(audit, "auditor", profile="attestation")
-    # Configured hidden-from-respondent fields drop, even for an auditor caller.
+    # Configured hidden-from-respondent fields drop, even for an auditor caller...
     assert "score" in att["hidden_fields"]
     assert "applied_controls" in att["hidden_fields"]
-    # ... except the one the document exists to communicate.
+    # ...except the verdict the auditor sends for countersignature.
     assert "result" not in att["hidden_fields"]
     for ra in att["requirement_assessments"]:
         assert "result" in ra
         assert "score" not in ra
         assert "applied_controls" not in ra
+
+    _, own = _render(audit, "respondent", profile="attestation")
+    assert "result" in own["hidden_fields"]
+    assert all("result" not in ra for ra in own["requirement_assessments"])
 
 
 @pytest.mark.django_db
@@ -538,16 +564,15 @@ def test_posture_pdf_uses_the_custom_override(admin_client, audit):
 
 
 @pytest.mark.django_db
-def test_broken_override_falls_back_to_the_default(admin_client, audit):
+def test_broken_override_fails_instead_of_falling_back(admin_client, audit):
     _override(
         "audit_posture", "#let d = json(bytes(sys.inputs.data))\n#d.no_such_key\n"
     )
     url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
 
     response = admin_client.get(url)
-    assert response.status_code == status.HTTP_200_OK
-    doc = PdfReader(BytesIO(response.content)).pages
-    assert len(doc) >= 2
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "customWordTemplateFailed"}
 
 
 def test_override_compile_is_killed_past_the_timeout(monkeypatch):
@@ -575,3 +600,320 @@ def test_typst_override_passes_model_validation():
         file=ContentFile(CUSTOM_TYPST.encode(), name="custom.typ"),
     )
     template.full_clean()
+
+
+SUBMITTED_AT = datetime(2026, 11, 20, 14, 30, tzinfo=dt_timezone.utc)
+
+
+def _assign(
+    audit_obj: ComplianceAssessment, email: str, status: str
+) -> RequirementAssignment:
+    """An assignment of every requirement of `audit_obj` to a new respondent,
+    with a submission event dated `SUBMITTED_AT`."""
+    respondent = User.objects.create_user(email)
+    assignment = RequirementAssignment.objects.create(
+        compliance_assessment=audit_obj, folder=audit_obj.folder, status=status
+    )
+    assignment.actor.add(Actor.objects.get_or_create(user=respondent)[0])
+    assignment.requirement_assessments.set(
+        RequirementAssessment.objects.filter(compliance_assessment=audit_obj)
+    )
+    event = RequirementAssignmentEvent.objects.create(
+        assignment=assignment,
+        event_type=RequirementAssignment.Status.SUBMITTED,
+        event_actor=respondent,
+        folder=audit_obj.folder,
+    )
+    RequirementAssignmentEvent.objects.filter(id=event.id).update(
+        created_at=SUBMITTED_AT
+    )
+    return assignment
+
+
+@pytest.mark.django_db
+def test_attestation_states_when_the_questionnaire_was_submitted(
+    audit: ComplianceAssessment,
+) -> None:
+    _assign(audit, "respondent@submission.test", "submitted")
+
+    _, payload = _render(audit, "respondent", profile="attestation")
+
+    assert payload["submissions"] == [
+        {
+            "respondents": "respondent@submission.test",
+            "status_key": "submitted",
+            "submitted_at": "2026-11-20 14:30:00 (UTC)",
+        }
+    ]
+
+
+@pytest.mark.django_db
+def test_a_questionnaire_sent_back_has_no_submission_time(
+    audit: ComplianceAssessment,
+) -> None:
+    _assign(audit, "respondent@sent-back.test", "changes_requested")
+
+    _, payload = _render(audit, "respondent", profile="attestation")
+
+    assert payload["submissions"][0]["submitted_at"] == "-"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "lang, status_label, submitted_label",
+    [
+        ("en", "Submitted", "Submitted at"),
+        ("fr", "Soumis", "Soumis le"),
+        ("hu", "Beküldve", "Beküldés ideje"),
+        ("tr", "Gönderildi", "Gönderilme zamanı"),
+    ],
+)
+def test_attestation_cover_prints_the_submission(
+    audit: ComplianceAssessment, lang: str, status_label: str, submitted_label: str
+) -> None:
+    _assign(audit, "respondent@cover.test", "submitted")
+
+    pdf, _ = _render(audit, "respondent", profile="attestation", lang=lang)
+    cover = PdfReader(BytesIO(pdf)).pages[0].extract_text()
+
+    assert f"{status_label} (respondent@cover.test)" in cover
+    assert f"{submitted_label} 2026-11-20 14:30:00 (UTC)" in cover
+
+
+@pytest.mark.django_db
+def test_contributors_have_no_dangling_separator_without_reviewers(
+    audit: ComplianceAssessment,
+) -> None:
+    author = User.objects.create_user("author@contributors.test")
+    audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
+    audit.reviewers.clear()
+
+    _, payload = _render(audit, "auditor", profile="full")
+
+    assert payload["contributors"] == "author@contributors.test"
+
+
+@pytest.mark.django_db
+def test_external_attestation_has_no_internal_emails(
+    audit: ComplianceAssessment,
+) -> None:
+    author = User.objects.create_user("author@contributors.test")
+    audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
+
+    _, payload = _render(audit, "auditor", profile="attestation")
+
+    assert payload["contributors"] == ""
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("profile", ["full", "attestation"])
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_requirement_labels_are_not_quoted(
+    audit: ComplianceAssessment, lang: str, profile: str
+) -> None:
+    RequirementAssessment.objects.filter(compliance_assessment=audit).update(
+        observation="label-quote-canary"
+    )
+
+    pdf, _ = _render(audit, "auditor", profile=profile, lang=lang)
+    text = "".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages)
+
+    assert "Observation: label-quote-canary" in text
+    assert "“" not in text and "”" not in text
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "status, label",
+    [
+        ("closed", "Fermé"),
+        ("draft", "Pas encore démarré"),
+        ("changes_requested", "Modifications demandées"),
+    ],
+)
+def test_attestation_status_matches_the_respondent_page(
+    audit: ComplianceAssessment, status: str, label: str
+) -> None:
+    _assign(audit, "respondent@labels.test", status)
+
+    pdf, _ = _render(audit, "respondent", profile="attestation", lang="fr")
+    cover = PdfReader(BytesIO(pdf)).pages[0].extract_text()
+
+    assert f"Statut du questionnaire {label}" in cover
+
+
+@pytest.mark.django_db
+def test_a_respondent_export_lists_only_their_own_assignment(
+    audit_with_groups: ComplianceAssessment,
+) -> None:
+    audit = audit_with_groups
+    first, second, *_ = assessable_assessments(audit)
+    alice = respondent(audit, "alice@scope.test", [first])
+    respondent(audit, "bob@scope.test", [second])
+    assessments, _ = scoped_requirement_assessments(audit, alice)
+
+    payload, _ = audit_context_for_typst(
+        gen_audit_context(audit.id, _tree(audit), "en", assessments=assessments),
+        audit,
+        "respondent",
+        profile="attestation",
+        assessments=assessments,
+    )
+
+    assert [s["respondents"] for s in payload["submissions"]] == ["alice@scope.test"]
+
+
+@pytest.mark.django_db
+def test_score_aggregates_cover_only_the_respondents_requirements(
+    audit_with_groups: ComplianceAssessment,
+) -> None:
+    audit = audit_with_groups
+    RequirementAssessment.objects.filter(
+        compliance_assessment=audit, requirement__assessable=True
+    ).update(is_scored=True, score=80, result="compliant")
+    first, second, *_ = assessable_assessments(audit)
+    alice = respondent(audit, "alice@aggregate.test", [first])
+    respondent(audit, "bob@aggregate.test", [second])
+    assessments, _ = scoped_requirement_assessments(audit, alice)
+
+    context = gen_audit_context(audit.id, _tree(audit), "en", assessments=assessments)
+
+    assert context["overall_scores"]["item_count"] == 1
+
+
+@pytest.mark.django_db
+def test_only_the_attestation_computes_submissions(audit: ComplianceAssessment) -> None:
+    _assign(audit, "respondent@profile.test", "submitted")
+
+    _, full = _render(audit, "auditor", profile="full")
+
+    assert "submissions" not in _context(audit)
+    assert "submissions" not in full
+
+
+@pytest.mark.django_db
+def test_submission_time_is_the_last_submission(audit: ComplianceAssessment) -> None:
+    assignment = _assign(audit, "respondent@resubmitted.test", "submitted")
+    later = RequirementAssignmentEvent.objects.create(
+        assignment=assignment,
+        event_type=RequirementAssignment.Status.SUBMITTED,
+        folder=audit.folder,
+    )
+    RequirementAssignmentEvent.objects.filter(id=later.id).update(
+        created_at=SUBMITTED_AT + timedelta(days=2)
+    )
+
+    _, payload = _render(audit, "respondent", profile="attestation")
+
+    assert payload["submissions"][0]["submitted_at"] == "2026-11-22 14:30:00 (UTC)"
+
+
+@pytest.mark.django_db
+def test_cover_names_the_respondents_when_several_answer(
+    audit: ComplianceAssessment,
+) -> None:
+    _assign(audit, "first@several.test", "submitted")
+    _assign(audit, "second@several.test", "in_progress")
+
+    pdf, _ = _render(audit, "auditor", profile="attestation", lang="fr")
+    cover = PdfReader(BytesIO(pdf)).pages[0].extract_text()
+
+    assert "Soumis (first@several.test)" in cover
+    assert "En cours (second@several.test)" in cover
+
+
+@pytest.mark.django_db
+def test_submissions_queries_do_not_grow_with_respondents(
+    audit: ComplianceAssessment,
+) -> None:
+    assessments = list(
+        RequirementAssessment.objects.filter(compliance_assessment=audit)
+    )
+    _assign(audit, "one@queries.test", "submitted")
+    with CaptureQueriesContext(connection) as one_respondent:
+        questionnaire_submissions(audit, assessments, dt_timezone.utc)
+
+    _assign(audit, "two@queries.test", "submitted")
+    _assign(audit, "three@queries.test", "submitted")
+    with CaptureQueriesContext(connection) as three_respondents:
+        questionnaire_submissions(audit, assessments, dt_timezone.utc)
+
+    assert len(three_respondents) == len(one_respondent)
+
+
+def _shape(value):
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(value[0])] if value else []
+    return None
+
+
+def _fill_every_loop(audit_obj):
+    """One row in each loop a template walks, so the upload check reaches them."""
+    from core.models import AppliedControl, Commitment, Evidence, Question, TaskTemplate
+
+    folder = audit_obj.folder
+    control = AppliedControl.objects.create(
+        name="Sample control", folder=folder, priority=1
+    )
+    task = TaskTemplate.objects.create(name="Sample task", folder=folder)
+    evidence = Evidence.objects.create(name="Sample evidence", folder=folder)
+    for target in (control, task):
+        Commitment.objects.create(target=target, state=Commitment.State.COMMITTED)
+    # Every row, so _shape (which reads the first) does not depend on row order.
+    for i, ra in enumerate(
+        RequirementAssessment.objects.filter(
+            compliance_assessment=audit_obj, requirement__assessable=True
+        )
+    ):
+        ra.applied_controls.add(control)
+        ra.task_templates.add(task)
+        ra.evidences.add(evidence)
+        Question.objects.create(
+            requirement_node=ra.requirement,
+            urn=f"urn:sample:question:q{i}",
+            text="Sample question",
+            type=Question.Type.TEXT,
+            folder=folder,
+        )
+    # As third-party questionnaires set it: the verdict is the auditor's.
+    audit_obj.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "hidden"},
+        "task_templates": {"auditor": "edit", "respondent": "edit"},
+    }
+    audit_obj.save()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("profile,role", TYPST_SAMPLE_READERS)
+def test_upload_samples_match_the_payload(audit, profile, role):
+    """Rewrite the samples with UPDATE_TYPST_SAMPLES=1 after a payload change."""
+    _fill_every_loop(audit)
+    payload, images = audit_context_for_typst(
+        _context(audit), audit, role, "en", profile
+    )
+    fresh = json.loads(
+        json.dumps({"payload": payload, "images": sorted(images)}, default=str)
+    )
+    path = TYPST_SAMPLE_DIR / f"{profile}_{role}.json"
+    if os.environ.get("UPDATE_TYPST_SAMPLES"):
+        path.write_text(json.dumps(fresh, indent=1, ensure_ascii=False) + "\n")
+    assert _shape(json.loads(path.read_text())) == _shape(fresh)
+
+
+@pytest.mark.parametrize(
+    "override_key,template",
+    [
+        (spec["override_key"], path.name)
+        for spec in REPORT_PROFILES.values()
+        for path in sorted(TEMPLATE_DIR.glob(f"{spec['template']}_*.typ"))
+    ],
+)
+def test_shipped_templates_pass_the_upload_check(override_key, template):
+    check_typst_override(override_key, (TEMPLATE_DIR / template).read_bytes())
+
+
+def test_upload_check_refuses_a_broken_template():
+    with pytest.raises(subprocess.CalledProcessError):
+        check_typst_override("audit_attestation", b"#data.missing.key")

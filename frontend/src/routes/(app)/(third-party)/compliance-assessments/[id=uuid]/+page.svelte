@@ -571,7 +571,7 @@
 				href: `/compliance-assessments/${id}/export/posture-pdf?profile=full`,
 				testId: 'export-option-posture-pdf'
 			},
-			{
+			(isInternal || compliance_assessment.attestation_ready) && {
 				titleKey: 'exportAuditAttestation',
 				descriptionKey: 'exportAuditAttestationDesc',
 				format: 'PDF' as const,
@@ -587,7 +587,7 @@
 						testId: `export-option-${frameworkExport.ref_id}`
 					}))
 				: []),
-			{
+			isInternal && {
 				titleKey: 'exportBundleWithEvidences',
 				descriptionKey: 'exportBundleWithEvidencesDesc',
 				format: 'ZIP' as const,

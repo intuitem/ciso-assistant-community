@@ -111,7 +111,7 @@ GLPI refuses to call addresses it considers unsafe, which includes private netwo
 
 ## What happens once configured
 
-* **Creating an applied control:** open the `Integrations` section at the bottom of the form, select the GLPI configuration and tick `Create remote object`. A GLPI item is created and linked.
+* **Creating an applied control:** open the `Integrations` section at the bottom of the form and select the GLPI configuration. A GLPI item is created and linked when the applied control is saved.
 * **Linking an existing item:** in the applied control's edit form, open `Integrations`, select the GLPI configuration and pick the item. You can search by name or by GLPI id. Items in the trash and items already linked are not offered. Linking copies nothing in either direction: from then on, each side follows the other's changes.
 * **Updating an applied control** pushes the changed fields to the linked item.
 * **Updating the item in GLPI** updates the applied control. The webhook only signals the change: CISO Assistant then reads the item from GLPI and applies the fields that changed there since the last sync. An edit made in CISO Assistant at the same moment on another field is kept and pushed. If GLPI cannot be reached at that moment, nothing is applied and the control catches up with the next change. GLPI sends webhooks from a queue, so changes arrive with a short delay (about a minute with GLPI's default settings). If they never arrive, check that the `queuedwebhook` automatic action is enabled and running in GLPI, and look at the webhook queue.
@@ -122,7 +122,7 @@ The applied control page shows the linked GLPI item (its type and id, for exampl
 
 Asset sync works differently from applied controls:
 
-* **Every new asset is pushed.** Once the **Assets** section has a target table, creating an asset in CISO Assistant creates an item of that type in GLPI. There is no `Create remote object` checkbox.
+* **Every new asset is pushed.** Once the **Assets** section has a target table, creating an asset in CISO Assistant creates an item of that type in GLPI. There is no integration provider to select.
 * **Existing assets are pushed when a synced field changes.** Assets created before you set the table are not sent in bulk. Each one is created in GLPI the first time one of its mapped fields is edited.
 * **Linking to an existing item is API-only.** Update the asset through the API (`PATCH /api/assets/<id>/`) with `integration_config` set to the integration's ID and `remote_object_id` set to the GLPI id of the item. Later edits then update that item instead of creating a new one.
 * **Incoming sync only updates linked assets.** Changes made in GLPI are applied to the linked asset. Items created in GLPI do not create assets in CISO Assistant, so this is not an inventory import.

@@ -1,5 +1,8 @@
+import base64
 import io
+import json
 from collections import Counter
+from collections.abc import Iterable
 import multiprocessing
 import resource
 import traceback
@@ -8,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone, tzinfo
 from decimal import Decimal
 from math import ceil
 from multiprocessing.connection import Connection
+from pathlib import Path
 from typing import ClassVar
 from uuid import UUID
 
@@ -15,6 +19,7 @@ import jinja2.filters
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
+from django.db.models import Prefetch
 from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
@@ -37,10 +42,12 @@ from .framework_report import visible_layers
 from .utils import format_report_timestamp, is_field_visible_to
 
 from .models import (
+    Actor,
     AppliedControl,
     Commitment,
     ComplianceAssessment,
     RequirementAssessment,
+    RequirementAssignment,
     RequirementNode,
     TaskTemplate,
     round_score,
@@ -420,6 +427,55 @@ _ACTION_PLAN_STATUS_FILLS = {
 
 def _all_readable(obj) -> bool:
     return True
+
+
+def questionnaire_submissions(
+    audit: ComplianceAssessment,
+    assessments: Iterable[RequirementAssessment],
+    tz: tzinfo,
+) -> list[dict[str, str]]:
+    """Return the assignments of `audit` covering any of `assessments`, each with its
+    respondents, its status and, while submitted or closed, the time of its last
+    submission in `tz` (`-` otherwise).
+
+    Scoped by `assessments` so a respondent's export lists their own assignment only.
+    """
+    in_scope = {ra.id for ra in assessments}
+    submissions = []
+    for assignment in audit.requirement_assignments.prefetch_related(
+        Prefetch(
+            "actor", queryset=Actor.objects.select_related("user", "team", "entity")
+        ),
+        "requirement_assessments",
+        "events",
+    ):
+        if in_scope.isdisjoint(
+            ra.id for ra in assignment.requirement_assessments.all()
+        ):
+            continue
+        submitted_at = None
+        if assignment.status in (
+            RequirementAssignment.Status.SUBMITTED,
+            RequirementAssignment.Status.CLOSED,
+        ):
+            submitted_at = max(
+                (
+                    event.created_at
+                    for event in assignment.events.all()
+                    if event.event_type == RequirementAssignment.Status.SUBMITTED
+                ),
+                default=None,
+            )
+        submissions.append(
+            {
+                "respondents": ", ".join(
+                    str(actor) for actor in assignment.actor.all()
+                ),
+                "status_key": assignment.status,
+                "submitted_at": format_report_timestamp(submitted_at, tz),
+            }
+        )
+    return submissions
 
 
 def _report_time_context(tz: tzinfo) -> dict[str, str]:
@@ -1067,7 +1123,7 @@ def gen_audit_context(
 
         return category_result_counts
 
-    def aggregate_category_scores(data, audit, shown_layers):
+    def aggregate_category_scores(data, audit, shown_layers, assessments):
         """
         Aggregate scores per top-level category with audit.get_scores_for, so
         each category is scored like the audit's global score, and once more
@@ -1076,6 +1132,9 @@ def gen_audit_context(
         Each entry carries the `shown_layers` (implementation, documentation,
         maturity score); `average_score` is its headline, the maturity score
         when shown and the implementation score otherwise.
+
+        Only `assessments` count when given, so a respondent's totals never
+        include requirements assigned to someone else.
 
         Returns:
             tuple: the entries keyed by category URN, and the audit-wide entry
@@ -1092,11 +1151,16 @@ def gen_audit_context(
             if "maturity_score" in shown_layers
             else "implementation_score"
         )
-        ras_by_urn = {
-            ra.requirement.urn: ra
-            for ra in RequirementAssessment.objects.filter(
+        pool = (
+            RequirementAssessment.objects.filter(
                 compliance_assessment=audit, requirement__assessable=True
             ).select_related("requirement", "compliance_assessment")
+            if assessments is None
+            else [ra for ra in assessments if ra.requirement.assessable]
+        )
+        ras_by_urn = {
+            ra.requirement.urn: ra
+            for ra in pool
             if not ig or ig & set(ra.requirement.implementation_groups or [])
         }
 
@@ -1233,7 +1297,7 @@ def gen_audit_context(
         visible_layers(audit, "auditor") if score_layers is None else score_layers,
     )
     category_scores, overall_scores = aggregate_category_scores(
-        tree, audit, shown_layers
+        tree, audit, shown_layers, assessments
     )
 
     max_score = next(
@@ -1591,7 +1655,7 @@ def gen_audit_context(
         "audit": _build_safe_audit_context(audit),
         # Traceability on the cover: which render, of which audit.
         **_report_time_context(tz),
-        "contributors": f"{authors}\n{reviewers}",
+        "contributors": "\n".join(names for names in (authors, reviewers) if names),
         "req": aggregated,
         "compliance_donut": donut_buffer,
         "completion_bar": completion_bar_buffer,
@@ -1820,7 +1884,6 @@ REPORT_PROFILES = {
         "override_key": "audit_posture",
         # The reader's own role still applies on top; this is the ceiling.
         "role": "auditor",
-        "discloses": (),
         "sections": (
             "summary",
             "charts",
@@ -1838,11 +1901,8 @@ REPORT_PROFILES = {
         "template": "attestation",
         "override_key": "audit_attestation",
         "role": "respondent",
-        # The questionnaire deliberately withholds the auditor's verdict while the
-        # respondent is answering (THIRD_PARTY_VISIBILITY marks `result` auditor-only).
-        # The attestation exists to state that verdict for agreement, so it is
-        # disclosed back — explicitly and in one place, rather than by a parallel
-        # redaction list that could drift from the audit's own configuration.
+        # Shown only when an auditor issues it: a respondent's own download keeps
+        # the audit's respondent visibility.
         "discloses": ("result",),
         # A record of what was recorded, not an analysis: no aggregate counts,
         # percentages, drift tallies or charts — the same content selection as the
@@ -1850,6 +1910,7 @@ REPORT_PROFILES = {
         # is on them.
         "sections": (
             "scope",
+            "submissions",
             "requirements",
             "answers",
             "commitments",
@@ -1858,6 +1919,32 @@ REPORT_PROFILES = {
         ),
     },
 }
+
+# One payload per (profile, reader role), regenerated by test_audit_typst_pdf.py.
+TYPST_SAMPLE_DIR = Path(__file__).resolve().parent / "typst" / "samples"
+TYPST_SAMPLE_READERS = (
+    ("full", "auditor"),
+    ("full", "respondent"),
+    ("attestation", "auditor"),
+    ("attestation", "respondent"),
+)
+_BLANK_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+)
+
+
+def check_typst_override(override_key, source):
+    """Compile a custom template against the sample payloads of every report it
+    overrides; raises the compile error so an upload can be refused."""
+    from core.typst_render import render_pdf
+
+    for profile, role in TYPST_SAMPLE_READERS:
+        if REPORT_PROFILES[profile]["override_key"] != override_key:
+            continue
+        sample = json.loads((TYPST_SAMPLE_DIR / f"{profile}_{role}.json").read_text())
+        images = dict.fromkeys(sample["images"], _BLANK_PNG)
+        render_pdf("", sample["payload"], images=images, source=source)
+
 
 # Template chrome, keyed the way `frontend/messages/*.json` keys it so this can be
 # swapped for the shared catalog without touching the template. English literals
@@ -2004,6 +2091,24 @@ def report_reader_role(role, profile):
     return "respondent" if "respondent" in (role, spec["role"]) else "auditor"
 
 
+def redact_docx_context(context, audit, role, lang, assessments, readable):
+    """`gen_audit_context` output with what `role` may not read emptied, as
+    `audit_context_for_typst` drops it. Emptied rather than dropped: the Word
+    template reads `req.total` and the like unguarded."""
+    payload, images = audit_context_for_typst(
+        context, audit, role, lang, assessments=assessments, readable=readable
+    )
+    redacted = {}
+    for key, value in context.items():
+        if key in AUDIT_CHART_KEYS:
+            redacted[key] = value if f"{key}.png" in images else None
+        elif key in payload:
+            redacted[key] = payload[key]
+        else:
+            redacted[key] = type(value)() if isinstance(value, (dict, list)) else ""
+    return redacted
+
+
 def _implementation_only(entry):
     """A score entry without the documentation and maturity scores, headlined
     by the implementation score."""
@@ -2024,6 +2129,7 @@ def audit_context_for_typst(
     profile="full",
     assessments=None,
     readable=_all_readable,
+    tz: tzinfo = timezone.utc,
 ):
     """Split `gen_audit_context` output into a JSON payload and chart images.
 
@@ -2042,15 +2148,12 @@ def audit_context_for_typst(
         for field in _REDACTABLE_RA_FIELDS
         if not is_field_visible_to(audit, field, effective_role)
     }
-    # Disclose only what the auditor themselves can see: a field the *framework*
-    # hides from everyone (a maturity questionnaire that does not use `result`, say)
-    # is a stronger statement than the third-party base's auditor-only default, and
-    # the external copy must never show more than the internal one.
-    hidden -= {
-        field
-        for field in spec["discloses"]
-        if is_field_visible_to(audit, field, "auditor")
-    }
+    if role == "auditor":
+        hidden -= {
+            field
+            for field in spec.get("discloses", ())
+            if is_field_visible_to(audit, field, "auditor")
+        }
     if hidden:
         dropped = hidden | {
             key for field in hidden for key in _RA_DERIVED_KEYS.get(field, ())
@@ -2060,6 +2163,9 @@ def audit_context_for_typst(
             for ra in payload.get("requirement_assessments", [])
         ]
     payload["hidden_fields"] = sorted(hidden)
+    if effective_role == "respondent":
+        # Author and reviewer emails are internal.
+        payload["contributors"] = ""
 
     # The context's headline is the maturity score when it was built for a
     # reader who sees the documentation score (gen_audit_context's
@@ -2104,6 +2210,15 @@ def audit_context_for_typst(
         )
         payload["commitments"] = commitments
         payload["tasks"] = tasks
+
+    if "submissions" in spec["sections"]:
+        payload["submissions"] = questionnaire_submissions(
+            audit,
+            audit.get_requirement_assessments(include_non_assessable=True)
+            if assessments is None
+            else assessments,
+            tz,
+        )
 
     if "charts" not in spec["sections"]:
         images = {}

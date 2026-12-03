@@ -839,6 +839,8 @@
 	"blocker": "Bloqueador",
 	"createUser": "Crear usuario",
 	"createUserHelpText": "Crear o vincular un usuario de terceros al representante en función del correo electrónico",
+	"preferredRepresentative": "Representante preferente",
+	"preferredRepresentativeHelpText": "Preseleccionado como responsable de las tareas creadas en el espacio de trabajo de este tercero. Si ninguno de sus encuestados es preferente, se preseleccionan todos.",
 	"nameDuplicate": "El nombre ya existe",
 	"noAnswer": "No hay respuesta",
 	"clearAnswer": "Limpiar respuesta",
@@ -1576,8 +1578,6 @@
 	"createComplianceAssessment": "Aún no tiene auditorías o no tiene acceso a ellas.",
 	"createIncident": "Crear incidente",
 	"createIncidents": "Cree incidentes para ver análisis",
-	"createRemoteObject": "Crear objeto remoto",
-	"createRemoteObjectHelpText": "Cuando está habilitado, se creará un objeto correspondiente en el servicio de terceros cuando se cree este elemento.",
 	"createRiskAssessment": "Iniciar también una evaluación de riesgos",
 	"createWebhookEndpoint": "Crear punto de conexión de webhook",
 	"createdUserWillHaveNoRights": "Los usuarios no tienen permisos predeterminados; recuerde editar sus grupos de usuarios",
@@ -2023,6 +2023,7 @@
 	"insights": "Perspectivas",
 	"integrationProvider": "Proveedor de integración",
 	"integrationProviderHelpText": "Seleccione el proveedor de integración para configurar la sincronización a nivel de objeto",
+	"integrationProviderCreateHelpText": "Seleccione el proveedor de integración. Al guardar este elemento, se creará realmente un objeto correspondiente (p. ej., una incidencia de Jira) en el proveedor.",
 	"integrations": "Integraciones",
 	"internal": "Interno",
 	"internalProcesses": "Procesos internos",
@@ -4018,5 +4019,7 @@
 	"searchPagesAndObjects": "Buscar páginas y objetos...",
 	"viewAll": "Ver todo",
 	"briefingOfAssessedRequirements": "de {total} requisitos evaluados",
-	"briefingPartialCount": "{count} parciales"
+	"briefingPartialCount": "{count} parciales",
+	"onlyTheReviewerCanDoThis": "Solo el revisor puede realizar este paso",
+	"commitmentChangedMeanwhile": "Este compromiso cambió mientras tanto: recargue la página para ver su estado actual"
 }
