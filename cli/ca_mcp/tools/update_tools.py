@@ -49,6 +49,7 @@ from .write_tools import (
     _advisory_source,
     _invalid_advisory_source_error,
     _enrich_advisory,
+    _is_enrichable,
 )
 
 
@@ -1999,6 +2000,9 @@ async def update_security_advisory(
         if canonical is None:
             return _invalid_advisory_source_error(source)
         source = canonical
+    if _is_enrichable(ref_id):
+        # The backend enrich action checks the prefix case-sensitively.
+        ref_id = ref_id.strip().upper()
     try:
         from ..resolvers import resolve_security_advisory_id
 

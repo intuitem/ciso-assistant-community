@@ -74,7 +74,24 @@ class TestResolveSecurityAdvisoryId:
     def test_falls_back_to_name(self):
         results = [{"id": UUID_C, "ref_id": "CVE-2021-44228", "name": "Log4Shell"}]
         with patch.object(resolvers, "fetch_all_results", return_value=(results, None)):
-            assert resolvers.resolve_security_advisory_id("log4shell") == UUID_C
+            assert resolvers.resolve_security_advisory_id("Log4Shell") == UUID_C
+
+    @pytest.mark.parametrize("ref", ["INTERNAL-A", "log4shell"])
+    def test_a_case_only_variant_of_a_custom_reference_is_not_matched(self, ref):
+        results = [{"id": UUID_A, "ref_id": "INTERNAL-a", "name": "Log4Shell"}]
+        with (
+            patch.object(resolvers, "fetch_all_results", return_value=(results, None)),
+            pytest.raises(ValueError, match="not found"),
+        ):
+            resolvers.resolve_security_advisory_id(ref)
+
+    def test_an_exact_match_wins_over_a_case_variant(self):
+        results = [
+            {"id": UUID_A, "ref_id": "cve-2021-44228", "name": "lower"},
+            {"id": UUID_B, "ref_id": "CVE-2021-44228", "name": "upper"},
+        ]
+        with patch.object(resolvers, "fetch_all_results", return_value=(results, None)):
+            assert resolvers.resolve_security_advisory_id("CVE-2021-44228") == UUID_B
 
     def test_not_found(self):
         results = [{"id": UUID_A, "ref_id": "CVE-2021-442", "name": "x"}]
@@ -185,6 +202,35 @@ class TestGetSecurityAdvisory:
         assert "**Labels:** internet-facing" in result
         assert "(showing 1 of 150; use get_vulnerabilities to list all)" in result
 
+    @pytest.mark.parametrize(
+        "linked,shown",
+        [
+            (ConnectionError("network down"), "could not be retrieved (network down)"),
+            (_response(500, text="boom"), "could not be retrieved (HTTP 500)"),
+        ],
+        ids=["raises", "http-error"],
+    )
+    def test_a_failed_linked_lookup_keeps_the_details(self, linked, shown):
+        advisory = {"id": UUID_A, "ref_id": "CVE-2021-44228", "cvss_base_score": "10.0"}
+
+        def fake_get(endpoint, params=None):
+            if endpoint == f"/security-advisories/{UUID_A}/":
+                return _response(200, advisory)
+            if isinstance(linked, Exception):
+                raise linked
+            return linked
+
+        with (
+            patch.object(
+                resolvers, "resolve_security_advisory_id", return_value=UUID_A
+            ),
+            patch.object(read_tools, "make_get_request", side_effect=fake_get),
+        ):
+            result = run(read_tools.get_security_advisory("CVE-2021-44228"))
+
+        assert "**CVSS base score:** 10.0" in result
+        assert f"**Linked vulnerabilities:** {shown}" in result
+
 
 # ---------------------------------------------------------------------------
 # Create (+ enrich)
@@ -250,6 +296,19 @@ class TestCreateSecurityAdvisory:
         ]
         assert "Created security advisory: CVE-2021-44228" in result
         assert "Enriched from NVD/EUVD: description, cvss_base_score" in result
+
+    def test_no_enrichment_without_the_update_action(self):
+        with (
+            _posts(_created()) as post,
+            patch.object(write_tools.actions, "allows", return_value=False) as allows,
+        ):
+            result = run(write_tools.create_security_advisory(ref_id="CVE-2026-1234"))
+        allows.assert_called_once_with(write_tools.actions.UPDATE)
+        assert post.call_count == 1
+        assert result.startswith(
+            f"Created security advisory: CVE-2026-1234 (ID: {UUID_A})"
+        )
+        assert "enrichment skipped" in result
 
     def test_lower_case_cve_id_is_upper_cased(self):
         ok = _response(200, {"updated": ["description"]})
@@ -338,6 +397,28 @@ class TestUpdateSecurityAdvisory:
             {"cvss_base_score": 7.5},
         )
         assert result == f"Updated security advisory: CVE-1 (ID: {UUID_A})"
+
+    @pytest.mark.parametrize(
+        "given,sent",
+        [
+            (" cve-2021-44228 ", "CVE-2021-44228"),
+            ("euvd-2025-1", "EUVD-2025-1"),
+            ("internal-a", "internal-a"),
+        ],
+    )
+    def test_a_public_ref_id_is_upper_cased(self, given, sent):
+        with (
+            patch.object(
+                resolvers, "resolve_security_advisory_id", return_value=UUID_A
+            ),
+            patch.object(
+                update_tools,
+                "make_patch_request",
+                return_value=_response(200, {"id": UUID_A, "ref_id": sent}),
+            ) as patch_req,
+        ):
+            run(update_tools.update_security_advisory(UUID_A, ref_id=given))
+        assert patch_req.call_args.args[1] == {"ref_id": sent}
 
     def test_nothing_to_update_makes_no_call(self):
         with (
@@ -551,3 +632,21 @@ def test_tool_annotations(name, read_only, destructive, idempotent):
     assert hints.read_only_hint is read_only
     assert hints.destructive_hint is destructive
     assert hints.idempotent_hint is idempotent
+
+
+@pytest.mark.parametrize(
+    "token,allowed",
+    [
+        (None, True),
+        (type("T", (), {"claims": {"actions": ["create", "update"]}})(), True),
+        (type("T", (), {"claims": {"actions": ["create"]}})(), False),
+    ],
+    ids=["local", "granted", "not-granted"],
+)
+def test_allows_restricts_only_token_connections(token, allowed):
+    from ca_mcp import actions
+
+    with patch(
+        "mcp.server.auth.middleware.auth_context.get_access_token", return_value=token
+    ):
+        assert actions.allows(actions.UPDATE) is allowed

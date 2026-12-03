@@ -490,12 +490,17 @@ def resolve_vulnerability_id(vulnerability_name_or_id: str) -> str:
     return str(vulnerabilities[0]["id"])
 
 
+PUBLIC_ADVISORY_PREFIXES = ("CVE-", "EUVD-", "GHSA-")
+
+
 def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
     """Resolve a security advisory UUID, ref_id (e.g. CVE-2021-44228) or name.
 
     The advisory API has no name/ref_id filter, so the lookup goes through
-    `search` and keeps only exact (case-insensitive) matches: ref_id first,
-    then name.
+    `search` and keeps only exact matches: ref_id first, then name. Case is
+    ignored only for a public identifier (CVE-, EUVD-, GHSA-), whose case
+    carries no meaning; any other reference must match exactly, so that a
+    case-only variant never resolves to another advisory.
     """
     if _is_uuid(advisory_ref_or_id):
         return advisory_ref_or_id
@@ -513,11 +518,18 @@ def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
     if error:
         raise ValueError(f"Security advisory '{ref}' API error: {error}")
 
-    wanted = ref.casefold()
-    for key in ("ref_id", "name"):
-        matches = [
-            a for a in advisories or [] if str(a.get(key) or "").casefold() == wanted
-        ]
+    def exact(key):
+        return lambda a: str(a.get(key) or "") == ref
+
+    def ref_id_ignoring_case(a):
+        return str(a.get("ref_id") or "").casefold() == ref.casefold()
+
+    rules = [exact("ref_id"), exact("name")]
+    if ref.upper().startswith(PUBLIC_ADVISORY_PREFIXES):
+        rules.append(ref_id_ignoring_case)
+
+    for rule in rules:
+        matches = [a for a in advisories or [] if rule(a)]
         if len(matches) == 1:
             return str(matches[0]["id"])
         if len(matches) > 1:

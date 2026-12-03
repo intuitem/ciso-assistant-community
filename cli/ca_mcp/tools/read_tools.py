@@ -2081,10 +2081,20 @@ async def get_security_advisory(advisory_id: str):
                 src = ref.get("source") if isinstance(ref, dict) else None
                 result += f"- {url}" + (f" ({src})" if src else "") + "\n"
 
-        linked = make_get_request(
-            "/vulnerabilities/", params={"security_advisories": resolved_id}
-        )
-        if linked.status_code == 200:
+        # A failed secondary lookup must not discard the advisory read above.
+        try:
+            linked = make_get_request(
+                "/vulnerabilities/", params={"security_advisories": resolved_id}
+            )
+        except Exception as e:
+            linked = None
+            result += f"**Linked vulnerabilities:** could not be retrieved ({e})\n"
+        if linked is not None and linked.status_code != 200:
+            result += (
+                "**Linked vulnerabilities:** could not be retrieved "
+                f"(HTTP {linked.status_code})\n"
+            )
+        elif linked is not None:
             vulns = get_paginated_results(linked.json())
             if vulns:
                 result += "**Linked vulnerabilities:**\n"
