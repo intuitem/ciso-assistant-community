@@ -343,9 +343,29 @@ def living_service(asset, quick_form=None):
 
     if quick_form is None and (framing := _last_framing(asset)):
         quick_form = framing.quick_form
-    return (
+    service = (
         _last_written(AssetRiskAssessmentTarget.key, asset, RiskAssessment, quick_form),
         _last_written(AssetAuditTarget.key, asset, ComplianceAssessment, quick_form),
+    )
+    if quick_form is None and service == (None, None):
+        # Not framed here: maybe synced from MonServiceSécurisé.
+        service = _synced_service(asset)
+    return service
+
+
+def _synced_service(asset):
+    from core.models import ComplianceAssessment, RiskAssessment
+    from integrations.models import SyncMapping
+
+    mapping = SyncMapping.objects.filter(
+        content_type=ContentType.objects.get_for_model(asset),
+        local_object_id=asset.pk,
+        configuration__provider__name="mss",
+    ).first()
+    data = (mapping.remote_data or {}) if mapping else {}
+    return (
+        RiskAssessment.objects.filter(pk=data.get("risk_assessment")).first(),
+        ComplianceAssessment.objects.filter(pk=data.get("audit")).first(),
     )
 
 

@@ -2,6 +2,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from . import views
+from .mss import views as mss_views
 
 app_name = "integrations"
 
@@ -32,6 +33,17 @@ urlpatterns = [
         "sync-mappings/<uuid:pk>/",
         views.SyncMappingDeleteView.as_view(),
         name="sync-mapping-delete",
+    ),
+    path("mss/assets/<uuid:pk>/", mss_views.AssetMSSView.as_view(), name="mss-asset"),
+    path(
+        "mss/assets/<uuid:pk>/preview/",
+        mss_views.AssetMSSPreviewView.as_view(),
+        name="mss-asset-preview",
+    ),
+    path(
+        "mss/assets/<uuid:pk>/apply/",
+        mss_views.AssetMSSApplyView.as_view(),
+        name="mss-asset-apply",
     ),
     path("", include(router.urls)),
 ]

@@ -2,6 +2,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import AssessmentJourneyCard from '#lib/components/Assets/AssessmentJourneyCard.svelte';
+	import MSSSyncPanel from '#lib/components/Assets/MSSSyncPanel.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { complianceResultColorMap } from '#lib/utils/constants.js';
 	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
@@ -188,6 +189,8 @@
 	{/if}
 
 	<h3 class="font-semibold text-sm pt-2">{m.theService()}</h3>
+
+	<MSSSyncPanel {assetId} />
 
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 		<section class="card p-4 border border-surface-200-800 space-y-2">

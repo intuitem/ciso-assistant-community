@@ -2561,6 +2561,13 @@ def startup(sender=None, **kwargs):
         )
     except Exception as e:
         logger.error("Error creating GLPI IntegrationProvider", exc_info=True)
+    try:
+        IntegrationProvider.objects.get_or_create(
+            name="mss",
+            defaults={"provider_type": IntegrationProvider.ProviderType.GRC},
+        )
+    except Exception as e:
+        logger.error("Error creating mss IntegrationProvider", exc_info=True)
 
     call_command("storelibraries")
     call_command("autoloadlibraries")

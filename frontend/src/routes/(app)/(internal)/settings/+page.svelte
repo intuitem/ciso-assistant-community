@@ -10,6 +10,7 @@
 	import VulnerabilitySlaSettings from '#lib/components/Settings/VulnerabilitySlaSettings.svelte';
 	import SecIntelFeedsSettings from '#lib/components/Settings/SecIntelFeedsSettings.svelte';
 	import MailerSettings from '#lib/components/Settings/MailerSettings.svelte';
+	import MSSSettings from '#lib/components/Settings/MSSSettings.svelte';
 
 	import { goto } from '$app/navigation';
 
@@ -43,6 +44,12 @@
 		<Tabs.Trigger value="secIntelFeeds"
 			><i class="fa-solid fa-satellite-dish"></i> {m.secIntelFeeds()}</Tabs.Trigger
 		>
+		<!-- Same switches as the Accreditations menu entry. -->
+		{#if page.data?.featureflags?.project_management && (page.data?.featureflags?.accreditations ?? true)}
+			<Tabs.Trigger value="mss"
+				><i class="fa-solid fa-shield-halved"></i> {m.monServiceSecurise()}</Tabs.Trigger
+			>
+		{/if}
 		{#if data.mailerSettings}
 			<Tabs.Trigger value="mailer"><i class="fa-solid fa-envelope"></i> {m.mailer()}</Tabs.Trigger>
 		{/if}
@@ -99,4 +106,9 @@
 	<Tabs.Content value="secIntelFeeds">
 		<SecIntelFeedsSettings {data} />
 	</Tabs.Content>
+	{#if page.data?.featureflags?.project_management && (page.data?.featureflags?.accreditations ?? true)}
+		<Tabs.Content value="mss">
+			<MSSSettings />
+		</Tabs.Content>
+	{/if}
 </Tabs>
