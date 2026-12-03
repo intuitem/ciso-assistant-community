@@ -1743,6 +1743,7 @@ async def get_vulnerabilities(
     ordering: str = None,
     limit: int = None,
     offset: int = None,
+    security_advisory: str = None,
 ):
     """List vulnerabilities with optional filters
 
@@ -1753,9 +1754,10 @@ async def get_vulnerabilities(
         sla: Filter by SLA state, comma-separated for several: overdue | today | caution | on track | excepted | resolved
         search: Search term to filter results
         ordering: Field to order by, '-' prefix for descending; 'state' lists the most urgent SLA first
+        security_advisory: Only vulnerabilities linked to this advisory (UUID, ref_id e.g. 'CVE-2021-44228', or name)
     """
     try:
-        from ..resolvers import resolve_folder_id
+        from ..resolvers import resolve_folder_id, resolve_security_advisory_id
 
         params = {}
         filters = {}
@@ -1775,6 +1777,11 @@ async def get_vulnerabilities(
         if search:
             params["search"] = search
             filters["search"] = search
+        if security_advisory:
+            params["security_advisories"] = resolve_security_advisory_id(
+                security_advisory
+            )
+            filters["security_advisory"] = security_advisory
         if ordering:
             params["ordering"] = ordering
 
@@ -2058,6 +2065,10 @@ async def get_security_advisory(advisory_id: str):
         )
         result += f"**Actively exploited:** {_advisory_exploited(adv)}\n"
         result += f"**Folder:** {_folder_label(adv.get('folder'))}\n"
+        if adv.get("provider"):
+            result += f"**Provider:** {adv['provider']}\n"
+        if adv.get("annotation"):
+            result += f"**Annotation:** {adv['annotation']}\n"
 
         library = adv.get("library")
         if library:
@@ -2103,8 +2114,9 @@ async def get_security_advisory(advisory_id: str):
                 total = getattr(vulns, "total", None)
                 if total is not None and total > len(vulns):
                     result += (
-                        f"(showing {len(vulns)} of {total}; use get_vulnerabilities "
-                        "to list all)\n"
+                        f"(showing {len(vulns)} of {total}; use get_vulnerabilities"
+                        f"(security_advisory='{resolved_id}', offset=...) to list "
+                        "the rest)\n"
                     )
             else:
                 result += "**Linked vulnerabilities:** none\n"

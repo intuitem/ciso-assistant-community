@@ -31,6 +31,8 @@ from ..resolvers import (
     resolve_in_folder_or_global,
     parse_duration,
     resolve_vulnerability_id,
+    canonical_advisory_ref,
+    public_advisory_source,
 )
 from ..config import GLOBAL_FOLDER_ID
 from ..utils.response_formatter import (
@@ -1794,8 +1796,9 @@ async def create_vulnerability(
 # Backend sec_intel.models.SecurityAdvisory.Source
 ADVISORY_SOURCES = ("CVE", "EUVD", "GHSA", "other")
 
-# ref_id prefixes the backend enrich action can look up (NVD, then ENISA EUVD).
-ENRICHABLE_PREFIXES = ("CVE-", "EUVD-")
+# Sources of the identifiers the backend enrich action can look up: NVD for a
+# CVE id, ENISA for an EUVD id.
+ENRICHABLE_SOURCES = ("CVE", "EUVD")
 
 
 def _advisory_source(value):
@@ -1815,9 +1818,50 @@ def _invalid_advisory_source_error(value) -> str:
 
 
 def _is_enrichable(ref_id) -> bool:
-    return isinstance(ref_id, str) and ref_id.strip().upper().startswith(
-        ENRICHABLE_PREFIXES
+    """A full CVE or EUVD identifier; a custom reference that only shares the
+    prefix (CVE-INTERNAL-A) is not looked up."""
+    return public_advisory_source(ref_id) in ENRICHABLE_SOURCES
+
+
+def _enrich_source_mismatch(ref_id, source):
+    """Error when an explicit source contradicts the identifier: the backend
+    looks an advisory up in EUVD only when its source is EUVD, and in NVD
+    otherwise, so enrichment would fail after the advisory is created."""
+    id_source = public_advisory_source(ref_id)
+    if id_source not in ENRICHABLE_SOURCES or source is None:
+        return None
+    if (id_source == "EUVD") == (source == "EUVD"):
+        return None
+    return (
+        f"Error: source '{source}' does not match ref_id '{ref_id}', so its "
+        f"enrichment would fail. Use source='{id_source}', or enrich=False to "
+        "keep this source without enrichment."
     )
+
+
+def _check_advisory_links(aliases, references):
+    """Error for alias/reference entries the backend would store but never show
+    back: it reads aliases from source+id and references from url, so the
+    {"str": ...} entries a read returns must not be sent as they are."""
+    for alias in aliases or []:
+        if not (
+            isinstance(alias, dict)
+            and str(alias.get("source") or "").strip()
+            and str(alias.get("id") or "").strip()
+        ):
+            return (
+                f"Error: invalid alias {alias!r}: each alias must be "
+                '{"source": "...", "id": "..."}'
+            )
+    for reference in references or []:
+        if not (
+            isinstance(reference, dict) and str(reference.get("url") or "").strip()
+        ):
+            return (
+                f"Error: invalid reference {reference!r}: each reference must be "
+                '{"url": "https://...", "source": "..."}'
+            )
+    return None
 
 
 def _enrichment_unavailable(reason: str) -> str:
@@ -1887,7 +1931,7 @@ async def create_security_advisory(
         ref_id: Advisory identifier (e.g. 'CVE-2021-44228', 'EUVD-2025-1234', 'GHSA-xxxx-xxxx-xxxx')
         name: Display name (defaults to ref_id)
         description: Description
-        source: CVE | EUVD | GHSA | other (defaults to EUVD for an EUVD- ref_id, else CVE)
+        source: CVE | EUVD | GHSA | other (defaults to the ref_id's own source for a CVE, EUVD or GHSA id, else CVE)
         aliases: List of {"source": "GHSA", "id": "GHSA-..."} objects
         references: List of {"url": "https://...", "source": "..."} objects
         published_date: Publication date (YYYY-MM-DD)
@@ -1906,17 +1950,23 @@ async def create_security_advisory(
         if canonical is None:
             return _invalid_advisory_source_error(source)
         source = canonical
+    # The backend enrich action checks the identifier prefix case-sensitively.
+    ref_id = canonical_advisory_ref(ref_id)
+    if enrich:
+        mismatch = _enrich_source_mismatch(ref_id, source)
+        if mismatch:
+            return mismatch
+    invalid = _check_advisory_links(aliases, references)
+    if invalid:
+        return invalid
     try:
         if not folder_id and GLOBAL_FOLDER_ID:
             folder_id = GLOBAL_FOLDER_ID
 
-        if _is_enrichable(ref_id):
-            # The backend enrich action checks the prefix case-sensitively.
-            ref_id = ref_id.strip().upper()
         payload = {"ref_id": ref_id, "name": name if name is not None else ref_id}
-        if source is None and str(ref_id or "").startswith("EUVD-"):
-            # The backend defaults to CVE, whose enrichment would refuse an EUVD id.
-            source = "EUVD"
+        if source is None:
+            # The backend defaults to CVE, even for an EUVD or GHSA id.
+            source = public_advisory_source(ref_id)
 
         for key, value in (
             ("description", description),

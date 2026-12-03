@@ -193,6 +193,8 @@ class TestGetSecurityAdvisory:
             "references": [{"str": "https://nvd.nist.gov/x", "source": "NVD"}],
             "folder": {"str": "Global"},
             "filtering_labels": [{"id": UUID_C, "str": "internet-facing"}],
+            "provider": "NVD",
+            "annotation": "Patched upstream in 2.17",
         }
         vulns = {"count": 150, "results": [{"id": UUID_B, "name": "Log4j on web01"}]}
 
@@ -216,7 +218,12 @@ class TestGetSecurityAdvisory:
         assert "https://nvd.nist.gov/x (NVD)" in result
         assert f"Log4j on web01 (ID: {UUID_B})" in result
         assert "**Labels:** internet-facing" in result
-        assert "(showing 1 of 150; use get_vulnerabilities to list all)" in result
+        assert "**Provider:** NVD" in result
+        assert "**Annotation:** Patched upstream in 2.17" in result
+        assert (
+            "(showing 1 of 150; use get_vulnerabilities"
+            f"(security_advisory='{UUID_A}', offset=...) to list the rest)" in result
+        )
 
     @pytest.mark.parametrize(
         "linked,shown",
@@ -335,6 +342,60 @@ class TestCreateSecurityAdvisory:
         assert payload["name"] == "CVE-2021-44228"
         assert post.call_args_list[1].args[0] == ENRICH_PATH
 
+    def test_a_custom_reference_with_a_public_prefix_is_kept_as_is(self):
+        with _posts(_created("cve-internal-a")) as post:
+            run(write_tools.create_security_advisory(ref_id="cve-internal-a"))
+        assert post.call_count == 1  # not an NVD id: no enrichment
+        payload = post.call_args.args[1]
+        assert payload["ref_id"] == "cve-internal-a"
+        assert "source" not in payload
+
+    def test_a_ghsa_id_defaults_to_the_ghsa_source(self):
+        with _posts(_created("GHSA-jfh8-c2jp-5v3q")) as post:
+            run(write_tools.create_security_advisory(ref_id="GHSA-jfh8-c2jp-5v3q"))
+        assert post.call_count == 1
+        assert post.call_args.args[1]["source"] == "GHSA"
+
+    @pytest.mark.parametrize(
+        "ref_id,source,expected",
+        [("CVE-2021-44228", "EUVD", "CVE"), ("EUVD-2025-1", "CVE", "EUVD")],
+    )
+    def test_a_source_contradicting_the_id_is_refused_before_creation(
+        self, ref_id, source, expected
+    ):
+        with patch.object(write_tools, "make_post_request") as post:
+            result = run(
+                write_tools.create_security_advisory(ref_id=ref_id, source=source)
+            )
+        post.assert_not_called()
+        assert result.startswith(f"Error: source '{source}' does not match")
+        assert f"source='{expected}'" in result
+
+    def test_a_contradicting_source_is_kept_without_enrichment(self):
+        with _posts(_created()) as post:
+            run(
+                write_tools.create_security_advisory(
+                    ref_id="CVE-2026-1234", source="EUVD", enrich=False
+                )
+            )
+        assert post.call_count == 1
+        assert post.call_args.args[1]["source"] == "EUVD"
+
+    @pytest.mark.parametrize(
+        "kwargs,error",
+        [
+            ({"aliases": [{"str": "GHSA: GHSA-1"}]}, "invalid alias"),
+            ({"aliases": [{"source": "GHSA"}]}, "invalid alias"),
+            ({"references": [{"str": "https://x"}]}, "invalid reference"),
+            ({"references": ["https://x"]}, "invalid reference"),
+        ],
+    )
+    def test_read_back_alias_and_reference_shapes_are_refused(self, kwargs, error):
+        with patch.object(write_tools, "make_post_request") as post:
+            result = run(write_tools.create_security_advisory(ref_id="X-1", **kwargs))
+        post.assert_not_called()
+        assert result.startswith(f"Error: {error}")
+
     def test_euvd_ref_id_defaults_to_the_euvd_source(self):
         ok = _response(200, {"updated": ["description"]})
         with _posts(_created("EUVD-2025-1"), ok) as post:
@@ -420,6 +481,8 @@ class TestUpdateSecurityAdvisory:
             (" cve-2021-44228 ", "CVE-2021-44228"),
             ("euvd-2025-1", "EUVD-2025-1"),
             ("internal-a", "internal-a"),
+            ("cve-internal-a", "cve-internal-a"),
+            ("ghsa-JFH8-C2JP-5V3Q", "GHSA-jfh8-c2jp-5v3q"),
         ],
     )
     def test_a_public_ref_id_is_upper_cased(self, given, sent):
@@ -435,6 +498,16 @@ class TestUpdateSecurityAdvisory:
         ):
             run(update_tools.update_security_advisory(UUID_A, ref_id=given))
         assert patch_req.call_args.args[1] == {"ref_id": sent}
+
+    def test_a_read_back_alias_is_refused_on_update(self):
+        with patch.object(update_tools, "make_patch_request") as patch_req:
+            result = run(
+                update_tools.update_security_advisory(
+                    UUID_A, aliases=[{"str": "GHSA: GHSA-1"}]
+                )
+            )
+        patch_req.assert_not_called()
+        assert result.startswith("Error: invalid alias")
 
     def test_nothing_to_update_makes_no_call(self):
         with (
@@ -666,3 +739,14 @@ def test_allows_restricts_only_token_connections(token, allowed):
         "mcp.server.auth.middleware.auth_context.get_access_token", return_value=token
     ):
         assert actions.allows(actions.UPDATE) is allowed
+
+
+def test_get_vulnerabilities_filters_by_advisory():
+    with (
+        patch.object(resolvers, "resolve_security_advisory_id", return_value=UUID_A),
+        patch.object(
+            read_tools, "make_get_request", return_value=_response(200, {"results": []})
+        ) as get,
+    ):
+        run(read_tools.get_vulnerabilities(security_advisory="CVE-2021-44228"))
+    assert get.call_args.kwargs["params"] == {"security_advisories": UUID_A}

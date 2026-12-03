@@ -493,10 +493,34 @@ def resolve_vulnerability_id(vulnerability_name_or_id: str) -> str:
 # Public advisory identifiers, whose case carries no meaning: CVE-2021-44228,
 # EUVD-2025-12345, GHSA-jfh8-c2jp-5v3q. Matched in full, never by prefix alone,
 # so a custom reference such as CVE-INTERNAL-A still needs an exact match.
-PUBLIC_ADVISORY_ID = re.compile(
-    r"CVE-\d{4}-\d{4,}|EUVD-\d{4}-\d+|GHSA(-[23456789cfghjmpqrvwx]{4}){3}",
-    re.IGNORECASE,
-)
+PUBLIC_ADVISORY_IDS = {
+    "CVE": re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE),
+    "EUVD": re.compile(r"EUVD-\d{4}-\d+", re.IGNORECASE),
+    "GHSA": re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}", re.IGNORECASE),
+}
+
+
+def public_advisory_source(ref) -> str | None:
+    """The source of a full public advisory identifier (CVE, EUVD, GHSA), or
+    None for any other reference."""
+    if not isinstance(ref, str):
+        return None
+    for source, pattern in PUBLIC_ADVISORY_IDS.items():
+        if pattern.fullmatch(ref.strip()):
+            return source
+    return None
+
+
+def canonical_advisory_ref(ref):
+    """A public identifier in its usual case (CVE-/EUVD- upper case, GHSA-
+    body lower case); any other reference is returned unchanged."""
+    source = public_advisory_source(ref)
+    if source is None:
+        return ref
+    ref = ref.strip()
+    if source == "GHSA":
+        return "GHSA" + ref[4:].lower()
+    return ref.upper()
 
 
 def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
@@ -504,7 +528,7 @@ def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
 
     The advisory API has no name/ref_id filter, so the lookup goes through
     `search` and keeps only exact matches: ref_id first, then name. Case is
-    ignored only for a full public identifier (see PUBLIC_ADVISORY_ID), whose case
+    ignored only for a full public identifier (see PUBLIC_ADVISORY_IDS), whose case
     carries no meaning; any other reference must match exactly, so that a
     case-only variant never resolves to another advisory.
     """
@@ -531,7 +555,7 @@ def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
         return str(a.get("ref_id") or "").casefold() == ref.casefold()
 
     rules = [exact("ref_id"), exact("name")]
-    if PUBLIC_ADVISORY_ID.fullmatch(ref):
+    if public_advisory_source(ref):
         rules.append(ref_id_ignoring_case)
 
     for rule in rules:

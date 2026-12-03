@@ -33,6 +33,7 @@ from ..resolvers import (
     _is_uuid,
     resolve_vulnerability_id,
     resolve_managed_document_id,
+    canonical_advisory_ref,
 )
 from .write_tools import (
     _normalize_applied_control_status,
@@ -49,7 +50,7 @@ from .write_tools import (
     _advisory_source,
     _invalid_advisory_source_error,
     _enrich_advisory,
-    _is_enrichable,
+    _check_advisory_links,
 )
 
 
@@ -2000,9 +2001,12 @@ async def update_security_advisory(
         if canonical is None:
             return _invalid_advisory_source_error(source)
         source = canonical
-    if _is_enrichable(ref_id):
-        # The backend enrich action checks the prefix case-sensitively.
-        ref_id = ref_id.strip().upper()
+    if ref_id is not None:
+        # The backend enrich action checks the identifier prefix case-sensitively.
+        ref_id = canonical_advisory_ref(ref_id)
+    invalid = _check_advisory_links(aliases, references)
+    if invalid:
+        return invalid
     try:
         from ..resolvers import resolve_security_advisory_id
 
