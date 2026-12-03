@@ -939,19 +939,20 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Typst errors only surface against real data, at render time; a
-            # failing override falls back to the default there.
             try:
                 uploaded.seek(0)
                 if is_typst:
-                    uploaded.read().decode("utf-8")
+                    from core.generators import check_typst_override
+
+                    check_typst_override(template.template_key, uploaded.read())
                 else:
                     from docxtpl import DocxTemplate
                     import io
 
                     DocxTemplate(io.BytesIO(uploaded.read()))
                 uploaded.seek(0)
-            except Exception:
+            except Exception as e:
+                logger.info("Custom template rejected at upload", error=e)
                 return Response(
                     {
                         "file": "invalidTypstTemplate"
