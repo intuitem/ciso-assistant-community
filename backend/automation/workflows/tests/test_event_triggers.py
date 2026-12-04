@@ -466,3 +466,45 @@ class TestConfigValidation:
             folder=domain,
         )
         assert "trigger_filters_out_of_scope" in codes
+
+
+@pytest.mark.django_db
+class TestTermConditions:
+    def test_document_type_matches_by_name(self, capture_runs):
+        from doc_management.models import (
+            DocumentContainer,
+            create_default_document_types,
+            resolve_document_type,
+        )
+
+        create_default_document_types()
+        policy, charter = (resolve_document_type(n) for n in ("policy", "charter"))
+        container = DocumentContainer.objects.create(
+            name="Doc", folder=Folder.get_root_folder(), document_type=policy
+        )
+        key = "documentcontainer.updated"
+        condition = {"field": "document_type", "op": "eq", "value": "policy"}
+
+        def fire(changes):
+            return dispatch_internal_event(
+                key,
+                payload(
+                    model="documentcontainer", changes=changes, object_id=container.id
+                ),
+                None,
+            )
+
+        # Live object: the term compares by name, not by its translated label.
+        make_workflow(
+            event_key=key, filters={"operator": "and", "conditions": [condition]}
+        )
+        assert len(fire({"description": ["a", "b"]})) == 1
+
+        # "Changed to": the audit diff holds the term ids.
+        Workflow.objects.all().delete()
+        make_workflow(
+            event_key=key,
+            filters={"operator": "and", "conditions": [{**condition, "changed": True}]},
+        )
+        assert len(fire({"document_type": [str(charter.id), str(policy.id)]})) == 1
+        assert not fire({"document_type": [str(policy.id), str(charter.id)]})

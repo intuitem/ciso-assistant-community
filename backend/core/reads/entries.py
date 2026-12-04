@@ -455,7 +455,7 @@ READABLE_MODELS: dict[str, ReadEntry] = {
         select_related=["document_type"],
         computed={
             "document_type": lambda c: (
-                str(c.document_type) if c.document_type_id else None
+                c.document_type.name if c.document_type_id else None
             )
         },
     ),
