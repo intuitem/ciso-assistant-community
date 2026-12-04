@@ -177,36 +177,33 @@ django_args() {
 build_frontend() {
   if [[ -n "$ENTERPRISE" ]]; then
     echo "Building the enterprise version of the frontend..."
-    cd "$APP_DIR"/enterprise/frontend || exit 1
-    make clean && make
+    IS_ENTERPRISE=true pnpm run build
   else
     echo "Building the community version of the frontend..."
-    pnpm run build
+    # Explicit, so an IS_ENTERPRISE exported in the user's shell can't leak into a community run.
+    IS_ENTERPRISE=false pnpm run build
   fi
 }
 
-# Hash the SOURCES. Hashing the overlay's `.build/` instead would compare a build against
-# itself: it only changes once a build has run, so every source edit after the first build
-# looked unchanged and the enterprise tests silently ran against stale code.
+# Hash the SOURCES plus the edition. Both editions build into the same `frontend/build/`, so
+# without the edition in the hash, switching between `-e` and a community run would skip the
+# rebuild and test the other edition's build.
 compute_frontend_hash() {
   local sources=("$APP_DIR"/frontend/{src,messages})
-  if [[ -n "$ENTERPRISE" ]]; then
-    sources+=("$APP_DIR"/enterprise/frontend/src)
-  fi
   # app.css and app.html go into the bundle too, so an edit to either has to invalidate it.
   # `find` walks in directory order, which is not stable here, so sort before the digest:
   # unsorted, the same tree hashed differently run to run and nothing was ever reused.
-  find "${sources[@]}" -type f \
-    \( -name "*.ts" -o -name "*.svelte" -o -name "*.json" -o -name "*.css" -o -name "*.html" \) \
-    -print0 | xargs -0 md5sum | LC_ALL=C sort | md5sum
+  {
+    echo "IS_ENTERPRISE=${ENTERPRISE:+true}"
+    find "${sources[@]}" -type f \
+      \( -name "*.ts" -o -name "*.svelte" -o -name "*.json" -o -name "*.css" -o -name "*.html" \) \
+      -print0 | xargs -0 md5sum | LC_ALL=C sort
+  } | md5sum
 }
 
 run_tests() {
   if [[ -n "$ENTERPRISE" ]]; then
     echo "Running tests for the enterprise version..."
-    cd "$APP_DIR"/enterprise/frontend || exit 1
-    make pre-tests
-    cd "$APP_DIR"/enterprise/frontend/.build/frontend || exit 1
   else
     echo "Running tests for the community version..."
   fi
@@ -336,11 +333,8 @@ else
 fi
 echo "=========================================================================================="
 
-if [[ -n "$ENTERPRISE" ]]; then
-  FRONTEND_HASH_FILE="$APP_DIR/frontend/tests/.frontend_hash.enterprise"
-else
-  FRONTEND_HASH_FILE="$APP_DIR/frontend/tests/.frontend_hash"
-fi
+# One hash file for both editions: they share `frontend/build/`, and the hash includes the edition.
+FRONTEND_HASH_FILE="$APP_DIR/frontend/tests/.frontend_hash"
 FRONTEND_HASH=$(compute_frontend_hash)
 
 if [ "$(cat "$FRONTEND_HASH_FILE")" != "$FRONTEND_HASH" ]; then

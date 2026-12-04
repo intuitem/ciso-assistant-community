@@ -13,7 +13,7 @@ import EvidenceChangeStatus from '#lib/components/ContextMenu/evidences/ChangeSt
 import WorkflowToggleActive from '#lib/components/ContextMenu/workflows/ToggleActive.svelte';
 import TaskNodeChangeStatus from '#lib/components/ContextMenu/task-nodes/ChangeStatus.svelte';
 import { getModelInfo, isFieldFlagEnabled } from './crud';
-import { folderBatchActions } from '#lib/utils/folder-batch-actions.js';
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 import { toCamelCase } from './locales';
 import SelectObject from '#lib/components/ContextMenu/ebios-rm/SelectObject.svelte';
 import ChangePriority from '#lib/components/ContextMenu/applied-controls/ChangePriority.svelte';
@@ -4969,7 +4969,18 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 		},
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
-	folders: folderBatchActions,
+	// Changing a `Folder.parent_folder` is an enterprise edition feature.
+	folders: IS_ENTERPRISE
+		? [
+				{
+					type: 'change_field',
+					label: 'changeParentDomain',
+					icon: 'fa-solid fa-folder-tree',
+					field: 'parent_folder',
+					moveFolders: true
+				}
+			]
+		: [],
 	'metric-instances': [
 		{
 			type: 'compose',

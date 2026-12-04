@@ -12,5 +12,12 @@ export const variables = defineEnvVars({
 	PUBLIC_LICENSE_EXPIRATION_NOTIFY_DAYS: { public: true, schema: optional },
 	PUBLIC_LICENSE_EXPIRATION_MESSAGE: { public: true, schema: optional },
 	LOG_FORMAT: { schema: optional },
-	LOG_LEVEL: { schema: optional }
+	LOG_LEVEL: { schema: optional },
+	IS_ENTERPRISE: {
+		public: true,
+		static: true,
+		schema: (value) => {
+			return (value ?? '').toLowerCase() === 'true' ? 'enterprise' : 'community';
+		}
+	}
 });
