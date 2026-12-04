@@ -323,7 +323,7 @@
 	</div>
 
 	<div class="flex flex-col sm:flex-row gap-2">
-		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-1/2">
+		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-2/5">
 			<h4 class="h4 font-semibold">{m.scope()}</h4>
 			<div class="flex flex-row flex-wrap gap-x-4 gap-y-2 justify-start">
 				<span>
@@ -366,9 +366,9 @@
 				</div>
 			{/if}
 		</div>
-		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-1/2">
+		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-3/5">
 			<h4 class="h4 font-semibold">{m.status()}</h4>
-			<div class="flex flex-row flex-wrap gap-x-4 gap-y-2 justify-start">
+			<div class="grid grid-cols-[repeat(4,minmax(0,max-content))] gap-x-4 gap-y-2">
 				<div>
 					<p class="text-sm font-semibold text-surface-400-600">{m.lastUpdate()}</p>
 					<p class="text-sm font-semibold">
