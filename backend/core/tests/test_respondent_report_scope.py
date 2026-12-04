@@ -13,6 +13,7 @@ from django.core.files.base import ContentFile
 from core.models import (
     Answer,
     Comment,
+    ComplianceAssessment,
     CustomWordTemplate,
     Evidence,
     EvidenceRevision,
@@ -354,6 +355,11 @@ def test_filters_and_ordering_on_hidden_fields_are_ignored(setup):
     assert len(expected) == 2
     for query in ("&result=compliant", "&result=non_compliant"):
         assert ids(query) == expected
+    # Another audit showing result must not re-enable the filter on this one.
+    other = ComplianceAssessment.objects.exclude(id=audit.id).first()
+    other.field_visibility = {"result": {"auditor": "edit", "respondent": "edit"}}
+    other.save()
+    assert ids(f"&compliance_assessment={other.id}&result=compliant") == expected
     for query in ("score", "-score", "%20score", "%20-score", "-is_score_overridden"):
         assert ids(f"&ordering={query}") == expected
     autocomplete = (
@@ -503,6 +509,13 @@ def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
         assert client.patch(url, {"name": "x"}, format="json").status_code == 404
         assert client.delete(url).status_code == 404
     assert "TT_RA2" not in json.dumps(client.get("/api/task-templates/").json())
+    task_comment = Comment.objects.create(
+        body="TASK_NOTE",
+        author=User.objects.get(email=INTERNAL_EMAIL),
+        task_template=task,
+        folder=audit.folder,
+    )
+    assert client.get(f"/api/comments/{task_comment.id}/").status_code == 404
     assert Evidence.objects.filter(id=other_evidence.id).exists()
 
     audit.field_visibility = {

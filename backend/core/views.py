@@ -2,6 +2,7 @@ from django.db.utils import IntegrityError, OperationalError, ProgrammingError
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment, Font
+import contextlib
 import csv
 import functools
 import hashlib
@@ -18691,9 +18692,13 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
         # A filter or sort on a field hidden from the respondent would reveal it.
         folders = get_respondent_scoped_folder_ids(self.request.user)
         audits = ComplianceAssessment.objects.filter(folder_id__in=folders)
-        if audit_id := self.request.query_params.get("compliance_assessment"):
-            # Scoped to one audit: only its visibility matters.
-            audits = audits.filter(id=audit_id)
+        if audit_ids := self.request.query_params.getlist("compliance_assessment"):
+            # Scoped to these audits: only their visibility matters.
+            valid_ids = []
+            for audit_id in audit_ids:
+                with contextlib.suppress(ValueError):
+                    valid_ids.append(UUID(audit_id))
+            audits = audits.filter(id__in=valid_ids)
         if folders and audits.exists():
             hidden = {
                 field

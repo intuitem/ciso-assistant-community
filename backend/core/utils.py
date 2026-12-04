@@ -1948,7 +1948,13 @@ def respondent_hidden_rows(user, model):
         return None
     from django.db.models import Q
 
-    from core.models import Actor, ComplianceAssessment, Evidence, RequirementAssessment
+    from core.models import (
+        Actor,
+        ComplianceAssessment,
+        Evidence,
+        RequirementAssessment,
+        TaskTemplate,
+    )
 
     assigned = RequirementAssessment.objects.filter(
         assignments__actor__in=Actor.get_all_for_user(user)
@@ -1985,8 +1991,12 @@ def respondent_hidden_rows(user, model):
     # Other parents (quick-form responses...) are not audit rows.
     off_scope = Q(requirement_assessment__isnull=False) & off_scope
     if name == "Comment":
-        # Findings are the auditor's.
-        off_scope |= Q(finding__isnull=False)
+        # Findings are the auditor's; a hidden task hides its thread.
+        off_scope |= Q(finding__isnull=False) | Q(
+            task_template__in=TaskTemplate.objects.filter(
+                respondent_hidden_rows(user, TaskTemplate)
+            )
+        )
     return Q(folder_id__in=folders) & off_scope
 
 
