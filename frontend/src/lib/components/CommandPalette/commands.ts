@@ -1,4 +1,5 @@
 import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 import {
 	CREATE_ROUTE_OVERRIDES,
 	NON_CREATABLE_URL_MODELS,
@@ -92,7 +93,7 @@ const sidebarDestinations: Destination[] = (
 ).flatMap((section) =>
 	(section.items ?? [])
 		.filter((item): item is NavbarItem & { name: string; href: string } =>
-			Boolean(item?.name && item?.href)
+			Boolean(item?.name && item?.href && (IS_ENTERPRISE || !item.isEnterprise))
 		)
 		.map((item) => ({
 			name: item.name,
@@ -133,9 +134,9 @@ const HREF_URL_MODEL: Record<string, string> = {
 
 const sidebarHrefs = new Set(sidebarDestinations.map((destination) => destination.href));
 
-// `SideBar/navData.ts` is shadowed by the Enterprise overlay, so a page listed above may well
-// have a sidebar entry there. The sidebar entry wins: it carries that edition's own rules, and
-// two destinations sharing an href would collide on the palette's keyed `{#each}`.
+// A page listed above may also have an Enterprise-only sidebar entry (`isEnterprise`). In
+// Enterprise the sidebar entry wins: it carries that edition's own rules, and two destinations
+// sharing an href would collide on the palette's keyed `{#each}`.
 const destinations = [
 	...sidebarDestinations,
 	...EXTRA_DESTINATIONS.filter((destination) => !sidebarHrefs.has(destination.href))
