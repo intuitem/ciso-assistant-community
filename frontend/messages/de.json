@@ -8542,5 +8542,8 @@
 	"briefingOverdueVulnerabilitiesHint": "Nicht bis zum SLA-Fälligkeitsdatum behoben",
 	"briefingExpiredExceptionsHint": "Noch genehmigt, aber nach dem Ablaufdatum",
 	"showLateControls": "Nur verspätete Maßnahmen anzeigen",
-	"showAllControls": "Alle Maßnahmen anzeigen"
+	"showAllControls": "Alle Maßnahmen anzeigen",
+	"resetStatus": "Status zurücksetzen",
+	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren Kinder und so weiter.",
+	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
 }
