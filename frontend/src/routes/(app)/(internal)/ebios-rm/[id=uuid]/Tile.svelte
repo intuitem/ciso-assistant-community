@@ -51,6 +51,7 @@
 
 	function updateStepStatus(i: number): SubmitFunction {
 		return () => {
+			const previous = steps;
 			steps = steps.map((s, idx) =>
 				idx === i ? { ...s, status: s.status === 'done' ? 'in_progress' : 'done' } : s
 			);
@@ -58,6 +59,7 @@
 			// The default update lands on the action's page (this study). If a step was
 			// opened before the response came back, that would send the user back here.
 			return async ({ action, update, result }) => {
+				if (result.type === 'failure') steps = previous;
 				if (result.type === 'redirect' || result.type === 'error') {
 					await update();
 				} else if (!navigating.to && page.url.pathname === action.pathname) {
