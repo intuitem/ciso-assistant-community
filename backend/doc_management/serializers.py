@@ -1,3 +1,4 @@
+from django.core.exceptions import MultipleObjectsReturned
 from django.db import models, transaction
 from rest_framework import serializers
 
@@ -19,11 +20,25 @@ from .models import (
 )
 
 
+class DocumentTypeField(serializers.SlugRelatedField):
+    # Term names are unique per folder only, so a name can match two terms:
+    # answer with a validation error instead of a 500.
+    default_error_messages = {
+        "ambiguous": 'Several document types are named "{value}".',
+    }
+
+    def to_internal_value(self, data):
+        try:
+            return super().to_internal_value(data)
+        except MultipleObjectsReturned:
+            self.fail("ambiguous", value=data)
+
+
 def document_type_field(**kwargs):
     # The API exchanges the term's name (e.g. "policy"), not its id.
     if kwargs.get("read_only"):
         return serializers.SlugRelatedField(slug_field="name", **kwargs)
-    return serializers.SlugRelatedField(
+    return DocumentTypeField(
         slug_field="name",
         queryset=Terminology.objects.filter(
             field_path=Terminology.FieldPath.DOCUMENT_TYPE

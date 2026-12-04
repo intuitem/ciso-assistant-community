@@ -161,6 +161,43 @@ class TestContainerGrouping:
         assert not s.is_valid()
         assert "document_type" in s.errors
 
+    def test_ambiguous_document_type_name_is_rejected(self):
+        from core.models import Terminology
+
+        domain = Folder.objects.create(
+            name="Dup", parent_folder=Folder.get_root_folder()
+        )
+        for folder in (Folder.get_root_folder(), domain):
+            Terminology.objects.create(
+                name="dup",
+                field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+                folder=folder,
+            )
+        s = ManagedDocumentWriteSerializer(
+            data={"locale": "en", "name": "X", "document_type": "dup"}, context={}
+        )
+        assert not s.is_valid()
+        assert "document_type" in s.errors
+
+    def test_used_document_type_cannot_move_to_another_field_path(self):
+        from core.models import Terminology
+        from core.serializers import TerminologyWriteSerializer
+
+        term = Terminology.objects.create(
+            name="guideline",
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+            folder=Folder.get_root_folder(),
+        )
+        DocumentContainer.objects.create(name="In use", document_type=term)
+        s = TerminologyWriteSerializer(
+            instance=term,
+            data={"field_path": Terminology.FieldPath.PROJECT_STATUS},
+            partial=True,
+            context={},
+        )
+        assert not s.is_valid()
+        assert "field_path" in s.errors
+
     def test_container_without_type_defaults_to_policy(self):
         container = DocumentContainer.objects.create(name="No type")
         assert container.document_type.name == "policy"

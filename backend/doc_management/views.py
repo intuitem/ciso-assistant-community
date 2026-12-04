@@ -63,6 +63,7 @@ def document_type_filter():
         queryset=Terminology.objects.filter(
             field_path=Terminology.FieldPath.DOCUMENT_TYPE
         ),
+        field_name="document_type__name",
         to_field_name="name",
     )
 
@@ -328,7 +329,7 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
         return (
             super()
             .get_queryset()
-            .select_related("folder", "classification")
+            .select_related("folder", "classification", "document_type")
             .prefetch_related(
                 "policies",
                 "applied_controls",
@@ -355,12 +356,17 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
 
     @action(detail=False, name="Get document type choices")
     def document_type(self, request):
+        # `?selectable=<name>`: also offer that type when hidden, so editing a
+        # document of a hidden type does not clear it (same as tiers' selectable).
+        selectable = request.query_params.get("selectable") or None
         return Response(
             [
                 {"value": t.name, "label": t.get_name_translated}
                 for t in Terminology.objects.filter(
-                    field_path=Terminology.FieldPath.DOCUMENT_TYPE, is_visible=True
-                ).order_by("created_at")
+                    field_path=Terminology.FieldPath.DOCUMENT_TYPE
+                )
+                .filter(models.Q(is_visible=True) | models.Q(name=selectable))
+                .order_by("created_at")
             ]
         )
 

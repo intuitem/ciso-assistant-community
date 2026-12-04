@@ -47,6 +47,29 @@ def test_change_document_type(setup):
         assert c.document_type.name == "procedure"
 
 
+def test_filter_by_document_type_name(setup):
+    post(setup, action="change_field", field="document_type", value="charter")
+    DocumentContainer.objects.create(name="Policy doc", folder=setup["domain"])
+    res = setup["client"].get("/api/document-containers/?document_type=charter")
+    assert res.status_code == 200, res.json()
+    body = res.json()
+    ids = {row["id"] for row in body.get("results", body)}
+    assert ids == set(setup["ids"])
+
+
+def test_hidden_type_stays_selectable_for_its_documents(setup):
+    from core.models import Terminology
+
+    Terminology.objects.filter(
+        field_path=Terminology.FieldPath.DOCUMENT_TYPE, name="policy"
+    ).update(is_visible=False)
+    url = "/api/document-containers/document_type/"
+    values = lambda q="": {o["value"] for o in setup["client"].get(url + q).json()}
+    assert "policy" not in values()
+    assert "policy" in values("?selectable=policy")
+    assert "record" in values("?selectable=policy")
+
+
 def test_change_and_clear_classification(setup):
     oc = ObjectClassification.objects.create(name="Sensitivity")
     level = ClassificationLevel.objects.create(

@@ -37,7 +37,7 @@
 
 <AutocompleteSelect
 	{form}
-	optionsEndpoint="document-containers/document_type"
+	optionsEndpoint={`document-containers/document_type?selectable=${encodeURIComponent(object?.document_type ?? '')}`}
 	optionsLabelField="label"
 	optionsValueField="value"
 	field="document_type"

@@ -38,15 +38,16 @@ def default_document_type() -> Terminology:
     return term
 
 
-def document_type_field():
+def document_type_field(related_name):
     # Nullable without a callable default so migrations never query Terminology;
-    # save() fills in the default type instead.
+    # save() fills in the default type instead. A real related_name (not "+") keeps
+    # the reverse relation visible to Terminology's "term in use" checks.
     return models.ForeignKey(
         Terminology,
         on_delete=models.PROTECT,
         null=True,
         blank=True,
-        related_name="+",
+        related_name=related_name,
         limit_choices_to={"field_path": Terminology.FieldPath.DOCUMENT_TYPE},
         verbose_name=_("Document type"),
     )
@@ -61,7 +62,7 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     document's folder or publication state.
     """
 
-    document_type = document_type_field()
+    document_type = document_type_field("document_containers")
     ref_id = models.CharField(
         max_length=100, blank=True, default="", verbose_name=_("Reference ID")
     )
@@ -458,7 +459,7 @@ class DocumentTemplate(AbstractBaseModel, FolderMixin, I18nObjectMixin):
     Locale variants of one logical template share a ``ref_id``.
     """
 
-    document_type = document_type_field()
+    document_type = document_type_field("document_templates")
     ref_id = models.CharField(max_length=100, verbose_name=_("Reference"))
     name = models.CharField(max_length=200, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
