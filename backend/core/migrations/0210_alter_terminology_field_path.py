@@ -4,15 +4,36 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('core', '0209_auditor_preread'),
+        ("core", "0209_auditor_preread"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='terminology',
-            name='field_path',
-            field=models.CharField(choices=[('ro_to.risk_origin', 'ro_to/risk_origin'), ('ro_to.target_objective_category', 'ro_to/target_objective_category'), ('qualifications', 'qualifications'), ('accreditation.status', 'accreditationStatus'), ('accreditation.category', 'accreditationCategory'), ('entity.relationship', 'entityRelationship'), ('metric_definition.unit', 'metricUnit'), ('project.status', 'projectStatus'), ('project.health', 'projectHealth'), ('processing.nature', 'processingNature'), ('personal_data.category', 'personalDataCategory'), ('entity_score.provider', 'entityScoreProvider'), ('asset.lifecycle_stage', 'assetLifecycleStage'), ('document.type', 'documentType')], max_length=100, verbose_name='Field path'),
+            model_name="terminology",
+            name="field_path",
+            field=models.CharField(
+                choices=[
+                    ("ro_to.risk_origin", "ro_to/risk_origin"),
+                    (
+                        "ro_to.target_objective_category",
+                        "ro_to/target_objective_category",
+                    ),
+                    ("qualifications", "qualifications"),
+                    ("accreditation.status", "accreditationStatus"),
+                    ("accreditation.category", "accreditationCategory"),
+                    ("entity.relationship", "entityRelationship"),
+                    ("metric_definition.unit", "metricUnit"),
+                    ("project.status", "projectStatus"),
+                    ("project.health", "projectHealth"),
+                    ("processing.nature", "processingNature"),
+                    ("personal_data.category", "personalDataCategory"),
+                    ("entity_score.provider", "entityScoreProvider"),
+                    ("asset.lifecycle_stage", "assetLifecycleStage"),
+                    ("document.type", "documentType"),
+                ],
+                max_length=100,
+                verbose_name="Field path",
+            ),
         ),
     ]

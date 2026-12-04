@@ -25,7 +25,6 @@
 		object = {},
 		context = ''
 	}: Props = $props();
-
 </script>
 
 <TextField
