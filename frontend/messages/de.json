@@ -8526,5 +8526,14 @@
 			},
 			"selectors": ["countPlural"]
 		}
-	]
+	],
+	"lbListMappingNamePlaceholder": "Unser ISMS ↔ ISO 27001",
+	"lbMappingSwap": "Quelle und Ziel tauschen",
+	"lbMappingCreateAndEdit": "Erstellen und zuordnen",
+	"lbMappingGenerateReverse": "Umgekehrten Satz erzeugen",
+	"lbMappingAcceptOne": "Vorschlag übernehmen",
+	"lbMappingLegendChained": "über ein anderes Framework verkettet",
+	"lbMappingIssuesOnly": "Nur Auffälligkeiten",
+	"lbMappingIssuesSummary": "{count} Konsistenzauffälligkeit(en)",
+	"lbMappingAcceptSuggestion": "Vorschlag übernehmen"
 }
