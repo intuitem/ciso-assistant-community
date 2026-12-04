@@ -203,7 +203,7 @@ export async function defaultWriteFormAction({
 		message: getSuccessMessage({ urlModel, action }) as string
 	};
 
-	if (urlModel == 'users') {
+	if (urlModel == 'users' && !(form.data.user_groups as string[] | undefined)?.length) {
 		((flashParams.type = 'warning'), (flashParams.message += safeTranslate('userHasNoRights')));
 	}
 	setFlash(flashParams, event);
