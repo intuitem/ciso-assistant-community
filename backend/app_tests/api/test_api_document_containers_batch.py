@@ -44,7 +44,7 @@ def test_change_document_type(setup):
     post(setup, action="change_field", field="document_type", value="procedure")
     for c in setup["containers"]:
         c.refresh_from_db()
-        assert c.document_type == "procedure"
+        assert c.document_type.name == "procedure"
 
 
 def test_change_and_clear_classification(setup):

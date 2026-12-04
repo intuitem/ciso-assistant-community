@@ -2158,7 +2158,8 @@ async def get_documents(
 
     Args:
         folder: Folder ID/name
-        document_type: policy | procedure | charter | record | meeting_minutes | other
+        document_type: Document type name (policy, procedure, charter, record,
+            meeting_minutes, other, or a custom type)
         locale: Locale code, e.g. "en", "fr"
         policy: Policy ID/name this document is linked to
         search: Search term (matches document name or description)
@@ -2173,7 +2174,7 @@ async def get_documents(
             params["folder"] = resolve_folder_id(folder)
             filters["folder"] = folder
         if document_type:
-            params["container__document_type"] = document_type
+            params["container__document_type__name"] = document_type
             filters["document_type"] = document_type
         if locale:
             params["locale"] = locale

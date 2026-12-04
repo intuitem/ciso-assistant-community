@@ -1218,6 +1218,9 @@ class CreateObjectAction(BaseAction):
                     f"create_object: '{value}' is not an accepted "
                     f"{config.get('model')}.{key}"
                 )
+            kwargs[key] = _resolve_relation(
+                entry["model"], key, value, instance, f"create_object: {key}"
+            )
         for key in entry.get("required_fields") or []:
             if not kwargs.get(key):
                 raise ActionError(f"create_object: '{key}' is required")
@@ -1951,7 +1954,13 @@ class UpdateObjectAction(BaseAction):
                     f".{key} to '{value}'"
                 )
             before[key] = getattr(obj, key)
-            setattr(obj, key, value)
+            setattr(
+                obj,
+                key,
+                _resolve_relation(
+                    entry.model, key, value, instance, f"update_object: {key}"
+                ),
+            )
             updated[key] = value
         if updated:
             try:
@@ -2079,6 +2088,21 @@ def _resolve_reference(model, value, instance, label, constraints=None):
     ):
         raise ActionError(f"{label} '{value}' is outside this workflow's scope")
     return target
+
+
+def _resolve_relation(model, key, value, instance, label):
+    """A plain field that is a foreign key (e.g. a document's type terminology)
+    takes a name or an id, resolved like any reference; other columns pass through."""
+    field = get_model_field(model, key)
+    if not getattr(field, "many_to_one", False):
+        return value
+    return _resolve_reference(
+        field.related_model,
+        value,
+        instance,
+        label,
+        constraints=field.get_limit_choices_to(),
+    )
 
 
 class _SourceUnavailable(Exception):

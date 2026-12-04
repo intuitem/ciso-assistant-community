@@ -15,6 +15,7 @@ from doc_management.models import (
     DocumentContainer,
     DocumentRevision,
     ManagedDocument,
+    create_default_document_types,
 )
 from doc_management.serializers import (
     DocumentContainerReadSerializer,
@@ -83,7 +84,13 @@ class TestDeferredContent:
         assert "content" not in rev.__dict__
 
 
+@pytest.fixture
+def document_types(db):
+    create_default_document_types()
+
+
 @pytest.mark.django_db
+@pytest.mark.usefixtures("document_types")
 class TestContainerGrouping:
     """Stream A: documents group under a DocumentContainer, per-locale lifecycle.
 
@@ -130,8 +137,33 @@ class TestContainerGrouping:
         )
         assert doc.container is not None
         assert doc.container.policies.count() == 0
-        assert doc.container.document_type == "charter"
+        assert doc.container.document_type.name == "charter"
         assert doc.folder_id == folder.id
+
+    def test_custom_document_type_is_accepted_and_protected(self):
+        from django.db.models import ProtectedError
+        from core.models import Terminology
+
+        term = Terminology.objects.create(
+            name="guideline",
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+            folder=Folder.get_root_folder(),
+        )
+        doc = self._create(locale="en", name="G", document_type="guideline")
+        assert doc.container.document_type == term
+        with pytest.raises(ProtectedError):
+            term.delete()
+
+    def test_unknown_document_type_is_rejected(self):
+        s = ManagedDocumentWriteSerializer(
+            data={"locale": "en", "name": "X", "document_type": "bogus"}, context={}
+        )
+        assert not s.is_valid()
+        assert "document_type" in s.errors
+
+    def test_container_without_type_defaults_to_policy(self):
+        container = DocumentContainer.objects.create(name="No type")
+        assert container.document_type.name == "policy"
 
     def test_template_used_seeds_content_from_db(self):
         from doc_management.models import DocumentTemplate
@@ -235,11 +267,11 @@ class TestContainerGrouping:
         call_command("sync_document_templates")
 
         get = lambda ref: DocumentTemplate.objects.get(ref_id=ref, locale="en")
-        assert get("my_charter").document_type == "charter"
+        assert get("my_charter").document_type.name == "charter"
         # no frontmatter -> default policy
-        assert get("plain").document_type == "policy"
+        assert get("plain").document_type.name == "policy"
         # invalid type -> falls back to policy
-        assert get("bad_type").document_type == "policy"
+        assert get("bad_type").document_type.name == "policy"
 
     def test_import_templates_from_zip(self):
         import io
@@ -261,11 +293,13 @@ class TestContainerGrouping:
         result = import_templates_from_zip(buf, Folder.get_root_folder())
         assert result["created"] == 2
         en = DocumentTemplate.objects.get(ref_id="access_ctl", locale="en")
-        assert en.document_type == "procedure"
+        assert en.document_type.name == "procedure"
         assert en.builtin is False
         assert en.default_locale is True
         assert (
-            DocumentTemplate.objects.get(ref_id="access_ctl", locale="fr").document_type
+            DocumentTemplate.objects.get(
+                ref_id="access_ctl", locale="fr"
+            ).document_type.name
             == "policy"
         )
         assert any("toplevel.md" in e for e in result["errors"])

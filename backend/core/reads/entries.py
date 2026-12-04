@@ -452,7 +452,12 @@ READABLE_MODELS: dict[str, ReadEntry] = {
     "document_container": ReadEntry(
         model=DocumentContainer,
         fields=["description", "ref_id", "document_type"],
-        computed={"document_type": lambda c: c.get_document_type_display()},
+        select_related=["document_type"],
+        computed={
+            "document_type": lambda c: (
+                str(c.document_type) if c.document_type_id else None
+            )
+        },
     ),
     "managed_document": ReadEntry(
         model=ManagedDocument,
@@ -470,7 +475,9 @@ READABLE_MODELS: dict[str, ReadEntry] = {
                 else None
             ),
             "document_type": lambda d: (
-                d.container.document_type if d.container_id else None
+                getattr(d.container.document_type, "name", None)
+                if d.container_id
+                else None
             ),
             # The served revision, so a read can branch on what is published
             # without a second read.
@@ -484,7 +491,7 @@ READABLE_MODELS: dict[str, ReadEntry] = {
                 else None
             ),
         },
-        select_related=["container", "current_revision"],
+        select_related=["container__document_type", "current_revision"],
     ),
     "document_revision": ReadEntry(
         model=DocumentRevision,

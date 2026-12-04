@@ -3166,6 +3166,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         PERSONAL_DATA_CATEGORY = "personal_data.category", "personalDataCategory"
         ENTITY_SCORE_PROVIDER = "entity_score.provider", "entityScoreProvider"
         ASSET_LIFECYCLE_STAGE = "asset.lifecycle_stage", "assetLifecycleStage"
+        DOCUMENT_TYPE = "document.type", "documentType"
 
     DEFAULT_ROTO_RISK_ORIGINS = [
         {

@@ -2,7 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { LOCALE_MAP } from '#lib/utils/locales.js';
 	import {
-		DOCUMENT_TYPES as TYPES,
+		documentTypesWith,
 		documentTypeLabel as typeLabel,
 		documentTypeIcon as typeIcon
 	} from '#lib/utils/documentTypes.js';
@@ -23,6 +23,8 @@
 	const readHref = (doc: any, lang: any) => `/documents/${doc.id}/read?doc=${lang.document_id}`;
 
 	let catalog = $derived((data.catalog ?? []) as any[]);
+
+	let types = $derived(documentTypesWith(catalog.map((c) => c.document_type)));
 
 	let typeCounts = $derived.by(() => {
 		const counts: Record<string, number> = {};
@@ -45,7 +47,8 @@
 	let grouped = $derived.by(() => {
 		const g: Record<string, any[]> = {};
 		for (const c of filtered) (g[c.document_type] ??= []).push(c);
-		return TYPES.map((t) => t.key)
+		return types
+			.map((t) => t.key)
 			.filter((k) => g[k]?.length)
 			.map((k) => ({ type: k, items: g[k] }));
 	});
@@ -130,7 +133,7 @@
 			/>
 		</div>
 		<div class="flex flex-wrap items-center gap-1.5">
-			{#each TYPES as t (t.key)}
+			{#each types as t (t.key)}
 				{#if typeCounts[t.key]}
 					<button
 						type="button"

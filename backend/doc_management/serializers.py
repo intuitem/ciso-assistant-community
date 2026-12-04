@@ -1,7 +1,7 @@
 from django.db import models, transaction
 from rest_framework import serializers
 
-from core.models import Policy
+from core.models import Policy, Terminology
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import (
     CollectionMembershipMixin,
@@ -19,7 +19,21 @@ from .models import (
 )
 
 
+def document_type_field(**kwargs):
+    # The API exchanges the term's name (e.g. "policy"), not its id.
+    if kwargs.get("read_only"):
+        return serializers.SlugRelatedField(slug_field="name", **kwargs)
+    return serializers.SlugRelatedField(
+        slug_field="name",
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE
+        ),
+        **kwargs,
+    )
+
+
 class DocumentContainerReadSerializer(BaseModelSerializer):
+    document_type = document_type_field(read_only=True)
     folder = FieldsRelatedField()
     policies = FieldsRelatedField(many=True)
     applied_controls = FieldsRelatedField(many=True)
@@ -152,6 +166,7 @@ class DocumentContainerWriteSerializer(
     CollectionMembershipMixin, AssignmentNotificationMixin, BaseModelSerializer
 ):
     assignment_notifications = {"reviewers": "object_review_assignment"}
+    document_type = document_type_field(required=False, allow_null=True)
 
     class Meta:
         model = DocumentContainer
@@ -160,6 +175,7 @@ class DocumentContainerWriteSerializer(
 
 class DocumentTemplateReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
+    document_type = document_type_field(read_only=True)
 
     class Meta:
         model = DocumentTemplate
@@ -167,6 +183,8 @@ class DocumentTemplateReadSerializer(BaseModelSerializer):
 
 
 class DocumentTemplateWriteSerializer(BaseModelSerializer):
+    document_type = document_type_field(required=False, allow_null=True)
+
     class Meta:
         model = DocumentTemplate
         fields = "__all__"
@@ -181,11 +199,7 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
         allow_null=True,
         write_only=True,
     )
-    document_type = serializers.ChoiceField(
-        choices=DocumentContainer.DocumentType.choices,
-        required=False,
-        write_only=True,
-    )
+    document_type = document_type_field(required=False, write_only=True)
     # First revision number, e.g. to carry over an existing document's history.
     initial_version = serializers.IntegerField(
         min_value=1, max_value=9999, default=1, required=False, write_only=True
@@ -219,10 +233,8 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError(
                 "Provide either policy or container, not both."
             )
-        document_type = (
-            validated_data.pop("document_type", None)
-            or DocumentContainer.DocumentType.POLICY
-        )
+        # None lets DocumentContainer.save() apply the default type.
+        document_type = validated_data.pop("document_type", None)
         initial_version = validated_data.pop("initial_version", 1)
 
         # Auto-create an initial draft revision atomically with the document
@@ -324,7 +336,9 @@ class ManagedDocumentReadSerializer(BaseModelSerializer):
         fields = "__all__"
 
     def get_document_type(self, obj):
-        return obj.container.document_type if obj.container_id else None
+        if not obj.container_id or not obj.container.document_type_id:
+            return None
+        return obj.container.document_type.name
 
     def get_revision_count(self, obj):
         request = self.context.get("request")

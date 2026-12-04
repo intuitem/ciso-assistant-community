@@ -1,12 +1,10 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
-	import Select from '../Select.svelte';
 	import TextField from '../TextField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import { m } from '#paraglide/messages.js';
-	import { DOCUMENT_TYPES } from '#lib/utils/documentTypes.js';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -28,10 +26,6 @@
 		context = ''
 	}: Props = $props();
 
-	const documentTypeOptions = DOCUMENT_TYPES.map((t) => ({
-		label: t.label(),
-		value: t.key
-	}));
 </script>
 
 <TextField
@@ -42,9 +36,11 @@
 	bind:cachedValue={formDataCache['ref_id']}
 />
 
-<Select
+<AutocompleteSelect
 	{form}
-	options={documentTypeOptions}
+	optionsEndpoint="document-containers/document_type"
+	optionsLabelField="label"
+	optionsValueField="value"
 	field="document_type"
 	label={m.documentType()}
 	cacheLock={cacheLocks['document_type']}
