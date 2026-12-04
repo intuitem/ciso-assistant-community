@@ -37,7 +37,7 @@ def _response(records, has_next=False):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_remote_objects_passes_limit(mock_get, mock_sync, configuration):
     mock_get.return_value = _response(
         [{"sys_id": f"rec{i}", "number": f"INC{i:03d}"} for i in range(30)]
@@ -55,7 +55,7 @@ def test_list_remote_objects_passes_limit(mock_get, mock_sync, configuration):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_remote_objects_search_ors_full_subqueries(
     mock_get, mock_sync, configuration
 ):
@@ -75,7 +75,7 @@ def test_list_remote_objects_search_ors_full_subqueries(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_remote_objects_strips_query_metacharacters(
     mock_get, mock_sync, configuration
 ):
@@ -91,7 +91,7 @@ def test_list_remote_objects_strips_query_metacharacters(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_metacharacter_only_search_returns_nothing(mock_get, mock_sync, configuration):
     """A term that sanitizes to nothing matches nothing, not everything."""
     mock_sync.objects.filter.return_value.values_list.return_value = []
@@ -104,7 +104,7 @@ def test_metacharacter_only_search_returns_nothing(mock_get, mock_sync, configur
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_remote_objects_hydrates_ids_even_when_mapped(
     mock_get, mock_sync, configuration
 ):
@@ -122,7 +122,7 @@ def test_list_remote_objects_hydrates_ids_even_when_mapped(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_search_scopes_every_base_query_branch(mock_get, mock_sync, configuration):
     """A base_query that itself ORs subqueries with ^NQ gets the search
     condition on every branch; otherwise a branch matches its whole scope."""
@@ -142,7 +142,7 @@ def test_search_scopes_every_base_query_branch(mock_get, mock_sync, configuratio
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_hydration_scopes_every_base_query_branch(mock_get, mock_sync, configuration):
     configuration.settings = {
         "table_name": "incident",
@@ -161,7 +161,7 @@ def test_hydration_scopes_every_base_query_branch(mock_get, mock_sync, configura
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_empty_base_query_appends_bare_condition(mock_get, mock_sync, configuration):
     """An empty base_query must not produce a leading ^ in the encoded query."""
     configuration.settings = {"table_name": "incident", "base_query": ""}
@@ -176,7 +176,7 @@ def test_empty_base_query_appends_bare_condition(mock_get, mock_sync, configurat
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_remote_objects_excludes_mapped_records(
     mock_get, mock_sync, configuration
 ):
@@ -195,7 +195,7 @@ def test_list_remote_objects_excludes_mapped_records(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_hydration_rejects_metacharacter_ids(mock_get, mock_sync, configuration):
     """A crafted id cannot inject an extra encoded-query branch."""
     mock_get.return_value = _response([])
@@ -209,7 +209,7 @@ def test_hydration_rejects_metacharacter_ids(mock_get, mock_sync, configuration)
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_hydration_with_no_valid_ids_skips_remote_call(
     mock_get, mock_sync, configuration
 ):
@@ -223,7 +223,7 @@ def test_hydration_with_no_valid_ids_skips_remote_call(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_hydration_caps_id_list(mock_get, mock_sync, configuration):
     mock_get.return_value = _response([])
     mock_sync.objects.filter.return_value.values_list.return_value = []
@@ -236,7 +236,7 @@ def test_hydration_caps_id_list(mock_get, mock_sync, configuration):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_search_branches_only_cover_existing_columns(
     mock_get, mock_sync, configuration
 ):
@@ -259,7 +259,7 @@ def test_search_branches_only_cover_existing_columns(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_search_with_no_valid_columns_returns_nothing(
     mock_get, mock_sync, configuration
 ):
@@ -275,7 +275,7 @@ def test_search_with_no_valid_columns_returns_nothing(
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_paginates_past_mapped_records(mock_get, mock_sync, configuration):
     """A first page full of mapped records must not shrink the result below
     the limit while more selectable records exist: that would flip the
@@ -301,7 +301,7 @@ def test_list_paginates_past_mapped_records(mock_get, mock_sync, configuration):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_scan_budget_bounds_pagination(mock_get, mock_sync, configuration):
     """Paging past mapped records stops at MAX_LIST_FETCH scanned rows."""
     mapped = [f"rec{i}" for i in range(1000)]
@@ -325,7 +325,7 @@ def test_list_scan_budget_bounds_pagination(mock_get, mock_sync, configuration):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_pages_past_acl_short_page(mock_get, mock_sync, configuration):
     """A page shortened by ACLs is not the last one while the Link header
     says next, and the offset still steps by the requested page size."""
@@ -345,7 +345,7 @@ def test_list_pages_past_acl_short_page(mock_get, mock_sync, configuration):
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_list_without_link_header_uses_page_length(mock_get, mock_sync, configuration):
     first = _response([{"sys_id": f"rec{i}", "number": "INC"} for i in range(100)])
     second = _response([{"sys_id": "rec100", "number": "INC"}])
@@ -361,7 +361,7 @@ def test_list_without_link_header_uses_page_length(mock_get, mock_sync, configur
 
 
 @patch("integrations.itsm.servicenow.client.SyncMapping")
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_search_without_schema_cache_row_keeps_all_branches(
     mock_get, mock_sync, configuration
 ):

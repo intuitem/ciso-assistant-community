@@ -1678,7 +1678,7 @@
 	"reportTemplatesDescription": "Personnalisez les modèles utilisés pour générer les rapports : documents Word (.docx) et mises en page PDF (.typ). Téléversez vos propres modèles pour remplacer ceux par défaut.",
 	"typstTemplateUploadHelp": "Téléversez un fichier .typ qui lit les mêmes données que le modèle par défaut. Téléchargez d'abord le modèle par défaut pour partir d'une base.",
 	"typstTemplateSyntaxHelp": "Les modèles utilisent la syntaxe Typst. Les données se lisent avec `#let d = json(bytes(sys.inputs.data))` et les graphiques se chargent avec `image(\"<nom>.png\")`. Si un modèle personnalisé ne se génère pas, le modèle par défaut est utilisé à la place.",
-	"invalidTypstTemplate": "Fichier .typ invalide. Le fichier doit être un texte UTF-8.",
+	"invalidTypstTemplate": "Modèle .typ invalide : il doit être en texte UTF-8 et compiler sur un rapport d'exemple.",
 	"templateAuditPostureName": "État de conformité (PDF)",
 	"templateAuditPostureDescription": "Détail complet : résultats, scores, graphiques et observations par exigence",
 	"templateAuditAttestationName": "Attestation à contresigner (PDF)",
@@ -1817,6 +1817,9 @@
 	"assessmentMode": "Mode d'évaluation",
 	"createAudit": "Créer un audit",
 	"createAuditHelpText": "Créer un audit parallèlement à l'évaluation de l'entité",
+	"linkExistingAudit": "Rattacher un audit existant",
+	"linkExistingAuditHelpText": "Seuls les audits non encore rattachés à un tiers sont proposés. L'audit est déplacé dans l'espace de ce tiers, quitte son domaine actuel et perd son périmètre.",
+	"linkAuditOtherDomainForbidden": "Rattacher cet audit le sort de son domaine, ce qui demande le droit d'y supprimer des audits.",
 	"questionnaire": "Questionnaire",
 	"conclusion": "Conclusion",
 	"blocker": "Bloqueur",
@@ -3609,6 +3612,7 @@
 	"lockedFindingMessage": "Ce constat ne peut pas être modifié, car son classeur de constats parent est verrouillé.",
 	"saveAndContinue": "Enregistrer et rester",
 	"saveAndNext": "Enregistrer et suivant",
+	"saveAndReturn": "Enregistrer et revenir",
 	"impactEffortMatrixHint": "Astuce : utilisez le click droit pour changer rapidement l'impact et l'effort de la mesure. Vous pouvez rafraichir la page pour actualiser la matrice",
 	"resetFilter": "Réinitialiser le filtre",
 	"noActiveFilter": "Aucun filtre",
@@ -8700,6 +8704,23 @@
 	"europeanEconomicArea": "Espace économique européen",
 	"otherCountries": "Autres pays",
 	"notShownOnMap": "Non représenté sur la carte",
+	"targetTreatmentDate": "Date cible de traitement",
+	"effectiveTreatmentDate": "Date effective : {date}",
+	"effectiveTreatmentDateHelpText": "ETA la plus tardive des mesures supplémentaires, ou des mesures existantes si aucune mesure supplémentaire n'en a",
+	"missesTargetTreatmentDate": "Date cible de traitement non respectée",
+	"showLateControls": "Voir ces mesures",
+	"showAllControls": "Voir toutes les mesures",
+	"etaAfterTargetTreatmentDate": "ETA postérieure à la date cible de traitement",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} mesure ne respecte pas la date cible de traitement",
+				"countPlural=other": "{count} mesures ne respectent pas la date cible de traitement"
+			}
+		}
+	],
 	"glpi": "GLPI",
 	"glpiIntegrationConfig": "Configuration de l'intégration GLPI",
 	"glpiInstanceUrlHelpText": "URL de votre instance GLPI (ex. https://glpi.example.com/). GLPI 11 ou ultérieur est requis.",

@@ -6,7 +6,7 @@ from jira import JIRA, JIRAError
 from structlog import get_logger
 
 from core.models import AppliedControl
-from core.net_safety import check_integration_url
+from core.net_safety import PublicSession, check_integration_url
 from integrations.base import BaseIntegrationClient
 
 from .mapper import JiraFieldMapper
@@ -71,6 +71,8 @@ class JiraClient(BaseIntegrationClient):
             get_server_info=False,
         )
         self.jira._session.max_redirects = 0
+        for prefix, adapter in PublicSession().adapters.items():
+            self.jira._session.mount(prefix, adapter)
         server_info = self.jira.server_info()
         self.jira._version = tuple(server_info["versionNumbers"])
         self.jira.deploymentType = server_info.get("deploymentType")
