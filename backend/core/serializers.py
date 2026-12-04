@@ -4731,6 +4731,19 @@ class ComplianceAssessmentWriteSerializer(
             if SCORE_SCALE_PRESETS.get(instance.score_scale_preset) != resolved:
                 attrs["score_scale_preset"] = None
 
+        # The form sends bare levels: keep the alternatives stored next to them.
+        stored = (
+            instance.scores_definition
+            if instance
+            else (default or {}).get("scores_definition")
+        )
+        if (
+            isinstance(attrs.get("scores_definition"), list)
+            and isinstance(stored, dict)
+            and stored.get("alternatives")
+        ):
+            attrs["scores_definition"] = {**stored, "scale": attrs["scores_definition"]}
+
         current = (
             (instance.min_score, instance.max_score) if instance else default_range
         )
