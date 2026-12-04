@@ -5611,5 +5611,7 @@
 	"briefingOfAssessedRequirements": "av {total} vurderte krav",
 	"briefingPartialCount": "{count} delvis",
 	"onlyTheReviewerCanDoThis": "Bare den som gjennomgår kan utføre dette trinnet",
-	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status"
+	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status",
+	"actionPlanProgress": "Handlingsplanens fremdrift",
+	"actionPlanProgressHint": "Gjennomsnittlig fremdrift for tiltakene i denne handlingsplanen."
 }
