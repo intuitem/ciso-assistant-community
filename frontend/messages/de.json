@@ -8409,5 +8409,143 @@
 	"blockAppConnections": "KI-App-Verbindungen abschalten",
 	"lbMappingRemovePair": "Verknüpfung entfernen",
 	"lbMappingIssueDuplicate": "{pair} ist doppelt erfasst.",
-	"sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal."
+	"sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal.",
+	"ssoEmailNotVerified": "Ihr Identitätsanbieter meldet Ihre E-Mail-Adresse als nicht verifiziert. Verifizieren Sie sie bei Ihrem Identitätsanbieter und versuchen Sie es dann erneut.",
+	"ssoEmailVerificationClaimMissing": "Ihr Identitätsanbieter hat Ihre E-Mail-Adresse nicht bestätigt. Bitte kontaktieren Sie Ihren Administrator.",
+	"oidcTrustEmailWithoutVerifiedClaim": "Dieser Identitätsanbieter meldet nicht, ob E-Mail-Adressen verifiziert sind",
+	"oidcTrustEmailWithoutVerifiedClaimHelpText": "Aktivieren Sie diese Option, wenn Ihr Identitätsanbieter nicht mitteilt, ob eine E-Mail-Adresse verifiziert ist. Das ist bei Microsoft Entra ID meist der Fall, sofern es nicht so eingerichtet ist, dass es den Claim xms_edov liefert. Ist diese Option aktiv, vertraut CISO Assistant der vom Anbieter gelieferten E-Mail-Adresse, deshalb dürfen Benutzer sie nicht selbst wählen oder ändern. Lassen Sie die Option deaktiviert, wenn der Anbieter den Verifizierungsstatus meldet, wie es Keycloak, Okta, Google und Auth0 tun.",
+	"prereadDescription": "Für ein Audit nach ISO/IEC 27001:2022: was der Zertifizierungsauditor je Anforderung fragt, anfordert, in Stichproben prüft und wen er befragt – abgeglichen mit den bereits verknüpften Nachweisen. Liste der Nachweisanforderungen und Interviewplan inklusive.",
+	"prereadIntro": "Seien Sie dem Zertifizierungsauditor einen Schritt voraus. Je Anforderung: was er fragt, welche Aufzeichnungen er anfordert, wie er Stichproben zieht und wen er befragt – abgeglichen mit den Nachweisen, die bereits im Audit liegen.",
+	"prereadNoAudit": "Noch kein Audit nach ISO/IEC 27001:2022 sichtbar. Audits auf einer Kopie der Norm mit denselben Anforderungsnummern erscheinen hier ebenfalls.",
+	"prereadByNumberHint": "Der Leitfaden wird über die Anforderungsnummer zugeordnet",
+	"prereadPartialHint": "Der Leitfaden deckt einen Teil dieses Frameworks ab; öffnen Sie das Audit, um ihn anzuwenden",
+	"prereadRoleServiceDesk": "Servicedesk / ITSM",
+	"prereadKindTechnical": "Technischer Export",
+	"prereadVerdictToConfirm": "Wahrscheinlich bereit, noch zu prüfen. Nachweise liegen vor: Geben Sie an, welche Anfrage jeder davon beantwortet.",
+	"prereadVerdictReady": "Halten Sie am Tag selbst die unten aufgeführten Nachweise bereit.",
+	"prereadVerdictExcluded": "Nicht im Geltungsbereich: Der Auditor fragt trotzdem nach dem Grund, halten Sie ihn bereit.",
+	"prereadVerdictNoGuidance": "Für diese Anforderung gibt es noch keinen Auditor-Leitfaden.",
+	"prereadApplyAnyway": "Leitfaden trotzdem anwenden",
+	"prereadProjected": "Leitfaden ISO/IEC 27001:2022 über die Anforderungsnummer angewendet: {matched} von {total} Anforderungen zugeordnet.",
+	"prereadLettered": "Unterpunkte mit Buchstaben nutzen den Leitfaden des übergeordneten Punkts.",
+	"prereadOpenInAuditHint": "Diese Anforderung im Audit bearbeiten. „Abbrechen“ bringt Sie hierher zurück.",
+	"prereadQualityFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Feststellung der Audit-Qualitätsprüfung",
+				"countPlural=other": "{count} Feststellungen der Audit-Qualitätsprüfung"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadEarlierAuditHint": "Zuerst nachverfolgen: Bringen Sie die ergriffene Maßnahme und ihren Nachweis mit",
+	"prereadHowChecked": "Wie er es prüft",
+	"prereadFiledElsewhereHint": "Unter einer anderen Anforderung verknüpft, die denselben Nachweis anfragt",
+	"prereadAlsoOnFile": "Liegt ebenfalls vor, nicht zugeordnet",
+	"prereadAllAnswer": "Jeder verknüpfte Nachweis beantwortet eine der Anfragen.",
+	"prereadAttachHint": "Verknüpfen Sie Nachweise mit den angewendeten Maßnahmen dieser Anforderung oder direkt mit der Anforderung.",
+	"prereadSessionsIntro": "Stufe 2 läuft thematisch, nicht in der Reihenfolge der Norm: Jede Sitzung geht verwandte Kapitel und Maßnahmen mit denselben Personen durch. Bereiten Sie je Sitzung einen Ordner und eine verantwortliche Person vor.",
+	"prereadSessionCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Anforderung · {asks} Aufzeichnungen bereitzustellen",
+				"countPlural=other": "{count} Anforderungen · {asks} Aufzeichnungen bereitzustellen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadSessionItems": "{count} Punkte bereithalten",
+	"prereadToConfirmHint": "Nachweise sind mit der Anforderung verknüpft: Bestätigen Sie, welcher diese Anfrage beantwortet",
+	"prereadStartConfirm": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "Bereits vorliegende Nachweise zuordnen: {count} Anforderung zu bestätigen",
+				"countPlural=other": "Bereits vorliegende Nachweise zuordnen: {count} Anforderungen zu bestätigen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadStartFindings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "Noch offene Feststellungen aus früheren Audits nachverfolgen: {count} Anforderung",
+				"countPlural=other": "Noch offene Feststellungen aus früheren Audits nachverfolgen: {count} Anforderungen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadStartDocuments": "Zuerst die am häufigsten angefragten Nachweise zusammenstellen: Ein Nachweis beantwortet oft mehrere Anforderungen",
+	"prereadStartStage1": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "Danach Stufe 1, die Dokumentenprüfung, durchgehen: {count} Anforderung",
+				"countPlural=other": "Danach Stufe 1, die Dokumentenprüfung, durchgehen: {count} Anforderungen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadTodoAssess": "Halten Sie im Audit fest, ob diese Anforderung erfüllt ist.",
+	"prereadTodoJustify": "Schreiben Sie auf, warum diese Anforderung für Sie nicht gilt.",
+	"prereadTodoRehearse": "Lesen Sie die Fragen, die der Auditor stellen wird, damit niemand überrumpelt wird.",
+	"prereadPickHint": "Verknüpft ihn mit dieser Anforderung und ordnet ihn dieser Anfrage zu",
+	"prereadHiddenUnusable": "Zählt nicht (abgelehnt, abgelaufen oder fehlend)",
+	"prereadTodoExpiresBeforeAudit": "Ein unten aufgeführter Nachweis läuft vor dem Auditdatum ab: Erneuern Sie ihn bis dahin.",
+	"prereadReachAudits": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} weiteres Audit in diesem Bereich, in dem dieser Nachweis vorliegt",
+				"countPlural=other": "{count} weitere Audits in diesem Bereich, in denen dieser Nachweis vorliegt"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadReadOnly": "Nur Lesen: Sie können die Vorbereitung verfolgen, Änderungen nehmen jedoch Personen vor, die dieses Audit bearbeiten dürfen.",
+	"prereadStageField": "Vorzubereitende Stufe",
+	"prereadStartSessions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "Terminieren Sie die Sitzungen mit der Zertifizierungsstelle: {count} Sitzung hat noch kein Datum",
+				"countPlural=other": "Terminieren Sie die Sitzungen mit der Zertifizierungsstelle: {count} Sitzungen haben noch kein Datum"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"prereadHiddenFinding": "Eine Feststellung aus einem früheren Audit (für Sie nicht sichtbar)",
+	"prereadWalk": "Diese Sitzung vorbereiten",
+	"prereadStartWalk": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "Bereiten Sie danach Sitzung für Sitzung vor, beginnend mit „{label}“: {count} Anforderung offen",
+				"countPlural=other": "Bereiten Sie danach Sitzung für Sitzung vor, beginnend mit „{label}“: {count} Anforderungen offen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"lbListMappingNamePlaceholder": "Unser ISMS ↔ ISO 27001",
+	"lbMappingSwap": "Quelle und Ziel tauschen",
+	"lbMappingCreateAndEdit": "Erstellen und zuordnen",
+	"lbMappingGenerateReverse": "Umgekehrten Satz erzeugen",
+	"lbMappingAcceptOne": "Vorschlag übernehmen",
+	"lbMappingLegendChained": "über ein anderes Framework verkettet",
+	"lbMappingIssuesOnly": "Nur Auffälligkeiten",
+	"lbMappingIssuesSummary": "{count} Konsistenzauffälligkeit(en)",
+	"lbMappingAcceptSuggestion": "Vorschlag übernehmen",
+	"initialVersion": "Ausgangsversion",
+	"initialVersionHelpText": "Nummer der ersten Revision, etwa um die Versionshistorie eines bestehenden Dokuments fortzuführen.",
+	"initialVersionInvalid": "Geben Sie eine ganze Zahl zwischen 1 und 9999 ein.",
+	"briefingOverdueVulnerabilitiesHint": "Nicht bis zum SLA-Fälligkeitsdatum behoben",
+	"briefingExpiredExceptionsHint": "Noch genehmigt, aber nach dem Ablaufdatum",
+	"showLateControls": "Nur verspätete Maßnahmen anzeigen",
+	"showAllControls": "Alle Maßnahmen anzeigen",
+	"resetStatus": "Status zurücksetzen",
+	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren Kinder und so weiter.",
+	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
 }
