@@ -627,12 +627,13 @@ export const ComplianceAssessmentSchema = z.object({
 					.record(
 						z.string(),
 						z.looseObject({
-							name: z.string().optional(),
-							description: z.string().optional(),
-							description_doc: z.string().optional()
+							name: z.string().optional().nullable(),
+							description: z.string().optional().nullable(),
+							description_doc: z.string().optional().nullable()
 						})
 					)
 					.optional()
+					.nullable()
 			})
 		)
 		.optional()
