@@ -8540,5 +8540,7 @@
 	"initialVersionHelpText": "Nummer der ersten Revision, etwa um die Versionshistorie eines bestehenden Dokuments fortzuführen.",
 	"initialVersionInvalid": "Geben Sie eine ganze Zahl zwischen 1 und 9999 ein.",
 	"briefingOverdueVulnerabilitiesHint": "Nicht bis zum SLA-Fälligkeitsdatum behoben",
-	"briefingExpiredExceptionsHint": "Noch genehmigt, aber nach dem Ablaufdatum"
+	"briefingExpiredExceptionsHint": "Noch genehmigt, aber nach dem Ablaufdatum",
+	"showLateControls": "Nur verspätete Maßnahmen anzeigen",
+	"showAllControls": "Alle Maßnahmen anzeigen"
 }
