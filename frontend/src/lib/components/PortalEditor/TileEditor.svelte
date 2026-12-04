@@ -9,7 +9,7 @@
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { z } from 'zod';
 	import { tileIssue } from './tile-validation';
-	import { DOCUMENT_TYPES } from '#lib/utils/documentTypes.js';
+	import { documentTypesWith } from '#lib/utils/documentTypes.js';
 
 	type Item = {
 		id?: string;
@@ -87,6 +87,14 @@
 			? list.filter((r) => r !== refId)
 			: [...list, refId];
 	}
+
+	// Selected keys too, so a tile keeps showing a type no published document uses yet.
+	const documentTypes = $derived(
+		documentTypesWith([
+			...(ctx.documentCatalog ?? []).map((d: any) => d.document_type),
+			...(item.target.document_types ?? [])
+		])
+	);
 
 	function toggleDocType(key: string) {
 		const list: string[] = item.target.document_types ?? [];
@@ -206,7 +214,7 @@
 						<span class={LABEL}>{m.document()}</span>
 						<select bind:value={item.target.document} class="select rounded-md text-sm">
 							<option value={undefined}>{m.documentTileLibraryOption()}</option>
-							{#each DOCUMENT_TYPES as t}
+							{#each documentTypes as t}
 								{@const docs = ctx.documentCatalog.filter((d: any) => d.document_type === t.key)}
 								{#if docs.length}
 									<optgroup label={t.label()}>
@@ -223,7 +231,7 @@
 					<fieldset class="mt-3">
 						<legend class={LABEL}>{m.documentTypesFilter()}</legend>
 						<div class="flex flex-wrap gap-1.5">
-							{#each DOCUMENT_TYPES as t}
+							{#each documentTypes as t}
 								{@const on = (item.target.document_types ?? []).includes(t.key)}
 								<button
 									type="button"

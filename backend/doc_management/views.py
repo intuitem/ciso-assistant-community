@@ -33,6 +33,7 @@ from core.net_safety import BlockedRequestError, assert_public_url, public_get
 from core.typst_render import render_mermaid_svg
 from core.utils import get_report_timezone
 from core.validators import validate_file_name, validate_file_size
+from core.models import Terminology
 from core.views import BaseModelViewSet, GenericFilterSet
 from iam.models import RoleAssignment, Folder
 
@@ -44,6 +45,7 @@ from .access import (
     readable_ids,
 )
 from .models import (
+    DEFAULT_DOCUMENT_TYPE,
     DocumentAttachment,
     DocumentContainer,
     DocumentEdit,
@@ -51,21 +53,34 @@ from .models import (
     DocumentTemplate,
     ManagedDocument,
     record_document_edit,
+    resolve_document_type,
 )
+
+
+def document_type_filter():
+    # Filters by term name, the value the API exposes for document_type.
+    return df.ModelMultipleChoiceFilter(
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE
+        ),
+        field_name="document_type__name",
+        to_field_name="name",
+    )
+
+
+class DocumentTemplateFilter(GenericFilterSet):
+    document_type = document_type_filter()
+
+    class Meta:
+        model = DocumentTemplate
+        fields = ["document_type", "folder", "locale", "builtin", "ref_id", "provider"]
 
 
 class DocumentTemplateViewSet(BaseModelViewSet):
     """CRUD for reusable document content templates (built-in + custom)."""
 
     model = DocumentTemplate
-    filterset_fields = [
-        "document_type",
-        "folder",
-        "locale",
-        "builtin",
-        "ref_id",
-        "provider",
-    ]
+    filterset_class = DocumentTemplateFilter
     serializers_module = "doc_management.serializers"
 
     @action(detail=False, name="Get locale choices")
@@ -249,6 +264,7 @@ class DocumentContainerFilter(GenericFilterSet):
     source = df.MultipleChoiceFilter(
         choices=DocumentRevision.Source.choices, method="filter_source"
     )
+    document_type = document_type_filter()
 
     class Meta:
         model = DocumentContainer
@@ -313,7 +329,7 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
         return (
             super()
             .get_queryset()
-            .select_related("folder", "classification")
+            .select_related("folder", "classification", "document_type")
             .prefetch_related(
                 "policies",
                 "applied_controls",
@@ -340,10 +356,17 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
 
     @action(detail=False, name="Get document type choices")
     def document_type(self, request):
+        # `?selectable=<name>`: also offer that type when hidden, so editing a
+        # document of a hidden type does not clear it (same as tiers' selectable).
+        selectable = request.query_params.get("selectable") or None
         return Response(
             [
-                {"value": v, "label": str(label)}
-                for v, label in DocumentContainer.DocumentType.choices
+                {"value": t.name, "label": t.get_name_translated}
+                for t in Terminology.objects.filter(
+                    field_path=Terminology.FieldPath.DOCUMENT_TYPE
+                )
+                .filter(models.Q(is_visible=True) | models.Q(name=selectable))
+                .order_by("created_at")
             ]
         )
 
@@ -402,7 +425,7 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
         published revision, with the latest published revision per locale."""
         containers = (
             self.get_queryset()
-            .select_related("classification")
+            .select_related("classification", "document_type")
             .prefetch_related("documents__revisions", "folder")
             .distinct()
         )
@@ -440,7 +463,7 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
                     "id": str(c.id),
                     "ref_id": c.ref_id,
                     "name": c.name,
-                    "document_type": c.document_type,
+                    "document_type": getattr(c.document_type, "name", None),
                     "folder": {"id": str(c.folder_id), "str": c.folder.name}
                     if c.folder_id
                     else None,
@@ -493,10 +516,10 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        document_type = (
-            request.data.get("document_type") or DocumentContainer.DocumentType.POLICY
+        document_type = resolve_document_type(
+            request.data.get("document_type") or DEFAULT_DOCUMENT_TYPE
         )
-        if document_type not in DocumentContainer.DocumentType.values:
+        if document_type is None:
             return Response(
                 {"document_type": "Invalid."}, status=status.HTTP_400_BAD_REQUEST
             )
@@ -570,10 +593,10 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        document_type = (
-            request.data.get("document_type") or DocumentContainer.DocumentType.POLICY
+        document_type = resolve_document_type(
+            request.data.get("document_type") or DEFAULT_DOCUMENT_TYPE
         )
-        if document_type not in DocumentContainer.DocumentType.values:
+        if document_type is None:
             return Response(
                 {"document_type": "Invalid."}, status=status.HTTP_400_BAD_REQUEST
             )
@@ -712,7 +735,7 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
         "folder",
         "locale",
         "container__policies",
-        "container__document_type",
+        "container__document_type__name",
     ]
     serializers_module = "doc_management.serializers"
 
@@ -737,7 +760,7 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
                 models.Q(id__in=accessible_ids) | models.Q(builtin=True)
             )
             if document_type:
-                qs = qs.filter(document_type=document_type)
+                qs = qs.filter(document_type__name=document_type)
             return qs
 
         # Fall back to English per (locale, type), not all-or-nothing: an English
@@ -752,10 +775,10 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
                 "description": t.description,
                 "provider": t.provider,
                 "lang": t.locale,
-                "document_type": t.document_type,
+                "document_type": getattr(t.document_type, "name", None),
                 "builtin": t.builtin,
             }
-            for t in qs.order_by("name")
+            for t in qs.select_related("document_type").order_by("name")
         ]
         return Response(templates)
 
@@ -1486,10 +1509,8 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
         doc = revision.document
         container = getattr(doc, "container", None)
         document_type_label = ""
-        if container:
-            document_type_label = dict(container.DocumentType.choices).get(
-                container.document_type, container.document_type
-            )
+        if container and container.document_type_id:
+            document_type_label = container.document_type.get_name_translated
         logo_base64, logo_mime_type = self._client_logo()
         cls = getattr(container, "classification", None) if container else None
         classification = (

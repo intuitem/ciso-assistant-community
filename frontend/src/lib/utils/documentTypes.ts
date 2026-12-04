@@ -1,7 +1,8 @@
 import { m } from '#paraglide/messages.js';
 
-// Single source of truth for document-type presentation (label + icon), shared
-// by the catalog, the reader, and any other document-facing surface.
+// Presentation (label + icon) of the built-in document types, shared by the catalog,
+// the reader, and any other document-facing surface. Types are Terminology entries
+// (field_path "document.type"), so custom ones also exist: they show their name.
 export const DOCUMENT_TYPES: { key: string; label: () => string; icon: string }[] = [
 	{ key: 'policy', label: m.policy, icon: 'fa-shield-halved' },
 	{ key: 'procedure', label: m.procedure, icon: 'fa-list-check' },
@@ -17,3 +18,11 @@ const META: Record<string, { label: () => string; icon: string }> = Object.fromE
 
 export const documentTypeLabel = (t: string): string => META[t]?.label() ?? t;
 export const documentTypeIcon = (t: string): string => META[t]?.icon ?? 'fa-file-lines';
+
+export const documentTypesWith = (keys: Iterable<string | null | undefined>) => [
+	...DOCUMENT_TYPES,
+	...[...new Set(keys)]
+		.filter((k): k is string => !!k && !META[k])
+		.sort()
+		.map((key) => ({ key, label: () => key, icon: documentTypeIcon(key) }))
+];

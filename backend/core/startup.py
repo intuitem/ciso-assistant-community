@@ -2374,6 +2374,7 @@ def startup(sender=None, **kwargs):
     from iam.models import ConnectionProfile, Folder, Role, User
     from tprm.models import Entity
     from privacy.models import create_default_privacy_terminologies
+    from doc_management.models import create_default_document_types
     from global_settings.models import GlobalSettings
     from integrations.models import IntegrationProvider
 
@@ -2462,6 +2463,12 @@ def startup(sender=None, **kwargs):
         create_default_privacy_terminologies()
     except Exception as e:
         logger.error("Error creating default privacy terminologies", exc_info=True)
+
+    # Before sync_document_templates, which assigns these types to templates
+    try:
+        create_default_document_types()
+    except Exception as e:
+        logger.error("Error creating default document types", exc_info=True)
 
     # Create default AssetClass
     try:

@@ -8,9 +8,59 @@ from django.utils.translation import gettext_lazy as _
 from auditlog.registry import auditlog
 
 from core.base_models import AbstractBaseModel
-from core.models import FilteringLabelMixin, I18nObjectMixin
+from core.models import FilteringLabelMixin, I18nObjectMixin, Terminology
 from core.validators import validate_file_name, validate_file_size
 from iam.models import FolderMixin, Folder, User
+
+DEFAULT_DOCUMENT_TYPE = "policy"
+
+
+def create_default_document_types():
+    from doc_management.terminology_seeds import DEFAULT_DOCUMENT_TYPES
+
+    Terminology._seed_defaults(DEFAULT_DOCUMENT_TYPES)
+
+
+def resolve_document_type(name: str | None) -> Terminology | None:
+    """Document type term by name (the API value); None if unknown or ambiguous
+    (names are unique per folder only)."""
+    if not name:
+        return None
+    matches = list(
+        Terminology.objects.filter(
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE, name=name
+        )[:2]
+    )
+    return matches[0] if len(matches) == 1 else None
+
+
+def default_document_type() -> Terminology:
+    # The built-in one: a custom "policy" elsewhere must not make the default ambiguous.
+    builtin_default = Terminology.objects.filter(
+        field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+        name=DEFAULT_DOCUMENT_TYPE,
+        builtin=True,
+    )
+    term = builtin_default.first()
+    if term is None:
+        create_default_document_types()
+        term = builtin_default.first()
+    return term
+
+
+def document_type_field(related_name):
+    # Nullable without a callable default so migrations never query Terminology;
+    # save() fills in the default type instead. A real related_name (not "+") keeps
+    # the reverse relation visible to Terminology's "term in use" checks.
+    return models.ForeignKey(
+        Terminology,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name=related_name,
+        limit_choices_to={"field_path": Terminology.FieldPath.DOCUMENT_TYPE},
+        verbose_name=_("Document type"),
+    )
 
 
 class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
@@ -22,20 +72,7 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     document's folder or publication state.
     """
 
-    class DocumentType(models.TextChoices):
-        POLICY = "policy", _("Policy")
-        PROCEDURE = "procedure", _("Procedure")
-        CHARTER = "charter", _("Charter")
-        RECORD = "record", _("Record")
-        MEETING_MINUTES = "meeting_minutes", _("Meeting minutes")
-        OTHER = "other", _("Other")
-
-    document_type = models.CharField(
-        max_length=20,
-        choices=DocumentType.choices,
-        default=DocumentType.POLICY,
-        verbose_name=_("Document type"),
-    )
+    document_type = document_type_field("document_containers")
     ref_id = models.CharField(
         max_length=100, blank=True, default="", verbose_name=_("Reference ID")
     )
@@ -89,6 +126,8 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         ]
 
     def save(self, *args, **kwargs):
+        if not self.document_type_id:
+            self.document_type = default_document_type()
         propagate = False
         if self.pk:
             old = (
@@ -430,12 +469,7 @@ class DocumentTemplate(AbstractBaseModel, FolderMixin, I18nObjectMixin):
     Locale variants of one logical template share a ``ref_id``.
     """
 
-    document_type = models.CharField(
-        max_length=20,
-        choices=DocumentContainer.DocumentType.choices,
-        default=DocumentContainer.DocumentType.POLICY,
-        verbose_name=_("Document type"),
-    )
+    document_type = document_type_field("document_templates")
     ref_id = models.CharField(max_length=100, verbose_name=_("Reference"))
     name = models.CharField(max_length=200, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
@@ -454,6 +488,11 @@ class DocumentTemplate(AbstractBaseModel, FolderMixin, I18nObjectMixin):
                 fields=["ref_id", "locale"], name="unique_template_ref_locale"
             )
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.document_type_id:
+            self.document_type = default_document_type()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.locale})"
