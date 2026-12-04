@@ -331,3 +331,24 @@ def test_duplicated_control_gets_its_own_number(domains):
     )
     assert response.status_code == 200, response.content
     assert AppliedControl.objects.get(name="copy").ref_id == "AC.02"
+
+
+@pytest.mark.django_db
+def test_enclave_audits_numbered_in_their_workspace(domains):
+    from core.models import Framework
+    from tprm.models import Entity, EntityAssessment
+    from tprm.services import create_enclave_audit
+
+    set_auto_ref_id(True)
+    framework = Framework.objects.create(name="f", folder=Folder.get_root_folder())
+    entity = Entity.objects.create(name="Vendor", folder=domains[0])
+    first = create_enclave_audit(
+        EntityAssessment.objects.create(name="r1", folder=domains[0], entity=entity),
+        framework,
+    )
+    second = create_enclave_audit(
+        EntityAssessment.objects.create(name="r2", folder=domains[0], entity=entity),
+        framework,
+        enclave=first.folder,
+    )
+    assert (first.ref_id, second.ref_id) == ("AUD.01", "AUD.02")
