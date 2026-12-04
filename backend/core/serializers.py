@@ -1797,8 +1797,8 @@ class RiskScenarioReadSerializer(RiskScenarioWriteSerializer):
 
     strength_of_knowledge = serializers.JSONField(source="get_strength_of_knowledge")
 
-    applied_controls = FieldsRelatedField(many=True)
-    existing_applied_controls = FieldsRelatedField(many=True)
+    applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
+    existing_applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
     incidents = FieldsRelatedField(many=True)
 
     owner = FieldsRelatedField(many=True)
@@ -1835,6 +1835,7 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "name",
             "description",
             "risk_assessment",
+            "target_treatment_date",
             "treatment",
             "threats",
             "vulnerabilities",
