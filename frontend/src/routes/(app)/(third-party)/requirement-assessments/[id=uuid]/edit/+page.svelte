@@ -1319,6 +1319,17 @@
 								return { ...data, noRedirect: true };
 							})}>{m.saveAndContinue()}</button
 					>
+					{#if page.data.nextRequirementAssessmentId}
+						<button
+							class="btn preset-tonal-primary font-semibold w-full"
+							data-testid="save-and-return-button"
+							type="submit"
+							onclick={() =>
+								form.form.update((data) => {
+									return { ...data, noRedirect: false, nextRequirementAssessmentId: null };
+								})}>{m.saveAndReturn()}</button
+						>
+					{/if}
 					<button
 						class="btn preset-filled-primary-500 font-semibold w-full"
 						data-testid="save-button"

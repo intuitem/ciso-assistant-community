@@ -129,6 +129,17 @@
 		}
 	}
 
+	async function updateOwner(actorId: string) {
+		const owner = actorId ? [actorId] : [];
+		const response = await fetch('?/updateAppliedControl', {
+			method: 'POST',
+			body: JSON.stringify({ id: currentAppliedControl.id, owner })
+		});
+		if (response.ok) {
+			currentAppliedControl.owner = data.actors.filter((a) => a.id === actorId);
+		}
+	}
+
 	function jumpToItem(index: number) {
 		if (index >= 0 && index < appliedControls.length) {
 			currentIndex = index;
@@ -373,6 +384,46 @@
 									<option value={option.id}>{option.label}</option>
 								{/each}
 							</select>
+						</div>
+					{/key}
+
+					<!-- ETA: saved on blur, since typing a date fires change at each partial year -->
+					{#key currentAppliedControl?.id}
+						<div class="flex flex-col space-y-1">
+							<label class="text-sm font-semibold" for="eta">{m.eta()}</label>
+							<input
+								id="eta"
+								type="date"
+								value={currentAppliedControl?.eta ?? ''}
+								onblur={(e) =>
+									e.target.value !== (currentAppliedControl?.eta ?? '') &&
+									updateField('eta', e.target.value)}
+								class="input w-full"
+							/>
+						</div>
+					{/key}
+
+					<!-- Owner: a single select would drop co-owners, so several owners stay read-only here -->
+					{#key currentAppliedControl?.id}
+						<div class="flex flex-col space-y-1">
+							<label class="text-sm font-semibold" for="owner">{m.owner()}</label>
+							{#if (currentAppliedControl?.owner?.length ?? 0) > 1}
+								<p id="owner" class="py-2">
+									{currentAppliedControl.owner.map((o) => o.str).join(', ')}
+								</p>
+							{:else}
+								<select
+									id="owner"
+									value={currentAppliedControl?.owner?.[0]?.id ?? ''}
+									onchange={(e) => updateOwner(e.target.value)}
+									class="select select-bordered w-full"
+								>
+									<option value="">--</option>
+									{#each data.actors as actor}
+										<option value={actor.id}>{actor.str}</option>
+									{/each}
+								</select>
+							{/if}
 						</div>
 					{/key}
 				</div>

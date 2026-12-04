@@ -1398,7 +1398,7 @@
 											{/if}
 
 											<!-- Additional information (annotation / typical evidence / mapping inference) -->
-											{#if !questionnaireMode && (requirementAssessment.requirement.annotation || requirementAssessment.requirement.typical_evidence || requirementAssessment.mapping_inference?.result)}
+											{#if !questionnaireMode && (requirementAssessment.requirement.annotation || requirementAssessment.requirement.typical_evidence || requirementAssessment.requirement.associated_reference_controls?.length || requirementAssessment.mapping_inference?.result)}
 												<div class="card p-3 preset-tonal-secondary text-sm cursor-auto w-full">
 													<h2
 														class="font-medium text-sm flex flex-row justify-between items-center"
@@ -1443,6 +1443,31 @@
 																		content={requirementAssessment.requirement.typical_evidence}
 																	/>
 																</div>
+															</div>
+														{/if}
+														{#if requirementAssessment.requirement.associated_reference_controls?.length}
+															<div class="my-2">
+																<p class="font-medium">
+																	<i class="fa-solid fa-gears"></i>
+																	{m.suggestedReferenceControls()}
+																</p>
+																<ul class="list-disc ml-4">
+																	{#each requirementAssessment.requirement.associated_reference_controls as referenceControl}
+																		<li>
+																			{#if referenceControl.id && !page.data.user.is_third_party}
+																				<a
+																					class="anchor"
+																					href="/reference-controls/{referenceControl.id}"
+																					title={referenceControl.str}
+																					>{referenceControl.display_short ??
+																						referenceControl.str}</a
+																				>
+																			{:else}
+																				{referenceControl.display_short ?? referenceControl.str}
+																			{/if}
+																		</li>
+																	{/each}
+																</ul>
 															</div>
 														{/if}
 														{#if requirementAssessment.mapping_inference?.result}
