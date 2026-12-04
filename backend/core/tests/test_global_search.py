@@ -2,6 +2,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from core.apps import startup
+from core.models import AppliedControl
 from doc_management.models import DocumentContainer, DocumentRevision, ManagedDocument
 from iam.models import Folder, User, UserGroup
 
@@ -27,9 +28,14 @@ def client(db):
     return client
 
 
-def _search(client, q):
-    response = client.get("/api/search/", {"q": q, "type": "document-containers"})
+def _search(client, q, type="document-containers"):
+    response = client.get("/api/search/", {"q": q, "type": type})
     return [r["name"] for r in response.json()["results"]]
+
+
+def _controls(*names):
+    for name in names:
+        AppliedControl.objects.create(name=name, folder=Folder.get_root_folder())
 
 
 @pytest.mark.django_db
@@ -54,3 +60,33 @@ def test_draft_content_is_not_searchable(client):
     )
 
     assert _search(client, "vault") == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("q", ["sécurité", "securite"])
+def test_accents_fold_both_ways(client, q):
+    _controls("Sécurité réseau", "Securite physique")
+    assert sorted(_search(client, q, "applied-controls")) == [
+        "Securite physique",
+        "Sécurité réseau",
+    ]
+
+
+@pytest.mark.django_db
+def test_typo_prefix_matches_word_starts_only(client):
+    _controls("Policy review", "Network topology")
+    assert _search(client, "polcy", "applied-controls") == ["Policy review"]
+
+
+@pytest.mark.django_db
+def test_all_words_must_match(client):
+    _controls("Firewall policy", "Password policy", "Firewall hardening")
+    assert _search(client, "firewall policy", "applied-controls") == ["Firewall policy"]
+
+
+@pytest.mark.django_db
+def test_falls_back_to_any_word(client):
+    _controls("Password policy", "Firewall hardening")
+    assert sorted(_search(client, "firewall rotation", "applied-controls")) == [
+        "Firewall hardening"
+    ]
