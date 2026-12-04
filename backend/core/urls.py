@@ -303,6 +303,10 @@ urlpatterns = [
         ComplianceAssessmentEvidenceList.as_view(),
     ),
     path(
+        "findings-assessments/<uuid:pk>/action-plan/budget-overview/",
+        FindingsAssessmentActionPlanBudgetOverview.as_view(),
+    ),
+    path(
         "risk-assessments/<uuid:pk>/action-plan/",
         RiskAssessmentActionPlanList.as_view(),
     ),
