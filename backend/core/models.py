@@ -4408,7 +4408,12 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
         reference_controls = []
         for control in _reference_controls:
             reference_controls.append(
-                {"str": control.display_long, "urn": control.urn, "id": str(control.id)}
+                {
+                    "str": control.display_long,
+                    "display_short": control.display_short,
+                    "urn": control.urn,
+                    "id": str(control.id),
+                }
             )
         return reference_controls
 
