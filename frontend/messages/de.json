@@ -8407,5 +8407,9 @@
 	"blockAppConnections": "KI-App-Verbindungen abschalten",
 	"lbMappingRemovePair": "Verknüpfung entfernen",
 	"lbMappingIssueDuplicate": "{pair} ist doppelt erfasst.",
-	"sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal."
+	"sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es dann noch einmal.",
+	"ssoEmailNotVerified": "Ihr Identitätsanbieter meldet Ihre E-Mail-Adresse als nicht verifiziert. Verifizieren Sie sie bei Ihrem Identitätsanbieter und versuchen Sie es dann erneut.",
+	"ssoEmailVerificationClaimMissing": "Ihr Identitätsanbieter hat Ihre E-Mail-Adresse nicht bestätigt. Bitte kontaktieren Sie Ihren Administrator.",
+	"oidcTrustEmailWithoutVerifiedClaim": "Dieser Identitätsanbieter meldet nicht, ob E-Mail-Adressen verifiziert sind",
+	"oidcTrustEmailWithoutVerifiedClaimHelpText": "Aktivieren Sie diese Option, wenn Ihr Identitätsanbieter nicht mitteilt, ob eine E-Mail-Adresse verifiziert ist. Das ist bei Microsoft Entra ID meist der Fall, sofern es nicht so eingerichtet ist, dass es den Claim xms_edov liefert. Ist diese Option aktiv, vertraut CISO Assistant der vom Anbieter gelieferten E-Mail-Adresse, deshalb dürfen Benutzer sie nicht selbst wählen oder ändern. Lassen Sie die Option deaktiviert, wenn der Anbieter den Verifizierungsstatus meldet, wie es Keycloak, Okta, Google und Auth0 tun."
 }
