@@ -5689,6 +5689,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     name=scenario.name,
                     description=scenario.description,
                     treatment=scenario.treatment,
+                    target_treatment_date=scenario.target_treatment_date,
                     inherent_proba=scenario.inherent_proba,
                     inherent_impact=scenario.inherent_impact,
                     current_proba=scenario.current_proba,
@@ -6276,6 +6277,9 @@ class AppliedControlFilterSet(GenericFilterSet):
         choices=Commitment.State.choices, label="Commitment state"
     )
     is_assigned = df.BooleanFilter(method="filter_is_assigned")
+    misses_target_treatment_date = df.BooleanFilter(
+        method="filter_misses_target_treatment_date"
+    )
     # Controls covered by the control plan of a domain: linked to an enabled
     # recurrent task living in that domain, wherever the control itself lives.
     # With include_subfolders=true, tasks below the domain count too.
@@ -6401,6 +6405,19 @@ class AppliedControlFilterSet(GenericFilterSet):
             return queryset.filter(owner__isnull=False).distinct()
         else:
             return queryset.filter(owner__isnull=True)
+
+    def filter_misses_target_treatment_date(self, queryset, name, value):
+        late = Q(
+            status__in=["to_do", "in_progress", "on_hold", "--"],
+            eta__gt=F("risk_scenarios__target_treatment_date"),
+        )
+        scenarios = self.form.cleaned_data.get("risk_scenarios")
+        if scenarios:
+            late &= Q(risk_scenarios__in=scenarios)
+        late_ids = queryset.filter(late).values("pk")
+        if value:
+            return queryset.filter(pk__in=late_ids)
+        return queryset.exclude(pk__in=late_ids)
 
     def filter_noop(self, queryset, name, value):
         # Read by filter_recurrent_task_folder; filters nothing by itself.
@@ -8539,6 +8556,7 @@ class RiskScenarioFilter(GenericFilterSet):
         fields = {
             "name": ["exact"],
             "ref_id": ["exact"],
+            "target_treatment_date": ["exact", "lte", "gte"],
             "current_impact": ["exact"],
             "current_proba": ["exact"],
             "current_level": ["exact"],
@@ -8583,6 +8601,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 "source": "risk_assessment.name",
                 "label": "risk_assessment",
                 "escape": True,
+            },
+            "target_treatment_date": {
+                "source": "target_treatment_date",
+                "label": "target_treatment_date",
             },
             "treatment": {"source": "treatment", "label": "treatment"},
             "justification": {
@@ -8840,6 +8862,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 {"error": "Missing 'risk_assessment' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, RiskAssessment, risk_assessment_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             risk_assessment = RiskAssessment.objects.get(pk=risk_assessment_id)
 
             # Use the class method to compute the default ref_id
