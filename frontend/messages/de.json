@@ -8535,5 +8535,8 @@
 	"lbMappingLegendChained": "über ein anderes Framework verkettet",
 	"lbMappingIssuesOnly": "Nur Auffälligkeiten",
 	"lbMappingIssuesSummary": "{count} Konsistenzauffälligkeit(en)",
-	"lbMappingAcceptSuggestion": "Vorschlag übernehmen"
+	"lbMappingAcceptSuggestion": "Vorschlag übernehmen",
+	"initialVersion": "Ausgangsversion",
+	"initialVersionHelpText": "Nummer der ersten Revision, etwa um die Versionshistorie eines bestehenden Dokuments fortzuführen.",
+	"initialVersionInvalid": "Geben Sie eine ganze Zahl zwischen 1 und 9999 ein."
 }
