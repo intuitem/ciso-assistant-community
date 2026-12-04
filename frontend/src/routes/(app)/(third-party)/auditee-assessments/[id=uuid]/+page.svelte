@@ -1176,7 +1176,7 @@
 							<span class="ml-1 text-xs text-surface-500">{assignment.events.length}</span>
 						</button>
 					{/if}
-					{#if !isAuditor}
+					{#if !isAuditor && complianceAssessment.attestation_ready}
 						<a
 							href="/compliance-assessments/{complianceAssessment.id}/export/posture-pdf?profile=attestation"
 							class="btn btn-sm preset-tonal-surface whitespace-nowrap"

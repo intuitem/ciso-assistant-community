@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
+	import type { SubmitFunction } from '@sveltejs/kit';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { m } from '#paraglide/messages.js';
@@ -48,12 +49,23 @@
 		return startAtZero ? index : index + 1;
 	}
 
-	function updateStepStatus(i: number) {
-		return async () => {
+	function updateStepStatus(i: number): SubmitFunction {
+		return () => {
+			const previous = steps;
 			steps = steps.map((s, idx) =>
 				idx === i ? { ...s, status: s.status === 'done' ? 'in_progress' : 'done' } : s
 			);
 			actionsOpen[i] = false;
+			// The default update lands on the action's page (this study). If a step was
+			// opened before the response came back, that would send the user back here.
+			return async ({ action, update, result }) => {
+				if (result.type === 'failure') steps = previous;
+				if (result.type === 'redirect' || result.type === 'error') {
+					await update();
+				} else if (!navigating.to && page.url.pathname === action.pathname) {
+					await update();
+				}
+			};
 		};
 	}
 </script>
