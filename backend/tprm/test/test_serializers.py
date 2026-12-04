@@ -296,6 +296,42 @@ class EntityAssessmentSerializersTestCase(TestCase):
         self.assertEqual(audit.folder.content_type, Folder.ContentType.ENCLAVE)
         self.assertIsNone(audit.perimeter)
 
+    def _link_without_delete_perm(self, audit_folder):
+        audit = ComplianceAssessment.objects.create(
+            name="Linkable Audit", framework=self.framework, folder=audit_folder
+        )
+        assessment = EntityAssessment.objects.create(
+            name="Link Target", entity=self.entity, folder=self.folder
+        )
+        request = MagicMock()
+        request.user = self.user
+        with patch(
+            "iam.models.RoleAssignment.is_access_allowed",
+            side_effect=lambda user, perm, folder: (
+                perm.codename != "delete_complianceassessment"
+            ),
+        ):
+            serializer = EntityAssessmentWriteSerializer(
+                instance=assessment,
+                data={"link_audit": audit.id},
+                partial=True,
+                context={"request": request},
+            )
+            self.assertTrue(serializer.is_valid(), serializer.errors)
+            serializer.save()
+        assessment.refresh_from_db()
+        return assessment, audit
+
+    def test_link_audit_from_other_domain_requires_delete_perm(self):
+        with self.assertRaises(ValidationError) as ctx:
+            self._link_without_delete_perm(Folder.objects.create(name="Other Domain"))
+        self.assertIn("linkAuditOtherDomainForbidden", str(ctx.exception.detail))
+
+    def test_link_audit_within_domain_needs_no_delete_perm(self):
+        sub = Folder.objects.create(name="Sub", parent_folder=self.folder)
+        assessment, audit = self._link_without_delete_perm(sub)
+        self.assertEqual(assessment.compliance_assessment_id, audit.id)
+
     @patch("iam.models.RoleAssignment.is_access_allowed", return_value=True)
     def test_entity_assessment_write_serializer_without_framework(
         self, mock_is_access_allowed
@@ -327,6 +363,9 @@ class EntityAssessmentSerializersTestCase(TestCase):
         """Test that EntityAssessmentWriteSerializer correctly updates an EntityAssessment"""
         new_rep = User.objects.create_user(
             email="newrep@example.com", password="password"
+        )
+        Representative.objects.create(
+            entity=self.assessment.entity, email=new_rep.email, user=new_rep
         )
 
         data = {"name": "Updated Assessment", "representatives": [new_rep.id]}
