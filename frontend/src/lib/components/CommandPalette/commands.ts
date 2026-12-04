@@ -8,7 +8,8 @@ import { safeTranslate } from '#lib/utils/i18n.js';
 import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
 import type { User } from '#lib/utils/types.js';
 import { navData } from '../SideBar/navData';
-import { canSeeNavItem, type NavItem } from '../SideBar/navVisibility';
+import { canSeeNavItem } from '../SideBar/navVisibility';
+import type { NavbarItem } from '../SideBar/navData';
 
 export type PaletteGroup = 'navigation' | 'create' | 'action';
 
@@ -81,16 +82,16 @@ interface Destination {
 	/** The sidebar menu holding the entry, whose own flag can hide it as a whole. */
 	section?: string;
 	/** Carries the permission rules. */
-	nav?: NavItem;
+	nav?: NavbarItem;
 }
 
 type FeatureFlags = Record<string, boolean>;
 
 const sidebarDestinations: Destination[] = (
-	(navData.items ?? []) as { name?: string; items?: NavItem[] }[]
+	(navData.items ?? []) as { name?: string; items?: NavbarItem[] }[]
 ).flatMap((section) =>
 	(section.items ?? [])
-		.filter((item): item is NavItem & { name: string; href: string } =>
+		.filter((item): item is NavbarItem & { name: string; href: string } =>
 			Boolean(item?.name && item?.href)
 		)
 		.map((item) => ({

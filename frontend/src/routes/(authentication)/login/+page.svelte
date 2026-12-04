@@ -4,6 +4,7 @@
 	import Greetings from './Greetings.svelte';
 	import FormCard from './FormCard.svelte';
 	import { m } from '#paraglide/messages.js';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	interface Props {
 		data: PageData;
@@ -11,16 +12,22 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	const clientName: string = $derived(
+		IS_ENTERPRISE ? (data.clientSettings?.settings?.name ?? '') : ''
+	);
 </script>
 
 <svelte:head>
-	<title>CISO Assistant | {m.login()}</title>
+	<title>{clientName || 'CISO Assistant'} | {m.login()}</title>
 </svelte:head>
 
 <main class="lg:relative h-screen bg-surface-200-800">
 	<div class="lg:absolute top-5 lg:left-5 flex justify-center">
 		<div class="flex justify-center flex-row max-w-48 space-x-4 pb-3">
-			<Logo />
+			{#if clientName === ""}
+				<Logo />
+			{/if}
 		</div>
 	</div>
 	<div

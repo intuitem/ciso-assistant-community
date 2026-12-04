@@ -7,6 +7,7 @@
 	import '@fortawesome/fontawesome-free/css/all.min.css';
 
 	import { browser } from '$app/env';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	onMount(() => {
 		document.body.dataset.hydrated = 'true';
@@ -105,6 +106,10 @@
 		problematicScenariosModal: { ref: ProblematicScenariosModal }
 	};
 
+	const clientSettings = $derived(page.data.clientSettings);
+	// The custom favicon is an enterprise edition feature.
+	const hasCustomFavicon = $derived(IS_ENTERPRISE && Boolean(clientSettings?.settings?.favicon));
+
 	run(() => {
 		if (browser && page.url.searchParams.has('refresh')) {
 			const url = new URL(page.url.href);
@@ -114,7 +119,15 @@
 	});
 </script>
 
-<svelte:head><link rel="icon" href="/favicon.ico" /></svelte:head>
+<svelte:head>
+	<link
+		rel="icon"
+		type={hasCustomFavicon
+			? (clientSettings.settings.favicon_mime_type ?? 'image/x-icon')
+			: 'image/x-icon'}
+		href={hasCustomFavicon ? '/favicon' : '/favicon.ico'}
+	/>
+</svelte:head>
 <Dialog components={modalRegistry} />
 <!-- offset clears the ChatWidget button (fixed bottom-6 right-6, 56px) -->
 <Toaster position="bottom-right" offset={{ bottom: 96, right: 24 }} visibleToasts={3} gap={10} />
