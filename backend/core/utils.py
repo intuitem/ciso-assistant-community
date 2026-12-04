@@ -1977,16 +1977,16 @@ def respondent_hidden_rows(user, model):
             id__in=linked.filter(
                 requirement_assessments__compliance_assessment__in=hidden_audits
             ).values("id")
-        )
+        ) | Q(compliance_assessments__in=hidden_audits)
         return Q(folder_id__in=folders) & off_scope
     off_scope = ~Q(requirement_assessment__in=assigned) | Q(
         requirement_assessment__compliance_assessment__in=hidden_audits
     )
+    # Other parents (quick-form responses...) are not audit rows.
+    off_scope = Q(requirement_assessment__isnull=False) & off_scope
     if name == "Comment":
-        # Findings are the auditor's; other parents are not audit rows.
-        off_scope = Q(finding__isnull=False) | (
-            Q(requirement_assessment__isnull=False) & off_scope
-        )
+        # Findings are the auditor's.
+        off_scope |= Q(finding__isnull=False)
     return Q(folder_id__in=folders) & off_scope
 
 

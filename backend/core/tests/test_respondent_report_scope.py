@@ -343,13 +343,19 @@ def test_answers_comments_and_evidences_of_other_rows_are_hidden(setup):
 
 @pytest.mark.django_db
 def test_filters_and_ordering_on_hidden_fields_are_ignored(setup):
-    client, audit, *_ = setup
+    client, audit, ra1, ra2, _, a1 = setup
+    RequirementAssignment.objects.get(actor=a1.actor).requirement_assessments.add(ra2)
+    for ra, score in ((ra1, 1), (ra2, 9)):
+        ra.score = score
+        ra.save()
     base = f"/api/requirement-assessments/?compliance_assessment={audit.id}"
-    expected = client.get(base).json()["count"]
-    for query in ("&result=compliant", "&result=non_compliant", "&ordering=score"):
-        response = client.get(base + query)
-        assert response.status_code == 200
-        assert response.json()["count"] == expected
+    ids = lambda query: [r["id"] for r in client.get(base + query).json()["results"]]
+    expected = ids("")
+    assert len(expected) == 2
+    for query in ("&result=compliant", "&result=non_compliant"):
+        assert ids(query) == expected
+    for query in ("score", "-score", "%20score", "%20-score", "-is_score_overridden"):
+        assert ids(f"&ordering={query}") == expected
     autocomplete = (
         f"/api/requirement-assessments/autocomplete/?compliance_assessment={audit.id}"
     )
@@ -448,6 +454,14 @@ def test_deleting_a_representative_revokes_access(setup, admin_user):
         404,
     )
     assert a1 in ea.representatives.all()
+    # a1 keeps exactly their own rows; a2's rows go to no one.
+    assignments = RequirementAssignment.objects.filter(compliance_assessment=audit)
+    assert {
+        ra.id
+        for a in assignments.filter(actor=a1.actor)
+        for ra in a.requirement_assessments.all()
+    } == {ra1.id}
+    assert not assignments.filter(actor=a2.actor).exists()
 
 
 @pytest.mark.django_db
@@ -495,5 +509,8 @@ def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
         **(audit.field_visibility or {}),
         "evidences": {"auditor": "edit", "respondent": "hidden"},
     }
+    audit_level = Evidence.objects.create(name="EV_AUDIT", folder=audit.folder)
+    audit.evidences.add(audit_level)
     audit.save()
-    assert "EV_RA1" not in json.dumps(client.get("/api/evidences/").json())
+    listed = json.dumps(client.get("/api/evidences/").json())
+    assert "EV_RA1" not in listed and "EV_AUDIT" not in listed

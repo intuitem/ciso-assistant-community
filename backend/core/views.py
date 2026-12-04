@@ -18668,14 +18668,19 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
     def filter_queryset(self, queryset):
         # A filter or sort on a field hidden from the respondent would reveal it.
         folders = get_respondent_scoped_folder_ids(self.request.user)
-        if folders:
-            audits = ComplianceAssessment.objects.filter(folder_id__in=folders).only(
-                "id", "field_visibility"
-            )
+        audits = ComplianceAssessment.objects.filter(folder_id__in=folders)
+        if audit_id := self.request.query_params.get("compliance_assessment"):
+            # Scoped to one audit: only its visibility matters.
+            audits = audits.filter(id=audit_id)
+        if folders and audits.exists():
             hidden = {
                 field
-                for field in {*DEFAULT_VISIBILITY, *THIRD_PARTY_VISIBILITY}
-                for audit in audits
+                for field in {
+                    *DEFAULT_VISIBILITY,
+                    *THIRD_PARTY_VISIBILITY,
+                    "is_score_overridden",
+                }
+                for audit in audits.only("id", "field_visibility")
                 if not is_field_visible_to(audit, field, "respondent")
             }
             params = self.request._request.GET.copy()
@@ -18685,7 +18690,7 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
             if "ordering" in params:
                 params["ordering"] = ",".join(
                     term
-                    for term in params["ordering"].split(",")
+                    for term in map(str.strip, params["ordering"].split(","))
                     if term.lstrip("-").split("__")[0] not in hidden
                 )
             self.request._request.GET = params
