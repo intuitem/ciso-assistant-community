@@ -573,6 +573,13 @@ class TestEvidenceUploadUrl:
         assert replay.status_code == 410
         assert self._latest(evidence).attachment.read() == b"%PDF-1.4 token upload"
 
+    def test_used_token_is_refused_before_the_body_is_read(self, authenticated_client):
+        evidence = self._evidence()
+        path = self._issue(authenticated_client, evidence)
+        assert self._put(path).status_code == 200
+        # No Content-Length: a 411 would mean the body handling ran first.
+        assert self._put(path, b"").status_code == 410
+
     def test_replay_with_identical_bytes_is_refused(self, authenticated_client):
         """Same content, same hash: the stored name still changes the state."""
         evidence = self._evidence()

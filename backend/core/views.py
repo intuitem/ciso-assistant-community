@@ -13675,9 +13675,10 @@ def attach_file_to_revision(revision, attachment, user):
     revision.save()
     revision.reopen_evidence_review()
     if superseded_name and superseded_name != revision.attachment.name:
-        storage = revision.attachment.storage
-        # After commit: a rolled-back save must still find its old file.
-        transaction.on_commit(lambda: storage.delete(superseded_name))
+        from core.signals import _delete_field_file
+
+        # After commit, and kept while another row still references it.
+        _delete_field_file(revision, old_attachment, revision._state.db)
     return None
 
 
@@ -13830,7 +13831,8 @@ class EvidenceTokenUploadView(APIView):
             return not_found
 
         user = User.objects.filter(id=claims["u"], is_active=True).first()
-        if user is None or not Evidence.objects.filter(id=claims["e"]).exists():
+        evidence = Evidence.objects.filter(id=claims["e"]).first()
+        if user is None or evidence is None:
             return not_found
         if not RoleAssignment.is_object_accessible(
             user, "change", Evidence, claims["e"]
@@ -13839,6 +13841,9 @@ class EvidenceTokenUploadView(APIView):
                 {"detail": "You do not have permission to change this evidence."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        # Cheap early refusal of a used token; rechecked under the lock below.
+        if evidence_upload_state(evidence) != claims["h"]:
+            return gone
 
         limit = int(settings.ATTACHMENT_MAX_SIZE_MB) * 1000000
         too_large = Response(
