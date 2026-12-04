@@ -150,6 +150,10 @@ def public_post(url, **kwargs):
     return public_request("POST", url, **kwargs)
 
 
+def public_patch(url, **kwargs):
+    return public_request("PATCH", url, **kwargs)
+
+
 def assert_public_url_unless_dev(
     url: str, *, allowed_schemes: tuple[str, ...] = ("https",)
 ) -> None:
