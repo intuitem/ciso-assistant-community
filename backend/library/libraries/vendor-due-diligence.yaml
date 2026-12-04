@@ -7,17 +7,22 @@ name: Vendor Due Diligence (VDD) - simple
 description: "Framework simplifi\xE9 pour l'\xE9valuation rapide de la cybers\xE9\
   curit\xE9 des fournisseurs"
 copyright: intuitem
-version: 2
-publication_date: 2026-05-29
+version: 3
+publication_date: 2026-11-30
 provider: intuitem
 packager: intuitem
 translations:
   en:
     name: Vendor Due Diligence (VDD) - simple
     description: Simple framework for rapid due diligence review of vendors
+  hu:
+    name: "Besz\xE1ll\xEDt\xF3i \xE1tvil\xE1g\xEDt\xE1s (VDD) \u2013 egyszer\u0171\
+      s\xEDtett"
+    description: "Egyszer\u0171s\xEDtett keretrendszer a besz\xE1ll\xEDt\xF3k kiberbiztons\xE1\
+      g\xE1nak gyors \xE9rt\xE9kel\xE9s\xE9hez"
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:vendor-due-diligence
+  frameworks:
+  - urn: urn:intuitem:risk:framework:vendor-due-diligence
     ref_id: vendor-due-diligence
     name: Vendor Due Diligence (VDD) - simple
     description: "Framework simplifi\xE9 pour l'\xE9valuation rapide de la cybers\xE9\
@@ -26,6 +31,11 @@ objects:
       en:
         name: Vendor Due Diligence (VDD) - simple
         description: Simple framework for rapid due diligence review of vendors
+      hu:
+        name: "Besz\xE1ll\xEDt\xF3i \xE1tvil\xE1g\xEDt\xE1s (VDD) \u2013 egyszer\u0171\
+          s\xEDtett"
+        description: "Egyszer\u0171s\xEDtett keretrendszer a besz\xE1ll\xEDt\xF3k\
+          \ kiberbiztons\xE1g\xE1nak gyors \xE9rt\xE9kel\xE9s\xE9hez"
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov
       assessable: false
@@ -35,6 +45,8 @@ objects:
       translations:
         en:
           name: Governance and organization
+        hu:
+          name: "Ir\xE1ny\xEDt\xE1s \xE9s szervezet"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.01
       assessable: true
       depth: 2
@@ -44,6 +56,8 @@ objects:
       translations:
         en:
           description: The organization is certified ISO 27001 or SOC 2.
+        hu:
+          description: "A szervezet ISO 27001 vagy SOC 2 tan\xFAs\xEDt\xE1ssal rendelkezik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.02
       assessable: true
       depth: 2
@@ -54,6 +68,8 @@ objects:
       translations:
         en:
           description: A person is designated as responsible for cybersecurity.
+        hu:
+          description: "Van kijel\xF6lt kiberbiztons\xE1gi felel\u0151s."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.03
       assessable: true
       depth: 2
@@ -65,6 +81,9 @@ objects:
         en:
           description: A documented, maintained, and enforced cybersecurity policy
             is in place.
+        hu:
+          description: "Dokument\xE1lt, naprak\xE9szen tartott \xE9s alkalmazott kiberbiztons\xE1\
+            gi szab\xE1lyzat van \xE9rv\xE9nyben."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.04
       assessable: true
       depth: 2
@@ -75,6 +94,9 @@ objects:
       translations:
         en:
           description: A cyber risk analysis and management process is in place.
+        hu:
+          description: "Kiberbiztons\xE1gi kock\xE1zatelemz\xE9si \xE9s -kezel\xE9\
+            si folyamat m\u0171k\xF6dik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.05
       assessable: true
       depth: 2
@@ -85,6 +107,9 @@ objects:
       translations:
         en:
           description: Staff are aware of and trained in cybersecurity matters.
+        hu:
+          description: "A munkat\xE1rsak biztons\xE1gtudatoss\xE1gi \xE9s kiberbiztons\xE1\
+            gi k\xE9pz\xE9sben r\xE9szes\xFClnek."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.06
       assessable: true
       depth: 2
@@ -95,6 +120,9 @@ objects:
       translations:
         en:
           description: Information security is managed with suppliers.
+        hu:
+          description: "A besz\xE1ll\xEDt\xF3i kapcsolatok inform\xE1ci\xF3biztons\xE1\
+            g\xE1t kezelik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.07
       assessable: true
       depth: 2
@@ -104,6 +132,8 @@ objects:
       translations:
         en:
           description: The organization is compliant with GDPR.
+        hu:
+          description: "A szervezet megfelel a GDPR el\u0151\xEDr\xE1sainak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:gov.08
       assessable: true
       depth: 2
@@ -113,6 +143,8 @@ objects:
       translations:
         en:
           description: The organisation is covered by a cyber insurance.
+        hu:
+          description: "A szervezet kiberbiztos\xEDt\xE1ssal rendelkezik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam
       assessable: false
       depth: 1
@@ -121,6 +153,8 @@ objects:
       translations:
         en:
           name: Access and identity management
+        hu:
+          name: "Hozz\xE1f\xE9r\xE9s- \xE9s identit\xE1skezel\xE9s"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam.01
       assessable: true
       depth: 2
@@ -130,6 +164,9 @@ objects:
       translations:
         en:
           description: Accesses are controlled and regularly reviewed.
+        hu:
+          description: "A hozz\xE1f\xE9r\xE9seket szab\xE1lyozz\xE1k \xE9s rendszeresen\
+            \ fel\xFClvizsg\xE1lj\xE1k."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam.02
       assessable: true
       depth: 2
@@ -139,6 +176,9 @@ objects:
       translations:
         en:
           description: MFA is enabled for sensitive operations.
+        hu:
+          description: "Az \xE9rz\xE9keny m\u0171veletekhez enged\xE9lyezve van a\
+            \ t\xF6bbfaktoros hiteles\xEDt\xE9s (MFA)."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam.03
       assessable: true
       depth: 2
@@ -148,6 +188,9 @@ objects:
       translations:
         en:
           description: Sensitive operations are logged and audited.
+        hu:
+          description: "Az \xE9rz\xE9keny m\u0171veleteket napl\xF3zz\xE1k \xE9s ellen\u0151\
+            rzik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam.04
       assessable: true
       depth: 2
@@ -158,6 +201,9 @@ objects:
       translations:
         en:
           description: Privileged accesses are restricted to a limited population.
+        hu:
+          description: "A privilegiz\xE1lt hozz\xE1f\xE9r\xE9sek sz\u0171k k\xF6rre\
+            \ korl\xE1toz\xF3dnak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:iam.05
       assessable: true
       depth: 2
@@ -168,6 +214,9 @@ objects:
       translations:
         en:
           description: A periodic review of access rights is conducted.
+        hu:
+          description: "A hozz\xE1f\xE9r\xE9si jogosults\xE1gokat id\u0151szakosan\
+            \ fel\xFClvizsg\xE1lj\xE1k."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inf
       assessable: false
       depth: 1
@@ -176,6 +225,8 @@ objects:
       translations:
         en:
           name: Physical and infrastructure security
+        hu:
+          name: "Fizikai \xE9s infrastrukt\xFAra-biztons\xE1g"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inf.01
       assessable: true
       depth: 2
@@ -187,6 +238,9 @@ objects:
         en:
           description: Physical security of premises and datacenters is managed (access
             control, monitoring, etc.).
+        hu:
+          description: "A helyis\xE9gek \xE9s az adatk\xF6zpontok fizikai biztons\xE1\
+            g\xE1t kezelik (hozz\xE1f\xE9r\xE9s-fel\xFCgyelet, megfigyel\xE9s stb.)."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inf.02
       assessable: true
       depth: 2
@@ -197,6 +251,9 @@ objects:
       translations:
         en:
           description: Network filtering, DDoS protection, and a WAF are implemented.
+        hu:
+          description: "H\xE1l\xF3zati sz\u0171r\xE9st, DDoS-v\xE9delmet \xE9s webalkalmaz\xE1\
+            s-t\u0171zfalat (WAF) alkalmaznak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inf.03
       assessable: true
       depth: 2
@@ -208,6 +265,9 @@ objects:
         en:
           description: Anti-malware protection is deployed across all workloads (endpoints,
             emails, cloud, etc.).
+        hu:
+          description: "Minden k\xF6rnyezetben (v\xE9gpontok, e-mailek, felh\u0151\
+            \ stb.) k\xE1rt\xE9kony k\xF3d elleni v\xE9delmet alkalmaznak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inf.04
       assessable: true
       depth: 2
@@ -218,6 +278,9 @@ objects:
       translations:
         en:
           description: Logs are collected and analyzed for incident detection.
+        hu:
+          description: "A napl\xF3kat az incidensek \xE9szlel\xE9se \xE9rdek\xE9ben\
+            \ gy\u0171jtik \xE9s elemzik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc
       assessable: false
       depth: 1
@@ -226,6 +289,8 @@ objects:
       translations:
         en:
           name: Development security
+        hu:
+          name: "A fejleszt\xE9s biztons\xE1ga"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.01
       assessable: true
       depth: 2
@@ -237,6 +302,9 @@ objects:
         en:
           description: A security process is integrated into the development lifecycle
             (SDLC).
+        hu:
+          description: "A fejleszt\xE9si \xE9letciklusba (SDLC) be\xE9p\xEDtett biztons\xE1\
+            gi folyamat m\u0171k\xF6dik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.02
       assessable: true
       depth: 2
@@ -248,6 +316,9 @@ objects:
         en:
           description: Vulnerability scans (code, dependencies, infrastructure) are
             performed regularly.
+        hu:
+          description: "Rendszeresen v\xE9geznek s\xE9r\xFCl\xE9kenys\xE9gvizsg\xE1\
+            latokat (k\xF3d, f\xFCgg\u0151s\xE9gek, infrastrukt\xFAra)."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.03
       assessable: true
       depth: 2
@@ -258,6 +329,9 @@ objects:
       translations:
         en:
           description: Security updates are applied regularly.
+        hu:
+          description: "A biztons\xE1gi friss\xEDt\xE9seket rendszeresen telep\xED\
+            tik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.04
       assessable: true
       depth: 2
@@ -268,6 +342,9 @@ objects:
       translations:
         en:
           description: Developers are trained in secure coding practices.
+        hu:
+          description: "A fejleszt\u0151k k\xE9pz\xE9st kapnak a biztons\xE1gos fejleszt\xE9\
+            sr\u0151l."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.05
       assessable: true
       depth: 2
@@ -278,6 +355,9 @@ objects:
       translations:
         en:
           description: Production and test environments are separated.
+        hu:
+          description: "Az \xE9les k\xF6rnyezet \xE9s a tesztk\xF6rnyezet elk\xFC\
+            l\xF6n\xFCl egym\xE1st\xF3l."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.06
       assessable: true
       depth: 2
@@ -288,6 +368,9 @@ objects:
       translations:
         en:
           description: Production data are used exclusively in production.
+        hu:
+          description: "Az \xE9les adatokat kiz\xE1r\xF3lag \xE9les k\xF6rnyezetben\
+            \ haszn\xE1lj\xE1k."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:sdlc.07
       assessable: true
       depth: 2
@@ -300,6 +383,10 @@ objects:
         en:
           description: Production application data are not used for undeclared purposes
             (content analysis, AI training, etc.).
+        hu:
+          description: "Az alkalmaz\xE1s \xE9les adatait nem haszn\xE1lj\xE1k fel\
+            \ el\u0151re nem k\xF6z\xF6lt c\xE9lokra (tartalomelemz\xE9s, MI-modellek\
+            \ tan\xEDt\xE1sa stb.)."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:aud
       assessable: false
       depth: 1
@@ -308,6 +395,8 @@ objects:
       translations:
         en:
           name: Audit, testing and assurance
+        hu:
+          name: "Audit, tesztel\xE9s \xE9s bizonyoss\xE1gny\xFAjt\xE1s"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:aud.01
       assessable: true
       depth: 2
@@ -318,6 +407,9 @@ objects:
       translations:
         en:
           description: An audit of the application or organization can be performed.
+        hu:
+          description: "Az alkalmaz\xE1son vagy a szervezetn\xE9l audit v\xE9gezhet\u0151\
+            ."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:aud.02
       assessable: true
       depth: 2
@@ -329,6 +421,9 @@ objects:
         en:
           description: Penetration tests (pentests) are conducted regularly by an
             independent entity.
+        hu:
+          description: "F\xFCggetlen f\xE9l rendszeresen behatol\xE1steszteket v\xE9\
+            gez."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:aud.03
       assessable: true
       depth: 2
@@ -338,6 +433,9 @@ objects:
       translations:
         en:
           description: Quality and security tests (QA) are implemented.
+        hu:
+          description: "Min\u0151s\xE9g\xFCgyi \xE9s biztons\xE1gi teszteket (QA)\
+            \ v\xE9geznek."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inc
       assessable: false
       depth: 1
@@ -346,6 +444,8 @@ objects:
       translations:
         en:
           name: Incident management
+        hu:
+          name: "Incidenskezel\xE9s"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inc.01
       assessable: true
       depth: 2
@@ -355,6 +455,8 @@ objects:
       translations:
         en:
           description: An incident response process (IRP) is in place.
+        hu:
+          description: "Incidenskezel\xE9si folyamat (IRP) m\u0171k\xF6dik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:inc.02
       assessable: true
       depth: 2
@@ -366,6 +468,9 @@ objects:
         en:
           description: Clients are notified in case of an incident affecting their
             data.
+        hu:
+          description: "Az \xFCgyfeleket \xE9rtes\xEDtik, ha incidens \xE9rinti az\
+            \ adataikat."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak
       assessable: false
       depth: 1
@@ -374,6 +479,8 @@ objects:
       translations:
         en:
           name: Business continuity
+        hu:
+          name: "\xDCzletmenet-folytonoss\xE1g"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.01
       assessable: true
       depth: 2
@@ -383,6 +490,8 @@ objects:
       translations:
         en:
           description: Backups are implemented.
+        hu:
+          description: "Biztons\xE1gi ment\xE9sek k\xE9sz\xFClnek."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.02
       assessable: true
       depth: 2
@@ -393,6 +502,9 @@ objects:
       translations:
         en:
           description: Backups are performed at a defined frequency.
+        hu:
+          description: "A biztons\xE1gi ment\xE9sek meghat\xE1rozott gyakoris\xE1\
+            ggal k\xE9sz\xFClnek."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.03
       assessable: true
       depth: 2
@@ -403,6 +515,9 @@ objects:
       translations:
         en:
           description: Backups are protected against unauthorized access.
+        hu:
+          description: "A biztons\xE1gi ment\xE9sek v\xE9dettek a jogosulatlan hozz\xE1\
+            f\xE9r\xE9s vagy m\xF3dos\xEDt\xE1s ellen."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.04
       assessable: true
       depth: 2
@@ -413,6 +528,9 @@ objects:
       translations:
         en:
           description: Backup restorations are regularly tested.
+        hu:
+          description: "A biztons\xE1gi ment\xE9sekb\u0151l val\xF3 vissza\xE1ll\xED\
+            t\xE1st rendszeresen tesztelik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.05
       assessable: true
       depth: 2
@@ -423,6 +541,9 @@ objects:
       translations:
         en:
           description: RTO and RPO of essential functions are identified and communicated.
+        hu:
+          description: "Az alapvet\u0151 funkci\xF3k RTO- \xE9s RPO-\xE9rt\xE9keit\
+            \ meghat\xE1rozz\xE1k \xE9s k\xF6zlik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:bak.06
       assessable: true
       depth: 2
@@ -433,6 +554,10 @@ objects:
       translations:
         en:
           description: BCP and DRP are defined, documented and regularly reviewed.
+        hu:
+          description: "Az \xFCzletmenet-folytonoss\xE1gi terv (BCP) \xE9s a katasztr\xF3\
+            fa-helyre\xE1ll\xEDt\xE1si terv (DRP) v\xE9grehajt\xE1s\xE1ra dokument\xE1\
+            lt elj\xE1r\xE1sok vannak, amelyeket rendszeresen fel\xFClvizsg\xE1lnak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:data
       assessable: false
       depth: 1
@@ -441,6 +566,8 @@ objects:
       translations:
         en:
           name: Data management and lifecycle
+        hu:
+          name: "Adatgazd\xE1lkod\xE1s \xE9s az adatok \xE9letciklusa"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:data.01
       assessable: true
       depth: 2
@@ -451,6 +578,9 @@ objects:
       translations:
         en:
           description: A secure data destruction process is in place.
+        hu:
+          description: "Az adatok biztons\xE1gos megsemmis\xEDt\xE9s\xE9re szolg\xE1\
+            l\xF3 folyamat m\u0171k\xF6dik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:data.02
       assessable: true
       depth: 2
@@ -461,6 +591,9 @@ objects:
       translations:
         en:
           description: Data portability is provided upon client request.
+        hu:
+          description: "Az \xFCgyf\xE9l k\xE9r\xE9s\xE9re biztos\xEDtj\xE1k az adathordozhat\xF3\
+            s\xE1got."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:data.03
       assessable: true
       depth: 2
@@ -472,6 +605,9 @@ objects:
         en:
           description: Customer data are clearly separated between tenants (multi-tenant
             isolation).
+        hu:
+          description: "Az \xFCgyf\xE9ladatok b\xE9rl\u0151nk\xE9nt egy\xE9rtelm\u0171\
+            en elk\xFCl\xF6n\xFClnek."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app
       assessable: false
       depth: 1
@@ -480,6 +616,8 @@ objects:
       translations:
         en:
           name: Application security
+        hu:
+          name: "Alkalmaz\xE1sbiztons\xE1g"
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.01
       assessable: true
       depth: 2
@@ -489,6 +627,9 @@ objects:
       translations:
         en:
           description: The application is compatible with SSO (Single Sign-On).
+        hu:
+          description: "Az alkalmaz\xE1s t\xE1mogatja az egyszeri bejelentkez\xE9\
+            st (SSO)."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.02
       assessable: true
       depth: 2
@@ -498,6 +639,8 @@ objects:
       translations:
         en:
           description: MFA can be enabled locally.
+        hu:
+          description: "Az MFA helyben enged\xE9lyezhet\u0151."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.03
       assessable: true
       depth: 2
@@ -507,6 +650,8 @@ objects:
       translations:
         en:
           description: Data are encrypted at rest.
+        hu:
+          description: "Az adatok t\xE1rolt \xE1llapotban titkos\xEDtottak."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.04
       assessable: true
       depth: 2
@@ -516,6 +661,9 @@ objects:
       translations:
         en:
           description: Communications are encrypted in transit.
+        hu:
+          description: "A kommunik\xE1ci\xF3 tov\xE1bb\xEDt\xE1s k\xF6zben titkos\xED\
+            tott."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.05
       assessable: true
       depth: 2
@@ -527,6 +675,9 @@ objects:
         en:
           description: A role-based access control (RBAC) system is implemented in
             the application.
+        hu:
+          description: "Az alkalmaz\xE1sban szerepk\xF6ralap\xFA hozz\xE1f\xE9r\xE9\
+            s-fel\xFCgyelet (RBAC) m\u0171k\xF6dik."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.06
       assessable: true
       depth: 2
@@ -537,6 +688,9 @@ objects:
       translations:
         en:
           description: An audit log ensures traceability of operations.
+        hu:
+          description: "Auditnapl\xF3 biztos\xEDtja a m\u0171veletek nyomon k\xF6\
+            vethet\u0151s\xE9g\xE9t."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.07
       assessable: true
       depth: 2
@@ -546,6 +700,9 @@ objects:
       translations:
         en:
           description: The source code is accessible and auditable.
+        hu:
+          description: "A forr\xE1sk\xF3d hozz\xE1f\xE9rhet\u0151 \xE9s audit\xE1\
+            lhat\xF3."
     - urn: urn:intuitem:risk:req_node:vendor-due-diligence:app.08
       assessable: true
       depth: 2
@@ -556,3 +713,7 @@ objects:
       translations:
         en:
           description: Password strength and complexity rules are enforced for users.
+        hu:
+          description: "A jelszavak \xF6sszetetts\xE9g\xE9re \xE9s er\u0151ss\xE9\
+            g\xE9re vonatkoz\xF3 szab\xE1lyok a felhaszn\xE1l\xF3kra k\xF6telez\u0151\
+            ek."
