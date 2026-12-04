@@ -116,6 +116,8 @@
 	bind:cachedValue={formDataCache['observation']}
 />
 
-<span class="text-surface-600-400 pt-5">
-	⚠️ {m.createdUserWillHaveNoRights()}
-</span>
+{#if !formDataCache['user_groups']?.length}
+	<span class="text-surface-600-400 pt-5">
+		⚠️ {m.createdUserWillHaveNoRights()}
+	</span>
+{/if}
