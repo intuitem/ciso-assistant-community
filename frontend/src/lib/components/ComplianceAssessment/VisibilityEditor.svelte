@@ -37,6 +37,7 @@
 		documentation_score: m.documentationScore,
 		extended_result: m.extendedResult,
 		observation: m.observation,
+		audit_observation: m.auditObservation,
 		answers: m.answers,
 		evidences: m.evidences,
 		applied_controls: m.appliedControls,
@@ -100,6 +101,8 @@
 				respondent: (fallback.respondent as RoleAccess) ?? 'edit'
 			};
 		}
+		// Mirrors the backend default for keys older audits lack.
+		if (field === 'audit_observation') return { auditor: 'edit', respondent: 'hidden' };
 		return { auditor: 'edit', respondent: 'edit' };
 	}
 

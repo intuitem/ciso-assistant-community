@@ -604,9 +604,14 @@ class EntityAssessmentWriteSerializer(
                 else perimeter.folder
             )
         entity = attrs.get("entity", getattr(instance, "entity", None))
+        entity_changed = instance is None or entity != instance.entity
         representatives = attrs.get("representatives")
-        if representatives is None and instance is not None and "entity" in attrs:
+        if representatives is None and entity_changed and instance is not None:
             representatives = list(instance.representatives.all())
+        if representatives and not entity_changed:
+            # Only users being added: a representative deleted earlier must not block edits.
+            kept = set(instance.representatives.values_list("id", flat=True))
+            representatives = [user for user in representatives if user.id not in kept]
         if entity and representatives:
             linked = set(
                 Representative.objects.filter(
@@ -1120,6 +1125,8 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Representative
         exclude = []
+        # Linked only through create_user and the email: never to an arbitrary account.
+        read_only_fields = ["user"]
 
 
 class SolutionSubcontractorReadSerializer(BaseModelSerializer):

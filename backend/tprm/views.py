@@ -2124,6 +2124,37 @@ class RepresentativeViewSet(ExportMixin, BaseModelViewSet):
         # folder is serialized via source="entity.folder"; pull it in one join
         return super().get_queryset().select_related("entity__folder")
 
+    def perform_destroy(self, instance):
+        user = instance.user
+        with transaction.atomic():
+            super().perform_destroy(instance)
+            if (
+                user is None
+                or Representative.objects.filter(
+                    entity=instance.entity, user=user
+                ).exists()
+            ):
+                return
+            # No longer representing the entity ends access to its assessments.
+            from tprm.serializers import EntityAssessmentWriteSerializer
+            from tprm.services import sync_requirement_assignment
+
+            for assessment in EntityAssessment.objects.filter(
+                entity=instance.entity, representatives=user
+            ):
+                assessment.representatives.remove(user)
+                audit = assessment.compliance_assessment
+                if audit is None:
+                    continue
+                representatives = set(assessment.representatives.all())
+                audit.authors.set(
+                    [rep.actor for rep in representatives if hasattr(rep, "actor")]
+                )
+                sync_requirement_assignment(audit, representatives)
+                EntityAssessmentWriteSerializer()._assign_third_party_respondents(
+                    assessment, representatives, {user}
+                )
+
 
 SOLUTION_FILTERSET_FIELDS = [
     "name",

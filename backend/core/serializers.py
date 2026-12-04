@@ -4289,6 +4289,10 @@ def drop_outcome_for_respondent(data, context, audit):
     if reader_role_from_context(context, audit) == "respondent":
         for field in AUDIT_OUTCOME_FIELDS:
             data.pop(field, None)
+        from core.utils import is_field_visible_to
+
+        if not is_field_visible_to(audit, "audit_observation", "respondent"):
+            data.pop("observation", None)
     return data
 
 
@@ -7285,13 +7289,17 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    str = serializers.CharField(source="__str__", read_only=True)
+    # Not __str__: it names the author, who is masked from readers who cannot view them.
+    str = serializers.SerializerMethodField()
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
+
+    def get_str(self, obj):
+        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment
@@ -8344,7 +8352,8 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 
         # Get requirement assessments for this compliance assessment
         requirement_assessments = RequirementAssessment.objects.filter(
-            compliance_assessment=pk
+            compliance_assessment=pk,
+            id__in=self._viewable_ids(RequirementAssessment),
         ).prefetch_related("evidences")
 
         direct_links = []
