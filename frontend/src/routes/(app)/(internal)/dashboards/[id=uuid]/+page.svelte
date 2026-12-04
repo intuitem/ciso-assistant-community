@@ -14,6 +14,13 @@
 
 	let selectedTitles: string[] = $state([]);
 
+	// SvelteKit reuses this component when only the [id] param changes,
+	// so a selection made on one dashboard must not filter the next one.
+	$effect(() => {
+		dashboard.id;
+		selectedTitles = [];
+	});
+
 	const filteredWidgets = $derived.by(() => {
 		if (selectedTitles.length === 0) {
 			return widgets;
