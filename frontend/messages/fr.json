@@ -640,6 +640,7 @@
 	"attachment": "Pièce jointe",
 	"attachmentHash": "Empreinte de la pièce jointe",
 	"observation": "Observation",
+	"auditObservation": "Observation générale de l'audit",
 	"observationHelpText": "Notes et commentaires supplémentaires au format markdown",
 	"noObservation": "Aucune observation",
 	"requestNotes": "Notes du demandeur",
