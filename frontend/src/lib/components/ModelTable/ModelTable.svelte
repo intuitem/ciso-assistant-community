@@ -1835,7 +1835,7 @@
 	{/if}
 
 	<footer
-		class="flex justify-between items-center space-x-8 p-2 sticky bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
+		class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
 	>
 		{#if rowCount && pagination}
 			<RowCount {handler} />

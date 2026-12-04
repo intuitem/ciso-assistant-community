@@ -4,6 +4,7 @@
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { page } from '$app/state';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { deserialize } from '$app/forms';
 
 	interface Props {
 		data: PageData;
@@ -109,34 +110,39 @@
 			}
 		}
 
-		const formData = {
-			id: currentAppliedControl.id,
-			[field]: processedValue
-		};
-
-		try {
-			const response = await fetch('?/updateAppliedControl', {
-				method: 'POST',
-				body: JSON.stringify(formData)
-			});
-
-			if (response.ok) {
-				// Update the current control's field value with the display value for UI
-				currentAppliedControl[field] = newValue === '--' ? null : newValue;
-			}
-		} catch (error) {
-			console.error('Error updating field:', error);
+		// The user may move on before the save returns: update the control that was sent.
+		const control = currentAppliedControl;
+		if (await saveControl(control.id, { [field]: processedValue })) {
+			control[field] = newValue === '--' ? null : newValue;
 		}
 	}
 
+	// The action always answers 200; the backend status travels in its data.
+	async function saveControl(id: string, changes: Record<string, unknown>): Promise<boolean> {
+		try {
+			const response = await fetch('?/updateAppliedControl', {
+				method: 'POST',
+				body: JSON.stringify({ id, ...changes })
+			});
+			const result = deserialize(await response.text());
+			return result.type === 'success' && (result.data?.status ?? 500) < 400;
+		} catch (error) {
+			console.error('Error updating field:', error);
+			return false;
+		}
+	}
+
+	// Keep the current owner selectable even if it is missing from the actors list (e.g. inactive).
+	let ownerChoices = $derived([
+		...(currentAppliedControl?.owner ?? []).filter((o) => !data.actors.some((a) => a.id === o.id)),
+		...data.actors
+	]);
+
 	async function updateOwner(actorId: string) {
-		const owner = actorId ? [actorId] : [];
-		const response = await fetch('?/updateAppliedControl', {
-			method: 'POST',
-			body: JSON.stringify({ id: currentAppliedControl.id, owner })
-		});
-		if (response.ok) {
-			currentAppliedControl.owner = data.actors.filter((a) => a.id === actorId);
+		const control = currentAppliedControl;
+		const choices = ownerChoices;
+		if (await saveControl(control.id, { owner: actorId ? [actorId] : [] })) {
+			control.owner = choices.filter((a) => a.id === actorId);
 		}
 	}
 
@@ -403,13 +409,13 @@
 						</div>
 					{/key}
 
-					<!-- Owner: a single select would drop co-owners, so several owners stay read-only here -->
+					<!-- Owner: a single select would drop co-owners, so several owners (or no actors list) stay read-only -->
 					{#key currentAppliedControl?.id}
 						<div class="flex flex-col space-y-1">
 							<label class="text-sm font-semibold" for="owner">{m.owner()}</label>
-							{#if (currentAppliedControl?.owner?.length ?? 0) > 1}
+							{#if (currentAppliedControl?.owner?.length ?? 0) > 1 || data.actors.length === 0}
 								<p id="owner" class="py-2">
-									{currentAppliedControl.owner.map((o) => o.str).join(', ')}
+									{currentAppliedControl?.owner?.map((o) => o.str).join(', ') || '--'}
 								</p>
 							{:else}
 								<select
@@ -419,7 +425,7 @@
 									class="select select-bordered w-full"
 								>
 									<option value="">--</option>
-									{#each data.actors as actor}
+									{#each ownerChoices as actor}
 										<option value={actor.id}>{actor.str}</option>
 									{/each}
 								</select>

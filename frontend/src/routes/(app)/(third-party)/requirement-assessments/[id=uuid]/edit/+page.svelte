@@ -1334,7 +1334,14 @@
 						class="btn preset-filled-primary-500 font-semibold w-full"
 						data-testid="save-button"
 						type="submit"
-						>{page.data.nextRequirementAssessmentId ? m.saveAndNext() : m.save()}</button
+						onclick={() =>
+							form.form.update((data) => {
+								return {
+									...data,
+									noRedirect: false,
+									nextRequirementAssessmentId: page.data.nextRequirementAssessmentId ?? null
+								};
+							})}>{page.data.nextRequirementAssessmentId ? m.saveAndNext() : m.save()}</button
 					>
 				</div>
 			{/snippet}

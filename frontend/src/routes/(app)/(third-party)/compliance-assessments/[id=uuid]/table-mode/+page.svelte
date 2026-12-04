@@ -1459,11 +1459,14 @@
 																					class="anchor"
 																					href="/reference-controls/{referenceControl.id}"
 																					title={referenceControl.str}
-																					>{referenceControl.display_short ??
+																					>{referenceControl.display_short ||
 																						referenceControl.str}</a
 																				>
 																			{:else}
-																				{referenceControl.display_short ?? referenceControl.str}
+																				<span title={referenceControl.str}
+																					>{referenceControl.display_short ||
+																						referenceControl.str}</span
+																				>
 																			{/if}
 																		</li>
 																	{/each}
