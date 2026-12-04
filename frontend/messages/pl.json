@@ -3890,6 +3890,8 @@
 	"controlsWithCostData": "Środki zabezpieczające z danymi o kosztach",
 	"noCostDataAvailable": "Dodaj koszty do zastosowanych środków zabezpieczających, aby zobaczyć przegląd budżetu",
 	"budgetOverviewHint": "Koszty w podziale na status środka zabezpieczającego. Środki z danymi o kosztach: {x} z {y}.",
+	"actionPlanProgress": "Postęp planu działania",
+	"actionPlanProgressHint": "Średni postęp środków zabezpieczających w tym planie działania.",
 	"appliedControlsAnalytics": "Analityka zastosowanych środków zabezpieczających",
 	"totalControls": "Łączna liczba środków",
 	"controlsByStatus": "Według statusu",

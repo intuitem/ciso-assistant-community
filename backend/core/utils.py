@@ -1925,6 +1925,81 @@ def get_respondent_scoped_folder_ids(user) -> set[UUID]:
     }
 
 
+# Audit-row models the IAM narrows for respondents, with the field that governs them.
+_RESPONDENT_ROW_FIELDS = {
+    "RequirementAssessment": None,
+    "Answer": "answers",
+    "Comment": "comments",
+    "Evidence": "evidences",
+    "EvidenceRevision": "evidences",
+    "TaskTemplate": "task_templates",
+}
+
+
+def respondent_hidden_rows(user, model):
+    """Q of `model` rows the IAM hides from a respondent: in their respondent
+    folders, outside their assigned requirements, or on a field the audit hides
+    from them. None when `model` is not an audit row or the user responds nowhere."""
+    name = model.__name__
+    if name not in _RESPONDENT_ROW_FIELDS:
+        return None
+    folders = get_respondent_scoped_folder_ids(user)
+    if not folders:
+        return None
+    from django.db.models import Q
+
+    from core.models import (
+        Actor,
+        ComplianceAssessment,
+        Evidence,
+        RequirementAssessment,
+        TaskTemplate,
+    )
+
+    assigned = RequirementAssessment.objects.filter(
+        assignments__actor__in=Actor.get_all_for_user(user)
+    ).values("id")
+    if model is RequirementAssessment:
+        return Q(folder_id__in=folders) & ~Q(id__in=assigned)
+    field = _RESPONDENT_ROW_FIELDS[name]
+    hidden_audits = [
+        audit.id
+        for audit in ComplianceAssessment.objects.filter(folder_id__in=folders).only(
+            "id", "field_visibility"
+        )
+        if not is_field_visible_to(audit, field, "respondent")
+    ]
+    if name == "EvidenceRevision":
+        return Q(
+            evidence__in=Evidence.objects.filter(respondent_hidden_rows(user, Evidence))
+        )
+    if name in ("Evidence", "TaskTemplate"):
+        # Unlinked items stay visible: a respondent's upload before it is attached.
+        linked = model.objects.filter(requirement_assessments__isnull=False)
+        off_scope = Q(
+            id__in=linked.exclude(requirement_assessments__in=assigned).values("id")
+        ) & ~Q(id__in=linked.filter(requirement_assessments__in=assigned).values("id"))
+        off_scope |= Q(
+            id__in=linked.filter(
+                requirement_assessments__compliance_assessment__in=hidden_audits
+            ).values("id")
+        ) | Q(compliance_assessments__in=hidden_audits)
+        return Q(folder_id__in=folders) & off_scope
+    off_scope = ~Q(requirement_assessment__in=assigned) | Q(
+        requirement_assessment__compliance_assessment__in=hidden_audits
+    )
+    # Other parents (quick-form responses...) are not audit rows.
+    off_scope = Q(requirement_assessment__isnull=False) & off_scope
+    if name == "Comment":
+        # Findings are the auditor's; a hidden task hides its thread.
+        off_scope |= Q(finding__isnull=False) | Q(
+            task_template__in=TaskTemplate.objects.filter(
+                respondent_hidden_rows(user, TaskTemplate)
+            )
+        )
+    return Q(folder_id__in=folders) & off_scope
+
+
 def restrict_to_respondent_assignments(user, qs, actor_lookup: str):
     respondent_folders = get_respondent_scoped_folder_ids(user)
     if not respondent_folders:
@@ -1974,6 +2049,8 @@ DEFAULT_VISIBILITY = {
     # Findings are the auditor's verdict; a missing key would resolve to
     # EVERYONE_EDIT and show them to the auditee.
     "findings": AUDITOR_ONLY,
+    # The audit's own observation is the auditor's note on the whole audit.
+    "audit_observation": AUDITOR_ONLY,
 }
 
 
