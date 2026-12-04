@@ -232,3 +232,108 @@ class TestComplianceAssessmentAuditTrail:
         ids = {e["object"]["id"] for e in self._trail(admin_client, audit.id)}
         assert str(other.id) not in ids
         assert str(other_ra.id) not in ids
+
+    @staticmethod
+    def _get(client, audit_id, **params):
+        return client.get(
+            reverse("object-audit-trail"),
+            {
+                "content_type": "complianceassessment",
+                "object_id": str(audit_id),
+                **params,
+            },
+        )
+
+    @staticmethod
+    def _edit_requirements(audit, count):
+        ra = audit.requirement_assessments.get(requirement__ref_id="R.1")
+        for i in range(count):
+            ra.result = "compliant" if i % 2 == 0 else "non_compliant"
+            ra.save()
+
+    def test_trail_is_paginated(self, audit, admin_client, monkeypatch):
+        """Requirement changes beyond a page push nothing out of reach: the audit's
+        own creation is on a later page."""
+        monkeypatch.setattr(ObjectAuditTrailView, "MAX_ENTRIES", 3)
+        self._edit_requirements(audit, 5)
+
+        pages = []
+        params = {}
+        while True:
+            response = self._get(admin_client, audit.id, **params)
+            assert response.status_code == 200, response.content
+            pages.append(response.data)
+            if "X-Next-Before" not in response:
+                break
+            assert len(response.data) == 3
+            assert response["X-Next-Before"] == str(response.data[-1]["id"])
+            params = {"before": response["X-Next-Before"]}
+
+        assert len(pages) > 1
+        ids = [e["id"] for page in pages for e in page]
+        assert len(ids) == len(set(ids))
+        assert set(ids) == set(
+            LogEntry.objects.filter(
+                object_pk__in=[
+                    str(audit.id),
+                    *(str(ra.id) for ra in audit.requirement_assessments.all()),
+                ]
+            ).values_list("id", flat=True)
+        )
+        assert ids == sorted(ids, reverse=True)
+        # Out of the first page, and still in the trail.
+        assert all(e["object"]["id"] != str(audit.id) for e in pages[0])
+        assert any(
+            e["object"]["id"] == str(audit.id) and e["action"] == "create"
+            for page in pages[1:]
+            for e in page
+        )
+
+    def test_trail_is_filtered_by_object_model(self, audit, admin_client, monkeypatch):
+        monkeypatch.setattr(ObjectAuditTrailView, "MAX_ENTRIES", 3)
+        self._edit_requirements(audit, 5)
+
+        own = self._get(admin_client, audit.id, object_model="complianceassessment")
+        assert own.status_code == 200, own.content
+        assert own.data
+        assert {e["object"]["id"] for e in own.data} == {str(audit.id)}
+        assert "X-Next-Before" not in own
+
+        requirements = self._get(
+            admin_client, audit.id, object_model="requirementassessment"
+        )
+        assert {e["object"]["model"] for e in requirements.data} == {
+            "requirementassessment"
+        }
+        # The filter holds on the next page.
+        following = self._get(
+            admin_client,
+            audit.id,
+            object_model="requirementassessment",
+            before=requirements["X-Next-Before"],
+        )
+        assert following.data
+        assert {e["object"]["model"] for e in following.data} == {
+            "requirementassessment"
+        }
+
+    def test_trail_refuses_unusable_parameters(self, audit, admin_client):
+        from core.models import ComplianceAssessment
+
+        other = ComplianceAssessment.objects.create(
+            name="Other audit",
+            framework=audit.framework,
+            perimeter=audit.perimeter,
+            folder=audit.folder,
+        )
+        other_entry = LogEntry.objects.get(object_pk=str(other.id))
+        for params in (
+            # Not a model of an audit's trail.
+            {"object_model": "user"},
+            {"before": "abc"},
+            {"before": "0"},
+            # An entry of another trail.
+            {"before": str(other_entry.id)},
+        ):
+            response = self._get(admin_client, audit.id, **params)
+            assert response.status_code == 400, (params, response.content)

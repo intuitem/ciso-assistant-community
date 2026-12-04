@@ -1359,9 +1359,13 @@ class ObjectAuditTrailView(APIView):
             shown = self.USER_BASE_VIEW_LOG_FIELDS
 
         # Current label of each object in the trail, by pk (UUIDs, so unique across
-        # models). An audit's trail also holds its requirement assessments' changes.
+        # models). An audit's trail also holds the changes to its requirement
+        # assessments and to their answers. One filter per model in the trail, so
+        # that `object_model` can narrow the trail to one of them.
         labels = {str(object_id): str(obj) if obj else None}
-        entry_filter = Q(content_type=content_type, object_pk=str(object_id))
+        filters = {
+            content_type.model: Q(content_type=content_type, object_pk=str(object_id))
+        }
         if model_class is ComplianceAssessment:
             ra_labels = {
                 str(ra.id): str(ra)
@@ -1370,11 +1374,11 @@ class ObjectAuditTrailView(APIView):
                 ).select_related("requirement")
             }
             labels.update(ra_labels)
-            entry_filter |= Q(
+            filters[RequirementAssessment._meta.model_name] = Q(
                 content_type=ContentType.objects.get_for_model(RequirementAssessment),
                 object_pk__in=list(ra_labels),
             )
-            entry_filter |= Q(
+            filters[Answer._meta.model_name] = Q(
                 content_type=ContentType.objects.get_for_model(Answer),
                 object_pk__in=[
                     str(pk)
@@ -1384,18 +1388,54 @@ class ObjectAuditTrailView(APIView):
                 ],
             )
 
+        object_model = (request.query_params.get("object_model") or "").lower()
+        if object_model and object_model not in filters:
+            return Response(
+                {"detail": "Invalid object_model."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        entry_filter = Q()
+        for name, model_filter in filters.items():
+            if not object_model or name == object_model:
+                entry_filter |= model_filter
+
         entries = LogEntry.objects.filter(entry_filter)
         if shown is not None:
+            # Leave out, in the query, updates that touch no shown field: every
+            # sign-in logs one (last_login), so filtering after the limit could leave
+            # nothing of an active user's trail. auditlog keys changes by field name.
             entries = entries.filter(
                 ~Q(action=LogEntry.Action.UPDATE) | Q(changes__has_any_keys=list(shown))
             )
-        entries = entries.select_related("actor", "content_type").order_by(
-            "-timestamp"
-        )[: self.MAX_ENTRIES]
+
+        # Newest first, one page of MAX_ENTRIES at a time. `before` is the id of the
+        # last entry of the previous page, as served in the X-Next-Before header.
+        raw_before = request.query_params.get("before")
+        if raw_before:
+            cursor = None
+            if raw_before.isdecimal():
+                cursor = entries.filter(pk=int(raw_before)).first()
+            if cursor is None:
+                return Response(
+                    {"detail": "Invalid before."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            entries = entries.filter(
+                Q(timestamp__lt=cursor.timestamp)
+                | Q(timestamp=cursor.timestamp, id__lt=cursor.id)
+            )
+        # One more than the page tells whether another page follows.
+        page = list(
+            entries.select_related("actor", "content_type").order_by(
+                "-timestamp", "-id"
+            )[: self.MAX_ENTRIES + 1]
+        )
+        has_more = len(page) > self.MAX_ENTRIES
+        page = page[: self.MAX_ENTRIES]
         fk_models_by_type = {}
         label_cache = {}
         results = []
-        for entry in entries:
+        for entry in page:
             entry_model = entry.content_type.model_class()
             if entry.content_type_id not in fk_models_by_type:
                 fk_models_by_type[entry.content_type_id] = {
@@ -1434,7 +1474,11 @@ class ObjectAuditTrailView(APIView):
                     },
                 }
             )
-        return Response(results)
+        # The body stays a plain list; the cursor of the next page goes in a header.
+        response = Response(results)
+        if has_more:
+            response["X-Next-Before"] = str(page[-1].id)
+        return response
 
     @staticmethod
     def _has_full_user_view(request, user) -> bool:

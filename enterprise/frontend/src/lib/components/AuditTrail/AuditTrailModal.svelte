@@ -49,11 +49,20 @@
 	const cBase = 'card bg-surface-100-900 border border-surface-500 p-4 w-modal shadow-xl space-y-4';
 	const cHeader = 'text-2xl font-bold';
 
-	const MAX_ENTRIES = 200;
+	// The models an object's trail can be narrowed to, when it holds more than its own.
+	const OBJECT_MODELS: Record<string, string[]> = {
+		complianceassessment: ['complianceassessment', 'requirementassessment', 'answer']
+	};
+	const objectModels = $derived(OBJECT_MODELS[model] ?? []);
 
 	let entries: AuditEntry[] = $state([]);
 	let loading = $state(true);
+	let loadingMore = $state(false);
 	let errorMessage: string | null = $state(null);
+	/** '' shows every model of the trail. */
+	let objectModel = $state('');
+	/** Cursor of the next page; null when the last page is loaded. */
+	let nextBefore: string | null = $state(null);
 
 	const actionVariant = (action: string): string => {
 		switch (action.toLowerCase()) {
@@ -166,19 +175,48 @@
 		return safeTranslate(s);
 	};
 
-	onMount(async () => {
+	// Load the first page, or the one after the entries already shown.
+	const load = async (more: boolean) => {
+		const requested = objectModel;
+		const query = new URLSearchParams();
+		if (requested) query.set('object_model', requested);
+		if (more && nextBefore) query.set('before', nextBefore);
+		if (more) loadingMore = true;
+		else loading = true;
+		errorMessage = null;
 		try {
-			const res = await fetch(`/fe-api/audit-trail/${model}/${objectId}`);
+			const res = await fetch(`/fe-api/audit-trail/${model}/${objectId}?${query}`);
+			// The filter changed while this page was loading: its answer is stale.
+			if (requested !== objectModel) return;
 			if (!res.ok) {
 				errorMessage = res.status === 403 ? m.permissionDenied() : m.couldNotLoadAuditTrail();
 				return;
 			}
-			entries = await res.json();
+			const page: AuditEntry[] = await res.json();
+			if (requested !== objectModel) return;
+			entries = more ? [...entries, ...page] : page;
+			nextBefore = res.headers.get('X-Next-Before');
 		} catch (e) {
-			errorMessage = m.couldNotLoadAuditTrail();
+			if (requested === objectModel) errorMessage = m.couldNotLoadAuditTrail();
 		} finally {
-			loading = false;
+			if (requested === objectModel) {
+				loading = false;
+				loadingMore = false;
+			}
 		}
+	};
+
+	const selectObjectModel = (value: string) => {
+		if (value === objectModel) return;
+		objectModel = value;
+		entries = [];
+		nextBefore = null;
+		loadingMore = false;
+		load(false);
+	};
+
+	onMount(() => {
+		load(false);
 	});
 </script>
 
@@ -186,19 +224,31 @@
 	<div class={cBase}>
 		<header class={cHeader}>{$modalStore[0].title ?? m.auditTrail()}</header>
 
+		{#if objectModels.length > 0}
+			<div class="flex flex-wrap gap-2" data-testid="audit-trail-object-models">
+				{#each ['', ...objectModels] as value (value)}
+					<button
+						type="button"
+						class="chip {objectModel === value
+							? 'preset-filled-primary-500'
+							: 'preset-tonal-surface'}"
+						aria-pressed={objectModel === value}
+						onclick={() => selectObjectModel(value)}
+					>
+						{value ? modelLabel(value) : m.all()}
+					</button>
+				{/each}
+			</div>
+		{/if}
+
 		<div class="max-h-[32rem] overflow-y-auto">
 			{#if loading}
 				<p class="text-surface-500">{m.loading()}…</p>
-			{:else if errorMessage}
+			{:else if errorMessage && entries.length === 0}
 				<p class="text-error-500">{errorMessage}</p>
 			{:else if events.length === 0}
 				<p class="text-surface-500">{m.noHistoryForThisObject()}</p>
 			{:else}
-				{#if entries.length >= MAX_ENTRIES}
-					<p class="text-surface-500 text-sm mb-4" data-testid="audit-trail-truncated">
-						{m.auditTrailTruncated({ count: MAX_ENTRIES })}
-					</p>
-				{/if}
 				<ul class="space-y-6">
 					{#each events as event (event.key)}
 						<li class="border-l-2 border-surface-300-700 pl-4 py-1">
@@ -240,6 +290,22 @@
 						</li>
 					{/each}
 				</ul>
+				{#if errorMessage}
+					<p class="text-error-500 mt-4">{errorMessage}</p>
+				{/if}
+				{#if nextBefore}
+					<div class="flex justify-center mt-4">
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface"
+							data-testid="audit-trail-load-more"
+							disabled={loadingMore}
+							onclick={() => load(true)}
+						>
+							{loadingMore ? `${m.loading()}…` : m.auditTrailLoadMore()}
+						</button>
+					</div>
+				{/if}
 			{/if}
 		</div>
 
