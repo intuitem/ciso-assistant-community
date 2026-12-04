@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
+	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
 	import Select from '../Select.svelte';
@@ -37,8 +37,25 @@
 	const { value: folderId } = formFieldProxy(form, 'folder');
 
 	// Creating almost always means sending a questionnaire, so the audit is on by
-	// default; on edit it stays off. `??` would keep the schema's `false`.
-	let createAudit = $state(context === 'create' ? true : ($formData.create_audit ?? false));
+	// default; on edit it stays off.
+	let auditMode = $state<'none' | 'create' | 'link'>(
+		context === 'create' || $formData.create_audit ? 'create' : 'none'
+	);
+	let createAudit = $derived(auditMode === 'create');
+	const auditModeOptions = [
+		{ value: 'none', label: m.none() },
+		{ value: 'create', label: m.createAudit() },
+		{ value: 'link', label: m.linkExistingAudit() }
+	];
+
+	function setAuditMode(mode: string) {
+		auditMode = mode as typeof auditMode;
+		form.form.update((d) => ({
+			...d,
+			create_audit: auditMode === 'create',
+			link_audit: auditMode === 'link' ? d.link_audit : null
+		}));
+	}
 	let selectedEntity = $state<string | undefined>(form.data?.entity || initialData.entity);
 
 	// The assessment belongs where the third party does. Preselected so the two cannot
@@ -136,13 +153,33 @@
 		<i class="fa-solid fa-link text-xs"></i>
 	</a>
 {:else}
-	<Checkbox
-		{form}
-		field="create_audit"
-		label={m.createAudit()}
-		helpText={m.createAuditHelpText()}
-		onChange={(checked) => (createAudit = checked)}
-	/>
+	<div class="flex flex-col gap-1">
+		<span class="text-sm font-semibold">{m.complianceAssessment()}</span>
+		<SegmentedControl
+			options={auditModeOptions}
+			value={auditMode}
+			onChange={setAuditMode}
+			ariaLabel={m.complianceAssessment()}
+			size="sm"
+			class="self-start"
+		/>
+		{#if auditMode === 'create'}
+			<p class="text-xs text-surface-500 mt-1">{m.createAuditHelpText()}</p>
+		{/if}
+	</div>
+	{#if auditMode === 'link'}
+		<AutocompleteSelect
+			{form}
+			mandatory
+			optionsEndpoint="compliance-assessments?is_tprm=false&is_editable=true"
+			optionsExtraFields={[['folder', 'str']]}
+			field="link_audit"
+			cacheLock={cacheLocks['link_audit']}
+			bind:cachedValue={formDataCache['link_audit']}
+			label={m.complianceAssessment()}
+			helpText={m.linkExistingAuditHelpText()}
+		/>
+	{/if}
 	<AutocompleteSelect
 		{form}
 		disabled={!createAudit}

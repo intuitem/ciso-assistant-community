@@ -14793,6 +14793,7 @@ def _preview_suggestions_for_compliance_assessment(
 
 class ComplianceAssessmentFilterSet(GenericFilterSet):
     is_tprm = df.BooleanFilter(method="filter_is_tprm", label="Third-party audit")
+    is_editable = df.BooleanFilter(method="filter_is_editable", label="Editable")
 
     class Meta:
         model = ComplianceAssessment
@@ -14820,6 +14821,15 @@ class ComplianceAssessmentFilterSet(GenericFilterSet):
         if value:
             return queryset.filter(entityassessment__isnull=False).distinct()
         return queryset.exclude(entityassessment__isnull=False)
+
+    def filter_is_editable(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(
+                self.request.user, ComplianceAssessment
+            )
+        )
 
 
 def requirement_assessments_payload(view, requirement_assessments, viewer_role) -> list:
