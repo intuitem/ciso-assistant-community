@@ -179,6 +179,27 @@ class TestContainerGrouping:
         assert not s.is_valid()
         assert "document_type" in s.errors
 
+    def test_resolver_rejects_ambiguous_names_and_default_stays_builtin(self):
+        from core.models import Terminology
+        from doc_management.models import resolve_document_type
+
+        domain = Folder.objects.create(
+            name="Dup2", parent_folder=Folder.get_root_folder()
+        )
+        for name in ("dup", "policy"):
+            Terminology.objects.create(
+                name=name, field_path=Terminology.FieldPath.DOCUMENT_TYPE, folder=domain
+            )
+        Terminology.objects.create(
+            name="dup",
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+            folder=Folder.get_root_folder(),
+        )
+        assert resolve_document_type("dup") is None
+        assert resolve_document_type("charter").name == "charter"
+        container = DocumentContainer.objects.create(name="Defaulted")
+        assert container.document_type.builtin
+
     def test_used_document_type_cannot_move_to_another_field_path(self):
         from core.models import Terminology
         from core.serializers import TerminologyWriteSerializer

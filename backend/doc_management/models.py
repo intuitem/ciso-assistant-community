@@ -22,19 +22,29 @@ def create_default_document_types():
 
 
 def resolve_document_type(name: str | None) -> Terminology | None:
-    """Document type term by name (the API value); None if unknown."""
+    """Document type term by name (the API value); None if unknown or ambiguous
+    (names are unique per folder only)."""
     if not name:
         return None
-    return Terminology.objects.filter(
-        field_path=Terminology.FieldPath.DOCUMENT_TYPE, name=name
-    ).first()
+    matches = list(
+        Terminology.objects.filter(
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE, name=name
+        )[:2]
+    )
+    return matches[0] if len(matches) == 1 else None
 
 
 def default_document_type() -> Terminology:
-    term = resolve_document_type(DEFAULT_DOCUMENT_TYPE)
+    # The built-in one: a custom "policy" elsewhere must not make the default ambiguous.
+    builtin_default = Terminology.objects.filter(
+        field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+        name=DEFAULT_DOCUMENT_TYPE,
+        builtin=True,
+    )
+    term = builtin_default.first()
     if term is None:
         create_default_document_types()
-        term = resolve_document_type(DEFAULT_DOCUMENT_TYPE)
+        term = builtin_default.first()
     return term
 
 
