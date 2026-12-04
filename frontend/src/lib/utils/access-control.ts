@@ -74,7 +74,7 @@ export function canPerformActionOnObject({
 }
 
 /** Make the page `load` function reply a '404 not found' when accessing the page in community edition.
- * 
+ *
  * (Used to prevent community edition users from accessing broken enterprise-only pages). */
 export function ensureEnterpriseEdition() {
 	if (!IS_ENTERPRISE) {

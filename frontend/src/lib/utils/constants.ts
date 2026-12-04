@@ -7,7 +7,7 @@ import {
 import { IS_ENTERPRISE as _IS_ENTERPRISE } from '$app/env/public';
 
 /** `true` if the app runs in enterprise edition, `false` otherwise.
- * 
+ *
  * Used to hide (enterprise edition)-only feature from the community edition. */
 export const IS_ENTERPRISE = _IS_ENTERPRISE === 'enterprise';
 

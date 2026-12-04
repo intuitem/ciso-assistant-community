@@ -13,7 +13,7 @@
 	id="hellothere"
 	class="flex flex-col justify-center items-center lg:w-3/5 text-surface-950-50 px-4 lg:px-0"
 >
-	{#if clientName === ""}
+	{#if clientName === ''}
 		<Typewriter mode="loopOnce" cursor={false} interval={50}>
 			<div class="text-2xl unstyled text-center pb-4">
 				<span class="text-2xl text-center">{m.helloThere()} </span>

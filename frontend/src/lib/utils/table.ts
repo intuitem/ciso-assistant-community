@@ -4970,7 +4970,8 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	// Changing a `Folder.parent_folder` is an enterprise edition feature.
-	folders: IS_ENTERPRISE ? [
+	folders: IS_ENTERPRISE
+		? [
 				{
 					type: 'change_field',
 					label: 'changeParentDomain',
