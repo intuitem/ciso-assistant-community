@@ -14,6 +14,7 @@ from django_filters.utils import try_dbfield
 from django import forms
 from django_filters.widgets import QueryArrayWidget
 import regex
+import subprocess
 import os
 import uuid
 import zipfile
@@ -81,6 +82,7 @@ from .generators import (
     risk_assessment_context,
     audit_context_for_typst,
     gen_audit_context,
+    redact_docx_context,
     report_reader_role,
     render_docx_report,
     render_docx_report_bounded,
@@ -210,6 +212,7 @@ from core.pagination import CustomLimitOffsetPagination
 from core.serializers import (
     USER_FULL_VIEW_FIELDS,
     ComplianceAssessmentReadSerializer,
+    attestation_ready,
     full_user_view_folder_ids,
 )
 from core.utils import (
@@ -226,6 +229,7 @@ from core.utils import (
     is_field_visible_to,
     render_answers_cell,
     respondent_progress_counts,
+    restrict_to_respondent_assignments,
     visible_questions,
     _generate_occurrences,
     _create_task_dict,
@@ -551,6 +555,23 @@ def audit_reader_role(user, audit):
     if respondent_folders and audit.folder_id in respondent_folders:
         return "respondent"
     return "auditor"
+
+
+def respondent_forbidden(user, audit):
+    """403 for respondents on audit-wide views; None for everyone else."""
+    if audit_reader_role(user, audit) == "respondent":
+        return Response(
+            {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+        )
+    return None
+
+
+def field_reader(audit, user):
+    """`(field, value) -> value`, or None where the field is hidden from `user`."""
+    role = audit_reader_role(user, audit)
+    return lambda field, value: (
+        value if is_field_visible_to(audit, field, role) else None
+    )
 
 
 def export_shows_documentation_score(user, audit):
@@ -2612,7 +2633,11 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
     def object(self, request, pk):
         serializer_class = self.get_serializer_class(action="update")
 
-        return Response(serializer_class(super().get_object()).data)
+        return Response(
+            serializer_class(
+                super().get_object(), context=self.get_serializer_context()
+            ).data
+        )
 
 
 # Content types
@@ -2719,7 +2744,10 @@ class PerimeterViewSet(BaseModelViewSet):
             for assessment, data in zip(
                 assessments,
                 self._mask_related_objects(
-                    serializer_class(assessments, many=True), model=model
+                    serializer_class(
+                        assessments, many=True, context={"request": self.request}
+                    ),
+                    model=model,
                 ),
             ):
                 res[str(assessment.perimeter_id)][group]["objects"][
@@ -5660,6 +5688,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     name=scenario.name,
                     description=scenario.description,
                     treatment=scenario.treatment,
+                    target_treatment_date=scenario.target_treatment_date,
                     inherent_proba=scenario.inherent_proba,
                     inherent_impact=scenario.inherent_impact,
                     current_proba=scenario.current_proba,
@@ -6285,6 +6314,9 @@ class AppliedControlFilterSet(GenericFilterSet):
         choices=Commitment.State.choices, label="Commitment state"
     )
     is_assigned = df.BooleanFilter(method="filter_is_assigned")
+    misses_target_treatment_date = df.BooleanFilter(
+        method="filter_misses_target_treatment_date"
+    )
     # Controls covered by the control plan of a domain: linked to an enabled
     # recurrent task living in that domain, wherever the control itself lives.
     # With include_subfolders=true, tasks below the domain count too.
@@ -6429,6 +6461,19 @@ class AppliedControlFilterSet(GenericFilterSet):
             return queryset.filter(owner__isnull=False).distinct()
         else:
             return queryset.filter(owner__isnull=True)
+
+    def filter_misses_target_treatment_date(self, queryset, name, value):
+        late = Q(
+            status__in=["to_do", "in_progress", "on_hold", "--"],
+            eta__gt=F("risk_scenarios__target_treatment_date"),
+        )
+        scenarios = self.form.cleaned_data.get("risk_scenarios")
+        if scenarios:
+            late &= Q(risk_scenarios__in=scenarios)
+        late_ids = queryset.filter(late).values("pk")
+        if value:
+            return queryset.filter(pk__in=late_ids)
+        return queryset.exclude(pk__in=late_ids)
 
     def filter_noop(self, queryset, name, value):
         # Read by filter_recurrent_task_folder; filters nothing by itself.
@@ -8562,6 +8607,7 @@ class RiskScenarioFilter(GenericFilterSet):
         fields = {
             "name": ["exact"],
             "ref_id": ["exact"],
+            "target_treatment_date": ["exact", "lte", "gte"],
             "current_impact": ["exact"],
             "current_proba": ["exact"],
             "current_level": ["exact"],
@@ -8606,6 +8652,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 "source": "risk_assessment.name",
                 "label": "risk_assessment",
                 "escape": True,
+            },
+            "target_treatment_date": {
+                "source": "target_treatment_date",
+                "label": "target_treatment_date",
             },
             "treatment": {"source": "treatment", "label": "treatment"},
             "justification": {
@@ -8863,6 +8913,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 {"error": "Missing 'risk_assessment' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, RiskAssessment, risk_assessment_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             risk_assessment = RiskAssessment.objects.get(pk=risk_assessment_id)
 
             # Use the class method to compute the default ref_id
@@ -10893,7 +10947,7 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         }
         for ca in ComplianceAssessment.objects.filter(
             folder__in=folders, id__in=viewable_ca_ids
-        ):
+        ).exclude(folder_id__in=get_respondent_scoped_folder_ids(user)):
             res[str(ca.folder_id)]["compliance_assessments"]["objects"][str(ca.id)] = {
                 "object": {"id": ca.id, "name": ca.name},
                 "quality_check": keep(ca.quality_check()),
@@ -11017,7 +11071,7 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
         def masked(serializer_class, objects):
             return self._mask_related_objects(
-                serializer_class(objects, many=True),
+                serializer_class(objects, many=True, context={"request": request}),
                 model=serializer_class.Meta.model,
             )
 
@@ -12822,8 +12876,12 @@ class RequirementViewSet(BaseModelViewSet):
             request.user, RequirementAssessment
         )
         requirement_assessments = (
-            RequirementAssessment.objects.filter(
-                requirement=requirement, id__in=viewable_objects
+            restrict_to_respondent_assignments(
+                request.user,
+                RequirementAssessment.objects.filter(
+                    requirement=requirement, id__in=viewable_objects
+                ),
+                "assignments__actor__in",
             )
             .select_related(
                 "requirement",
@@ -12851,28 +12909,34 @@ class RequirementViewSet(BaseModelViewSet):
             RequirementAssessmentReadSerializer(
                 requirement_assessments,
                 many=True,
-                context={"viewer_role": "auditor"},
+                context={"request": request},
             ),
             model=RequirementAssessment,
         )
 
         # Group by Domain and Perimeter
-        grouped_data = requirement_assessments.values(
-            "folder__name", "compliance_assessment__perimeter__name"
-        ).annotate(
-            compliant_count=Count(
-                "id", filter=Q(result=RequirementAssessment.Result.COMPLIANT)
-            ),
-            total_count=Count("id"),
-            assessed_count=Count(
-                "id", filter=~Q(status=RequirementAssessment.Status.TODO)
-            ),
-            assessment_completion_rate=ExpressionWrapper(
-                Count("id", filter=~Q(status=RequirementAssessment.Status.TODO))
-                * 100.0
-                / Count("id"),
-                output_field=FloatField(),
-            ),
+        grouped_data = (
+            requirement_assessments.exclude(
+                compliance_assessment__folder_id__in=get_respondent_scoped_folder_ids(
+                    request.user
+                )
+            )
+            .values("folder__name", "compliance_assessment__perimeter__name")
+            .annotate(
+                compliant_count=Count(
+                    "id", filter=Q(result=RequirementAssessment.Result.COMPLIANT)
+                ),
+                total_count=Count("id"),
+                assessed_count=Count(
+                    "id", filter=~Q(status=RequirementAssessment.Status.TODO)
+                ),
+                assessment_completion_rate=ExpressionWrapper(
+                    Count("id", filter=~Q(status=RequirementAssessment.Status.TODO))
+                    * 100.0
+                    / Count("id"),
+                    output_field=FloatField(),
+                ),
+            )
         )
 
         # Collect all data by domain for calculations
@@ -14562,12 +14626,56 @@ def requirement_assessments_payload(view, requirement_assessments, viewer_role) 
     return view._filter_related_fields(data, field_models, allowed_ids)
 
 
-class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
+class RespondentActionGuardMixin:
+    """Detail actions scoped to a respondent's own rows and visible fields are
+    listed in RESPONDENT_ACTIONS. Any other one, added later included, reads or
+    writes the whole audit: respondents get 403."""
+
+    RESPONDENT_ACTIONS = frozenset({"object"})
+    # Path from ComplianceAssessment to this viewset's model.
+    audit_lookup = "pk"
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.action in self.RESPONDENT_ACTIONS or not any(
+            a.detail and a.__name__ == self.action for a in self.get_extra_actions()
+        ):
+            return
+        try:
+            audit = ComplianceAssessment.objects.filter(
+                **{self.audit_lookup: kwargs.get("pk")}
+            ).first()
+        except ValueError, ValidationError:
+            return
+        if audit and audit_reader_role(request.user, audit) == "respondent":
+            raise PermissionDenied
+
+
+class ComplianceAssessmentViewSet(
+    RespondentActionGuardMixin, XRaysMixin, BaseModelViewSet
+):
     """
     API endpoint that allows compliance assessments to be viewed or edited.
     """
 
     model = ComplianceAssessment
+    RESPONDENT_ACTIONS = frozenset(
+        {
+            "compliance_assessment_csv",
+            "donut_data",
+            "framework_export",
+            "global_score",
+            "is_auditee",
+            "object",
+            "posture_pdf",
+            "requirements_list",
+            "threats_metrics",
+            "tree",
+            "word_report",
+            "xlsx",
+        }
+    )
+
     filterset_class = ComplianceAssessmentFilterSet
     filterset_fields = ComplianceAssessmentFilterSet.Meta.fields
     search_fields = ["name", "description", "ref_id", "framework__name"]
@@ -14983,11 +15091,10 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 columns += ["documentation_score", "maturity_score"]
             writer.writerow(columns)
 
-            reqs = list(
-                compliance_assessment.get_requirement_assessments(
-                    include_non_assessable=True
-                )
+            reqs, _hidden = scoped_requirement_assessments(
+                compliance_assessment, request.user
             )
+            shown = field_reader(compliance_assessment, request.user)
             for req in reqs:
                 # get_requirement_assessments() select_relates the node and
                 # prefetches its questions and this assessment's answers.
@@ -15002,21 +15109,32 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 ]
                 if req_node.assessable:
                     row += [
-                        req.result,
-                        req.extended_result,
-                        req.status,
-                        None
-                        if req.result == RequirementAssessment.Result.NOT_APPLICABLE
-                        else req.score,
-                        req.observation,
-                        ",".join(c.name for c in viewable(req.applied_controls.all())),
+                        shown("result", req.result),
+                        shown("extended_result", req.extended_result),
+                        shown("status", req.status),
+                        shown(
+                            "score",
+                            None
+                            if req.result == RequirementAssessment.Result.NOT_APPLICABLE
+                            else req.score,
+                        ),
+                        shown("observation", req.observation),
+                        shown(
+                            "applied_controls",
+                            ",".join(
+                                c.name for c in viewable(req.applied_controls.all())
+                            ),
+                        ),
                     ]
                 else:
                     row += ["", "", "", "", "", ""]
                 row.append(
-                    render_answers_cell(
-                        req_node.get_questions_translated,
-                        build_answers_dict(req.answers.all()),
+                    shown(
+                        "answers",
+                        render_answers_cell(
+                            req_node.get_questions_translated,
+                            build_answers_dict(req.answers.all()),
+                        ),
                     )
                 )
                 if show_documentation_score:
@@ -15041,9 +15159,10 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         audit = ComplianceAssessment.objects.get(id=pk)
         entries = []
         show_documentation_score = export_shows_documentation_score(request.user, audit)
-        requirement_assessments = audit.get_requirement_assessments(
-            include_non_assessable=True
+        requirement_assessments, _hidden = scoped_requirement_assessments(
+            audit, request.user
         )
+        shown = field_reader(audit, request.user)
         req_node_ids = [req.requirement.id for req in requirement_assessments]
         req_nodes = {
             node.id: node
@@ -15079,17 +15198,22 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     req_node.get_typical_evidence_translated
                 ),
                 "annotation": escape_excel_formula(req_node.get_annotation_translated),
-                "compliance_result": req.result,
-                "extended_result": req.extended_result,
-                "requirement_progress": req.status,
-                "observations": escape_excel_formula(req.observation),
-                "applied_controls": ", ".join(
-                    escape_excel_formula(c.name)
-                    for c in viewable(req.applied_controls.all())
+                "compliance_result": shown("result", req.result),
+                "extended_result": shown("extended_result", req.extended_result),
+                "requirement_progress": shown("status", req.status),
+                "observations": shown(
+                    "observation", escape_excel_formula(req.observation)
+                ),
+                "applied_controls": shown(
+                    "applied_controls",
+                    ", ".join(
+                        escape_excel_formula(c.name)
+                        for c in viewable(req.applied_controls.all())
+                    ),
                 ),
             }
             is_na = req.result == RequirementAssessment.Result.NOT_APPLICABLE
-            score = None if is_na else req.score
+            score = shown("score", None if is_na else req.score)
             if show_documentation_score:
                 entry["implementation_score"] = score
                 entry["documentation_score"] = (
@@ -15100,13 +15224,18 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
 
             if has_questions:
                 # Round-tripped so re-import keeps the override state.
-                entry["is_score_overridden"] = req.is_score_overridden
+                entry["is_score_overridden"] = shown(
+                    "is_score_overridden", req.is_score_overridden
+                )
                 # No escape_excel_formula here: every line starts with the
                 # question's "[urn:...]", so there is nothing for Excel to read
                 # as a formula, and escaping would corrupt the re-import key.
-                entry["answers"] = render_answers_cell(
-                    questions_by_node.get(req_node.id),
-                    answers_by_req.get(req.id, {}),
+                entry["answers"] = shown(
+                    "answers",
+                    render_answers_cell(
+                        questions_by_node.get(req_node.id),
+                        answers_by_req.get(req.id, {}),
+                    ),
                 )
 
             if show_documentation_score:
@@ -15227,6 +15356,15 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             # audit that does not use scores would otherwise print zeros.
             context["category_scores"] = {}
             context["overall_scores"] = None
+        if reader_role == "respondent":
+            context = redact_docx_context(
+                context,
+                audit_obj,
+                reader_role,
+                user_lang,
+                assessments,
+                ViewableFilter(request.user).allows,
+            )
 
         # Custom overrides support any language; auto-generated strings only en/fr.
         custom_template = None
@@ -15299,6 +15437,15 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             return Response(
                 {"error": "unknownProfile"}, status=status.HTTP_400_BAD_REQUEST
             )
+        if (
+            profile == "attestation"
+            and role == "respondent"
+            and not attestation_ready(request.user, audit)
+        ):
+            return Response(
+                {"error": "attestationRequiresSubmission"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         lang = request.user.preferences.get("lang") or "en"
         tz = get_report_timezone()
@@ -15327,23 +15474,35 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
 
         template = localized_template(REPORT_PROFILES[profile]["template"], lang)
-        pdf = None
-        custom = CustomWordTemplate.objects.filter(
-            template_key=REPORT_PROFILES[profile]["override_key"],
-            language=lang,
-            is_active=True,
-        ).first()
-        if custom and custom.file:
+        # An override in another language beats the default: it may withhold
+        # what the default prints.
+        customs = CustomWordTemplate.objects.filter(
+            template_key=REPORT_PROFILES[profile]["override_key"], is_active=True
+        ).exclude(file="")
+        custom = (
+            customs.filter(language=lang).first()
+            or customs.filter(language="en").first()
+            or customs.order_by("language").first()
+        )
+        if custom:
             try:
                 with custom.file.open("rb") as f:
                     pdf = render_pdf(template, payload, images=images, source=f.read())
             except Exception as e:
                 logger.warning(
-                    "Custom Typst template failed, falling back to default",
+                    "Custom Typst template failed",
                     template_key=custom.template_key,
+                    language=custom.language,
+                    template_id=str(custom.id),
                     error=e,
                 )
-        if pdf is None:
+                failure = (
+                    "customWordTemplateTimedOut"
+                    if isinstance(e, subprocess.TimeoutExpired)
+                    else "customWordTemplateFailed"
+                )
+                return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
+        else:
             pdf = render_pdf(template, payload, images=images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
@@ -15645,7 +15804,9 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             )
             return response
         else:
-            return Response({"error": "Permission denied"})
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
 
     @action(
         detail=True,
@@ -16125,7 +16286,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
         compliance_assessments = ComplianceAssessment.objects.filter(
             id__in=viewable_objects
-        )
+        ).exclude(folder_id__in=get_respondent_scoped_folder_ids(request.user))
         keep = linked_findings_filter(request.user)
         res = [
             {"id": a.id, "name": a.name, "quality_check": keep(a.quality_check())}
@@ -16137,7 +16298,23 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def global_score(self, request, pk):
         """Returns the global score of the compliance assessment"""
         compliance_assessment = self.get_object()
-        scores = compliance_assessment.get_global_score()
+        if audit_reader_role(request.user, compliance_assessment) == "respondent":
+            ras, _hidden = scoped_requirement_assessments(
+                compliance_assessment, request.user, include_non_assessable=False
+            )
+            scores = compliance_assessment.get_global_score(ras)
+            total_max_score = compliance_assessment.get_total_max_score(ras)
+            show_score = bool(visible_layers(compliance_assessment, "respondent"))
+            if not is_field_visible_to(
+                compliance_assessment, "documentation_score", "respondent"
+            ):
+                scores["documentation_score"] = None
+                scores["maturity_score"] = scores["implementation_score"]
+            if not show_score:
+                scores["implementation_score"] = scores["maturity_score"] = -1
+        else:
+            scores = compliance_assessment.get_global_score()
+            total_max_score = compliance_assessment.get_total_max_score()
         # The audit's own copy is the only source of labels (the framework's are
         # copied once, at creation); an empty list means no labels.
         scores_definition = compliance_assessment.get_scale_levels() or []
@@ -16146,7 +16323,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 **scores,
                 "max_score": compliance_assessment.max_score,
                 "min_score": compliance_assessment.min_score,
-                "total_max_score": compliance_assessment.get_total_max_score(),
+                "total_max_score": total_max_score,
                 "scores_definition": scores_definition,
                 "score_scale_preset": compliance_assessment.score_scale_preset,
                 "framework": str(compliance_assessment.framework_id),
@@ -16376,6 +16553,11 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         tree = filter_graph_by_implementation_groups(tree, implementation_groups)
         annotate_tree_with_aggregated_scores(tree, compliance_assessment)
         annotate_tree_with_coverage(tree, compliance_assessment)
+        redact_requirement_tree(
+            tree,
+            compliance_assessment,
+            audit_reader_role(request.user, compliance_assessment),
+        )
         return Response(tree)
 
     @action(detail=True, methods=["get"])
@@ -16839,6 +17021,14 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         )
         if UUID(pk) in object_ids_view:
             compliance_assessment = self.get_object()
+            if not RoleAssignment.is_access_allowed(
+                request.user,
+                Permission.objects.get(codename="view_compliance_assessment_full"),
+                compliance_assessment.folder,
+            ):
+                return Response(
+                    {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                )
             (index_content, evidences, archive_names) = generate_html(
                 compliance_assessment
             )
@@ -16884,7 +17074,9 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 raise
 
         else:
-            return Response({"error": "Permission denied"})
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
 
     @action(detail=False, methods=["get"])
     def recap(self, request):
@@ -16893,6 +17085,7 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
 
         compliance_assessments = (
             self.get_queryset_minimalistic()
+            .exclude(folder_id__in=get_respondent_scoped_folder_ids(request.user))
             .select_related("folder", "framework")
             .prefetch_related(
                 Prefetch(
@@ -16937,7 +17130,20 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     @action(detail=True, methods=["get"])
     def donut_data(self, request, pk):
         compliance_assessment = self.get_object()
-        return Response(compliance_assessment.get_donut_data())
+        if audit_reader_role(request.user, compliance_assessment) != "respondent":
+            return Response(compliance_assessment.get_donut_data())
+        ras, _hidden = scoped_requirement_assessments(
+            compliance_assessment, request.user, include_non_assessable=False
+        )
+        data = compliance_assessment.get_donut_data(ras)
+        for key, field in (
+            ("result", "result"),
+            ("status", "status"),
+            ("extended_result", "extended_result"),
+        ):
+            if not is_field_visible_to(compliance_assessment, field, "respondent"):
+                data[key] = {"values": [], "labels": []}
+        return Response(data)
 
     @action(detail=True, methods=["get"], url_path="is-auditee")
     def is_auditee(self, request, pk):
@@ -17136,6 +17342,9 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 {"error": "One or both audits not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        for audit in (base_audit, compare_audit):
+            if denied := respondent_forbidden(request.user, audit):
+                return denied
 
         # Validate same framework
         if base_audit.framework.id != compare_audit.framework.id:
@@ -17752,6 +17961,15 @@ class ComplianceAssessmentViewSet(XRaysMixin, BaseModelViewSet):
     def threats_metrics(self, request, pk=None):
         compliance_assessment = self.get_object()
         self.check_object_permissions(request, compliance_assessment)
+        if audit_reader_role(request.user, compliance_assessment) == "respondent":
+            return Response(
+                {
+                    "threats": [],
+                    "total_unique_threats": 0,
+                    "total_non_compliant": 0,
+                    "total_partially_compliant": 0,
+                }
+            )
 
         threat_metrics = compliance_assessment.get_threats_metrics()
         if threat_metrics.get("total_unique_threats") == 0:
@@ -18406,12 +18624,13 @@ class RequirementAssessmentFilterSet(GenericFilterSet):
         }
 
 
-class RequirementAssessmentViewSet(BaseModelViewSet):
+class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet):
     """
     API endpoint that allows requirement assessments to be viewed or edited.
     """
 
     model = RequirementAssessment
+    audit_lookup = "requirement_assessments__pk"
     # Raising a finding is an edit of the requirement assessment, not an "add" of one:
     # nobody has add_requirementassessment, they are created with the audit.
     permission_overrides = {"findings_binder": "change_requirementassessment"}
@@ -18423,7 +18642,8 @@ class RequirementAssessmentViewSet(BaseModelViewSet):
         The audit-level check at /compliance-assessments/{id}/quality_check runs
         the very same rules over every requirement in scope.
         """
-        return Response(self.get_object().quality_check())
+        requirement_assessment = self.get_object()
+        return Response(requirement_assessment.quality_check())
 
     @action(detail=True, methods=["post"], url_path="findings-binder")
     def findings_binder(self, request, pk=None):

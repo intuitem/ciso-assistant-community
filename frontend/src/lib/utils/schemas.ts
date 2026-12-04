@@ -277,6 +277,7 @@ export const RiskScenarioSchema = z.object({
 	current_impact: z.number().optional(),
 	residual_proba: z.number().optional(),
 	residual_impact: z.number().optional(),
+	target_treatment_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	treatment: z.string().optional(),
 	qualifications: z.string().uuid().optional().array().optional(),
 	strength_of_knowledge: z.number().default(-1).optional(),
@@ -553,6 +554,7 @@ export const UserEditSchema = z.object({
 export const UserCreateSchema = z.object({
 	email: z.string().email(),
 	language: z.string().optional().default(''),
+	user_groups: z.array(z.string().uuid().optional()).optional(),
 	can_connect_apps: z.boolean().optional(),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
@@ -954,6 +956,7 @@ export const SSOSettingsSchema = z.object({
 		.optional()
 		.nullable(),
 	oauth_pkce_enabled: z.boolean().optional().default(false),
+	trust_email_without_verified_claim: z.boolean().optional().default(false),
 	additional_scopes: z
 		.string()
 		.trim()

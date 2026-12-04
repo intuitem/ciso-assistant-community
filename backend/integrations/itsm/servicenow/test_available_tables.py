@@ -64,7 +64,7 @@ def test_noise_tables_are_excluded(name):
     assert is_excluded_table(name)
 
 
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_get_available_tables_filters_and_sorts(mock_get, client):
     mock_get.return_value = _response(
         [
@@ -89,7 +89,7 @@ def test_get_available_tables_filters_and_sorts(mock_get, client):
     ]
 
 
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_get_available_tables_pages_past_acl_short_page(mock_get, client):
     """A page shortened by ACLs is not the last one while the Link header says next."""
     mock_get.side_effect = [
@@ -104,7 +104,7 @@ def test_get_available_tables_pages_past_acl_short_page(mock_get, client):
     assert offsets == [0, TABLES_PAGE_SIZE]
 
 
-@patch("integrations.itsm.servicenow.client.requests.get")
+@patch("integrations.itsm.servicenow.client.public_get")
 def test_get_available_tables_without_link_header_uses_page_length(mock_get, client):
     full_page = [{"name": f"u_t{i}", "label": f"T{i}"} for i in range(TABLES_PAGE_SIZE)]
     first, second = _response(full_page), _response([{"name": "u_x", "label": "X"}])

@@ -1309,6 +1309,8 @@
 	"IdPConfiguration": "IdP configuration",
 	"enableSSO": "Enable SSO",
 	"failedSSO": "SSO authentication failed, please contact your administrator",
+	"ssoEmailNotVerified": "Your identity provider reports your email address as unverified. Verify it with your identity provider, then try again.",
+	"ssoEmailVerificationClaimMissing": "Your identity provider did not confirm your email address. Please contact your administrator.",
 	"UserDoesNotExist": "User not declared, please contact your administrator",
 	"idPInitiatedSSORejected": "IdP initiated SSO rejected, please contact your administrator",
 	"permissionDenied": "Permission denied",
@@ -1595,7 +1597,7 @@
 	"reportTemplatesDescription": "Customize the templates used to generate reports: Word documents (.docx) and PDF layouts (.typ). Upload your own to override the built-in defaults.",
 	"typstTemplateUploadHelp": "Upload a .typ file reading the same data as the default. Download the default first to use as a starting point.",
 	"typstTemplateSyntaxHelp": "Templates use Typst syntax. The data is read with `#let d = json(bytes(sys.inputs.data))`, and charts are loaded with `image(\"<name>.png\")`. If a custom template fails to render, the built-in default is used instead.",
-	"invalidTypstTemplate": "Invalid .typ template file. The file must be UTF-8 text.",
+	"invalidTypstTemplate": "Invalid .typ template: it must be UTF-8 text and compile against a sample report.",
 	"templateAuditPostureName": "Audit posture (PDF)",
 	"templateAuditPostureDescription": "Full detail: results, scores, charts and observations per requirement",
 	"templateAuditAttestationName": "Attestation to countersign (PDF)",
@@ -3530,6 +3532,8 @@
 	"resetClientSecret": "Reset client secret",
 	"oidcTokenAuthMethodHelpText": "Optional token endpoint authentication method. If omitted, a method from the server's auth token method list is used",
 	"oidcPKCEEnabledHelpText": "Enable OAuth PKCE (Proof Key for Code Exchange) support. This is recommended for public clients.",
+	"oidcTrustEmailWithoutVerifiedClaim": "This identity provider does not report whether email addresses are verified",
+	"oidcTrustEmailWithoutVerifiedClaimHelpText": "Enable this option when your identity provider does not indicate whether an email address is verified. This is usually the case with Microsoft Entra ID, unless it is configured to provide the xms_edov claim. When this option is enabled, CISO Assistant trusts the email address supplied by the provider, so users must not be able to choose or change it themselves. Keep this option disabled when the provider reports email verification status, as Keycloak, Okta, Google, and Auth0 do.",
 	"select": "Select",
 	"deselect": "Deselect",
 	"clickToUpload": "Click to upload",
@@ -8699,6 +8703,23 @@
 	"europeanEconomicArea": "European Economic Area",
 	"otherCountries": "Other Countries",
 	"notShownOnMap": "Not shown on map",
+	"targetTreatmentDate": "Target treatment date",
+	"effectiveTreatmentDate": "Effective date: {date}",
+	"effectiveTreatmentDateHelpText": "Latest ETA of the extra controls, or of the existing controls when no extra control has one",
+	"missesTargetTreatmentDate": "Target treatment date missed",
+	"showLateControls": "Show these controls",
+	"showAllControls": "Show all controls",
+	"etaAfterTargetTreatmentDate": "ETA after the target treatment date",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} control does not meet the target treatment date",
+				"countPlural=other": "{count} controls do not meet the target treatment date"
+			}
+		}
+	],
 	"glpi": "GLPI",
 	"glpiIntegrationConfig": "GLPI Integration Configuration",
 	"glpiInstanceUrlHelpText": "The URL of your GLPI instance (e.g., https://glpi.example.com/). GLPI 11 or later is required.",

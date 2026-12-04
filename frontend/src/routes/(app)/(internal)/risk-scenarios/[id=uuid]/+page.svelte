@@ -6,7 +6,8 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
-	import { formatDate } from '#lib/utils/datetime.js';
+	import { formatDate, formatDateOrDateTime } from '#lib/utils/datetime.js';
+	import { IS_ASSIGNED_FILTER, type ListViewFilterConfig } from '#lib/utils/table.js';
 
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import { isDark } from '#lib/utils/helpers.js';
@@ -22,7 +23,8 @@
 	import { goto } from '$app/navigation';
 	import { openRiskAcceptanceModal } from '#lib/utils/riskAcceptance.js';
 
-	import { onMount } from 'svelte';
+	import { onMount, setContext } from 'svelte';
+	import LateEtaCell from './LateEtaCell.svelte';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import {
@@ -43,6 +45,53 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	/** Applied control statuses meaning "not implemented yet" ('--' is "Undefined"). */
+	const PENDING_CONTROL_STATUSES = ['to_do', 'in_progress', 'on_hold', '--'];
+
+	const SCENARIO_CONTROL_FIELDS = ['ref_id', 'name', 'status', 'owner', 'eta', 'effort'];
+
+	type RiskValue = { name?: string; hexcolor?: string } | null | undefined;
+	type ControlEta = { eta: string | null; status: string };
+
+	const targetTreatmentDate: string | null = $derived(data.scenario.target_treatment_date ?? null);
+
+	function isLateForTarget({ eta, status }: ControlEta): boolean {
+		return (
+			targetTreatmentDate !== null &&
+			PENDING_CONTROL_STATUSES.includes(status) &&
+			!!eta &&
+			eta > targetTreatmentDate
+		);
+	}
+	setContext('isLateForTarget', isLateForTarget);
+
+	const lateExtraControlsCount = $derived(
+		(data.scenario.applied_controls as ControlEta[]).filter(isLateForTarget).length
+	);
+
+	function latestEta(controls: ControlEta[]): string | null {
+		return controls.reduce<string | null>(
+			(latest, { eta }) => (eta && (latest === null || eta > latest) ? eta : latest),
+			null
+		);
+	}
+
+	/** Latest extra control ETA, or the latest existing one when there are no extra ETAs. */
+	const effectiveTreatmentDate = $derived(
+		latestEta(data.scenario.applied_controls) ?? latestEta(data.scenario.existing_applied_controls)
+	);
+
+	const extraControlsFilters: Record<string, ListViewFilterConfig> = $derived(
+		targetTreatmentDate === null
+			? {}
+			: {
+					misses_target_treatment_date: {
+						...IS_ASSIGNED_FILTER,
+						props: { ...IS_ASSIGNED_FILTER.props, label: 'missesTargetTreatmentDate' }
+					}
+				}
+	);
 
 	const modalStore: ModalStore = getModalStore();
 
@@ -274,7 +323,7 @@
 	</div>
 
 	<div class="flex flex-col sm:flex-row gap-2">
-		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-1/2">
+		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-2/5">
 			<h4 class="h4 font-semibold">{m.scope()}</h4>
 			<div class="flex flex-row flex-wrap gap-x-4 gap-y-2 justify-start">
 				<span>
@@ -317,9 +366,9 @@
 				</div>
 			{/if}
 		</div>
-		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-1/2">
+		<div class="card px-4 py-2 bg-surface-50-950 shadow-lg w-full sm:w-3/5">
 			<h4 class="h4 font-semibold">{m.status()}</h4>
-			<div class="flex flex-row flex-wrap gap-x-4 gap-y-2 justify-start">
+			<div class="grid grid-cols-[repeat(4,minmax(0,max-content))] gap-x-4 gap-y-2">
 				<div>
 					<p class="text-sm font-semibold text-surface-400-600">{m.lastUpdate()}</p>
 					<p class="text-sm font-semibold">
@@ -339,6 +388,25 @@
 					<p class="text-sm font-semibold">
 						{safeTranslate(data.scenario.treatment)}
 					</p>
+				</div>
+				<div>
+					<p class="text-sm font-semibold text-surface-400-600">{m.targetTreatmentDate()}</p>
+					<p class="text-sm font-semibold">
+						{formatDateOrDateTime(targetTreatmentDate, getLocale()) ?? '--'}
+					</p>
+					{#if effectiveTreatmentDate}
+						<p
+							class="text-xs font-semibold {targetTreatmentDate !== null &&
+							effectiveTreatmentDate > targetTreatmentDate
+								? 'text-warning-700 dark:text-warning-500'
+								: 'text-success-700 dark:text-success-400'}"
+							title={m.effectiveTreatmentDateHelpText()}
+						>
+							{m.effectiveTreatmentDate({
+								date: formatDateOrDateTime(effectiveTreatmentDate, getLocale()) ?? ''
+							})}
+						</p>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -444,175 +512,137 @@
 		{/if}
 	</div>
 
+	{#snippet riskEquation(proba: RiskValue, impact: RiskValue, level: RiskValue, levelLabel: string)}
+		<div class="flex flex-row flex-wrap items-end gap-3">
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600">{m.probability()}</span
+				>
+				<span
+					class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
+						probaColors,
+						proba
+					).class}"
+					style={levelBadge(probaColors, proba).style}
+				>
+					{proba ? safeTranslate(proba.name) : '--'}
+				</span>
+			</p>
+			<i class="fa-solid fa-xmark mb-1.5"></i>
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
+				<span
+					class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
+						impactColors,
+						impact
+					).class}"
+					style={levelBadge(impactColors, impact).style}
+				>
+					{impact ? safeTranslate(impact.name) : '--'}
+				</span>
+			</p>
+			<i class="fa-solid fa-equals mb-1.5"></i>
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600 whitespace-nowrap"
+					>{levelLabel}</span
+				>
+				<span
+					class="text-xs text-center font-semibold px-2 py-1 rounded min-w-20 {level?.hexcolor
+						? classesCellText(level.hexcolor)
+						: ''}"
+					style="background-color: {level?.hexcolor || NO_VALUE_COLOR}"
+				>
+					{level ? safeTranslate(level.name) : '--'}
+				</span>
+			</p>
+		</div>
+	{/snippet}
+
 	{#if page.data?.featureflags?.inherent_risk}
 		<div
-			class="card px-4 py-2 bg-surface-50-950 shadow-lg flex flex-col lg:flex-row lg:items-center gap-6"
+			class="card px-4 py-3 bg-surface-50-950 shadow-lg flex flex-wrap items-center gap-x-8 gap-y-2"
 		>
-			<h4 class="h4 font-semibold">{m.inherentRisk()}</h4>
-			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600"
-						>{m.probability()}</span
-					>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							probaColors,
-							data.scenario.inherent_proba
-						).class}"
-						style={levelBadge(probaColors, data.scenario.inherent_proba).style}
-					>
-						{data.scenario.inherent_proba ? safeTranslate(data.scenario.inherent_proba.name) : '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							impactColors,
-							data.scenario.inherent_impact
-						).class}"
-						style={levelBadge(impactColors, data.scenario.inherent_impact).style}
-					>
-						{data.scenario.inherent_impact
-							? safeTranslate(data.scenario.inherent_impact.name)
-							: '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
-						>{m.inherentRiskLevel()}</span
-					>
-					<span
-						class="text-sm text-center font-semibold p-2 rounded-md min-w-20 whitespace-nowrap {data
-							.scenario.inherent_level
-							? classesCellText(data.scenario.inherent_level.hexcolor)
-							: ''}"
-						style="background-color: {data.scenario.inherent_level?.hexcolor || NO_VALUE_COLOR}"
-					>
-						{data.scenario.inherent_level ? safeTranslate(data.scenario.inherent_level.name) : '--'}
-					</span>
-				</p>
-			</div>
+			<h4 class="h4 font-semibold flex items-center gap-2 sm:min-w-56">
+				<i class="fa-solid fa-fire text-base text-orange-400"></i>{m.inherentRisk()}
+			</h4>
+			{@render riskEquation(
+				data.scenario.inherent_proba,
+				data.scenario.inherent_impact,
+				data.scenario.inherent_level,
+				m.inherentRiskLevel()
+			)}
 		</div>
 	{/if}
 
-	<div class="card px-4 py-2 bg-surface-50-950 shadow-lg">
-		<div class="flex flex-col lg:flex-row lg:items-center gap-6">
-			<div>
-				<h4 class="h4 font-semibold">{m.currentRisk()}</h4>
-				<p class="text-sm font-semibold text-surface-400-600">{m.existingControls()}</p>
-			</div>
-			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600"
-						>{m.probability()}</span
-					>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							probaColors,
-							data.scenario.current_proba
-						).class}"
-						style={levelBadge(probaColors, data.scenario.current_proba).style}
-					>
-						{data.scenario.current_proba ? safeTranslate(data.scenario.current_proba.name) : '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							impactColors,
-							data.scenario.current_impact
-						).class}"
-						style={levelBadge(impactColors, data.scenario.current_impact).style}
-					>
-						{data.scenario.current_impact ? safeTranslate(data.scenario.current_impact.name) : '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
-						>{m.currentRiskLevel()}</span
-					>
-					<span
-						class="text-sm text-center font-semibold p-2 rounded-md min-w-20 whitespace-nowrap {classesCellText(
-							data.scenario.current_level.hexcolor
-						)}"
-						style="background-color: {data.scenario.current_level.hexcolor}"
-					>
-						{safeTranslate(data.scenario.current_level.name)}
-					</span>
-				</p>
-			</div>
+	<div class="card px-4 py-3 bg-surface-50-950 shadow-lg flex flex-col gap-2">
+		<div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+			<h4 class="h4 font-semibold flex items-center gap-2 sm:min-w-56">
+				<i class="fa-solid fa-gauge-high text-base text-amber-500"></i>{m.currentRisk()}
+			</h4>
+			{@render riskEquation(
+				data.scenario.current_proba,
+				data.scenario.current_impact,
+				data.scenario.current_level,
+				m.currentRiskLevel()
+			)}
 		</div>
-		<hr class="mt-4 mb-2" />
+		<hr class="my-2" />
+		<p class="text-sm font-semibold text-surface-400-600">{m.existingControls()}</p>
 		<ModelTable
 			source={data.tables['risk_scenarios_e']}
 			URLModel="applied-controls"
 			baseEndpoint="/applied-controls?risk_scenarios_e={page.params.id}"
+			fields={SCENARIO_CONTROL_FIELDS}
+			columnSelector={true}
+			columnStateKey="risk-scenario-existing-controls"
 		/>
 	</div>
-	<div class="card px-4 py-2 bg-surface-50-950 shadow-lg">
-		<div class="flex flex-col lg:flex-row lg:items-center gap-6">
-			<div>
-				<h4 class="h4 font-semibold">{m.residualRisk()}</h4>
-				<p class="text-sm font-semibold text-surface-400-600">{m.extraAppliedControls()}</p>
-			</div>
-			<div class="flex flex-row flex-wrap gap-4 items-center">
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600"
-						>{m.probability()}</span
-					>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							probaColors,
-							data.scenario.residual_proba
-						).class}"
-						style={levelBadge(probaColors, data.scenario.residual_proba).style}
-					>
-						{data.scenario.residual_proba ? safeTranslate(data.scenario.residual_proba.name) : '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-xmark mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
-					<span
-						class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
-							impactColors,
-							data.scenario.residual_impact
-						).class}"
-						style={levelBadge(impactColors, data.scenario.residual_impact).style}
-					>
-						{data.scenario.residual_impact
-							? safeTranslate(data.scenario.residual_impact.name)
-							: '--'}
-					</span>
-				</p>
-				<i class="fa-solid fa-equals mt-5"></i>
-				<p class="flex flex-col items-stretch">
-					<span class="text-sm text-center font-semibold text-surface-400-600 whitespace-nowrap"
-						>{m.residualRiskLevel()}</span
-					>
-					<span
-						class="text-sm text-center font-semibold p-2 rounded-md min-w-20 whitespace-nowrap {classesCellText(
-							data.scenario.residual_level.hexcolor
-						)}"
-						style="background-color: {data.scenario.residual_level.hexcolor}"
-					>
-						{safeTranslate(data.scenario.residual_level.name)}
-					</span>
-				</p>
-			</div>
+	<div class="card px-4 py-3 bg-surface-50-950 shadow-lg flex flex-col gap-2">
+		<div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+			<h4 class="h4 font-semibold flex items-center gap-2 sm:min-w-56">
+				<i class="fa-solid fa-shield-halved text-base text-emerald-500"></i>{m.residualRisk()}
+			</h4>
+			{@render riskEquation(
+				data.scenario.residual_proba,
+				data.scenario.residual_impact,
+				data.scenario.residual_level,
+				m.residualRiskLevel()
+			)}
 		</div>
-		<hr class="mt-4 mb-2" />
+		<hr class="my-2" />
+		<p class="text-sm font-semibold text-surface-400-600">{m.extraAppliedControls()}</p>
 		<ModelTable
 			source={data.tables['risk_scenarios']}
 			URLModel="applied-controls"
 			baseEndpoint="/applied-controls?risk_scenarios={page.params.id}"
-		/>
+			fields={SCENARIO_CONTROL_FIELDS}
+			columnSelector={true}
+			columnStateKey="risk-scenario-extra-controls"
+			extraFilters={extraControlsFilters}
+			fieldComponents={{ eta: LateEtaCell }}
+		>
+			{#snippet quickFilters(filterValues)}
+				{#if lateExtraControlsCount > 0}
+					{@const filtering = filterValues.misses_target_treatment_date?.[0]?.value === 'true'}
+					<div
+						class="flex flex-wrap items-center gap-3 px-3 py-2 mb-2 rounded-md border border-warning-500/40 bg-warning-500/10"
+					>
+						<span class="text-sm font-semibold text-warning-700 dark:text-warning-500">
+							<i class="fa-solid fa-triangle-exclamation mr-1"></i>
+							{m.controlsEtaAfterTargetDate({ count: lateExtraControlsCount })}
+						</span>
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface"
+							onclick={() =>
+								(filterValues.misses_target_treatment_date = filtering ? [] : [{ value: 'true' }])}
+						>
+							<i class="fa-solid {filtering ? 'fa-xmark' : 'fa-filter'}"></i>
+							{filtering ? m.showAllControls() : m.showLateControls()}
+						</button>
+					</div>
+				{/if}
+			{/snippet}
+		</ModelTable>
 	</div>
 	<div class="card px-4 py-2 bg-surface-50-950 shadow-lg space-y-2">
 		<div>

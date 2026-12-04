@@ -1797,8 +1797,8 @@ class RiskScenarioReadSerializer(RiskScenarioWriteSerializer):
 
     strength_of_knowledge = serializers.JSONField(source="get_strength_of_knowledge")
 
-    applied_controls = FieldsRelatedField(many=True)
-    existing_applied_controls = FieldsRelatedField(many=True)
+    applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
+    existing_applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
     incidents = FieldsRelatedField(many=True)
 
     owner = FieldsRelatedField(many=True)
@@ -1835,6 +1835,7 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "name",
             "description",
             "risk_assessment",
+            "target_treatment_date",
             "treatment",
             "threats",
             "vulnerabilities",
@@ -4232,6 +4233,66 @@ class CampaignWriteSerializer(BaseModelSerializer):
         return super().create(validated_data)
 
 
+def reader_role_from_context(context, audit):
+    """Role of the request user on `audit`; "respondent" without a request."""
+    from core.utils import get_respondent_scoped_folder_ids
+
+    if "_respondent_folders" not in context:
+        request = context.get("request")
+        user = getattr(request, "user", None)
+        context["_respondent_folders"] = (
+            None if user is None else get_respondent_scoped_folder_ids(user)
+        )
+    folders = context["_respondent_folders"]
+    if folders is None or audit.folder_id in folders:
+        return "respondent"
+    return "auditor"
+
+
+AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
+
+
+def attestation_ready(user, audit) -> bool:
+    """A respondent's sent assignments on the audit are all submitted or closed."""
+    statuses = set(
+        RequirementAssignment.objects.filter(
+            compliance_assessment=audit, actor__in=Actor.get_all_for_user(user)
+        )
+        .exclude(status=RequirementAssignment.Status.DRAFT)
+        .values_list("status", flat=True)
+    )
+    return bool(statuses) and statuses <= {
+        RequirementAssignment.Status.SUBMITTED,
+        RequirementAssignment.Status.CLOSED,
+    }
+
+
+def redact_requirement_assessment(data, instance, context):
+    """Strip the fields the reader may not read, through the visibility cascade
+    (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT), so default-hidden keys
+    like `score` go even when the CA's field_visibility map is empty."""
+    from core.utils import is_applicability_readable, is_field_visible_to
+
+    ca = getattr(instance, "compliance_assessment", None)
+    if ca is None:
+        return data
+    role = context.get("viewer_role") or reader_role_from_context(context, ca)
+    for field_name in list(data.keys()):
+        if not is_field_visible_to(ca, field_name, role):
+            data.pop(field_name, None)
+    if not is_applicability_readable(ca, role):
+        data.pop("not_applicable", None)
+        data.pop("anchored_score", None)
+    return data
+
+
+def drop_outcome_for_respondent(data, context, audit):
+    if reader_role_from_context(context, audit) == "respondent":
+        for field in AUDIT_OUTCOME_FIELDS:
+            data.pop(field, None)
+    return data
+
+
 class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     path = PathField(read_only=True)
     perimeter = FieldsRelatedField(["id", "folder"])
@@ -4360,6 +4421,18 @@ class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     extended_result_enabled = serializers.BooleanField(read_only=True)
     progress_status_enabled = serializers.BooleanField(read_only=True)
 
+    def to_representation(self, instance):
+        data = drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
+        request = self.context.get("request")
+        if (
+            request is not None
+            and reader_role_from_context(self.context, instance) == "respondent"
+        ):
+            data["attestation_ready"] = attestation_ready(request.user, instance)
+        return data
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
@@ -4391,6 +4464,11 @@ class ComplianceAssessmentListSerializer(BaseModelSerializer):
         # No optimized context (serializer used outside the list action):
         # fall back to the model's cascade counts.
         return obj.progress
+
+    def to_representation(self, instance):
+        return drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
 
     class Meta:
         model = ComplianceAssessment
@@ -4904,6 +4982,13 @@ class ComplianceAssessmentWriteSerializer(
                 f"Failed to send ComplianceAssessment assignment notification: {str(e)}"
             )
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return drop_outcome_for_respondent(data, self.context, instance)
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
@@ -5076,28 +5161,9 @@ class RequirementAssessmentReadSerializer(BaseModelSerializer):
         return build_answers_dict(obj.answers.all())
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-
-        viewer_role = self.context.get("viewer_role", "auditor")
-        ca = getattr(instance, "compliance_assessment", None)
-        if ca is None:
-            return data
-
-        # Strip fields the viewer is not allowed to read. Resolve through the
-        # cascade (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT) so that
-        # default-hidden keys like `score` are stripped even when the CA has
-        # an empty/incomplete field_visibility map. Structural fields (id,
-        # name, etc.) resolve to EVERYONE_EDIT and are never stripped.
-        from core.utils import is_applicability_readable, is_field_visible_to
-
-        for field_name in list(data.keys()):
-            if not is_field_visible_to(ca, field_name, viewer_role):
-                data.pop(field_name, None)
-        if not is_applicability_readable(ca, viewer_role):
-            data.pop("not_applicable", None)
-            data.pop("anchored_score", None)
-
-        return data
+        return redact_requirement_assessment(
+            super().to_representation(instance), instance, self.context
+        )
 
     class Meta:
         model = RequirementAssessment
@@ -5527,6 +5593,13 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                     )
 
             return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return redact_requirement_assessment(data, instance, self.context)
 
     class Meta:
         model = RequirementAssessment
@@ -7120,7 +7193,9 @@ class QuickStartSerializer(serializers.Serializer):
         created_objects = {
             "folder": FolderReadSerializer(folder).data,
             "perimeter": PerimeterReadSerializer(perimeter).data,
-            "complianceassessment": ComplianceAssessmentReadSerializer(audit).data,
+            "complianceassessment": ComplianceAssessmentReadSerializer(
+                audit, context=self.context
+            ).data,
         }
 
         if not validated_data["create_risk_assessment"]:
