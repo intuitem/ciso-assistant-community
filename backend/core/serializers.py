@@ -1797,9 +1797,8 @@ class RiskScenarioReadSerializer(RiskScenarioWriteSerializer):
 
     strength_of_knowledge = serializers.JSONField(source="get_strength_of_knowledge")
 
-    # eta/status let the detail page flag controls planned after the target treatment date.
     applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
-    existing_applied_controls = FieldsRelatedField(many=True)
+    existing_applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
     incidents = FieldsRelatedField(many=True)
 
     owner = FieldsRelatedField(many=True)

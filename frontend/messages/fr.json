@@ -8696,13 +8696,19 @@
 	"otherCountries": "Autres pays",
 	"notShownOnMap": "Non représenté sur la carte",
 	"targetTreatmentDate": "Date cible de traitement",
+	"effectiveTreatmentDate": "Date effective : {date}",
+	"effectiveTreatmentDateHelpText": "ETA la plus tardive des mesures supplémentaires, ou des mesures existantes si aucune mesure supplémentaire n'en a",
+	"missesTargetTreatmentDate": "Date cible de traitement non respectée",
+	"showLateControls": "Voir ces mesures",
+	"showAllControls": "Voir toutes les mesures",
+	"etaAfterTargetTreatmentDate": "ETA postérieure à la date cible de traitement",
 	"controlsEtaAfterTargetDate": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} mesure dont l'ETA est postérieur à la date cible de traitement",
-				"countPlural=other": "{count} mesures dont l'ETA est postérieur à la date cible de traitement"
+				"countPlural=one": "{count} mesure ne respecte pas la date cible de traitement",
+				"countPlural=other": "{count} mesures ne respectent pas la date cible de traitement"
 			}
 		}
 	],

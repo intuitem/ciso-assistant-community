@@ -8700,13 +8700,19 @@
 	"otherCountries": "Other Countries",
 	"notShownOnMap": "Not shown on map",
 	"targetTreatmentDate": "Target treatment date",
+	"effectiveTreatmentDate": "Effective date: {date}",
+	"effectiveTreatmentDateHelpText": "Latest ETA of the extra controls, or of the existing controls when no extra control has one",
+	"missesTargetTreatmentDate": "Target treatment date missed",
+	"showLateControls": "Show these controls",
+	"showAllControls": "Show all controls",
+	"etaAfterTargetTreatmentDate": "ETA after the target treatment date",
 	"controlsEtaAfterTargetDate": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} control with an ETA after the target treatment date",
-				"countPlural=other": "{count} controls with an ETA after the target treatment date"
+				"countPlural=one": "{count} control does not meet the target treatment date",
+				"countPlural=other": "{count} controls do not meet the target treatment date"
 			}
 		}
 	],
