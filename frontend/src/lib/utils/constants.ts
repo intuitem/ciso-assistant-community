@@ -278,6 +278,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'revoked_at',
 	'start_date',
 	'subjects_notified_on',
+	'target_treatment_date',
 	'timestamp',
 	'timestamped_at',
 	'updated_at',

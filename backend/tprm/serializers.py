@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
     Answer,
@@ -603,6 +604,24 @@ class EntityAssessmentWriteSerializer(
                 if requested
                 else perimeter.folder
             )
+        entity = attrs.get("entity", getattr(instance, "entity", None))
+        representatives = attrs.get("representatives")
+        if representatives is None and instance is not None and "entity" in attrs:
+            representatives = list(instance.representatives.all())
+        if entity and representatives:
+            linked = set(
+                Representative.objects.filter(
+                    entity=entity, user__in=representatives
+                ).values_list("user_id", flat=True)
+            )
+            if any(user.id not in linked for user in representatives):
+                raise serializers.ValidationError(
+                    {
+                        "representatives": [
+                            _("Every representative must represent the entity")
+                        ]
+                    }
+                )
         return super().validate(attrs)
 
     def _extract_audit_data(self, validated_data):
@@ -665,6 +684,20 @@ class EntityAssessmentWriteSerializer(
             # change_complianceassessment in the audit's current folder —
             # not this serializer's own change_entityassessment.
             self._check_object_perm(source_audit, "change", model=ComplianceAssessment)
+            # Leaving its domain cuts the audit off from that domain's users.
+            if (
+                not instance.folder.get_sub_folders(include_self=True)
+                .filter(pk=source_audit.folder_id)
+                .exists()
+            ):
+                try:
+                    self._check_object_perm(
+                        source_audit, "delete", model=ComplianceAssessment
+                    )
+                except PermissionDenied:
+                    raise serializers.ValidationError(
+                        {"link_audit": ["linkAuditOtherDomainForbidden"]}
+                    )
             if (
                 EntityAssessment.objects.filter(compliance_assessment=source_audit)
                 .exclude(pk=instance.pk)
