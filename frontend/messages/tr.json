@@ -3477,7 +3477,7 @@
 	"reportTemplatesDescription": "Raporları oluşturmak için kullanılan şablonları özelleştirin: Word belgeleri (.docx) ve PDF düzenleri (.typ). Yerleşik varsayılanları geçersiz kılmak için kendi şablonunuzu yükleyin.",
 	"typstTemplateUploadHelp": "Varsayılanla aynı verileri okuyan bir .typ dosyası yükleyin. Başlangıç noktası olarak kullanmak için önce varsayılanı indirin.",
 	"typstTemplateSyntaxHelp": "Şablonlar Typst sözdizimini kullanır. Veriler `#let d = json(bytes(sys.inputs.data))` ile okunur ve grafikler `image(\"<name>.png\")` ile yüklenir. Özel bir şablon işlenemezse yerleşik varsayılan kullanılır.",
-	"invalidTypstTemplate": "Geçersiz .typ şablon dosyası. Dosya UTF-8 metni olmalıdır.",
+	"invalidTypstTemplate": "Geçersiz .typ şablonu: UTF-8 metni olmalı ve örnek bir raporla derlenebilmelidir.",
 	"templateAuditPostureName": "Denetim durumu (PDF)",
 	"templateAuditPostureDescription": "Tam ayrıntı: gereksinim başına sonuçlar, puanlar, grafikler ve gözlemler",
 	"templateAuditAttestationName": "Karşı imzaya sunulan beyan (PDF)",

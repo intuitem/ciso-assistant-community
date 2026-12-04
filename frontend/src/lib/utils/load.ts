@@ -136,7 +136,6 @@ export const loadDetail = async ({ event, model, id }) => {
 		: undefined;
 
 	if (model.reverseForeignKeyFields) {
-		const initialData = {};
 		// Hoisted: the filters below are synchronous.
 		const [featureflags, user] = await Promise.all([
 			event.locals.getFeatureFlags(),
@@ -172,6 +171,7 @@ export const loadDetail = async ({ event, model, id }) => {
 						reverseCounts[getModelInfo(m.urlModel).name] > 0
 				)
 				.map(async (e) => {
+					const initialData: Record<string, any> = {};
 					const tableFieldsRef = listViewFields[e.urlModel];
 					// A table offering the column picker needs the optional columns in its head:
 					// that head is the universe the picker chooses from.

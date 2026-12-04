@@ -2,6 +2,9 @@
 
 from datetime import datetime, timedelta, timezone as dt_timezone
 from io import BytesIO
+import json
+import os
+import subprocess
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -12,7 +15,11 @@ from pypdf import PdfReader
 import pytest
 
 from core.generators import (
+    REPORT_PROFILES,
+    TYPST_SAMPLE_DIR,
+    TYPST_SAMPLE_READERS,
     audit_context_for_typst,
+    check_typst_override,
     gen_audit_context,
     questionnaire_submissions,
 )
@@ -23,7 +30,7 @@ from core.models import (
     RequirementAssignment,
     RequirementAssignmentEvent,
 )
-from core.typst_render import localized_template, render_pdf
+from core.typst_render import TEMPLATE_DIR, localized_template, render_pdf
 from core.helpers import (
     annotate_tree_with_aggregated_scores,
     get_sorted_requirement_nodes,
@@ -174,9 +181,7 @@ def test_scores_follow_the_audit_visibility_map(audit):
 
 
 @pytest.mark.django_db
-def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit):
-    """Mirrors THIRD_PARTY_VISIBILITY: the verdict is auditor-only during the
-    questionnaire, and the attestation is where it gets stated for agreement."""
+def test_attestation_follows_the_respondent_visibility(audit):
     audit.field_visibility = {
         "result": {"auditor": "edit", "respondent": "hidden"},
         "score": {"auditor": "edit", "respondent": "hidden"},
@@ -188,15 +193,19 @@ def test_attestation_takes_the_respondent_column_but_discloses_the_verdict(audit
     assert "score" not in full["hidden_fields"]
 
     _, att = _render(audit, "auditor", profile="attestation")
-    # Configured hidden-from-respondent fields drop, even for an auditor caller.
+    # Configured hidden-from-respondent fields drop, even for an auditor caller...
     assert "score" in att["hidden_fields"]
     assert "applied_controls" in att["hidden_fields"]
-    # ... except the one the document exists to communicate.
+    # ...except the verdict the auditor sends for countersignature.
     assert "result" not in att["hidden_fields"]
     for ra in att["requirement_assessments"]:
         assert "result" in ra
         assert "score" not in ra
         assert "applied_controls" not in ra
+
+    _, own = _render(audit, "respondent", profile="attestation")
+    assert "result" in own["hidden_fields"]
+    assert all("result" not in ra for ra in own["requirement_assessments"])
 
 
 @pytest.mark.django_db
@@ -555,16 +564,15 @@ def test_posture_pdf_uses_the_custom_override(admin_client, audit):
 
 
 @pytest.mark.django_db
-def test_broken_override_falls_back_to_the_default(admin_client, audit):
+def test_broken_override_fails_instead_of_falling_back(admin_client, audit):
     _override(
         "audit_posture", "#let d = json(bytes(sys.inputs.data))\n#d.no_such_key\n"
     )
     url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
 
     response = admin_client.get(url)
-    assert response.status_code == status.HTTP_200_OK
-    doc = PdfReader(BytesIO(response.content)).pages
-    assert len(doc) >= 2
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "customWordTemplateFailed"}
 
 
 def test_override_compile_is_killed_past_the_timeout(monkeypatch):
@@ -680,9 +688,21 @@ def test_contributors_have_no_dangling_separator_without_reviewers(
     audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
     audit.reviewers.clear()
 
-    _, payload = _render(audit, "auditor", profile="attestation")
+    _, payload = _render(audit, "auditor", profile="full")
 
     assert payload["contributors"] == "author@contributors.test"
+
+
+@pytest.mark.django_db
+def test_external_attestation_has_no_internal_emails(
+    audit: ComplianceAssessment,
+) -> None:
+    author = User.objects.create_user("author@contributors.test")
+    audit.authors.set([Actor.objects.get_or_create(user=author)[0]])
+
+    _, payload = _render(audit, "auditor", profile="attestation")
+
+    assert payload["contributors"] == ""
 
 
 @pytest.mark.django_db
@@ -819,3 +839,81 @@ def test_submissions_queries_do_not_grow_with_respondents(
         questionnaire_submissions(audit, assessments, dt_timezone.utc)
 
     assert len(three_respondents) == len(one_respondent)
+
+
+def _shape(value):
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(value[0])] if value else []
+    return None
+
+
+def _fill_every_loop(audit_obj):
+    """One row in each loop a template walks, so the upload check reaches them."""
+    from core.models import AppliedControl, Commitment, Evidence, Question, TaskTemplate
+
+    folder = audit_obj.folder
+    control = AppliedControl.objects.create(
+        name="Sample control", folder=folder, priority=1
+    )
+    task = TaskTemplate.objects.create(name="Sample task", folder=folder)
+    evidence = Evidence.objects.create(name="Sample evidence", folder=folder)
+    for target in (control, task):
+        Commitment.objects.create(target=target, state=Commitment.State.COMMITTED)
+    # Every row, so _shape (which reads the first) does not depend on row order.
+    for i, ra in enumerate(
+        RequirementAssessment.objects.filter(
+            compliance_assessment=audit_obj, requirement__assessable=True
+        )
+    ):
+        ra.applied_controls.add(control)
+        ra.task_templates.add(task)
+        ra.evidences.add(evidence)
+        Question.objects.create(
+            requirement_node=ra.requirement,
+            urn=f"urn:sample:question:q{i}",
+            text="Sample question",
+            type=Question.Type.TEXT,
+            folder=folder,
+        )
+    # As third-party questionnaires set it: the verdict is the auditor's.
+    audit_obj.field_visibility = {
+        "result": {"auditor": "edit", "respondent": "hidden"},
+        "task_templates": {"auditor": "edit", "respondent": "edit"},
+    }
+    audit_obj.save()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("profile,role", TYPST_SAMPLE_READERS)
+def test_upload_samples_match_the_payload(audit, profile, role):
+    """Rewrite the samples with UPDATE_TYPST_SAMPLES=1 after a payload change."""
+    _fill_every_loop(audit)
+    payload, images = audit_context_for_typst(
+        _context(audit), audit, role, "en", profile
+    )
+    fresh = json.loads(
+        json.dumps({"payload": payload, "images": sorted(images)}, default=str)
+    )
+    path = TYPST_SAMPLE_DIR / f"{profile}_{role}.json"
+    if os.environ.get("UPDATE_TYPST_SAMPLES"):
+        path.write_text(json.dumps(fresh, indent=1, ensure_ascii=False) + "\n")
+    assert _shape(json.loads(path.read_text())) == _shape(fresh)
+
+
+@pytest.mark.parametrize(
+    "override_key,template",
+    [
+        (spec["override_key"], path.name)
+        for spec in REPORT_PROFILES.values()
+        for path in sorted(TEMPLATE_DIR.glob(f"{spec['template']}_*.typ"))
+    ],
+)
+def test_shipped_templates_pass_the_upload_check(override_key, template):
+    check_typst_override(override_key, (TEMPLATE_DIR / template).read_bytes())
+
+
+def test_upload_check_refuses_a_broken_template():
+    with pytest.raises(subprocess.CalledProcessError):
+        check_typst_override("audit_attestation", b"#data.missing.key")

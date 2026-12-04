@@ -553,6 +553,7 @@ export const UserEditSchema = z.object({
 export const UserCreateSchema = z.object({
 	email: z.string().email(),
 	language: z.string().optional().default(''),
+	user_groups: z.array(z.string().uuid().optional()).optional(),
 	can_connect_apps: z.boolean().optional(),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
@@ -954,6 +955,7 @@ export const SSOSettingsSchema = z.object({
 		.optional()
 		.nullable(),
 	oauth_pkce_enabled: z.boolean().optional().default(false),
+	trust_email_without_verified_claim: z.boolean().optional().default(false),
 	additional_scopes: z
 		.string()
 		.trim()
