@@ -2288,5 +2288,7 @@
 	"briefingOfAssessedRequirements": "av {total} bedömda krav",
 	"briefingPartialCount": "{count} delvis",
 	"onlyTheReviewerCanDoThis": "Endast granskaren kan utföra detta steg",
-	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status"
+	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status",
+	"actionPlanProgress": "Handlingsplanens framsteg",
+	"actionPlanProgressHint": "Genomsnittliga framsteg för kontrollerna i denna handlingsplan."
 }

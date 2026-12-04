@@ -13,6 +13,7 @@ from ..resolvers import (
     resolve_solution_id,
     resolve_contract_id,
     resolve_entity_assessment_id,
+    resolve_compliance_assessment_id,
     resolve_representative_id,
     resolve_terminology_ids,
 )
@@ -489,6 +490,7 @@ async def create_entity_assessment(
     status: str = "planned",
     criticality: int = 0,
     conclusion: str = None,
+    audit_id: str = None,
 ) -> str:
     """Create a third-party entity assessment
 
@@ -500,6 +502,7 @@ async def create_entity_assessment(
         status: planned | in_progress | in_review | done | deprecated
         criticality: Criticality level (0-4)
         conclusion: blocker | warning | ok | not_applicable
+        audit_id: Existing audit ID/name to link; it moves into the third party's workspace
     """
     try:
         from ..resolvers import resolve_perimeter_id
@@ -518,6 +521,8 @@ async def create_entity_assessment(
 
         if conclusion:
             payload["conclusion"] = conclusion
+        if audit_id:
+            payload["link_audit"] = resolve_compliance_assessment_id(audit_id)
 
         res = make_post_request("/entity-assessments/", payload)
 
@@ -870,6 +875,7 @@ async def update_entity_assessment(
     maturity: int = None,
     trust: int = None,
     penetration: int = None,
+    audit_id: str = None,
 ) -> str:
     """Update a third-party entity assessment
 
@@ -884,6 +890,7 @@ async def update_entity_assessment(
         maturity: Maturity level (1-4)
         trust: Trust level (1-4)
         penetration: Penetration level (0-4)
+        audit_id: Existing audit ID/name to link, only if none is linked yet; it moves into the third party's workspace
     """
     try:
         resolved_assessment_id = resolve_entity_assessment_id(assessment_id)
@@ -908,6 +915,8 @@ async def update_entity_assessment(
             payload["trust"] = trust
         if penetration is not None:
             payload["penetration"] = penetration
+        if audit_id:
+            payload["link_audit"] = resolve_compliance_assessment_id(audit_id)
 
         if not payload:
             return "Error: No fields provided to update"

@@ -3898,6 +3898,8 @@
 	"budget": "Budget",
 	"budgetOverview": "Budgetoverzicht",
 	"budgetOverviewHint": "Kosten uitgesplitst naar beheersmaatregelstatus. Gebaseerd op {x} van {y} beheersmaatregelen met kostengegevens.",
+	"actionPlanProgress": "Voortgang van het actieplan",
+	"actionPlanProgressHint": "Gemiddelde progressie van de beheersmaatregelen in dit actieplan.",
 	"buildYourFirstDashboard": "Maak je eerste dashboard om het te gebruiken als een aangepast analysetabblad.",
 	"builderBrowseLibrary": "Blader door een andere bibliotheek…",
 	"builderCatalogUnavailable": "Referentiecatalogus niet beschikbaar",

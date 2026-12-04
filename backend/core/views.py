@@ -2,6 +2,7 @@ from django.db.utils import IntegrityError, OperationalError, ProgrammingError
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment, Font
+import contextlib
 import csv
 import functools
 import hashlib
@@ -173,6 +174,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.utils.serializer_helpers import ReturnDict
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 from rest_framework.exceptions import (
     NotFound,
@@ -216,6 +218,8 @@ from core.serializers import (
     full_user_view_folder_ids,
 )
 from core.utils import (
+    DEFAULT_VISIBILITY,
+    THIRD_PARTY_VISIBILITY,
     duration_day_unit,
     build_answers_dict,
     escape_excel_formula,
@@ -5133,6 +5137,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "CSF Function",
             "Priority",
             "Status",
+            "Progress (%)",
             "ETA",
             "Expiry date",
             "Effort",
@@ -5152,6 +5157,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 item.get("csf_function"),
                 item.get("priority"),
                 item.get("status"),
+                item.get("progress_field"),
                 item.get("eta"),
                 item.get("expiry_date"),
                 item.get("effort"),
@@ -5688,6 +5694,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     name=scenario.name,
                     description=scenario.description,
                     treatment=scenario.treatment,
+                    target_treatment_date=scenario.target_treatment_date,
                     inherent_proba=scenario.inherent_proba,
                     inherent_impact=scenario.inherent_impact,
                     current_proba=scenario.current_proba,
@@ -6275,6 +6282,9 @@ class AppliedControlFilterSet(GenericFilterSet):
         choices=Commitment.State.choices, label="Commitment state"
     )
     is_assigned = df.BooleanFilter(method="filter_is_assigned")
+    misses_target_treatment_date = df.BooleanFilter(
+        method="filter_misses_target_treatment_date"
+    )
     # Controls covered by the control plan of a domain: linked to an enabled
     # recurrent task living in that domain, wherever the control itself lives.
     # With include_subfolders=true, tasks below the domain count too.
@@ -6400,6 +6410,19 @@ class AppliedControlFilterSet(GenericFilterSet):
             return queryset.filter(owner__isnull=False).distinct()
         else:
             return queryset.filter(owner__isnull=True)
+
+    def filter_misses_target_treatment_date(self, queryset, name, value):
+        late = Q(
+            status__in=["to_do", "in_progress", "on_hold", "--"],
+            eta__gt=F("risk_scenarios__target_treatment_date"),
+        )
+        scenarios = self.form.cleaned_data.get("risk_scenarios")
+        if scenarios:
+            late &= Q(risk_scenarios__in=scenarios)
+        late_ids = queryset.filter(late).values("pk")
+        if value:
+            return queryset.filter(pk__in=late_ids)
+        return queryset.exclude(pk__in=late_ids)
 
     def filter_noop(self, queryset, name, value):
         # Read by filter_recurrent_task_folder; filters nothing by itself.
@@ -6683,6 +6706,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 "label": "status",
                 "format": lambda v: "" if v == "--" else (v or ""),
             },
+            "progress": {"source": "progress_field", "label": "progress"},
             "start_date": {"source": "start_date", "label": "start_date"},
             "eta": {"source": "eta", "label": "eta"},
             "expiry_date": {"source": "expiry_date", "label": "expiry_date"},
@@ -7946,6 +7970,7 @@ class ActionPlanBudgetOverview:
         folder_counts: dict = {}
         total_annual_cost = 0.0
         count_with_cost = 0
+        progress_total = 0
         # Raw sums per build/run (cost vs man-days), not amortized/rate-converted
         build_fixed_total = 0.0
         build_days_total = 0.0
@@ -7958,6 +7983,7 @@ class ActionPlanBudgetOverview:
             if cost > 0:
                 count_with_cost += 1
             total_annual_cost += cost
+            progress_total += ctrl.progress_field or 0
 
             if ctrl.cost:
                 build_cost = ctrl.cost.get("build", {})
@@ -8104,6 +8130,8 @@ class ActionPlanBudgetOverview:
         return {
             "count": count,
             "count_with_cost": count_with_cost,
+            # Plain mean of the controls' progress; null when the plan is empty.
+            "average_progress": round(progress_total / count, 1) if count else None,
             "total_annual_cost": round(total_annual_cost, 2),
             "total_annual_cost_display": fmt(round(total_annual_cost, 2)),
             "currency": currency,
@@ -8295,7 +8323,10 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
                 Prefetch(
                     "requirement_assessments",
                     queryset=RequirementAssessment.objects.filter(
-                        compliance_assessment_id=pk
+                        compliance_assessment_id=pk,
+                        id__in=RoleAssignment.get_viewable_object_ids(
+                            self.request.user, RequirementAssessment
+                        ),
                     ),
                 ),
             )
@@ -8318,6 +8349,12 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
             raise PermissionDenied()
 
         compliance_assessment = ComplianceAssessment.objects.get(id=compliance_id)
+        if not is_field_visible_to(
+            compliance_assessment,
+            "evidences",
+            audit_reader_role(self.request.user, compliance_assessment),
+        ):
+            return Evidence.objects.none()
 
         # Get visible evidences to filter result
         viewable_evidences = RoleAssignment.get_viewable_object_ids(
@@ -8332,7 +8369,10 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
             )
         ).prefetch_related("evidences")
         requirement_assessments = RequirementAssessment.objects.filter(
-            compliance_assessment=compliance_assessment
+            compliance_assessment=compliance_assessment,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                self.request.user, RequirementAssessment
+            ),
         ).prefetch_related(
             "evidences",
             Prefetch("applied_controls", queryset=viewable_applied_controls),
@@ -8356,7 +8396,7 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
         # compliance assessment or its requirement assessments
         task_templates = TaskTemplate.objects.filter(
             Q(compliance_assessments=compliance_assessment)
-            | Q(requirement_assessments__compliance_assessment=compliance_assessment),
+            | Q(requirement_assessments__in=requirement_assessments),
             id__in=RoleAssignment.get_viewable_object_ids(
                 self.request.user, TaskTemplate
             ),
@@ -8407,6 +8447,40 @@ class RiskAssessmentActionPlanList(ActionPlanList):
 class ComplianceAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, ComplianceAssessmentActionPlanList
 ):
+    def get(self, request, *args, **kwargs):
+        qs = self.filter_queryset(self.get_queryset())
+        return Response(self.compute_budget_overview(qs, request.user))
+
+
+class FindingsAssessmentActionPlanBudgetOverview(
+    ActionPlanBudgetOverview, ActionPlanList
+):
+    """Overview of a findings assessment's action plan: the controls linked to its findings.
+
+    Mirrors the `findings_assessments` filter of the applied controls list, which
+    feeds the action plan table of that page.
+    """
+
+    serializer_class = ActionPlanSerializer
+
+    def get_queryset(self):
+        """RBAC not automatic as we don't inherit from BaseModelViewSet -> enforce it explicitly"""
+        findings_assessment_id = self.kwargs["pk"]
+        if not RoleAssignment.is_object_readable(
+            self.request.user, FindingsAssessment, findings_assessment_id
+        ):
+            raise PermissionDenied()
+        viewable = RoleAssignment.get_viewable_object_ids(
+            self.request.user, AppliedControl
+        )
+        return (
+            AppliedControl.objects.filter(
+                findings__findings_assessment=findings_assessment_id
+            )
+            .distinct()
+            .filter(id__in=viewable)
+        )
+
     def get(self, request, *args, **kwargs):
         qs = self.filter_queryset(self.get_queryset())
         return Response(self.compute_budget_overview(qs, request.user))
@@ -8538,6 +8612,7 @@ class RiskScenarioFilter(GenericFilterSet):
         fields = {
             "name": ["exact"],
             "ref_id": ["exact"],
+            "target_treatment_date": ["exact", "lte", "gte"],
             "current_impact": ["exact"],
             "current_proba": ["exact"],
             "current_level": ["exact"],
@@ -8582,6 +8657,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 "source": "risk_assessment.name",
                 "label": "risk_assessment",
                 "escape": True,
+            },
+            "target_treatment_date": {
+                "source": "target_treatment_date",
+                "label": "target_treatment_date",
             },
             "treatment": {"source": "treatment", "label": "treatment"},
             "justification": {
@@ -8839,6 +8918,10 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
                 {"error": "Missing 'risk_assessment' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, RiskAssessment, risk_assessment_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             risk_assessment = RiskAssessment.objects.get(pk=risk_assessment_id)
 
             # Use the class method to compute the default ref_id
@@ -13063,6 +13146,10 @@ class EvidenceViewSet(BaseModelViewSet):
     API endpoint that allows evidences to be viewed or edited.
     """
 
+    # upload_url is a POST that changes an existing evidence: RBAC would
+    # otherwise check add_evidence.
+    permission_overrides = {"upload_url": "change_evidence"}
+
     search_fields = ["name", "description", "ref_id"]
 
     model = Evidence
@@ -13119,6 +13206,46 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(detail=False, name="Get status choices")
     def status(self, request):
         return Response(dict(Evidence.Status.choices))
+
+    @action(methods=["post"], detail=True, url_path="upload-url")
+    def upload_url(self, request, pk=None):
+        """Issue a single-use upload URL (15 min) for this evidence, bound to the
+        caller and to `filename`: POST the raw file bytes to it, no credential."""
+        evidence = self.get_object()
+        if not RoleAssignment.is_object_accessible(
+            request.user, "change", Evidence, evidence.id
+        ):
+            return Response(
+                {"detail": "You do not have permission to change this evidence."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        from core.validators import ALLOWED_UPLOAD_EXTENSIONS
+
+        data = request.data if isinstance(request.data, dict) else {}
+        filename = clean_upload_filename(data.get("filename"))
+        if filename is None:
+            return Response(
+                {"filename": "A valid file name is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # Refuse an unsupported type now rather than after the upload.
+        extension = os.path.splitext(filename)[1].lstrip(".").lower()
+        if extension not in ALLOWED_UPLOAD_EXTENSIONS:
+            return Response(
+                {
+                    "filename": f"Unsupported file extension '.{extension}'. "
+                    f"Allowed extensions: {', '.join(ALLOWED_UPLOAD_EXTENSIONS)}"
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # A revision always exists once a token is issued (see evidence_upload_state).
+        # Locked, so parallel requests do not each create a first revision and
+        # invalidate each other's URL.
+        with transaction.atomic():
+            evidence = Evidence.objects.select_for_update().get(id=evidence.id)
+            latest_or_new_revision(evidence)
+            issued = issue_evidence_upload_url(request.user, evidence, filename)
+        return Response(issued)
 
     # --- Bulk / directory upload (experimental) -----------------------------
 
@@ -13601,6 +13728,48 @@ class EvidenceRevisionViewSet(BaseModelViewSet):
         return response
 
 
+def attach_file_to_revision(revision, attachment, user):
+    """Store `attachment` on `revision` as uploaded by `user`, with the model
+    validators, the review reopening and the superseded file's removal shared by
+    every upload path. Returns a 400 `Response` if the file is refused, else None."""
+    old_attachment = revision.attachment
+    old_original_filename = revision.original_filename
+    superseded_name = revision.set_new_attachment(attachment)
+    revision.uploaded_by = user
+
+    try:
+        revision.full_clean()
+    except ValidationError as e:
+        revision.attachment = old_attachment
+        revision.original_filename = old_original_filename
+        messages = []
+        if hasattr(e, "message_dict"):
+            for field_messages in e.message_dict.values():
+                messages.extend(field_messages)
+        elif hasattr(e, "messages"):
+            messages = e.messages
+        else:
+            messages = [str(e.message)]
+        return Response(
+            {"detail": " ".join(messages)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    revision.save()
+    revision.reopen_evidence_review()
+    if superseded_name and superseded_name != revision.attachment.name:
+        from core.signals import _delete_field_file
+
+        # After commit, and kept while another row still references it.
+        _delete_field_file(revision, old_attachment, revision._state.db)
+    return None
+
+
+def latest_or_new_revision(evidence):
+    return evidence.revisions.order_by(
+        "-version"
+    ).first() or EvidenceRevision.objects.create(evidence=evidence)
+
+
 class UploadAttachmentView(APIView):
     parser_classes = (FileUploadParser,)
     serializer_class = AttachmentUploadSerializer
@@ -13632,40 +13801,222 @@ class UploadAttachmentView(APIView):
                 )
 
         if revision is None:
-            revision = evidence.revisions.order_by(
-                "-version"
-            ).first() or EvidenceRevision.objects.create(evidence=evidence)
+            revision = latest_or_new_revision(evidence)
 
         attachment = request.FILES.get("file")
         if attachment and attachment.name != "undefined":
-            old_attachment = revision.attachment
-            old_original_filename = revision.original_filename
-            superseded_name = revision.set_new_attachment(attachment)
-            revision.uploaded_by = request.user
-
-            try:
-                revision.full_clean()
-            except ValidationError as e:
-                revision.attachment = old_attachment
-                revision.original_filename = old_original_filename
-                messages = []
-                if hasattr(e, "message_dict"):
-                    for field_messages in e.message_dict.values():
-                        messages.extend(field_messages)
-                elif hasattr(e, "messages"):
-                    messages = e.messages
-                else:
-                    messages = [str(e.message)]
-                return Response(
-                    {"detail": " ".join(messages)},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            revision.save()
-            revision.reopen_evidence_review()
-            if superseded_name and superseded_name != revision.attachment.name:
-                revision.attachment.storage.delete(superseded_name)
+            refused = attach_file_to_revision(revision, attachment, request.user)
+            if refused is not None:
+                return refused
 
         return Response(status=status.HTTP_200_OK)
+
+
+# --- Single-use upload URL (remote MCP: curl from the claude.ai sandbox) ------
+
+EVIDENCE_UPLOAD_SALT = "evidence-upload"
+EVIDENCE_UPLOAD_MAX_AGE = 15 * 60
+
+
+def evidence_upload_state(evidence) -> str:
+    """Fingerprint of the evidence's revisions, carried by the upload token, which
+    is accepted only while the fingerprint still matches. Built from every
+    revision's id and `updated_at`.
+
+    Single use: an upload saves an existing revision (the issuer makes sure one
+    exists), moving its `updated_at` forward. Nothing brings that revision back
+    to its earlier `updated_at`, and deleting it removes its id, so a used token
+    never matches again. A change that is undone before any upload (a revision
+    created then deleted) can bring the fingerprint back, which only lets the
+    still-unused token be used once, as issued."""
+    rows = evidence.revisions.order_by("id").values_list("id", "updated_at")
+    raw = ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def clean_upload_filename(filename) -> str | None:
+    name = os.path.basename(str(filename or "").replace("\\", "/")).strip()
+    if not name or name in (".", "..") or len(name) > 255:
+        return None
+    # The name is stored as original_filename and sent back in headers.
+    if any(ord(c) < 32 or ord(c) == 127 for c in name):
+        return None
+    return name
+
+
+def issue_evidence_upload_url(user, evidence, filename) -> dict:
+    from django.core import signing
+
+    token = signing.dumps(
+        {
+            "u": str(user.id),
+            "e": str(evidence.id),
+            "f": filename,
+            "h": evidence_upload_state(evidence),
+        },
+        salt=EVIDENCE_UPLOAD_SALT,
+    )
+    base = str(settings.CISO_ASSISTANT_URL).rstrip("/")
+    expires_at = timezone.now() + timedelta(seconds=EVIDENCE_UPLOAD_MAX_AGE)
+    return {
+        "url": f"{base}/api/evidences/upload/{token}/",
+        "expires_at": expires_at.isoformat(),
+    }
+
+
+class EvidenceUploadThrottle(SimpleRateThrottle):
+    """Per sender IP, resolved like the login rate limits (trailing
+    X-Forwarded-For entry, appended by the frontend passthrough or the proxy)."""
+
+    scope = "evidence_upload_token"
+
+    def get_rate(self):
+        return getattr(settings, "EVIDENCE_UPLOAD_THROTTLE_RATE", "60/min")
+
+    def get_cache_key(self, request, view):
+        from core.custom_middleware import resolve_client_ip
+
+        ident = resolve_client_ip(request)
+        return self.cache_format % {"scope": self.scope, "ident": ident or "anon"}
+
+
+class EvidenceTokenUploadView(APIView):
+    """POST /api/evidences/upload/<token>/: the raw request body becomes the
+    evidence's file. Unauthenticated: the signed, short-lived, single-use token
+    issued by `EvidenceViewSet.upload_url` is the credential, and its user must
+    still hold `change` on the evidence. The token is a credential: never log
+    it (the log processors redact it from request paths)."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [EvidenceUploadThrottle]
+    parser_classes = []
+
+    def post(self, request, token):
+        from django.core import signing
+        from django.core.files.uploadedfile import TemporaryUploadedFile
+
+        gone = Response(
+            {"detail": "This upload URL has expired or was already used."},
+            status=status.HTTP_410_GONE,
+        )
+        not_found = Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            claims = signing.loads(
+                token, salt=EVIDENCE_UPLOAD_SALT, max_age=EVIDENCE_UPLOAD_MAX_AGE
+            )
+        except signing.SignatureExpired:
+            return gone
+        except signing.BadSignature:
+            return not_found
+        if not isinstance(claims, dict) or not {"u", "e", "f", "h"} <= claims.keys():
+            return not_found
+
+        user = User.objects.filter(id=claims["u"], is_active=True).first()
+        evidence = Evidence.objects.filter(id=claims["e"]).first()
+        if user is None or evidence is None:
+            return not_found
+        if not RoleAssignment.is_object_accessible(
+            user, "change", Evidence, claims["e"]
+        ):
+            return Response(
+                {"detail": "You do not have permission to change this evidence."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        # Cheap early refusal of a used token; rechecked under the lock below.
+        if evidence_upload_state(evidence) != claims["h"]:
+            return gone
+
+        limit = int(settings.ATTACHMENT_MAX_SIZE_MB) * 1000000
+        too_large = Response(
+            {
+                "detail": "The maximum file size that can be uploaded is "
+                f"{settings.ATTACHMENT_MAX_SIZE_MB} MB"
+            },
+            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        )
+        # WSGI bounds the body by Content-Length: a chunked upload without it
+        # would read as empty, so say what is missing instead.
+        try:
+            declared = int(request.META.get("CONTENT_LENGTH") or "")
+        except ValueError:
+            return Response(
+                {"detail": "Content-Length is required: send the file in one body."},
+                status=status.HTTP_411_LENGTH_REQUIRED,
+            )
+        if declared > limit:
+            return too_large
+
+        # Read the raw stream (no parser, and not request.body, which
+        # DATA_UPLOAD_MAX_MEMORY_SIZE caps). The in-loop check guards servers
+        # that do not bound the stream by the declared length.
+        # Spooled to disk like any large Django upload, not held in memory.
+        upload = TemporaryUploadedFile(
+            claims["f"], "application/octet-stream", declared, None
+        )
+        total = 0
+        while True:
+            chunk = request._request.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > limit:
+                upload.close()
+                return too_large
+            upload.write(chunk)
+        upload.size = total
+        upload.seek(0)
+        if not total:
+            upload.close()
+            return Response(
+                {"detail": "The request body is empty: send the file bytes."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # No authenticated request user here: the audit log middleware reads
+        # request.user lazily, so this credits the token's user. (A nested
+        # auditlog set_actor would leave the middleware's receiver connected.)
+        try:
+            with transaction.atomic():
+                # Reloaded: the account may have been deactivated while the
+                # body was streaming.
+                user = User.objects.filter(id=claims["u"], is_active=True).first()
+                if user is None:
+                    return not_found
+                request.user = user
+                # The row lock serializes concurrent replays of the same token.
+                evidence = (
+                    Evidence.objects.select_for_update().filter(id=claims["e"]).first()
+                )
+                if evidence is None:
+                    return not_found
+                # Again under the lock: access may have been revoked while the
+                # body was streaming.
+                if not RoleAssignment.is_object_accessible(
+                    user, "change", Evidence, claims["e"]
+                ):
+                    return Response(
+                        {
+                            "detail": "You do not have permission to change this evidence."
+                        },
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+                # Single use: the first upload changed the state the token saw.
+                if evidence_upload_state(evidence) != claims["h"]:
+                    return gone
+                revision = latest_or_new_revision(evidence)
+                refused = attach_file_to_revision(revision, upload, user)
+                if refused is not None:
+                    transaction.set_rollback(True)
+                    return refused
+        finally:
+            # Deletes the temporary file; storage holds its own copy by now.
+            upload.close()
+
+        return Response(
+            {"evidence": str(evidence.id), "filename": claims["f"], "size": total},
+            status=status.HTTP_200_OK,
+        )
 
 
 class QuickStartView(APIView):
@@ -14498,6 +14849,7 @@ def _preview_suggestions_for_compliance_assessment(
 
 class ComplianceAssessmentFilterSet(GenericFilterSet):
     is_tprm = df.BooleanFilter(method="filter_is_tprm", label="Third-party audit")
+    is_editable = df.BooleanFilter(method="filter_is_editable", label="Editable")
 
     class Meta:
         model = ComplianceAssessment
@@ -14525,6 +14877,15 @@ class ComplianceAssessmentFilterSet(GenericFilterSet):
         if value:
             return queryset.filter(entityassessment__isnull=False).distinct()
         return queryset.exclude(entityassessment__isnull=False)
+
+    def filter_is_editable(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(
+                self.request.user, ComplianceAssessment
+            )
+        )
 
 
 def requirement_assessments_payload(view, requirement_assessments, viewer_role) -> list:
@@ -15289,21 +15650,27 @@ class ComplianceAssessmentViewSet(
             )
 
         # Custom overrides support any language; auto-generated strings only en/fr.
+        # An override in another language beats the default, as in the PDF: it may
+        # withhold what the default prints, so failing to load it is an error.
+        customs = CustomWordTemplate.objects.filter(
+            template_key="audit_report", is_active=True
+        ).exclude(file="")
+        custom = (
+            customs.filter(language=user_lang).first()
+            or customs.filter(language="en").first()
+            or customs.order_by("language").first()
+        )
         custom_template = None
-        try:
-            custom = CustomWordTemplate.objects.filter(
-                template_key="audit_report",
-                language=user_lang,
-                is_active=True,
-            ).first()
-            if custom and custom.file:
-                custom.file.open("rb")
-                custom_template = DocxTemplate(io.BytesIO(custom.file.read()))
-        except Exception as e:
-            logger.warning(
-                "Failed to load custom Word template, falling back to default",
-                exc_info=e,
-            )
+        if custom:
+            try:
+                with custom.file.open("rb") as f:
+                    custom_template = DocxTemplate(io.BytesIO(f.read()))
+            except Exception as e:
+                logger.warning("Failed to load custom Word template", error=e)
+                return Response(
+                    {"error": "customWordTemplateFailed"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         if custom_template is not None:
             try:
@@ -15486,6 +15853,7 @@ class ComplianceAssessmentViewSet(
                 "CSF Function",
                 "Priority",
                 "Status",
+                "Progress (%)",
                 "ETA",
                 "Expiry date",
                 "Effort",
@@ -15509,6 +15877,7 @@ class ComplianceAssessmentViewSet(
                         item.get("csf_function"),
                         item.get("priority"),
                         item.get("status"),
+                        item.get("progress_field"),
                         item.get("eta"),
                         item.get("expiry_date"),
                         item.get("effort"),
@@ -15591,6 +15960,7 @@ class ComplianceAssessmentViewSet(
                 "csf_function": item.get("csf_function"),
                 "priority": item.get("priority"),
                 "status": item.get("status"),
+                "progress": item.get("progress_field"),
                 "eta": item.get("eta"),
                 "expiry_date": item.get("expiry_date"),
                 "effort": item.get("effort"),
@@ -18638,14 +19008,43 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 "requirement__threats",  # Needed by associated_threats property
             )
         )
-        respondent_folders = get_respondent_scoped_folder_ids(self.request.user)
-        if respondent_folders:
-            user_actors = Actor.get_all_for_user(self.request.user)
-            qs = qs.filter(
-                ~Q(folder_id__in=respondent_folders)
-                | Q(assignments__actor__in=user_actors)
-            ).distinct()
+        # Respondents' rows are scoped by the IAM (respondent_hidden_rows).
         return qs
+
+    def filter_queryset(self, queryset):
+        # A filter or sort on a field hidden from the respondent would reveal it.
+        folders = get_respondent_scoped_folder_ids(self.request.user)
+        audits = ComplianceAssessment.objects.filter(folder_id__in=folders)
+        if audit_ids := self.request.query_params.getlist("compliance_assessment"):
+            # Scoped to these audits: only their visibility matters.
+            valid_ids = []
+            for audit_id in audit_ids:
+                with contextlib.suppress(ValueError):
+                    valid_ids.append(UUID(audit_id))
+            audits = audits.filter(id__in=valid_ids)
+        if folders and audits.exists():
+            hidden = {
+                field
+                for field in {
+                    *DEFAULT_VISIBILITY,
+                    *THIRD_PARTY_VISIBILITY,
+                    "is_score_overridden",
+                }
+                for audit in audits.only("id", "field_visibility")
+                if not is_field_visible_to(audit, field, "respondent")
+            }
+            params = self.request._request.GET.copy()
+            for key in list(params):
+                if key.split("__")[0] in hidden:
+                    del params[key]
+            if "ordering" in params:
+                params["ordering"] = ",".join(
+                    term
+                    for term in map(str.strip, params["ordering"].split(","))
+                    if term.lstrip("-").split("__")[0] not in hidden
+                )
+            self.request._request.GET = params
+        return super().filter_queryset(queryset)
 
     def paginate_queryset(self, queryset):
         page = super().paginate_queryset(queryset)

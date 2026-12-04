@@ -1667,6 +1667,12 @@ class OperatingModeViewSet(BaseModelViewSet):
                 {"error": "Missing 'operational_scenario' parameter."}, status=400
             )
         try:
+            from iam.models import RoleAssignment
+
+            if not RoleAssignment.is_object_readable(
+                request.user, OperationalScenario, operational_scenario_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             operational_scenario = OperationalScenario.objects.get(
                 pk=operational_scenario_id
             )
