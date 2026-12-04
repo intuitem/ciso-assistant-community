@@ -277,6 +277,7 @@ export const RiskScenarioSchema = z.object({
 	current_impact: z.number().optional(),
 	residual_proba: z.number().optional(),
 	residual_impact: z.number().optional(),
+	target_treatment_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	treatment: z.string().optional(),
 	qualifications: z.string().uuid().optional().array().optional(),
 	strength_of_knowledge: z.number().default(-1).optional(),
@@ -1010,6 +1011,7 @@ export const EntityAssessmentSchema = z.object({
 	...NameDescriptionMixin,
 	genericcollection: z.preprocess(toArrayPreprocessor, z.array(z.string().optional())).optional(),
 	create_audit: z.boolean().optional().default(false),
+	link_audit: z.string().optional().nullable(),
 	framework: z.string().optional(),
 	selected_implementation_groups: z.array(z.string().optional()).optional(),
 	field_visibility: z

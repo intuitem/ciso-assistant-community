@@ -1734,6 +1734,9 @@
 	"assessmentMode": "Assessment mode",
 	"createAudit": "Create audit",
 	"createAuditHelpText": "Create an audit alongside the entity assessment",
+	"linkExistingAudit": "Link existing audit",
+	"linkExistingAuditHelpText": "Only audits not yet linked to a third party are listed. The audit moves into this third party's workspace, leaves its current domain and loses its perimeter.",
+	"linkAuditOtherDomainForbidden": "Linking this audit moves it out of its domain, which requires the right to delete audits there.",
 	"questionnaire": "Questionnaire",
 	"conclusion": "Conclusion",
 	"blocker": "Blocker",
@@ -3666,6 +3669,7 @@
 	"riskCategoriesChartTitle": "Risk scenarios risk categories",
 	"saveAndContinue": "Save and stay",
 	"saveAndNext": "Save and next",
+	"saveAndReturn": "Save and return",
 	"pImpact": "Impact",
 	"item": "item",
 	"items": "items",
@@ -5455,6 +5459,7 @@
 	"remoteField": "Remote Field",
 	"jiraIntegrationMappingsHelpText": "Map your local controls to Jira issues.",
 	"jiraTableHelpText": "Select the Jira project and issue type to sync with.",
+	"unverifiedOption": "{value} (unverified)",
 	"jiraField": "Jira Field",
 	"instanceUrl": "Instance URL",
 	"username": "Username",
@@ -8705,6 +8710,23 @@
 	"europeanEconomicArea": "European Economic Area",
 	"otherCountries": "Other Countries",
 	"notShownOnMap": "Not shown on map",
+	"targetTreatmentDate": "Target treatment date",
+	"effectiveTreatmentDate": "Effective date: {date}",
+	"effectiveTreatmentDateHelpText": "Latest ETA of the extra controls, or of the existing controls when no extra control has one",
+	"missesTargetTreatmentDate": "Target treatment date missed",
+	"showLateControls": "Show these controls",
+	"showAllControls": "Show all controls",
+	"etaAfterTargetTreatmentDate": "ETA after the target treatment date",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} control does not meet the target treatment date",
+				"countPlural=other": "{count} controls do not meet the target treatment date"
+			}
+		}
+	],
 	"glpi": "GLPI",
 	"glpiIntegrationConfig": "GLPI Integration Configuration",
 	"glpiInstanceUrlHelpText": "The URL of your GLPI instance (e.g., https://glpi.example.com/). GLPI 11 or later is required.",
