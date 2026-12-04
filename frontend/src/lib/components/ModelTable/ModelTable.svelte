@@ -151,6 +151,8 @@
 		defaultFilters?: { [key: string]: any[] };
 		hideFilters?: boolean;
 		tableFilters?: Record<string, ListViewFilterConfig>;
+		/** Page-specific filters added to the table's own. */
+		extraFilters?: Record<string, ListViewFilterConfig>;
 		folderId?: string;
 		forcePreventDelete?: boolean;
 		forcePreventEdit?: boolean;
@@ -223,6 +225,7 @@
 		Object.hasOwn(listViewFields[URLModel], 'filters')
 			? filtersForActiveFlags(URLModel)
 			: {},
+		extraFilters = {},
 		folderId = '',
 		forcePreventDelete = false,
 		forcePreventEdit = false,
@@ -630,7 +633,7 @@
 
 	let contextMenuOpenRow: TableSource | undefined = $state(undefined);
 
-	const filters = $derived(source?.filters ?? tableFilters);
+	const filters = $derived({ ...(source?.filters ?? tableFilters), ...extraFilters });
 	const filteredFields = $derived(Object.keys(filters));
 	// A filter emits one query param per key by default; `params` lets one widget drive several
 	// (a date range emits both bounds).
