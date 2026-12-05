@@ -304,6 +304,8 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
             # the stored URL: a non-string never counts as unchanged. Compared
             # stripped, as stored, so a padded form value is not re-checked.
             if key == "tsa_url" and isinstance(value, str):
+                if value and not value.strip():
+                    raise serializers.ValidationError({key: "URL is not valid."})
                 value = validated_data["value"][key] = value.strip()
             if (
                 key == "tsa_url"
