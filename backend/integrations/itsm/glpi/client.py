@@ -7,7 +7,12 @@ from typing import Any
 import requests
 from structlog import get_logger
 
-from core.net_safety import check_integration_url
+from core.net_safety import (
+    check_integration_url,
+    public_get,
+    public_post,
+    public_request,
+)
 from integrations.base import BaseIntegrationClient
 from integrations.models import SyncMapping
 from integrations.settings_access import get_model_settings
@@ -210,7 +215,7 @@ class GLPIClient(BaseIntegrationClient):
             if cached and not force and cached[1] > time.monotonic():
                 return cached[0]
 
-        response = requests.post(
+        response = public_post(
             f"{self.base_url}{API_ROOT}/token",
             data={
                 "grant_type": "password",
@@ -244,7 +249,7 @@ class GLPIClient(BaseIntegrationClient):
         url = f"{self.base_url}{API_PREFIX}{path}"
         kwargs.setdefault("timeout", 30)
         for attempt in (0, 1):
-            response = requests.request(
+            response = public_request(
                 method,
                 url,
                 headers={
@@ -493,7 +498,7 @@ class GLPIClient(BaseIntegrationClient):
         if self._schema is None:
             # The document is public. It is requested without the token: GLPI
             # 11.0.0 and 11.0.1 answer 500 when one comes with it.
-            response = requests.get(
+            response = public_get(
                 f"{self.base_url}{API_PREFIX}/doc.json",
                 headers={"Accept": "application/json"},
                 timeout=60,

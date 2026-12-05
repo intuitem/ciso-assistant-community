@@ -259,6 +259,7 @@
 * [Outgoing webhooks](integrations/webhooks.md)
 * [Audit log forwarding](integrations/audit-log-forwarding.md)
 * [Microsoft Sentinel](integrations/sentinel.md)
+* [Splunk](integrations/splunk.md)
 * [Setting up the AI assistant](integrations/ai-assistant-setup.md)
 * [Hosted AI providers](integrations/ai-providers.md)
 * [Paul, the EBIOS RM model](integrations/paul.md)

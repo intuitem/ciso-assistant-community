@@ -166,9 +166,8 @@ def create_enclave_audit(
             # and the overdue lock read: without the dates the deadline is invisible.
             due_date=entity_assessment.due_date,
             eta=entity_assessment.eta,
+            folder=enclave or enclave_folder(entity_assessment),
         )
-        audit.folder = enclave or enclave_folder(entity_assessment)
-        audit.save()
         audit.create_requirement_assessments(baseline)
         finalize_linked_audit(entity_assessment, audit)
     return audit

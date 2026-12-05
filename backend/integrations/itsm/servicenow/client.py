@@ -5,7 +5,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from structlog import get_logger
 from integrations.models import SyncMapping
 from core.models import AppliedControl
-from core.net_safety import check_integration_url
+from core.net_safety import check_integration_url, public_get, public_patch, public_post
 from integrations.base import BaseIntegrationClient
 from .mapper import ServiceNowFieldMapper
 
@@ -141,7 +141,7 @@ class ServiceNowClient(BaseIntegrationClient):
         logger.info("Attempting to create ServiceNow record", payload=payload)
 
         try:
-            response = requests.post(
+            response = public_post(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -178,7 +178,7 @@ class ServiceNowClient(BaseIntegrationClient):
         url = f"{self.base_url}/api/now/table/{self.table}/{remote_id}"
 
         try:
-            response = requests.patch(
+            response = public_patch(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -207,7 +207,7 @@ class ServiceNowClient(BaseIntegrationClient):
         url = f"{self.base_url}/api/now/table/{self.table}/{remote_id}"
 
         try:
-            response = requests.get(
+            response = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -350,7 +350,7 @@ class ServiceNowClient(BaseIntegrationClient):
                     "sysparm_limit": LIST_PAGE_SIZE,
                     "sysparm_offset": offset,
                 }
-                response = requests.get(
+                response = public_get(
                     url,
                     auth=self.auth,
                     headers=self._get_headers(),
@@ -442,7 +442,7 @@ class ServiceNowClient(BaseIntegrationClient):
                     "sysparm_offset": offset,
                     "sysparm_exclude_reference_link": "true",
                 }
-                response = requests.get(
+                response = public_get(
                     url,
                     auth=self.auth,
                     headers=self._get_headers(),
@@ -517,7 +517,7 @@ class ServiceNowClient(BaseIntegrationClient):
             "sysparm_limit": 1,
         }
         try:
-            resp = requests.get(
+            resp = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -544,7 +544,7 @@ class ServiceNowClient(BaseIntegrationClient):
         url = f"{self.base_url}/api/now/table/sys_db_object/{sys_id}"
         params = {"sysparm_fields": "name"}
         try:
-            resp = requests.get(
+            resp = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -570,7 +570,7 @@ class ServiceNowClient(BaseIntegrationClient):
         }
 
         try:
-            response = requests.get(
+            response = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -633,7 +633,7 @@ class ServiceNowClient(BaseIntegrationClient):
         }
 
         try:
-            response = requests.get(
+            response = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),
@@ -660,7 +660,7 @@ class ServiceNowClient(BaseIntegrationClient):
             # Just try to fetch 1 record to validate auth and table existence
             url = f"{self.base_url}/api/now/table/{self.table}"
             params = {"sysparm_limit": 1}
-            response = requests.get(
+            response = public_get(
                 url,
                 auth=self.auth,
                 headers=self._get_headers(),

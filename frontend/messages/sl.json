@@ -3421,6 +3421,8 @@
 	"controlsWithCostData": "Ukrepi s podatki o stroških",
 	"noCostDataAvailable": "Dodajte stroške uveljavljenim ukrepom za prikaz pregleda proračuna",
 	"budgetOverviewHint": "Stroški, razčlenjeni po statusu ukrepov. Na podlagi {x} od {y} ukrepov s podatki o stroških.",
+	"actionPlanProgress": "Napredek akcijskega načrta",
+	"actionPlanProgressHint": "Povprečni napredek ukrepov v tem akcijskem načrtu.",
 	"appliedControlsAnalytics": "Analitika uveljavljenih ukrepov",
 	"totalControls": "Skupaj ukrepov",
 	"controlsByStatus": "Po statusu",
