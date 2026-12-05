@@ -8564,5 +8564,79 @@
 	"dataImportNotImported": "Nicht importiert",
 	"dataImportCouldNotRead": "Diese Datei konnte nicht gelesen werden.",
 	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
-	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden."
+	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
+	"dataImportStageChoose": "Datei wählen",
+	"dataImportDryRun": "Trockenlauf",
+	"dataImportTemplatesHint": "Blatt ausfüllen und oben ablegen: Unsere Vorlagen werden erkannt und Spalte für Spalte zugeordnet.",
+	"dataImportNoSavedMappings": "Noch keine.",
+	"dataImportSavedMappingsHint": "Ihre Dateien haben eigene Spalten und Werte? Ordnen Sie sie einmal zu und speichern Sie die Zuordnung nach einem Trockenlauf. Dateien mit denselben Spalten werden beim nächsten Mal automatisch zugeordnet.",
+	"dataImportSheetCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": { "countPlural=one": "{count} Blatt", "countPlural=other": "{count} Blätter" },
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportRowCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": { "countPlural=one": "{count} Zeile", "countPlural=other": "{count} Zeilen" },
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportUsedTimes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count}-mal verwendet",
+				"countPlural=other": "{count}-mal verwendet"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportNeverUsed": "nie verwendet",
+	"dataImportBy": "von {email}",
+	"dataImportDeleteMappingConfirm": "Diese Zuordnung löschen?",
+	"dataImportDeleteNamed": "{name} löschen",
+	"dataImportRecognisedAs": "Erkannt als {format}",
+	"dataImportChooseAnother": "Andere Datei wählen",
+	"dataImportUsingSaved": "Gespeicherte Zuordnung wird verwendet",
+	"dataImportNewColumns": "neue Spalten: {columns}",
+	"dataImportIgnoreSaved": "Gespeicherte Zuordnungen ignorieren",
+	"dataImportUseAgain": "Erneut verwenden",
+	"dataImportRecognised": "Erkannt",
+	"dataImportWholeFileNote": "Die ganze Datei wird vom eigenen Importer gelesen: keine Zuordnung zu prüfen.",
+	"dataImportMapMyself": "Blätter selbst zuordnen",
+	"dataImportNoDataRows": "Keine Datenzeilen, übersprungen",
+	"dataImportHeaderOnRow": "Kopfzeile in Zeile {row}",
+	"dataImportChooseObject": "Objekt wählen…",
+	"dataImportTemplateSheetFor": "Vorlagenblatt für {sheet}",
+	"dataImportMatch": "{percent} % Übereinstimmung",
+	"dataImportColumnsMapped": "{mapped} von {total} Spalten zugeordnet",
+	"dataImportUnmatchedHint": "Werte in Ihrer Datei, die keiner der erlaubten Auswahlmöglichkeiten entsprechen",
+	"dataImportAdjust": "Anpassen",
+	"dataImportYourColumn": "Ihre Spalte",
+	"dataImportField": "Feld",
+	"dataImportNotMatched": "Nicht zugeordnet: Wert wählen",
+	"dataImportKeepAsIs": "Unverändert lassen (unverändert gesendet)",
+	"dataImportSameValue": "Gleicher Wert für jede Zeile",
+	"dataImportSameValueHint": "Für Felder, die keine Spalte füllt. Im Modus Aktualisieren ersetzen sie das Feld auch bei bestehenden Datensätzen.",
+	"dataImportChooseValue": "Wert wählen",
+	"dataImportAddValueForEveryRow": "Wert für jede Zeile hinzufügen",
+	"dataImportAddField": "Feld hinzufügen…",
+	"dataImportCreateNewAudit": "Neues Audit erstellen",
+	"dataImportAuditName": "Audit-Name",
+	"dataImportAuditNamePlaceholder": "Drittanbieter-Bewertungen können es über diesen Namen verknüpfen",
+	"dataImportChooseMatrix": "Matrix wählen…",
+	"dataImportWholeFile": "Ganze Datei · {format}",
+	"dataImportDryRunFirst": "Erst einen Trockenlauf dieser Zuordnung ausführen",
+	"dataImportDryRunDone": "Trockenlauf: Das würde passieren. Es wurde nichts gespeichert.",
+	"dataImportNew": "Neu",
+	"dataImportStopped": "abgebrochen",
+	"dataImportImportedWithWarning": "Mit Warnung importiert",
+	"dataImportOpenStudy": "Studie öffnen",
+	"dataImportOpenAudit": "Audit öffnen",
+	"dataImportGoTo": "Zu {model} wechseln",
+	"dataImportIncludeOneSheet": "Mindestens ein Blatt auswählen.",
+	"dataImportNameMapping": "Geben Sie der Zuordnung einen Namen."
 }
