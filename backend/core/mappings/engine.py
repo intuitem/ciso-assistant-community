@@ -736,21 +736,19 @@ class MappingEngine:
         """The non-empty observations of the links, each once, separated as
         map-from separates them (core/mappings/merge.py), in the natural order
         of their source urns so the order of the links doesn't matter. None
-        when no link carries an observation."""
+        when no link carries a non-blank observation, so the target's own
+        observation is left as it is."""
         observations = [
-            link[1]["observation"]
+            link[1].get("observation")
             for link in sorted(links, key=lambda link: (_natural_key(link[0]), link[0]))
-            if "observation" in link[1]
         ]
-        if not observations:
-            return None
         parts, seen = [], set()
         for observation in observations:
             for part in observation_parts(observation):
                 if part.strip() not in seen:
                     seen.add(part.strip())
                     parts.append(part)
-        return OBSERVATION_SEPARATOR.join(parts)
+        return OBSERVATION_SEPARATOR.join(parts) if parts else None
 
     def _decisive_link(self, links):
         """Returns the link that supplies a target's fields among several, the

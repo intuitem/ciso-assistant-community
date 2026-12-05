@@ -683,6 +683,18 @@ class TestLinkOrderIndependence:
         )
         assert target["observation"] == "Comment A\n\n---\nComment B"
 
+    # No observation to gather leaves the target's observation alone: an
+    # audit created from a baseline keeps it null rather than "".
+    @pytest.mark.parametrize("blank", [None, "", "  "])
+    def test_blank_observations_set_nothing(self, blank):
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": blank}),
+                ("superset", "compliant", {"observation": blank}),
+            ]
+        )
+        assert "observation" not in target
+
     @pytest.mark.parametrize("reverse", [False, True])
     def test_observations_follow_natural_source_order(self, reverse):
         engine = _make_engine(
