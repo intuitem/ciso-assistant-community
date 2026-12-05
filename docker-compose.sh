@@ -26,7 +26,7 @@ detect_compose() {
 
 # "docker" may also be the podman-docker shim
 uses_podman() {
-  case "${COMPOSE[0]}" in
+  case "${COMPOSE[0]##*/}" in
     podman | podman-compose) return 0 ;;
   esac
   docker --version 2>/dev/null | grep -qi podman
@@ -49,9 +49,10 @@ fix_db_ownership() {
     # Rootless Podman maps container UIDs to the user's subordinate range: chown
     # from inside the user namespace so 1001 is the container's 1001.
     # Podman does not always create missing bind mount sources like Docker does.
-    mkdir -p ./db/caddy
     echo "Rootless Podman detected: setting ownership of ./db to $EXPECTED_OWNER inside the user namespace"
     podman unshare chown -R "$EXPECTED_OWNER" ./db
+    # created after the chown: Caddy runs as container root, which maps to the host user
+    mkdir -p ./db/caddy
   elif is_linux_gnu_stat; then
     DB_OWNER="$(get_owner_linux ./db)"
     if [ "$DB_OWNER" != "$EXPECTED_OWNER" ]; then

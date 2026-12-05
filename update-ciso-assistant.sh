@@ -32,7 +32,7 @@ else
   # with rootless Podman, the database belongs to a subordinate UID of the user
   if cp "$DB_FILE" "$BACKUP_FILE" 2>/dev/null; then
     :
-  elif command -v podman >/dev/null 2>&1; then
+  elif [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = "true" ]; then
     podman unshare cp "$DB_FILE" "$BACKUP_FILE"
   else
     cp "$DB_FILE" "$BACKUP_FILE"
@@ -41,7 +41,9 @@ else
 fi
 
 # Stop and clean the containers
-"${COMPOSE[@]}" down
+# down also removes the project network: if a foreign container still uses it,
+# carry on so the services come back up on the existing network
+"${COMPOSE[@]}" down || echo "Warning: '${COMPOSE[*]} down' did not complete, restarting the services anyway"
 
 # note: the rmi trick is not needed anymore since we move to always pull policy
 # Start the containers

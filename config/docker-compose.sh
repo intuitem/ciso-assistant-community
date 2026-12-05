@@ -26,7 +26,7 @@ detect_compose() {
 
 # "docker" may also be the podman-docker shim
 uses_podman() {
-  case "${COMPOSE[0]}" in
+  case "${COMPOSE[0]##*/}" in
     podman | podman-compose) return 0 ;;
   esac
   docker --version 2>/dev/null | grep -qi podman
@@ -49,7 +49,7 @@ fix_db_ownership() {
     # Rootless Podman maps container UIDs to the user's subordinate range: chown
     # from inside the user namespace so 1001 is the container's 1001.
     # Podman does not always create missing bind mount sources like Docker does.
-    for data_dir in caddy_data traefik_data; do
+    for data_dir in caddy_data traefik_data db/pg; do
       if grep -q "\./${data_dir}:" "$DOCKER_COMPOSE_FILE"; then
         mkdir -p "./${data_dir}"
       fi
