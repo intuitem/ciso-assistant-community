@@ -122,6 +122,7 @@ GENERAL_SETTINGS_KEYS = [
     "documentation_score_first",
     "use_risk_category_label",
     "disabled_email_templates",
+    "tsa_url",
 ]
 
 LLM_URL_DEFAULTS = {
@@ -198,6 +199,44 @@ def _normalize_organisation_score_scale(value):
     }
 
 
+def _validate_tsa_url(value):
+    """RFC 3161 TSAs commonly serve plain http: the reply is signed itself."""
+    if not isinstance(value, str):
+        raise serializers.ValidationError({"tsa_url": "URL must be a string."})
+    value = value.strip()
+    try:
+        parsed = urlparse(value)
+        parsed.port  # raises ValueError on a non-numeric or out-of-range port
+    except ValueError:
+        raise serializers.ValidationError({"tsa_url": "URL is not valid."})
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must use http or https scheme."}
+        )
+    if "#" in value:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must not contain a fragment (#)."}
+        )
+    if parsed.username or parsed.password:
+        # General settings are readable by every user: no credentials in here.
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must not contain a username or password."}
+        )
+    try:
+        assert_public_url_unless_dev(value, allowed_schemes=("http", "https"))
+    except BlockedRequestError:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL must point to a public address."}
+        )
+    except DnsLookupError:
+        raise serializers.ValidationError(
+            {"tsa_url": "URL hostname could not be resolved."}
+        )
+    except UnicodeError:  # IDNA encoding, e.g. a DNS label over 63 characters
+        raise serializers.ValidationError({"tsa_url": "URL hostname is not valid."})
+    return value
+
+
 class GeneralSettingsSerializer(serializers.ModelSerializer):
     conversion_rate = serializers.FloatField(
         write_only=True, required=False, default=1.0
@@ -259,6 +298,24 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                         raise serializers.ValidationError(
                             {key: "URL hostname could not be resolved."}
                         )
+            # The form sends every key: re-checking an unchanged URL would let a
+            # DNS hiccup block saving any other setting.
+            # "" disables timestamping. Any other value validates, unless it is
+            # the stored URL: a non-string never counts as unchanged. Compared
+            # stripped, as stored, so a padded form value is not re-checked.
+            if key == "tsa_url" and isinstance(value, str):
+                if value and not value.strip():
+                    raise serializers.ValidationError({key: "URL is not valid."})
+                value = validated_data["value"][key] = value.strip()
+            if (
+                key == "tsa_url"
+                and value != ""
+                and (
+                    not isinstance(value, str)
+                    or value != (instance.value or {}).get(key)
+                )
+            ):
+                validated_data["value"][key] = _validate_tsa_url(value)
             # Validate builtin_metrics_retention_days minimum value
             if key == "organisation_score_scale":
                 validated_data["value"][key] = _normalize_organisation_score_scale(

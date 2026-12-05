@@ -6778,6 +6778,20 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         verbose_name=_("Attachment SHA256 Hash"),
         help_text=_("SHA256 hash of the attachment file for integrity verification"),
     )
+    timestamp_token = models.BinaryField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Timestamp token"),
+        help_text=_("RFC 3161 timestamp response (DER) for the attachment hash"),
+    )
+    timestamped_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Timestamped at"),
+        help_text=_("Time certified by the timestamp authority"),
+    )
     original_filename = models.CharField(
         max_length=255,
         blank=True,
@@ -6926,10 +6940,18 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
         # A review covers the content it saw: new content on a reviewed revision voids it.
         content_changed = False
+        old = None
         if not self._state.adding:
             old = (
                 EvidenceRevision.objects.filter(pk=self.pk)
-                .values("attachment", "link")
+                .values(
+                    "attachment",
+                    "link",
+                    "attachment_hash",
+                    "original_filename",
+                    "timestamp_token",
+                    "timestamped_at",
+                )
                 .first()
             )
             new_file = bool(self.attachment) and not self.attachment._committed
@@ -6948,6 +6970,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.review_comment = ""
             kwargs.pop("update_fields", None)
 
+        previous_hash = self.attachment_hash
         # Compute attachment hash if attachment exists and has changed
         if self.attachment:
             # Uncommitted: not yet in storage, so `.name` is still the client's.
@@ -7002,7 +7025,41 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             # No attachment, clear the hash
             self.attachment_hash = None
 
+        # A new row may arrive with its hash preset (answer promotion).
+        # An upload gets its own token even with the same bytes: a replacement
+        # saved meanwhile may have stored one for other bytes.
+        hash_changed = (
+            self._state.adding or new_file or self.attachment_hash != previous_hash
+        )
+        if hash_changed:
+            # The token certifies the old bytes, not these.
+            self.timestamp_token = None
+            self.timestamped_at = None
+            kwargs.pop("update_fields", None)
+        elif old and old["attachment_hash"] == self.attachment_hash:
+            # The task stores the token with update(): keep it when a copy
+            # loaded before that is saved, and leave both columns out of the
+            # write, since the token may land after the read above.
+            self.timestamp_token = old["timestamp_token"]
+            self.timestamped_at = old["timestamped_at"]
+            unwritten = {"timestamp_token", "timestamped_at"}
+            if (old["attachment"] or None) == (self.attachment.name or None):
+                # The file the row held at the read: leave it out too, so a
+                # replacement saved meanwhile stays paired with its own token.
+                unwritten |= {"attachment", "attachment_hash"}
+                if self.original_filename == old["original_filename"]:
+                    unwritten.add("original_filename")  # unless renamed here
+            update_fields = kwargs.get("update_fields")
+            if update_fields is None:
+                update_fields = {
+                    f.attname for f in self._meta.concrete_fields if not f.primary_key
+                } - self.get_deferred_fields()
+            kwargs["update_fields"] = set(update_fields) - unwritten
+
         super().save(*args, **kwargs)
+
+        if hash_changed and self.attachment_hash:
+            self.schedule_timestamp()
 
         if review_voided:
             self.reopen_evidence_review()
@@ -7011,6 +7068,45 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         if not self.attachment:
             return None
         return self.original_filename or os.path.basename(self.attachment.name)
+
+    @transaction.atomic
+    def write_restored_attachment(self, path: str, digest: str) -> str | None:
+        """Store restored bytes with update(), since save() would void the
+        imported review decision. New bytes drop the old timestamp.
+        Returns the hash the row held, read under a row lock: an upload saved
+        since this instance was loaded must not keep its token here."""
+        stored = (
+            EvidenceRevision.objects.select_for_update()
+            .filter(pk=self.pk)
+            .values_list("attachment_hash", flat=True)
+            .first()
+        )
+        fields = {"attachment": path, "attachment_hash": digest}
+        changed = stored != digest
+        if changed:
+            fields.update(timestamp_token=None, timestamped_at=None)
+        EvidenceRevision.objects.filter(pk=self.pk).update(**fields)
+        for name, value in fields.items():
+            setattr(self, name, value)
+        if changed and digest:
+            self.schedule_timestamp()
+        return stored
+
+    def schedule_timestamp(self) -> None:
+        """Queue an RFC 3161 timestamp request once the transaction commits,
+        if a timestamp authority is configured."""
+        revision_id = self.pk
+
+        def enqueue():
+            from core.tasks import timestamp_evidence_revision
+            from core.timestamping import get_tsa_url
+
+            if get_tsa_url():
+                timestamp_evidence_revision(revision_id)
+
+        # robust: a settings or queue failure is logged, not raised into the
+        # caller's save; `manage.py timestamp_evidence` queues it later.
+        transaction.on_commit(enqueue, robust=True)
 
     def set_new_attachment(
         self, uploaded_file: UploadedFile | ContentFile
@@ -14524,7 +14620,8 @@ auditlog.register(
 )
 auditlog.register(
     EvidenceRevision,
-    exclude_fields=common_exclude,
+    # Binary: the audit diff str()s every field. timestamped_at records the change.
+    exclude_fields=[*common_exclude, "timestamp_token"],
 )
 auditlog.register(
     OrganisationIssue,

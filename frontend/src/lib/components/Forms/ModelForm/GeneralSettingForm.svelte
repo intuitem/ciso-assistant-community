@@ -8,6 +8,7 @@
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
+	import { tick, untrack } from 'svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
 	import RadioGroup from '../RadioGroup.svelte';
 	import { page } from '$app/state';
@@ -39,7 +40,45 @@
 	let formDataCache = $state({});
 
 	const formStore = form.form;
+	const formErrors = form.errors;
 	const tainted = form.tainted;
+
+	// Public RFC 3161 TSAs whose roots verify out of the box (EU trusted list
+	// for the qualified one, the common CA bundles for the others).
+	const TSA_PRESETS = [
+		{ value: 'http://timestamp.sectigo.com/qualified', label: 'Sectigo (eIDAS qualified)' },
+		{ value: 'http://timestamp.digicert.com', label: 'DigiCert' },
+		{ value: 'http://timestamp.globalsign.com/tsa/r6advanced1', label: 'GlobalSign' },
+		{ value: 'http://timestamp.sectigo.com', label: 'Sectigo' },
+		{ value: 'https://freetsa.org/tsr', label: 'FreeTSA' }
+	];
+	const TSA_CUSTOM = 'custom';
+	const tsaChoiceFor = (url: string) =>
+		!url ? '' : TSA_PRESETS.some((p) => p.value === url) ? url : TSA_CUSTOM;
+	let tsaChoice = $state(tsaChoiceFor($formStore.tsa_url));
+	// Follow the form when it is reloaded under the selector (refreshAll).
+	$effect(() => {
+		const url = $formStore.tsa_url;
+		if (untrack(() => tsaChoice) !== TSA_CUSTOM && url !== untrack(() => tsaChoice))
+			tsaChoice = tsaChoiceFor(url);
+	});
+	// A server error on the URL renders inside Workflows: open it.
+	$effect(() => {
+		if ($formErrors.tsa_url && !untrack(() => openAccordionItems).includes('workflows'))
+			openAccordionItems = [...untrack(() => openAccordionItems), 'workflows'];
+	});
+	function chooseTsa(choice: string) {
+		tsaChoice = choice;
+		if (choice !== TSA_CUSTOM) $formStore.tsa_url = choice;
+	}
+	// The browser blocks Save on the required URL without a word while its
+	// section is closed: open it, then show the message.
+	async function revealTsaUrl(event: Event) {
+		if (openAccordionItems.includes('workflows')) return;
+		openAccordionItems = [...openAccordionItems, 'workflows'];
+		await tick();
+		(event.target as HTMLInputElement).reportValidity();
+	}
 	const modalStore = getModalStore();
 	const toastStore = getToastStore();
 
@@ -90,7 +129,7 @@
 			.sort((a, b) => a.label.localeCompare(b.label))
 	);
 
-	let openAccordionItems = $state([]);
+	let openAccordionItems = $state<string[]>([]);
 
 	// Track original currency for change detection
 	let originalCurrency = $state($formStore.currency);
@@ -864,6 +903,33 @@
 					label={m.evidenceFourEyes()}
 					helpText={m.evidenceFourEyesHelpText()}
 				/>
+				<div>
+					<label class="text-sm font-semibold" for="tsa-choice">{m.tsaUrl()}</label>
+					{#if tsaChoice !== TSA_CUSTOM}
+						{#each $formErrors.tsa_url ?? [] as error}
+							<p class="text-error-500 text-xs font-medium">{error}</p>
+						{/each}
+					{/if}
+					<select
+						id="tsa-choice"
+						class="select"
+						data-testid="form-input-tsa-choice"
+						value={tsaChoice}
+						onchange={(e) => chooseTsa(e.currentTarget.value)}
+					>
+						<option value="">{m.tsaOff()}</option>
+						{#each TSA_PRESETS as preset}
+							<option value={preset.value}>{preset.label}</option>
+						{/each}
+						<option value={TSA_CUSTOM}>{m.tsaCustom()}</option>
+					</select>
+					<p class="text-sm text-surface-600-400">{m.tsaUrlHelpText()}</p>
+				</div>
+				{#if tsaChoice === TSA_CUSTOM}
+					<div oninvalidcapture={revealTsaUrl}>
+						<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} required />
+					</div>
+				{/if}
 				<Checkbox
 					{form}
 					field="auto_lock_overdue_assessments"
