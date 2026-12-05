@@ -695,6 +695,17 @@ class TestLinkOrderIndependence:
         )
         assert "observation" not in target
 
+    def test_part_after_a_trailing_rule_is_found_again(self):
+        from core.mappings.engine import observation_parts
+
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": "A\n\n---"}),
+                ("equal", "compliant", {"observation": "B"}),
+            ]
+        )
+        assert observation_parts(target["observation"]) == ["A", "B"]
+
     @pytest.mark.parametrize("reverse", [False, True])
     def test_observations_follow_natural_source_order(self, reverse):
         engine = _make_engine(
@@ -1257,6 +1268,13 @@ class TestMergeObservation:
 
     def test_replaying_the_same_source_changes_nothing(self):
         assert self._merged_observation("A\n\n---\nB", "A\n\n---\nB") is None
+
+    # A target ending in a horizontal rule, as it is stored once its trailing
+    # newline is trimmed.
+    def test_replay_after_a_trailing_rule_changes_nothing(self):
+        merged = self._merged_observation("A\n\n---", "B")
+        assert merged == "A\n\n---\n\n\n---\nB"
+        assert self._merged_observation(merged, "B") is None
 
     def test_empty_target_takes_the_source_text(self):
         assert self._merged_observation(None, "A\n\n---\nB") == "A\n\n---\nB"

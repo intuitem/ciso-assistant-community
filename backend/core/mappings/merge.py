@@ -7,7 +7,7 @@ them live in ``core.views`` (``ComplianceAssessmentViewSet.map_from`` /
 in ``core.mappings.engine``.
 """
 
-from core.mappings.engine import OBSERVATION_SEPARATOR, observation_parts
+from core.mappings.engine import join_observations, observation_parts
 
 # Default ("no information") value for each scalar RequirementAssessment field a
 # merge can carry. A source field equal to its default carries no information,
@@ -86,9 +86,7 @@ def merge_requirement(
             known.add(part.strip())
             new_parts.append(part)
     if observation_allowed and new_parts:
-        merged = OBSERVATION_SEPARATOR.join(
-            ([current_obs] if current_obs else []) + new_parts
-        )
+        merged = join_observations(([current_obs] if current_obs else []) + new_parts)
         merged_fields["observation"] = merged
         field_changes["observation"] = {
             "current": current_obs or None,

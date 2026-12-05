@@ -58,6 +58,17 @@ def observation_parts(text: Optional[str]) -> list[str]:
     return [part for part in (text or "").split(OBSERVATION_SEPARATOR) if part.strip()]
 
 
+def join_observations(parts: list[str]) -> str:
+    """The parts below one another, each findable again by observation_parts.
+    A part ending in a horizontal rule would otherwise take the separator's
+    first newline to complete it, and hide the part that follows."""
+    rule = OBSERVATION_SEPARATOR.rstrip("\n")
+    return OBSERVATION_SEPARATOR.join(
+        [part + "\n" if part.endswith(rule) else part for part in parts[:-1]]
+        + parts[-1:]
+    )
+
+
 def _natural_key(urn: str) -> list:
     """Sort key putting urn:...:1.2 before urn:...:1.10."""
     return [
@@ -748,7 +759,7 @@ class MappingEngine:
                 if part.strip() not in seen:
                     seen.add(part.strip())
                     parts.append(part)
-        return OBSERVATION_SEPARATOR.join(parts) if parts else None
+        return join_observations(parts) if parts else None
 
     def _decisive_link(self, links):
         """Returns the link that supplies a target's fields among several, the
