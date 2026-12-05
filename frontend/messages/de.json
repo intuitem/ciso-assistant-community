@@ -8696,5 +8696,10 @@
 			},
 			"selectors": ["countPlural"]
 		}
-	]
+	],
+	"auditObservation": "Gesamtbeobachtung des Audits",
+	"linkExistingAudit": "Bestehendes Audit verknüpfen",
+	"linkExistingAuditHelpText": "Aufgeführt werden nur Audits, die noch nicht mit einem Drittanbieter verknüpft sind. Das Audit wechselt in den Arbeitsbereich dieses Drittanbieters, verlässt seinen bisherigen Bereich und verliert seinen Perimeter.",
+	"saveAndReturn": "Speichern und zurück",
+	"unverifiedOption": "{value} (nicht verifiziert)"
 }
