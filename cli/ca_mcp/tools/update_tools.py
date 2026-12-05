@@ -33,6 +33,7 @@ from ..resolvers import (
     _is_uuid,
     resolve_vulnerability_id,
     resolve_managed_document_id,
+    canonical_advisory_ref,
 )
 from .write_tools import (
     _normalize_applied_control_status,
@@ -46,6 +47,10 @@ from .write_tools import (
     INVALID_TIMELINE_ENTRY_TYPE_ERROR,
     _build_schedule,
     _get_latest_revision,
+    _advisory_source,
+    _invalid_advisory_source_error,
+    _enrich_advisory,
+    _check_advisory_links,
 )
 
 
@@ -1749,6 +1754,7 @@ async def update_vulnerability(
     evidences: list = None,
     incidents: list = None,
     task_templates: list = None,
+    security_advisories: list = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1774,6 +1780,7 @@ async def update_vulnerability(
         evidences: List of evidence IDs/names (replaces existing)
         incidents: List of incident IDs/names (replaces existing)
         task_templates: List of task IDs/names (replaces existing)
+        security_advisories: List of security advisory UUIDs, ref_ids (e.g. 'CVE-2021-44228') or names (replaces existing)
         detected_at: Detection date (YYYY-MM-DD)
         published_date: Publication date of the advisory (YYYY-MM-DD)
         due_date: Due date (YYYY-MM-DD); computed from the SLA policy when left empty
@@ -1788,6 +1795,7 @@ async def update_vulnerability(
             resolve_applied_control_id,
             resolve_evidence_id,
             resolve_incident_id,
+            resolve_security_advisory_id,
             resolve_task_template_id,
         )
 
@@ -1830,6 +1838,10 @@ async def update_vulnerability(
         if task_templates is not None:
             payload["task_templates"] = [
                 resolve_task_template_id(x) for x in task_templates
+            ]
+        if security_advisories is not None:
+            payload["security_advisories"] = [
+                resolve_security_advisory_id(x) for x in security_advisories
             ]
         if detected_at is not None:
             payload["detected_at"] = detected_at
@@ -1940,6 +1952,142 @@ async def delete_vulnerability(vulnerability_id: str) -> str:
             return f"Error deleting vulnerability: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in delete_vulnerability: {str(e)}"
+
+
+async def update_security_advisory(
+    advisory_id: str,
+    ref_id: str = None,
+    name: str = None,
+    description: str = None,
+    source: str = None,
+    aliases: list = None,
+    references: list = None,
+    published_date: str = None,
+    cvss_base_score: float = None,
+    cvss_vector: str = None,
+    epss_score: float = None,
+    epss_percentile: float = None,
+    is_actively_exploited: bool = None,
+    exploited_date_added: str = None,
+    folder_id: str = None,
+    filtering_labels: list = None,
+) -> str:
+    """Partially update a security advisory (only provided fields are updated)
+
+    Prefer enrich_security_advisory to fill CVSS/EPSS/description from NVD/EUVD
+    rather than typing them. Advisories loaded from a library are read-only;
+    the backend error is returned as is.
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+        ref_id: New identifier
+        name: New display name
+        description: New description
+        source: CVE | EUVD | GHSA | other
+        aliases: List of {"source": "GHSA", "id": "GHSA-..."} objects (replaces existing)
+        references: List of {"url": "https://...", "source": "..."} objects (replaces existing)
+        published_date: Publication date (YYYY-MM-DD)
+        cvss_base_score: CVSS base score, 0-10
+        cvss_vector: CVSS vector string
+        epss_score: EPSS score, 0-1
+        epss_percentile: EPSS percentile, 0-1
+        is_actively_exploited: Listed as actively exploited (e.g. CISA KEV)
+        exploited_date_added: Date added to the exploited list (YYYY-MM-DD)
+        folder_id: Folder ID/name
+        filtering_labels: List of label UUIDs (replaces existing)
+    """
+    if source is not None:
+        canonical = _advisory_source(source)
+        if canonical is None:
+            return _invalid_advisory_source_error(source)
+        source = canonical
+    if ref_id is not None:
+        # The backend enrich action checks the identifier prefix case-sensitively.
+        ref_id = canonical_advisory_ref(ref_id)
+    invalid = _check_advisory_links(aliases, references)
+    if invalid:
+        return invalid
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        payload = {}
+        for key, value in (
+            ("ref_id", ref_id),
+            ("name", name),
+            ("description", description),
+            ("source", source),
+            ("aliases", aliases),
+            ("references", references),
+            ("published_date", published_date),
+            ("cvss_base_score", cvss_base_score),
+            ("cvss_vector", cvss_vector),
+            ("epss_score", epss_score),
+            ("epss_percentile", epss_percentile),
+            ("is_actively_exploited", is_actively_exploited),
+            ("exploited_date_added", exploited_date_added),
+            ("filtering_labels", filtering_labels),
+        ):
+            if value is not None:
+                payload[key] = value
+
+        if folder_id is not None:
+            payload["folder"] = resolve_folder_id(folder_id)
+
+        if not payload:
+            return "Error: No fields provided to update"
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        res = make_patch_request(f"/security-advisories/{resolved_id}/", payload)
+
+        if res.status_code == 200:
+            advisory = res.json()
+            return (
+                f"Updated security advisory: "
+                f"{advisory.get('ref_id') or advisory.get('name')} (ID: {advisory.get('id')})"
+            )
+        else:
+            return f"Error updating security advisory: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in update_security_advisory: {str(e)}"
+
+
+async def enrich_security_advisory(advisory_id: str) -> str:
+    """Fill a security advisory from NVD (CVE- ids) or ENISA EUVD (EUVD- ids)
+
+    Only empty fields are filled (EPSS is refreshed). Use this rather than
+    typing CVSS/EPSS/description yourself.
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+    """
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        _, line = _enrich_advisory(resolved_id)
+        return f"Security advisory {advisory_id} (ID: {resolved_id})\n{line}"
+    except Exception as e:
+        return f"Error in enrich_security_advisory: {str(e)}"
+
+
+async def delete_security_advisory(advisory_id: str) -> str:
+    """Delete a security advisory
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+    """
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        res = make_delete_request(f"/security-advisories/{resolved_id}/")
+
+        if res.status_code == 204:
+            return f"Deleted security advisory (ID: {resolved_id})"
+        else:
+            return f"Error deleting security advisory: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in delete_security_advisory: {str(e)}"
 
 
 async def update_incident(
