@@ -8,7 +8,7 @@ prints "Verification: OK".
 
 import hashlib
 from io import StringIO
-from datetime import timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -41,6 +41,8 @@ DATA = b"test"
 DIGEST = hashlib.sha256(DATA).hexdigest()
 NONCE = 0x6C74A77F3F4F9EBE
 TSA_URL = "http://tsa.example.com/tsr"
+# `openssl ts -reply -in reply.tsr -text`: "Time stamp: Nov 30 07:52:51 2026 GMT"
+TSA_TIME = datetime(2026, 11, 30, 7, 52, 51, tzinfo=timezone.utc)
 
 
 @pytest.fixture
@@ -105,8 +107,7 @@ class TestRequestAndResponse:
             build_request("abcd")
 
     def test_valid_reply_gives_the_tsa_time(self):
-        gen_time = check_response(REPLY, DIGEST, NONCE)
-        assert gen_time.tzinfo == timezone.utc
+        assert check_response(REPLY, DIGEST, NONCE) == TSA_TIME
 
     def test_reply_for_another_digest_is_refused(self):
         with pytest.raises(TimestampError, match="different digest"):
@@ -379,7 +380,7 @@ class TestTask:
             revision = _revision(evidence)
         self._run(revision)
         assert bytes(revision.timestamp_token) == REPLY
-        assert revision.timestamped_at == check_response(REPLY, DIGEST, None)
+        assert revision.timestamped_at == TSA_TIME
 
     def test_refusal_stores_nothing(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):
@@ -413,6 +414,29 @@ class TestTask:
             timestamp_evidence_revision.call_local(revision.pk)  # no exception
         revision.refresh_from_db()
         assert revision.timestamp_token is None
+
+    def test_slow_reply_is_retried(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with (
+            mock.patch(
+                "core.timestamping._NoRedirectSession.post", return_value=_fake_tsa()
+            ),
+            mock.patch("core.timestamping.time.monotonic", side_effect=[0, 31]),
+        ):
+            with pytest.raises(TimeoutError):  # huey retries on raise
+                timestamp_evidence_revision.call_local(revision.pk)
+
+    def test_padded_stored_url_is_not_checked_again(self, general, tsa_enabled):
+        with mock.patch(
+            "global_settings.serializers.assert_public_url_unless_dev"
+        ) as check:
+            GeneralSettingsSerializer().update(
+                general, {"value": {"tsa_url": f"  {TSA_URL} "}}
+            )
+        check.assert_not_called()
+        general.refresh_from_db()
+        assert general.value["tsa_url"] == TSA_URL
 
     def test_rate_limit_is_retried(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):

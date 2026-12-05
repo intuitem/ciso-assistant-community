@@ -301,7 +301,10 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
             # The form sends every key: re-checking an unchanged URL would let a
             # DNS hiccup block saving any other setting.
             # "" disables timestamping. Any other value validates, unless it is
-            # the stored URL: a non-string never counts as unchanged.
+            # the stored URL: a non-string never counts as unchanged. Compared
+            # stripped, as stored, so a padded form value is not re-checked.
+            if key == "tsa_url" and isinstance(value, str):
+                value = validated_data["value"][key] = value.strip()
             if (
                 key == "tsa_url"
                 and value != ""

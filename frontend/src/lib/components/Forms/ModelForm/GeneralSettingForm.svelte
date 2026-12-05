@@ -8,7 +8,7 @@
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
 	import RadioGroup from '../RadioGroup.svelte';
 	import { page } from '$app/state';
@@ -53,13 +53,20 @@
 		{ value: 'https://freetsa.org/tsr', label: 'FreeTSA' }
 	];
 	const TSA_CUSTOM = 'custom';
-	let tsaChoice = $state(
-		!$formStore.tsa_url
-			? ''
-			: TSA_PRESETS.some((p) => p.value === $formStore.tsa_url)
-				? $formStore.tsa_url
-				: TSA_CUSTOM
-	);
+	const tsaChoiceFor = (url: string) =>
+		!url ? '' : TSA_PRESETS.some((p) => p.value === url) ? url : TSA_CUSTOM;
+	let tsaChoice = $state(tsaChoiceFor($formStore.tsa_url));
+	// Follow the form when it is reloaded under the selector (refreshAll).
+	$effect(() => {
+		const url = $formStore.tsa_url;
+		if (untrack(() => tsaChoice) !== TSA_CUSTOM && url !== untrack(() => tsaChoice))
+			tsaChoice = tsaChoiceFor(url);
+	});
+	// A server error on the URL renders inside Workflows: open it.
+	$effect(() => {
+		if ($formErrors.tsa_url && !untrack(() => openAccordionItems).includes('workflows'))
+			openAccordionItems = [...untrack(() => openAccordionItems), 'workflows'];
+	});
 	function chooseTsa(choice: string) {
 		tsaChoice = choice;
 		if (choice !== TSA_CUSTOM) $formStore.tsa_url = choice;

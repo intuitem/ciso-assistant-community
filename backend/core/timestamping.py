@@ -93,7 +93,8 @@ def _read_bounded(response) -> bytes:
         if len(raw) > MAX_RESPONSE_BYTES:
             raise TimestampError("TSA response too large")
         if time.monotonic() > deadline:
-            raise TimestampError("TSA response too slow")
+            # Retried, like a connect or read timeout.
+            raise TimeoutError("TSA response too slow")
     return raw
 
 

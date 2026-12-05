@@ -274,7 +274,7 @@
 	"reviewEvidences": "Examiner les preuves",
 	"evidenceFourEyesHelpText": "Lorsque cette option est activée, la personne qui a déposé un fichier ne peut ni l'approuver ni le rejeter",
 	"tsaUrl": "URL de l'autorité d'horodatage (RFC 3161)",
-	"tsaUrlHelpText": "Si activé, un horodatage est demandé à ce service pour chaque nouveau fichier de preuve. Pour prouver que le fichier existait inchangé à cet instant, téléchargez la réponse .tsr et vérifiez-la avec le certificat racine du service. Choisissez un service public ou indiquez le vôtre.",
+	"tsaUrlHelpText": "Si activé, un horodatage est demandé à ce service pour chaque nouveau fichier de preuve. Pour prouver que le fichier existait inchangé à cet instant, téléchargez la réponse .tsr et vérifiez-la avec le fichier de preuve et le certificat racine du service. Choisissez un service public ou indiquez le vôtre.",
 	"tsaOff": "Désactivé",
 	"tsaCustom": "Autre (saisir une URL)",
 	"tsaCustomUrl": "URL de l'autorité d'horodatage",
