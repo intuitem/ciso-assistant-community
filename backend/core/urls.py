@@ -242,6 +242,11 @@ urlpatterns = [
         name="upload",
     ),
     path(
+        "evidences/upload/<str:token>/",
+        EvidenceTokenUploadView.as_view(),
+        name="evidence-token-upload",
+    ),
+    path(
         "evidence-revisions/<uuid:pk>/upload/",
         UploadAttachmentView.as_view(),
         name="upload",
@@ -296,6 +301,10 @@ urlpatterns = [
     path(
         "compliance-assessments/<uuid:pk>/evidences-list/",
         ComplianceAssessmentEvidenceList.as_view(),
+    ),
+    path(
+        "findings-assessments/<uuid:pk>/action-plan/budget-overview/",
+        FindingsAssessmentActionPlanBudgetOverview.as_view(),
     ),
     path(
         "risk-assessments/<uuid:pk>/action-plan/",

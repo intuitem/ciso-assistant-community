@@ -402,7 +402,12 @@ class TestRiskScenariosAuthenticated:
                 },
                 "assets": [{"id": str(asset.id), "str": asset.name}],
                 "applied_controls": [
-                    {"id": str(applied_controls.id), "str": applied_controls.name}
+                    {
+                        "id": str(applied_controls.id),
+                        "str": applied_controls.name,
+                        "eta": applied_controls.eta,
+                        "status": applied_controls.status,
+                    }
                 ],
             },
             user_group=test.user_group,

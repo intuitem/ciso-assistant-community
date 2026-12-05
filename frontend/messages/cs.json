@@ -2050,6 +2050,8 @@
 	"controlsWithCostData": "Opatření s údaji o nákladech",
 	"noCostDataAvailable": "Chcete-li zobrazit přehled rozpočtu, přidejte k aplikovaným opatřením náklady",
 	"budgetOverviewHint": "Náklady rozdělené podle stavu opatření. Založeno na {x} z {y} opatření s údaji o nákladech.",
+	"actionPlanProgress": "Pokrok akčního plánu",
+	"actionPlanProgressHint": "Průměrný pokrok opatření v tomto akčním plánu.",
 	"appliedControlsAnalytics": "Analytika aplikovaných opatření",
 	"totalControls": "Celkem opatření",
 	"controlsByStatus": "Podle stavu",

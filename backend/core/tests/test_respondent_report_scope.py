@@ -8,11 +8,20 @@ import zipfile
 import pytest
 from rest_framework.test import APIClient
 
+from django.core.files.base import ContentFile
+
 from core.models import (
+    Answer,
+    Comment,
+    ComplianceAssessment,
+    CustomWordTemplate,
     Evidence,
+    EvidenceRevision,
+    Question,
     Framework,
     RequirementAssignment,
     StoredLibrary,
+    TaskTemplate,
 )
 from core.startup import startup
 from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
@@ -278,3 +287,243 @@ def test_representatives_must_represent_the_entity(setup, admin_user):
     assert "representatives" in response.json()
     response = admin.patch(url, {"representatives": [str(a1.id)]}, format="json")
     assert response.status_code == 200
+
+
+def _other_rows(setup):
+    """An auditor comment and an evidence on the row the respondent is not assigned."""
+    _, audit, ra1, ra2, *_ = setup
+    auditor = User.objects.get(email=INTERNAL_EMAIL)
+    hidden = Comment.objects.create(
+        body="AUDITOR_NOTE",
+        author=auditor,
+        requirement_assessment=ra2,
+        folder=audit.folder,
+    )
+    own = Comment.objects.create(
+        body="OWN", author=auditor, requirement_assessment=ra1, folder=audit.folder
+    )
+    evidence = Evidence.objects.create(name="EV_RA2", folder=audit.folder)
+    ra2.evidences.add(evidence)
+    question = Question.objects.create(
+        requirement_node=ra2.requirement, urn="urn:test:q:ra2", type="text"
+    )
+    answer = Answer.objects.create(
+        requirement_assessment=ra2,
+        question=question,
+        value="SECRET",
+        folder=audit.folder,
+    )
+    return hidden, own, evidence, answer
+
+
+@pytest.mark.django_db
+def test_answers_comments_and_evidences_of_other_rows_are_hidden(setup):
+    client, audit, ra1, ra2, *_ = setup
+    hidden, own, evidence, answer = _other_rows(setup)
+    comments = client.get("/api/comments/").json()["results"]
+    assert [c["id"] for c in comments] == [str(own.id)]
+    assert INTERNAL_EMAIL not in json.dumps(comments)
+    assert client.get(f"/api/comments/{hidden.id}/").status_code == 404
+    assert client.get(f"/api/answers/{answer.id}/").status_code == 404
+    assert (
+        client.patch(
+            f"/api/answers/{answer.id}/", {"value": "x"}, format="json"
+        ).status_code
+        == 404
+    )
+    posted = client.post(
+        "/api/comments/",
+        {"body": "x", "requirement_assessment": str(ra2.id)},
+        format="json",
+    )
+    assert posted.status_code >= 400
+    assert not Comment.objects.filter(body="x").exists()
+    listed = client.get(_url(audit, "evidences-list")).json()
+    assert str(evidence.id) not in json.dumps(listed)
+
+
+@pytest.mark.django_db
+def test_filters_and_ordering_on_hidden_fields_are_ignored(setup):
+    client, audit, ra1, ra2, _, a1 = setup
+    RequirementAssignment.objects.get(actor=a1.actor).requirement_assessments.add(ra2)
+    for ra, score in ((ra1, 1), (ra2, 9)):
+        ra.score = score
+        ra.save()
+    base = f"/api/requirement-assessments/?compliance_assessment={audit.id}"
+    ids = lambda query: [r["id"] for r in client.get(base + query).json()["results"]]
+    expected = ids("")
+    assert len(expected) == 2
+    for query in ("&result=compliant", "&result=non_compliant"):
+        assert ids(query) == expected
+    # Another audit showing result must not re-enable the filter on this one.
+    other = ComplianceAssessment.objects.exclude(id=audit.id).first()
+    other.field_visibility = {"result": {"auditor": "edit", "respondent": "edit"}}
+    other.save()
+    assert ids(f"&compliance_assessment={other.id}&result=compliant") == expected
+    for query in ("score", "-score", "%20score", "%20-score", "-is_score_overridden"):
+        assert ids(f"&ordering={query}") == expected
+    autocomplete = (
+        f"/api/requirement-assessments/autocomplete/?compliance_assessment={audit.id}"
+    )
+    expected = client.get(autocomplete).json()
+    assert client.get(autocomplete + "&result=compliant").json() == expected
+
+
+@pytest.mark.django_db
+def test_analytics_skip_respondent_audits(setup):
+    client, audit, *_ = setup
+    response = client.get("/api/compliance-assessments/analytics/")
+    assert response.status_code == 200
+    assert str(audit.id) not in json.dumps(response.json())
+
+
+@pytest.mark.django_db
+def test_audit_observation_is_auditor_only_by_default(setup):
+    client, audit, *_ = setup
+    audit.observation = "AUDIT_OBS"
+    audit.save()
+    assert (
+        "observation"
+        not in client.get(f"/api/compliance-assessments/{audit.id}/").json()
+    )
+    response = client.get(_url(audit, "word_report"))
+    with zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content))) as z:
+        assert "AUDIT_OBS" not in z.read("word/document.xml").decode()
+    audit.field_visibility = {
+        **(audit.field_visibility or {}),
+        "audit_observation": {"auditor": "edit", "respondent": "read"},
+    }
+    audit.save()
+    assert (
+        client.get(f"/api/compliance-assessments/{audit.id}/").json()["observation"]
+        == "AUDIT_OBS"
+    )
+
+
+@pytest.mark.django_db
+def test_broken_word_override_in_any_language_fails_closed(setup):
+    client, audit, *_ = setup
+    CustomWordTemplate.objects.create(
+        template_key="audit_report",
+        language="zz",
+        file=ContentFile(b"not a docx", name="broken.docx"),
+    )
+    assert client.get(_url(audit, "word_report")).status_code == 400
+
+
+@pytest.mark.django_db
+def test_tree_hides_aggregates_when_na_is_anchored(setup):
+    client, audit, ra1, *_ = setup
+    audit.anchor_na_to_target = True
+    audit.field_visibility = {
+        **(audit.field_visibility or {}),
+        "score": {"auditor": "edit", "respondent": "read"},
+    }
+    audit.save()
+    ra1.result = "not_applicable"
+    ra1.save()
+    assert '"aggregated_score"' not in json.dumps(
+        client.get(_url(audit, "tree")).json()
+    )
+
+
+@pytest.mark.django_db
+def test_representative_user_is_not_writable(setup, admin_user):
+    _, audit, *_ = setup
+    admin = APIClient()
+    admin.force_authenticate(user=admin_user)
+    entity = EntityAssessment.objects.get(compliance_assessment=audit).entity
+    outsider = User.objects.get(email="b1@b.test")
+    response = admin.post(
+        "/api/representatives/",
+        {"entity": str(entity.id), "email": "c@a.test", "user": str(outsider.id)},
+        format="json",
+    )
+    assert response.status_code == 201
+    assert Representative.objects.get(email="c@a.test").user is None
+
+
+@pytest.mark.django_db
+def test_deleting_a_representative_revokes_access(setup, admin_user):
+    _, audit, ra1, ra2, _, a1 = setup
+    admin = APIClient()
+    admin.force_authenticate(user=admin_user)
+    ea = EntityAssessment.objects.get(compliance_assessment=audit)
+    a2 = User.objects.get(email="a2@a.test")
+    rep = Representative.objects.get(user=a2)
+    assert admin.delete(f"/api/representatives/{rep.id}/").status_code == 204
+    assert a2 not in ea.representatives.all()
+    a2_client = APIClient()
+    a2_client.force_authenticate(user=a2)
+    assert a2_client.get(f"/api/compliance-assessments/{audit.id}/").status_code in (
+        403,
+        404,
+    )
+    assert a1 in ea.representatives.all()
+    # a1 keeps exactly their own rows; a2's rows go to no one.
+    assignments = RequirementAssignment.objects.filter(compliance_assessment=audit)
+    assert {
+        ra.id
+        for a in assignments.filter(actor=a1.actor)
+        for ra in a.requirement_assessments.all()
+    } == {ra1.id}
+    assert not assignments.filter(actor=a2.actor).exists()
+
+
+@pytest.mark.django_db
+def test_stale_representative_does_not_block_edits(setup, admin_user):
+    _, audit, *_ = setup
+    admin = APIClient()
+    admin.force_authenticate(user=admin_user)
+    ea = EntityAssessment.objects.get(compliance_assessment=audit)
+    # Deleted before the cleanup existed: still on the assessment.
+    Representative.objects.filter(email="a2@a.test").delete()
+    url = f"/api/entity-assessments/{ea.id}/"
+    assert admin.patch(url, {"name": "renamed"}, format="json").status_code == 200
+    kept = [str(u.id) for u in ea.representatives.all()]
+    assert admin.patch(url, {"representatives": kept}, format="json").status_code == 200
+
+
+@pytest.mark.django_db
+def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
+    client, audit, ra1, ra2, *_ = setup
+    _, _, other_evidence, _ = _other_rows(setup)
+    revision = EvidenceRevision.objects.create(
+        evidence=other_evidence, folder=audit.folder
+    )
+    own_evidence = Evidence.objects.create(name="EV_RA1", folder=audit.folder)
+    ra1.evidences.add(own_evidence)
+    draft = Evidence.objects.create(name="EV_DRAFT", folder=audit.folder)
+    task = TaskTemplate.objects.create(name="TT_RA2", folder=audit.folder)
+    task.requirement_assessments.add(ra2)
+
+    listed = json.dumps(client.get("/api/evidences/").json())
+    assert "EV_RA2" not in listed
+    assert "EV_RA1" in listed and "EV_DRAFT" in listed
+    for url in (
+        f"/api/evidences/{other_evidence.id}/",
+        f"/api/evidence-revisions/{revision.id}/",
+        f"/api/task-templates/{task.id}/",
+    ):
+        assert client.get(url).status_code == 404
+        assert client.patch(url, {"name": "x"}, format="json").status_code == 404
+        assert client.delete(url).status_code == 404
+    assert "TT_RA2" not in json.dumps(client.get("/api/task-templates/").json())
+    task_comment = Comment.objects.create(
+        body="TASK_NOTE",
+        author=User.objects.get(email=INTERNAL_EMAIL),
+        task_template=task,
+        folder=audit.folder,
+    )
+    assert client.get(f"/api/comments/{task_comment.id}/").status_code == 404
+    assert Evidence.objects.filter(id=other_evidence.id).exists()
+
+    audit.field_visibility = {
+        **(audit.field_visibility or {}),
+        "evidences": {"auditor": "edit", "respondent": "hidden"},
+    }
+    audit_level = Evidence.objects.create(name="EV_AUDIT", folder=audit.folder)
+    audit.evidences.add(audit_level)
+    audit.save()
+    listed = json.dumps(client.get("/api/evidences/").json())
+    assert "EV_RA1" not in listed and "EV_AUDIT" not in listed

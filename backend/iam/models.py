@@ -1707,6 +1707,11 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
 
         iam_folder = Folder.objects.get(id=iam_scope_folder_id)
 
+        from core.utils import respondent_hidden_rows
+
+        hidden = respondent_hidden_rows(user, model)
+        if hidden is not None and model.objects.filter(hidden, id=obj.id).exists():
+            return False
         return RoleAssignment.is_access_allowed(user, permission, iam_folder)
 
     @staticmethod
@@ -2135,6 +2140,12 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
         accessible_object_ids_query = Q(
             **{f"{iam_folder_field}__in": allowed_folder_ids}
         )
+
+        from core.utils import respondent_hidden_rows
+
+        hidden = respondent_hidden_rows(user, model)
+        if hidden is not None:
+            accessible_object_ids_query &= ~hidden
 
         accessible_object_ids = model.objects.filter(
             accessible_object_ids_query

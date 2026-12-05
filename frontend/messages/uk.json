@@ -3254,6 +3254,8 @@
 	"controlsWithCostData": "Контролі з даними про вартість",
 	"noCostDataAvailable": "Додайте вартість до застосованих контролів, щоб побачити огляд бюджету",
 	"budgetOverviewHint": "Витрати в розбивці за статусом контролю. На основі {x} із {y} контролів із даними про вартість.",
+	"actionPlanProgress": "Прогрес плану дій",
+	"actionPlanProgressHint": "Середній прогрес контролів у цьому плані дій.",
 	"appliedControlsAnalytics": "Аналітика застосованих контролів",
 	"totalControls": "Всього контролів",
 	"controlsByStatus": "За статусом",
