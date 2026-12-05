@@ -6948,6 +6948,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
                     "attachment",
                     "link",
                     "attachment_hash",
+                    "original_filename",
                     "timestamp_token",
                     "timestamped_at",
                 )
@@ -7046,6 +7047,8 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
                 # The file the row held at the read: leave it out too, so a
                 # replacement saved meanwhile stays paired with its own token.
                 unwritten |= {"attachment", "attachment_hash"}
+                if self.original_filename == old["original_filename"]:
+                    unwritten.add("original_filename")  # unless renamed here
             update_fields = kwargs.get("update_fields")
             if update_fields is None:
                 update_fields = {

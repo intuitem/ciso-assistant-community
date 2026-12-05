@@ -297,6 +297,7 @@ class TestScheduling:
             EvidenceRevision.objects.filter(pk=revision.pk).update(
                 attachment="other.txt",
                 attachment_hash="2" * 64,
+                original_filename="other.txt",
                 timestamp_token=REPLY,
                 timestamped_at="2026-01-01T00:00:00Z",
             )
@@ -308,6 +309,7 @@ class TestScheduling:
         revision.refresh_from_db()
         assert revision.observation == "edited"
         assert revision.attachment.name == "other.txt"
+        assert revision.original_filename == "other.txt"
         assert revision.attachment_hash == "2" * 64
         assert bytes(revision.timestamp_token) == REPLY
 
