@@ -7020,7 +7020,11 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.attachment_hash = None
 
         # A new row may arrive with its hash preset (answer promotion).
-        hash_changed = self._state.adding or self.attachment_hash != previous_hash
+        # An upload gets its own token even with the same bytes: a replacement
+        # saved meanwhile may have stored one for other bytes.
+        hash_changed = (
+            self._state.adding or new_file or self.attachment_hash != previous_hash
+        )
         if hash_changed:
             # The token certifies the old bytes, not these.
             self.timestamp_token = None
@@ -7033,9 +7037,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.timestamp_token = old["timestamp_token"]
             self.timestamped_at = old["timestamped_at"]
             unwritten = {"timestamp_token", "timestamped_at"}
-            if not new_file and (old["attachment"] or None) == (
-                self.attachment.name or None
-            ):
+            if (old["attachment"] or None) == (self.attachment.name or None):
                 # The file the row held at the read: leave it out too, so a
                 # replacement saved meanwhile stays paired with its own token.
                 unwritten |= {"attachment", "attachment_hash"}

@@ -298,11 +298,15 @@ class GeneralSettingsSerializer(serializers.ModelSerializer):
                         )
             # The form sends every key: re-checking an unchanged URL would let a
             # DNS hiccup block saving any other setting.
-            # "" disables timestamping; anything else, even falsy, must validate.
+            # "" disables timestamping. Any other value validates, unless it is
+            # the stored URL: a non-string never counts as unchanged.
             if (
                 key == "tsa_url"
                 and value != ""
-                and value != (instance.value or {}).get(key)
+                and (
+                    not isinstance(value, str)
+                    or value != (instance.value or {}).get(key)
+                )
             ):
                 validated_data["value"][key] = _validate_tsa_url(value)
             # Validate builtin_metrics_retention_days minimum value

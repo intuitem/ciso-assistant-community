@@ -25,7 +25,12 @@ from rest_framework.test import APIClient
 from core.apps import startup
 from core.models import Evidence, EvidenceRevision
 from core.tasks import timestamp_evidence_revision
-from core.timestamping import TimestampError, build_request, check_response
+from core.timestamping import (
+    TimestampError,
+    build_request,
+    check_response,
+    request_timestamp,
+)
 from global_settings.models import GlobalSettings
 from global_settings.serializers import GeneralSettingsSerializer
 from iam.models import Folder, User, UserGroup
@@ -115,6 +120,27 @@ class TestRequestAndResponse:
         with pytest.raises(TimestampError, match="rejection"):
             check_response(_rejection(), DIGEST, None)
 
+    def test_redirect_body_is_not_read(self):
+        """Requests reads a 3xx body unbounded to follow it, and even with
+        allow_redirects=False to fill Response.next."""
+        raw = mock.MagicMock(_original_response=None)
+
+        def send(adapter, request, **kwargs):
+            response = requests.Response()
+            response.status_code = 302
+            response.headers["Location"] = "http://tsa.example.com/elsewhere"
+            response.raw = raw
+            response.request = request
+            response.url = request.url
+            return response
+
+        with mock.patch("requests.adapters.HTTPAdapter.send", send):
+            with pytest.raises(TimestampError, match="302"):
+                request_timestamp(TSA_URL, DIGEST)
+        raw.read.assert_not_called()
+        raw.read1.assert_not_called()
+        raw.stream.assert_not_called()
+
     def test_garbage_is_refused(self):
         with pytest.raises(TimestampError, match="Unreadable"):
             check_response(b"<html>not a timestamp</html>", DIGEST, None)
@@ -125,7 +151,7 @@ class TestTsaUrlSetting:
     def _update(self, general, url):
         GeneralSettingsSerializer().update(general, {"value": {"tsa_url": url}})
 
-    def test_empty_disables(self, general):
+    def test_empty_disables(self, general, tsa_enabled):
         self._update(general, "")
         general.refresh_from_db()
         assert general.value["tsa_url"] == ""
@@ -156,6 +182,12 @@ class TestTsaUrlSetting:
     def test_non_string_is_rejected(self, general, url):
         with pytest.raises(drf_serializers.ValidationError, match="string"):
             self._update(general, url)
+
+    def test_null_is_rejected_without_a_stored_url(self, general):
+        general.value = {k: v for k, v in general.value.items() if k != "tsa_url"}
+        general.save()
+        with pytest.raises(drf_serializers.ValidationError, match="string"):
+            self._update(general, None)
 
     def test_private_address_is_rejected(self, general):
         with pytest.raises(drf_serializers.ValidationError, match="public"):
@@ -233,6 +265,23 @@ class TestScheduling:
         assert revision.observation == "edited"
         assert bytes(revision.timestamp_token) == REPLY
 
+    def test_same_bytes_uploaded_again_requeue(self, tsa_enabled, evidence):
+        """A replacement saved meanwhile may have stored a token for other bytes."""
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        EvidenceRevision.objects.filter(pk=revision.pk).update(
+            timestamp_token=REPLY, timestamped_at="2026-01-01T00:00:00Z"
+        )
+        revision.refresh_from_db()
+        revision.attachment = ContentFile(DATA, name="proof.txt")
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
+                revision.save()
+        revision.refresh_from_db()
+        assert revision.attachment_hash == DIGEST
+        assert revision.timestamp_token is None
+        task.assert_called_once_with(revision.pk)
+
     def test_replacement_during_a_save_keeps_its_token(self, tsa_enabled, evidence):
         """An upload may land between save()'s read and its write."""
         with mock.patch("core.tasks.timestamp_evidence_revision"):
@@ -283,14 +332,15 @@ class TestScheduling:
     def test_failed_enqueue_keeps_the_restored_bytes(
         self, tsa_enabled, evidence, django_capture_on_commit_callbacks
     ):
-        """A queue outage must not stop the import from voiding the review."""
+        """A queue outage must not raise out of the restore."""
         with mock.patch("core.tasks.timestamp_evidence_revision"):
             revision = _revision(evidence)
         with mock.patch(
             "core.tasks.timestamp_evidence_revision", side_effect=ConnectionError
-        ):
+        ) as task:
             with django_capture_on_commit_callbacks(execute=True):
                 revision.write_restored_attachment(revision.attachment.name, "1" * 64)
+        task.assert_called_once_with(revision.pk)
         revision.refresh_from_db()
         assert revision.attachment_hash == "1" * 64
 
@@ -314,7 +364,10 @@ class TestScheduling:
 class TestTask:
     def _run(self, revision, reply=REPLY):
         with (
-            mock.patch("core.timestamping.public_post", return_value=_fake_tsa(reply)),
+            mock.patch(
+                "core.timestamping._NoRedirectSession.post",
+                return_value=_fake_tsa(reply),
+            ),
             mock.patch("core.timestamping.secrets.randbits", return_value=NONCE),
         ):
             timestamp_evidence_revision.call_local(revision.pk)
@@ -325,7 +378,7 @@ class TestTask:
             revision = _revision(evidence)
         self._run(revision)
         assert bytes(revision.timestamp_token) == REPLY
-        assert revision.timestamped_at is not None
+        assert revision.timestamped_at == check_response(REPLY, DIGEST, None)
 
     def test_refusal_stores_nothing(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):
@@ -353,20 +406,10 @@ class TestTask:
         with mock.patch("core.tasks.timestamp_evidence_revision"):
             revision = _revision(evidence)
         with mock.patch(
-            "core.timestamping.public_post", return_value=_fake_tsa(status_code=404)
+            "core.timestamping._NoRedirectSession.post",
+            return_value=_fake_tsa(status_code=404),
         ):
             timestamp_evidence_revision.call_local(revision.pk)  # no exception
-        revision.refresh_from_db()
-        assert revision.timestamp_token is None
-
-    def test_redirect_is_not_followed(self, tsa_enabled, evidence):
-        with mock.patch("core.tasks.timestamp_evidence_revision"):
-            revision = _revision(evidence)
-        with mock.patch(
-            "core.timestamping.public_post", return_value=_fake_tsa(status_code=302)
-        ) as post:
-            timestamp_evidence_revision.call_local(revision.pk)  # no exception
-        assert post.call_args.kwargs["allow_redirects"] is False
         revision.refresh_from_db()
         assert revision.timestamp_token is None
 
@@ -375,7 +418,9 @@ class TestTask:
             revision = _revision(evidence)
         response = _fake_tsa(status_code=429)
         response.raise_for_status.side_effect = requests.HTTPError("429")
-        with mock.patch("core.timestamping.public_post", return_value=response):
+        with mock.patch(
+            "core.timestamping._NoRedirectSession.post", return_value=response
+        ):
             with pytest.raises(requests.HTTPError):  # huey retries on raise
                 timestamp_evidence_revision.call_local(revision.pk)
 
@@ -438,12 +483,14 @@ class TestDownload:
 
     def test_hash_cannot_be_set_through_the_api(self, admin_client, evidence):
         revision = _revision(evidence)
-        admin_client.patch(
+        response = admin_client.patch(
             f"/api/evidence-revisions/{revision.pk}/",
-            {"attachment_hash": "2" * 64},
+            {"attachment_hash": "2" * 64, "observation": "edited"},
             format="json",
         )
+        assert response.status_code == 200
         revision.refresh_from_db()
+        assert revision.observation == "edited"
         assert revision.attachment_hash == DIGEST
 
     def test_without_view_rights_is_403(self, app_config, evidence):

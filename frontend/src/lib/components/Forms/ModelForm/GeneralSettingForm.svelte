@@ -8,6 +8,7 @@
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
+	import { tick } from 'svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
 	import RadioGroup from '../RadioGroup.svelte';
 	import { page } from '$app/state';
@@ -63,6 +64,14 @@
 		tsaChoice = choice;
 		if (choice !== TSA_CUSTOM) $formStore.tsa_url = choice;
 	}
+	// The browser blocks Save on the required URL without a word while its
+	// section is closed: open it, then show the message.
+	async function revealTsaUrl(event: Event) {
+		if (openAccordionItems.includes('workflows')) return;
+		openAccordionItems = [...openAccordionItems, 'workflows'];
+		await tick();
+		(event.target as HTMLInputElement).reportValidity();
+	}
 	const modalStore = getModalStore();
 	const toastStore = getToastStore();
 
@@ -113,7 +122,7 @@
 			.sort((a, b) => a.label.localeCompare(b.label))
 	);
 
-	let openAccordionItems = $state([]);
+	let openAccordionItems = $state<string[]>([]);
 
 	// Track original currency for change detection
 	let originalCurrency = $state($formStore.currency);
@@ -910,7 +919,9 @@
 					<p class="text-sm text-surface-600-400">{m.tsaUrlHelpText()}</p>
 				</div>
 				{#if tsaChoice === TSA_CUSTOM}
-					<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} required />
+					<div oninvalidcapture={revealTsaUrl}>
+						<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} required />
+					</div>
 				{/if}
 				<Checkbox
 					{form}

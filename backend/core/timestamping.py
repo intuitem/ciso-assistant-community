@@ -11,7 +11,7 @@ from datetime import datetime
 
 from asn1crypto import core as asn1, tsp
 
-from core.net_safety import public_post
+from core.net_safety import PublicSession
 
 TIMEOUT_SECONDS = 30  # per connect/read, and for the whole reply
 MAX_RESPONSE_BYTES = 1024 * 1024
@@ -19,6 +19,14 @@ MAX_RESPONSE_BYTES = 1024 * 1024
 
 class TimestampError(Exception):
     pass
+
+
+class _NoRedirectSession(PublicSession):
+    def get_redirect_target(self, resp):
+        # Requests reads a redirect's whole body, past the cap below, even
+        # with allow_redirects=False (to fill Response.next). TSAs answer the
+        # POST directly; the 3xx is rejected unread.
+        return None
 
 
 def get_tsa_url() -> str:
@@ -53,16 +61,14 @@ def request_timestamp(url: str, sha256_hex: str) -> tuple[bytes, datetime]:
     """Ask the TSA at `url` to timestamp the digest. Returns the DER
     TimeStampResp and the time the TSA put in it."""
     request, nonce = build_request(sha256_hex)
-    response = public_post(
-        url,
-        data=request,
-        headers={"Content-Type": "application/timestamp-query"},
-        timeout=TIMEOUT_SECONDS,
-        stream=True,
-        # Requests reads a redirect's whole body before following it, past
-        # the cap below. TSAs answer the POST directly.
-        allow_redirects=False,
-    )
+    with _NoRedirectSession() as session:
+        response = session.post(
+            url,
+            data=request,
+            headers={"Content-Type": "application/timestamp-query"},
+            timeout=TIMEOUT_SECONDS,
+            stream=True,
+        )
     with response:
         if 300 <= response.status_code < 500 and response.status_code != 429:
             # A redirect, a wrong URL or a rejected request: retrying will not
