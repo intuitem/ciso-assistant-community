@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0209_auditor_preread"),
+        ("core", "0210_riskscenario_target_treatment_date"),
     ]
 
     operations = [

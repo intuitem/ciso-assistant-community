@@ -7028,9 +7028,19 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             kwargs.pop("update_fields", None)
         elif old and old["attachment_hash"] == self.attachment_hash:
             # The task stores the token with update(): keep it when a copy
-            # loaded before that is saved.
+            # loaded before that is saved, and leave both columns out of the
+            # write, since the token may land after the read above.
             self.timestamp_token = old["timestamp_token"]
             self.timestamped_at = old["timestamped_at"]
+            update_fields = kwargs.get("update_fields")
+            if update_fields is None:
+                update_fields = {
+                    f.attname for f in self._meta.concrete_fields if not f.primary_key
+                } - self.get_deferred_fields()
+            kwargs["update_fields"] = set(update_fields) - {
+                "timestamp_token",
+                "timestamped_at",
+            }
 
         super().save(*args, **kwargs)
 
@@ -7068,7 +7078,11 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         from core.tasks import timestamp_evidence_revision
 
         revision_id = self.pk
-        transaction.on_commit(lambda: timestamp_evidence_revision(revision_id))
+        # robust: a queue outage is logged, not raised into the caller's save;
+        # `manage.py timestamp_evidence` queues the missing timestamp later.
+        transaction.on_commit(
+            lambda: timestamp_evidence_revision(revision_id), robust=True
+        )
         return True
 
     def set_new_attachment(
