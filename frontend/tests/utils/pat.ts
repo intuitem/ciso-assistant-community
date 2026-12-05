@@ -10,8 +10,11 @@ export async function generateWorkingPat(page: Page, password: string, name: str
 	// A sensitive action must not log the user out (regressed for SSO sessions, #4895).
 	await expect(page).toHaveURL('/my-profile/settings');
 
-	await page.getByRole('button', { name: 'Generate new token' }).click();
 	const modal = page.getByTestId('modal-component');
+	await expect(async () => {
+		await page.getByRole('button', { name: 'Generate new token' }).click();
+		await expect(modal.getByTestId('form-input-name')).toBeVisible({ timeout: 2_000 });
+	}).toPass();
 	await modal.getByTestId('form-input-name').fill(name);
 	await modal.getByRole('button', { name: 'Generate new token' }).click();
 	await expect(
