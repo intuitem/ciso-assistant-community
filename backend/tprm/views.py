@@ -24,6 +24,7 @@ from core.views import (
     GenericFilterSet,
     NullableModelChoiceFilter,
     actor_prefetch,
+    annotate_actor_ordering,
     escape_excel_formula,
 )
 from core.models import (
@@ -189,6 +190,46 @@ class EntityFilterSet(GenericFilterSet):
             # `status` is nullable, so only a missing date means "never assessed".
             condition |= Q(last_assessment_date__isnull=True)
         return queryset.filter(condition)
+
+
+ENTITY_ASSESSMENT_FILTERSET_FIELDS = [
+    "name",
+    "status",
+    "perimeter",
+    "perimeter__folder",
+    "folder",
+    "authors",
+    "entity",
+    "criticality",
+    "conclusion",
+    # A third-party campaign owns the questionnaire; the assessment hangs off it.
+    "compliance_assessment__campaign",
+    "due_date",
+    "expiry_date",
+    "filtering_labels",
+]
+
+
+class EntityAssessmentFilterSet(GenericFilterSet):
+    """`assignment_status` is computed, so the auto-built FilterSet misses it."""
+
+    assignment_status = df.MultipleChoiceFilter(
+        choices=RequirementAssignment.Status.choices,
+        method="filter_assignment_status",
+    )
+
+    class Meta(GenericFilterSet.Meta):
+        model = EntityAssessment
+        fields = ENTITY_ASSESSMENT_FILTERSET_FIELDS
+
+    def filter_assignment_status(self, queryset, name, value):
+        if not value:
+            return queryset
+        # Same rank the viewset annotates for sorting: the least advanced assignment.
+        order = RequirementAssignment.WORKFLOW_ORDER
+        return queryset.filter(
+            assignment_status_rank__in=[order.index(v) for v in value]
+        )
 
 
 # Create your views here.
@@ -1351,29 +1392,18 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         CustomFieldSearchFilter if backend is SearchFilter else backend
         for backend in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    filterset_fields = [
-        "name",
-        "status",
-        "perimeter",
-        "perimeter__folder",
-        "folder",
-        "authors",
-        "entity",
-        "criticality",
-        "conclusion",
-        # A third-party campaign owns the questionnaire; the assessment hangs off it.
-        "compliance_assessment__campaign",
-        "due_date",
-        "expiry_date",
-        "filtering_labels",
-    ]
+    filterset_class = EntityAssessmentFilterSet
 
     # Ordering the raw string would be alphabetical; the annotation ranks it by
-    # workflow position.
-    ordering_remap = {"assignment_status": "assignment_status_rank"}
+    # workflow position. `authors` is an M2M: see annotate_actor_ordering.
+    ordering_remap = {
+        "assignment_status": "assignment_status_rank",
+        "authors": "authors_label",
+    }
+    ordering_nulls_last = ("authors_label",)
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = annotate_actor_ordering(super().get_queryset(), self)
         order = RequirementAssignment.WORKFLOW_ORDER
         rank = Case(
             *[
@@ -1639,6 +1669,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     @action(detail=False, name="Get conclusion choices")
     def conclusion(self, request):
         return Response(dict(EntityAssessment.Conclusion.choices))
+
+    @action(detail=False, name="Get assignment status choices")
+    def assignment_status(self, request):
+        # Workflow order, not declaration order.
+        return Response(
+            {s.value: s.label for s in RequirementAssignment.WORKFLOW_ORDER}
+        )
 
     @action(detail=False, name="Get TPRM metrics")
     def metrics(self, request):
