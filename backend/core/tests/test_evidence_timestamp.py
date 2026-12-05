@@ -172,6 +172,7 @@ class TestTsaUrlSetting:
             "http://tsa.example.com:abc/",
             "http://tsa.example.com:70000/",
             "http://[",
+            "http://" + "a" * 64 + ".example/tsr",
         ],
     )
     def test_malformed_url_is_rejected(self, general, url):

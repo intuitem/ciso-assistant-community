@@ -232,6 +232,8 @@ def _validate_tsa_url(value):
         raise serializers.ValidationError(
             {"tsa_url": "URL hostname could not be resolved."}
         )
+    except UnicodeError:  # IDNA encoding, e.g. a DNS label over 63 characters
+        raise serializers.ValidationError({"tsa_url": "URL hostname is not valid."})
     return value
 
 
