@@ -332,6 +332,20 @@ class TestScheduling:
         assert revision.timestamp_token is None
         task.assert_called_once_with(revision.pk)
 
+    def test_failed_settings_read_keeps_the_restored_bytes(
+        self, tsa_enabled, evidence, django_capture_on_commit_callbacks
+    ):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with mock.patch(
+            "core.timestamping.get_tsa_url", side_effect=ConnectionError
+        ) as lookup:
+            with django_capture_on_commit_callbacks(execute=True):
+                revision.write_restored_attachment(revision.attachment.name, "1" * 64)
+        lookup.assert_called_once()
+        revision.refresh_from_db()
+        assert revision.attachment_hash == "1" * 64
+
     def test_failed_enqueue_keeps_the_restored_bytes(
         self, tsa_enabled, evidence, django_capture_on_commit_callbacks
     ):
@@ -492,6 +506,12 @@ class TestDownload:
         assert response.content == REPLY
         assert response["Content-Type"] == "application/timestamp-reply"
         assert "proof.txt.tsr" in response["Content-Disposition"]
+
+    def test_malformed_id_is_404(self, admin_client):
+        response = admin_client.get(
+            "/api/evidence-revisions/not-a-uuid/timestamp_token/"
+        )
+        assert response.status_code == 404
 
     def test_missing_token_is_404(self, admin_client, evidence):
         revision = _revision(evidence)

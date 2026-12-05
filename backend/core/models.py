@@ -7089,22 +7089,21 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             self.schedule_timestamp()
         return stored
 
-    def schedule_timestamp(self) -> bool:
-        """Queue an RFC 3161 timestamp request once the transaction commits.
-        Returns False when no timestamp authority is configured."""
-        from core.timestamping import get_tsa_url
-
-        if not get_tsa_url():
-            return False
-        from core.tasks import timestamp_evidence_revision
-
+    def schedule_timestamp(self) -> None:
+        """Queue an RFC 3161 timestamp request once the transaction commits,
+        if a timestamp authority is configured."""
         revision_id = self.pk
-        # robust: a queue outage is logged, not raised into the caller's save;
-        # `manage.py timestamp_evidence` queues the missing timestamp later.
-        transaction.on_commit(
-            lambda: timestamp_evidence_revision(revision_id), robust=True
-        )
-        return True
+
+        def enqueue():
+            from core.tasks import timestamp_evidence_revision
+            from core.timestamping import get_tsa_url
+
+            if get_tsa_url():
+                timestamp_evidence_revision(revision_id)
+
+        # robust: a settings or queue failure is logged, not raised into the
+        # caller's save; `manage.py timestamp_evidence` queues it later.
+        transaction.on_commit(enqueue, robust=True)
 
     def set_new_attachment(
         self, uploaded_file: UploadedFile | ContentFile

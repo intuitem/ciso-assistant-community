@@ -13721,7 +13721,11 @@ class EvidenceRevisionViewSet(BaseModelViewSet):
         object_ids_view = RoleAssignment.get_viewable_object_ids(
             request.user, EvidenceRevision
         )
-        if UUID(pk) not in object_ids_view:
+        try:
+            revision_id = UUID(pk)
+        except ValueError:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        if revision_id not in object_ids_view:
             return Response(status=status.HTTP_403_FORBIDDEN)
         revision = self.get_object()
         if not revision.timestamp_token:
