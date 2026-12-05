@@ -8547,5 +8547,22 @@
 	"showAllControls": "Alle Maßnahmen anzeigen",
 	"resetStatus": "Status zurücksetzen",
 	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren Kinder und so weiter.",
-	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
+	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren.",
+	"dataImportIntro": "Legen Sie Ihre Datei hier ab. Wir erkennen den Inhalt an den Spaltenüberschriften. Bis zum Import wird nichts gespeichert.",
+	"dataImportProgress": "Fortschritt",
+	"dataImportReading": "Datei wird gelesen…",
+	"dataImportDropHere": "Datei hier ablegen oder klicken zum Auswählen",
+	"dataImportMaxSize": "Bis zu 10 MB",
+	"dataImportFormatHint": "Wird vom eigenen Importer erkannt und vollständig gelesen",
+	"dataImportLibrariesHint": "Framework oder Zuordnung importieren? Nutzen Sie",
+	"dataImportToImport": "{count} zum Importieren",
+	"dataImportCompanionOccurrences": "Frühere Vorkommen, mit den Aufgaben importiert",
+	"dataImportDone": "Import abgeschlossen",
+	"dataImportWouldBeUpdated": "würde aktualisiert",
+	"dataImportWouldAlsoCreate": "Würde außerdem {items} erstellen, mit diesen Zeilen verknüpft",
+	"dataImportAlsoCreated": "Außerdem erstellt: {items}, mit diesen Zeilen verknüpft",
+	"dataImportNotImported": "Nicht importiert",
+	"dataImportCouldNotRead": "Diese Datei konnte nicht gelesen werden.",
+	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
+	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden."
 }
