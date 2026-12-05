@@ -31,7 +31,7 @@ In case of issues (unsupported shell, windows, etc.) here are the steps to consi
 
 2. stop and clean the containers, this won't affect your data
 
-`docker compose rm -fs`
+`docker compose down` (this also recreates the project network; with Podman, use your compose tool, e.g. `podman-compose down`, see [Podman](podman.md))
 
 
 
