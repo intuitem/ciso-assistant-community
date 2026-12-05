@@ -910,7 +910,7 @@
 					<p class="text-sm text-surface-600-400">{m.tsaUrlHelpText()}</p>
 				</div>
 				{#if tsaChoice === TSA_CUSTOM}
-					<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} />
+					<TextField {form} field="tsa_url" label={m.tsaCustomUrl()} required />
 				{/if}
 				<Checkbox
 					{form}

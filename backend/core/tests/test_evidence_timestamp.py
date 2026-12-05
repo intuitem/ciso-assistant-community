@@ -233,6 +233,53 @@ class TestScheduling:
         assert revision.observation == "edited"
         assert bytes(revision.timestamp_token) == REPLY
 
+    def test_replacement_during_a_save_keeps_its_token(self, tsa_enabled, evidence):
+        """An upload may land between save()'s read and its write."""
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        revision.refresh_from_db()
+        first = QuerySet.first
+
+        def first_then_upload(qs):
+            row = first(qs)
+            EvidenceRevision.objects.filter(pk=revision.pk).update(
+                attachment="other.txt",
+                attachment_hash="2" * 64,
+                timestamp_token=REPLY,
+                timestamped_at="2026-01-01T00:00:00Z",
+            )
+            return row
+
+        revision.observation = "edited"
+        with mock.patch.object(QuerySet, "first", first_then_upload):
+            revision.save()
+        revision.refresh_from_db()
+        assert revision.observation == "edited"
+        assert revision.attachment.name == "other.txt"
+        assert revision.attachment_hash == "2" * 64
+        assert bytes(revision.timestamp_token) == REPLY
+
+    def test_restore_compares_the_stored_hash(self, tsa_enabled, evidence):
+        """An upload saved after the restore loaded the row keeps no token."""
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        revision.refresh_from_db()
+        EvidenceRevision.objects.filter(pk=revision.pk).update(
+            attachment_hash="2" * 64,
+            timestamp_token=REPLY,
+            timestamped_at="2026-01-01T00:00:00Z",
+        )
+        with mock.patch("core.tasks.timestamp_evidence_revision") as task:
+            with mock.patch("django.db.transaction.on_commit", lambda f, **_: f()):
+                previous = revision.write_restored_attachment(
+                    revision.attachment.name, DIGEST
+                )
+        assert previous == "2" * 64
+        revision.refresh_from_db()
+        assert revision.attachment_hash == DIGEST
+        assert revision.timestamp_token is None
+        task.assert_called_once_with(revision.pk)
+
     def test_failed_enqueue_keeps_the_restored_bytes(
         self, tsa_enabled, evidence, django_capture_on_commit_callbacks
     ):
@@ -309,6 +356,17 @@ class TestTask:
             "core.timestamping.public_post", return_value=_fake_tsa(status_code=404)
         ):
             timestamp_evidence_revision.call_local(revision.pk)  # no exception
+        revision.refresh_from_db()
+        assert revision.timestamp_token is None
+
+    def test_redirect_is_not_followed(self, tsa_enabled, evidence):
+        with mock.patch("core.tasks.timestamp_evidence_revision"):
+            revision = _revision(evidence)
+        with mock.patch(
+            "core.timestamping.public_post", return_value=_fake_tsa(status_code=302)
+        ) as post:
+            timestamp_evidence_revision.call_local(revision.pk)  # no exception
+        assert post.call_args.kwargs["allow_redirects"] is False
         revision.refresh_from_db()
         assert revision.timestamp_token is None
 

@@ -7032,15 +7032,19 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             # write, since the token may land after the read above.
             self.timestamp_token = old["timestamp_token"]
             self.timestamped_at = old["timestamped_at"]
+            unwritten = {"timestamp_token", "timestamped_at"}
+            if not new_file and (old["attachment"] or None) == (
+                self.attachment.name or None
+            ):
+                # The file the row held at the read: leave it out too, so a
+                # replacement saved meanwhile stays paired with its own token.
+                unwritten |= {"attachment", "attachment_hash"}
             update_fields = kwargs.get("update_fields")
             if update_fields is None:
                 update_fields = {
                     f.attname for f in self._meta.concrete_fields if not f.primary_key
                 } - self.get_deferred_fields()
-            kwargs["update_fields"] = set(update_fields) - {
-                "timestamp_token",
-                "timestamped_at",
-            }
+            kwargs["update_fields"] = set(update_fields) - unwritten
 
         super().save(*args, **kwargs)
 
@@ -7055,11 +7059,20 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             return None
         return self.original_filename or os.path.basename(self.attachment.name)
 
-    def write_restored_attachment(self, path: str, digest: str) -> None:
+    @transaction.atomic
+    def write_restored_attachment(self, path: str, digest: str) -> str | None:
         """Store restored bytes with update(), since save() would void the
-        imported review decision. New bytes drop the old timestamp."""
+        imported review decision. New bytes drop the old timestamp.
+        Returns the hash the row held, read under a row lock: an upload saved
+        since this instance was loaded must not keep its token here."""
+        stored = (
+            EvidenceRevision.objects.select_for_update()
+            .filter(pk=self.pk)
+            .values_list("attachment_hash", flat=True)
+            .first()
+        )
         fields = {"attachment": path, "attachment_hash": digest}
-        changed = self.attachment_hash != digest
+        changed = stored != digest
         if changed:
             fields.update(timestamp_token=None, timestamped_at=None)
         EvidenceRevision.objects.filter(pk=self.pk).update(**fields)
@@ -7067,6 +7080,7 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             setattr(self, name, value)
         if changed and digest:
             self.schedule_timestamp()
+        return stored
 
     def schedule_timestamp(self) -> bool:
         """Queue an RFC 3161 timestamp request once the transaction commits.

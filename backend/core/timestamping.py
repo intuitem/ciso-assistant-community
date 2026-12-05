@@ -59,11 +59,15 @@ def request_timestamp(url: str, sha256_hex: str) -> tuple[bytes, datetime]:
         headers={"Content-Type": "application/timestamp-query"},
         timeout=TIMEOUT_SECONDS,
         stream=True,
+        # Requests reads a redirect's whole body before following it, past
+        # the cap below. TSAs answer the POST directly.
+        allow_redirects=False,
     )
     with response:
-        if 400 <= response.status_code < 500 and response.status_code != 429:
-            # A wrong URL or a rejected request: retrying will not help.
-            # 429 (rate limited) falls through to raise_for_status and is retried.
+        if 300 <= response.status_code < 500 and response.status_code != 429:
+            # A redirect, a wrong URL or a rejected request: retrying will not
+            # help. 429 (rate limited) falls through to raise_for_status and is
+            # retried.
             raise TimestampError(f"TSA answered HTTP {response.status_code}")
         response.raise_for_status()
         # Content-Type is not checked: some TSAs send non-standard values.
