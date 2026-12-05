@@ -149,6 +149,10 @@ class TestRequestAndResponse:
 
 @pytest.mark.django_db
 class TestTsaUrlSetting:
+    @pytest.fixture(autouse=True)
+    def public_network_only(self, settings):
+        settings.ALLOW_PRIVATE_NETWORK_REQUESTS = False
+
     def _update(self, general, url):
         GeneralSettingsSerializer().update(general, {"value": {"tsa_url": url}})
 
@@ -424,9 +428,11 @@ class TestTask:
     def test_client_error_is_not_retried(self, tsa_enabled, evidence):
         with mock.patch("core.tasks.timestamp_evidence_revision"):
             revision = _revision(evidence)
+        response = _fake_tsa(status_code=404)
+        # A retryable path would raise here, as a real 404 does.
+        response.raise_for_status.side_effect = requests.HTTPError("404")
         with mock.patch(
-            "core.timestamping._NoRedirectSession.post",
-            return_value=_fake_tsa(status_code=404),
+            "core.timestamping._NoRedirectSession.post", return_value=response
         ):
             timestamp_evidence_revision.call_local(revision.pk)  # no exception
         revision.refresh_from_db()
