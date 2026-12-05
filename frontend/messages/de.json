@@ -8638,5 +8638,52 @@
 	"dataImportOpenAudit": "Audit öffnen",
 	"dataImportGoTo": "Zu {model} wechseln",
 	"dataImportIncludeOneSheet": "Mindestens ein Blatt auswählen.",
-	"dataImportNameMapping": "Geben Sie der Zuordnung einen Namen."
+	"dataImportNameMapping": "Geben Sie der Zuordnung einen Namen.",
+	"dataImportTitle": "Datenimport",
+	"dataImportStageReview": "Prüfen",
+	"dataImportImport": "Importieren",
+	"dataImportTemplatesTitle": "Lieber mit einer Vorlage starten?",
+	"dataImportSavedMappings": "Gespeicherte Zuordnungen",
+	"dataImportSavedIgnored": "Gespeicherte Zuordnungen für diese Datei ignoriert.",
+	"dataImportCompanionNotes": "Hinweise der Vorlage, nicht importiert",
+	"dataImportWhatBecomes": "Was aus {sheet} wird",
+	"dataImportValuesToReview": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Wert zu prüfen",
+				"countPlural=other": "{count} Werte zu prüfen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportHeaderRow": "Kopfzeile",
+	"dataImportSampleValues": "Beispielwerte",
+	"dataImportFieldFor": "Feld für {column}",
+	"dataImportValueFor": "Wert für {value}",
+	"dataImportValueForEveryRow": "Wert für jede Zeile von {field}",
+	"dataImportRemoveValueFor": "Wert für {field} entfernen",
+	"dataImportUpdateAudit": "{name} aktualisieren",
+	"dataImportWouldBeCreated": "würde erstellt",
+	"dataImportErrorsAndWarnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Fehler oder Warnung",
+				"countPlural=other": "{count} Fehler und Warnungen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportSaveForNextTime": "Diese Zuordnung für das nächste Mal speichern",
+	"dataImportUpdateNamed": "„{name}“ aktualisieren",
+	"dataImportSaveAsNew": "Als neue Zuordnung speichern",
+	"dataImportRefusalHeaderRow": "Diese Kopfzeile liegt hinter dem Ende des Blatts.",
+	"dataImportRefusalTooManySheets": "Diese Datei hat zu viele Blätter zum Auswerten (höchstens 30).",
+	"dataImportRefusalTooManyColumns": "Ein Blatt hat zu viele Spalten zum Auswerten (höchstens 100).",
+	"dataImportRefusalUnrecognised": "Diese Datei ist weder eine Tabelle noch ein Export, den wir lesen können.",
+	"dataImportNoLongerFits": "Diese Zuordnung passt nicht mehr zur Datei: Datei erneut einlesen.",
+	"dataImportNotAllowedSave": "Sie dürfen keine Zuordnungen speichern.",
+	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
 }
