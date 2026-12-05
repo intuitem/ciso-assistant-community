@@ -51,8 +51,9 @@ fix_db_ownership() {
     # Podman does not always create missing bind mount sources like Docker does.
     echo "Rootless Podman detected: setting ownership of ./db to $EXPECTED_OWNER inside the user namespace"
     podman unshare chown -R "$EXPECTED_OWNER" ./db
-    # created after the chown: Caddy runs as container root, which maps to the host user
-    mkdir -p ./db/caddy
+    # created after the chown, inside the user namespace (the host user can no
+    # longer write to ./db): it belongs to container root, which Caddy runs as
+    podman unshare mkdir -p ./db/caddy
   elif is_linux_gnu_stat; then
     DB_OWNER="$(get_owner_linux ./db)"
     if [ "$DB_OWNER" != "$EXPECTED_OWNER" ]; then
