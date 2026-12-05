@@ -3,7 +3,7 @@ locale: en
 ref_id: critical_3x3
 name: Critical risk matrix 3x3
 description: Critical risk matrix 3x3
-version: 2
+version: 3
 publication_date: 2024-03-02
 provider: intuitem
 packager: intuitem
@@ -11,6 +11,9 @@ translations:
   de:
     name: Kritische Risikomatrix 3x3
     description: Kritische Risikomatrix 3x3
+  hu:
+    name: 3×3-as kritikus kockázati mátrix
+    description: 3×3-as kritikus kockázati mátrix
 objects:
   risk_matrix:
     - urn: urn:intuitem:risk:matrix:critical_risk_matrix_3x3
@@ -21,6 +24,9 @@ objects:
         de:
           name: Kritische Risikomatrix 3x3
           description: Kritische Risikomatrix 3x3
+        hu:
+          name: kritikus 3×3
+          description: 3×3-as kritikus kockázati mátrix
       probability:
         - abbreviation: L
           name: Low
@@ -30,6 +36,9 @@ objects:
             de:
               name: Gering
               description: Seltenes Ereignis
+            hu:
+              name: Alacsony
+              description: Ritka esemény
         - abbreviation: M
           name: Medium
           description: Occasional event
@@ -38,6 +47,9 @@ objects:
             de:
               name: Mittel
               description: Gelegentliches Ereignis
+            hu:
+              name: Közepes
+              description: Időnként előforduló esemény
         - abbreviation: H
           name: High
           description: Frequent event
@@ -46,6 +58,9 @@ objects:
             de:
               name: Hoch
               description: Häufiges Ereignis
+            hu:
+              name: Magas
+              description: Gyakori esemény
       impact:
         - abbreviation: L
           name: Low
@@ -55,6 +70,9 @@ objects:
             de:
               name: Gering
               description: Geringe Auswirkung
+            hu:
+              name: Alacsony
+              description: Kis hatás
         - abbreviation: M
           name: Medium
           description: Medium impact
@@ -63,6 +81,9 @@ objects:
             de:
               name: Mittel
               description: Mittlere Auswirkung
+            hu:
+              name: Közepes
+              description: Közepes hatás
         - abbreviation: H
           name: High
           description: High impact
@@ -71,6 +92,9 @@ objects:
             de:
               name: Hoch
               description: Hohe Auswirkung
+            hu:
+              name: Magas
+              description: Nagy hatás
       risk:
         - abbreviation: L
           name: Low
@@ -80,6 +104,9 @@ objects:
             de:
               name: Gering
               description: Akzeptables Risiko
+            hu:
+              name: Alacsony
+              description: elfogadható kockázat
         - abbreviation: M
           name: Medium
           description: risk requiring mitigation within 2 years
@@ -88,6 +115,9 @@ objects:
             de:
               name: Mittel
               description: Risiko mit Behandlungsbedarf innerhalb von 2 Jahren
+            hu:
+              name: Közepes
+              description: 2 éven belül csökkentést igénylő kockázat
         - abbreviation: H
           name: High
           description: unacceptable risk
@@ -96,6 +126,9 @@ objects:
             de:
               name: Hoch
               description: Inakzeptables Risiko
+            hu:
+              name: Magas
+              description: elfogadhatatlan kockázat
       grid:
         - - 0
           - 1

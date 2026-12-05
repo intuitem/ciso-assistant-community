@@ -27,6 +27,7 @@ RISK_SCENARIO_CURRENT_PROBABILITIES = {
     "annotation": None,
     "translations": {
         "de": {"name": "Hoch", "description": "Häufiges Ereignis"},
+        "hu": {"name": "Magas", "description": "Gyakori esemény"},
     },
 }
 
@@ -39,6 +40,7 @@ RISK_SCENARIO_CURRENT_PROBABILITIES2 = {
     "annotation": None,
     "translations": {
         "de": {"name": "Mittel", "description": "Gelegentliches Ereignis"},
+        "hu": {"name": "Közepes", "description": "Időnként előforduló esemény"},
     },
 }
 
@@ -51,6 +53,7 @@ RISK_SCENARIO_CURRENT_IMPACT = {
     "annotation": None,
     "translations": {
         "de": {"name": "Hoch", "description": "Hohe Auswirkung"},
+        "hu": {"name": "Magas", "description": "Nagy hatás"},
     },
 }
 
@@ -63,6 +66,7 @@ RISK_SCENARIO_CURRENT_IMPACT2 = {
     "annotation": None,
     "translations": {
         "de": {"name": "Mittel", "description": "Mittlere Auswirkung"},
+        "hu": {"name": "Közepes", "description": "Közepes hatás"},
     },
 }
 
@@ -75,6 +79,7 @@ RISK_SCENARIO_CURRENT_LEVEL = {
     "annotation": None,
     "translations": {
         "de": {"name": "Hoch", "description": "Inakzeptables Risiko"},
+        "hu": {"name": "Magas", "description": "elfogadhatatlan kockázat"},
     },
 }
 RISK_SCENARIO_CURRENT_LEVEL2 = {
@@ -89,6 +94,10 @@ RISK_SCENARIO_CURRENT_LEVEL2 = {
             "name": "Mittel",
             "description": "Risiko mit Behandlungsbedarf innerhalb von 2 Jahren",
         },
+        "hu": {
+            "name": "Közepes",
+            "description": "2 éven belül csökkentést igénylő kockázat",
+        },
     },
 }
 
@@ -101,6 +110,7 @@ RISK_SCENARIO_RESIDUAL_PROBABILITIES = {
     "annotation": None,
     "translations": {
         "de": {"name": "Mittel", "description": "Gelegentliches Ereignis"},
+        "hu": {"name": "Közepes", "description": "Időnként előforduló esemény"},
     },
 }
 RISK_SCENARIO_RESIDUAL_PROBABILITIES2 = {
@@ -112,6 +122,7 @@ RISK_SCENARIO_RESIDUAL_PROBABILITIES2 = {
     "annotation": None,
     "translations": {
         "de": {"name": "Gering", "description": "Seltenes Ereignis"},
+        "hu": {"name": "Alacsony", "description": "Ritka esemény"},
     },
 }
 
@@ -124,6 +135,7 @@ RISK_SCENARIO_RESIDUAL_IMPACT = {
     "annotation": None,
     "translations": {
         "de": {"name": "Mittel", "description": "Mittlere Auswirkung"},
+        "hu": {"name": "Közepes", "description": "Közepes hatás"},
     },
 }
 
@@ -136,6 +148,7 @@ RISK_SCENARIO_RESIDUAL_IMPACT2 = {
     "annotation": None,
     "translations": {
         "de": {"name": "Gering", "description": "Geringe Auswirkung"},
+        "hu": {"name": "Alacsony", "description": "Kis hatás"},
     },
 }
 
@@ -151,6 +164,10 @@ RISK_SCENARIO_RESIDUAL_LEVEL = {
             "name": "Mittel",
             "description": "Risiko mit Behandlungsbedarf innerhalb von 2 Jahren",
         },
+        "hu": {
+            "name": "Közepes",
+            "description": "2 éven belül csökkentést igénylő kockázat",
+        },
     },
 }
 RISK_SCENARIO_RESIDUAL_LEVEL2 = {
@@ -162,6 +179,7 @@ RISK_SCENARIO_RESIDUAL_LEVEL2 = {
     "annotation": None,
     "translations": {
         "de": {"name": "Gering", "description": "Akzeptables Risiko"},
+        "hu": {"name": "Alacsony", "description": "elfogadható kockázat"},
     },
 }
 RISK_SCENARIO_TREATMENT_STATUS = ("accept", "accept")
@@ -384,7 +402,12 @@ class TestRiskScenariosAuthenticated:
                 },
                 "assets": [{"id": str(asset.id), "str": asset.name}],
                 "applied_controls": [
-                    {"id": str(applied_controls.id), "str": applied_controls.name}
+                    {
+                        "id": str(applied_controls.id),
+                        "str": applied_controls.name,
+                        "eta": applied_controls.eta,
+                        "status": applied_controls.status,
+                    }
                 ],
             },
             user_group=test.user_group,

@@ -80,7 +80,8 @@
 		type="date"
 		{form}
 		field="task_date"
-		label={m.date()}
+		label={m.dueDate()}
+		helpText={m.dueDateHelpText()}
 		cacheLock={cacheLocks['task_date']}
 		bind:cachedValue={formDataCache['task_date']}
 	/>

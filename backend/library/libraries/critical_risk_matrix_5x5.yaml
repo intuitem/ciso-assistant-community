@@ -3,7 +3,7 @@ locale: en
 ref_id: critical_5x5
 name: Critical risk matrix 5x5
 description: Critical risk matrix 5x5
-version: 3
+version: 4
 publication_date: 2024-03-02
 provider: intuitem
 packager: intuitem
@@ -14,6 +14,9 @@ translations:
   de:
     name: Kritische Risikomatrix 5x5
     description: Kritische Risikomatrix 5x5
+  hu:
+    name: 5×5-ös kritikus kockázati mátrix
+    description: 5×5-ös kritikus kockázati mátrix
 objects:
   risk_matrix:
     - urn: urn:intuitem:risk:matrix:critical_risk_matrix_5x5
@@ -27,6 +30,9 @@ objects:
         de:
           name: Kritische Risikomatrix 5x5
           description: Kritische Risikomatrix 5x5
+        hu:
+          name: kritikus 5×5
+          description: 5×5-ös kritikus kockázati mátrix
       probability:
         - abbreviation: VL
           name: Very Low
@@ -39,6 +45,9 @@ objects:
             de:
               name: Sehr gering
               description: Sehr seltenes Ereignis
+            hu:
+              name: Nagyon alacsony
+              description: Nagyon ritka esemény
         - abbreviation: L
           name: Low
           description: Unfrequent event
@@ -50,6 +59,9 @@ objects:
             de:
               name: Gering
               description: Seltenes Ereignis
+            hu:
+              name: Alacsony
+              description: Ritka esemény
         - abbreviation: M
           name: Medium
           description: Occasional event
@@ -61,6 +73,9 @@ objects:
             de:
               name: Mittel
               description: Gelegentliches Ereignis
+            hu:
+              name: Közepes
+              description: Időnként előforduló esemény
         - abbreviation: H
           name: High
           description: Frequent event
@@ -72,6 +87,9 @@ objects:
             de:
               name: Hoch
               description: Häufiges Ereignis
+            hu:
+              name: Magas
+              description: Gyakori esemény
         - abbreviation: VH
           name: Very High
           description: Very frequent event
@@ -83,6 +101,9 @@ objects:
             de:
               name: Sehr hoch
               description: Sehr häufiges Ereignis
+            hu:
+              name: Nagyon magas
+              description: Nagyon gyakori esemény
       impact:
         - abbreviation: VL
           name: Very Low
@@ -95,6 +116,9 @@ objects:
             de:
               name: Sehr gering
               description: Sehr geringe Auswirkung
+            hu:
+              name: Nagyon alacsony
+              description: Nagyon kis hatás
         - abbreviation: L
           name: Low
           description: Low impact
@@ -106,6 +130,9 @@ objects:
             de:
               name: Gering
               description: Geringe Auswirkung
+            hu:
+              name: Alacsony
+              description: Kis hatás
         - abbreviation: M
           name: Medium
           description: Medium impact
@@ -117,6 +144,9 @@ objects:
             de:
               name: Mittel
               description: Mittlere Auswirkung
+            hu:
+              name: Közepes
+              description: Közepes hatás
         - abbreviation: H
           name: High
           description: High impact
@@ -128,6 +158,9 @@ objects:
             de:
               name: Hoch
               description: Hohe Auswirkung
+            hu:
+              name: Magas
+              description: Nagy hatás
         - abbreviation: VH
           name: Very High
           description: Very high impact
@@ -139,6 +172,9 @@ objects:
             de:
               name: Sehr hoch
               description: Sehr hohe Auswirkung
+            hu:
+              name: Nagyon magas
+              description: Nagyon nagy hatás
       risk:
         - abbreviation: VL
           name: Very Low
@@ -151,6 +187,9 @@ objects:
             de:
               name: Sehr gering
               description: Vernachlässigbares Risiko
+            hu:
+              name: Nagyon alacsony
+              description: elhanyagolható kockázat
         - abbreviation: L
           name: Low
           description: acceptable risk
@@ -162,6 +201,9 @@ objects:
             de:
               name: Gering
               description: Akzeptables Risiko
+            hu:
+              name: Alacsony
+              description: elfogadható kockázat
         - abbreviation: M
           name: Medium
           description: risk requiring mitigation within 2 years
@@ -173,6 +215,9 @@ objects:
             de:
               name: Mittel
               description: Risiko mit Behandlungsbedarf innerhalb von 2 Jahren
+            hu:
+              name: Közepes
+              description: 2 éven belül csökkentést igénylő kockázat
         - abbreviation: H
           name: High
           description: risk requiring mitigation within 6 months
@@ -184,6 +229,9 @@ objects:
             de:
               name: Hoch
               description: Risiko mit Behandlungsbedarf innerhalb von 6 Monaten
+            hu:
+              name: Magas
+              description: 6 hónapon belül csökkentést igénylő kockázat
         - abbreviation: VH
           name: Very High
           description: unacceptable risk
@@ -195,6 +243,9 @@ objects:
             de:
               name: Sehr hoch
               description: Inakzeptables Risiko
+            hu:
+              name: Nagyon magas
+              description: elfogadhatatlan kockázat
       grid:
         - - 0
           - 0

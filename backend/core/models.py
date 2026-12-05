@@ -4408,7 +4408,12 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
         reference_controls = []
         for control in _reference_controls:
             reference_controls.append(
-                {"str": control.display_long, "urn": control.urn, "id": str(control.id)}
+                {
+                    "str": control.display_long,
+                    "display_short": control.display_short,
+                    "urn": control.urn,
+                    "id": str(control.id),
+                }
             )
         return reference_controls
 
@@ -9248,6 +9253,11 @@ class RiskScenario(
         ),
     )
 
+    target_treatment_date = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name=_("Target treatment date"),
+    )
     treatment = models.CharField(
         max_length=20,
         choices=TREATMENT_OPTIONS,
@@ -14436,7 +14446,12 @@ auditlog.register(
 )
 auditlog.register(
     RequirementAssessment,
-    m2m_fields={"applied_controls"},
+    m2m_fields={"applied_controls", "evidences"},
+    exclude_fields=common_exclude,
+)
+auditlog.register(
+    Answer,
+    m2m_fields={"selected_choices"},
     exclude_fields=common_exclude,
 )
 auditlog.register(

@@ -549,6 +549,22 @@ class TestUserPrivilegeEscalationGuards:
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert not User.objects.filter(email="preloaded@tests.com").exists()
 
+    def test_admin_can_grant_groups_on_create(self, escalation_env):
+        env = escalation_env
+
+        response = env.admin_client.post(
+            reverse("users-list"),
+            {
+                "email": "grouped@tests.com",
+                "user_groups": [str(env.reader_group.id)],
+            },
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, response.content
+        created = User.objects.get(email="grouped@tests.com")
+        assert created.user_groups.filter(pk=env.reader_group.pk).exists()
+
     def test_user_manager_cannot_strip_admin_group(self, escalation_env):
         env = escalation_env
         target = User.objects.create_user("other.admin@tests.com", is_published=True)
