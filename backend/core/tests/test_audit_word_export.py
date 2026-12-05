@@ -364,9 +364,10 @@ class TestAuditWordExport:
         assert response.json() == {"error": code}
 
     @pytest.mark.usefixtures("media_root")
-    def test_word_report_falls_back_when_custom_template_file_is_missing(
+    def test_word_report_fails_when_custom_template_file_is_missing(
         self, admin_client: APIClient, audit: ComplianceAssessment
     ) -> None:
+        # No silent fallback: the override may withhold what the default prints.
         custom = self._upload_custom_template(b"")
         custom.file.storage.delete(custom.file.name)
 
@@ -375,8 +376,7 @@ class TestAuditWordExport:
         )
         response = admin_client.get(url)
 
-        assert response.status_code == status.HTTP_200_OK
-        assert zipfile.is_zipfile(io.BytesIO(_read_streaming(response)))
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
 
     def test_word_report_empty_audit(self, admin_client, audit):
         """Export must not crash when no requirement assessments exist."""

@@ -484,6 +484,17 @@ export const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
+export const ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'entity-assessments/assignment_status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'assignmentStatus',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
 
 export const REQUIREMENT_ASSESSMENT_RESULT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
@@ -2077,8 +2088,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['createdAt', 'updatedAt'],
-			body: ['created_at', 'updated_at']
+			head: ['assets', 'createdAt', 'updatedAt'],
+			body: ['assets', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2761,13 +2772,14 @@ export const listViewFields = {
 			'folder'
 		],
 		optionalFields: {
-			head: ['ref_id', 'perimeter', 'expiryDate', 'filteringLabels'],
-			body: ['ref_id', 'perimeter', 'expiry_date', 'filtering_labels']
+			head: ['ref_id', 'perimeter', 'authors', 'expiryDate', 'filteringLabels'],
+			body: ['ref_id', 'perimeter', 'authors', 'expiry_date', 'filtering_labels']
 		},
 		filters: {
 			perimeter: PERIMETER_FILTER,
 			entity: ENTITY_FILTER,
 			status: COMPLIANCE_ASSESSMENT_STATUS_FILTER,
+			assignment_status: ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER,
 			conclusion: ENTITY_ASSESSMENT_CONCLUSION_FILTER,
 			due_date: dateFilter('due_date'),
 			expiry_date: dateFilter('expiry_date'),
@@ -4547,6 +4559,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			optionsEndpoint: 'actors',
 			multiSelect: true
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'risk-assessments': [
@@ -4719,6 +4732,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			icon: 'fa-solid fa-folder',
 			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'security-exceptions': [

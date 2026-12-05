@@ -96,6 +96,7 @@ def setup(db):
             codename__in=[
                 "view_folder",
                 "view_complianceassessment",
+                "view_compliance_assessment_full",
                 "view_requirementassessment",
                 "view_evidence",
                 "view_appliedcontrol",

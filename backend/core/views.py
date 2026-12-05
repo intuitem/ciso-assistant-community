@@ -2,6 +2,7 @@ from django.db.utils import IntegrityError, OperationalError, ProgrammingError
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Alignment, Font
+import contextlib
 import csv
 import functools
 import hashlib
@@ -217,6 +218,8 @@ from core.serializers import (
     full_user_view_folder_ids,
 )
 from core.utils import (
+    DEFAULT_VISIBILITY,
+    THIRD_PARTY_VISIBILITY,
     duration_day_unit,
     build_answers_dict,
     escape_excel_formula,
@@ -5134,6 +5137,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "CSF Function",
             "Priority",
             "Status",
+            "Progress (%)",
             "ETA",
             "Expiry date",
             "Effort",
@@ -5153,6 +5157,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 item.get("csf_function"),
                 item.get("priority"),
                 item.get("status"),
+                item.get("progress_field"),
                 item.get("eta"),
                 item.get("expiry_date"),
                 item.get("effort"),
@@ -6701,6 +6706,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 "label": "status",
                 "format": lambda v: "" if v == "--" else (v or ""),
             },
+            "progress": {"source": "progress_field", "label": "progress"},
             "start_date": {"source": "start_date", "label": "start_date"},
             "eta": {"source": "eta", "label": "eta"},
             "expiry_date": {"source": "expiry_date", "label": "expiry_date"},
@@ -7964,6 +7970,7 @@ class ActionPlanBudgetOverview:
         folder_counts: dict = {}
         total_annual_cost = 0.0
         count_with_cost = 0
+        progress_total = 0
         # Raw sums per build/run (cost vs man-days), not amortized/rate-converted
         build_fixed_total = 0.0
         build_days_total = 0.0
@@ -7976,6 +7983,7 @@ class ActionPlanBudgetOverview:
             if cost > 0:
                 count_with_cost += 1
             total_annual_cost += cost
+            progress_total += ctrl.progress_field or 0
 
             if ctrl.cost:
                 build_cost = ctrl.cost.get("build", {})
@@ -8122,6 +8130,8 @@ class ActionPlanBudgetOverview:
         return {
             "count": count,
             "count_with_cost": count_with_cost,
+            # Plain mean of the controls' progress; null when the plan is empty.
+            "average_progress": round(progress_total / count, 1) if count else None,
             "total_annual_cost": round(total_annual_cost, 2),
             "total_annual_cost_display": fmt(round(total_annual_cost, 2)),
             "currency": currency,
@@ -8313,7 +8323,10 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
                 Prefetch(
                     "requirement_assessments",
                     queryset=RequirementAssessment.objects.filter(
-                        compliance_assessment_id=pk
+                        compliance_assessment_id=pk,
+                        id__in=RoleAssignment.get_viewable_object_ids(
+                            self.request.user, RequirementAssessment
+                        ),
                     ),
                 ),
             )
@@ -8336,6 +8349,12 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
             raise PermissionDenied()
 
         compliance_assessment = ComplianceAssessment.objects.get(id=compliance_id)
+        if not is_field_visible_to(
+            compliance_assessment,
+            "evidences",
+            audit_reader_role(self.request.user, compliance_assessment),
+        ):
+            return Evidence.objects.none()
 
         # Get visible evidences to filter result
         viewable_evidences = RoleAssignment.get_viewable_object_ids(
@@ -8350,7 +8369,10 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
             )
         ).prefetch_related("evidences")
         requirement_assessments = RequirementAssessment.objects.filter(
-            compliance_assessment=compliance_assessment
+            compliance_assessment=compliance_assessment,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                self.request.user, RequirementAssessment
+            ),
         ).prefetch_related(
             "evidences",
             Prefetch("applied_controls", queryset=viewable_applied_controls),
@@ -8374,7 +8396,7 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
         # compliance assessment or its requirement assessments
         task_templates = TaskTemplate.objects.filter(
             Q(compliance_assessments=compliance_assessment)
-            | Q(requirement_assessments__compliance_assessment=compliance_assessment),
+            | Q(requirement_assessments__in=requirement_assessments),
             id__in=RoleAssignment.get_viewable_object_ids(
                 self.request.user, TaskTemplate
             ),
@@ -8425,6 +8447,40 @@ class RiskAssessmentActionPlanList(ActionPlanList):
 class ComplianceAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, ComplianceAssessmentActionPlanList
 ):
+    def get(self, request, *args, **kwargs):
+        qs = self.filter_queryset(self.get_queryset())
+        return Response(self.compute_budget_overview(qs, request.user))
+
+
+class FindingsAssessmentActionPlanBudgetOverview(
+    ActionPlanBudgetOverview, ActionPlanList
+):
+    """Overview of a findings assessment's action plan: the controls linked to its findings.
+
+    Mirrors the `findings_assessments` filter of the applied controls list, which
+    feeds the action plan table of that page.
+    """
+
+    serializer_class = ActionPlanSerializer
+
+    def get_queryset(self):
+        """RBAC not automatic as we don't inherit from BaseModelViewSet -> enforce it explicitly"""
+        findings_assessment_id = self.kwargs["pk"]
+        if not RoleAssignment.is_object_readable(
+            self.request.user, FindingsAssessment, findings_assessment_id
+        ):
+            raise PermissionDenied()
+        viewable = RoleAssignment.get_viewable_object_ids(
+            self.request.user, AppliedControl
+        )
+        return (
+            AppliedControl.objects.filter(
+                findings__findings_assessment=findings_assessment_id
+            )
+            .distinct()
+            .filter(id__in=viewable)
+        )
+
     def get(self, request, *args, **kwargs):
         qs = self.filter_queryset(self.get_queryset())
         return Response(self.compute_budget_overview(qs, request.user))
@@ -15616,21 +15672,27 @@ class ComplianceAssessmentViewSet(
             )
 
         # Custom overrides support any language; auto-generated strings only en/fr.
+        # An override in another language beats the default, as in the PDF: it may
+        # withhold what the default prints, so failing to load it is an error.
+        customs = CustomWordTemplate.objects.filter(
+            template_key="audit_report", is_active=True
+        ).exclude(file="")
+        custom = (
+            customs.filter(language=user_lang).first()
+            or customs.filter(language="en").first()
+            or customs.order_by("language").first()
+        )
         custom_template = None
-        try:
-            custom = CustomWordTemplate.objects.filter(
-                template_key="audit_report",
-                language=user_lang,
-                is_active=True,
-            ).first()
-            if custom and custom.file:
-                custom.file.open("rb")
-                custom_template = DocxTemplate(io.BytesIO(custom.file.read()))
-        except Exception as e:
-            logger.warning(
-                "Failed to load custom Word template, falling back to default",
-                exc_info=e,
-            )
+        if custom:
+            try:
+                with custom.file.open("rb") as f:
+                    custom_template = DocxTemplate(io.BytesIO(f.read()))
+            except Exception as e:
+                logger.warning("Failed to load custom Word template", error=e)
+                return Response(
+                    {"error": "customWordTemplateFailed"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         if custom_template is not None:
             try:
@@ -15813,6 +15875,7 @@ class ComplianceAssessmentViewSet(
                 "CSF Function",
                 "Priority",
                 "Status",
+                "Progress (%)",
                 "ETA",
                 "Expiry date",
                 "Effort",
@@ -15836,6 +15899,7 @@ class ComplianceAssessmentViewSet(
                         item.get("csf_function"),
                         item.get("priority"),
                         item.get("status"),
+                        item.get("progress_field"),
                         item.get("eta"),
                         item.get("expiry_date"),
                         item.get("effort"),
@@ -15918,6 +15982,7 @@ class ComplianceAssessmentViewSet(
                 "csf_function": item.get("csf_function"),
                 "priority": item.get("priority"),
                 "status": item.get("status"),
+                "progress": item.get("progress_field"),
                 "eta": item.get("eta"),
                 "expiry_date": item.get("expiry_date"),
                 "effort": item.get("effort"),
@@ -18965,14 +19030,43 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 "requirement__threats",  # Needed by associated_threats property
             )
         )
-        respondent_folders = get_respondent_scoped_folder_ids(self.request.user)
-        if respondent_folders:
-            user_actors = Actor.get_all_for_user(self.request.user)
-            qs = qs.filter(
-                ~Q(folder_id__in=respondent_folders)
-                | Q(assignments__actor__in=user_actors)
-            ).distinct()
+        # Respondents' rows are scoped by the IAM (respondent_hidden_rows).
         return qs
+
+    def filter_queryset(self, queryset):
+        # A filter or sort on a field hidden from the respondent would reveal it.
+        folders = get_respondent_scoped_folder_ids(self.request.user)
+        audits = ComplianceAssessment.objects.filter(folder_id__in=folders)
+        if audit_ids := self.request.query_params.getlist("compliance_assessment"):
+            # Scoped to these audits: only their visibility matters.
+            valid_ids = []
+            for audit_id in audit_ids:
+                with contextlib.suppress(ValueError):
+                    valid_ids.append(UUID(audit_id))
+            audits = audits.filter(id__in=valid_ids)
+        if folders and audits.exists():
+            hidden = {
+                field
+                for field in {
+                    *DEFAULT_VISIBILITY,
+                    *THIRD_PARTY_VISIBILITY,
+                    "is_score_overridden",
+                }
+                for audit in audits.only("id", "field_visibility")
+                if not is_field_visible_to(audit, field, "respondent")
+            }
+            params = self.request._request.GET.copy()
+            for key in list(params):
+                if key.split("__")[0] in hidden:
+                    del params[key]
+            if "ordering" in params:
+                params["ordering"] = ",".join(
+                    term
+                    for term in map(str.strip, params["ordering"].split(","))
+                    if term.lstrip("-").split("__")[0] not in hidden
+                )
+            self.request._request.GET = params
+        return super().filter_queryset(queryset)
 
     def paginate_queryset(self, queryset):
         page = super().paginate_queryset(queryset)

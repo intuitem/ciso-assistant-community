@@ -661,6 +661,7 @@ export const VISIBILITY_FIELDS = [
 	'task_templates',
 	'evidences',
 	'observation',
+	'audit_observation',
 	'comments'
 ] as const;
 

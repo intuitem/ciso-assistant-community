@@ -4607,6 +4607,8 @@
 	"controlsWithCostData": "Maliyet verisi olan kontroller",
 	"noCostDataAvailable": "Bütçe genel bakışını görmek için uygulanan kontrollere maliyet ekleyin",
 	"budgetOverviewHint": "Kontrol durumuna göre maliyet dağılımı. Maliyet verisi olan {y} kontrolden {x} tanesine dayanır.",
+	"actionPlanProgress": "Eylem planı ilerlemesi",
+	"actionPlanProgressHint": "Bu eylem planındaki kontrollerin ortalama ilerlemesi.",
 	"totalControls": "Toplam kontrol",
 	"controlsByStatus": "Duruma göre",
 	"controlsByPriority": "Önceliğe göre",
