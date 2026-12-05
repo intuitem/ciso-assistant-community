@@ -8685,5 +8685,16 @@
 	"dataImportNoLongerFits": "Diese Zuordnung passt nicht mehr zur Datei: Datei erneut einlesen.",
 	"dataImportNotAllowedSave": "Sie dürfen keine Zuordnungen speichern.",
 	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
-	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren",
+	"missesTargetTreatmentDate": "Zieltermin der Behandlung verfehlt",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Maßnahme verfehlt den Zieltermin der Behandlung",
+				"countPlural=other": "{count} Maßnahmen verfehlen den Zieltermin der Behandlung"
+			},
+			"selectors": ["countPlural"]
+		}
+	]
 }
