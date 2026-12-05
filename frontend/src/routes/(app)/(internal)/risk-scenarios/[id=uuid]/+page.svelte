@@ -514,8 +514,9 @@
 
 	{#snippet riskEquation(proba: RiskValue, impact: RiskValue, level: RiskValue, levelLabel: string)}
 		<div class="flex flex-row flex-wrap items-end gap-3">
-			<p class="flex flex-col">
-				<span class="text-sm font-semibold text-surface-400-600">{m.probability()}</span>
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600">{m.probability()}</span
+				>
 				<span
 					class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 						probaColors,
@@ -527,8 +528,8 @@
 				</span>
 			</p>
 			<i class="fa-solid fa-xmark mb-1.5"></i>
-			<p class="flex flex-col">
-				<span class="text-sm font-semibold text-surface-400-600">{m.impact()}</span>
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600">{m.impact()}</span>
 				<span
 					class="inline-block text-xs font-semibold text-center px-2 py-1 rounded min-w-16 {levelBadge(
 						impactColors,
@@ -540,8 +541,8 @@
 				</span>
 			</p>
 			<i class="fa-solid fa-equals mb-1.5"></i>
-			<p class="flex flex-col">
-				<span class="text-sm font-semibold text-surface-400-600 whitespace-nowrap"
+			<p class="flex flex-col items-stretch">
+				<span class="text-sm text-center font-semibold text-surface-400-600 whitespace-nowrap"
 					>{levelLabel}</span
 				>
 				<span
@@ -584,6 +585,7 @@
 				m.currentRiskLevel()
 			)}
 		</div>
+		<hr class="my-2" />
 		<p class="text-sm font-semibold text-surface-400-600">{m.existingControls()}</p>
 		<ModelTable
 			source={data.tables['risk_scenarios_e']}
@@ -606,6 +608,7 @@
 				m.residualRiskLevel()
 			)}
 		</div>
+		<hr class="my-2" />
 		<p class="text-sm font-semibold text-surface-400-600">{m.extraAppliedControls()}</p>
 		<ModelTable
 			source={data.tables['risk_scenarios']}
