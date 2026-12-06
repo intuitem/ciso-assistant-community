@@ -6,7 +6,7 @@ description: Requirements from article 21 of directive 2022/2555 of the european
   and of the council of 14 December 2022 on measures for a high common level of cybersecurity
   across the Union.
 copyright: European law
-version: 3
+version: 4
 publication_date: 2024-02-11
 provider: EU
 packager: intuitem
@@ -34,6 +34,13 @@ translations:
       n, por la que se modifican el Reglamento (UE) n.o 910/2014 y la Directiva (UE)\
       \ 2018/1972 y por la que se deroga la Directiva (UE) 2016/1148 (Directiva SRI\
       \ 2)"
+  hu:
+    name: NIS 2 irányelv
+    description: 'A 21. cikk követelményei: Az Európai Parlament és a Tanács (EU)
+      2022/2555 irányelve (2022. december 14.) az Unió egész területén egységesen
+      magas szintű kiberbiztonságot biztosító intézkedésekről, valamint a 910/2014/EU
+      rendelet és az (EU) 2018/1972 irányelv módosításáról és az (EU) 2016/1148 irányelv
+      hatályon kívül helyezéséről (NIS 2 irányelv).'
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 - urn:intuitem:risk:library:mitre-attack
@@ -70,6 +77,13 @@ objects:
           \ toda la Uni\xF3n, por la que se modifican el Reglamento (UE) n.o 910/2014\
           \ y la Directiva (UE) 2018/1972 y por la que se deroga la Directiva (UE)\
           \ 2016/1148 (Directiva SRI 2)"
+      hu:
+        name: NIS 2 irányelv
+        description: 'A 21. cikk követelményei: Az Európai Parlament és a Tanács (EU)
+          2022/2555 irányelve (2022. december 14.) az Unió egész területén egységesen
+          magas szintű kiberbiztonságot biztosító intézkedésekről, valamint a 910/2014/EU
+          rendelet és az (EU) 2018/1972 irányelv módosításáról és az (EU) 2016/1148
+          irányelv hatályon kívül helyezéséről (NIS 2 irányelv).'
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:nis2-directive:node2
       assessable: false
@@ -87,6 +101,9 @@ objects:
         es:
           name: "Art\xEDculo 21"
           description: "Medidas para la gesti\xF3n de riesgos de ciberseguridad"
+        hu:
+          name: 21. cikk
+          description: A kiberbiztonsági kockázatkezelési intézkedések
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.1
       assessable: true
       depth: 2
@@ -128,6 +145,15 @@ objects:
             \ dichas entidades en sus operaciones o en la prestaci\xF3n de sus servicios\
             \ y prevenir o minimizar las repercusiones de los incidentes en los destinatarios\
             \ de sus servicios y en otros servicios."
+        hu:
+          name: null
+          description: A tagállamok biztosítják, hogy az alapvető és fontos szervezetek
+            megfelelő és arányos technikai, operatív és szervezési intézkedéseket
+            hozzanak annak érdekében, hogy kezeljék azokat a kockázatokat, amelyek
+            a működésük vagy szolgáltatásaik nyújtása során használt hálózati és információs
+            rendszerek biztonságát fenyegetik, és megelőzzék vagy minimalizálják az
+            eseményeknek a szolgáltatásaik igénybe vevőire és más szolgáltatásokra
+            gyakorolt hatásait.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.1.sp2
       assessable: true
       depth: 3
@@ -173,6 +199,16 @@ objects:
             n de la entidad a los riesgos, el tama\xF1o de la entidad y la probabilidad\
             \ de que se produzcan incidentes y su gravedad, incluidas sus repercusiones\
             \ sociales y econ\xF3micas."
+        hu:
+          name: null
+          description: Figyelembe véve a legkorszerűbb és adott esetben a vonatkozó
+            európai és nemzetközi szabványokat, valamint a végrehajtás költségeit,
+            az első albekezdésben említett intézkedéseknek biztosítaniuk kell a hálózati
+            és információs rendszerek biztonságának a felmerülő kockázatoknak megfelelő
+            szintjét. Ezen intézkedések arányosságának értékelésekor megfelelően figyelembe
+            kell venni a szervezet kockázatoknak való kitettségének mértékét, a szervezet
+            méretét és az események előfordulásának valószínűségét, valamint azok
+            súlyosságát, beleértve társadalmi és gazdasági hatásukat is.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2
       assessable: true
       depth: 2
@@ -202,6 +238,12 @@ objects:
             \ los sistemas de redes y de informaci\xF3n y el entorno f\xEDsico de\
             \ dichos sistemas frente a incidentes, e incluir\xE1n al menos los siguientes\
             \ elementos:"
+        hu:
+          name: null
+          description: 'Az (1) bekezdésben említett intézkedéseknek egy minden veszélyre
+            kiterjedő megközelítésen kell alapulniuk, amelynek célja a hálózati és
+            információs rendszerek, valamint e rendszerek fizikai környezetének védelme
+            az eseményekkel szemben, és legalább a következőket kell magukban foglalniuk:'
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.a
       assessable: true
       depth: 3
@@ -221,6 +263,10 @@ objects:
           name: null
           description: "las pol\xEDticas de seguridad de los sistemas de informaci\xF3\
             n y an\xE1lisis de riesgos;"
+        hu:
+          name: null
+          description: kockázatelemzési és az informatikai rendszerek biztonságára
+            vonatkozó szabályzatok;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.b
       assessable: true
       depth: 3
@@ -237,6 +283,9 @@ objects:
         es:
           name: null
           description: "la gesti\xF3n de incidentes;"
+        hu:
+          name: null
+          description: eseménykezelés;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.c
       assessable: true
       depth: 3
@@ -258,6 +307,10 @@ objects:
           description: "la continuidad de las actividades, como la gesti\xF3n de copias\
             \ de seguridad y la recuperaci\xF3n en caso de cat\xE1strofe, y la gesti\xF3\
             n de crisis;"
+        hu:
+          name: null
+          description: üzletmenet-folytonosság, például tartalékrendszerek kezelése,
+            valamint katasztrófa utáni helyreállítás és válságkezelés;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.d
       assessable: true
       depth: 3
@@ -283,6 +336,11 @@ objects:
           description: la seguridad de la cadena de suministro, incluidos los aspectos
             de seguridad relativos a las relaciones entre cada entidad y sus proveedores
             o prestadores de servicios directos;
+        hu:
+          name: null
+          description: az ellátási lánc biztonsága, ideértve az egyes szervezetek
+            és közvetlen beszállítóik vagy szolgáltatóik közötti kapcsolatok biztonságával
+            kapcsolatos szempontokat;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.e
       assessable: true
       depth: 3
@@ -306,6 +364,11 @@ objects:
           description: "la seguridad en la adquisici\xF3n, el desarrollo y el mantenimiento\
             \ de sistemas de redes y de informaci\xF3n, incluida la gesti\xF3n y divulgaci\xF3\
             n de las vulnerabilidades;"
+        hu:
+          name: null
+          description: biztonság a hálózati és információs rendszerek beszerzésében,
+            fejlesztésében és karbantartásában, beleértve a sérülékenységek kezelését
+            és közzétételét;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.f
       assessable: true
       depth: 3
@@ -327,6 +390,10 @@ objects:
           name: null
           description: "las pol\xEDticas y los procedimientos para evaluar la eficacia\
             \ de las medidas para la gesti\xF3n de riesgos de ciberseguridad;"
+        hu:
+          name: null
+          description: szabályzatok és eljárások a kiberbiztonsági kockázatkezelési
+            intézkedések hatékonyságának értékelésére;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.g
       assessable: true
       depth: 3
@@ -346,6 +413,9 @@ objects:
           name: null
           description: "las pr\xE1cticas b\xE1sicas de ciberhigiene y formaci\xF3\
             n en ciberseguridad;"
+        hu:
+          name: null
+          description: alapvető kiberhigiéniai gyakorlatok és kiberbiztonsági képzés;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.h
       assessable: true
       depth: 3
@@ -366,6 +436,10 @@ objects:
           name: null
           description: "las pol\xEDticas y procedimientos relativos a la utilizaci\xF3\
             n de criptograf\xEDa y, en su caso, de cifrado;"
+        hu:
+          name: null
+          description: a kriptográfia és adott esetben a titkosítás használatára vonatkozó
+            szabályzatok és eljárások;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.i
       assessable: true
       depth: 3
@@ -385,6 +459,10 @@ objects:
           name: null
           description: "la seguridad de los recursos humanos, las pol\xEDticas de\
             \ control de acceso y la gesti\xF3n de activos;"
+        hu:
+          name: null
+          description: humánerőforrás-biztonság, hozzáférés-ellenőrzési szabályzatok
+            és eszközgazdálkodás;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.j
       assessable: true
       depth: 3
@@ -413,6 +491,12 @@ objects:
             \ de autenticaci\xF3n continua, comunicaciones de voz, v\xEDdeo y texto\
             \ seguras y sistemas seguros de comunicaciones de emergencia en la entidad,\
             \ cuando proceda."
+        hu:
+          name: null
+          description: adott esetben többtényezős hitelesítési vagy folyamatos hitelesítési
+            megoldások, biztonságos hang-, video- és szöveges kommunikáció, valamint
+            biztonságos vészhelyzeti kommunikációs rendszerek használata a szervezeten
+            belül.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.3
       assessable: false
       depth: 2
@@ -470,6 +554,19 @@ objects:
             \ evaluaciones coordinadas de los riesgos de seguridad de las cadenas\
             \ de suministro cr\xEDticas realizadas de conformidad con el art\xEDculo\
             \ 22, apartado 1."
+        hu:
+          name: null
+          description: A tagállamok biztosítják, hogy a szervezetek – amikor azt mérlegelik,
+            hogy az e cikk (2) bekezdésének d) pontjában említett intézkedések közül
+            melyek megfelelők – figyelembe vegyék az egyes közvetlen beszállítókra
+            és szolgáltatókra jellemző sérülékenységeket, valamint a beszállítóik
+            és szolgáltatóik termékeinek és kiberbiztonsági gyakorlatainak – többek
+            között biztonságos fejlesztési eljárásaiknak – az általános minőségét.
+            A tagállamok biztosítják továbbá, hogy a szervezetek – amikor azt mérlegelik,
+            hogy az említett pontban említett intézkedések közül melyek megfelelők
+            – kötelesek legyenek figyelembe venni a 22. cikk (1) bekezdésének megfelelően
+            a kritikus ellátási láncok vonatkozásában elvégzett összehangolt biztonsági
+            kockázatértékelések eredményeit.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.4
       assessable: false
       depth: 2
@@ -498,6 +595,12 @@ objects:
             \ constate que no cumple las medidas previstas en el apartado 2, adopte,\
             \ sin demora indebida, todas las medidas correctoras apropiadas y proporcionadas\
             \ necesarias."
+        hu:
+          name: null
+          description: A tagállamok biztosítják, hogy az a szervezet, amely megállapítja,
+            hogy nem felel meg a (2) bekezdésben előírt intézkedéseknek, indokolatlan
+            késedelem nélkül meghozza az összes szükséges, megfelelő és arányos korrekciós
+            intézkedést.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.5
       assessable: false
       depth: 2
@@ -606,3 +709,31 @@ objects:
             \ con el art\xEDculo 14, apartado 4, letra e).\n\nDichos actos de ejecuci\xF3\
             n se adoptar\xE1n de conformidad con el procedimiento de examen a que\
             \ se refiere el art\xEDculo 39, apartado 2."
+        hu:
+          name: null
+          description: '2024. október 17-ig a Bizottság végrehajtási jogi aktusokat
+            fogad el, amelyekben meghatározza a (2) bekezdésben említett intézkedések
+            technikai és módszertani követelményeit a DNS-szolgáltatók, a legfelső
+            szintű doménnév-nyilvántartók, a felhőszolgáltatók, az adatközpont-szolgáltatók,
+            a tartalomszolgáltató hálózati szolgáltatók, az irányított szolgáltatók,
+            az irányított biztonsági szolgáltatók, az online piacterek, az online
+            keresőprogramok és a közösségimédia-szolgáltatási platformok szolgáltatói,
+            valamint a bizalmi szolgáltatók tekintetében.
+
+
+            A Bizottság végrehajtási jogi aktusokat fogadhat el, amelyekben az e bekezdés
+            első albekezdésében említettektől eltérő alapvető és fontos szervezetek
+            tekintetében meghatározza a (2) bekezdésben említett intézkedések technikai
+            és módszertani követelményeit, valamint szükség esetén ágazati követelményeit.
+
+
+            Az e bekezdés első és második albekezdésében említett végrehajtási jogi
+            aktusok előkészítése során a Bizottság a lehető legnagyobb mértékben követi
+            az európai és nemzetközi szabványokat, valamint a vonatkozó műszaki előírásokat.
+            A Bizottság a 14. cikk (4) bekezdésének e) pontjával összhangban megosztja
+            a szakértelmet és együttműködik az együttműködési csoporttal és az ENISA-val
+            a végrehajtási jogi aktusok tervezetével kapcsolatban.
+
+
+            Ezeket a végrehajtási jogi aktusokat a 39. cikk (2) bekezdésében említett
+            vizsgálóbizottsági eljárás keretében kell elfogadni.'
