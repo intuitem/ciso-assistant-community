@@ -7306,9 +7306,9 @@ objects:
             \ eljárás"
           description:
             "A digitális bizonyítékok gyűjtése, megőrzése, elemzése és\
-            \ az eredmények jelentése a biztonsági incidensek alatt és után.\nFelügyeleti\
-            \ lánc, a bizonyítékok integritása és eredete, eszközök, egyeztetés a\
-            \ jogi területtel és a hatóságokkal."
+            \ az eredmények jelentése a biztonsági incidensek alatt és után.\nA bizonyítékok\
+            \ felügyeleti lánca (chain of custody), integritása és eredete, eszközök,\
+            \ egyeztetés a jogi területtel és a hatóságokkal."
     - urn: urn:intuitem:risk:function:doc-pol:proc.tlpt
       ref_id: PROC.TLPT
       name: Threat-Led Penetration Testing (TLPT) procedure
