@@ -8547,5 +8547,10 @@
 	"showAllControls": "Alle Maßnahmen anzeigen",
 	"resetStatus": "Status zurücksetzen",
 	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren untergeordnete Knoten und so weiter.",
-	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
+	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren.",
+	"auditObservation": "Gesamtbeobachtung des Audits",
+	"linkExistingAudit": "Bestehendes Audit verknüpfen",
+	"linkExistingAuditHelpText": "Aufgeführt werden nur Audits, die noch nicht mit einem Drittanbieter verknüpft sind. Das Audit wechselt in den Arbeitsbereich dieses Drittanbieters, verlässt seinen bisherigen Bereich und verliert seinen Perimeter.",
+	"saveAndReturn": "Speichern und zurück",
+	"unverifiedOption": "{value} (nicht verifiziert)"
 }
