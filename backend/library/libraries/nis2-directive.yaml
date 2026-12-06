@@ -152,7 +152,7 @@ objects:
             hozzanak annak érdekében, hogy kezeljék azokat a kockázatokat, amelyek
             a működésük vagy szolgáltatásaik nyújtása során használt hálózati és információs
             rendszerek biztonságát fenyegetik, és megelőzzék vagy minimalizálják az
-            eseményeknek a szolgáltatásaik igénybe vevőire és más szolgáltatásokra
+            incidenseknek a szolgáltatásaik igénybe vevőire és más szolgáltatásokra
             gyakorolt hatásait.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.1.sp2
       assessable: true
@@ -207,7 +207,7 @@ objects:
             és információs rendszerek biztonságának a felmerülő kockázatoknak megfelelő
             szintjét. Ezen intézkedések arányosságának értékelésekor megfelelően figyelembe
             kell venni a szervezet kockázatoknak való kitettségének mértékét, a szervezet
-            méretét és az események előfordulásának valószínűségét, valamint azok
+            méretét és az incidensek előfordulásának valószínűségét, valamint azok
             súlyosságát, beleértve társadalmi és gazdasági hatásukat is.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2
       assessable: true
@@ -243,7 +243,7 @@ objects:
           description: 'Az (1) bekezdésben említett intézkedéseknek egy minden veszélyre
             kiterjedő megközelítésen kell alapulniuk, amelynek célja a hálózati és
             információs rendszerek, valamint e rendszerek fizikai környezetének védelme
-            az eseményekkel szemben, és legalább a következőket kell magukban foglalniuk:'
+            az incidensekkel szemben, és legalább a következőket kell magukban foglalniuk:'
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.a
       assessable: true
       depth: 3
@@ -285,7 +285,7 @@ objects:
           description: "la gesti\xF3n de incidentes;"
         hu:
           name: null
-          description: eseménykezelés;
+          description: incidenskezelés;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.c
       assessable: true
       depth: 3
