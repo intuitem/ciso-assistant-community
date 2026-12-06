@@ -8552,5 +8552,16 @@
 	"linkExistingAudit": "Bestehendes Audit verknüpfen",
 	"linkExistingAuditHelpText": "Aufgeführt werden nur Audits, die noch nicht mit einem Drittanbieter verknüpft sind. Das Audit wechselt in den Arbeitsbereich dieses Drittanbieters, verlässt seinen bisherigen Bereich und verliert seinen Perimeter.",
 	"saveAndReturn": "Speichern und zurück",
-	"unverifiedOption": "{value} (nicht verifiziert)"
+	"unverifiedOption": "{value} (nicht verifiziert)",
+	"missesTargetTreatmentDate": "Zieltermin der Behandlung verfehlt",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Maßnahme verfehlt den Zieltermin der Behandlung",
+				"countPlural=other": "{count} Maßnahmen verfehlen den Zieltermin der Behandlung"
+			},
+			"selectors": ["countPlural"]
+		}
+	]
 }
