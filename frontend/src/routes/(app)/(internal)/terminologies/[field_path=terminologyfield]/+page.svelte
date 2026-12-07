@@ -3,30 +3,36 @@
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import TerminologyBadge from '#lib/components/TerminologyBadge.svelte';
+	import TerminologyFilterBar from '#lib/components/TerminologyFilterBar.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { canPerformAction } from '#lib/utils/access-control.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import {
+		isFiltering,
+		matchesQuery,
+		normalize,
+		passesFlags,
+		terminologyLabel,
+		type TerminologyFilters,
+		type TerminologyValue
+	} from '#lib/utils/terminology-filters.js';
 	import { m } from '#paraglide/messages.js';
 	import type { PageData } from './$types';
 
-	interface Terminology {
-		id: string;
-		name: string;
-		translated_name?: string;
-		translations?: Record<string, unknown> | null;
-		hexcolor: string;
-		order: number;
-		is_visible: boolean;
-		builtin: boolean;
-	}
+	type Terminology = TerminologyValue;
+
+	type ApiMessage = string | string[];
 
 	interface ApiError {
-		error?: string;
-		detail?: string;
-		name?: string[];
-		hexcolor?: string[];
-		non_field_errors?: string[];
+		error?: ApiMessage;
+		detail?: ApiMessage;
+		name?: ApiMessage;
+		hexcolor?: ApiMessage;
+		non_field_errors?: ApiMessage;
 	}
+
+	const firstMessage = (value: ApiMessage | undefined) =>
+		Array.isArray(value) ? value[0] : value || undefined;
 
 	interface Props {
 		data: PageData;
@@ -52,19 +58,23 @@
 
 	let busy = $state(false);
 	let newName = $state('');
-	let newColor = $state('#f3f4f6');
+	let newColor = $state('#e5e7eb');
 	let dragIndex: number | null = $state(null);
+	let filters: TerminologyFilters = $state({ query: '', origin: 'all', visibility: 'all' });
+
+	let filtering = $derived(isFiltering(filters));
+	let canReorder = $derived(canEdit && !filtering);
+	let shown = $derived(
+		terminologies
+			.map((terminology, index) => ({ terminology, index }))
+			.filter(({ terminology }) => passesFlags(terminology, filters))
+			.filter(({ terminology }) => matchesQuery(terminology, filters.query))
+	);
 
 	// Colours come from the database and reach inline styles: only bare hex gets through.
 	const HEX = /^#[0-9a-fA-F]{6}$/;
 	const FALLBACK = '#94a3b8';
 	const colorOf = (t: Terminology) => (HEX.test(t.hexcolor ?? '') ? t.hexcolor : FALLBACK);
-	const labelOf = (t: Terminology) =>
-		t.translations && Object.keys(t.translations).length
-			? (t.translated_name ?? t.name)
-			: t.builtin
-				? safeTranslate(t.name)
-				: t.name;
 
 	async function callAction(name: string, fields: Record<string, string>): Promise<boolean> {
 		busy = true;
@@ -81,12 +91,11 @@
 				const detail =
 					result.type === 'failure' ? (result.data?.error as ApiError | undefined) : undefined;
 				const message =
-					detail?.error ??
-					detail?.detail ??
-					detail?.name?.[0] ??
-					detail?.hexcolor?.[0] ??
-					detail?.non_field_errors?.[0] ??
-					undefined;
+					firstMessage(detail?.error) ??
+					firstMessage(detail?.detail) ??
+					firstMessage(detail?.name) ??
+					firstMessage(detail?.hexcolor) ??
+					firstMessage(detail?.non_field_errors);
 				toastStore.trigger({
 					message: message ? safeTranslate(String(message)) : m.anErrorOccurred(),
 					background: 'preset-filled-error-500'
@@ -98,6 +107,21 @@
 			await refreshAll();
 			busy = false;
 		}
+	}
+
+	// Uniqueness is on the stored name; labels are what users see, so check both.
+	function nameTaken(candidate: string, exceptId?: string) {
+		const wanted = normalize(candidate);
+		const taken = terminologies.some(
+			(t) => t.id !== exceptId && [terminologyLabel(t), t.name].some((v) => normalize(v) === wanted)
+		);
+		if (taken) {
+			toastStore.trigger({
+				message: m.terminologyNameTaken(),
+				background: 'preset-filled-error-500'
+			});
+		}
+		return taken;
 	}
 
 	function update(t: Terminology, payload: Partial<Terminology>) {
@@ -120,7 +144,7 @@
 
 	async function addValue(event: SubmitEvent) {
 		event.preventDefault();
-		if (!newName.trim()) return;
+		if (!newName.trim() || nameTaken(newName)) return;
 		if (await callAction('create', { name: newName.trim(), hexcolor: newColor })) {
 			newName = '';
 		}
@@ -133,7 +157,6 @@
 	>
 		<div class="flex flex-col gap-1 max-w-2xl">
 			<h1 class="text-2xl font-semibold tracking-tight text-surface-950-50">{data.title}</h1>
-			<code class="w-fit text-xs text-surface-500">{data.fieldPath}</code>
 			<p class="mt-1 text-sm text-surface-600-400">{m.terminologyFieldDescription()}</p>
 		</div>
 		<a
@@ -144,16 +167,25 @@
 		</a>
 	</header>
 
-	<section class="p-6 max-w-4xl" aria-label={data.title}>
+	<section class="flex flex-col gap-4 p-6 max-w-4xl" aria-label={data.title}>
+		{#if terminologies.length > 0}
+			<TerminologyFilterBar bind:filters />
+		{/if}
 		{#if terminologies.length === 0}
-			<p class="mb-3 text-sm text-surface-500">{m.noTerminologyValues()}</p>
+			<p class="text-sm text-surface-500">{m.noTerminologyValues()}</p>
+		{:else if shown.length === 0}
+			<p class="text-sm text-surface-500">{m.noTerminologyMatch()}</p>
+		{:else if filtering && canEdit}
+			<p class="text-xs text-surface-500">
+				<i class="fa-solid fa-circle-info mr-1"></i>{m.terminologyReorderFiltered()}
+			</p>
 		{/if}
 		<ol class="flex flex-col gap-2" data-testid="terminology-values">
-			{#each terminologies as terminology, index (terminology.id)}
+			{#each shown as { terminology, index } (terminology.id)}
 				{@const color = colorOf(terminology)}
 				<li
 					class="group {dragIndex === index ? 'opacity-40' : ''}"
-					draggable={canEdit && !busy}
+					draggable={canReorder && !busy}
 					ondragstart={() => (dragIndex = index)}
 					ondragend={() => (dragIndex = null)}
 					ondragover={(e) => e.preventDefault()}
@@ -168,7 +200,7 @@
 					>
 						<span class="w-6 text-right text-xs tabular-nums text-surface-500">{index + 1}</span>
 
-						{#if canEdit}
+						{#if canReorder}
 							<div
 								class="flex items-center gap-0.5 opacity-40 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
 							>
@@ -196,7 +228,9 @@
 									</button>
 								</div>
 							</div>
+						{/if}
 
+						{#if canEdit}
 							<!-- The swatch is the colour picker: the native input sits on top of it. -->
 							<label
 								class="relative size-8 shrink-0 cursor-pointer rounded-full border border-surface-300-700 ring-2 ring-offset-2 ring-offset-surface-50-950 ring-transparent transition hover:ring-surface-300-700 focus-within:ring-primary-500"
@@ -220,14 +254,21 @@
 								aria-label={m.name()}
 								disabled={busy}
 								onchange={(e) => {
-									const value = e.currentTarget.value.trim();
-									if (value && value !== terminology.name) update(terminology, { name: value });
+									const input = e.currentTarget;
+									const value = input.value.trim();
+									if (!value || nameTaken(value, terminology.id)) {
+										input.value = terminology.name;
+									} else if (value !== terminology.name) {
+										update(terminology, { name: value }).then((ok) => {
+											if (!ok) input.value = terminology.name;
+										});
+									}
 								}}
 							/>
 						{:else}
 							<div class="flex flex-1 items-center gap-2 py-1">
 								<TerminologyBadge
-									name={labelOf(terminology)}
+									name={terminologyLabel(terminology)}
 									hexcolor={terminology.hexcolor}
 									class="text-sm"
 								/>

@@ -12,18 +12,20 @@
 
 	// Colours come from the database and reach inline styles: only bare hex gets through.
 	const HEX = /^#[0-9a-fA-F]{6}$/;
+	let label = $derived(safeTranslate(name ?? ''));
 	let color = $derived(hexcolor && HEX.test(hexcolor) ? hexcolor : '');
 </script>
 
 {#if name}
 	<span
-		class="badge {color
+		class="badge inline-block max-w-64 truncate {color
 			? isDark(color)
 				? 'text-white'
 				: 'text-surface-950'
 			: 'bg-surface-100-900 text-surface-600-400'} {_class}"
 		style={color ? `background-color: ${color}` : undefined}
+		title={label}
 	>
-		{safeTranslate(name)}
+		{label}
 	</span>
 {/if}

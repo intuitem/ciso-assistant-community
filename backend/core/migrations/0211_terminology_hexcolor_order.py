@@ -179,34 +179,34 @@ SEED_ORDER = {
 
 SEED_HEXCOLORS = {
     "project.status": {
-        "draft": "#f3f4f6",
-        "initiated": "#eff6ff",
-        "planning": "#e0e7ff",
-        "in_progress": "#dbeafe",
-        "on_hold": "#fef3c7",
-        "closing": "#f3e8ff",
-        "closed": "#dcfce7",
-        "cancelled": "#fee2e2",
+        "draft": "#e5e7eb",
+        "initiated": "#bfdbfe",
+        "planning": "#a5b4fc",
+        "in_progress": "#93c5fd",
+        "on_hold": "#fcd34d",
+        "closing": "#d8b4fe",
+        "closed": "#86efac",
+        "cancelled": "#fca5a5",
     },
-    "project.health": {"green": "#dcfce7", "amber": "#fef3c7", "red": "#fee2e2"},
+    "project.health": {"green": "#86efac", "amber": "#fcd34d", "red": "#fca5a5"},
     "accreditation.status": {
-        "draft": "#f3f4f6",
-        "in_progress": "#dbeafe",
-        "accredited": "#dcfce7",
-        "not_accredited": "#fee2e2",
-        "obsolete": "#ffedd5",
+        "draft": "#e5e7eb",
+        "in_progress": "#93c5fd",
+        "accredited": "#86efac",
+        "not_accredited": "#fca5a5",
+        "obsolete": "#fdba74",
     },
     "accreditation.category": {
-        "accreditation_simplified": "#e0f2fe",
-        "accreditation_elaborated": "#dbeafe",
-        "accreditation_advanced": "#e0e7ff",
-        "accreditation_sensitive": "#fef3c7",
-        "accreditation_restricted": "#fee2e2",
-        "other": "#f3f4f6",
+        "accreditation_simplified": "#7dd3fc",
+        "accreditation_elaborated": "#93c5fd",
+        "accreditation_advanced": "#a5b4fc",
+        "accreditation_sensitive": "#fcd34d",
+        "accreditation_restricted": "#fca5a5",
+        "other": "#e5e7eb",
     },
 }
 
-NEUTRAL_HEXCOLOR = "#f3f4f6"
+NEUTRAL_HEXCOLOR = "#e5e7eb"
 
 
 def seed_hexcolor(field_path, name):
@@ -254,7 +254,7 @@ class Migration(migrations.Migration):
             name="hexcolor",
             field=models.CharField(
                 blank=True,
-                default="#f3f4f6",
+                default="#e5e7eb",
                 max_length=9,
                 validators=[django.core.validators.RegexValidator("^#[0-9a-fA-F]{6}$")],
                 verbose_name="Color",

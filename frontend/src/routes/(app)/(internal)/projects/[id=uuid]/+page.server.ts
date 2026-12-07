@@ -46,9 +46,9 @@ export const load: PageServerLoad = async (event) => {
 	}
 	const statusOptions = toEnumOptions(statusTerms);
 	const healthOptions = toEnumOptions(healthTerms);
-	// Snapshots store the value's name: colours are looked up by it.
-	const toColors = (items: TerminologyTerm[]): Record<string, string> =>
-		Object.fromEntries(items.map((t) => [t.name, t.hexcolor ?? '']));
+	// Keyed by the user-typed name: a Map keeps names like `__proto__` serializable.
+	const toColors = (items: TerminologyTerm[]): Map<string, string> =>
+		new Map(items.map((t) => [t.name, t.hexcolor ?? '']));
 	const statusColors = toColors(statusTerms);
 	const healthColors = toColors(healthTerms);
 

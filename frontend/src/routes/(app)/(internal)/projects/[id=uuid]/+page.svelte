@@ -311,11 +311,10 @@
 	let latestSnapshot = $derived(
 		snapshots.length > 0 ? snapshots[snapshots.length - 1].metrics : null
 	);
-	let healthStripeColor = $derived(
-		/^#[0-9a-fA-F]{6}$/.test(data.healthColors?.[latestSnapshot?.health] ?? '')
-			? data.healthColors[latestSnapshot.health]
-			: ''
-	);
+	let healthStripeColor = $derived.by(() => {
+		const color = data.healthColors?.get(latestSnapshot?.health) ?? '';
+		return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '';
+	});
 	let snapshot7dAgo = $derived(
 		snapshots.length >= 8 ? snapshots[snapshots.length - 8].metrics : null
 	);
@@ -1654,7 +1653,7 @@
 						{#if latestSnapshot?.status}
 							<TerminologyBadge
 								name={latestSnapshot.status}
-								hexcolor={data.statusColors?.[latestSnapshot.status]}
+								hexcolor={data.statusColors?.get(latestSnapshot.status)}
 								class="text-sm font-semibold px-3 py-1 rounded-full"
 							/>
 						{:else}
@@ -1676,7 +1675,7 @@
 						{#if latestSnapshot?.health}
 							<TerminologyBadge
 								name={latestSnapshot.health}
-								hexcolor={data.healthColors?.[latestSnapshot.health]}
+								hexcolor={data.healthColors?.get(latestSnapshot.health)}
 								class="text-sm font-semibold px-3 py-1 rounded-full"
 							/>
 						{:else}

@@ -3742,7 +3742,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         help_text=_("JSON field to store translations for different languages"),
     )
     # Vocabularies that are only listed get one neutral tint.
-    NEUTRAL_HEXCOLOR = "#f3f4f6"
+    NEUTRAL_HEXCOLOR = "#e5e7eb"
     hexcolor = models.CharField(
         max_length=9,
         blank=True,
@@ -3757,34 +3757,34 @@ class Terminology(NameDescriptionMixin, FolderMixin):
     # Mirrored in migration 0211: update both together.
     DEFAULT_HEXCOLORS = {
         FieldPath.PROJECT_STATUS: {
-            "draft": "#f3f4f6",
-            "initiated": "#eff6ff",
-            "planning": "#e0e7ff",
-            "in_progress": "#dbeafe",
-            "on_hold": "#fef3c7",
-            "closing": "#f3e8ff",
-            "closed": "#dcfce7",
-            "cancelled": "#fee2e2",
+            "draft": "#e5e7eb",
+            "initiated": "#bfdbfe",
+            "planning": "#a5b4fc",
+            "in_progress": "#93c5fd",
+            "on_hold": "#fcd34d",
+            "closing": "#d8b4fe",
+            "closed": "#86efac",
+            "cancelled": "#fca5a5",
         },
         FieldPath.PROJECT_HEALTH: {
-            "green": "#dcfce7",
-            "amber": "#fef3c7",
-            "red": "#fee2e2",
+            "green": "#86efac",
+            "amber": "#fcd34d",
+            "red": "#fca5a5",
         },
         FieldPath.ACCREDITATION_STATUS: {
-            "draft": "#f3f4f6",
-            "in_progress": "#dbeafe",
-            "accredited": "#dcfce7",
-            "not_accredited": "#fee2e2",
-            "obsolete": "#ffedd5",
+            "draft": "#e5e7eb",
+            "in_progress": "#93c5fd",
+            "accredited": "#86efac",
+            "not_accredited": "#fca5a5",
+            "obsolete": "#fdba74",
         },
         FieldPath.ACCREDITATION_CATEGORY: {
-            "accreditation_simplified": "#e0f2fe",
-            "accreditation_elaborated": "#dbeafe",
-            "accreditation_advanced": "#e0e7ff",
-            "accreditation_sensitive": "#fef3c7",
-            "accreditation_restricted": "#fee2e2",
-            "other": "#f3f4f6",
+            "accreditation_simplified": "#7dd3fc",
+            "accreditation_elaborated": "#93c5fd",
+            "accreditation_advanced": "#a5b4fc",
+            "accreditation_sensitive": "#fcd34d",
+            "accreditation_restricted": "#fca5a5",
+            "other": "#e5e7eb",
         },
     }
     # Owned by the organisation once seeded: set on insert, never on update.

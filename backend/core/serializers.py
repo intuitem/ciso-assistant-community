@@ -7853,6 +7853,12 @@ class TerminologyWriteSerializer(BaseModelSerializer):
             )
         return value
 
+    def update(self, instance, validated_data):
+        new_path = validated_data.get("field_path")
+        if new_path and new_path != instance.field_path:
+            validated_data["order"] = Terminology.next_order(new_path)
+        return super().update(instance, validated_data)
+
     class Meta:
         model = Terminology
         exclude = ["folder"]
