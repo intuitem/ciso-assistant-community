@@ -3,7 +3,7 @@ from typing import Optional
 import ipaddress
 
 from auditlog import middleware
-from auditlog.cid import correlation_id, set_cid
+from auditlog.cid import correlation_id, get_cid, set_cid
 from auditlog.context import set_extra_data
 from django.utils.functional import SimpleLazyObject
 from django.http import HttpRequest
@@ -95,7 +95,7 @@ class AuditlogMiddleware(middleware.AuditlogMiddleware):
                     _log_export(request)
                 except Exception as e:
                     # A missing trail must not cost the user the file.
-                    logger.error("Export audit logging failed", error=e)
+                    logger.error("Export audit logging failed", error=e, exc_info=True)
             return response
 
 
@@ -180,6 +180,7 @@ def _log_export(request):
         content_type=ContentType.objects.get_for_model(model),
         object_pk=str(target.pk) if target is not None else "",
         object_repr=f"{label} ({_view_name(request)})",
+        cid=get_cid(),
         actor=request.user,
         actor_email=request.user.email,
         additional_data={

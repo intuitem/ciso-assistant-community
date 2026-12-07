@@ -26,11 +26,17 @@ Filter by **action** and **content type**, and search by **actor** or **folder**
 
 ### Exports
 
-Every file a user downloads as an export is recorded with the **Export** action: the full backup, table exports (CSV, Excel), and reports such as audit, risk assessment, BIA or incident exports. Exporting the audit log itself is recorded too.
+Files exported by a signed-in user are recorded with the **Export** action: the full backup, table exports (CSV, Excel), and reports such as audit, risk assessment, BIA or incident exports. Exporting the audit log itself is recorded too.
 
-The entry names what was exported and how, for example `Assets (export_csv)` for a table or `ISO 27001 audit (word_report)` for a single object, and keeps the filters the table export used. Exports of a whole table, the full backup and the analytics workbook are recorded on the root domain, as they span domains.
+The entry is written when the server sends the file, so a download cancelled halfway still has one. Recording never blocks an export: if the entry cannot be written, the user still gets the file and the error goes to the application log.
 
-Downloads of stored files, such as evidence attachments, document files and templates, are not exports and are not recorded.
+The entry names what was exported and how, for example `Assets (export_csv)` for a table or `ISO 27001 audit (word_report)` for a single object, and keeps the filters the table export used (the first 2,000 characters of them). Exports of a whole table, the full backup and the analytics workbook are recorded on the root domain, as they span domains.
+
+Not recorded:
+
+- Downloads of a single stored file, such as an evidence attachment, a document file or a template. Downloading attachments in bulk through the API (`/api/serdes/batch-download-attachments/`) is an export and is recorded.
+- Files built in the browser, such as the framework report workbook and the mapping table CSV.
+- Downloads from a public portal, which nobody signs in to.
 
 {% hint style="info" %}
 When audit events are forwarded to a SIEM, a sink restricted with **Target Domains** only receives the exports of objects in those domains. To receive table exports and full backups as well, include the root domain or leave **Target Domains** empty.
