@@ -100,7 +100,6 @@ from django.utils import timezone, translation
 from django.utils.text import slugify
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
-from django.views.decorators.vary import vary_on_headers
 from django.core.cache import cache
 from django.core.files.uploadedfile import UploadedFile
 
@@ -11876,8 +11875,6 @@ class FrameworkViewSet(BaseModelViewSet):
 
         return qs
 
-    @method_decorator(cache_page(60 * LONG_CACHE_TTL))
-    @method_decorator(vary_on_headers("Cookie", "Authorization"))
     @action(detail=False, methods=["get"])
     def names(self, request):
         uuid_list = request.query_params.getlist("id[]", [])

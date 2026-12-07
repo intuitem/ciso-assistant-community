@@ -464,7 +464,7 @@ def test_framework_actions_leave_out_frameworks_the_user_cannot_view(world):
             {"id[]": [str(visible.id), str(concealed.id)]},
         )
     )
-    assert list(names) == [str(visible.id)]
+    assert names == {str(visible.id): "fw"}
     assert _body(world.client.get("/api/frameworks/provider/")) == {
         "provider": "provider"
     }
