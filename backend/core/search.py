@@ -5,7 +5,10 @@ Scoped with ``RoleAssignment.get_viewable_object_ids`` — the primitive
 """
 
 import re
+import unicodedata
 from collections import Counter
+from functools import reduce
+from operator import and_, or_
 
 from automation.models import PostureAssessment
 from automation.workflows.models import Workflow
@@ -14,9 +17,19 @@ from crq.models import (
     QuantitativeRiskScenario,
     QuantitativeRiskStudy,
 )
-from django.db.models import Case, CharField, IntegerField, Q, TextField, Value, When
+from django.db.models import (
+    Case,
+    CharField,
+    Exists,
+    IntegerField,
+    OuterRef,
+    Q,
+    TextField,
+    Value,
+    When,
+)
 from django.db.models.functions import Cast, Coalesce, Concat, NullIf, Trim
-from doc_management.models import DocumentContainer
+from doc_management.models import DocumentContainer, ManagedDocument
 from ebios_rm.models import AttackPath, EbiosRMStudy, FearedEvent, StrategicScenario
 from iam.models import Folder, RoleAssignment
 from metrology.models import Dashboard, MetricDefinition, MetricInstance
@@ -198,13 +211,19 @@ _ACCENT_MAP = {
 }
 
 
+def _strip_accents(s: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn"
+    ).lower()
+
+
 def _accent_regex(word: str) -> str:
     """Convert a word to a regex pattern that matches accented variants.
 
     E.g. "referentiel" -> "r[eèéêë]f[eèéêë]r[eèéêë][nñ]t[iìíîï][eèéêë]l"
     Works on both SQLite and PostgreSQL with __iregex.
     """
-    return "".join(_ACCENT_MAP.get(c, re.escape(c)) for c in word.lower())
+    return "".join(_ACCENT_MAP.get(c, re.escape(c)) for c in _strip_accents(word))
 
 
 @api_view(["GET"])
@@ -231,143 +250,155 @@ def global_search(request):
     allowed_types = set(type_filter.split(",")) if type_filter else None
 
     words = query.split()[:20]
-    # Build prefix set for typo-tolerant broad fetch (first 3 chars of each word)
-    prefixes = {w[:3].lower() for w in words if len(w) >= 3}
 
-    candidates = []
+    for match_all in (True, False):
+        candidates = []
 
-    for entry in SEARCHABLE_MODELS:
-        model_class = entry["model"]
-        url_slug = entry["slug"]
-        has_ref_id = entry["ref_id"]
-        max_per_model = entry["limit"]
-        extra_search = entry["extra_search"]
+        for entry in SEARCHABLE_MODELS:
+            model_class = entry["model"]
+            url_slug = entry["slug"]
+            has_ref_id = entry["ref_id"]
+            max_per_model = entry["limit"]
+            extra_search = entry["extra_search"]
 
-        if allowed_types and url_slug not in allowed_types:
-            continue
+            if allowed_types and url_slug not in allowed_types:
+                continue
 
-        # Permission-aware queryset
-        accessible_ids = RoleAssignment.get_viewable_object_ids(
-            request.user, model_class
-        )
-        qs = model_class.objects.filter(id__in=accessible_ids)
-        if entry["name"] is not None:
-            qs = qs.annotate(name=entry["name"])
+            # Permission-aware queryset
+            accessible_ids = RoleAssignment.get_viewable_object_ids(
+                request.user, model_class
+            )
+            qs = model_class.objects.filter(id__in=accessible_ids)
+            if entry["name"] is not None:
+                qs = qs.annotate(name=entry["name"])
 
-        # ComplianceAssessment has extra respondent scoping: users who lack the
-        # full auditor view (view_compliance_assessment_full) in a folder can only see
-        # assessments where they have a requirement assignment. Mirror the logic
-        # from ComplianceAssessmentViewSet.
-        if model_class is ComplianceAssessment:
-            respondent_folders = get_respondent_scoped_folder_ids(request.user)
-            if respondent_folders:
-                user_actors = Actor.get_all_for_user(request.user)
-                qs = qs.filter(
-                    ~Q(folder_id__in=respondent_folders)
-                    | Q(requirement_assignments__actor__in=user_actors)
-                ).distinct()
+            # ComplianceAssessment has extra respondent scoping: users who lack the
+            # full auditor view (view_compliance_assessment_full) in a folder can only see
+            # assessments where they have a requirement assignment. Mirror the logic
+            # from ComplianceAssessmentViewSet.
+            if model_class is ComplianceAssessment:
+                respondent_folders = get_respondent_scoped_folder_ids(request.user)
+                if respondent_folders:
+                    user_actors = Actor.get_all_for_user(request.user)
+                    qs = qs.filter(
+                        ~Q(folder_id__in=respondent_folders)
+                        | Q(requirement_assignments__actor__in=user_actors)
+                    ).distinct()
 
-        # Build Q filter for each word on searchable fields.
-        # Uses iregex with accent-folding character classes so that e.g.
-        # "referentiel" matches "RÉFÉRENTIEL" on SQLite (whose LIKE is
-        # ASCII-only and can't fold accents).
-        field_names = {f.name for f in model_class._meta.get_fields()}
-        searchable = ["name", "description"]
-        if has_ref_id:
-            searchable.append("ref_id")
-        # `translations` holds the localized name/description. Cast first: a regex against
-        # the JSONField itself is `jsonb ~* text` on PostgreSQL, which has no operator.
-        if "translations" in field_names:
-            qs = qs.annotate(translations_text=Cast("translations", TextField()))
-            searchable.append("translations_text")
-        searchable.extend(extra_search)
-
-        q_filter = Q()
-        for word in words:
-            pattern = _accent_regex(word)
-            word_q = Q()
-            for field in searchable:
-                word_q |= Q(**{f"{field}__iregex": pattern})
-            q_filter |= word_q
-
-        # Also add prefix-based matching for typo tolerance (name + ref_id only)
-        for prefix in prefixes:
-            prefix_pattern = _accent_regex(prefix)
-            prefix_q = Q(**{"name__iregex": prefix_pattern})
+            # Build Q filter for each word on searchable fields.
+            # Uses iregex with accent-folding character classes so that e.g.
+            # "referentiel" matches "RÉFÉRENTIEL" on SQLite (whose LIKE is
+            # ASCII-only and can't fold accents).
+            field_names = {f.name for f in model_class._meta.get_fields()}
+            searchable = ["name", "description"]
             if has_ref_id:
-                prefix_q |= Q(**{"ref_id__iregex": prefix_pattern})
-            q_filter |= prefix_q
+                searchable.append("ref_id")
+            # `translations` holds the localized name/description. Cast first: a regex against
+            # the JSONField itself is `jsonb ~* text` on PostgreSQL, which has no operator.
+            if "translations" in field_names:
+                qs = qs.annotate(translations_text=Cast("translations", TextField()))
+                searchable.append("translations_text")
+            searchable.extend(extra_search)
 
-        # Detect optional display fields present on this model (reuses field_names from above)
-        extra_fields = []
-        if has_ref_id:
-            extra_fields.append("ref_id")
-        if "folder" in field_names:
-            extra_fields.append("folder__name")
-        if "provider_entity" in field_names:
-            extra_fields.append("provider_entity__name")
-        if model_class is RequirementNode:
-            extra_fields.append("framework_id")
+            word_filters = []
+            for word in words:
+                pattern = _accent_regex(word)
+                word_q = Q()
+                for field in searchable:
+                    word_q |= Q(**{f"{field}__iregex": pattern})
+                if len(word) >= 3:
+                    prefix_pattern = rf"(^|\W){_accent_regex(word[:3])}"
+                    word_q |= Q(name__iregex=prefix_pattern)
+                    if has_ref_id:
+                        word_q |= Q(ref_id__iregex=prefix_pattern)
+                if model_class is DocumentContainer:
+                    word_q |= Exists(
+                        ManagedDocument.objects.filter(
+                            container=OuterRef("pk"),
+                            current_revision__content__iregex=pattern,
+                        )
+                    )
+                word_filters.append(word_q)
+            q_filter = reduce(and_ if match_all else or_, word_filters)
 
-        # The cap truncates before ranking, so order first. `id` breaks ties: library
-        # imports share one timestamp across thousands of rows.
-        # An exact ref_id would otherwise lose to the many rows sharing its prefix.
-        ordering = ["-updated_at", "id"]
-        if has_ref_id:
-            qs = qs.annotate(
-                ref_id_rank=Case(
-                    When(ref_id__iexact=query, then=Value(0)),
-                    default=Value(1),
-                    output_field=IntegerField(),
+            if model_class is DocumentContainer:
+                content_q = Q()
+                for word in words:
+                    content_q |= Q(
+                        current_revision__content__iregex=_accent_regex(word)
+                    )
+                qs = qs.annotate(
+                    content_hit=Exists(
+                        ManagedDocument.objects.filter(
+                            content_q, container=OuterRef("pk")
+                        )
+                    )
                 )
+
+            # Detect optional display fields present on this model (reuses field_names from above)
+            extra_fields = []
+            if has_ref_id:
+                extra_fields.append("ref_id")
+            if "folder" in field_names:
+                extra_fields.append("folder__name")
+            if "provider_entity" in field_names:
+                extra_fields.append("provider_entity__name")
+            if model_class is RequirementNode:
+                extra_fields.append("framework_id")
+            if model_class is DocumentContainer:
+                extra_fields.append("content_hit")
+
+            # The cap truncates before ranking, so order first. `id` breaks ties: library
+            # imports share one timestamp across thousands of rows.
+            # An exact ref_id would otherwise lose to the many rows sharing its prefix.
+            ordering = ["-updated_at", "id"]
+            if has_ref_id:
+                qs = qs.annotate(
+                    ref_id_rank=Case(
+                        When(ref_id__iexact=query, then=Value(0)),
+                        default=Value(1),
+                        output_field=IntegerField(),
+                    )
+                )
+                ordering.insert(0, "ref_id_rank")
+            results = (
+                qs.filter(q_filter)
+                .order_by(*ordering)
+                .values(
+                    "id",
+                    "name",
+                    "description",
+                    *extra_fields,
+                )[:max_per_model]
             )
-            ordering.insert(0, "ref_id_rank")
-        results = (
-            qs.filter(q_filter)
-            .order_by(*ordering)
-            .values(
-                "id",
-                "name",
-                "description",
-                *extra_fields,
-            )[:max_per_model]
-        )
 
-        for row in results:
-            candidates.append(
-                {
-                    "type": url_slug,
-                    "id": str(row["id"]),
-                    "name": row["name"] or "",
-                    "ref_id": row.get("ref_id", "") or "",
-                    "description": row.get("description") or "",
-                    "folder": row.get("folder__name", "") or "",
-                    "provider": row.get("provider_entity__name", "") or "",
-                    "framework_id": str(row["framework_id"])
-                    if row.get("framework_id")
-                    else None,
-                }
-            )
+            for row in results:
+                candidates.append(
+                    {
+                        "type": url_slug,
+                        "id": str(row["id"]),
+                        "name": row["name"] or "",
+                        "ref_id": row.get("ref_id", "") or "",
+                        "description": row.get("description") or "",
+                        "folder": row.get("folder__name", "") or "",
+                        "provider": row.get("provider_entity__name", "") or "",
+                        "framework_id": str(row["framework_id"])
+                        if row.get("framework_id")
+                        else None,
+                        "content_hit": row.get("content_hit", False),
+                    }
+                )
 
-    # Strip accents/diacritics for accent-insensitive matching and scoring.
-    # SQLite's LIKE is only ASCII case-insensitive, and rapidfuzz treats
-    # accented chars as distinct — normalizing levels the playing field.
-    import unicodedata
+        if candidates or len(words) == 1:
+            break
 
-    def strip_accents(s: str) -> str:
-        return "".join(
-            c
-            for c in unicodedata.normalize("NFD", s)
-            if unicodedata.category(c) != "Mn"
-        ).lower()
-
-    query_norm = strip_accents(query)
+    query_norm = _strip_accents(query)
 
     # Score and rank with rapidfuzz
     for candidate in candidates:
-        name_norm = strip_accents(candidate["name"])
-        ref_norm = strip_accents(candidate["ref_id"])
-        desc_norm = strip_accents(candidate["description"])
+        name_norm = _strip_accents(candidate["name"])
+        ref_norm = _strip_accents(candidate["ref_id"])
+        desc_norm = _strip_accents(candidate["description"])
 
         # Fuzzy scores (on normalized strings for accent-insensitive comparison)
         name_score = fuzz.WRatio(query_norm, name_norm)
@@ -383,7 +414,12 @@ def global_search(request):
         if query_norm in ref_norm:
             substring_bonus = max(substring_bonus, 95)
 
-        candidate["score"] = max(name_score, ref_score, desc_score, substring_bonus)
+        # Same ceiling as a full description match.
+        content_score = 40 if candidate["content_hit"] else 0
+
+        candidate["score"] = max(
+            name_score, ref_score, desc_score, substring_bonus, content_score
+        )
 
     # Sort by score descending, return top 50
     # Ties (e.g. many substring hits) go to the shorter, closer name

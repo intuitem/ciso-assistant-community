@@ -79,6 +79,7 @@
 		><i class="fa-solid fa-circle-info"></i> {m.mappingInferenceHelpText()}</span
 	>
 	<button
+		type="button"
 		onclick={() => (expandedInferences = !expandedInferences)}
 		class="block mt-2 text-blue-800 dark:text-blue-300"
 		aria-expanded={expandedInferences}
