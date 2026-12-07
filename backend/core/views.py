@@ -24116,12 +24116,20 @@ def quick_form_response_content(response, user=None):
     subject = response.subject_summary(user)
     subject_readable = bool(subject and subject["str"] is not None)
     hidden = set(evaluation["hidden_pages"])
+    removed = set(evaluation["removed_questions"])
     pages = []
     for page in (
         QuickFormPage.objects.filter(quick_form_id=response.quick_form_id)
         .prefetch_related("questions__choices")
         .order_by("order")
     ):
+        questions = {
+            urn: question
+            for urn, question in (page.get_questions_translated() or {}).items()
+            if urn not in removed
+        }
+        if page.is_removed and not questions:
+            continue
         pages.append(
             {
                 "id": str(page.id),
@@ -24132,7 +24140,7 @@ def quick_form_response_content(response, user=None):
                 "order": page.order,
                 "hidden": page.urn in hidden,
                 "facts": page.facts or [],
-                "questions": page.get_questions_translated() or {},
+                "questions": questions,
             }
         )
     answers = build_answers_dict(
@@ -24227,12 +24235,7 @@ def my_request_row(r):
         "score": r.score,
         "computed_outcome": r.computed_outcome,
         "computed_values": r.computed_values,
-        "progress": {
-            "answered_count": r.answers.exclude(Answer.empty_value_q()).count(),
-            "total_count": Question.objects.filter(
-                page__quick_form_id=r.quick_form_id
-            ).count(),
-        },
+        "progress": r.list_progress(),
         "due_date": r.due_date,
         "submitted_at": r.submitted_at,
         "updated_at": r.updated_at,

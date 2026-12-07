@@ -1849,7 +1849,12 @@ class LibraryDraftViewSet(BaseModelViewSet):
         quick_form_urn = str(quick_form.get("urn", "")).lower()
         live = QuickForm.objects.filter(urn=quick_form_urn).first()
         live_pages = (
-            {page.urn: page for page in QuickFormPage.objects.filter(quick_form=live)}
+            {
+                page.urn: page
+                for page in QuickFormPage.objects.filter(
+                    quick_form=live, is_removed=False
+                )
+            }
             if live
             else {}
         )
@@ -1870,9 +1875,9 @@ class LibraryDraftViewSet(BaseModelViewSet):
                         doc_choice_urns.add(str(choice["urn"]).lower())
         live_question_urns = (
             set(
-                Question.objects.filter(page__quick_form=live).values_list(
-                    "urn", flat=True
-                )
+                Question.objects.filter(
+                    page__quick_form=live, is_removed=False
+                ).values_list("urn", flat=True)
             )
             if live
             else set()
@@ -1880,7 +1885,7 @@ class LibraryDraftViewSet(BaseModelViewSet):
         live_choice_urns = (
             set(
                 QuestionChoice.objects.filter(
-                    question__page__quick_form=live
+                    question__page__quick_form=live, question__is_removed=False
                 ).values_list("urn", flat=True)
             )
             if live

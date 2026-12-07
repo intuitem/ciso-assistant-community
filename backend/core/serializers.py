@@ -8574,18 +8574,7 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
         return answers[obj.status]
 
     def get_progress(self, obj):
-        """Cheap list-view progress: answered vs seeded questions, ignoring
-        page visibility and depends_on. The `content` endpoint carries the
-        exact figures."""
-        total = Question.objects.filter(page__quick_form_id=obj.quick_form_id).count()
-        answered = (
-            obj.answers.filter(
-                ~Answer.empty_value_q() | Q(selected_choices__isnull=False)
-            )
-            .distinct()
-            .count()
-        )
-        return {"answered_count": answered, "total_count": total}
+        return obj.list_progress()
 
     class Meta:
         model = QuickFormResponse

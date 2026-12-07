@@ -126,7 +126,7 @@ LIBRARY_V2 = (
 
 
 @pytest.fixture
-def app_config():
+def app_config() -> None:
     startup(sender=None, **{})
 
 
@@ -1842,3 +1842,210 @@ def test_question_help_text_is_translated(app_config):
     assert en[Q_SENSITIVE]["annotation"] == "Health, biometrics, beliefs"
     # sync copies the text into an empty annotation; it must not come back as help
     assert "annotation" not in en[Q_HEADCOUNT]
+
+
+LIBRARY_WITHOUT_HEADCOUNT = LIBRARY_V1.replace("version: 1", "version: 2").replace(
+    f"""            {Q_HEADCOUNT}:
+              type: number
+              text: How many data subjects?
+""",
+    "",
+)
+assert Q_HEADCOUNT not in LIBRARY_WITHOUT_HEADCOUNT
+
+LIBRARY_WITHOUT_DETAILS = (
+    LIBRARY_V1.replace("version: 1", "version: 2")
+    .replace(
+        """        - ref_id: large_scale
+          label: Large scale processing
+          expression: '"details:question:scale:choice:2" in answers["details:question:scale"].selected_choices'
+""",
+        "",
+    )
+    .split(f"        - urn: {PAGE2}")[0]
+)
+assert PAGE2 not in LIBRARY_WITHOUT_DETAILS
+
+
+def _draft_with_headcount(form: QuickForm) -> QuickFormResponse:
+    """A draft that answered the required headcount question."""
+    response = QuickFormResponse.objects.create(
+        name="Test draft", quick_form=form, folder=Folder.get_root_folder()
+    )
+    response.seed_answers()
+    answer = response.answers.get(question__urn=Q_HEADCOUNT)
+    answer.value = 42
+    answer.save()
+    return response
+
+
+def _content_pages(response: QuickFormResponse) -> list[dict]:
+    from core.views import quick_form_response_content
+
+    return quick_form_response_content(response).data["pages"]
+
+
+def _content_question_urns(response: QuickFormResponse) -> set[str]:
+    return {urn for page in _content_pages(response) for urn in page["questions"]}
+
+
+def _new_response(
+    form: QuickForm, status: str = QuickFormResponse.Status.DRAFT
+) -> QuickFormResponse:
+    response = QuickFormResponse.objects.create(
+        name="New", quick_form=form, folder=Folder.get_root_folder(), status=status
+    )
+    response.seed_answers()
+    return response
+
+
+@pytest.mark.django_db
+class TestRemovedQuestions:
+    """A question dropped from the library while a response answered it."""
+
+    def test_the_dropped_question_is_marked_removed(self, app_config: None) -> None:
+        _draft_with_headcount(_load(LIBRARY_V1))
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        assert Question.objects.get(urn=Q_HEADCOUNT).is_removed
+        assert not Question.objects.get(urn=Q_SENSITIVE).is_removed
+
+    def test_a_new_response_no_longer_asks_it(self, app_config: None) -> None:
+        from core.cel_service import evaluate_quick_form
+
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = QuickFormResponse.objects.create(
+            name="New", quick_form=form, folder=Folder.get_root_folder()
+        )
+        fresh.seed_answers()
+
+        assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
+        assert Q_HEADCOUNT not in _content_question_urns(fresh)
+        assert (
+            Q_HEADCOUNT
+            not in evaluate_quick_form(fresh, persist=False)["missing_required"]
+        )
+
+    def test_the_response_that_answered_keeps_it(self, app_config: None) -> None:
+        response = _draft_with_headcount(_load(LIBRARY_V1))
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        assert Q_HEADCOUNT in _content_question_urns(response)
+        assert response.answers.get(question__urn=Q_HEADCOUNT).value == 42
+
+    def test_the_published_preview_no_longer_shows_it(self, app_config: None) -> None:
+        from core.quick_form_preview import loaded_form_document
+
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        document = loaded_form_document(form)
+
+        assert Q_HEADCOUNT not in {
+            urn for page in document["pages"] for urn in page["questions"]
+        }
+
+    def test_adding_it_back_restores_it(self, app_config: None) -> None:
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        _load(LIBRARY_V1.replace("version: 1", "version: 3"))
+
+        assert not Question.objects.get(urn=Q_HEADCOUNT).is_removed
+
+    def test_a_decided_response_keeps_its_blank_removed_question(
+        self, app_config: None
+    ) -> None:
+        from core.cel_service import evaluate_quick_form
+
+        form = _load(LIBRARY_V1)
+        submitted = _new_response(form, QuickFormResponse.Status.SUBMITTED)
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        assert Question.objects.get(urn=Q_HEADCOUNT).is_removed
+        assert Q_HEADCOUNT in _content_question_urns(submitted)
+        assert evaluate_quick_form(submitted, persist=False)["removed_questions"] == []
+
+    def test_a_later_publish_gives_no_row_to_a_newer_draft(
+        self, app_config: None
+    ) -> None:
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = _new_response(form)
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT.replace("version: 2", "version: 3"))
+
+        assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
+
+    def test_a_dropped_page_is_marked_removed(self, app_config: None) -> None:
+        form = _load(LIBRARY_V1)
+        draft = _new_response(form)
+        answer = draft.answers.get(question__urn=Q_SCALE)
+        answer.selected_choices.set(
+            [Question.objects.get(urn=Q_SCALE).choices.get(urn=C_SMALL)]
+        )
+
+        _load(LIBRARY_WITHOUT_DETAILS)
+
+        assert QuickFormPage.objects.get(urn=PAGE2).is_removed
+        assert Question.objects.get(urn=Q_SCALE).is_removed
+        assert PAGE2 not in {
+            page["urn"] for page in _content_pages(_new_response(form))
+        }
+        assert PAGE2 in {page["urn"] for page in _content_pages(draft)}
+
+    def test_list_progress_counts_what_each_response_shows(
+        self, app_config: None
+    ) -> None:
+        from core.serializers import QuickFormResponseReadSerializer
+        from core.views import my_request_row
+
+        form = _load(LIBRARY_V1)
+        draft = _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = _new_response(form)
+
+        for row in (
+            QuickFormResponseReadSerializer(fresh).data["progress"],
+            my_request_row(fresh)["progress"],
+        ):
+            assert row == {"answered_count": 0, "total_count": 3}
+        for row in (
+            QuickFormResponseReadSerializer(draft).data["progress"],
+            my_request_row(draft)["progress"],
+        ):
+            assert row == {"answered_count": 1, "total_count": 4}
+
+    def test_publish_preview_does_not_report_it_removed_again(
+        self, app_config: None
+    ) -> None:
+        import yaml
+
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        _user, client = _admin_client()
+        draft = LibraryDraft.objects.create(
+            name="DPIA screening",
+            ref_id="dpia-screening",
+            packager="test",
+            folder=Folder.get_root_folder(),
+            content=yaml.safe_load(LIBRARY_WITHOUT_HEADCOUNT)["objects"],
+        )
+
+        res = client.post(
+            f"/api/library-drafts/{draft.id}/quick-form-editor-preview/",
+            {"quick_form_urn": FORM_URN},
+            format="json",
+        )
+
+        assert res.status_code == 200, res.json()
+        assert res.json()["removed"]["questions"] == 0

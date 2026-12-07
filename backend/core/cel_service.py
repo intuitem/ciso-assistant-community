@@ -631,9 +631,15 @@ def _quick_form_snapshot(response) -> dict:
     ) = _build_answer_context(questions, answers)
     answers_by_qid = {a.question_id: a for a in answers}
 
+    # A decided response is a record: a library upgrade must not change what it shows.
+    is_draft = response.status == response.Status.DRAFT
     per_question = {}
     for question in questions:
-        visible = _is_question_visible(question, answers_by_urn, questions_by_urn)
+        answered = bool(has_answer_by_qid.get(question.id))
+        removed = is_draft and question.is_removed and not answered
+        visible = not removed and _is_question_visible(
+            question, answers_by_urn, questions_by_urn
+        )
         answer = answers_by_qid.get(question.id)
         selected = list(answer.selected_choices.all()) if answer else []
         # A negative weight has no defined meaning; treat it as 0.
@@ -653,7 +659,8 @@ def _quick_form_snapshot(response) -> dict:
             "question": question,
             "page_id": question.page_id,
             "visible": visible,
-            "answered": bool(has_answer_by_qid.get(question.id)),
+            "removed": removed,
+            "answered": answered,
             "answer": answer,
             "selected": selected,
             "score": score,
@@ -1815,6 +1822,11 @@ def evaluate_quick_form(response, persist: bool = True) -> dict:
         "context": context,
         "hidden_pages": sorted(hidden_page_urns),
         "missing_required": missing_required,
+        "removed_questions": [
+            entry["question"].urn
+            for entry in snapshot["per_question"].values()
+            if entry["removed"]
+        ],
         "progress": {
             "answered_count": context["response"]["answered_count"],
             "total_count": context["response"]["total_count"],
