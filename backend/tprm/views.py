@@ -24,6 +24,7 @@ from core.views import (
     GenericFilterSet,
     NullableModelChoiceFilter,
     actor_prefetch,
+    annotate_actor_ordering,
     escape_excel_formula,
 )
 from core.models import (
@@ -77,7 +78,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models import Prefetch, Sum, F, FloatField, TextField, Case, When, Value
 from django.db.models.functions import Cast, Greatest, Coalesce, Round
 
-from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES
+from core.constants import COUNTRY_CHOICES, CURRENCY_CHOICES, DATA_LOCATION_CHOICES
 from core.dora import (
     DORA_ENTITY_TYPE_CHOICES,
     DORA_ENTITY_HIERARCHY_CHOICES,
@@ -189,6 +190,46 @@ class EntityFilterSet(GenericFilterSet):
             # `status` is nullable, so only a missing date means "never assessed".
             condition |= Q(last_assessment_date__isnull=True)
         return queryset.filter(condition)
+
+
+ENTITY_ASSESSMENT_FILTERSET_FIELDS = [
+    "name",
+    "status",
+    "perimeter",
+    "perimeter__folder",
+    "folder",
+    "authors",
+    "entity",
+    "criticality",
+    "conclusion",
+    # A third-party campaign owns the questionnaire; the assessment hangs off it.
+    "compliance_assessment__campaign",
+    "due_date",
+    "expiry_date",
+    "filtering_labels",
+]
+
+
+class EntityAssessmentFilterSet(GenericFilterSet):
+    """`assignment_status` is computed, so the auto-built FilterSet misses it."""
+
+    assignment_status = df.MultipleChoiceFilter(
+        choices=RequirementAssignment.Status.choices,
+        method="filter_assignment_status",
+    )
+
+    class Meta(GenericFilterSet.Meta):
+        model = EntityAssessment
+        fields = ENTITY_ASSESSMENT_FILTERSET_FIELDS
+
+    def filter_assignment_status(self, queryset, name, value):
+        if not value:
+            return queryset
+        # Same rank the viewset annotates for sorting: the least advanced assignment.
+        order = RequirementAssignment.WORKFLOW_ORDER
+        return queryset.filter(
+            assignment_status_rank__in=[order.index(v) for v in value]
+        )
 
 
 # Create your views here.
@@ -965,6 +1006,7 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                     "description": esc(representative.description),
                     "phone": esc(representative.phone),
                     "role": esc(representative.role),
+                    "is_preferred": "Yes" if representative.is_preferred else "No",
                     "provider_entity_ref_id": esc(representative.entity.ref_id),
                     "provider": esc(representative.entity.name),
                 }
@@ -1019,6 +1061,7 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
             "description",
             "phone",
             "role",
+            "is_preferred",
             "provider_entity_ref_id",
             "provider",
         ]
@@ -1105,6 +1148,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
                 return Response(
                     {"error": "Folder not found"},
                     status=status.HTTP_404_NOT_FOUND,
+                )
+
+            if not RoleAssignment.is_access_allowed(
+                user=request.user,
+                perm=Permission.objects.get(codename="add_entity"),
+                folder=folder,
+            ):
+                return Response(
+                    {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
                 )
 
             # Parse the entities text
@@ -1205,10 +1257,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     API endpoint that allows entity assessments to be viewed or edited.
     """
 
+    search_fields = ["name", "description", "ref_id"]
+
     model = EntityAssessment
     export_config = {
         "filename": "entity_assessments_export",
         "fields": {
+            "ref_id": {"source": "ref_id", "label": "ref_id", "escape": True},
             "name": {"source": "name", "label": "name", "escape": True},
             "version": {"source": "version", "label": "version", "escape": True},
             "description": {
@@ -1337,29 +1392,18 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
         CustomFieldSearchFilter if backend is SearchFilter else backend
         for backend in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    filterset_fields = [
-        "name",
-        "status",
-        "perimeter",
-        "perimeter__folder",
-        "folder",
-        "authors",
-        "entity",
-        "criticality",
-        "conclusion",
-        # A third-party campaign owns the questionnaire; the assessment hangs off it.
-        "compliance_assessment__campaign",
-        "due_date",
-        "expiry_date",
-        "filtering_labels",
-    ]
+    filterset_class = EntityAssessmentFilterSet
 
     # Ordering the raw string would be alphabetical; the annotation ranks it by
-    # workflow position.
-    ordering_remap = {"assignment_status": "assignment_status_rank"}
+    # workflow position. `authors` is an M2M: see annotate_actor_ordering.
+    ordering_remap = {
+        "assignment_status": "assignment_status_rank",
+        "authors": "authors_label",
+    }
+    ordering_nulls_last = ("authors_label",)
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = annotate_actor_ordering(super().get_queryset(), self)
         order = RequirementAssignment.WORKFLOW_ORDER
         rank = Case(
             *[
@@ -1625,6 +1669,13 @@ class EntityAssessmentViewSet(ExportMixin, BaseModelViewSet):
     @action(detail=False, name="Get conclusion choices")
     def conclusion(self, request):
         return Response(dict(EntityAssessment.Conclusion.choices))
+
+    @action(detail=False, name="Get assignment status choices")
+    def assignment_status(self, request):
+        # Workflow order, not declaration order.
+        return Response(
+            {s.value: s.label for s in RequirementAssignment.WORKFLOW_ORDER}
+        )
 
     @action(detail=False, name="Get TPRM metrics")
     def metrics(self, request):
@@ -2084,6 +2135,11 @@ class RepresentativeViewSet(ExportMixin, BaseModelViewSet):
             },
             "phone": {"source": "phone", "label": "phone", "escape": True},
             "role": {"source": "role", "label": "role", "escape": True},
+            "is_preferred": {
+                "source": "is_preferred",
+                "label": "is_preferred",
+                "format": lambda x: "Yes" if x else "No",
+            },
             "provider_entity_ref_id": {
                 "source": "entity.ref_id",
                 "label": "provider_entity_ref_id",
@@ -2104,6 +2160,38 @@ class RepresentativeViewSet(ExportMixin, BaseModelViewSet):
     def get_queryset(self):
         # folder is serialized via source="entity.folder"; pull it in one join
         return super().get_queryset().select_related("entity__folder")
+
+    def perform_destroy(self, instance):
+        user = instance.user
+        with transaction.atomic():
+            # Serialize deletes for one entity so the "still a representative" check is exact.
+            Entity.objects.select_for_update().filter(pk=instance.entity_id).first()
+            super().perform_destroy(instance)
+            if (
+                user is None
+                or Representative.objects.filter(
+                    entity=instance.entity, user=user
+                ).exists()
+            ):
+                return
+            # No longer representing the entity ends access to its assessments.
+            from tprm.serializers import EntityAssessmentWriteSerializer
+
+            for assessment in EntityAssessment.objects.filter(
+                entity=instance.entity, representatives=user
+            ):
+                assessment.representatives.remove(user)
+                audit = assessment.compliance_assessment
+                if audit is None:
+                    continue
+                if actor := getattr(user, "actor", None):
+                    # Remove only this user: split assignments keep their scopes.
+                    audit.authors.remove(actor)
+                    for assignment in audit.requirement_assignments.all():
+                        assignment.actor.remove(actor)
+                EntityAssessmentWriteSerializer()._assign_third_party_respondents(
+                    assessment, set(assessment.representatives.all()), {user}
+                )
 
 
 SOLUTION_FILTERSET_FIELDS = [
@@ -2219,11 +2307,11 @@ class SolutionViewSet(ExportMixin, BaseModelViewSet):
 
     @action(detail=False, name="Get data location storage choices")
     def data_location_storage(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data location processing choices")
     def data_location_processing(self, request):
-        return Response(dict(COUNTRY_CHOICES))
+        return Response(dict(DATA_LOCATION_CHOICES))
 
     @action(detail=False, name="Get data sensitiveness choices")
     def dora_data_sensitiveness(self, request):

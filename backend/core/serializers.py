@@ -979,8 +979,8 @@ class AssetCapabilityWriteSerializer(AssetCapabilityReadSerializer):
 class IntegrationLinkSerializerMixin(serializers.Serializer):
     """Adds remote-object linking to a model serializer.
 
-    Declares the write-only ``integration_config`` / ``remote_object_id`` /
-    ``create_remote_object`` fields (stripped before the model is written) and
+    Declares the write-only ``integration_config`` / ``remote_object_id``
+    fields (stripped before the model is written) and
     exposes existing ``sync_mappings`` on read, scoped by content type. The
     actual SyncMapping creation / sync scheduling is done by
     ``IntegrationLinkViewSetMixin`` on the viewset.
@@ -995,14 +995,10 @@ class IntegrationLinkSerializerMixin(serializers.Serializer):
     remote_object_id = serializers.CharField(
         required=False, allow_blank=True, allow_null=True, write_only=True
     )
-    create_remote_object = serializers.BooleanField(
-        required=False, default=False, write_only=True
-    )
 
     _INTEGRATION_LINK_FIELDS = (
         "integration_config",
         "remote_object_id",
-        "create_remote_object",
     )
 
     def _strip_integration_link_fields(self, validated_data):
@@ -1801,8 +1797,8 @@ class RiskScenarioReadSerializer(RiskScenarioWriteSerializer):
 
     strength_of_knowledge = serializers.JSONField(source="get_strength_of_knowledge")
 
-    applied_controls = FieldsRelatedField(many=True)
-    existing_applied_controls = FieldsRelatedField(many=True)
+    applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
+    existing_applied_controls = FieldsRelatedField(["id", "eta", "status"], many=True)
     incidents = FieldsRelatedField(many=True)
 
     owner = FieldsRelatedField(many=True)
@@ -1839,6 +1835,7 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "name",
             "description",
             "risk_assessment",
+            "target_treatment_date",
             "treatment",
             "threats",
             "vulnerabilities",
@@ -1895,9 +1892,6 @@ class AppliedControlWriteSerializer(
     remote_object_id = serializers.CharField(
         required=False, allow_blank=True, allow_null=True, write_only=True
     )
-    create_remote_object = serializers.BooleanField(
-        required=False, default=False, write_only=True
-    )
 
     def validate_cost(self, value):
         """Keep the stored currency when an update sends a cost without one.
@@ -1921,7 +1915,6 @@ class AppliedControlWriteSerializer(
     def create(self, validated_data: Any):
         commitment_data = dict(validated_data)
         self.pop_commitment(validated_data)
-        validated_data.pop("create_remote_object", None)
         validated_data.pop("remote_object_id", None)
         validated_data.pop("integration_config", None)
 
@@ -2264,6 +2257,7 @@ class ActionPlanSerializer(BaseModelSerializer):
     effort = serializers.CharField(source="get_effort_display")
     control_impact = serializers.CharField(source="get_control_impact_display")
     status = serializers.CharField(source="get_status_display")
+    status_code = serializers.CharField(source="status", read_only=True)
     cost = serializers.JSONField()
     annual_cost = serializers.DecimalField(
         max_digits=12, decimal_places=2, read_only=True
@@ -2335,6 +2329,8 @@ class ComplianceAssessmentActionPlanSerializer(ActionPlanSerializer):
             "description",
             "folder",
             "status",
+            "status_code",
+            "progress_field",
             "eta",
             "expiry_date",
             "priority",
@@ -2401,6 +2397,8 @@ class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
             "description",
             "folder",
             "status",
+            "status_code",
+            "progress_field",
             "eta",
             "expiry_date",
             "priority",
@@ -2673,6 +2671,7 @@ class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
             "user_groups",
             "idp_groups",
             "keep_local_login",
+            "can_connect_apps",
             "is_third_party",
             "observation",
             "has_mfa_enabled",
@@ -2727,6 +2726,7 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
             "date_joined",
             "user_groups",
             "keep_local_login",
+            "can_connect_apps",
             "is_third_party",
             "is_local",
             "observation",
@@ -3097,7 +3097,25 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self._enforce_last_active_admin(attrs)
         self._enforce_lifecycle_field_rights(attrs)
         self._enforce_email_change_rights(attrs)
+        self._enforce_connect_apps_rights(attrs)
         return attrs
+
+    def _enforce_connect_apps_rights(self, attrs: dict) -> None:
+        """Who may connect AI apps is an admin decision, like who keeps a local
+        login when SSO is forced."""
+        if "can_connect_apps" not in attrs:
+            return
+        current = self.instance.can_connect_apps if self.instance else False
+        request = self.context.get("request")
+        if (
+            attrs["can_connect_apps"] != current
+            and request is not None
+            and not request.user.is_admin()
+        ):
+            self._deny(
+                "connect_apps",
+                {"can_connect_apps": ["connectAppsRequiresAdmin"]},
+            )
 
     def to_representation(self, instance):
         # write_only so DRF never looks for a `language` attribute; the edit form
@@ -3738,6 +3756,7 @@ class EvidenceReadSerializer(BaseModelSerializer):
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     owner = FieldsRelatedField(many=True)
     status = serializers.CharField(source="get_status_display")
+    status_code = serializers.CharField(source="status", read_only=True)
     link = serializers.SerializerMethodField()
     latest_revision = serializers.SerializerMethodField()
 
@@ -4082,6 +4101,7 @@ class OrganisationObjectiveReadSerializer(BaseModelSerializer):
     tasks = FieldsRelatedField(many=True)
     metrics = FieldsRelatedField(many=True)
     status = serializers.CharField(source="get_status_display")
+    status_code = serializers.CharField(source="status", read_only=True)
     health = serializers.CharField(source="get_health_display")
     assigned_to = FieldsRelatedField(many=True)
 
@@ -4215,6 +4235,70 @@ class CampaignWriteSerializer(BaseModelSerializer):
         return super().create(validated_data)
 
 
+def reader_role_from_context(context, audit):
+    """Role of the request user on `audit`; "respondent" without a request."""
+    from core.utils import get_respondent_scoped_folder_ids
+
+    if "_respondent_folders" not in context:
+        request = context.get("request")
+        user = getattr(request, "user", None)
+        context["_respondent_folders"] = (
+            None if user is None else get_respondent_scoped_folder_ids(user)
+        )
+    folders = context["_respondent_folders"]
+    if folders is None or audit.folder_id in folders:
+        return "respondent"
+    return "auditor"
+
+
+AUDIT_OUTCOME_FIELDS = ("computed_outcome", "computed_values", "outcome_errors")
+
+
+def attestation_ready(user, audit) -> bool:
+    """A respondent's sent assignments on the audit are all submitted or closed."""
+    statuses = set(
+        RequirementAssignment.objects.filter(
+            compliance_assessment=audit, actor__in=Actor.get_all_for_user(user)
+        )
+        .exclude(status=RequirementAssignment.Status.DRAFT)
+        .values_list("status", flat=True)
+    )
+    return bool(statuses) and statuses <= {
+        RequirementAssignment.Status.SUBMITTED,
+        RequirementAssignment.Status.CLOSED,
+    }
+
+
+def redact_requirement_assessment(data, instance, context):
+    """Strip the fields the reader may not read, through the visibility cascade
+    (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT), so default-hidden keys
+    like `score` go even when the CA's field_visibility map is empty."""
+    from core.utils import is_applicability_readable, is_field_visible_to
+
+    ca = getattr(instance, "compliance_assessment", None)
+    if ca is None:
+        return data
+    role = context.get("viewer_role") or reader_role_from_context(context, ca)
+    for field_name in list(data.keys()):
+        if not is_field_visible_to(ca, field_name, role):
+            data.pop(field_name, None)
+    if not is_applicability_readable(ca, role):
+        data.pop("not_applicable", None)
+        data.pop("anchored_score", None)
+    return data
+
+
+def drop_outcome_for_respondent(data, context, audit):
+    if reader_role_from_context(context, audit) == "respondent":
+        for field in AUDIT_OUTCOME_FIELDS:
+            data.pop(field, None)
+        from core.utils import is_field_visible_to
+
+        if not is_field_visible_to(audit, "audit_observation", "respondent"):
+            data.pop("observation", None)
+    return data
+
+
 class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     path = PathField(read_only=True)
     perimeter = FieldsRelatedField(["id", "folder"])
@@ -4343,6 +4427,18 @@ class ComplianceAssessmentReadSerializer(AssessmentReadSerializer):
     extended_result_enabled = serializers.BooleanField(read_only=True)
     progress_status_enabled = serializers.BooleanField(read_only=True)
 
+    def to_representation(self, instance):
+        data = drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
+        request = self.context.get("request")
+        if (
+            request is not None
+            and reader_role_from_context(self.context, instance) == "respondent"
+        ):
+            data["attestation_ready"] = attestation_ready(request.user, instance)
+        return data
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
@@ -4375,6 +4471,11 @@ class ComplianceAssessmentListSerializer(BaseModelSerializer):
         # fall back to the model's cascade counts.
         return obj.progress
 
+    def to_representation(self, instance):
+        return drop_outcome_for_respondent(
+            super().to_representation(instance), self.context, instance
+        )
+
     class Meta:
         model = ComplianceAssessment
         fields = [
@@ -4386,6 +4487,7 @@ class ComplianceAssessmentListSerializer(BaseModelSerializer):
             "framework",
             "computed_outcome",
             "computed_values",
+            "outcome_errors",
             "folder",
             "perimeter",
             "progress",
@@ -4436,6 +4538,10 @@ class ComplianceAssessmentWriteSerializer(
         write_only=True,
     )
     create_applied_controls_from_suggestions = serializers.BooleanField(
+        write_only=True, required=False, default=False
+    )
+    # Copy from baseline but start every requirement back at "to do".
+    reset_status = serializers.BooleanField(
         write_only=True, required=False, default=False
     )
 
@@ -4632,6 +4738,19 @@ class ComplianceAssessmentWriteSerializer(
             if SCORE_SCALE_PRESETS.get(instance.score_scale_preset) != resolved:
                 attrs["score_scale_preset"] = None
 
+        # The form sends bare levels: keep the alternatives stored next to them.
+        stored = (
+            instance.scores_definition
+            if instance
+            else (default or {}).get("scores_definition")
+        )
+        if (
+            isinstance(attrs.get("scores_definition"), list)
+            and isinstance(stored, dict)
+            and stored.get("alternatives")
+        ):
+            attrs["scores_definition"] = {**stored, "scale": attrs["scores_definition"]}
+
         current = (
             (instance.min_score, instance.max_score) if instance else default_range
         )
@@ -4664,6 +4783,7 @@ class ComplianceAssessmentWriteSerializer(
 
     def create(self, validated_data: Any):
         validated_data.pop("create_applied_controls_from_suggestions", None)
+        validated_data.pop("reset_status", None)
         authors_data = validated_data.get("authors", [])
         reviewers_data = validated_data.get("reviewers", [])
 
@@ -4881,10 +5001,17 @@ class ComplianceAssessmentWriteSerializer(
                 f"Failed to send ComplianceAssessment assignment notification: {str(e)}"
             )
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return drop_outcome_for_respondent(data, self.context, instance)
+
     class Meta:
         model = ComplianceAssessment
         fields = "__all__"
-        read_only_fields = ["computed_outcome", "computed_values"]
+        read_only_fields = ["computed_outcome", "computed_values", "outcome_errors"]
 
 
 class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
@@ -4987,7 +5114,9 @@ class RequirementAssessmentReadSerializer(BaseModelSerializer):
             },
         ]
     )
-    folder = FieldsRelatedField()
+    # content_type tells the UI the requirement sits in a third-party enclave, so a
+    # task raised from it can be filed there.
+    folder = FieldsRelatedField(["id", "content_type"])
     perimeter = FieldsRelatedField(source="compliance_assessment.perimeter")
     assessable = serializers.BooleanField(source="requirement.assessable")
     requirement = FilteredNodeSerializer()
@@ -5051,28 +5180,9 @@ class RequirementAssessmentReadSerializer(BaseModelSerializer):
         return build_answers_dict(obj.answers.all())
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-
-        viewer_role = self.context.get("viewer_role", "auditor")
-        ca = getattr(instance, "compliance_assessment", None)
-        if ca is None:
-            return data
-
-        # Strip fields the viewer is not allowed to read. Resolve through the
-        # cascade (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT) so that
-        # default-hidden keys like `score` are stripped even when the CA has
-        # an empty/incomplete field_visibility map. Structural fields (id,
-        # name, etc.) resolve to EVERYONE_EDIT and are never stripped.
-        from core.utils import is_applicability_readable, is_field_visible_to
-
-        for field_name in list(data.keys()):
-            if not is_field_visible_to(ca, field_name, viewer_role):
-                data.pop(field_name, None)
-        if not is_applicability_readable(ca, viewer_role):
-            data.pop("not_applicable", None)
-            data.pop("anchored_score", None)
-
-        return data
+        return redact_requirement_assessment(
+            super().to_representation(instance), instance, self.context
+        )
 
     class Meta:
         model = RequirementAssessment
@@ -5502,6 +5612,13 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                     )
 
             return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Internal callers serialize without a request and read everything back.
+        if self.context.get("request") is None:
+            return data
+        return redact_requirement_assessment(data, instance, self.context)
 
     class Meta:
         model = RequirementAssessment
@@ -7095,7 +7212,9 @@ class QuickStartSerializer(serializers.Serializer):
         created_objects = {
             "folder": FolderReadSerializer(folder).data,
             "perimeter": PerimeterReadSerializer(perimeter).data,
-            "complianceassessment": ComplianceAssessmentReadSerializer(audit).data,
+            "complianceassessment": ComplianceAssessmentReadSerializer(
+                audit, context=self.context
+            ).data,
         }
 
         if not validated_data["create_risk_assessment"]:
@@ -7186,13 +7305,17 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    str = serializers.CharField(source="__str__", read_only=True)
+    # Not __str__: it names the author, who is masked from readers who cannot view them.
+    str = serializers.SerializerMethodField()
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
+
+    def get_str(self, obj):
+        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment
@@ -7330,6 +7453,7 @@ class IncidentReadSerializer(IncidentWriteSerializer):
     risk_scenarios = FieldsRelatedField(many=True)
     severity = serializers.CharField(source="get_severity_display", read_only=True)
     status = serializers.CharField(source="get_status_display", read_only=True)
+    status_code = serializers.CharField(source="status", read_only=True)
     detection = serializers.CharField(source="get_detection_display", read_only=True)
     folder = FieldsRelatedField()
     filtering_labels = FieldsRelatedField(many=True)
@@ -8229,6 +8353,7 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 
     folder = FieldsRelatedField()
     status = serializers.CharField(source="get_status_display")
+    status_code = serializers.CharField(source="status", read_only=True)
     owner = FieldsRelatedField(many=True)
     size = serializers.CharField(source="get_size")
     last_update = serializers.DateTimeField(source="updated_at")
@@ -8242,7 +8367,8 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 
         # Get requirement assessments for this compliance assessment
         requirement_assessments = RequirementAssessment.objects.filter(
-            compliance_assessment=pk
+            compliance_assessment=pk,
+            id__in=self._viewable_ids(RequirementAssessment),
         ).prefetch_related("evidences")
 
         direct_links = []
@@ -8304,6 +8430,7 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
             "id",
             "name",
             "status",
+            "status_code",
             "last_update",
             "expiry_date",
             "owner",
@@ -8436,9 +8563,14 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
         return obj.subject_summary(user, self.context["_subject_labels"])
 
     def get_is_deletable(self, obj) -> bool:
-        # Answered per caller: a closed request is administrator-only.
-        request = self.context.get("request")
-        return obj.is_deletable(getattr(request, "user", None))
+        # Answered per caller: past a draft, only an administrator may delete. The
+        # answer turns on the status and the caller alone, so a listed page asks once
+        # per status, not once per row: the administrator check is a query.
+        answers = self.context.setdefault("_is_deletable_by_status", {})
+        if obj.status not in answers:
+            request = self.context.get("request")
+            answers[obj.status] = obj.is_deletable(getattr(request, "user", None))
+        return answers[obj.status]
 
     def get_progress(self, obj):
         """Cheap list-view progress: answered vs seeded questions, ignoring

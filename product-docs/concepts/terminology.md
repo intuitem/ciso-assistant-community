@@ -20,11 +20,11 @@ A terminology entry binds a **label** to a **field path** — the specific UI su
 - `accreditation.status` and `accreditation.category` — labels on accreditation records.
 - `entity.relationship` — third-party relationship types.
 - `entity_score.provider` — rating providers on third-party scores.
+- `asset.lifecycle_stage` — the [lifecycle](assets.md#lifecycle) stages of assets (planned, implementing, active, phasing out, retired, archived).
 - `metric_definition.unit` — units shown alongside metric values.
 - `project.status` and `project.health` — workflow labels on projects.
 - `processing.nature` — the nature of a processing activity (collection, storage, disclosure, erasure, …) in the privacy register.
 - `personal_data.category` — categories of personal data (name, email, health data, …) in the privacy register.
-- `asset.lifecycle_stage` — lifecycle stages of assets (planned, active, retired, …).
 
 For each field path, the platform ships a **built-in** set of entries (state, organised crime, terrorist, activist, … for risk origins, for example). You can:
 

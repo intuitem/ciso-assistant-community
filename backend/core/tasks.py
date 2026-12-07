@@ -22,7 +22,7 @@ from core.models import (
 )
 from iam.models import ServiceAccount, User
 from core import mailer
-from core.constants import EEA_COUNTRIES_SET
+from core.constants import GDPR_INTERNAL_LOCATIONS
 from django.conf import settings
 from django.utils.timezone import now
 from django.db import models, transaction
@@ -396,7 +396,7 @@ def _with_gap_flags(processings):
         _mechanism_missing=Exists(
             DataTransfer.objects.filter(
                 processing=OuterRef("pk"), transfer_mechanism=""
-            ).exclude(country__in=EEA_COUNTRIES_SET)
+            ).exclude(country__in=GDPR_INTERNAL_LOCATIONS)
         ),
     )
 
@@ -427,7 +427,7 @@ def processing_obligation_gaps(processing) -> list[str]:
         "_mechanism_missing",
         lambda: (
             processing.data_transfers.filter(transfer_mechanism="")
-            .exclude(country__in=EEA_COUNTRIES_SET)
+            .exclude(country__in=GDPR_INTERNAL_LOCATIONS)
             .exists()
         ),
     ):
@@ -1401,6 +1401,7 @@ def send_object_assignment_notification(
     from .email_utils import (
         get_locale_for_email,
         localize_model_name,
+        object_url,
         paraglide_model_key,
     )
 
@@ -1426,6 +1427,7 @@ def send_object_assignment_notification(
     context = {
         "object_name": object_name,
         "folder_name": folder.name if folder else "Default",
+        "object_url": object_url(obj),
     }
     for email in emails:
         if check_email_configuration(email):
@@ -1744,7 +1746,7 @@ def send_security_exception_assignment_notification(exception_id, assigned_user_
         logger.error(f"SecurityException with id {exception_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import object_url, render_email_template
 
     context = {
         "exception_name": security_exception.name,
@@ -1759,6 +1761,8 @@ def send_security_exception_assignment_notification(exception_id, assigned_user_
         "folder_name": security_exception.folder.name
         if security_exception.folder
         else "Default",
+        "exception_url": object_url(security_exception),
+        "exception_observation": security_exception.observation or "N/A",
     }
 
     notify(
@@ -1839,7 +1843,7 @@ def send_security_exception_status_notification(
         logger.error(f"SecurityException with id {exception_id} not found")
         return
 
-    from .email_utils import render_email_template
+    from .email_utils import object_url, render_email_template
 
     context = {
         "exception_name": security_exception.name,
@@ -1849,6 +1853,8 @@ def send_security_exception_status_notification(
         "folder_name": security_exception.folder.name
         if security_exception.folder
         else "Default",
+        "exception_url": object_url(security_exception),
+        "exception_observation": security_exception.observation or "N/A",
     }
 
     notify(
@@ -2046,6 +2052,10 @@ def send_validation_deadline_notification(approver_email, validations, days):
 @db_periodic_task(crontab(hour="2", minute="30"))
 def lock_overdue_compliance_assessments():
     """Lock ComplianceAssessments that have exceeded their due_date and move status to in_review"""
+    if not GlobalSettings.objects.filter(
+        name=GlobalSettings.Names.GENERAL, value__auto_lock_overdue_assessments=True
+    ).exists():
+        return
     overdue_assessments = (
         ComplianceAssessment.objects.filter(
             due_date__lt=date.today(), due_date__isnull=False, is_locked=False

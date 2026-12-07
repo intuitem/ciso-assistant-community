@@ -242,6 +242,11 @@ urlpatterns = [
         name="upload",
     ),
     path(
+        "evidences/upload/<str:token>/",
+        EvidenceTokenUploadView.as_view(),
+        name="evidence-token-upload",
+    ),
+    path(
         "evidence-revisions/<uuid:pk>/upload/",
         UploadAttachmentView.as_view(),
         name="upload",
@@ -298,6 +303,10 @@ urlpatterns = [
         ComplianceAssessmentEvidenceList.as_view(),
     ),
     path(
+        "findings-assessments/<uuid:pk>/action-plan/budget-overview/",
+        FindingsAssessmentActionPlanBudgetOverview.as_view(),
+    ),
+    path(
         "risk-assessments/<uuid:pk>/action-plan/",
         RiskAssessmentActionPlanList.as_view(),
     ),
@@ -309,8 +318,16 @@ urlpatterns = [
         "mapping-libraries/",
         MappingLibrariesList.as_view(),
     ),
-    path("library-knowledge/requirements/", RequirementKnowledgeView.as_view()),
-    path("library-knowledge/mappings/", RequirementMappingKnowledgeView.as_view()),
+    path(
+        "library-knowledge/requirements/",
+        RequirementKnowledgeView.as_view(),
+        name="library-knowledge-requirements",
+    ),
+    path(
+        "library-knowledge/mappings/",
+        RequirementMappingKnowledgeView.as_view(),
+        name="library-knowledge-mappings",
+    ),
     path(
         "folders/<uuid:pk>/users/",
         UserRolesOnFolderList.as_view(),

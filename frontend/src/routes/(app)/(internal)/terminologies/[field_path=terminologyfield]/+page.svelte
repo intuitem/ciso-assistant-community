@@ -133,7 +133,7 @@
 	>
 		<div class="flex flex-col gap-1 max-w-2xl">
 			<h1 class="text-2xl font-semibold tracking-tight text-surface-950-50">{data.title}</h1>
-			<code class="text-xs text-surface-500">{data.fieldPath}</code>
+			<code class="w-fit text-xs text-surface-500">{data.fieldPath}</code>
 			<p class="mt-1 text-sm text-surface-600-400">{m.terminologyFieldDescription()}</p>
 		</div>
 		<a
@@ -199,7 +199,7 @@
 
 							<!-- The swatch is the colour picker: the native input sits on top of it. -->
 							<label
-								class="relative size-8 shrink-0 cursor-pointer rounded-full ring-2 ring-offset-2 ring-offset-surface-50-950 ring-transparent transition hover:ring-surface-300-700 focus-within:ring-primary-500"
+								class="relative size-8 shrink-0 cursor-pointer rounded-full border border-surface-300-700 ring-2 ring-offset-2 ring-offset-surface-50-950 ring-transparent transition hover:ring-surface-300-700 focus-within:ring-primary-500"
 								style="background: {color}"
 							>
 								<input
@@ -287,7 +287,7 @@
 						data-testid="add-terminology-form"
 					>
 						<label
-							class="relative size-8 shrink-0 cursor-pointer rounded-full ring-2 ring-offset-2 ring-offset-surface-50-950 ring-transparent hover:ring-surface-300-700 focus-within:ring-primary-500"
+							class="relative size-8 shrink-0 cursor-pointer rounded-full border border-surface-300-700 ring-2 ring-offset-2 ring-offset-surface-50-950 ring-transparent hover:ring-surface-300-700 focus-within:ring-primary-500"
 							style="background: {HEX.test(newColor) ? newColor : FALLBACK}"
 						>
 							<input

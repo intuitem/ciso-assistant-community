@@ -13,6 +13,7 @@ import EvidenceChangeStatus from '#lib/components/ContextMenu/evidences/ChangeSt
 import WorkflowToggleActive from '#lib/components/ContextMenu/workflows/ToggleActive.svelte';
 import TaskNodeChangeStatus from '#lib/components/ContextMenu/task-nodes/ChangeStatus.svelte';
 import { getModelInfo, isFieldFlagEnabled } from './crud';
+import { folderBatchActions } from '#lib/utils/folder-batch-actions.js';
 import { toCamelCase } from './locales';
 import SelectObject from '#lib/components/ContextMenu/ebios-rm/SelectObject.svelte';
 import ChangePriority from '#lib/components/ContextMenu/applied-controls/ChangePriority.svelte';
@@ -251,12 +252,16 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 	}
 };
 
+// Pickers hide deactivated users; filters must not, since filtering on a
+// departed owner is how their leftover items get found and reassigned.
+const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
+
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
 		lazy: true,
 		label: 'committedBy',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
 		multiple: true
@@ -479,6 +484,17 @@ export const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
 		multiple: true
 	}
 };
+export const ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'entity-assessments/assignment_status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'assignmentStatus',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
 
 export const REQUIREMENT_ASSESSMENT_RESULT_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
@@ -549,6 +565,18 @@ export const RISK_TOLERANCE_FILTER: ListViewFilterConfig = {
 		],
 		multiple: false,
 		enableDoubleDash: true
+	}
+};
+
+export const TOP_RISK_LEVEL_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'briefingHighRisks',
+		options: [
+			{ label: 'currentRisk', value: 'current' },
+			{ label: 'residualRisk', value: 'residual' }
+		],
+		multiple: false
 	}
 };
 
@@ -1082,6 +1110,25 @@ export const ENABLED_FILTER: ListViewFilterConfig = {
 	}
 };
 
+// Children of a draft (no status) or deprecated assessment, left out of the analytics summary.
+export const INACTIVE_ASSESSMENT_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'inactiveAssessment',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
+export const NIS2_OVERDUE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'briefingNis2Overdue',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
 export const TASK_OVERDUE_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -1098,7 +1145,7 @@ export const TASK_TEMPLATE_ASSIGNED_TO_FILTER: ListViewFilterConfig = {
 		label: 'assigned_to',
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		multiple: true
 	}
 };
@@ -1110,7 +1157,7 @@ export const AUTHOR_FILTER: ListViewFilterConfig = {
 		label: 'authors',
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		multiple: true
 	}
 };
@@ -1563,7 +1610,7 @@ export const OWNER_FILTER: ListViewFilterConfig = {
 		label: 'owner',
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		multiple: true
 	}
 };
@@ -1575,7 +1622,7 @@ export const FINDINGS_OWNER_FILTER: ListViewFilterConfig = {
 		label: 'owner',
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		multiple: true
 	}
 };
@@ -1733,7 +1780,7 @@ export const EVIDENCE_OWNER_FILTER: ListViewFilterConfig = {
 		label: 'owner',
 		optionsLabelField: 'str',
 		optionsValueField: 'id',
-		optionsEndpoint: 'actors',
+		optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 		multiple: true,
 		enableDoubleDash: true
 	}
@@ -2015,6 +2062,7 @@ export const listViewFields = {
 			'threats',
 			'name',
 			'owner',
+			'targetTreatmentDate',
 			'inherentLevel',
 			'existingAppliedControls',
 			'currentLevel',
@@ -2029,6 +2077,7 @@ export const listViewFields = {
 			'threats',
 			'name',
 			'owner',
+			'target_treatment_date',
 			'inherent_level',
 			'existing_applied_controls',
 			'current_level',
@@ -2039,8 +2088,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['createdAt', 'updatedAt'],
-			body: ['created_at', 'updated_at']
+			head: ['assets', 'createdAt', 'updatedAt'],
+			body: ['assets', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2053,7 +2102,10 @@ export const listViewFields = {
 			current_level: CURRENT_RISK_LEVEL_FILTER,
 			residual_level: RESIDUAL_RISK_LEVEL_FILTER,
 			within_tolerance: RISK_TOLERANCE_FILTER,
+			top_level: TOP_RISK_LEVEL_FILTER,
+			inactive_assessment: INACTIVE_ASSESSMENT_FILTER,
 			qualifications: QUALIFICATION_FILTER,
+			target_treatment_date: dateFilter('target_treatment_date'),
 			filtering_labels: LABELS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
@@ -2064,8 +2116,8 @@ export const listViewFields = {
 		body: ['name', 'description', 'risk_scenarios'],
 		// State is shown as a badge on the name column, so the column is opt-in.
 		optionalFields: {
-			head: ['state'],
-			body: ['state']
+			head: ['ref_id', 'state'],
+			body: ['ref_id', 'state']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2334,6 +2386,7 @@ export const listViewFields = {
 			'isActive',
 			'expiryDate',
 			'keep_local_login',
+			'canConnectApps',
 			'is_third_party',
 			'hasMfaEnabled'
 		],
@@ -2346,6 +2399,7 @@ export const listViewFields = {
 			'is_active',
 			'expiry_date',
 			'keep_local_login',
+			'can_connect_apps',
 			'is_third_party',
 			'has_mfa_enabled'
 		],
@@ -2370,8 +2424,28 @@ export const listViewFields = {
 		body: ['name', 'user_groups']
 	},
 	'service-accounts': {
-		head: ['name', 'clientId', 'secretPreview', 'isActive', 'expiryDate', 'createdAt'],
-		body: ['name', 'client_id', 'secret_preview', 'is_active', 'expiry_date', 'created_at']
+		head: [
+			'name',
+			'identitySource',
+			'clientId',
+			'secretPreview',
+			'isActive',
+			'expiryDate',
+			'createdAt'
+		],
+		body: [
+			'name',
+			'identity_source',
+			'client_id',
+			'secret_preview',
+			'is_active',
+			'expiry_date',
+			'created_at'
+		]
+	},
+	'identity-providers': {
+		head: ['name', 'providerId', 'clientId'],
+		body: ['name', 'provider_id', 'client_id']
 	},
 	roles: {
 		head: ['name', 'description'],
@@ -2410,8 +2484,8 @@ export const listViewFields = {
 		}
 	},
 	'quick-form-responses': {
-		head: ['ref_id', 'name', 'quickForm', 'status', 'respondents', 'dueDate', 'domain'],
-		body: ['ref_id', 'name', 'quick_form', 'status', 'respondents', 'due_date', 'folder'],
+		head: ['ref_id', 'name', 'quickForm', 'status', 'score', 'respondents', 'dueDate', 'domain'],
+		body: ['ref_id', 'name', 'quick_form', 'status', 'score', 'respondents', 'due_date', 'folder'],
 		meta: ['id', 'status'],
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2467,7 +2541,8 @@ export const listViewFields = {
 			compliance_assessment: COMPLIANCE_ASSESSMENT_FILTER,
 			requirement__assessable: IS_ASSESSABLE_FILTER,
 			result: REQUIREMENT_ASSESSMENT_RESULT_FILTER,
-			compliance_assessment__perimeter: PERIMETER_FILTER
+			compliance_assessment__perimeter: PERIMETER_FILTER,
+			inactive_assessment: INACTIVE_ASSESSMENT_FILTER
 		}
 	},
 	evidences: {
@@ -2482,14 +2557,15 @@ export const listViewFields = {
 			'applied_controls'
 		],
 		optionalFields: {
-			head: ['createdAt'],
-			body: ['created_at']
+			head: ['ref_id', 'createdAt'],
+			body: ['ref_id', 'created_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			filtering_labels: LABELS_FILTER,
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
+			expiry_date: dateFilter('expiry_date'),
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -2696,13 +2772,14 @@ export const listViewFields = {
 			'folder'
 		],
 		optionalFields: {
-			head: ['perimeter', 'expiryDate', 'filteringLabels'],
-			body: ['perimeter', 'expiry_date', 'filtering_labels']
+			head: ['ref_id', 'perimeter', 'authors', 'expiryDate', 'filteringLabels'],
+			body: ['ref_id', 'perimeter', 'authors', 'expiry_date', 'filtering_labels']
 		},
 		filters: {
 			perimeter: PERIMETER_FILTER,
 			entity: ENTITY_FILTER,
 			status: COMPLIANCE_ASSESSMENT_STATUS_FILTER,
+			assignment_status: ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER,
 			conclusion: ENTITY_ASSESSMENT_CONCLUSION_FILTER,
 			due_date: dateFilter('due_date'),
 			expiry_date: dateFilter('expiry_date'),
@@ -2806,8 +2883,8 @@ export const listViewFields = {
 		}
 	},
 	representatives: {
-		head: ['email', 'entity', 'role'],
-		body: ['email', 'entity', 'role'],
+		head: ['email', 'entity', 'role', 'preferredRepresentative'],
+		body: ['email', 'entity', 'role', 'is_preferred'],
 		filters: {
 			entity: ENTITY_FILTER
 		}
@@ -2816,8 +2893,8 @@ export const listViewFields = {
 		head: ['name', 'perimeter', 'folder', 'status'],
 		body: ['name', 'perimeter', 'folder', 'status'],
 		optionalFields: {
-			head: ['createdAt', 'updatedAt', 'filteringLabels'],
-			body: ['created_at', 'updated_at', 'filtering_labels']
+			head: ['ref_id', 'createdAt', 'updatedAt', 'filteringLabels'],
+			body: ['ref_id', 'created_at', 'updated_at', 'filtering_labels']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -3473,6 +3550,7 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			findings_assessment: FINDINGS_BINDER_FILTER,
+			inactive_assessment: INACTIVE_ASSESSMENT_FILTER,
 			filtering_labels: LABELS_FILTER,
 			severity: FINDINGS_SEVERITY_FILTER,
 			status: FINDINGS_STATUS_FILTER,
@@ -3522,6 +3600,7 @@ export const listViewFields = {
 			severity: INCIDENT_SEVERITY_FILTER,
 			filtering_labels: LABELS_FILTER,
 			reported_at: dateFilter('reported_at', { isDateTime: true }),
+			nis2_overdue: NIS2_OVERDUE_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -3719,8 +3798,8 @@ export const listViewFields = {
 			'filtering_labels'
 		],
 		optionalFields: {
-			head: ['enabled', 'createdAt', 'updatedAt'],
-			body: ['enabled', 'created_at', 'updated_at']
+			head: ['appliedControls', 'enabled', 'createdAt', 'updatedAt'],
+			body: ['applied_controls', 'enabled', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -3926,6 +4005,10 @@ export const listViewFields = {
 			'last_refresh',
 			'folder'
 		],
+		optionalFields: {
+			head: ['collectionFrequency'],
+			body: ['collection_frequency']
+		},
 		filters: {
 			folder: DOMAIN_FILTER,
 			metric_definition: {
@@ -3951,7 +4034,7 @@ export const listViewFields = {
 				component: AutocompleteSelect,
 				props: {
 					lazy: true,
-					optionsEndpoint: 'actors',
+					optionsEndpoint: ACTOR_FILTER_ENDPOINT,
 					optionsLabelField: 'str',
 					label: 'owner',
 					multiple: true
@@ -4163,13 +4246,18 @@ export interface BatchActionConfig {
 	// A change_field value fixed by config ("mark as read") rather than picked by the
 	// user. Mutually exclusive with optionsEndpoint: skips the picker.
 	value?: string;
+	// Hidden from non-admins; the backend refuses them on its own (UX only).
+	adminOnly?: boolean;
 	enableDoubleDash?: boolean;
 	multiSelect?: boolean;
-	inputType?: 'date';
+	inputType?: 'date' | 'text';
 	children?: BatchActionConfig[];
 	minSelection?: number;
 	maxSelection?: number;
 	confirmMessage?: string; // i18n key for an extra confirm warning, receives {count}
+	/** A change_field on `parent_folder` of domains: picked from the domain tree with
+	 * the selection's subtrees pruned, after a preview of what the domains carry along. */
+	moveFolders?: boolean;
 }
 
 export interface ParentActionConfig {
@@ -4231,6 +4319,27 @@ export const quickFilterPresets: Partial<
 };
 
 export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
+	// Only the MCP flag: UserWriteSerializer keeps it admin-only, and turning it
+	// off revokes the users' app connections (iam/models.py _revoke_lost_app_access).
+	users: [
+		{
+			type: 'change_field',
+			label: 'allowAppConnections',
+			icon: 'fa-solid fa-plug-circle-check',
+			field: 'can_connect_apps',
+			value: 'true',
+			adminOnly: true
+		},
+		{
+			type: 'change_field',
+			label: 'blockAppConnections',
+			icon: 'fa-solid fa-plug-circle-xmark',
+			field: 'can_connect_apps',
+			value: 'false',
+			adminOnly: true,
+			confirmMessage: 'blockAppConnectionsConfirm'
+		}
+	],
 	// The whole vocabulary: read stops the reminder, delete removes the message (§4).
 	notifications: [
 		{
@@ -4450,6 +4559,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			optionsEndpoint: 'actors',
 			multiSelect: true
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'risk-assessments': [
@@ -4622,6 +4732,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			icon: 'fa-solid fa-folder',
 			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'security-exceptions': [
@@ -4827,6 +4938,13 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			field: 'is_sensitive',
 			optionsEndpoint: 'personal-data/is_sensitive'
 		},
+		{
+			type: 'change_field',
+			label: 'changeRetention',
+			icon: 'fa-solid fa-hourglass-half',
+			field: 'retention',
+			inputType: 'text'
+		},
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	processings: [
@@ -4868,6 +4986,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 		},
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
+	folders: folderBatchActions,
 	'metric-instances': [
 		{
 			type: 'compose',

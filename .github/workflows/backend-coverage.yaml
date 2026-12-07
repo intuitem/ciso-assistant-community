@@ -47,11 +47,11 @@ jobs:
       matrix:
         python-version: ["3.14"]
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install uv and set up python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -64,7 +64,7 @@ jobs:
       - name: Run coverage
         working-directory: ${{ env.backend-directory }}
         env:
-          PG_PORT: ${{ job.services.postgres.ports[5432] }}
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
         shell: bash
         run: |
           set -euo pipefail
@@ -75,7 +75,7 @@ jobs:
       - name: Display coverage report
         working-directory: ${{ env.backend-directory }}
         env:
-          PG_PORT: ${{ job.services.postgres.ports[5432] }}
+          PG_PORT: ${{ job.services.postgres.ports['5432'] }}
         shell: bash
         run: |
           set -euo pipefail

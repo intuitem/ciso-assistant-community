@@ -37,7 +37,11 @@ from core.models import (
     Threat,
 )
 from iam.models import Folder, Permission, Role, RoleAssignment, User, UserGroup
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework import serializers as drf_serializers
+
 from library import builder
+from library.serializers import LibraryDraftWriteSerializer
 
 LIBRARIES_DIR = Path(__file__).resolve().parent.parent / "libraries"
 
@@ -535,6 +539,102 @@ def test_create_draft_rejects_non_urn_safe_identity(admin_client):
 
 
 @pytest.mark.django_db
+def test_create_draft_rejects_overlong_packager(admin_client):
+    # The packager is the URN namespace (RFC 8141 NID), capped at 32 characters.
+    response = admin_client.post(
+        reverse("library-drafts-list"),
+        {"name": "Too long", "packager": "p" * 33, "ref_id": "ok"},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.data["packager"] == ["packagerTooLong"]
+
+
+@pytest.mark.django_db
+def test_update_draft_rejects_overlong_packager(admin_client):
+    draft = _create_draft(admin_client)
+    response = admin_client.patch(
+        reverse("library-drafts-detail", args=[draft["id"]]),
+        {"packager": "p" * 33},
+        format="json",
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.data["packager"] == ["packagerTooLong"]
+
+
+@pytest.mark.django_db
+def test_import_yaml_rejects_overlong_packager(admin_client):
+    # A hand-crafted file could carry a packager the builder itself refuses;
+    # import must apply the same cap (ADR: library-builder-urn-scheme).
+    document = {
+        "name": "Imported",
+        "packager": "p" * 40,
+        "ref_id": "mylib",
+        "objects": {
+            "threats": [
+                {
+                    "urn": "urn:me:risk:threat:mylib:t1",
+                    "ref_id": "T1",
+                    "name": "My threat",
+                }
+            ]
+        },
+    }
+    upload = SimpleUploadedFile(
+        "lib.yaml", yaml.safe_dump(document).encode(), content_type="application/x-yaml"
+    )
+    response = admin_client.post(
+        reverse("library-drafts-import-yaml"), {"file": upload}, format="multipart"
+    )
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY, (
+        response.content
+    )
+    assert response.data["error"] == "packagerTooLong"
+
+
+@pytest.mark.django_db
+def test_import_yaml_rejects_non_urn_safe_packager(admin_client):
+    # objects.create bypasses the packager RegexValidator, so a non-URN-safe
+    # packager from a hand-crafted file must be refused at import, not later.
+    document = {
+        "name": "Imported",
+        "packager": "My Org!",
+        "ref_id": "mylib",
+        "objects": {
+            "threats": [
+                {
+                    "urn": "urn:me:risk:threat:mylib:t1",
+                    "ref_id": "T1",
+                    "name": "My threat",
+                }
+            ]
+        },
+    }
+    upload = SimpleUploadedFile(
+        "lib.yaml", yaml.safe_dump(document).encode(), content_type="application/x-yaml"
+    )
+    response = admin_client.post(
+        reverse("library-drafts-import-yaml"), {"file": upload}, format="multipart"
+    )
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY, (
+        response.content
+    )
+    assert response.data["error"] == "packagerNotUrnSafe"
+
+
+@pytest.mark.django_db
+def test_draft_packager_predating_the_cap_keeps_saving_when_unchanged():
+    # A draft created before the cap holds a >32 packager; the serializer keeps
+    # accepting it while it is resubmitted unchanged (the edit form does that),
+    # but refuses a change to another over-long value.
+    draft = LibraryDraft(name="legacy", packager="p" * 40, ref_id="legacy")
+    serializer = LibraryDraftWriteSerializer(instance=draft)
+    serializer.validate({"packager": "p" * 40})  # unchanged → no raise
+    with pytest.raises(drf_serializers.ValidationError):
+        serializer.validate({"packager": "q" * 40})
+
+
+@pytest.mark.django_db
 def test_identity_rename_rebases_the_document(admin_client):
     draft = _create_draft(admin_client)
     response = admin_client.patch(
@@ -778,6 +878,97 @@ def test_publish_score_change_retry_keeps_the_same_version(admin_client):
     assert LoadedLibrary.objects.get(urn="urn:me:risk:library:mylib").version == 2
 
 
+def _framework_draft(admin_client, name="My framework") -> dict:
+    return _create_draft(
+        admin_client,
+        content={
+            "frameworks": [
+                {
+                    "urn": "urn:me:risk:framework:mylib",
+                    "ref_id": "MYFW",
+                    "name": name,
+                    "requirement_nodes": [
+                        {
+                            "urn": "urn:me:risk:req_node:mylib:r1",
+                            "ref_id": "R1",
+                            "name": "Requirement 1",
+                            "assessable": True,
+                            "depth": 1,
+                        }
+                    ],
+                }
+            ],
+        },
+    )
+
+
+@pytest.mark.django_db
+def test_publish_failed_load_reverts_the_version_bump(admin_client):
+    """CA-1945: a publish that bumps the version and then fails to load must
+    leave the draft at its previous version with no stored row behind, so a
+    retry does not climb the version on every attempt."""
+    from unittest.mock import patch as mock_patch
+
+    from core.models import LoadedLibrary as _LoadedLibrary
+
+    draft = _framework_draft(admin_client)
+    publish_url = reverse("library-drafts-publish", args=[draft["id"]])
+    detail_url = reverse("library-drafts-detail", args=[draft["id"]])
+    assert admin_client.post(publish_url, {}, format="json").status_code == 200
+
+    # Change the content so a republish needs a version bump.
+    content = admin_client.get(detail_url).data["content"]
+    content["frameworks"][0]["name"] = "My framework v2"
+    assert (
+        admin_client.patch(detail_url, {"content": content}, format="json").status_code
+        == 200
+    )
+
+    with mock_patch.object(_LoadedLibrary, "update", return_value="boom"):
+        failed = admin_client.post(publish_url, {"bump_version": True}, format="json")
+    assert failed.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY, failed.content
+    assert failed.data["error"] == "libraryLoadFailed"
+
+    # The bump is undone and no orphan v2 remains behind.
+    assert admin_client.get(detail_url).data["version"] == 1
+    assert not StoredLibrary.objects.filter(
+        urn="urn:me:risk:library:mylib", version=2
+    ).exists()
+
+    # A clean retry (load no longer failing) succeeds at v2 — not v3.
+    retried = admin_client.post(publish_url, {"bump_version": True}, format="json")
+    assert retried.status_code == status.HTTP_200_OK, retried.content
+    assert retried.data["version"] == 2
+
+
+@pytest.mark.django_db
+def test_draft_version_cannot_drop_below_last_published(admin_client):
+    """CA-1945: once v{n} is published, PATCHing the draft's version below it is
+    refused — a later publish could otherwise re-stamp a shipped version with
+    different content. The same or a higher version stays editable."""
+    draft = _framework_draft(admin_client)
+    admin_client.patch(
+        reverse("library-drafts-detail", args=[draft["id"]]),
+        {"version": 3},
+        format="json",
+    )
+    publish_url = reverse("library-drafts-publish", args=[draft["id"]])
+    detail_url = reverse("library-drafts-detail", args=[draft["id"]])
+    assert admin_client.post(publish_url, {}, format="json").status_code == 200
+    assert admin_client.get(detail_url).data["last_published_version"] == 3
+
+    refused = admin_client.patch(detail_url, {"version": 2}, format="json")
+    assert refused.status_code == status.HTTP_400_BAD_REQUEST, refused.content
+    assert "version" in str(refused.data)
+
+    assert (
+        admin_client.patch(detail_url, {"version": 3}, format="json").status_code == 200
+    )
+    assert (
+        admin_client.patch(detail_url, {"version": 4}, format="json").status_code == 200
+    )
+
+
 @pytest.mark.django_db
 def test_publish_refuses_a_draft_with_unresolved_references(admin_client):
     draft = _create_draft(
@@ -999,6 +1190,115 @@ def test_framework_editor_doc_round_trip_preserves_everything():
     assert question["choices"][0]["value"] == "Yes"
 
 
+def test_framework_editor_doc_round_trips_cyfun_scoring_defaults():
+    from library import framework_editor as fw_editor
+
+    path = Path(__file__).resolve().parents[1] / "libraries" / "cyfun2025.yaml"
+    with open(path, encoding="utf-8") as stream:
+        original = yaml.safe_load(stream)["objects"]["framework"]
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    assert rebuilt["score_calculation_method"] == "average_of_averages"
+    assert rebuilt["anchor_na_to_target"] is True
+    assert rebuilt["target_score"] == 3.0
+    assert rebuilt["score_scale_locked"] is True
+
+
+def test_framework_editor_doc_edits_and_clears_scoring_defaults():
+    from library import framework_editor as fw_editor
+
+    original = builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    assert doc["framework_meta"]["score_calculation_method"] == "average"
+
+    doc["framework_meta"].update(
+        score_calculation_method="sum", anchor_na_to_target=True, target_score=2.5
+    )
+    edited = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    assert edited["score_calculation_method"] == "sum"
+    assert edited["anchor_na_to_target"] is True
+    assert edited["target_score"] == 2.5
+
+    doc["framework_meta"].update(anchor_na_to_target=False, target_score=None)
+    cleared = fw_editor.editor_doc_to_framework_object(doc, existing=edited)
+    assert "anchor_na_to_target" not in cleared
+    assert "target_score" not in cleared
+
+
+def test_framework_editor_doc_keeps_a_zero_target_score():
+    from library import framework_editor as fw_editor
+
+    original = builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    doc["framework_meta"].update(min_score=0, anchor_na_to_target=True, target_score=0)
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    assert rebuilt["target_score"] == 0
+    assert rebuilt["anchor_na_to_target"] is True
+
+
+def test_framework_editor_doc_without_scoring_keys_keeps_the_documents():
+    """An older client's payload does not reset the framework's defaults."""
+    from library import framework_editor as fw_editor
+
+    original = {
+        **builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0],
+        "score_calculation_method": "sum",
+        "target_score": 2.5,
+    }
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    for key in fw_editor.EDITOR_SCORING_KEYS:
+        del doc["framework_meta"][key]
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    assert rebuilt["score_calculation_method"] == "sum"
+    assert rebuilt["target_score"] == 2.5
+
+
+@pytest.mark.parametrize(
+    "meta",
+    [
+        {"score_calculation_method": "median"},
+        {"target_score": "high"},
+        {"target_score": True},
+        {"anchor_na_to_target": "false"},
+        {"anchor_na_to_target": 1},
+    ],
+)
+def test_framework_editor_doc_refuses_bad_scoring_defaults(meta):
+    from library import framework_editor as fw_editor
+
+    original = builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    doc["framework_meta"].update(meta)
+    with pytest.raises(builder.BuilderError):
+        fw_editor.editor_doc_to_framework_object(doc, existing=original)
+
+
+@pytest.mark.parametrize(
+    "fields, code",
+    [
+        ({"anchor_na_to_target": True}, "targetScoreRequired"),
+        ({"score_calculation_method": "median"}, "invalidScoreCalculationMethod"),
+        ({"target_score": "high"}, "invalidScoringDefaults"),
+        ({"anchor_na_to_target": "false"}, "invalidScoringDefaults"),
+        ({"min_score": 1, "max_score": 1}, "invalidScoreScale"),
+        ({"min_score": 5, "max_score": 1}, "invalidScoreScale"),
+        ({"min_score": -1, "max_score": 5}, "invalidScoreScale"),
+    ],
+)
+@pytest.mark.django_db
+def test_validate_reports_scoring_defaults_problem(admin_client, fields, code):
+    draft = _create_draft(admin_client)
+    framework = {
+        **builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0],
+        **fields,
+    }
+    LibraryDraft.objects.filter(pk=draft["id"]).update(
+        content={"frameworks": [framework]}
+    )
+    result = builder.validate_draft_document(LibraryDraft.objects.get(pk=draft["id"]))
+    assert code in result["errors"]
+
+
 def test_framework_editor_doc_mints_urns_for_new_items():
     from library import framework_editor as fw_editor
 
@@ -1046,6 +1346,35 @@ def test_framework_editor_doc_mints_urns_for_new_items():
     assert question_urns == ["urn:acme:risk:req_node:source-lib:b:question:1"]
     choice = new_node["questions"][question_urns[0]]["choices"][0]
     assert choice["urn"] == "urn:acme:risk:req_node:source-lib:b:question:1:choice:1"
+
+
+def test_new_node_without_ref_id_uses_node_n_not_the_name_slug():
+    from library import framework_editor as fw_editor
+
+    # A node minted without a ref_id must get node{N}, never its name slug:
+    # a 200-char name would overflow the child URNs (the CA-1854 case).
+    original = builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    doc["nodes"].append(
+        {
+            "id": "tmp-node-noref",
+            "urn": None,
+            "ref_id": None,
+            "name": "A very long requirement name",
+            "parent_urn": "urn:acme:risk:req_node:source-lib:a",
+            "assessable": True,
+            "order_id": 9,
+        }
+    )
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    new_node = next(
+        n
+        for n in rebuilt["requirement_nodes"]
+        if n["urn"].rsplit(":", 1)[-1].startswith("node")
+    )
+    leaf = new_node["urn"].rsplit(":", 1)[-1]
+    assert leaf[4:].isdigit()
+    assert "a-very-long-requirement-name" not in new_node["urn"]
 
 
 def test_new_question_never_overwrites_an_existing_one():
@@ -1137,6 +1466,89 @@ def test_new_choice_urns_avoid_collisions_and_stay_sequential():
     assert by_value["First"] == f"{q_urn}:choice:2"
     assert by_value["Maybe"] == f"{q_urn}:choice:3"
     assert len({choice["urn"] for choice in choices}) == 3
+
+
+def test_new_choice_never_reuses_a_deleted_choice_urn():
+    from library import framework_editor as fw_editor
+
+    # Earlier edit deleted ...choice:1 (not the highest): the saved question
+    # now holds only choice:2 and choice:3, so the number 1 is free in the
+    # document. A new choice must still take the highest + 1 (choice:4), or a
+    # republish would reattach answers of the deleted choice:1 to it.
+    original = copy.deepcopy(
+        builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    )
+    q_urn = "urn:acme:risk:req_node:source-lib:a.1:question:1"
+    question = next(
+        node["questions"][q_urn]
+        for node in original["requirement_nodes"]
+        if q_urn in (node.get("questions") or {})
+    )
+    question["choices"] = [
+        {"urn": f"{q_urn}:choice:2", "value": "No"},
+        {"urn": f"{q_urn}:choice:3", "value": "Maybe"},
+    ]
+
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    doc["choices"].append(
+        {
+            "id": "tmp-c-new",
+            "urn": None,
+            "value": "Unknown",
+            "order": 9,
+            "question_id": q_urn,
+        }
+    )
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    node = next(
+        n
+        for n in rebuilt["requirement_nodes"]
+        if n["urn"] == "urn:acme:risk:req_node:source-lib:a.1"
+    )
+    by_value = {c["value"]: c["urn"] for c in node["questions"][q_urn]["choices"]}
+    assert by_value["No"] == f"{q_urn}:choice:2"
+    assert by_value["Maybe"] == f"{q_urn}:choice:3"
+    assert by_value["Unknown"] == f"{q_urn}:choice:4"
+
+
+def test_new_ref_idless_question_never_reuses_a_deleted_number():
+    from library import framework_editor as fw_editor
+
+    # Same guarantee for a question reaching the backend without ref_id:
+    # ...question:1 was deleted earlier, leaving only question:2, so a new
+    # ref_id-less question must take question:3, not revive question:1.
+    original = copy.deepcopy(
+        builder.normalize_objects(SOURCE_LIBRARY["objects"])["frameworks"][0]
+    )
+    node_urn = "urn:acme:risk:req_node:source-lib:a.1"
+    node = next(n for n in original["requirement_nodes"] if n["urn"] == node_urn)
+    node["questions"] = {
+        f"{node_urn}:question:2": {
+            "type": "unique_choice",
+            "text": "Kept question?",
+            "choices": [{"urn": f"{node_urn}:question:2:choice:1", "value": "Yes"}],
+        }
+    }
+
+    doc = fw_editor.framework_to_editor_doc(original, locale="en")
+    doc["questions"].append(
+        {
+            "id": "tmp-q-new",
+            "urn": None,
+            "ref_id": None,
+            "text": "New question?",
+            "type": "unique_choice",
+            "order": 9,
+            "requirement_node_id": node_urn,
+        }
+    )
+    rebuilt = fw_editor.editor_doc_to_framework_object(doc, existing=original)
+    questions = next(
+        n["questions"] for n in rebuilt["requirement_nodes"] if n["urn"] == node_urn
+    )
+    assert questions[f"{node_urn}:question:2"]["text"] == "Kept question?"
+    assert questions[f"{node_urn}:question:3"]["text"] == "New question?"
+    assert f"{node_urn}:question:1" not in questions
 
 
 def test_editor_doc_backfills_missing_framework_ref_id():

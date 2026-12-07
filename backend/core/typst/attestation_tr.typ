@@ -15,6 +15,24 @@
   not_applicable: "Uygulanamaz",
   not_assessed: "Değerlendirilmedi",
 )
+#let assignment-status-label = (
+  draft: "Henüz başlamadı",
+  in_progress: "Devam ediyor",
+  submitted: "Gönderildi",
+  closed: "Kapandı",
+  changes_requested: "Değişiklik istendi",
+)
+// Score layers in display order; more than one when the audit has a
+// documentation score.
+#let layers = d.at("score_layers", default: ("implementation_score",))
+#let layered = layers.len() > 1
+#let layer-label = (
+  implementation_score: "Uygulama",
+  documentation_score: "Dokümantasyon",
+  maturity_score: "Olgunluk",
+)
+#let score-text(value) = if value == none { "–" } else { str(value) }
+#let out-of(ra) = if field(ra, "max_score", fallback: none) != none [\/#ra.max_score]
 // Keyed on the raw value: labels are localised.
 #let result-color(key) = (
   compliant: rgb("#dcfce7"),
@@ -51,6 +69,7 @@
 // ---------------------------------------------------------------- cover page
 
 #let party = d.at("counterparty", default: none)
+#let submissions = d.at("submissions", default: ())
 
 #page(header: none, footer: none)[
   // Ragged: justified metadata hyphenates addresses.
@@ -108,6 +127,11 @@
         [*Tarih*], [#d.date],
         [*Uygulama grupları*], [#if d.igs != "" { d.igs } else { "Tümü" }],
         [*Katkıda bulunanlar*], [#d.contributors.replace("\n", ", ")],
+        ..submissions.map(s => (
+          [*Anket durumu*],
+          [#assignment-status-label.at(s.status_key, default: "-")#if s.respondents != "" [ (#s.respondents)]],
+          ..if s.submitted_at != "-" { ([*Gönderilme zamanı*], [#s.submitted_at]) } else { () },
+        )).flatten(),
       )
       #v(1em)
       #block(width: 100%)[
@@ -180,10 +204,10 @@
         + if "extended_result" in ra and ra.extended_result != "-" {
           ([*Sonuç ayrıntısı:* #ra.extended_result],)
         } else { () }
-        + if "score" in ra and ra.score != none {
-          ([*Puan:* #ra.score#if field(ra, "max_score", fallback: none) != none [
-              \/#ra.max_score
-            ]],)
+        + if layered and ra.at("maturity_score", default: none) != none {
+          layers.map(l => [*#layer-label.at(l):* #score-text(ra.at(l, default: none))#if ra.at(l, default: none) != none { out-of(ra) }])
+        } else if "score" in ra and ra.score != none {
+          ([*Puan:* #ra.score#out-of(ra)],)
         } else { () }
     )
     #if meta.len() > 0 [#meta.join(h(10pt))]

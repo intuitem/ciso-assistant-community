@@ -20,7 +20,8 @@ import {
 	type Framework,
 	type BuilderNode,
 	type RequirementNode,
-	type Question
+	type Question,
+	scoringDefaultsProblem
 } from './builder-state';
 import { BuilderRequestError } from './builder-api';
 
@@ -89,16 +90,42 @@ describe('computeRefId', () => {
 		expect(computeRefId(['foo', 'bar', null], null, 'section')).toBe('4');
 	});
 
-	it('computes question ref_id', () => {
-		expect(computeRefId(['2.1-q1', '2.1-q3'], '2.1', 'question')).toBe('2.1-q4');
+	it('numbers questions without repeating the parent ref_id', () => {
+		expect(computeRefId(['1', '3'], '2.1', 'question')).toBe('4');
+	});
+
+	it('numbers questions after legacy "<parent>-qN" ref_ids', () => {
+		expect(computeRefId(['2.1-q1', '2.1-q3'], '2.1', 'question')).toBe('4');
 	});
 
 	it('computes first question ref_id', () => {
-		expect(computeRefId([], '2.1', 'question')).toBe('2.1-q1');
+		expect(computeRefId([], '2.1', 'question')).toBe('1');
+	});
+
+	it('skips named questions when numbering', () => {
+		expect(computeRefId(['headcount', '2'], '2.1', 'question')).toBe('3');
+	});
+
+	it('skips a named question ending in digits ("iso-27001")', () => {
+		expect(computeRefId(['iso-27001', '2'], '2.1', 'question')).toBe('3');
+	});
+
+	it('counts a collision-suffixed question ("5-2") as its number', () => {
+		// 5-2 means the number 5 is in use, so the next default is 6, not 4.
+		expect(computeRefId(['1', '2', '3', '5-2'], '2.1', 'question')).toBe('6');
+	});
+
+	it('starts at 1 when every existing question is named', () => {
+		// The named sibling must not push the first default to 2.
+		expect(computeRefId(['headcount'], '2.1', 'question')).toBe('1');
 	});
 
 	it('computes choice ref_id', () => {
 		expect(computeRefId(['2.1-q1-c1'], '2.1-q1', 'choice')).toBe('2.1-q1-c2');
+	});
+
+	it('counts a collision-suffixed choice ("c5-2") as its number', () => {
+		expect(computeRefId(['2.1-q1-c5-2'], '2.1-q1', 'choice')).toBe('2.1-q1-c6');
 	});
 
 	it('computes first choice ref_id', () => {
@@ -982,6 +1009,27 @@ describe('question and choice CRUD on top-level requirement nodes', () => {
 		const firstId = get(s.rootNodes)[0].questions[0].question.id;
 		s.reorderQuestions(id, 0, 1);
 		expect(get(s.rootNodes)[0].questions[1].question.id).toBe(firstId);
+	});
+});
+
+describe('scoringDefaultsProblem', () => {
+	const scale = { min_score: 1, max_score: 5 };
+	const groups = [{ ref_id: 'B', target_score: 2.5 }];
+
+	test.each([
+		[{ ...scale }, null],
+		[{ ...scale, target_score: 3 }, null],
+		[{ ...scale, target_score: 3, anchor_na_to_target: true }, null],
+		[{ ...scale, target_score: 3, implementation_groups_definition: groups }, null],
+		[{ ...scale, anchor_na_to_target: true }, 'targetScoreRequired'],
+		[{ ...scale, implementation_groups_definition: groups }, 'targetScoreRequired'],
+		[{ ...scale, target_score: 6 }, 'targetScoreOutOfRange'],
+		[
+			{ min_score: 3, max_score: 5, target_score: 3, implementation_groups_definition: groups },
+			'targetScoreOutOfRange'
+		]
+	])('%j', (fields, expected) => {
+		expect(scoringDefaultsProblem(makeFramework(fields as Partial<Framework>))).toBe(expected);
 	});
 });
 

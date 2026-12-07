@@ -379,7 +379,7 @@ def process_xml_file(file_content: bytes) -> dict:
     Egerie-specific fields (id, raw float scores) so the importer can resolve
     cross-references and apply matrix-aware quartile mapping.
     """
-    tree = safe_xml_parse(BytesIO(file_content))
+    tree = safe_xml_parse(BytesIO(file_content), forbid_dtd=True)
     root = tree.getroot()
     if root is None:
         raise ValueError("Egerie XML document is empty or malformed")

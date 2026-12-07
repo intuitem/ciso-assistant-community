@@ -60,6 +60,8 @@ from core.models import (
     FindingsAssessment,
     RiskAssessment,
     SecurityException,
+    RequirementAssessment,
+    Answer,
 )
 from global_settings.models import GlobalSettings
 from resilience.models import BusinessImpactAnalysis
@@ -937,19 +939,20 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Typst errors only surface against real data, at render time; a
-            # failing override falls back to the default there.
             try:
                 uploaded.seek(0)
                 if is_typst:
-                    uploaded.read().decode("utf-8")
+                    from core.generators import check_typst_override
+
+                    check_typst_override(template.template_key, uploaded.read())
                 else:
                     from docxtpl import DocxTemplate
                     import io
 
                     DocxTemplate(io.BytesIO(uploaded.read()))
                 uploaded.seek(0)
-            except Exception:
+            except Exception as e:
+                logger.info("Custom template rejected at upload", error=e)
                 return Response(
                     {
                         "file": "invalidTypstTemplate"
@@ -1354,9 +1357,49 @@ class ObjectAuditTrailView(APIView):
         shown = None
         if model_class is User and not self._has_full_user_view(request, obj):
             shown = self.USER_BASE_VIEW_LOG_FIELDS
-        entries = LogEntry.objects.filter(
-            content_type=content_type, object_pk=str(object_id)
-        )
+
+        # Current label of each object in the trail, by pk (UUIDs, so unique across
+        # models). An audit's trail also holds the changes to its requirement
+        # assessments and to their answers. One filter per model in the trail, so
+        # that `object_model` can narrow the trail to one of them.
+        labels = {str(object_id): str(obj) if obj else None}
+        filters = {
+            content_type.model: Q(content_type=content_type, object_pk=str(object_id))
+        }
+        if model_class is ComplianceAssessment:
+            ra_labels = {
+                str(ra.id): str(ra)
+                for ra in RequirementAssessment.objects.filter(
+                    compliance_assessment_id=object_id
+                ).select_related("requirement")
+            }
+            labels.update(ra_labels)
+            filters[RequirementAssessment._meta.model_name] = Q(
+                content_type=ContentType.objects.get_for_model(RequirementAssessment),
+                object_pk__in=list(ra_labels),
+            )
+            filters[Answer._meta.model_name] = Q(
+                content_type=ContentType.objects.get_for_model(Answer),
+                object_pk__in=[
+                    str(pk)
+                    for pk in Answer.objects.filter(
+                        requirement_assessment__compliance_assessment_id=object_id
+                    ).values_list("id", flat=True)
+                ],
+            )
+
+        object_model = (request.query_params.get("object_model") or "").lower()
+        if object_model and object_model not in filters:
+            return Response(
+                {"detail": "Invalid object_model."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        entry_filter = Q()
+        for name, model_filter in filters.items():
+            if not object_model or name == object_model:
+                entry_filter |= model_filter
+
+        entries = LogEntry.objects.filter(entry_filter)
         if shown is not None:
             # Leave out, in the query, updates that touch no shown field: every
             # sign-in logs one (last_login), so filtering after the limit could leave
@@ -1364,20 +1407,47 @@ class ObjectAuditTrailView(APIView):
             entries = entries.filter(
                 ~Q(action=LogEntry.Action.UPDATE) | Q(changes__has_any_keys=list(shown))
             )
-        entries = entries.select_related("actor").order_by("-timestamp")[
-            : self.MAX_ENTRIES
-        ]
-        fk_models = {
-            f.name: f.related_model
-            for f in model_class._meta.get_fields()
-            if getattr(f, "many_to_one", False) and f.related_model
-        }
+
+        # Newest first, one page of MAX_ENTRIES at a time. `before` is the id of the
+        # last entry of the previous page, as served in the X-Next-Before header.
+        raw_before = request.query_params.get("before")
+        if raw_before:
+            cursor = None
+            if raw_before.isdecimal():
+                cursor = entries.filter(pk=int(raw_before)).first()
+            if cursor is None:
+                return Response(
+                    {"detail": "Invalid before."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            entries = entries.filter(
+                Q(timestamp__lt=cursor.timestamp)
+                | Q(timestamp=cursor.timestamp, id__lt=cursor.id)
+            )
+        # One more than the page tells whether another page follows.
+        page = list(
+            entries.select_related("actor", "content_type").order_by(
+                "-timestamp", "-id"
+            )[: self.MAX_ENTRIES + 1]
+        )
+        has_more = len(page) > self.MAX_ENTRIES
+        page = page[: self.MAX_ENTRIES]
+        fk_models_by_type = {}
         label_cache = {}
         results = []
-        for entry in entries:
+        for entry in page:
+            entry_model = entry.content_type.model_class()
+            if entry.content_type_id not in fk_models_by_type:
+                fk_models_by_type[entry.content_type_id] = {
+                    f.name: f.related_model
+                    for f in entry_model._meta.get_fields()
+                    if getattr(f, "many_to_one", False) and f.related_model
+                }
             changes = self._mask(
-                model_name,
-                self._humanize(entry.changes, fk_models, label_cache),
+                entry.content_type.model,
+                self._humanize(
+                    entry.changes, fk_models_by_type[entry.content_type_id], label_cache
+                ),
                 shown,
             )
             # An update touching no shown field would still tell when the others
@@ -1397,9 +1467,18 @@ class ObjectAuditTrailView(APIView):
                     or (entry.actor.email if entry.actor else None),
                     "timestamp": entry.timestamp,
                     "changes": changes,
+                    "object": {
+                        "model": entry.content_type.model,
+                        "id": entry.object_pk,
+                        "label": labels.get(entry.object_pk) or entry.object_repr,
+                    },
                 }
             )
-        return Response(results)
+        # The body stays a plain list; the cursor of the next page goes in a header.
+        response = Response(results)
+        if has_more:
+            response["X-Next-Before"] = str(page[-1].id)
+        return response
 
     @staticmethod
     def _has_full_user_view(request, user) -> bool:

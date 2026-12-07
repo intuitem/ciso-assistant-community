@@ -277,6 +277,7 @@ export const RiskScenarioSchema = z.object({
 	current_impact: z.number().optional(),
 	residual_proba: z.number().optional(),
 	residual_impact: z.number().optional(),
+	target_treatment_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	treatment: z.string().optional(),
 	qualifications: z.string().uuid().optional().array().optional(),
 	strength_of_knowledge: z.number().default(-1).optional(),
@@ -365,7 +366,6 @@ export const AppliedControlSchema = z.object({
 	observation: z.string().optional().nullable(),
 	integration_config: z.string().optional().nullable(),
 	remote_object_id: z.string().optional().nullable(),
-	create_remote_object: z.boolean().optional().default(false),
 	custom_fields: z.record(z.string(), z.any()).optional()
 });
 
@@ -377,6 +377,7 @@ export const AppliedControlDuplicateSchema = z.object({
 export const PolicySchema = AppliedControlSchema.omit({ category: true });
 
 export const RiskAcceptanceSchema = z.object({
+	ref_id: z.string().optional(),
 	...NameDescriptionMixin,
 	folder: z.string(),
 	expiry_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
@@ -543,6 +544,7 @@ export const UserEditSchema = z.object({
 	last_name: z.string().optional(),
 	is_active: z.boolean().optional(),
 	keep_local_login: z.boolean().optional(),
+	can_connect_apps: z.boolean().optional(),
 	has_mfa_enabled: z.boolean().optional(),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
@@ -552,6 +554,8 @@ export const UserEditSchema = z.object({
 export const UserCreateSchema = z.object({
 	email: z.string().email(),
 	language: z.string().optional().default(''),
+	user_groups: z.array(z.string().uuid().optional()).optional(),
+	can_connect_apps: z.boolean().optional(),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
 		.union([z.literal('').transform(() => null), z.iso.date()])
@@ -624,12 +628,13 @@ export const ComplianceAssessmentSchema = z.object({
 					.record(
 						z.string(),
 						z.looseObject({
-							name: z.string().optional(),
-							description: z.string().optional(),
-							description_doc: z.string().optional()
+							name: z.string().optional().nullable(),
+							description: z.string().optional().nullable(),
+							description_doc: z.string().optional().nullable()
 						})
 					)
 					.optional()
+					.nullable()
 			})
 		)
 		.optional()
@@ -641,6 +646,7 @@ export const ComplianceAssessmentSchema = z.object({
 	authors: z.array(z.string().optional()).optional(),
 	reviewers: z.array(z.string().optional()).optional(),
 	baseline: z.string().optional().nullable(),
+	reset_status: z.boolean().optional().default(false),
 	create_applied_controls_from_suggestions: z.boolean().optional().default(false),
 	observation: z.string().optional().nullable(),
 	ebios_rm_studies: z.string().uuid().optional().array().optional(),
@@ -666,6 +672,7 @@ export const CampaignSchema = z.object({
 });
 
 export const EvidenceSchema = z.object({
+	ref_id: z.string().optional(),
 	...NameDescriptionMixin,
 	attachment: z.any().optional().nullable(),
 	folder: z.string(),
@@ -739,6 +746,9 @@ export const GeneralSettingsSchema = z.object({
 	mapping_max_depth: z.coerce.number().int().min(2).max(5).default(3).optional(),
 	allow_self_validation: z.boolean().default(false).optional(),
 	evidence_four_eyes: z.boolean().default(false).optional(),
+	auto_lock_overdue_assessments: z.boolean().default(false).optional(),
+	auto_ref_id: z.boolean().default(false).optional(),
+	auto_ref_id_prefixes: z.record(z.string(), z.string()).default({}).optional(),
 	show_warning_external_links: z.boolean().default(true).optional(),
 	show_get_started: z.boolean().default(true).optional(),
 	personal_folders: z.boolean().default(false).optional(),
@@ -819,6 +829,8 @@ export const FeatureFlagsSchema = z.object({
 	validation_flows: z.boolean().optional(),
 	focus_mode: z.boolean().optional(),
 	idp_groups: z.boolean().optional(),
+	mcp: z.boolean().optional(),
+	mcp_write: z.boolean().optional(),
 	service_accounts: z.boolean().optional(),
 	outgoing_webhooks: z.boolean().optional(),
 	workflows: z.boolean().optional(),
@@ -945,6 +957,7 @@ export const SSOSettingsSchema = z.object({
 		.optional()
 		.nullable(),
 	oauth_pkce_enabled: z.boolean().optional().default(false),
+	trust_email_without_verified_claim: z.boolean().optional().default(false),
 	additional_scopes: z
 		.string()
 		.trim()
@@ -994,10 +1007,12 @@ export const tierSchema = z.object({
 });
 
 export const EntityAssessmentSchema = z.object({
+	ref_id: z.string().optional(),
 	filtering_labels: z.string().optional().array().optional(),
 	...NameDescriptionMixin,
 	genericcollection: z.preprocess(toArrayPreprocessor, z.array(z.string().optional())).optional(),
 	create_audit: z.boolean().optional().default(false),
+	link_audit: z.string().optional().nullable(),
 	framework: z.string().optional(),
 	selected_implementation_groups: z.array(z.string().optional()).optional(),
 	field_visibility: z
@@ -1081,7 +1096,8 @@ export const representativeSchema = z.object({
 	last_name: z.string().optional(),
 	phone: z.string().optional(),
 	role: z.string().optional(),
-	description: z.string().optional()
+	description: z.string().optional(),
+	is_preferred: z.boolean().optional().default(false)
 });
 
 export const entityScoreSchema = z.object({
@@ -2256,7 +2272,8 @@ export const ManagedDocumentSchema = z.object({
 	document_type: z.string().optional().default('policy'),
 	policy: z.string().uuid().optional().nullable(),
 	folder: z.string(),
-	template_used: z.string().optional().nullable()
+	template_used: z.string().optional().nullable(),
+	initial_version: z.number().int().min(1).max(9999).optional()
 });
 
 export const DocumentRevisionSchema = z.object({
@@ -2275,16 +2292,47 @@ export const IdPGroupSchema = z.object({
 	user_groups: z.array(z.string().uuid().optional()).optional()
 });
 
-export const ServiceAccountSchema = z.object({
-	name: z.string().min(1).max(100),
-	description: z.string().optional().nullable(),
-	authorization_mode: z.enum(['role', 'custom', 'global_admin']).default('custom'),
-	permissions: z.array(z.number()).optional(),
-	role: z.string().uuid().optional().nullable(),
-	folders: z.array(z.string().uuid()).min(1),
-	is_recursive: z.boolean().default(true),
-	expiry_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish()
+export const IdentityProviderSchema = z.object({
+	name: z.string().min(1).max(40),
+	provider_id: z
+		.string()
+		.min(1)
+		.max(200)
+		.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+	client_id: z.string().min(1).max(191),
+	server_url: z.string().url().max(1024)
 });
+
+export const ServiceAccountSchema = z
+	.object({
+		name: z.string().min(1).max(100),
+		description: z.string().optional().nullable(),
+		authorization_mode: z.enum(['role', 'custom', 'global_admin']).default('custom'),
+		identity_source: z.enum(['local', 'federated']).default('local'),
+		social_app: z.coerce.number().int().positive().optional().nullable(),
+		federated_subject: z.string().max(255).optional().nullable(),
+		permissions: z.array(z.number()).optional(),
+		role: z.string().uuid().optional().nullable(),
+		folders: z.array(z.string().uuid()).min(1),
+		is_recursive: z.boolean().default(true),
+		expiry_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish()
+	})
+	// Mirrors the backend check: both are required together for a federated account.
+	// A blank input reaches us as null (superforms nullifies empty strings), so a
+	// per-field min(1) would never fire.
+	.superRefine((data, ctx) => {
+		if (data.identity_source !== 'federated') return;
+		if (data.social_app == null) {
+			ctx.addIssue({ code: 'custom', path: ['social_app'], message: 'socialAppRequired' });
+		}
+		if (!data.federated_subject) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['federated_subject'],
+				message: 'federatedSubjectRequired'
+			});
+		}
+	});
 
 const SCHEMA_MAP: Record<string, ZodSchema> = {
 	folders: FolderSchema,
@@ -2315,6 +2363,7 @@ const SCHEMA_MAP: Record<string, ZodSchema> = {
 	'evidence-revisions': EvidenceRevisionSchema,
 	users: UserCreateSchema,
 	'idp-groups': IdPGroupSchema,
+	'identity-providers': IdentityProviderSchema,
 	'service-accounts': ServiceAccountSchema,
 	'sso-settings': SSOSettingsSchema,
 	'general-settings': GeneralSettingsSchema,

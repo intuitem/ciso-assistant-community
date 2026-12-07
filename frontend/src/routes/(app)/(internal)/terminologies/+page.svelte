@@ -50,7 +50,7 @@
 				>
 					<div class="flex min-w-56 flex-1 flex-col">
 						<span class="font-medium text-surface-950-50">{labelOf(field)}</span>
-						<code class="text-xs text-surface-500">{field.field_path}</code>
+						<code class="w-fit text-xs text-surface-500">{field.field_path}</code>
 					</div>
 
 					<div class="flex items-center gap-1" aria-hidden="true">

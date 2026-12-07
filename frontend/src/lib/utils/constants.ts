@@ -233,7 +233,8 @@ export const LOCALE_DISPLAY_MAP = {
 	et: '🇪🇪 Eesti',
 	sk: '🇸🇰 Slovenčina',
 	sl: '🇸🇮 Slovenščina',
-	nb: '🇳🇴 Norsk bokmål'
+	nb: '🇳🇴 Norsk bokmål',
+	hu: '🇭🇺 Magyar'
 };
 
 export const ISO_8601_REGEX =
@@ -261,6 +262,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'expiry_date',
 	'exploited_date_added',
 	'last_assessment_date',
+	'last_refresh',
 	'nis2_early_warning_at',
 	'nis2_final_report_at',
 	'nis2_notification_at',
@@ -276,6 +278,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'revoked_at',
 	'start_date',
 	'subjects_notified_on',
+	'target_treatment_date',
 	'timestamp',
 	'updated_at',
 	'validation_deadline'

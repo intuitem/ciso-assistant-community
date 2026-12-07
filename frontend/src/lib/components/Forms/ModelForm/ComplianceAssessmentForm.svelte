@@ -183,11 +183,20 @@
 	});
 
 	const SCALE_ERROR_FIELDS = [...SCALE_FIELDS, 'target_score'];
-	let scaleErrors = $derived(
-		SCALE_ERROR_FIELDS.flatMap(
-			(f) => ($formErrors as Record<string, string[] | undefined>)?.[f] ?? []
+	// Array fields nest their errors as { _errors, [index]: {...} }.
+	function errorMessages(value: unknown): string[] {
+		if (typeof value === 'string') return [value];
+		if (Array.isArray(value)) return value.flatMap(errorMessages);
+		if (value && typeof value === 'object') return Object.values(value).flatMap(errorMessages);
+		return [];
+	}
+	let scaleErrors = $derived([
+		...new Set(
+			SCALE_ERROR_FIELDS.flatMap((f) =>
+				errorMessages(($formErrors as Record<string, unknown>)?.[f])
+			)
 		)
-	);
+	]);
 
 	function confirmRescale() {
 		form.form.update((d) => ({ ...d, confirm_rescale: true }), { taint: false });
@@ -373,6 +382,14 @@
 		label={m.baseline()}
 		optionsEndpoint="compliance-assessments"
 		hidden
+	/>
+	<Checkbox
+		{form}
+		field="reset_status"
+		label={m.resetStatus()}
+		helpText={m.resetStatusHelpText()}
+		cacheLock={cacheLocks['reset_status']}
+		bind:cachedValue={formDataCache['reset_status']}
 	/>
 {/if}
 {#if initialData.ebios_rm_studies}

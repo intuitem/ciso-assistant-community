@@ -75,6 +75,36 @@ def redact_sensitive_query_params(_, __, event_dict):
     return event_dict
 
 
+# Single-use evidence upload URLs carry their credential in the path.
+_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/)[^/?\s\"']+")
+
+
+def _redact_upload_token(value):
+    return _UPLOAD_TOKEN_IN_PATH.sub(r"\1REDACTED", value)
+
+
+def redact_upload_tokens(_, __, event_dict):
+    for key, value in event_dict.items():
+        if isinstance(value, str) and "/evidences/upload/" in value:
+            event_dict[key] = _redact_upload_token(value)
+    return event_dict
+
+
+class RedactUploadTokenFilter(logging.Filter):
+    """Same redaction for plain stdlib records (e.g. django.request's
+    "Gone: /api/evidences/upload/<token>/"), which bypass structlog's chain."""
+
+    def filter(self, record):
+        if isinstance(record.msg, str):
+            try:
+                message = record.getMessage()
+            except Exception:
+                return True
+            if "/evidences/upload/" in message:
+                record.msg, record.args = _redact_upload_token(message), ()
+        return True
+
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -91,6 +121,7 @@ LOGGING = {
     # Warning and above go to stderr, the rest to stdout, so systemd/journald
     # assigns error vs info priority correctly.
     "filters": {
+        "redact_upload_token": {"()": RedactUploadTokenFilter},
         "below_warning": {
             "()": "django.utils.log.CallbackFilter",
             "callback": lambda record: record.levelno < logging.WARNING,
@@ -101,13 +132,14 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "stream": "ext://sys.stdout",
             "formatter": LOG_FORMAT,
-            "filters": ["below_warning"],
+            "filters": ["redact_upload_token", "below_warning"],
         },
         "stderr": {
             "class": "logging.StreamHandler",
             "stream": "ext://sys.stderr",
             "level": "WARNING",
             "formatter": LOG_FORMAT,
+            "filters": ["redact_upload_token"],
         },
     },
     "loggers": {
@@ -130,6 +162,7 @@ if LOG_OUTFILE:
         "class": "logging.handlers.WatchedFileHandler",
         "filename": LOG_OUTFILE,
         "formatter": "json",
+        "filters": ["redact_upload_token"],
     }
     LOGGING["loggers"][""]["handlers"].append("file")
 
@@ -147,6 +180,9 @@ structlog.configure(
         # Include stack information in log entries
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
+        # After the positional arguments and the traceback are rendered, so a
+        # path passed as a %s argument is redacted too.
+        redact_upload_tokens,
         structlog.processors.UnicodeDecoder(),
         structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
     ],
@@ -265,6 +301,8 @@ EXPOSE_METRICS = os.environ.get("EXPOSE_METRICS", "False").strip().lower() in (
 logger.info("EXPOSE_METRICS: %s", EXPOSE_METRICS)
 
 ATTACHMENT_MAX_SIZE_MB = os.environ.get("ATTACHMENT_MAX_SIZE_MB", 50)
+# Total size of the files in one framework-report evidence zip; 0 disables the cap.
+EVIDENCE_EXPORT_MAX_SIZE_MB = int(os.environ.get("EVIDENCE_EXPORT_MAX_SIZE_MB", 2048))
 
 # Workflow engine ceilings: rows one read returns, and items one loop iterates.
 # Every extra row is memory in the run context; every extra item is a token and
@@ -542,9 +580,12 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django_structlog.middlewares.RequestMiddleware",
+    "iam.mcp_tokens.MCPTokenMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Wraps AuditlogMiddleware: see its docstring.
+    "automation.workflows.middleware.InlineWorkflowRunsMiddleware",
     "core.custom_middleware.AuditlogMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "core.focus_middleware.FocusModeMiddleware",
@@ -605,6 +646,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "iam.authentication.KnoxTokenAuthentication",
         "iam.authentication.OIDCServiceAccountAuthentication",
+        "iam.authentication.FederatedServiceAccountAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -997,6 +1039,38 @@ if not IDP_OIDC_PRIVATE_KEY:
             logger.warning(
                 "could not persist the OIDC signing key, keeping it in memory: %s", exc
             )
+
+IDP_OIDC_ADAPTER = "iam.oidc_adapter.CISOOIDCAdapter"
+
+# OAuth Dynamic Client Registration (RFC 7591), for MCP clients such as Copilot
+# Studio. Off by default: once on, anyone can register a client.
+OAUTH_DCR_ENABLED = os.environ.get("OAUTH_DCR_ENABLED", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+IDP_OIDC_DCR_ENABLED = OAUTH_DCR_ENABLED
+# Copilot Studio cannot present an initial access token.
+IDP_OIDC_DCR_REQUIRES_INITIAL_ACCESS_TOKEN = False
+OAUTH_DCR_ALLOWED_REDIRECT_HOSTS = [
+    host.strip().lower()
+    for host in os.environ.get("OAUTH_DCR_ALLOWED_REDIRECT_HOSTS", "").split(",")
+    if host.strip()
+]
+
+# allauth issues a new refresh token at each refresh, so this is an idle limit:
+# an app unused for this many days must sign in again. 0 = never expires.
+OAUTH_REFRESH_TOKEN_IDLE_DAYS = int(
+    os.environ.get("OAUTH_REFRESH_TOKEN_IDLE_DAYS", "30")
+)
+IDP_OIDC_REFRESH_TOKEN_EXPIRES_IN = OAUTH_REFRESH_TOKEN_IDLE_DAYS * 24 * 3600 or None
+
+# An app's access token is what an MCP server sees; the app refreshes it at
+# the authorization server.
+IDP_OIDC_ACCESS_TOKEN_EXPIRES_IN = 3600
+# Client ID Metadata Documents make the backend fetch a URL the client chooses:
+# off until reviewed.
+IDP_OIDC_CIMD_ENABLED = False
 
 # MFA / WebAuthn settings
 MFA_SUPPORTED_TYPES = ["recovery_codes", "totp", "webauthn"]

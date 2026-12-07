@@ -4,6 +4,7 @@ import pytest
 import unittest
 from pathlib import Path
 import pandas as pd
+from defusedxml import DTDForbidden
 
 from data_wizard.egerie_xml_helpers import (
     map_egerie_status,
@@ -209,6 +210,15 @@ class EgerieXmlParserTest(unittest.TestCase):
         ctl = data["controls"][0]
         self.assertEqual(ctl["category"], "protection")
         self.assertEqual(ctl["egerie_status"], "planned")
+
+    def test_dtd_rejected(self):
+        xml = MINIMAL_EGERIE_XML.replace(
+            b"?>\n",
+            b"?>\n<!DOCTYPE analysis [<!ATTLIST analysis a CDATA #IMPLIED>]>\n",
+            1,
+        )
+        with self.assertRaises(DTDForbidden):
+            process_xml_file(xml)
 
 
 # Optional integration test against the real Egerie samples in the repo root.

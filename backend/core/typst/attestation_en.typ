@@ -15,6 +15,24 @@
   not_applicable: "Not applicable",
   not_assessed: "Not assessed",
 )
+#let assignment-status-label = (
+  draft: "Not started yet",
+  in_progress: "In progress",
+  submitted: "Submitted",
+  closed: "Closed",
+  changes_requested: "Changes requested",
+)
+// Score layers in display order; more than one when the audit has a
+// documentation score.
+#let layers = d.at("score_layers", default: ("implementation_score",))
+#let layered = layers.len() > 1
+#let layer-label = (
+  implementation_score: "Implementation",
+  documentation_score: "Documentation",
+  maturity_score: "Maturity",
+)
+#let score-text(value) = if value == none { "–" } else { str(value) }
+#let out-of(ra) = if field(ra, "max_score", fallback: none) != none [\/#ra.max_score]
 // Keyed on the raw value: labels are localised.
 #let result-color(key) = (
   compliant: rgb("#dcfce7"),
@@ -51,6 +69,7 @@
 // ---------------------------------------------------------------- cover page
 
 #let party = d.at("counterparty", default: none)
+#let submissions = d.at("submissions", default: ())
 
 #page(header: none, footer: none)[
   // Ragged: justified metadata hyphenates addresses.
@@ -108,6 +127,11 @@
         [*Date*], [#d.date],
         [*Implementation groups*], [#if d.igs != "" { d.igs } else { "All" }],
         [*Contributors*], [#d.contributors.replace("\n", ", ")],
+        ..submissions.map(s => (
+          [*Questionnaire status*],
+          [#assignment-status-label.at(s.status_key, default: "-")#if s.respondents != "" [ (#s.respondents)]],
+          ..if s.submitted_at != "-" { ([*Submitted at*], [#s.submitted_at]) } else { () },
+        )).flatten(),
       )
       #v(1em)
       #block(width: 100%)[
@@ -180,10 +204,10 @@
         + if "extended_result" in ra and ra.extended_result != "-" {
           ([*Result detail:* #ra.extended_result],)
         } else { () }
-        + if "score" in ra and ra.score != none {
-          ([*Score:* #ra.score#if field(ra, "max_score", fallback: none) != none [
-              \/#ra.max_score
-            ]],)
+        + if layered and ra.at("maturity_score", default: none) != none {
+          layers.map(l => [*#layer-label.at(l):* #score-text(ra.at(l, default: none))#if ra.at(l, default: none) != none { out-of(ra) }])
+        } else if "score" in ra and ra.score != none {
+          ([*Score:* #ra.score#out-of(ra)],)
         } else { () }
     )
     #if meta.len() > 0 [#meta.join(h(10pt))]
@@ -203,21 +227,21 @@
     ]
     #if field(ra, "observation") != "-" [
       #v(2pt)
-      *"Observation":* #ra.observation
+      *Observation:* #ra.observation
     ]
     #let ra-tasks = ra.at("task_templates", default: ())
     #if ra-tasks.len() > 0 [
       #v(2pt)
-      #text(8pt, fill: accent)["Tasks": #ra-tasks.join(", ")]
+      #text(8pt, fill: accent)[Tasks: #ra-tasks.join(", ")]
     ]
     #let ra-evidences = ra.at("evidences", default: ())
     #if ra-evidences.len() > 0 [
       #v(2pt)
-      #text(8pt, fill: accent)["Evidences": #ra-evidences.join(", ")]
+      #text(8pt, fill: accent)[Evidences: #ra-evidences.join(", ")]
     ]
     #if field(ra, "applied_controls") != "-" [
       #v(2pt)
-      #text(8pt, fill: accent)["Applied controls": #ra.applied_controls]
+      #text(8pt, fill: accent)[Applied controls: #ra.applied_controls]
     ]
   ]
 ]
@@ -236,7 +260,7 @@
       [
         #field(row, "name")
         #if field(row, "notes", fallback: "") != "" [
-          \ #text(8pt, fill: muted)["Notes": #row.notes]
+          \ #text(8pt, fill: muted)[Notes: #row.notes]
         ]
       ],
       field(row, "state"),
@@ -244,7 +268,7 @@
       align(right)[
         #field(row, "current_date")
         #if row.at("has_slipped", default: false) [
-          #text(8pt, fill: rgb("#b91c1c"))[("slipped")]
+          #text(8pt, fill: rgb("#b91c1c"))[(slipped)]
         ]
       ],
     ))

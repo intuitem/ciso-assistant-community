@@ -151,6 +151,8 @@
 		defaultFilters?: { [key: string]: any[] };
 		hideFilters?: boolean;
 		tableFilters?: Record<string, ListViewFilterConfig>;
+		/** Page-specific filters added to the table's own. */
+		extraFilters?: Record<string, ListViewFilterConfig>;
 		folderId?: string;
 		forcePreventDelete?: boolean;
 		forcePreventEdit?: boolean;
@@ -223,6 +225,7 @@
 		Object.hasOwn(listViewFields[URLModel], 'filters')
 			? filtersForActiveFlags(URLModel)
 			: {},
+		extraFilters = {},
 		folderId = '',
 		forcePreventDelete = false,
 		forcePreventEdit = false,
@@ -630,7 +633,7 @@
 
 	let contextMenuOpenRow: TableSource | undefined = $state(undefined);
 
-	const filters = $derived(source?.filters ?? tableFilters);
+	const filters = $derived({ ...(source?.filters ?? tableFilters), ...extraFilters });
 	const filteredFields = $derived(Object.keys(filters));
 	// A filter emits one query param per key by default; `params` lets one widget drive several
 	// (a date range emits both bounds).
@@ -965,20 +968,100 @@
 		handler.invalidate();
 	}
 
+	// preset-tonal-surface matches the striped rows and vanishes on every other one.
+	const NEUTRAL_STATUS_PRESET = 'bg-surface-300-700 text-surface-900-100';
 	const APPLIED_CONTROL_STATUS_PRESETS: Record<string, string> = {
 		to_do: 'preset-tonal-primary',
 		in_progress: 'preset-tonal-warning',
 		on_hold: 'preset-tonal-secondary',
 		active: 'preset-tonal-success',
 		degraded: 'preset-tonal-error',
-		deprecated: 'preset-tonal-surface'
+		deprecated: NEUTRAL_STATUS_PRESET
 	};
-	// Status column badges: the applied-control tones plus the shared assessment statuses.
+	// Status column badges, by meaning: every model's status choices land in one tone.
+	const STATUS_TONES: Record<string, string[]> = {
+		'preset-tonal-success': [
+			'done',
+			'approved',
+			'achieved',
+			'completed',
+			'succeeded',
+			'resolved',
+			'closed',
+			'published',
+			'validated',
+			'accepted',
+			'fixed',
+			'mitigated',
+			'indexed',
+			'parsed',
+			'not_exploitable',
+			'unaffected',
+			'privacy_approved',
+			'privacy_closed'
+		],
+		'preset-tonal-error': [
+			'missing',
+			'rejected',
+			'expired',
+			'failed',
+			'error',
+			'exploitable',
+			'terminated'
+		],
+		'preset-tonal-warning': [
+			'ongoing',
+			'running',
+			'processing',
+			'parsing',
+			'retrying',
+			'waiting',
+			'queued',
+			'stale',
+			'potential',
+			'change_requested',
+			'changes_requested',
+			'privacy_under_investigation'
+		],
+		'preset-tonal-secondary': [
+			'in_review',
+			'submitted',
+			'pending',
+			'confirmed',
+			'assigned',
+			'privacy_in_review'
+		],
+		'preset-tonal-primary': [
+			'planned',
+			'new',
+			'identified',
+			'privacy_discovered',
+			'privacy_authority_notified',
+			'privacy_subjects_notified'
+		]
+	};
 	const STATUS_PRESETS: Record<string, string> = {
-		...APPLIED_CONTROL_STATUS_PRESETS,
-		planned: 'preset-tonal-primary',
-		in_review: 'preset-tonal-secondary',
-		done: 'preset-tonal-success'
+		...Object.fromEntries(
+			Object.entries(STATUS_TONES).flatMap(([tone, values]) => values.map((v) => [v, tone]))
+		),
+		...APPLIED_CONTROL_STATUS_PRESETS
+	};
+	// Keyed on the Django labels, which are untranslated: the more favourable, the greener.
+	const LEVEL_PRESETS: Record<string, Record<string, string>> = {
+		control_impact: {
+			'Very Low': NEUTRAL_STATUS_PRESET,
+			Low: NEUTRAL_STATUS_PRESET,
+			Medium: 'preset-tonal-primary',
+			High: 'preset-tonal-success',
+			'Very High': 'preset-tonal-success'
+		},
+		effort: {
+			'Extra Small': 'preset-tonal-success',
+			Small: 'preset-tonal-success',
+			Medium: 'preset-tonal-primary',
+			Large: 'preset-tonal-warning',
+			'Extra Large': 'preset-tonal-warning'
+		}
 	};
 	// Same flag tones as the detail view.
 	const PRIORITY_FLAGS: Record<string, string> = {
@@ -1064,10 +1147,12 @@
 
 	const currentBatchActions: BatchActionConfig[] = $derived(
 		URLModel && model
-			? getBatchActions(URLModel, page.data?.featureflags ?? {}).filter((a) =>
-					a.type === 'delete'
-						? !disableDelete && hasPermissionAnywhere(user, `delete_${model.name}`)
-						: !noBatchFieldEdit && hasPermissionAnywhere(user, `change_${model.name}`)
+			? getBatchActions(URLModel, page.data?.featureflags ?? {}).filter(
+					(a) =>
+						(!a.adminOnly || user?.is_admin) &&
+						(a.type === 'delete'
+							? !disableDelete && hasPermissionAnywhere(user, `delete_${model.name}`)
+							: !noBatchFieldEdit && hasPermissionAnywhere(user, `change_${model.name}`))
 				)
 			: []
 	);
@@ -1083,10 +1168,19 @@
 		(currentBatchActions.length > 0 && deleteForm !== undefined) || extraActions.length > 0
 	);
 
-	let selectAllChecked = $derived.by(() => {
-		const pageIds = $rows.filter((r: any) => r.meta?.id).map((r: any) => r.meta.id);
-		return pageIds.length > 0 && pageIds.every((id: string) => selectedIds.has(id));
-	});
+	// The batch endpoint refuses every builtin object, so offering one for selection
+	// can only end in a per-row failure the caller could do nothing about.
+	function isRowSelectable(row: { meta?: { id?: string; builtin?: boolean } }): boolean {
+		return Boolean(row?.meta?.id) && !row.meta?.builtin;
+	}
+
+	const selectableRowIds = $derived(
+		$rows.filter(isRowSelectable).map((r: any) => r.meta.id as string)
+	);
+
+	let selectAllChecked = $derived(
+		selectableRowIds.length > 0 && selectableRowIds.every((id) => selectedIds.has(id))
+	);
 
 	function toggleRowSelection(id: string) {
 		const next = new Set(selectedIds);
@@ -1099,12 +1193,7 @@
 	}
 
 	function toggleSelectAll() {
-		const pageIds = $rows.filter((r: any) => r.meta?.id).map((r: any) => r.meta.id);
-		if (selectAllChecked) {
-			selectedIds = new Set();
-		} else {
-			selectedIds = new Set(pageIds);
-		}
+		selectedIds = selectAllChecked ? new Set() : new Set(selectableRowIds);
 	}
 
 	function clearSelection() {
@@ -1131,7 +1220,7 @@
 	};
 </script>
 
-<div class="card table-wrap {classesBase}" bind:this={tableWrapEl}>
+<div class="card w-full {classesBase}" bind:this={tableWrapEl}>
 	<header class="flex items-center justify-between gap-2 px-2 h-16">
 		{#if hasBatchActions && selectedIds.size > 0}
 			<BatchActionBar
@@ -1248,497 +1337,523 @@
 		</div>
 	{/if}
 	<!-- Table -->
-	<table class="table caption-bottom {classesTable}" class:table-interactive={interactive}>
-		<thead class="table-head {regionHead}">
-			<tr>
-				{#if hasBatchActions}
-					<th
-						class="{regionHeadCell} group/check w-10 text-center cursor-pointer"
-						title={m.selectAll()}
-						onclick={(e) => {
-							e.stopPropagation();
-							toggleSelectAll();
-						}}
-					>
-						<span
-							class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors group-hover/check:bg-black/10 dark:group-hover/check:bg-surface-100-900/10"
-						>
-							<input
-								type="checkbox"
-								class="checkbox pointer-events-none"
-								aria-label={m.selectAll()}
-								checked={selectAllChecked}
-								tabindex={-1}
-							/>
-						</span>
-					</th>
-				{/if}
-				{#each renderColumnKeys as key (key)}
-					<Th {handler} orderBy={isUnsortableColumn(key) ? undefined : key} class={regionHeadCell}
-						>{safeTranslate(tableSource.head[key])}</Th
-					>
-				{/each}
-				{#if displayActions}
-					<th class="{regionHeadCell} select-none text-end"></th>
-				{/if}
-			</tr>
-			{#if thFilter}
-				<tr>
-					{#if hasBatchActions}
-						<th></th>
-					{/if}
-					{#each renderColumnKeys as key (key)}
-						{#if thFilterFields.includes(key)}
-							<ThFilter {handler} filterBy={key} />
-						{:else}
-							<th></th>
-						{/if}
-					{/each}
-				</tr>
-			{/if}
-		</thead>
-		<ContextMenu.Root>
-			<ContextMenu.Trigger>
-				{#snippet child({ props })}
-					<tbody {...props} class="w-full border-b border-b-surface-100-900 {regionBody}">
-						{#each $rows as row, rowIndex}
-							{@const meta = row?.meta ?? row}
-							<tr
-								onclick={(e) => onRowClick(e, rowIndex)}
-								oncontextmenu={() => (contextMenuOpenRow = row)}
-								class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer {rowEmphasisClass(
-									row
-								)}"
+	<!-- Only the table scrolls sideways, so the pager footer below can stick to the page. -->
+	<!-- Own box for the sticky footer: it can rise over rows, never over the header and add button. -->
+	<div>
+		<div class="overflow-x-auto">
+			<table class="table caption-bottom {classesTable}" class:table-interactive={interactive}>
+				<thead class="table-head {regionHead}">
+					<tr>
+						{#if hasBatchActions}
+							<th
+								class="{regionHeadCell} group/check w-10 text-center cursor-pointer"
+								title={m.selectAll()}
+								onclick={(e) => {
+									e.stopPropagation();
+									toggleSelectAll();
+								}}
 							>
-								{#if hasBatchActions}
-									<td
-										class="group/check w-10 text-center cursor-pointer"
-										onclick={(e) => {
-											e.stopPropagation();
-											if (meta?.id) toggleRowSelection(meta.id);
-										}}
-									>
-										<span
-											class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors group-hover/check:bg-black/10 dark:group-hover/check:bg-surface-100-900/10"
-										>
-											<input
-												type="checkbox"
-												class="checkbox pointer-events-none"
-												aria-label={m.selectRow()}
-												checked={selectedIds.has(meta?.id)}
-												tabindex={-1}
-											/>
-										</span>
-									</td>
-								{/if}
-								{#each renderColumnKeys as key (key)}
-									{@const value = row[key]}
-									{@const component = fieldComponentMap[key]}
-									<td>
-										<div class={regionCell}>
-											{#if component && browser}
-												{@const CellComponent = component}
-												{#if CellComponent === LecChartPreview}
-													{#key `${meta?.id || rowIndex}-${key}`}
-														<CellComponent {meta} cell={value} />
-													{/key}
-												{:else}
-													<CellComponent {meta} cell={value} />
-												{/if}
-											{:else}
-												<div
-													data-testid="model-table-td-array-elem"
-													class="font-typo-base whitespace-pre-line break-words"
-												>
-													<!-- last_assessment_status: null means "never assessed", rendered by its own branch. -->
-													{#if key !== 'last_assessment_status' && isEmptyCell(value)}
-														<span class="text-surface-400-600">--</span>
-													{:else if Array.isArray(value)}
-														{@const hiddenCount = isRelatedField(key) ? countMasked(value) : 0}
-														{@const visibleValues = isRelatedField(key)
-															? value.filter((item) => !isMaskedPlaceholder(item))
-															: value}
-														{#if visibleValues.length > 0}
-															<ul class="list-disc pl-4 whitespace-normal">
-																{#each [...visibleValues].sort((a, b) => {
-																	if ((!a.str && typeof a === 'object') || (!b.str && typeof b === 'object')) return 0;
-																	return safeTranslate(a.str || a).localeCompare(safeTranslate(b.str || b));
-																}) as val}
-																	<li>
-																		{#if key === 'linked_models' && typeof val === 'string'}
-																			{safeTranslate(convertLinkedModelName(val))}
-																		{:else if key === 'security_objectives' || key === 'security_capabilities'}
-																			{@const [securityObjectiveName, securityObjectiveValue] =
-																				Object.entries(val)[0]}
-																			{safeTranslate(securityObjectiveName).toUpperCase()}: {securityObjectiveValue}
-																		{:else if val.str && val.id}
-																			{@const itemHref = getRelatedFieldHref(key, val.id, {
-																				fallbackToDashedField: true
-																			})}
-																			{#if key === 'applied_controls' && val.status && val.status !== '--'}
-																				<span
-																					class="badge text-xs {APPLIED_CONTROL_STATUS_PRESETS[
-																						val.status
-																					] ?? 'preset-tonal-surface'}"
-																					>{safeTranslate(val.status)}</span
-																				>
-																			{/if}
-																			{#if itemHref}
-																				<Anchor href={itemHref} class="anchor" stopPropagation
-																					>{refPrefix(key, val)}{safeTranslate(val.str)}</Anchor
-																				>
-																			{:else}
-																				{refPrefix(key, val)}{safeTranslate(val.str)}
-																			{/if}
-																		{:else if val.str}
-																			{safeTranslate(val.str)}
-																		{:else if typeof val === 'string' && val.includes(':') && unsafeTranslate(val.split(':')[0])}
-																			{@const [labelKey, ...valueParts] = val.split(':')}
-																			<span class="text"
-																				>{unsafeTranslate(labelKey + 'Colon') ??
-																					`${unsafeTranslate(labelKey)}:`}
-																				{valueParts.join(':')}</span
-																			>
-																		{:else}
-																			{val ?? '-'}
-																		{/if}
-																	</li>
-																{/each}
-															</ul>
-															{#if hiddenCount > 0}
-																<p class="mt-1 text-xs text-yellow-700">
-																	{m.objectsNotVisible({ count: hiddenCount })}
-																</p>
-															{/if}
-														{:else if hiddenCount > 0}
-															<p class="text-xs text-yellow-700">
-																{m.objectsNotVisible({ count: hiddenCount })}
-															</p>
-														{:else}
-															--
-														{/if}
-													{:else if isMaskedPlaceholder(value)}
-														{#if isRelatedField(key)}
-															<p class="text-xs text-yellow-700">
-																{m.objectsNotVisible({ count: 1 })}
-															</p>
-														{:else}
-															--
-														{/if}
-													{:else if value && value.str}
-														{@const itemHref = value.id
-															? getRelatedFieldHref(key, value.id)
-															: undefined}
-														{#if itemHref}
-															{#if key === 'ro_to_couple'}
-																<Anchor
-																	breadcrumbAction="push"
-																	href={itemHref}
-																	class="anchor"
-																	stopPropagation
-																	>{safeTranslate(toCamelCase(value.str.split(' - ')[0]))} - {value.str.split(
-																		'-'
-																	)[1]}</Anchor
-																>
-															{:else}
-																<!-- Clamp a wrapper, not the link: a block-level link would fill the
-																     cell and steal clicks meant for the row. -->
-																<span class="line-clamp-2" title={safeTranslate(value.str)}
-																	><Anchor
-																		breadcrumbAction="push"
-																		href={itemHref}
-																		class="anchor"
-																		stopPropagation>{safeTranslate(value.str)}</Anchor
-																	></span
-																>
-															{/if}
-														{:else}
-															{safeTranslate(value.str) ?? '-'}
-														{/if}
-													{:else if value && value.hexcolor}
-														<HexColorPill
-															hexcolor={value.hexcolor}
-															label={safeTranslate(value.name ?? value.str) ?? '-'}
-															class="ml-2"
-														/>
-													{:else if ISO_8601_REGEX.test(value) && DATE_FIELDS_TO_FORMAT.includes(key)}
-														{formatDateOrDateTime(value, getLocale())}
-													{:else if [true, false].includes(value)}
-														{@const bd = booleanDisplay(value, key, URLModel)}
-														<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
-													{:else if value === 'YES' || value === 'NO'}
-														{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
-														<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
-													{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}
-														<span
-															class="badge text-xs {STATUS_PRESETS[value] ??
-																'preset-tonal-surface'}">{safeTranslate(value)}</span
-														>
-													{:else if key === 'priority' && PRIORITY_FLAGS[String(value).replace('P', '')]}
-														<span class="whitespace-nowrap"
-															><i
-																class="fa-solid fa-flag mr-1 {PRIORITY_FLAGS[
-																	String(value).replace('P', '')
-																]}"
-															></i>{safeTranslate(value)}</span
-														>
-													{:else if key === 'progress' || key === 'treatment_progress' || key === 'progress_field' || key === 'completion' || key === 'review_progress'}
-														<div class="flex items-center gap-2 min-w-24">
-															<div
-																class="h-1.5 flex-1 rounded-full bg-surface-200-800 overflow-hidden"
-															>
-																<div
-																	class="h-full rounded-full bg-primary-500"
-																	style="width: {Math.min(100, Math.max(0, Number(value)))}%"
-																></div>
-															</div>
-															<span class="text-xs tabular-nums whitespace-nowrap w-10 text-end"
-																>{safeTranslate('percentageDisplay', { number: value })}</span
-															>
-														</div>
-													{:else if key === 'last_assessment_status'}
-														<!-- The status is nullable: only a missing round is "never assessed". -->
-														{#if !meta?.last_assessment_date}
-															<span class="text-surface-500">{m.neverAssessed()}</span>
-														{:else}
-															{safeTranslate(value ?? '-')}
-														{/if}
-													{:else if key === 'translations'}
-														{#if Object.keys(value).length > 0}
-															<div class="flex flex-col gap-2">
-																{#each Object.entries(value) as [lang, translation]}
-																	<div class="flex flex-row gap-2">
-																		<strong>{lang}:</strong>
-
-																		<span>
-																			{safeTranslate(
-																				typeof translation === 'object' && translation !== null
-																					? ((translation as Record<string, string>).name ?? '')
-																					: translation
-																			)}
-																		</span>
-																	</div>
-																{/each}
-															</div>
-														{:else}
-															--
-														{/if}
-													{:else if URLModel == 'document-containers' && key === 'status' && row.meta?.pending_revision}
-														<div class="flex items-center space-x-2">
-															<span>{safeTranslate(value)}</span>
-															<span
-																class="badge preset-tonal-primary text-xs whitespace-nowrap"
-																data-testid="pending-revision-badge"
-															>
-																v{row.meta.pending_revision.version_number} · {safeTranslate(
-																	row.meta.pending_revision.status
-																)}
-															</span>
-														</div>
-													{:else if URLModel == 'risk-acceptances' && key === 'name' && row.meta?.state}
-														<div class="flex items-center space-x-2">
-															<span>{safeTranslate(value ?? '-')}</span>
-															<span
-																class="badge text-xs"
-																class:preset-tonal-success={row.meta.state === 'Accepted'}
-																class:preset-tonal-error={row.meta.state === 'Rejected' ||
-																	row.meta.state === 'Revoked'}
-																class:preset-tonal-primary={row.meta.state === 'Submitted'}
-																class:preset-tonal-secondary={row.meta.state === 'Created'}
-															>
-																{row.meta.state === 'Created'
-																	? m.draft()
-																	: safeTranslate(row.meta.state)}
-															</span>
-														</div>
-													{:else if (key === 'name' || key === 'str') && row.meta?.is_locked}
-														<div class="flex items-center space-x-2">
-															<i class="fa-solid fa-lock text-yellow-600" title={m.isLocked()}></i>
-															<span class="text-yellow-600">{safeTranslate(value ?? '-')}</span>
-														</div>
-													{:else if key === 'icon_fa_class'}
-														<i class="text-lg fa {value}"></i>
-													{:else if value && value.name}
-														{value.name}
-													{:else}
-														<!-- NOTE: We will have to handle the ellipses for RTL languages-->
-														{@const displayValue =
-															['name', 'description', 'observation', 'ref_id', 'key'].includes(
-																key
-															) ||
-															(key.startsWith('cf__') && typeof value === 'string')
-																? (value ?? '-')
-																: safeTranslate(value ?? '-')}
-
-														{#if displayValue?.length > 300}
-															{displayValue.slice(0, 300)}...
-														{:else}
-															{displayValue}
-														{/if}
-													{/if}
-													{@render badge?.(key, row)}
-												</div>
-											{/if}
-										</div>
-									</td>
-								{/each}
-								{#if displayActions}
-									<td class="text-end {regionCell}">
-										{#if actions}{@render actions({
-												meta: row.meta
-											})}{:else if row.meta[identifierField]}
-											{@const actionsComponent = fieldComponentMap[CUSTOM_ACTIONS_COMPONENT]}
-											<TableRowActions
-												deleteForm={disableDelete ? null : deleteForm}
-												{model}
-												URLModel={actionsURLModel}
-												detailURL={`/${actionsURLModel}/${row.meta[identifierField]}${detailQueryParameter}`}
-												editURL={!(row.meta.builtin || row.meta.urn) ||
-												BUILTIN_EDITABLE_URL_MODELS.includes(URLModel)
-													? `/${actionsURLModel}/${row.meta[identifierField]}/edit?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
-													: undefined}
-												{row}
-												hasBody={actionsBody}
-												{identifierField}
-												{disableEdit}
-												{disableView}
-												preventDelete={preventDelete(row)}
-												preventEdit={preventEdit(row)}
-											>
-												{#snippet head()}
-													{#if actionsHead}
-														{@render actionsHead?.()}
-													{/if}
-												{/snippet}
-												{#snippet body()}
-													{#if actionsBody}
-														{@render actionsBody?.()}
-													{/if}
-												{/snippet}
-												{#snippet tail()}
-													{@const ActionsComponent = actionsComponent}
-
-													{#if tail_render}
-														{@render tail_render()}
-													{:else if ActionsComponent}
-														<ActionsComponent meta={row.meta ?? {}} {actionsURLModel} {handler} />
-													{/if}
-												{/snippet}
-											</TableRowActions>
-										{/if}
-									</td>
-								{/if}
-							</tr>
-						{/each}
-						{#if (loading || isFetching) && $rows.length === 0}
-							{#each Array(5) as _}
-								<tr class="even:bg-surface-100-900" data-testid="row-skeleton">
-									{#if hasBatchActions}
-										<td class="w-10"></td>
-									{/if}
-									{#each renderColumnKeys as key (key)}
-										<td>
-											<div class={regionCell}>
-												<div class="space-y-2 py-2 animate-pulse">
-													<div class="h-4 rounded bg-surface-200-800"></div>
-													<div class="h-4 w-3/5 rounded bg-surface-200-800"></div>
-												</div>
-											</div>
-										</td>
-									{/each}
-									{#if displayActions}
-										<td class="text-end {regionCell}"></td>
-									{/if}
-								</tr>
-							{/each}
+								<span
+									class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors group-hover/check:bg-black/10 dark:group-hover/check:bg-surface-100-900/10"
+								>
+									<input
+										type="checkbox"
+										class="checkbox pointer-events-none"
+										aria-label={m.selectAll()}
+										checked={selectAllChecked}
+										tabindex={-1}
+									/>
+								</span>
+							</th>
 						{/if}
-					</tbody>
-				{/snippet}
-			</ContextMenu.Trigger>
-			{#if contextMenuDisplayEdit || contextMenuDisplayView || contextMenuDisplayDelete || Object.hasOwn(contextMenuActions, URLModel)}
-				<ContextMenu.Content
-					class="z-50 min-w-[180px] outline-hidden bg-surface-50-950 px-1 py-1.5 shadow-md border border-surface-200-800 rounded-md"
-				>
-					{#if Object.hasOwn(contextMenuActions, URLModel)}
-						{#each contextMenuActions[URLModel] as action}
-							<action.component row={contextMenuOpenRow} {handler} {URLModel} {action} />
+						{#each renderColumnKeys as key (key)}
+							<Th
+								{handler}
+								orderBy={isUnsortableColumn(key) ? undefined : key}
+								class={regionHeadCell}>{safeTranslate(tableSource.head[key])}</Th
+							>
 						{/each}
-						<ContextMenu.Separator class="-mx-1 my-1 block h-px bg-surface-100-900" />
+						{#if displayActions}
+							<th class="{regionHeadCell} select-none text-end"></th>
+						{/if}
+					</tr>
+					{#if thFilter}
+						<tr>
+							{#if hasBatchActions}
+								<th></th>
+							{/if}
+							{#each renderColumnKeys as key (key)}
+								{#if thFilterFields.includes(key)}
+									<ThFilter {handler} filterBy={key} />
+								{:else}
+									<th></th>
+								{/if}
+							{/each}
+						</tr>
 					{/if}
-					{#if contextMenuDisplayEdit}
-						<ContextMenu.Item
-							class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
-							onclick={() => {
-								goto(
-									`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}/edit?next=${encodeURIComponent(page.url.pathname + page.url.search)}`,
-									{
-										breadcrumbAction: 'push'
-									}
-								);
-							}}
-						>
-							{m.edit()}
-						</ContextMenu.Item>
-					{/if}
-					{#if contextMenuDisplayView}
-						<ContextMenu.Item
-							class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
-							onclick={() => {
-								goto(`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}/`, {
-									breadcrumbAction: 'push'
-								});
-							}}
-						>
-							{m.view()}
-						</ContextMenu.Item>
-					{/if}
-					{#if contextMenuDisplayDelete}
-						<ContextMenu.Separator class="-mx-1 my-1 block h-px bg-surface-100-900" />
-						<ContextMenu.Item
-							class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer text-red-500 data-highlighted:bg-surface-100-900"
-							onclick={() => {
-								if (URLModel === 'folders') {
-									contextMenuPromptModalConfirmDelete(
-										contextMenuOpenRow?.meta[identifierField],
-										contextMenuOpenRow
-									);
-								} else {
-									contextMenuModalConfirmDelete(
-										contextMenuOpenRow?.meta[identifierField],
-										contextMenuOpenRow
-									);
-								}
-							}}
-						>
-							{m.delete()}
-						</ContextMenu.Item>
-					{/if}
-				</ContextMenu.Content>
-			{/if}
-		</ContextMenu.Root>
-		{#if tableSource.foot}
-			<tfoot class="table-foot {regionFoot}">
-				<tr>
-					{#each tableSource.foot as cell}
-						<td class={regionFootCell}>{cell}</td>
-					{/each}
-				</tr>
-			</tfoot>
-		{/if}
-	</table>
-	<!-- Outside the table: an empty tbody stays empty (tests count rows) and no context menu targets it. -->
-	{#if !loading && !isFetching && inFlight === 0 && $rows.length === 0}
-		<p data-testid="table-empty" class="py-8 text-center text-sm text-surface-500">
-			{loadFailed ? m.errorLoadingData() : m.noEntriesFound()}
-		</p>
-	{/if}
+				</thead>
+				<ContextMenu.Root>
+					<ContextMenu.Trigger>
+						{#snippet child({ props })}
+							<tbody {...props} class="w-full border-b border-b-surface-100-900 {regionBody}">
+								{#each $rows as row, rowIndex}
+									{@const meta = row?.meta ?? row}
+									<tr
+										onclick={(e) => onRowClick(e, rowIndex)}
+										oncontextmenu={() => (contextMenuOpenRow = row)}
+										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer {rowEmphasisClass(
+											row
+										)}"
+									>
+										{#if hasBatchActions}
+											{@const selectable = isRowSelectable(row)}
+											<td
+												class="group/check w-10 text-center {selectable
+													? 'cursor-pointer'
+													: 'cursor-not-allowed'}"
+												onclick={(e) => {
+													e.stopPropagation();
+													if (selectable) toggleRowSelection(meta.id);
+												}}
+											>
+												<span
+													class="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors {selectable
+														? 'group-hover/check:bg-black/10 dark:group-hover/check:bg-surface-100-900/10'
+														: ''}"
+												>
+													<input
+														type="checkbox"
+														class="checkbox pointer-events-none"
+														aria-label={m.selectRow()}
+														checked={selectedIds.has(meta?.id)}
+														disabled={!selectable}
+														tabindex={-1}
+													/>
+												</span>
+											</td>
+										{/if}
+										{#each renderColumnKeys as key (key)}
+											{@const value = row[key]}
+											{@const component = fieldComponentMap[key]}
+											<td>
+												<div class={regionCell}>
+													{#if component && browser}
+														{@const CellComponent = component}
+														{#if CellComponent === LecChartPreview}
+															{#key `${meta?.id || rowIndex}-${key}`}
+																<CellComponent {meta} cell={value} />
+															{/key}
+														{:else}
+															<CellComponent {meta} cell={value} />
+														{/if}
+													{:else}
+														<div
+															data-testid="model-table-td-array-elem"
+															class="font-typo-base whitespace-pre-line break-words"
+														>
+															<!-- last_assessment_status: null means "never assessed", rendered by its own branch. -->
+															{#if key !== 'last_assessment_status' && isEmptyCell(value)}
+																<span class="text-surface-400-600">--</span>
+															{:else if Array.isArray(value)}
+																{@const hiddenCount = isRelatedField(key) ? countMasked(value) : 0}
+																{@const visibleValues = isRelatedField(key)
+																	? value.filter((item) => !isMaskedPlaceholder(item))
+																	: value}
+																{#if visibleValues.length > 0}
+																	<ul class="list-disc pl-4 whitespace-normal">
+																		{#each [...visibleValues].sort((a, b) => {
+																			if ((!a.str && typeof a === 'object') || (!b.str && typeof b === 'object')) return 0;
+																			return safeTranslate(a.str || a).localeCompare(safeTranslate(b.str || b));
+																		}) as val}
+																			<li>
+																				{#if key === 'linked_models' && typeof val === 'string'}
+																					{safeTranslate(convertLinkedModelName(val))}
+																				{:else if key === 'security_objectives' || key === 'security_capabilities'}
+																					{@const [securityObjectiveName, securityObjectiveValue] =
+																						Object.entries(val)[0]}
+																					{safeTranslate(securityObjectiveName).toUpperCase()}: {securityObjectiveValue}
+																				{:else if val.str && val.id}
+																					{@const itemHref = getRelatedFieldHref(key, val.id, {
+																						fallbackToDashedField: true
+																					})}
+																					{#if key === 'applied_controls' && val.status && val.status !== '--'}
+																						<span
+																							class="badge text-xs {APPLIED_CONTROL_STATUS_PRESETS[
+																								val.status
+																							] ?? NEUTRAL_STATUS_PRESET}"
+																							>{safeTranslate(val.status)}</span
+																						>
+																					{/if}
+																					{#if itemHref}
+																						<Anchor href={itemHref} class="anchor" stopPropagation
+																							>{refPrefix(key, val)}{safeTranslate(val.str)}</Anchor
+																						>
+																					{:else}
+																						{refPrefix(key, val)}{safeTranslate(val.str)}
+																					{/if}
+																				{:else if val.str}
+																					{safeTranslate(val.str)}
+																				{:else if typeof val === 'string' && val.includes(':') && unsafeTranslate(val.split(':')[0])}
+																					{@const [labelKey, ...valueParts] = val.split(':')}
+																					<span class="text"
+																						>{unsafeTranslate(labelKey + 'Colon') ??
+																							`${unsafeTranslate(labelKey)}:`}
+																						{valueParts.join(':')}</span
+																					>
+																				{:else}
+																					{val ?? '-'}
+																				{/if}
+																			</li>
+																		{/each}
+																	</ul>
+																	{#if hiddenCount > 0}
+																		<p class="mt-1 text-xs text-yellow-700">
+																			{m.objectsNotVisible({ count: hiddenCount })}
+																		</p>
+																	{/if}
+																{:else if hiddenCount > 0}
+																	<p class="text-xs text-yellow-700">
+																		{m.objectsNotVisible({ count: hiddenCount })}
+																	</p>
+																{:else}
+																	--
+																{/if}
+															{:else if isMaskedPlaceholder(value)}
+																{#if isRelatedField(key)}
+																	<p class="text-xs text-yellow-700">
+																		{m.objectsNotVisible({ count: 1 })}
+																	</p>
+																{:else}
+																	--
+																{/if}
+															{:else if value && value.str}
+																{@const itemHref = value.id
+																	? getRelatedFieldHref(key, value.id)
+																	: undefined}
+																{#if itemHref}
+																	{#if key === 'ro_to_couple'}
+																		<Anchor
+																			breadcrumbAction="push"
+																			href={itemHref}
+																			class="anchor"
+																			stopPropagation
+																			>{safeTranslate(toCamelCase(value.str.split(' - ')[0]))} - {value.str.split(
+																				'-'
+																			)[1]}</Anchor
+																		>
+																	{:else}
+																		<!-- Clamp a wrapper, not the link: a block-level link would fill the
+																     cell and steal clicks meant for the row. -->
+																		<span class="line-clamp-2" title={safeTranslate(value.str)}
+																			><Anchor
+																				breadcrumbAction="push"
+																				href={itemHref}
+																				class="anchor"
+																				stopPropagation>{safeTranslate(value.str)}</Anchor
+																			></span
+																		>
+																	{/if}
+																{:else}
+																	{safeTranslate(value.str) ?? '-'}
+																{/if}
+															{:else if value && value.hexcolor}
+																<HexColorPill
+																	hexcolor={value.hexcolor}
+																	label={safeTranslate(value.name ?? value.str) ?? '-'}
+																	class="ml-2"
+																/>
+															{:else if ISO_8601_REGEX.test(value) && DATE_FIELDS_TO_FORMAT.includes(key)}
+																{formatDateOrDateTime(value, getLocale())}
+															{:else if [true, false].includes(value)}
+																{@const bd = booleanDisplay(value, key, URLModel)}
+																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
+															{:else if value === 'YES' || value === 'NO'}
+																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
+																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
+															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}
+																<span
+																	class="badge text-xs {STATUS_PRESETS[
+																		row.meta?.status_code ?? value
+																	] ?? NEUTRAL_STATUS_PRESET}">{safeTranslate(value)}</span
+																>
+															{:else if LEVEL_PRESETS[key]?.[value]}
+																<span class="badge text-xs {LEVEL_PRESETS[key][value]}"
+																	>{safeTranslate(value)}</span
+																>
+															{:else if key === 'priority' && PRIORITY_FLAGS[String(value).replace('P', '')]}
+																<span class="whitespace-nowrap"
+																	><i
+																		class="fa-solid fa-flag mr-1 {PRIORITY_FLAGS[
+																			String(value).replace('P', '')
+																		]}"
+																	></i>{safeTranslate(value)}</span
+																>
+															{:else if key === 'progress' || key === 'treatment_progress' || key === 'progress_field' || key === 'completion' || key === 'review_progress'}
+																<div class="flex items-center gap-2 min-w-24">
+																	<div
+																		class="h-1.5 flex-1 rounded-full bg-surface-200-800 overflow-hidden"
+																	>
+																		<div
+																			class="h-full rounded-full bg-primary-500"
+																			style="width: {Math.min(100, Math.max(0, Number(value)))}%"
+																		></div>
+																	</div>
+																	<span class="text-xs tabular-nums whitespace-nowrap w-10 text-end"
+																		>{safeTranslate('percentageDisplay', { number: value })}</span
+																	>
+																</div>
+															{:else if key === 'last_assessment_status'}
+																<!-- The status is nullable: only a missing round is "never assessed". -->
+																{#if !meta?.last_assessment_date}
+																	<span class="text-surface-500">{m.neverAssessed()}</span>
+																{:else}
+																	{safeTranslate(value ?? '-')}
+																{/if}
+															{:else if key === 'translations'}
+																{#if Object.keys(value).length > 0}
+																	<div class="flex flex-col gap-2">
+																		{#each Object.entries(value) as [lang, translation]}
+																			<div class="flex flex-row gap-2">
+																				<strong>{lang}:</strong>
 
-	<footer class="flex justify-between items-center space-x-8 p-2">
-		{#if rowCount && pagination}
-			<RowCount {handler} />
+																				<span>
+																					{safeTranslate(
+																						typeof translation === 'object' && translation !== null
+																							? ((translation as Record<string, string>).name ?? '')
+																							: translation
+																					)}
+																				</span>
+																			</div>
+																		{/each}
+																	</div>
+																{:else}
+																	--
+																{/if}
+															{:else if URLModel == 'document-containers' && key === 'status' && row.meta?.pending_revision}
+																<div class="flex items-center space-x-2">
+																	<span>{safeTranslate(value)}</span>
+																	<span
+																		class="badge preset-tonal-primary text-xs whitespace-nowrap"
+																		data-testid="pending-revision-badge"
+																	>
+																		v{row.meta.pending_revision.version_number} · {safeTranslate(
+																			row.meta.pending_revision.status
+																		)}
+																	</span>
+																</div>
+															{:else if URLModel == 'risk-acceptances' && key === 'name' && row.meta?.state}
+																<div class="flex items-center space-x-2">
+																	<span>{safeTranslate(value ?? '-')}</span>
+																	<span
+																		class="badge text-xs"
+																		class:preset-tonal-success={row.meta.state === 'Accepted'}
+																		class:preset-tonal-error={row.meta.state === 'Rejected' ||
+																			row.meta.state === 'Revoked'}
+																		class:preset-tonal-primary={row.meta.state === 'Submitted'}
+																		class:preset-tonal-secondary={row.meta.state === 'Created'}
+																	>
+																		{row.meta.state === 'Created'
+																			? m.draft()
+																			: safeTranslate(row.meta.state)}
+																	</span>
+																</div>
+															{:else if (key === 'name' || key === 'str') && row.meta?.is_locked}
+																<div class="flex items-center space-x-2">
+																	<i class="fa-solid fa-lock text-yellow-600" title={m.isLocked()}
+																	></i>
+																	<span class="text-yellow-600">{safeTranslate(value ?? '-')}</span>
+																</div>
+															{:else if key === 'icon_fa_class'}
+																<i class="text-lg fa {value}"></i>
+															{:else if value && value.name}
+																{value.name}
+															{:else}
+																<!-- NOTE: We will have to handle the ellipses for RTL languages-->
+																{@const displayValue =
+																	['name', 'description', 'observation', 'ref_id', 'key'].includes(
+																		key
+																	) ||
+																	(key.startsWith('cf__') && typeof value === 'string')
+																		? (value ?? '-')
+																		: safeTranslate(value ?? '-')}
+
+																{#if displayValue?.length > 300}
+																	{displayValue.slice(0, 300)}...
+																{:else}
+																	{displayValue}
+																{/if}
+															{/if}
+															{@render badge?.(key, row)}
+														</div>
+													{/if}
+												</div>
+											</td>
+										{/each}
+										{#if displayActions}
+											<td class="text-end {regionCell}">
+												{#if actions}{@render actions({
+														meta: row.meta
+													})}{:else if row.meta[identifierField]}
+													{@const actionsComponent = fieldComponentMap[CUSTOM_ACTIONS_COMPONENT]}
+													<TableRowActions
+														deleteForm={disableDelete ? null : deleteForm}
+														{model}
+														URLModel={actionsURLModel}
+														detailURL={`/${actionsURLModel}/${row.meta[identifierField]}${detailQueryParameter}`}
+														editURL={!(row.meta.builtin || row.meta.urn) ||
+														BUILTIN_EDITABLE_URL_MODELS.includes(URLModel)
+															? `/${actionsURLModel}/${row.meta[identifierField]}/edit?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
+															: undefined}
+														{row}
+														hasBody={actionsBody}
+														{identifierField}
+														{disableEdit}
+														{disableView}
+														preventDelete={preventDelete(row)}
+														preventEdit={preventEdit(row)}
+													>
+														{#snippet head()}
+															{#if actionsHead}
+																{@render actionsHead?.()}
+															{/if}
+														{/snippet}
+														{#snippet body()}
+															{#if actionsBody}
+																{@render actionsBody?.()}
+															{/if}
+														{/snippet}
+														{#snippet tail()}
+															{@const ActionsComponent = actionsComponent}
+
+															{#if tail_render}
+																{@render tail_render()}
+															{:else if ActionsComponent}
+																<ActionsComponent
+																	meta={row.meta ?? {}}
+																	{actionsURLModel}
+																	{handler}
+																/>
+															{/if}
+														{/snippet}
+													</TableRowActions>
+												{/if}
+											</td>
+										{/if}
+									</tr>
+								{/each}
+								{#if (loading || isFetching) && $rows.length === 0}
+									{#each Array(5) as _}
+										<tr class="even:bg-surface-100-900" data-testid="row-skeleton">
+											{#if hasBatchActions}
+												<td class="w-10"></td>
+											{/if}
+											{#each renderColumnKeys as key (key)}
+												<td>
+													<div class={regionCell}>
+														<div class="space-y-2 py-2 animate-pulse">
+															<div class="h-4 rounded bg-surface-200-800"></div>
+															<div class="h-4 w-3/5 rounded bg-surface-200-800"></div>
+														</div>
+													</div>
+												</td>
+											{/each}
+											{#if displayActions}
+												<td class="text-end {regionCell}"></td>
+											{/if}
+										</tr>
+									{/each}
+								{/if}
+							</tbody>
+						{/snippet}
+					</ContextMenu.Trigger>
+					{#if contextMenuDisplayEdit || contextMenuDisplayView || contextMenuDisplayDelete || Object.hasOwn(contextMenuActions, URLModel)}
+						<ContextMenu.Content
+							class="z-50 min-w-[180px] outline-hidden bg-surface-50-950 px-1 py-1.5 shadow-md border border-surface-200-800 rounded-md"
+						>
+							{#if Object.hasOwn(contextMenuActions, URLModel)}
+								{#each contextMenuActions[URLModel] as action}
+									<action.component row={contextMenuOpenRow} {handler} {URLModel} {action} />
+								{/each}
+								<ContextMenu.Separator class="-mx-1 my-1 block h-px bg-surface-100-900" />
+							{/if}
+							{#if contextMenuDisplayEdit}
+								<ContextMenu.Item
+									class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
+									onclick={() => {
+										goto(
+											`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}/edit?next=${encodeURIComponent(page.url.pathname + page.url.search)}`,
+											{
+												breadcrumbAction: 'push'
+											}
+										);
+									}}
+								>
+									{m.edit()}
+								</ContextMenu.Item>
+							{/if}
+							{#if contextMenuDisplayView}
+								<ContextMenu.Item
+									class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer data-highlighted:bg-surface-100-900"
+									onclick={() => {
+										goto(`/${actionsURLModel}/${contextMenuOpenRow?.meta[identifierField]}/`, {
+											breadcrumbAction: 'push'
+										});
+									}}
+								>
+									{m.view()}
+								</ContextMenu.Item>
+							{/if}
+							{#if contextMenuDisplayDelete}
+								<ContextMenu.Separator class="-mx-1 my-1 block h-px bg-surface-100-900" />
+								<ContextMenu.Item
+									class="flex h-10 w-full select-none items-center rounded-xs py-3 pl-3 pr-1.5 text-sm font-medium cursor-pointer text-red-500 data-highlighted:bg-surface-100-900"
+									onclick={() => {
+										if (URLModel === 'folders') {
+											contextMenuPromptModalConfirmDelete(
+												contextMenuOpenRow?.meta[identifierField],
+												contextMenuOpenRow
+											);
+										} else {
+											contextMenuModalConfirmDelete(
+												contextMenuOpenRow?.meta[identifierField],
+												contextMenuOpenRow
+											);
+										}
+									}}
+								>
+									{m.delete()}
+								</ContextMenu.Item>
+							{/if}
+						</ContextMenu.Content>
+					{/if}
+				</ContextMenu.Root>
+				{#if tableSource.foot}
+					<tfoot class="table-foot {regionFoot}">
+						<tr>
+							{#each tableSource.foot as cell}
+								<td class={regionFootCell}>{cell}</td>
+							{/each}
+						</tr>
+					</tfoot>
+				{/if}
+			</table>
+		</div>
+		<!-- Outside the table: an empty tbody stays empty (tests count rows) and no context menu targets it. -->
+		{#if !loading && !isFetching && inFlight === 0 && $rows.length === 0}
+			<p data-testid="table-empty" class="py-8 text-center text-sm text-surface-500">
+				{loadFailed ? m.errorLoadingData() : m.noEntriesFound()}
+			</p>
 		{/if}
-		{#if pagination}
-			<Pagination {handler} {URLModel} scrollTarget={tableWrapEl} syncToUrl={syncFiltersToUrl} />
-		{/if}
-	</footer>
+
+		<footer
+			class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
+		>
+			{#if rowCount && pagination}
+				<RowCount {handler} />
+			{/if}
+			{#if pagination}
+				<Pagination {handler} {URLModel} scrollTarget={tableWrapEl} syncToUrl={syncFiltersToUrl} />
+			{/if}
+		</footer>
+	</div>
 </div>

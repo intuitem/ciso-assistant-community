@@ -6,14 +6,23 @@ ref_id: intuitem-common-catalog
 name: INTUITEM Common Catalog
 description: INTUITEM Common Catalog - Threats
 copyright: "\xA9 intuitem - 2025"
-version: 2
-publication_date: 2025-06-14
+version: 5
+publication_date: 2026-11-20
 provider: intuitem
 packager: intuitem
 translations:
   fr:
     name: Catalogue commun INTUITEM
     description: Catalogue commun INTUITEM - Menaces
+  de:
+    name: INTUITEM-Basiskatalog
+    description: |-
+      INTUITEM-Basiskatalog – Bedrohungen
+
+      Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung der Herausgeber; keine unabhängige menschliche Prüfung. Die deutschen Ergänzungen umfassen die Bibliotheksmetadaten und Bedrohungstexte.
+  hu:
+    name: INTUITEM közös katalógus
+    description: INTUITEM közös katalógus – Fenyegetések
 objects:
   threats:
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-001
@@ -26,6 +35,12 @@ objects:
         name: "Ran\xE7ongiciel"
         description: "Logiciel malveillant qui chiffre les donn\xE9es et exige une\
           \ ran\xE7on pour les cl\xE9s de d\xE9chiffrement"
+      de:
+        name: Ransomware
+        description: Schadsoftware verschlüsselt Daten und fordert Lösegeld für die Entschlüsselungsschlüssel.
+      hu:
+        name: Zsarolóvírus
+        description: Kártékony szoftver, amely titkosítja az adatokat, és váltságdíjat követel a visszafejtési kulcsokért
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-002
     ref_id: ICT-002
     name: Phishing and Spear Phishing
@@ -36,6 +51,13 @@ objects:
         name: "Hame\xE7onnage et Harponnage"
         description: "Courriels ou messages trompeurs incitant les utilisateurs \xE0\
           \ r\xE9v\xE9ler des informations sensibles ou \xE0 donner acc\xE8s"
+      de:
+        name: Phishing und Spear-Phishing
+        description: Täuschende E-Mails oder Nachrichten verleiten Nutzer dazu, sensible Informationen preiszugeben
+          oder Zugriff zu gewähren.
+      hu:
+        name: Adathalászat és célzott adathalászat
+        description: Megtévesztő e-mailek vagy üzenetek ráveszik a felhasználókat, hogy érzékeny információkat adjanak ki, vagy hozzáférést biztosítsanak
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-003
     ref_id: ICT-003
     name: Third-Party / Supply Chain Attacks
@@ -45,6 +67,12 @@ objects:
         name: "Attaques via Tiers / Cha\xEEne d'Approvisionnement"
         description: "Compromission de fournisseurs tiers pour acc\xE9der \xE0 la\
           \ cible principale."
+      de:
+        name: Angriffe über Dritte oder die Lieferkette
+        description: Kompromittierung von Drittanbietern, um Zugang zum eigentlichen Angriffsziel zu erlangen.
+      hu:
+        name: Támadások harmadik feleken vagy az ellátási láncon keresztül
+        description: Harmadik fél beszállítók kompromittálása, hogy a támadó hozzáférést szerezzen a fő célponthoz
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-004
     ref_id: ICT-004
     name: Zero-Day Exploits
@@ -54,6 +82,12 @@ objects:
         name: Exploits Zero-Day
         description: "Exploitation de vuln\xE9rabilit\xE9s inconnues avant que des\
           \ correctifs ne soient disponibles."
+      de:
+        name: Zero-Day-Exploits
+        description: Ausnutzung unbekannter Schwachstellen, bevor Patches verfügbar sind.
+      hu:
+        name: Nulladik napi sérülékenységek kihasználása
+        description: Ismeretlen sérülékenységek kihasználása, még mielőtt biztonsági frissítés állna rendelkezésre
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-005
     ref_id: ICT-005
     name: Insider Threats
@@ -63,6 +97,12 @@ objects:
         name: Menaces Internes
         description: "Actions malveillantes ou n\xE9gligentes par des employ\xE9s\
           \ ou des sous-traitants."
+      de:
+        name: Bedrohungen durch Insider
+        description: Böswillige oder fahrlässige Handlungen von Beschäftigten oder Auftragnehmern.
+      hu:
+        name: Belső fenyegetések
+        description: Munkavállalók vagy vállalkozók rosszindulatú vagy gondatlan cselekményei
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-006
     ref_id: ICT-006
     name: Advanced Persistent Threats (APTs)
@@ -72,6 +112,12 @@ objects:
         name: "Menaces Persistantes Avanc\xE9es (APTs)"
         description: "Attaques de cyber-espionnage cibl\xE9es et prolong\xE9es par\
           \ des groupes soutenus par des \xC9tats."
+      de:
+        name: Advanced Persistent Threats (APTs)
+        description: Langfristige, gezielte Cyberspionageangriffe durch staatlich unterstützte Gruppen.
+      hu:
+        name: Fejlett, tartós fenyegetések (APT)
+        description: Állami támogatású csoportok hosszan tartó, célzott kiberkémkedési támadásai
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-007
     ref_id: ICT-007
     name: DoS / DDoS
@@ -80,6 +126,12 @@ objects:
       fr:
         name: DoS / DDoS
         description: "Surcharge de syst\xE8mes pour rendre les services indisponibles."
+      de:
+        name: DoS / DDoS
+        description: Überlastung von Systemen, um Dienste unerreichbar zu machen.
+      hu:
+        name: Szolgáltatásmegtagadással járó támadások (DoS / DDoS)
+        description: Rendszerek túlterhelése, hogy a szolgáltatások elérhetetlenné váljanak
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-008
     ref_id: ICT-008
     name: Social Engineering
@@ -90,6 +142,12 @@ objects:
         name: "Ing\xE9nierie Sociale"
         description: "Manipulation d'individus pour qu'ils divulguent des informations\
           \ confidentielles ou accordent un acc\xE8s."
+      de:
+        name: Social Engineering
+        description: Manipulation von Personen, um vertrauliche Informationen oder Zugriff zu erlangen.
+      hu:
+        name: Pszichológiai manipuláció (social engineering)
+        description: Személyek manipulálása, hogy bizalmas információkat fedjenek fel, vagy hozzáférést biztosítsanak
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-009
     ref_id: ICT-009
     name: Malware and Spyware
@@ -99,6 +157,12 @@ objects:
         name: Logiciels Malveillants et Espions
         description: "Logiciels malveillants con\xE7us pour endommager ou espionner\
           \ des syst\xE8mes."
+      de:
+        name: Malware und Spyware
+        description: Schadsoftware, die Systeme beschädigen oder ausspionieren soll.
+      hu:
+        name: Kártékony kódok és kémprogramok
+        description: Rendszerek károsítására vagy kikémlelésére készült kártékony szoftverek
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-010
     ref_id: ICT-010
     name: Cryptojacking
@@ -108,6 +172,12 @@ objects:
         name: Cryptojacking
         description: "Utilisation non autoris\xE9e de ressources informatiques pour\
           \ miner des cryptomonnaies."
+      de:
+        name: Cryptojacking
+        description: Unbefugte Nutzung von Rechenressourcen zum Schürfen von Kryptowährungen.
+      hu:
+        name: Rejtett kriptobányászat (cryptojacking)
+        description: Számítási erőforrások jogosulatlan használata kriptovaluta bányászatára
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-011
     ref_id: ICT-011
     name: Domain Name System (DNS) Spoofing and Hijacking
@@ -117,6 +187,12 @@ objects:
         name: "Usurpation et D\xE9tournement de DNS"
         description: "Prise de contr\xF4le du DNS pour rediriger les utilisateurs\
           \ vers des sites malveillants."
+      de:
+        name: DNS-Spoofing und DNS-Hijacking
+        description: Übernahme der Kontrolle über das DNS, um Nutzer auf schädliche Websites umzuleiten.
+      hu:
+        name: DNS-hamisítás és DNS-eltérítés
+        description: A DNS feletti irányítás megszerzése, hogy a támadó kártékony webhelyekre irányítsa át a felhasználókat
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-012
     ref_id: ICT-012
     name: Password Attacks (Brute Force and Credential Stuffing)
@@ -126,6 +202,12 @@ objects:
         name: Attaques par Mot de Passe (Force Brute et Bourrage)
         description: "Tentatives r\xE9p\xE9t\xE9es de deviner des mots de passe ou\
           \ d'utiliser des identifiants vol\xE9s."
+      de:
+        name: Passwortangriffe (Brute Force und Credential Stuffing)
+        description: Wiederholte Versuche, Passwörter zu erraten oder gestohlene Zugangsdaten zu verwenden.
+      hu:
+        name: 'Jelszótámadások: találgatásos támadás (brute force) és lopott hitelesítő adatok tömeges kipróbálása (credential stuffing)'
+        description: Ismételt kísérletek jelszavak kitalálására vagy lopott hitelesítő adatok felhasználására
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-013
     ref_id: ICT-013
     name: Deepfake and Synthetic Identity Fraud
@@ -135,6 +217,12 @@ objects:
         name: "Deepfake et Fraude d'Identit\xE9 Synth\xE9tique"
         description: "Utilisation de contenu g\xE9n\xE9r\xE9 par IA pour l'usurpation\
           \ d'identit\xE9."
+      de:
+        name: Betrug mit Deepfakes und synthetischen Identitäten
+        description: Nutzung KI-generierter Inhalte, um sich als jemand anderes auszugeben.
+      hu:
+        name: Deepfake-kel és szintetikus személyazonossággal elkövetett csalás
+        description: MI által generált tartalmak felhasználása arra, hogy a támadó valaki másnak adja ki magát
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-014
     ref_id: ICT-014
     name: Artificial Intelligence (AI) Threats and Model Manipulation
@@ -148,6 +236,14 @@ objects:
           \ de mod\xE8les, la manipulation de donn\xE9es et les fuites de LLM, conduisant\
           \ \xE0 des actions non autoris\xE9es, de la d\xE9sinformation et des d\xE9\
           cisions compromises."
+      de:
+        name: KI-Bedrohungen und Modellmanipulation
+        description: Modellverzerrungen, gezielte Angriffe mit manipulierten Eingaben, Modellvergiftung, Datenmanipulation
+          und das Umgehen von LLM-Schutzmechanismen führen zu unbefugten Handlungen, Fehlinformationen und beeinträchtigter
+          Entscheidungsfindung.
+      hu:
+        name: Mesterséges intelligenciához (MI) kapcsolódó fenyegetések és modellmanipuláció
+        description: A modellek torzításai, megtévesztő bemenetekkel végzett (adversarial) támadások, modellmérgezés, adatmanipuláció és az LLM-ek biztonsági korlátainak megkerülése, amelyek jogosulatlan műveletekhez, téves információkhoz és hibás döntésekhez vezetnek
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-015
     ref_id: ICT-015
     name: Cloud Security Threats
@@ -159,6 +255,13 @@ objects:
         description: "Erreurs de configuration, APIs non s\xE9curis\xE9es et d\xE9\
           tournement de comptes dans les environnements cloud entra\xEEnant l'exposition\
           \ de donn\xE9es et des acc\xE8s non autoris\xE9s."
+      de:
+        name: Bedrohungen der Cloud-Sicherheit
+        description: Fehlkonfigurationen, unsichere APIs und Kontoübernahmen in Cloud-Umgebungen führen zur
+          Offenlegung von Daten und zu unbefugtem Zugriff.
+      hu:
+        name: Felhőbiztonsági fenyegetések
+        description: Felhőkörnyezetekben előforduló konfigurációs hibák, nem biztonságos API-k és fiókok eltérítése, amelyek adatok nyilvánosságra kerüléséhez és jogosulatlan hozzáféréshez vezetnek
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-016
     ref_id: ICT-016
     name: Internet of Things (IoT) Vulnerabilities
@@ -170,6 +273,13 @@ objects:
         description: "Appareils intelligents et capteurs non s\xE9curis\xE9s, entra\xEE\
           nant la compromission du r\xE9seau et l'acc\xE8s non autoris\xE9 \xE0 des\
           \ donn\xE9es sensibles."
+      de:
+        name: Schwachstellen im Internet der Dinge (IoT)
+        description: Unsichere vernetzte Geräte und Sensoren führen zur Kompromittierung von Netzwerken und
+          zu unbefugtem Zugriff auf sensible Daten.
+      hu:
+        name: A dolgok internetének (IoT) sérülékenységei
+        description: Nem biztonságos okoseszközök és érzékelők, amelyek a hálózat kompromittálódásához és érzékeny adatokhoz való jogosulatlan hozzáféréshez vezetnek
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-017
     ref_id: ICT-017
     name: Mobile Device Threats
@@ -181,6 +291,13 @@ objects:
         description: "Risques de s\xE9curit\xE9 li\xE9s aux appareils mobiles, y compris\
           \ les applications malveillantes, le vol d'appareils et l'acc\xE8s non autoris\xE9\
           \ aux donn\xE9es sensibles."
+      de:
+        name: Bedrohungen für Mobilgeräte
+        description: Sicherheitsrisiken bei Mobilgeräten, darunter schädliche Apps, Gerätediebstahl und unbefugter
+          Zugriff auf sensible Daten.
+      hu:
+        name: Mobileszközöket érintő fenyegetések
+        description: Mobileszközökkel kapcsolatos biztonsági kockázatok, köztük a kártékony alkalmazások, az eszközlopás és az érzékeny adatokhoz való jogosulatlan hozzáférés
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-018
     ref_id: ICT-018
     name: API Security Threats
@@ -192,6 +309,13 @@ objects:
         description: "Exploitation d'APIs mal s\xE9curis\xE9es pour un acc\xE8s non\
           \ autoris\xE9, des fuites de donn\xE9es et la manipulation de la logique\
           \ m\xE9tier."
+      de:
+        name: Bedrohungen der API-Sicherheit
+        description: Ausnutzung unzureichend abgesicherter APIs für unbefugten Zugriff, Datenkompromittierungen
+          und die Manipulation von Geschäftslogik.
+      hu:
+        name: API-biztonsági fenyegetések
+        description: Rosszul védett API-k kihasználása jogosulatlan hozzáférés, adatszivárgás és az üzleti logika manipulálása céljából
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-019
     ref_id: ICT-019
     name: Data Breach, Leak and Shadow IT
@@ -203,6 +327,13 @@ objects:
         description: "Exposition non autoris\xE9e de donn\xE9es \xE0 cause d'une attaque,\
           \ erreur ou via des applications ou services utilis\xE9s par les employ\xE9\
           s sans l'approbation de l'organisation."
+      de:
+        name: Datenkompromittierung, Datenlecks und Schatten-IT
+        description: Unbefugte Offenlegung von Daten durch einen Angriff, einen Fehler oder durch Anwendungen
+          und Dienste, die Beschäftigte ohne Genehmigung der Organisation verwenden.
+      hu:
+        name: Adatbiztonsági incidens, adatszivárgás és árnyék-IT
+        description: Adatok jogosulatlan nyilvánosságra kerülése támadás vagy hiba miatt, illetve olyan alkalmazásokon vagy szolgáltatásokon keresztül, amelyeket a munkavállalók a szervezet jóváhagyása nélkül használnak
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-020
     ref_id: ICT-020
     name: Physical Security Threats (Manipulation and Theft)
@@ -214,6 +345,13 @@ objects:
         description: "Acc\xE8s physique non autoris\xE9 au mat\xE9riel, alt\xE9ration\
           \ ou vol, entra\xEEnant des fuites de donn\xE9es ou la manipulation du mat\xE9\
           riel."
+      de:
+        name: Physische Bedrohungen (Manipulation und Diebstahl)
+        description: Unbefugter physischer Zugriff auf Hardware, Manipulation oder Diebstahl führen zu Datenkompromittierungen
+          oder Hardwaremanipulation.
+      hu:
+        name: Fizikai biztonsági fenyegetések (manipuláció és lopás)
+        description: Jogosulatlan fizikai hozzáférés a hardverhez, illetéktelen beavatkozás vagy lopás, amely adatszivárgáshoz vagy a hardver manipulálásához vezet
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-021
     ref_id: ICT-021
     name: Disinformation and Reputation Attacks
@@ -225,6 +363,13 @@ objects:
         description: "Diffusion d\xE9lib\xE9r\xE9e d'informations fausses ou trompeuses\
           \ pour nuire \xE0 la r\xE9putation d'une organisation, manipuler la perception\
           \ du public ou influencer la prise de d\xE9cision."
+      de:
+        name: Desinformation und Rufschädigung
+        description: Gezielte Verbreitung falscher oder irreführender Informationen, um den Ruf einer Organisation
+          zu schädigen, die öffentliche Wahrnehmung zu manipulieren oder Entscheidungen zu beeinflussen.
+      hu:
+        name: Dezinformáció és a jó hírnév elleni támadások
+        description: Hamis vagy félrevezető információk szándékos terjesztése egy szervezet jó hírnevének rontására, a közvélemény manipulálására vagy a döntéshozatal befolyásolására
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-022
     ref_id: ICT-022
     name: System Outage (Due to Failure, Bugs or Errors)
@@ -238,6 +383,13 @@ objects:
           me caus\xE9es par des d\xE9faillances, des bugs, des erreurs de configuration\
           \ ou des erreurs humaines, entra\xEEnant un temps d'arr\xEAt op\xE9rationnel\
           \ et une perte potentielle de donn\xE9es."
+      de:
+        name: Systemausfall durch Defekte oder Fehler
+        description: Ungeplante Unterbrechungen der Systemverfügbarkeit durch Defekte, Softwarefehler, Konfigurationsfehler
+          oder menschliche Fehler führen zu Betriebsausfällen und möglicherweise zu Datenverlust.
+      hu:
+        name: Rendszerkiesés (meghibásodás, szoftverhibák vagy egyéb hibák miatt)
+        description: A rendszer rendelkezésre állásának nem tervezett megszakadása meghibásodás, szoftverhibák, konfigurációs hibák vagy emberi tévedések miatt, amely a működés leállásához és esetleges adatvesztéshez vezet
   - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-023
     ref_id: ICT-023
     name: Regulatory Non-Compliance
@@ -249,3 +401,99 @@ objects:
         description: "Non-respect des exigences l\xE9gales et r\xE9glementaires entra\xEE\
           nant des p\xE9nalit\xE9s, des actions en justice, des restrictions op\xE9\
           rationnelles et des dommages \xE0 la r\xE9putation."
+      de:
+        name: Nichteinhaltung regulatorischer Anforderungen
+        description: Die Nichteinhaltung gesetzlicher und regulatorischer Anforderungen führt zu Sanktionen,
+          rechtlichen Verfahren, betrieblichen Einschränkungen und Reputationsschäden.
+      hu:
+        name: Szabályozási nemmegfelelőség
+        description: A jogszabályi és szabályozási követelmények nem teljesítése, amely szankciókhoz, jogi eljárásokhoz, működési korlátozásokhoz és a jó hírnév sérüléséhez vezet
+  - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-024
+    ref_id: ICT-024
+    name: Exploitation of Known Vulnerabilities
+    description: Exploiting publicly known vulnerabilities in unpatched or unsupported applications, operating
+      systems, firmware or online services, often with publicly available exploits
+    translations:
+      fr:
+        name: Exploitation de vulnérabilités connues
+        description: Exploitation de vulnérabilités publiques dans des applications, systèmes d'exploitation,
+          micrologiciels ou services en ligne non corrigés ou plus maintenus, souvent à l'aide d'exploits
+          publiquement disponibles.
+      de:
+        name: Ausnutzung bekannter Schwachstellen
+        description: Ausnutzung öffentlich bekannter Schwachstellen in nicht gepatchten oder nicht mehr unterstützten
+          Anwendungen, Betriebssystemen, Firmware oder Online-Diensten, häufig mit öffentlich verfügbaren Exploits.
+      hu:
+        name: Ismert sérülékenységek kihasználása
+        description: Nyilvánosan ismert sérülékenységek kihasználása biztonsági frissítés nélküli vagy már nem támogatott alkalmazásokban, operációs rendszerekben, firmware-ben vagy online szolgáltatásokban, gyakran nyilvánosan elérhető kihasználó kódokkal (exploitokkal)
+  - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-025
+    ref_id: ICT-025
+    name: Privileged Account Compromise and Abuse
+    description: Compromise or misuse of administrative and other privileged accounts, including escalation
+      to privileged access, to take control of systems, disable security controls or move laterally
+    translations:
+      fr:
+        name: Compromission et abus de comptes à privilèges
+        description: Compromission ou détournement de comptes d'administration et d'autres comptes à privilèges,
+          y compris par élévation de privilèges, pour prendre le contrôle de systèmes, désactiver des mesures
+          de sécurité ou se déplacer latéralement.
+      de:
+        name: Kompromittierung und Missbrauch privilegierter Konten
+        description: Kompromittierung oder Missbrauch administrativer und anderer privilegierter Konten, auch
+          durch Rechteausweitung, um Systeme zu übernehmen, Sicherheitsmaßnahmen zu deaktivieren oder sich lateral
+          zu bewegen.
+      hu:
+        name: Privilegizált fiókok kompromittálása és visszaélésszerű használata
+        description: Rendszergazdai és egyéb privilegizált fiókok kompromittálása vagy visszaélésszerű használata – ideértve a privilegizált hozzáférésig történő jogosultságszint-emelést is – a rendszerek feletti irányítás átvétele, a biztonsági kontrollok kikapcsolása vagy oldalirányú mozgás céljából
+  - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-026
+    ref_id: ICT-026
+    name: Malicious Documents and Macros
+    description: Office documents, macros, scripts or other content opened by users that execute malicious
+      code on their workstation
+    translations:
+      fr:
+        name: Documents et macros malveillants
+        description: Documents bureautiques, macros, scripts ou autres contenus ouverts par les utilisateurs
+          qui exécutent du code malveillant sur leur poste de travail.
+      de:
+        name: Schädliche Dokumente und Makros
+        description: Office-Dokumente, Makros, Skripte oder andere von Nutzern geöffnete Inhalte, die Schadcode
+          auf ihrem Arbeitsplatzrechner ausführen.
+      hu:
+        name: Kártékony dokumentumok és makrók
+        description: A felhasználók által megnyitott Office-dokumentumok, makrók, szkriptek vagy egyéb tartalmak, amelyek kártékony kódot futtatnak a munkaállomásukon
+  - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-027
+    ref_id: ICT-027
+    name: Multi-Factor Authentication Bypass
+    description: Circumventing multi-factor authentication through push fatigue, adversary-in-the-middle
+      phishing, session token theft, SIM swapping or weak fallback methods
+    translations:
+      fr:
+        name: Contournement de l'authentification multifacteur
+        description: Contournement de l'authentification multifacteur par saturation de demandes de validation,
+          hameçonnage avec interception en temps réel (adversary-in-the-middle), vol de jetons de session,
+          détournement de carte SIM ou recours à des méthodes de secours faibles.
+      de:
+        name: Umgehung der Multi-Faktor-Authentifizierung
+        description: Umgehung der Multi-Faktor-Authentifizierung durch Push-Bombing, Adversary-in-the-Middle-Phishing,
+          Diebstahl von Sitzungstoken, SIM-Swapping oder schwache Ausweichverfahren.
+      hu:
+        name: A többfaktoros hitelesítés megkerülése
+        description: A többfaktoros hitelesítés megkerülése jóváhagyási kérésekkel való elárasztással (push fatigue), közbeékelődéses (adversary-in-the-middle) adathalászattal, munkamenettokenek ellopásával, SIM-cserével (SIM swapping) vagy gyenge tartalék hitelesítési módszerek kihasználásával
+  - urn: urn:intuitem:risk:threat:intuitem-common-catalog:ict-028
+    ref_id: ICT-028
+    name: Destruction of Data and Backups
+    description: Deliberate deletion, corruption or encryption of data and of its backups to prevent recovery
+      and maximise the impact of an attack
+    translations:
+      fr:
+        name: Destruction de données et de sauvegardes
+        description: Suppression, altération ou chiffrement délibérés des données et de leurs sauvegardes
+          afin d'empêcher la restauration et d'amplifier l'impact d'une attaque.
+      de:
+        name: Zerstörung von Daten und Sicherungen
+        description: Vorsätzliches Löschen, Beschädigen oder Verschlüsseln von Daten und deren Sicherungen,
+          um die Wiederherstellung zu verhindern und die Wirkung eines Angriffs zu maximieren.
+      hu:
+        name: Adatok és biztonsági mentések megsemmisítése
+        description: Az adatok és biztonsági mentéseik szándékos törlése, megrongálása vagy titkosítása, hogy a helyreállítás lehetetlenné váljon, és a támadás hatása a lehető legnagyobb legyen

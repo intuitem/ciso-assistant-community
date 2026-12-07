@@ -80,6 +80,7 @@
   * [Prometheus metrics](installation/prometheus-metrics.md)
   * [Structured logging](installation/structured-logging.md)
   * [Shared cache and login rate limiting](installation/shared-cache.md)
+  * [Reaching services on a private network](installation/private-network-requests.md)
 * Maintenance
   * [Updating your local instance](installation/updating.md)
   * [Special cases](installation/special-cases.md)
@@ -127,6 +128,7 @@
     * [URN prefixes](configuration/libraries/library-objects/urn-prefixes.md)
     * [Risk matrices](configuration/libraries/library-objects/risk-matrices.md)
     * [Mappings](configuration/libraries/library-objects/mappings.md)
+    * [Audit guides](configuration/libraries/library-objects/audit-guides.md)
   * [Create a Library](configuration/libraries/create-library.md)
   * [Create a Mapping](configuration/libraries/create-mapping.md)
   * [Translate library content](configuration/libraries/translations.md)
@@ -151,6 +153,7 @@
 * [General tips](guides/general-tips.md)
 * Getting started
   * [Initial setup](guides/initial-setup.md)
+  * [Exploring with demo data](guides/demo-data.md)
   * [Creating your first perimeter](guides/first-perimeter.md)
   * [Creating your first audit](guides/first-audit.md)
   * [Creating your first risk assessment](guides/first-risk-assessment.md)
@@ -220,6 +223,8 @@
 * [Scenario selection](features/scenario-selection.md)
 * [Working with tables](features/working-with-tables.md)
 * [Custom fields](features/custom-fields.md)
+* [Labels](features/labels.md)
+* [Relations graph](features/relations-graph.md)
 * [Workflow builder](features/workflows/README.md)
   * [Cheat sheet](features/workflows/cheat-sheet.md)
   * [Triggers](features/workflows/triggers.md)
@@ -247,16 +252,25 @@
 ## AI and Integrations
 
 * [Overview](integrations/README.md)
+* [API reference](integrations/api.md)
+* [Generating a PAT](integrations/pat.md)
+* [Service accounts](integrations/service-accounts.md)
+* [Identity providers (for service accounts)](integrations/identity-providers.md)
 * [Outgoing webhooks](integrations/webhooks.md)
 * [Audit log forwarding](integrations/audit-log-forwarding.md)
 * [Microsoft Sentinel](integrations/sentinel.md)
+* [Splunk](integrations/splunk.md)
+* [Setting up the AI assistant](integrations/ai-assistant-setup.md)
 * [Hosted AI providers](integrations/ai-providers.md)
+* [Paul, the EBIOS RM model](integrations/paul.md)
 * [MCP setup guide](integrations/mcp.md)
+  * [MCP sign-in with OAuth](integrations/mcp-oauth.md)
 * [Power BI connector](integrations/powerbi.md)
 * [n8n node](integrations/n8n.md)
 * [Third-party integrations](integrations/third-party/README.md)
   * [Jira](integrations/third-party/jira.md)
   * [ServiceNow](integrations/third-party/servicenow.md)
+  * [GLPI](integrations/third-party/glpi.md)
 
 ## API documentation
 

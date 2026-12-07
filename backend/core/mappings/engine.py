@@ -10,6 +10,7 @@ from django.db.models.query import QuerySet
 from collections import defaultdict, deque
 from typing import Optional
 import json
+import re
 import zlib
 
 # What a mapping link proves about its target, from its relationship (the
@@ -44,6 +45,36 @@ RESULT_ORDER = [
     "compliant",
     "not_applicable",
 ]
+
+
+# Between the observations of several sources gathered on one requirement.
+OBSERVATION_SEPARATOR = "\n\n---\n"
+
+
+def observation_parts(text: Optional[str]) -> list[str]:
+    """The non-blank parts of an observation, split on OBSERVATION_SEPARATOR,
+    each kept as written: an observation gathered from several sources is
+    compared part by part, so a source's text is never repeated."""
+    return [part for part in (text or "").split(OBSERVATION_SEPARATOR) if part.strip()]
+
+
+def join_observations(parts: list[str]) -> str:
+    """The parts below one another, each findable again by observation_parts.
+    A part ending in a horizontal rule would otherwise take the separator's
+    first newline to complete it, and hide the part that follows."""
+    rule = OBSERVATION_SEPARATOR.rstrip("\n")
+    return OBSERVATION_SEPARATOR.join(
+        [part + "\n" if part.endswith(rule) else part for part in parts[:-1]]
+        + parts[-1:]
+    )
+
+
+def _natural_key(urn: str) -> list:
+    """Sort key putting urn:...:1.2 before urn:...:1.10."""
+    return [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in re.split(r"(\d+)", urn)
+    ]
 
 
 class MappingEngine:
@@ -680,18 +711,14 @@ class MappingEngine:
             target_assessment["result"] = result
             target_assessment["mapping_inference"]["result"] = result
 
-            # Status and observation come from the full-coverage links, scores
-            # from those whose scores are comparable, or else from the partial
-            # links whose scores are. On a contradiction, scores come only from
-            # the links that give the target's result, so its result and its
-            # score agree. One link supplies each group (_decisive_link), so
-            # the order of the links doesn't matter.
             status_link = self._decisive_link(full_links[dst])
             if status_link is not None:
                 _, src_assessment, _, _, _ = status_link
-                for field in ("status", "observation"):
-                    if field in src_assessment:
-                        target_assessment[field] = src_assessment[field]
+                if "status" in src_assessment:
+                    target_assessment["status"] = src_assessment["status"]
+            observation = self._merged_observation(full_links[dst])
+            if observation is not None:
+                target_assessment["observation"] = observation
             if contradiction:
                 score_link = self._decisive_link(
                     [
@@ -715,6 +742,24 @@ class MappingEngine:
                         )
 
         return target_audit
+
+    def _merged_observation(self, links) -> Optional[str]:
+        """The non-empty observations of the links, each once, separated as
+        map-from separates them (core/mappings/merge.py), in the natural order
+        of their source urns so the order of the links doesn't matter. None
+        when no link carries a non-blank observation, so the target's own
+        observation is left as it is."""
+        observations = [
+            link[1].get("observation")
+            for link in sorted(links, key=lambda link: (_natural_key(link[0]), link[0]))
+        ]
+        parts, seen = [], set()
+        for observation in observations:
+            for part in observation_parts(observation):
+                if part.strip() not in seen:
+                    seen.add(part.strip())
+                    parts.append(part)
+        return join_observations(parts) if parts else None
 
     def _decisive_link(self, links):
         """Returns the link that supplies a target's fields among several, the

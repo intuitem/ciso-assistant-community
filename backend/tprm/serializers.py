@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
     Answer,
@@ -349,6 +350,7 @@ class RepresentativeImportExportSerializer(BaseModelSerializer):
             "phone",
             "role",
             "description",
+            "is_preferred",
             "created_at",
             "updated_at",
         ]
@@ -602,6 +604,29 @@ class EntityAssessmentWriteSerializer(
                 if requested
                 else perimeter.folder
             )
+        entity = attrs.get("entity", getattr(instance, "entity", None))
+        entity_changed = instance is None or entity != instance.entity
+        representatives = attrs.get("representatives")
+        if representatives is None and entity_changed and instance is not None:
+            representatives = list(instance.representatives.all())
+        if representatives and not entity_changed:
+            # Only users being added: a representative deleted earlier must not block edits.
+            kept = set(instance.representatives.values_list("id", flat=True))
+            representatives = [user for user in representatives if user.id not in kept]
+        if entity and representatives:
+            linked = set(
+                Representative.objects.filter(
+                    entity=entity, user__in=representatives
+                ).values_list("user_id", flat=True)
+            )
+            if any(user.id not in linked for user in representatives):
+                raise serializers.ValidationError(
+                    {
+                        "representatives": [
+                            _("Every representative must represent the entity")
+                        ]
+                    }
+                )
         return super().validate(attrs)
 
     def _extract_audit_data(self, validated_data):
@@ -664,6 +689,20 @@ class EntityAssessmentWriteSerializer(
             # change_complianceassessment in the audit's current folder —
             # not this serializer's own change_entityassessment.
             self._check_object_perm(source_audit, "change", model=ComplianceAssessment)
+            # Leaving its domain cuts the audit off from that domain's users.
+            if (
+                not instance.folder.get_sub_folders(include_self=True)
+                .filter(pk=source_audit.folder_id)
+                .exists()
+            ):
+                try:
+                    self._check_object_perm(
+                        source_audit, "delete", model=ComplianceAssessment
+                    )
+                except PermissionDenied:
+                    raise serializers.ValidationError(
+                        {"link_audit": ["linkAuditOtherDomainForbidden"]}
+                    )
             if (
                 EntityAssessment.objects.filter(compliance_assessment=source_audit)
                 .exclude(pk=instance.pk)
@@ -997,6 +1036,14 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
         self._ensure_immutable("entity", value)
         return value
 
+    def validate_create_user(self, value):
+        from iam.delegation import is_delegated
+
+        # creates a user account and emails an invitation: control plane
+        if value and is_delegated():
+            raise serializers.ValidationError("AI apps cannot create user accounts.")
+        return value
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         data["language"] = (
@@ -1093,6 +1140,8 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Representative
         exclude = []
+        # Linked only through create_user and the email: never to an arbitrary account.
+        read_only_fields = ["user"]
 
 
 class SolutionSubcontractorReadSerializer(BaseModelSerializer):

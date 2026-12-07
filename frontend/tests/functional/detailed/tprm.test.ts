@@ -10,7 +10,6 @@ let testObjectsData: { [k: string]: any } = TestContent.itemBuilder(vars);
 const entityAssessment = {
 	name: 'Test entity assessment',
 	// folder is inherited from the entity via initialData, no need to specify it
-	create_audit: true,
 	framework: vars.questionnaire.name,
 	representatives: 'third-party@tests.com'
 };
@@ -322,6 +321,20 @@ test('third-party representative can fill their assigned audit', async ({
 		await page.waitForURL(/\/auditee-assessments\/.+task=/);
 		await expect(page.getByRole('cell', { name: 'tp-task' })).toBeVisible();
 		await expect(page.getByTestId('respondent-home')).toHaveAttribute('aria-current', 'page');
+	});
+
+	await test.step('third party respondent can export their questionnaire once submitted', async () => {
+		await expect(page.getByTestId('respondent-export-button')).toHaveCount(0);
+		await page.getByTestId('submit-for-review-button').click();
+		await page.getByTestId('submit-assignment-confirm').click();
+		await expect(page.getByTestId('respondent-export-button')).toBeVisible();
+
+		const downloadPromise = page.waitForEvent('download');
+		await page.getByTestId('respondent-export-button').click();
+		const download = await downloadPromise;
+
+		expect(download.suggestedFilename()).toMatch(/^audit-attestation-.+\.pdf$/);
+		expect(await download.failure()).toBeNull();
 	});
 });
 
