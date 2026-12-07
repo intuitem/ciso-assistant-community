@@ -1966,12 +1966,13 @@ class TestRemovedQuestions:
 
         form = _load(LIBRARY_V1)
         submitted = _new_response(form, QuickFormResponse.Status.SUBMITTED)
+        before = evaluate_quick_form(submitted, persist=False)["progress"]
 
         _load(LIBRARY_WITHOUT_HEADCOUNT)
 
         assert Question.objects.get(urn=Q_HEADCOUNT).is_removed
         assert Q_HEADCOUNT in _content_question_urns(submitted)
-        assert evaluate_quick_form(submitted, persist=False)["removed_questions"] == []
+        assert evaluate_quick_form(submitted, persist=False)["progress"] == before
 
     def test_a_later_publish_gives_no_row_to_a_newer_draft(
         self, app_config: None
@@ -2049,3 +2050,86 @@ class TestRemovedQuestions:
 
         assert res.status_code == 200, res.json()
         assert res.json()["removed"]["questions"] == 0
+
+    def test_a_response_created_after_the_removal_stays_without_it(
+        self, app_config: None
+    ) -> None:
+        from core.cel_service import evaluate_quick_form
+
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = _new_response(form)
+
+        fresh.status = QuickFormResponse.Status.SUBMITTED
+        fresh.save()
+
+        assert Q_HEADCOUNT not in _content_question_urns(fresh)
+        assert (
+            Q_HEADCOUNT
+            not in evaluate_quick_form(fresh, persist=False)["missing_required"]
+        )
+        assert fresh.list_progress()["total_count"] == 3
+
+    def test_a_blank_draft_row_does_not_bring_it_back(self, app_config: None) -> None:
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        blank = _new_response(form)
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        blank.status = QuickFormResponse.Status.SUBMITTED
+        blank.save()
+
+        assert not blank.answers.filter(question__urn=Q_HEADCOUNT).exists()
+        assert Q_HEADCOUNT not in _content_question_urns(blank)
+
+    def test_an_attachment_counts_as_an_answer(self, app_config: None) -> None:
+        from django.core.files.base import ContentFile
+
+        from core.models import AnswerAttachment
+
+        form = _load(LIBRARY_V1)
+        draft = _new_response(form)
+        answer = draft.answers.get(question__urn=Q_HEADCOUNT)
+        AnswerAttachment.objects.create(
+            answer=answer,
+            file=ContentFile(b"proof", name="proof.txt"),
+            filename="proof.txt",
+            folder=draft.folder,
+        )
+
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+
+        assert draft.list_progress() == {"answered_count": 1, "total_count": 4}
+
+    def test_a_dropped_page_leaves_the_rule_context(self, app_config: None) -> None:
+        from core.cel_service import evaluate_quick_form
+
+        form = _load(LIBRARY_V1)
+        draft = _new_response(form)
+        draft.answers.get(question__urn=Q_SCALE).selected_choices.set(
+            [Question.objects.get(urn=Q_SCALE).choices.get(urn=C_SMALL)]
+        )
+        _load(LIBRARY_WITHOUT_DETAILS)
+
+        context = evaluate_quick_form(_new_response(form), persist=False)["context"]
+
+        assert "details" not in context["pages"]
+        assert (
+            "details" in evaluate_quick_form(draft, persist=False)["context"]["pages"]
+        )
+
+    def test_a_removed_question_takes_no_first_answer(self, app_config: None) -> None:
+        from core.answer_attachments import answer_for_upload
+        from core.serializers import QuickFormResponseWriteSerializer
+
+        form = _load(LIBRARY_V1)
+        draft = _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = _new_response(form)
+
+        QuickFormResponseWriteSerializer()._apply_answers(fresh, {Q_HEADCOUNT: 7})
+
+        assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
+        assert answer_for_upload(fresh, Q_HEADCOUNT) is None
+        assert answer_for_upload(draft, Q_HEADCOUNT) is not None

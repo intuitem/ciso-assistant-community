@@ -8648,10 +8648,7 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
         from core.utils import apply_answers_dict
 
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=instance.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in instance.get_questions().prefetch_related("choices")
         }
         apply_answers_dict(
             "response",

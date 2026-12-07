@@ -62,13 +62,9 @@ def read_fact(fact: Fact, subject) -> dict:
     }
 
 
-def page_fact_keys(quick_form) -> list[str]:
-    from core.models import QuickFormPage
-
+def page_fact_keys(response) -> list[str]:
     keys = []
-    for facts in QuickFormPage.objects.filter(quick_form=quick_form).values_list(
-        "facts", flat=True
-    ):
+    for facts in response.get_pages().values_list("facts", flat=True):
         keys += [k for k in facts or [] if k not in keys]
     return keys
 
@@ -76,7 +72,7 @@ def page_fact_keys(quick_form) -> list[str]:
 def live_facts(response) -> dict:
     """{key: fact data} for the facts the form's pages show, read from the
     subject. A fact for another model than the subject's is left out."""
-    keys = page_fact_keys(response.quick_form)
+    keys = page_fact_keys(response)
     subject = response.subject if keys else None
     if subject is None:
         return {}

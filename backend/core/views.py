@@ -24116,20 +24116,18 @@ def quick_form_response_content(response, user=None):
     subject = response.subject_summary(user)
     subject_readable = bool(subject and subject["str"] is not None)
     hidden = set(evaluation["hidden_pages"])
-    removed = set(evaluation["removed_questions"])
+    own_questions = response.get_questions()
     pages = []
     for page in (
-        QuickFormPage.objects.filter(quick_form_id=response.quick_form_id)
-        .prefetch_related("questions__choices")
+        response.get_pages()
+        .prefetch_related(
+            Prefetch(
+                "questions",
+                queryset=own_questions.prefetch_related("choices"),
+            )
+        )
         .order_by("order")
     ):
-        questions = {
-            urn: question
-            for urn, question in (page.get_questions_translated() or {}).items()
-            if urn not in removed
-        }
-        if page.is_removed and not questions:
-            continue
         pages.append(
             {
                 "id": str(page.id),
@@ -24140,7 +24138,7 @@ def quick_form_response_content(response, user=None):
                 "order": page.order,
                 "hidden": page.urn in hidden,
                 "facts": page.facts or [],
-                "questions": questions,
+                "questions": page.get_questions_translated() or {},
             }
         )
     answers = build_answers_dict(
@@ -24403,10 +24401,7 @@ class MyRequestViewSet(viewsets.ViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=response.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in response.get_questions().prefetch_related("choices")
         }
         unknown = set(answers) - set(questions_by_urn)
         if unknown:

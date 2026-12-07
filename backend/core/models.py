@@ -2640,6 +2640,16 @@ class LibraryUpdater:
                         continue
                     stale_page.delete()
 
+                # A blank row would otherwise keep a removed question in a draft,
+                # and in the record it becomes once submitted.
+                removed_draft_rows = Answer.objects.filter(
+                    response__quick_form=quick_form,
+                    response__status=QuickFormResponse.Status.DRAFT,
+                    question__is_removed=True,
+                )
+                removed_draft_rows.exclude(
+                    id__in=removed_draft_rows.filter(Answer.answered_q()).values("id")
+                ).delete()
                 questions = list(
                     Question.objects.filter(
                         page__quick_form=quick_form
@@ -12925,24 +12935,39 @@ class QuickFormResponse(
         self.subject_content_type = content_type
         self.subject_object_id = subject_id
 
+    def get_questions(self):
+        """Return the questions this response is made of: those still in the
+        form, and the removed ones it already holds an answer row for.
+
+        A question removed from the library stays in the records that hold it
+        and never reaches the others, whatever their status.
+        """
+        return (
+            Question.objects.filter(page__quick_form_id=self.quick_form_id)
+            .filter(Q(is_removed=False) | Q(given_answers__response=self))
+            .distinct()
+        )
+
+    def get_pages(self):
+        """Return the pages this response is made of: those still in the form,
+        and the removed ones holding one of its questions."""
+        return (
+            QuickFormPage.objects.filter(quick_form_id=self.quick_form_id)
+            .filter(Q(is_removed=False) | Q(questions__in=self.get_questions()))
+            .distinct()
+        )
+
     def list_progress(self) -> dict[str, int]:
         """Return the answered and total question counts of a list row.
 
         Cheap: page visibility and `depends_on` are ignored, the content endpoint
-        carries the exact figures. Like the fill view, a draft does not count a
-        question removed from the library that it left blank.
+        carries the exact figures.
         """
-        answered = self.answers.filter(
-            ~Answer.empty_value_q() | Q(selected_choices__isnull=False)
-        )
-        questions = Question.objects.filter(page__quick_form_id=self.quick_form_id)
-        if self.status == self.Status.DRAFT:
-            questions = questions.filter(
-                Q(is_removed=False) | Q(id__in=answered.values("question_id"))
-            )
         return {
-            "answered_count": answered.distinct().count(),
-            "total_count": questions.count(),
+            "answered_count": self.answers.filter(Answer.answered_q())
+            .distinct()
+            .count(),
+            "total_count": self.get_questions().count(),
         }
 
     def seed_answers(self) -> None:
@@ -13174,6 +13199,16 @@ class Answer(AbstractBaseModel, FolderMixin):
             | Q(value="")
             | Q(value=[])
             | Q(value={})
+        )
+
+    @staticmethod
+    def answered_q() -> Q:
+        """Answered in any form: a value, a selected choice or an attachment.
+        Use with `.distinct()`, the last two join to many rows."""
+        return (
+            ~Answer.empty_value_q()
+            | Q(selected_choices__isnull=False)
+            | Q(attachments__isnull=False)
         )
 
     def __str__(self) -> str:
