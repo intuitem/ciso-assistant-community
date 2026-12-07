@@ -1207,6 +1207,14 @@
       "created_at": "2026-12-03T19:46:41Z",
       "repoId": 694266896,
       "pullRequestNo": 5458
+    },
+    {
+      "name": "wopak-juya",
+      "id": 327427815,
+      "comment_id": 7486232894,
+      "created_at": "2026-12-07T15:05:45Z",
+      "repoId": 694266896,
+      "pullRequestNo": 5488
     }
   ]
 }
