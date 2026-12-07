@@ -4,7 +4,12 @@ import {
 	PUBLIC_BACKEND_API_EXPOSED_URL
 } from '$app/env/public';
 
-import { m } from '#paraglide/messages.js';
+import { IS_ENTERPRISE as _IS_ENTERPRISE } from '$app/env/public';
+
+/** `true` if the app runs in enterprise edition, `false` otherwise.
+ *
+ * Used to hide (enterprise edition)-only feature from the community edition. */
+export const IS_ENTERPRISE = _IS_ENTERPRISE === 'enterprise';
 
 const rawBackendApiUrl = PUBLIC_BACKEND_API_URL ?? 'http://localhost:8000/api';
 

@@ -8,7 +8,6 @@ on:
     types: [opened, synchronize]
     paths:
       - "frontend/**"
-      - "enterprise/frontend/**"
       - ".github/workflows/frontend-unit-tests.yml"
   workflow_dispatch:
 

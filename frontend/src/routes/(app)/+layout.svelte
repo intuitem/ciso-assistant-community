@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Kbd from '#lib/components/utils/Kbd.svelte';
-	import { run } from 'svelte/legacy';
 
 	// Most of your app wide CSS should be put in this file
 	import '../../app.css';
@@ -11,17 +10,22 @@
 
 	import SideBar from '#lib/components/SideBar/SideBar.svelte';
 	import Breadcrumbs from '#lib/components/Breadcrumbs/Breadcrumbs.svelte';
+	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import FocusModeSelector from '#lib/components/FocusMode/FocusModeSelector.svelte';
 	import {
 		pageTitle,
 		modelName,
 		modelDescription,
-		clientSideToast,
-		getStartedTrigger
+		getStartedTrigger,
+		clearFocusMode,
+		focusMode
 	} from '#lib/utils/stores.js';
-	import { getCookie, deleteCookie } from '#lib/utils/cookies.js';
+	import { getCookie } from '#lib/utils/cookies.js';
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
+	import { refreshAll } from '$app/navigation';
 	import { m } from '#paraglide/messages.js';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	import type { LayoutData, ActionData } from './$types';
 	import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
@@ -129,6 +133,16 @@
 		})()
 	);
 
+	// The client name (enterprise edition) replaces "CISO Assistant" in the browser tab title.
+	const clientSettings = $derived(page.data.clientSettings);
+
+	// License expiration banner (enterprise edition only).
+	const licenseStatus: Record<string, any> = $derived(data.licenseStatus);
+	const licenseAboutToExpire = $derived(
+		licenseStatus?.status === 'active' &&
+			licenseStatus?.days_left <= data.LICENSE_EXPIRATION_NOTIFY_DAYS
+	);
+
 	// Initialize external link interceptor
 	$effect(() => {
 		if (browser) {
@@ -140,32 +154,33 @@
 		}
 	});
 
+	// Focus mode is an enterprise edition feature, unavailable to third-party respondents.
+	// Requests keep carrying a leftover focus (persisted store or cookie), so clear it when
+	// focus mode is unavailable.
+	$effect(() => {
+		const focusModeAvailable =
+			IS_ENTERPRISE && data?.featureflags?.focus_mode && !data?.user?.is_third_party;
+		if (browser && !focusModeAvailable && ($focusMode.id || getCookie('focus_folder_id'))) {
+			clearFocusMode();
+			refreshAll();
+		}
+	});
+
 	// Apply the theme persisted in the user's server-side preferences (ui.theme).
 	// Falls back to localStorage / system preference when no server value is set.
 	onMount(() => {
 		initThemeFromUser(data.user?.preferences);
 	});
 
-	// Handle login-specific logic
-	run(() => {
-		if (browser) {
-			const fromLogin = getCookie('from_login');
-			if (fromLogin === 'true') {
-				deleteCookie('from_login');
-				fetch('/fe-api/waiting-risk-acceptances').then(async (res) => {
-					const data = await res.json();
-					const number = data.count ?? 0;
-					if (number <= 0) return;
-				});
-			}
-		}
-	});
-
 	// $inspect(data);
 </script>
 
 <svelte:head>
-	<title>CISO Assistant | {safeTranslate(displayTitle)}</title>
+	<title
+		>{(IS_ENTERPRISE && clientSettings?.settings?.name) || 'CISO Assistant'} | {safeTranslate(
+			displayTitle
+		)}</title
+	>
 </svelte:head>
 
 <!-- App Shell -->
@@ -177,80 +192,107 @@
 		{@render children?.()}
 	</RespondentShell>
 {:else}
-	<div class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850">
+	<div
+		class="overflow-x-clip min-h-dvh bg-linear-to-br from-violet-100 to-slate-200 dark:from-surface-900 dark:to-surface-950"
+	>
 		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
 
-		<AppBar
-			class="sticky top-0 z-50 border-b border-surface-200-800 transition-all duration-300 bg-surface-50-950 w-auto pb-2 px-4 {classesSidebarOpen(
-				sidebarOpen
-			)}"
-		>
-			<div class="flex items-start justify-between px-4">
-				<div>
-					<div
-						class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"
-						id="page-title"
-					>
-						{safeTranslate(displayTitle)}
+		<!-- Sticky wrapper so the license banner stays on top of the app bar. -->
+		<div class="sticky top-0 z-50 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
+			{#if IS_ENTERPRISE}
+				{#if licenseStatus?.status === 'expired'}
+					<aside class="preset-tonal-warning text-center w-full items-center py-2">
+						{m.licenseExpiredMessage()}
+						{#if data.LICENSE_EXPIRATION_MESSAGE}
+							<MarkdownRenderer content={data.LICENSE_EXPIRATION_MESSAGE} class="text-center" />
+						{/if}
+					</aside>
+				{:else if licenseAboutToExpire}
+					<aside class="preset-tonal-warning text-center w-full items-center py-2">
+						{#if licenseStatus.days_left === 0}
+							{m.licenseExpiresToday()}
+						{:else if licenseStatus.days_left === 1}
+							{m.licenseExpiresTomorrow()}
+						{:else}
+							{m.licenseExpiresInDays({ days_left: licenseStatus.days_left })}
+						{/if}
+						{#if data.LICENSE_EXPIRATION_MESSAGE}
+							<MarkdownRenderer content={data.LICENSE_EXPIRATION_MESSAGE} class="text-center" />
+						{/if}
+					</aside>
+				{/if}
+			{/if}
+			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto pb-2 px-4">
+				<div class="flex items-start justify-between px-4">
+					<div>
+						<div
+							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"
+							id="page-title"
+						>
+							{safeTranslate(displayTitle)}
+						</div>
+						{#if displayModelName}
+							<div class="text-sm text-surface-600-400 font-medium">
+								{safeTranslate(displayModelName)}
+							</div>
+						{/if}
+						{#if displayModelDescription}
+							<div class="text-xs text-surface-500 italic">
+								{safeTranslate(displayModelDescription)}
+							</div>
+						{/if}
 					</div>
-					{#if displayModelName}
-						<div class="text-sm text-surface-600-400 font-medium">
-							{safeTranslate(displayModelName)}
-						</div>
-					{/if}
-					{#if displayModelDescription}
-						<div class="text-xs text-surface-600-400 italic">
-							{safeTranslate(displayModelDescription)}
-						</div>
-					{/if}
-				</div>
-				<div class="flex items-center gap-2">
-					{#if sideBarVisibleItems.notifications}
-						<NotificationBell />
-					{/if}
-					<ThemeToggle />
-					{#if data?.featureflags?.custom_portals}
-						<a
-							href="/portal"
-							class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
+					<div class="flex items-center gap-2">
+						{#if sideBarVisibleItems.notifications}
+							<NotificationBell />
+						{/if}
+						<ThemeToggle />
+						{#if data?.featureflags?.custom_portals}
+							<a
+								href="/portal"
+								class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
 				text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 				transition-all duration-150"
-						>
-							<i class="fa-solid fa-table-cells-large text-surface-500"></i>
-							<span class="hidden sm:inline">{m.portals()}</span>
-						</a>
-					{/if}
-					<button
-						onclick={() => commandPalette?.toggle()}
-						aria-label={m.search()}
-						data-testid="command-palette-trigger"
-						class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
+							>
+								<i class="fa-solid fa-table-cells-large text-surface-500"></i>
+								<span class="hidden sm:inline">{m.portals()}</span>
+							</a>
+						{/if}
+						<button
+							onclick={() => commandPalette?.toggle()}
+							aria-label={m.search()}
+							data-testid="command-palette-trigger"
+							class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
 			text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 			transition-all duration-150 cursor-pointer"
-					>
-						<i class="fa-solid fa-magnifying-glass text-surface-500"></i>
-						<span class="hidden sm:inline text-surface-500">{m.searchEllipsis()}</span>
-						<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
-					</button>
-					{#if data?.user?.is_admin && data?.settings?.show_get_started !== false}
-						<button
-							onclick={() => getStartedTrigger.set(true)}
-							class="shrink-0 px-3 py-1.5 rounded-full bg-violet-500 dark:bg-violet-600 text-white text-xs font-semibold shadow-lg
+						>
+							<i class="fa-solid fa-magnifying-glass text-surface-500"></i>
+							<span class="hidden sm:inline text-surface-500">{m.searchEllipsis()}</span>
+							<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
+						</button>
+						{#if IS_ENTERPRISE && data?.featureflags?.focus_mode}
+							<FocusModeSelector orgTree={data?.orgTree} />
+						{/if}
+						{#if data?.user?.is_admin && data?.settings?.show_get_started !== false}
+							<button
+								onclick={() => getStartedTrigger.set(true)}
+								class="shrink-0 px-3 py-1.5 rounded-full bg-violet-500 dark:bg-violet-600 text-white text-xs font-semibold shadow-lg
 				ring-2 ring-violet-400 ring-offset-2 transition-all duration-300 hover:bg-violet-600
 				hover:ring-violet-300 hover:ring-offset-violet-100 hover:shadow-violet-500/50
 				focus:outline-hidden focus:ring-violet-500 cursor-pointer"
-						>
-							<i class="fa-solid fa-rocket mr-1"></i>
-							{m.getStarted()}
-						</button>
-					{/if}
+							>
+								<i class="fa-solid fa-rocket mr-1"></i>
+								{m.getStarted()}
+							</button>
+						{/if}
+					</div>
 				</div>
-			</div>
-			<div class="px-4">
-				<hr class="my-1" />
-				<Breadcrumbs />
-			</div>
-		</AppBar>
+				<div class="px-4">
+					<hr class="my-1" />
+					<Breadcrumbs />
+				</div>
+			</AppBar>
+		</div>
 		<!-- Router Slot -->
 		<CommandPalette bind:this={commandPalette} />
 		{#if page.data.featureflags?.chat_mode}

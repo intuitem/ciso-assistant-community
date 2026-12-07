@@ -77,9 +77,9 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./frontend
-          file: ./enterprise/frontend/Dockerfile
-          build-contexts: |
-            enterprise_frontend=./enterprise/frontend
+          file: ./frontend/Dockerfile
+          build-args: |
+            IS_ENTERPRISE=true
           push: true
           tags: ghcr.io/intuitem/ciso-assistant-enterprise-frontend:${{ needs.prepare.outputs.version }}-${{ matrix.arch }}
           platforms: linux/${{ matrix.arch }}

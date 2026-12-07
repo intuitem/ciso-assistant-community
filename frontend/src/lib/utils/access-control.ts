@@ -1,4 +1,6 @@
 import type { User } from './types';
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
+import { error } from '@sveltejs/kit';
 
 interface CanPerformActionParams {
 	user: User | null | undefined;
@@ -69,4 +71,13 @@ export function canPerformActionOnObject({
 	return domain
 		? canPerformAction({ user, action, model, domain })
 		: hasPermissionAnywhere(user, `${action}_${model}`);
+}
+
+/** Make the page `load` function reply a '404 not found' when accessing the page in community edition.
+ *
+ * (Used to prevent community edition users from accessing broken enterprise-only pages). */
+export function ensureEnterpriseEdition() {
+	if (!IS_ENTERPRISE) {
+		error(404, 'Not found');
+	}
 }

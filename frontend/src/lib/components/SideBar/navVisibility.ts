@@ -1,24 +1,20 @@
 import { hasPermissionAnywhere, isAccessAllowed } from '#lib/utils/access-control.js';
 import { URL_MODEL_MAP } from '#lib/utils/crud.js';
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
+import type { NavbarItem } from './navData';
 import type { User } from '#lib/utils/types.js';
-
-export interface NavItem {
-	name?: string;
-	href?: string;
-	fa_icon?: string;
-	adminOnly?: boolean;
-	exclude?: string[];
-	permissions?: string[];
-	/** Like `permissions`, but held on the root folder (Global). */
-	globalPermissions?: string[];
-}
 
 /**
  * Permission visibility of a sidebar entry, shared by the sidebar and the command palette so
  * the two cannot offer different pages. Feature flags are a separate axis
  * (`getSidebarVisibleItems`).
  */
-export function canSeeNavItem(item: NavItem, user: User | null | undefined): boolean {
+export function canSeeNavItem(item: NavbarItem, user: User | null | undefined): boolean {
+	if (item.isEnterprise && !IS_ENTERPRISE) {
+		// Hide enterprise-only navbar items from the community edition.
+		return false;
+	}
+
 	if (item.adminOnly) return Boolean(user?.is_admin);
 	// Note the existing semantics: true when the user holds any non-excluded role, not when
 	// they hold none of the excluded ones.

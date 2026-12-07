@@ -5,14 +5,13 @@
 	import FileInput from '../FileInput.svelte';
 	import Checkbox from '../Checkbox.svelte';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import FolderTreeSelect from '../FolderTreeSelect.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
-
-	// Props unused but referenced to avoid browser warnings because they're needed for enterprise Folderform
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	interface Props {
 		form: SuperValidated<any>;
 		importFolder?: boolean;
-		// and there is only one ModelForm.
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
@@ -24,11 +23,17 @@
 		form,
 		importFolder = false,
 		cacheLocks = {},
-		formDataCache = {},
+		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
 		model
 	}: Props = $props();
+
+	// (The `"default_role"` is an enterprise edition feature).
+	// We want to hide the `"default_role"` field `Select` for enclave folders.
+	let displayDefaultRoleSelect = $derived(object.content_type !== 'EN');
+
+	let isRootFolder = $derived(object.content_type === 'GL');
 
 	onMount(() => {
 		const isEdit = Boolean(object?.id);
@@ -62,7 +67,43 @@
 		label={m.createMissingAssetClasses()}
 		helpText={m.createMissingAssetClassesHelpText()}
 	/>
+{:else if IS_ENTERPRISE && isRootFolder}
+	<AutocompleteSelect
+		{form}
+		translateOptions={false}
+		optionsEndpoint="roles?read_only=true"
+		field="default_role"
+		nullable={true}
+		cacheLock={cacheLocks['default_role']}
+		bind:cachedValue={formDataCache['default_role']}
+		label={m.defaultRole()}
+		helpText={m.defaultRoleHelpText()}
+	/>
 {:else}
+	<!-- The `Folder.parent_folder` edition is an enterprise edition feature. -->
+	{#if IS_ENTERPRISE}
+		<FolderTreeSelect
+			{form}
+			field="parent_folder"
+			optionsSelf={object}
+			cacheLock={cacheLocks['parent_folder']}
+			bind:cachedValue={formDataCache['parent_folder']}
+			label={m.parentDomain()}
+		/>
+		{#if displayDefaultRoleSelect}
+			<AutocompleteSelect
+				{form}
+				translateOptions={false}
+				optionsEndpoint="roles?read_only=true"
+				field="default_role"
+				nullable={true}
+				cacheLock={cacheLocks['default_role']}
+				bind:cachedValue={formDataCache['default_role']}
+				label={m.defaultRole()}
+				helpText={m.defaultRoleHelpText()}
+			/>
+		{/if}
+	{/if}
 	<AutocompleteSelect
 		multiple
 		{form}

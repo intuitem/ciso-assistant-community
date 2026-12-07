@@ -1,4 +1,5 @@
 import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 import {
 	CREATE_ROUTE_OVERRIDES,
 	NON_CREATABLE_URL_MODELS,
@@ -8,7 +9,8 @@ import { safeTranslate } from '#lib/utils/i18n.js';
 import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
 import type { User } from '#lib/utils/types.js';
 import { navData } from '../SideBar/navData';
-import { canSeeNavItem, type NavItem } from '../SideBar/navVisibility';
+import { canSeeNavItem } from '../SideBar/navVisibility';
+import type { NavbarItem } from '../SideBar/navData';
 
 export type PaletteGroup = 'navigation' | 'create' | 'action';
 
@@ -81,17 +83,17 @@ interface Destination {
 	/** The sidebar menu holding the entry, whose own flag can hide it as a whole. */
 	section?: string;
 	/** Carries the permission rules. */
-	nav?: NavItem;
+	nav?: NavbarItem;
 }
 
 type FeatureFlags = Record<string, boolean>;
 
 const sidebarDestinations: Destination[] = (
-	(navData.items ?? []) as { name?: string; items?: NavItem[] }[]
+	(navData.items ?? []) as { name?: string; items?: NavbarItem[] }[]
 ).flatMap((section) =>
 	(section.items ?? [])
-		.filter((item): item is NavItem & { name: string; href: string } =>
-			Boolean(item?.name && item?.href)
+		.filter((item): item is NavbarItem & { name: string; href: string } =>
+			Boolean(item?.name && item?.href && (IS_ENTERPRISE || !item.isEnterprise))
 		)
 		.map((item) => ({
 			name: item.name,
@@ -132,9 +134,9 @@ const HREF_URL_MODEL: Record<string, string> = {
 
 const sidebarHrefs = new Set(sidebarDestinations.map((destination) => destination.href));
 
-// `SideBar/navData.ts` is shadowed by the Enterprise overlay, so a page listed above may well
-// have a sidebar entry there. The sidebar entry wins: it carries that edition's own rules, and
-// two destinations sharing an href would collide on the palette's keyed `{#each}`.
+// A page listed above may also have an Enterprise-only sidebar entry (`isEnterprise`). In
+// Enterprise the sidebar entry wins: it carries that edition's own rules, and two destinations
+// sharing an href would collide on the palette's keyed `{#each}`.
 const destinations = [
 	...sidebarDestinations,
 	...EXTRA_DESTINATIONS.filter((destination) => !sidebarHrefs.has(destination.href))

@@ -2,7 +2,26 @@
 	import Article from '#lib/components/DataViz/Article.svelte';
 	import { pageTitle } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
-	import { experimentalExtras } from '#lib/utils/experimental-extras.js';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
+
+	export interface ExperimentalEntry {
+		title: string;
+		desc: string;
+		link: string;
+		tags: string[];
+	}
+
+	/** Enterprise-only experiments; their routes 404 in a community build. */
+	export const enterpriseEditionExperimentals: ExperimentalEntry[] = IS_ENTERPRISE
+		? [
+				{
+					title: 'Domain Whiteboard',
+					desc: 'Restructure your domain hierarchy on a canvas. Drag a domain onto another — or just where its sub-domains sit — to nest it, create sub-domains in place, rename inline. Every move is confirmed with its access impact spelled out.',
+					link: '/experimental/domain-board',
+					tags: ['domains', 'iam', 'graph', 'canvas', 'prototype']
+				}
+			]
+		: [];
 
 	$pageTitle = 'Experimental';
 </script>
@@ -74,7 +93,7 @@
 		link="/experimental/auditor-preread"
 		tags={['audit', 'iso27001', 'certification', 'prototype']}
 	/>
-	{#each experimentalExtras as extra (extra.link)}
+	{#each enterpriseEditionExperimentals as extra (extra.link)}
 		<Article title={extra.title} desc={extra.desc} link={extra.link} tags={extra.tags} />
 	{/each}
 	<!-- <Article -->

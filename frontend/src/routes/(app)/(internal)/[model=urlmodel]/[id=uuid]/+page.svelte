@@ -10,6 +10,7 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { openEntityPicker } from '#lib/utils/entityPicker.js';
 	import { canPerformAction } from '#lib/utils/access-control.js';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 	import { refreshAll } from '$app/navigation';
 	import type { PageData, ActionData } from './$types';
 	import { page } from '$app/state';
@@ -138,6 +139,19 @@
 	>
 		{#snippet widgets()}
 			<VulnerabilitySummaryCard vulnerability={data.data} />
+		{/snippet}
+	</DetailView>
+{:else if IS_ENTERPRISE && data.urlModel === 'folders'}
+	<DetailView {data}>
+		{#snippet actions()}
+			<div class="flex flex-col space-y-2 justify-end">
+				<form class="flex justify-end" action={`${page.url.pathname}/export`}>
+					<button type="submit" class="btn btn-quiet h-fit">
+						<i class="fa-solid fa-download mr-2 text-sky-500"></i>
+						{m.exportButton()}
+					</button>
+				</form>
+			</div>
 		{/snippet}
 	</DetailView>
 {:else}
