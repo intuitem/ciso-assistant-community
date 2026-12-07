@@ -1,8 +1,12 @@
+import { defaultDeleteFormAction } from '#lib/utils/actions.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import { TERMINOLOGY_FIELDS, type TerminologyField } from '#lib/utils/terminology-fields.js';
 import { error, fail } from '@sveltejs/kit';
+import { superValidate } from 'sveltekit-superforms';
+import { zod4 as zod } from 'sveltekit-superforms/adapters';
+import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
 
 const ENDPOINT = `${BASE_API_URL}/terminologies/`;
@@ -16,6 +20,7 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
 	return {
 		fieldPath,
 		terminologies,
+		deleteForm: await superValidate(zod(z.object({ id: z.string().uuid() }))),
 		title: safeTranslate(TERMINOLOGY_FIELDS[fieldPath])
 	};
 };
@@ -52,15 +57,7 @@ export const actions: Actions = {
 			body: JSON.stringify(payload)
 		});
 	},
-	remove: async ({ request, fetch }) => {
-		const form = await request.formData();
-		const res = await fetch(`${ENDPOINT}${form.get('id')}/`, { method: 'DELETE' });
-		if (!res.ok) {
-			const body = await res.json().catch(() => ({}));
-			return fail(res.status, { error: body });
-		}
-		return { ok: true };
-	},
+	delete: (event) => defaultDeleteFormAction({ event, urlModel: 'terminologies' }),
 	reorder: async ({ request, fetch, params }) => {
 		const form = await request.formData();
 		return forward(fetch, `${ENDPOINT}reorder/`, {

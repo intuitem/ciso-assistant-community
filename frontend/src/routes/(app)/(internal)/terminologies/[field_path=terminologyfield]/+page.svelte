@@ -2,6 +2,8 @@
 	import { deserialize } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import DeleteConfirmModal from '#lib/components/Modals/DeleteConfirmModal.svelte';
+	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import TerminologyBadge from '#lib/components/TerminologyBadge.svelte';
 	import TerminologyFilterBar from '#lib/components/TerminologyFilterBar.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -41,6 +43,19 @@
 	let { data }: Props = $props();
 
 	const toastStore = getToastStore();
+	const modalStore = getModalStore();
+
+	function confirmDelete(t: Terminology) {
+		modalStore.trigger({
+			type: 'component',
+			component: {
+				ref: DeleteConfirmModal,
+				props: { _form: data.deleteForm, id: t.id, URLModel: 'terminologies' }
+			},
+			title: m.deleteModalTitle(),
+			body: m.deleteModalMessage({ name: terminologyLabel(t) })
+		});
+	}
 
 	let terminologies: Terminology[] = $derived([...(data.terminologies as Terminology[])]);
 
@@ -316,7 +331,7 @@
 								aria-label={m.delete()}
 								title={m.delete()}
 								disabled={busy}
-								onclick={() => callAction('remove', { id: terminology.id })}
+								onclick={() => confirmDelete(terminology)}
 							>
 								<i class="fa-solid fa-trash"></i>
 							</button>
