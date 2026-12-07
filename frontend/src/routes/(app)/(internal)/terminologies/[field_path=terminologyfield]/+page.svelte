@@ -109,6 +109,10 @@
 		}
 	}
 
+	// Translated values show their label; the name is edited in the form.
+	const hasTranslations = (t: Terminology) =>
+		!!t.translations && Object.keys(t.translations).length > 0;
+
 	// Uniqueness is on the stored name; labels are what users see, so check both.
 	function nameTaken(candidate: string, exceptId?: string) {
 		const wanted = normalize(candidate);
@@ -247,7 +251,7 @@
 							</label>
 						{/if}
 
-						{#if canEdit && !terminology.builtin}
+						{#if canEdit && !terminology.builtin && !hasTranslations(terminology)}
 							<input
 								class="min-w-40 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-base font-medium text-surface-950-50 outline-none transition hover:border-surface-300-700 focus:border-primary-500 focus:bg-surface-100-900"
 								value={terminology.name}
