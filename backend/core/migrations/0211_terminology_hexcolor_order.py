@@ -242,6 +242,7 @@ def set_colors_and_order(apps, schema_editor):
 class Migration(migrations.Migration):
     dependencies = [
         ("core", "0210_riskscenario_target_treatment_date"),
+        ("privacy", "0020_convert_nature_and_category_to_terminology"),
     ]
 
     operations = [

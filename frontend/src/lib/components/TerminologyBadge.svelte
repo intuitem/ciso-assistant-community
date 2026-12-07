@@ -6,13 +6,14 @@
 		name: string | null | undefined;
 		hexcolor?: string | null;
 		class?: string;
+		translate?: boolean;
 	}
 
-	let { name, hexcolor, class: _class = '' }: Props = $props();
+	let { name, hexcolor, class: _class = '', translate = true }: Props = $props();
 
 	// Colours come from the database and reach inline styles: only bare hex gets through.
 	const HEX = /^#[0-9a-fA-F]{6}$/;
-	let label = $derived(safeTranslate(name ?? ''));
+	let label = $derived(translate ? safeTranslate(name ?? '') : (name ?? ''));
 	let color = $derived(hexcolor && HEX.test(hexcolor) ? hexcolor : '');
 </script>
 

@@ -50,7 +50,7 @@ The page lists every customisable field with its number of values and a preview 
 - arrows and a drag handle to move the value;
 - an eye icon to hide or show it;
 - an edit icon for the description and translations;
-- a delete icon, for entries your organisation added. A value still used by an object cannot be deleted; hide it instead.
+- a delete icon, for entries your organisation added. Deleting a value removes it from the incidents that use it as a qualification; other values still used by an object cannot be deleted. Hide a value to keep it on existing objects.
 
 Built-in entries can be recoloured, reordered and hidden, but not renamed or deleted. Their colour and position survive upgrades and restarts.
 

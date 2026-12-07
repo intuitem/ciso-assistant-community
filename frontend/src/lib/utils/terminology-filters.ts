@@ -1,4 +1,5 @@
 import { safeTranslate } from '#lib/utils/i18n.js';
+import { getLocale } from '#paraglide/runtime.js';
 
 export interface TerminologyValue {
 	id: string;
@@ -22,12 +23,15 @@ export interface TerminologyFilters {
 	visibility: VisibilityFilter;
 }
 
-export const terminologyLabel = (t: TerminologyValue) =>
-	t.translations && Object.keys(t.translations).length
+// Built-ins fall back to the message catalog when the locale has no stored translation.
+export function terminologyLabel(t: TerminologyValue) {
+	if (t.builtin) {
+		return t.translations?.[getLocale()] ? (t.translated_name ?? t.name) : safeTranslate(t.name);
+	}
+	return t.translations && Object.keys(t.translations).length
 		? (t.translated_name ?? t.name)
-		: t.builtin
-			? safeTranslate(t.name)
-			: t.name;
+		: t.name;
+}
 
 export const normalize = (value: string) =>
 	value

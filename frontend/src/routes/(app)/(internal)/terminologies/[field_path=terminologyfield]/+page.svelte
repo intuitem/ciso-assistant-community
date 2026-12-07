@@ -272,6 +272,7 @@
 						{:else}
 							<div class="flex flex-1 items-center gap-2 py-1">
 								<TerminologyBadge
+									translate={false}
 									name={terminologyLabel(terminology)}
 									hexcolor={terminology.hexcolor}
 									class="text-sm"

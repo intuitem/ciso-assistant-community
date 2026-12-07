@@ -93,6 +93,7 @@
 							<div class="flex flex-wrap gap-1" data-testid="terminology-field-matches">
 								{#each matches.slice(0, MATCH_PREVIEW_SIZE) as value (value.id)}
 									<TerminologyBadge
+										translate={false}
 										name={terminologyLabel(value)}
 										hexcolor={value.hexcolor}
 										class="text-xs {value.is_visible ? '' : 'opacity-60'}"
