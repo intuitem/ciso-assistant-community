@@ -1938,12 +1938,18 @@ class ThreatRecordConsumer(RecordConsumer):
         if not name:
             return {}, Error(record=record, error="Name field is mandatory")
 
-        return {
+        data = {
             "name": name,
             "description": record.get("description", ""),
             "folder": domain,
             "ref_id": record.get("ref_id", ""),
-        }, None
+        }
+
+        filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
+        if filtering_labels:
+            data["filtering_labels"] = filtering_labels
+
+        return data, None
 
 
 def _find_one(records, wanted: str, fields: tuple[str, ...], folder_id, label: str):
