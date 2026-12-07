@@ -17,12 +17,24 @@ Administrators open it from the sidebar under **Extra → Audit log**. It's gate
 The page is a single table of every recorded change across the instance:
 
 - **Actor** — the user who made the change.
-- **Action** — Create, Update, Delete, Access, or Login failed.
+- **Action** — Create, Update, Delete, Access, Login failed, or Export.
 - **Content type** — the kind of object affected.
 - **Timestamp**.
 - **Folder** — the domain the object belongs to.
 
 Filter by **action** and **content type**, and search by **actor** or **folder**. Open a row to see the full entry, including the object it referred to and the per-field `old → new` changes.
+
+### Exports
+
+Every file a user downloads as an export is recorded with the **Export** action: the full backup, table exports (CSV, Excel), and reports such as audit, risk assessment, BIA or incident exports. Exporting the audit log itself is recorded too.
+
+The entry names what was exported and how, for example `Assets (export_csv)` for a table or `ISO 27001 audit (word_report)` for a single object, and keeps the filters the table export used. Exports of a whole table, the full backup and the analytics workbook are recorded on the root domain, as they span domains.
+
+Downloads of stored files, such as evidence attachments, document files and templates, are not exports and are not recorded.
+
+{% hint style="info" %}
+When audit events are forwarded to a SIEM, a sink restricted with **Target Domains** only receives the exports of objects in those domains. To receive table exports and full backups as well, include the root domain or leave **Target Domains** empty.
+{% endhint %}
 
 ### Downloading the log
 

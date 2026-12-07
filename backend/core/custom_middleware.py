@@ -99,6 +99,8 @@ class AuditlogMiddleware(middleware.AuditlogMiddleware):
             return response
 
 
+QUERY_MAX_LENGTH = 2000
+
 # Plain file serving (evidence, documents, images, templates): not an export.
 FILE_SERVING_VIEWS = frozenset(
     {
@@ -136,15 +138,16 @@ def _view_name(request) -> Optional[str]:
 def _is_export(request, response) -> bool:
     if not 200 <= response.status_code < 300 or request.resolver_match is None:
         return False
-    user = getattr(request, "user", None)
-    if user is None or not user.is_authenticated:
+    # Cheapest checks first: most responses are JSON and stop here.
+    if not (
+        response.get("Content-Disposition", "").startswith("attachment")
+        or response.get("Content-Type", "").split(";")[0] in EXPORT_CONTENT_TYPES
+    ):
         return False
     if _view_name(request) in FILE_SERVING_VIEWS:
         return False
-    return (
-        response.get("Content-Disposition", "").startswith("attachment")
-        or response.get("Content-Type", "").split(";")[0] in EXPORT_CONTENT_TYPES
-    )
+    user = getattr(request, "user", None)
+    return user is not None and user.is_authenticated
 
 
 def _log_export(request):
@@ -181,6 +184,6 @@ def _log_export(request):
         actor_email=request.user.email,
         additional_data={
             "folder_id": str(folder.id) if folder else None,
-            "query": request.GET.urlencode(),
+            "query": request.GET.urlencode()[:QUERY_MAX_LENGTH],
         },
     )
