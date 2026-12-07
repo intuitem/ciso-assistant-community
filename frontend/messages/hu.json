@@ -4862,6 +4862,7 @@
 	"resetSecret": "Titok lecserélése",
 	"createWebhookEndpoint": "Webhook-végpont létrehozása",
 	"loginFailed": "Sikertelen bejelentkezés",
+	"export": "Exportálás",
 	"reports": "Jelentések",
 	"reportsDescription": "Egyéni jelentések készítése és kezelése az adatai alapján",
 	"doraSpecific": "DORA-specifikus",
