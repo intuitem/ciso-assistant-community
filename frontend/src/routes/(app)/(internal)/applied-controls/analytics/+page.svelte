@@ -31,5 +31,9 @@
 		{/if}
 	</div>
 
-	<AppliedControlsAnalyticsDrillDown analyticsData={data.analytics} />
+	<AppliedControlsAnalyticsDrillDown
+		analyticsData={data.analytics}
+		tableFilterPath={data.tablePath}
+		tableFilterEndpoint={data.tableEndpoint}
+	/>
 </div>

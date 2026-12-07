@@ -61,9 +61,16 @@
 		showBudget?: boolean;
 		// Called with query params to set (null clears) when a chart item is clicked.
 		onDrill?: (params: Record<string, string | null>) => void;
+		ownerBreakdown?: 'status' | 'priority';
 	}
 
-	let { analyticsData = null, analyticsEndpoint, showBudget = true, onDrill }: Props = $props();
+	let {
+		analyticsData = null,
+		analyticsEndpoint,
+		showBudget = true,
+		onDrill,
+		ownerBreakdown = $bindable('status')
+	}: Props = $props();
 
 	// Owners the caller may not see are merged server-side into one anonymous bucket.
 	const RESTRICTED_KEY = '_restricted';
@@ -185,8 +192,6 @@
 		if (!onDrill || !bucket?.filter) return;
 		onDrill({ ...Object.fromEntries(ETA_PARAMS.map((p) => [p, null])), ...bucket.filter });
 	}
-
-	let ownerBreakdown: 'status' | 'priority' = $state('status');
 
 	let statusValues = $derived(data ? toDonutValues(data.by_status, 'status') : []);
 	let priorityValues = $derived(data ? toDonutValues(data.by_priority, 'priority') : []);
@@ -457,22 +462,26 @@
 											{#each ownerSegments(row) as seg (seg.key)}
 												{@const pct = (seg.count / row.count) * 100}
 												{@const segDrillable = ownerDrillable && seg.value !== null}
-												<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-												<div
-													class="relative h-full group first:rounded-l last:rounded-r {segDrillable
-														? 'cursor-pointer'
+												<svelte:element
+													this={segDrillable ? 'button' : 'div'}
+													type={segDrillable ? 'button' : undefined}
+													aria-label={segDrillable
+														? `${row.label}, ${seg.label}: ${seg.count}`
+														: undefined}
+													class="relative block h-full group first:rounded-l last:rounded-r {segDrillable
+														? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-500'
 														: ''}"
 													style="width: {pct}%; background-color: {seg.color};"
 													onclick={segDrillable
 														? () => drillOwner(row.key, { [seg.param]: seg.value })
 														: undefined}
 												>
-													<div
-														class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs whitespace-nowrap bg-gray-900 text-white rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-10 shadow"
+													<span
+														class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs whitespace-nowrap bg-gray-900 text-white rounded opacity-0 pointer-events-none group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-10 shadow"
 													>
 														{seg.label}: {seg.count}
-													</div>
-												</div>
+													</span>
+												</svelte:element>
 											{/each}
 										</div>
 									</td>

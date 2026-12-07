@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import { tableFilterStates } from '#lib/utils/stores.js';
-	import { embeddedTableFilterKey, filterStateToSearch } from '#lib/utils/tableFilterSearch.js';
+	import { tableFilterKey, filterStateToSearch } from '#lib/utils/tableFilterSearch.js';
 	import type { TableSource } from '#lib/components/ModelTable/types.js';
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -12,9 +12,7 @@
 
 	const tableFilterSearch = $derived(
 		filterStateToSearch(
-			$tableFilterStates[
-				embeddedTableFilterKey(`/compliance-assessments/${page.params.id}/action-plan`)
-			]
+			$tableFilterStates[tableFilterKey(`/compliance-assessments/${page.params.id}/action-plan`)]
 		)
 	);
 

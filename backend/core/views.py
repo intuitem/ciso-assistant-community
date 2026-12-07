@@ -457,15 +457,19 @@ class NullableChoiceFilter(df.MultipleChoiceFilter):
         has_null = "--" in value
         real_values = [v for v in value if v != "--"]
 
+        unset = Q(**{f"{self.field_name}__isnull": True})
+        # Text choices may also be stored blank.
+        if "__" not in self.field_name and isinstance(
+            qs.model._meta.get_field(self.field_name), models.CharField
+        ):
+            unset |= Q(**{self.field_name: ""})
+
         if has_null and real_values:
             # Both null and specific values: OR condition
-            return qs.filter(
-                Q(**{f"{self.field_name}__isnull": True})
-                | Q(**{f"{self.field_name}__in": real_values})
-            )
+            return qs.filter(unset | Q(**{f"{self.field_name}__in": real_values}))
         elif has_null:
             # Only null values
-            return qs.filter(**{f"{self.field_name}__isnull": True})
+            return qs.filter(unset)
         elif real_values:
             # Only real values - filter by those values
             return qs.filter(**{f"{self.field_name}__in": real_values})

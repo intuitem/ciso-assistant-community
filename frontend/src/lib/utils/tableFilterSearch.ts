@@ -4,9 +4,8 @@ import { tableFilterStates } from './stores';
 type FilterEntry = { value: string; param?: string };
 type FilterState = Record<string, FilterEntry[]>;
 
-/** Key under which ModelTable persists the filters of a table embedded at `path`. */
-export const embeddedTableFilterKey = (path: string, baseEndpoint = path) =>
-	`${path}::${baseEndpoint}`;
+/** Key under which ModelTable persists the filters of the table at `path`. */
+export const tableFilterKey = (path: string, baseEndpoint = path) => `${path}::${baseEndpoint}`;
 
 /** Query string (with leading `?`, or empty) carrying a persisted filter state. */
 export function filterStateToSearch(state: FilterState | undefined): string {
@@ -38,9 +37,9 @@ export function searchToFilterState(
 	return state;
 }
 
-/** Persist the `params` filters for the table embedded at `path`; clears it when there are none. */
-export function syncEmbeddedTableFilters(path: string, params: URLSearchParams) {
-	const key = embeddedTableFilterKey(path);
+/** Persist the `params` filters for the table at `path`; clears them when there are none. */
+export function syncTableFilters(path: string, params: URLSearchParams, baseEndpoint = path) {
+	const key = tableFilterKey(path, baseEndpoint);
 	const state = searchToFilterState(params);
 	tableFilterStates.update((all) => {
 		const next = { ...all };

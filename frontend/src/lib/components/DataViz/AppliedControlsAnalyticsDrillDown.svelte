@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
-	import { syncEmbeddedTableFilters } from '#lib/utils/tableFilterSearch.js';
+	import { syncTableFilters } from '#lib/utils/tableFilterSearch.js';
 	import {
 		ETA_LABELS,
 		ETA_PARAMS,
@@ -16,14 +16,18 @@
 		// Server-loaded analytics for the current URL query.
 		analyticsData: any;
 		showBudget?: boolean;
-		// Path of a page whose embedded table should get the same filters.
+		// Page and endpoint of the table that should get the same filters.
 		tableFilterPath?: string;
+		tableFilterEndpoint?: string;
 	}
 
-	let { analyticsData, showBudget = true, tableFilterPath }: Props = $props();
+	let { analyticsData, showBudget = true, tableFilterPath, tableFilterEndpoint }: Props = $props();
+
+	let ownerBreakdown: 'status' | 'priority' = $state('status');
 
 	$effect(() => {
-		if (tableFilterPath) syncEmbeddedTableFilters(tableFilterPath, page.url.searchParams);
+		if (tableFilterPath)
+			syncTableFilters(tableFilterPath, page.url.searchParams, tableFilterEndpoint);
 	});
 
 	function drill(changes: Record<string, string | null>) {
@@ -52,10 +56,10 @@
 		const a = analyticsData;
 		const chips: { label: string; clear: Record<string, null> }[] = [];
 		const choice = (param: string, title: string, buckets: any[] | undefined, field: string) => {
-			const value = params.get(param);
-			if (value !== null && params.getAll(param).length === 1)
+			const values = params.getAll(param);
+			if (values.length)
 				chips.push({
-					label: `${title}: ${bucketLabel(buckets, field, value)}`,
+					label: `${title}: ${values.map((v) => bucketLabel(buckets, field, v)).join(', ')}`,
 					clear: { [param]: null }
 				});
 		};
@@ -95,5 +99,5 @@
 </div>
 
 {#key analyticsData}
-	<AppliedControlsAnalytics {analyticsData} {showBudget} onDrill={drill} />
+	<AppliedControlsAnalytics {analyticsData} {showBudget} onDrill={drill} bind:ownerBreakdown />
 {/key}
