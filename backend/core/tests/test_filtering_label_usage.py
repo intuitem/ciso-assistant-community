@@ -156,3 +156,12 @@ def test_usage_count_scoped_to_viewer(admin_client, labels):
     client.force_authenticate(user=reader)
     assert _labels(client) == {"PCI_DSS": 1, "legacy": 0, "pci-dss": 0}
     assert set(_labels(client, usage="unused")) == {"legacy", "pci-dss"}
+
+
+@pytest.mark.django_db
+def test_labels_export_csv(admin_client, labels):
+    res = admin_client.get("/api/filtering-labels/export_csv/", {"usage": "unused"})
+    assert res.status_code == 200
+    rows = res.content.decode("utf-8-sig").splitlines()
+    assert rows[0].split(";") == ["internal_id", "label", "folder"]
+    assert [r.split(";")[1] for r in rows[1:]] == ["legacy"]

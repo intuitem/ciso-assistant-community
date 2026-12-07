@@ -281,6 +281,7 @@ class TestSimpleTemplates:
         assert results["created"] == 7
         first = Threat.objects.get(ref_id="T-001")
         assert first.name == "Phishing Attack"
+        assert first.filtering_labels.filter(label="social-engineering").exists()
 
     def test_domains_template(self, api_client, root_folder, all_accessible):
         """The shipped template nests domains under one another, which only the

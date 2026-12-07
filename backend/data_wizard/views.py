@@ -1922,6 +1922,9 @@ class PerimeterRecordConsumer(RecordConsumer):
 
 class ThreatRecordConsumer(RecordConsumer):
     SERIALIZER_CLASS = ThreatWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, list[str]]] = MappingProxyType(
+        {"filtering_labels": ["filtering_labels", "labels", "étiquette", "label"]}
+    )
 
     def create_context(self):
         return None, None
@@ -1938,12 +1941,23 @@ class ThreatRecordConsumer(RecordConsumer):
         if not name:
             return {}, Error(record=record, error="Name field is mandatory")
 
-        return {
+        data = {
             "name": name,
             "description": record.get("description", ""),
             "folder": domain,
             "ref_id": record.get("ref_id", ""),
-        }, None
+        }
+        raw_labels = next(
+            (
+                record.get(k)
+                for k in self.SOURCE_KEY_MAP["filtering_labels"]
+                if record.get(k)
+            ),
+            None,
+        )
+        if filtering_labels := _resolve_filtering_labels(raw_labels):
+            data["filtering_labels"] = filtering_labels
+        return data, None
 
 
 def _find_one(records, wanted: str, fields: tuple[str, ...], folder_id, label: str):

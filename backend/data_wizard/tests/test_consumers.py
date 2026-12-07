@@ -688,6 +688,16 @@ class TestThreatConsumer:
         assert error is None
         assert record_data["name"] == "Ransomware"
 
+    def test_labels_column_is_imported(self, base_context, domain_folder):
+        result = _run(
+            ThreatRecordConsumer,
+            base_context,
+            [{"name": "Ransomware", "labels": "ttp|extortion"}],
+        )
+        assert result.created == 1, result
+        threat = Threat.objects.get(name="Ransomware")
+        assert {l.label for l in threat.filtering_labels.all()} == {"ttp", "extortion"}
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ReferenceControlRecordConsumer

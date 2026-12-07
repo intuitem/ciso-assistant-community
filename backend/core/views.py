@@ -4680,7 +4680,7 @@ class FilteringLabelFilterSet(GenericFilterSet):
         )
 
 
-class FilteringLabelViewSet(BaseModelViewSet):
+class FilteringLabelViewSet(ExportMixin, BaseModelViewSet):
     """
     API endpoint that allows labels to be viewed or edited.
     """
@@ -4689,6 +4689,15 @@ class FilteringLabelViewSet(BaseModelViewSet):
     filterset_class = FilteringLabelFilterSet
     search_fields = ["label"]
     ordering = ["label"]
+    export_config = {
+        "fields": {
+            "internal_id": {"source": "id", "label": "internal_id"},
+            "label": {"source": "label", "label": "label", "escape": True},
+            "folder": {"source": "folder.name", "label": "folder", "escape": True},
+        },
+        "filename": "labels_export",
+        "select_related": ["folder"],
+    }
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("folder")
