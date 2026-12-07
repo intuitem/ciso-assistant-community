@@ -439,3 +439,32 @@ def test_quality_checks_leave_out_findings_on_hidden_linked_objects(world):
         f"/api/risk-assessments/{risk_assessment.id}/x-rays/",
     ):
         assert str(control.id) in str(_body(world.client.get(url)))
+
+
+@pytest.mark.django_db
+def test_framework_actions_leave_out_frameworks_the_user_cannot_view(world):
+    visible, concealed = (
+        Framework.objects.create(
+            name=f"{label}fw",
+            provider=f"{label}provider",
+            folder=folder,
+            urn=f"urn:test:risk:framework:{uuid.uuid4().hex[:6]}",
+        )
+        for label, folder in (("", world.mine), ("concealed ", world.hidden))
+    )
+
+    for action in ("tree", "excel_template", "mapping_stats"):
+        response = world.client.get(f"/api/frameworks/{concealed.id}/{action}/")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+    _body(world.client.get(f"/api/frameworks/{visible.id}/tree/"))
+
+    names = _body(
+        world.client.get(
+            "/api/frameworks/names/",
+            {"id[]": [str(visible.id), str(concealed.id)]},
+        )
+    )
+    assert list(names) == [str(visible.id)]
+    assert _body(world.client.get("/api/frameworks/provider/")) == {
+        "provider": "provider"
+    }
