@@ -4032,6 +4032,7 @@
 	"topOwners": "Top owners",
 	"topDomains": "Top domains",
 	"analyticsFilteredHint": "Analytics reflect the filters applied on the table.",
+	"analyticsDrillHint": "Click a chart segment, owner or domain to focus on it. Filters carry over to the table.",
 	"noAnalyticsData": "No data available for the current filters.",
 	"backToList": "Back to list",
 	"annualCostDisplay": "Annual cost",

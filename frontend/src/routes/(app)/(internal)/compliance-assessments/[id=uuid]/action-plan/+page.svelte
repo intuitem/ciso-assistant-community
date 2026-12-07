@@ -1,12 +1,22 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
+	import { tableFilterStates } from '#lib/utils/stores.js';
+	import { embeddedTableFilterKey, filterStateToSearch } from '#lib/utils/tableFilterSearch.js';
 	import type { TableSource } from '#lib/components/ModelTable/types.js';
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import ActionPlanBudgetOverview from '#lib/components/DataViz/ActionPlanBudgetOverview.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
 	let { data } = $props();
+
+	const tableFilterSearch = $derived(
+		filterStateToSearch(
+			$tableFilterStates[
+				embeddedTableFilterKey(`/compliance-assessments/${page.params.id}/action-plan`)
+			]
+		)
+	);
 
 	let activeTab = $state('applied-controls');
 
@@ -153,7 +163,7 @@
 				<div class="flex gap-2 ml-auto items-center">
 					<Anchor
 						breadcrumbAction="push"
-						href={`/compliance-assessments/${page.params.id}/action-plan/analytics`}
+						href={`/compliance-assessments/${page.params.id}/action-plan/analytics${tableFilterSearch}`}
 						label={m.analytics()}
 						class="btn btn-quiet h-fit"
 						title={m.appliedControlsAnalytics()}
