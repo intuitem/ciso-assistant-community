@@ -21,8 +21,10 @@
 
 	let { data } = $props();
 	let draft: any = $state(data.draft);
-	let storedLibraries: any[] = $state(data.storedLibraries ?? []);
-	let otherDrafts: any[] = $state(data.otherDrafts ?? []);
+	let storedLibraries: any[] = $state([]);
+	let otherDrafts: any[] = $state([]);
+	data.storedLibraries.then((libraries) => (storedLibraries = libraries));
+	data.otherDrafts.then((drafts) => (otherDrafts = drafts));
 
 	$pageTitle = m.lbDraftPageTitle();
 
@@ -221,7 +223,7 @@
 		resetForm: false,
 		taintedMessage: false
 	});
-	const importOptions = [
+	const importOptions = $derived([
 		...storedLibraries.map((library) => ({
 			label: `${library.name} (v${library.version})`,
 			value: library.id,
@@ -234,7 +236,7 @@
 			value: 'draft:' + other.id,
 			infoString: { string: m.draft(), position: 'suffix' as const, classes: 'text-surface-500' }
 		}))
-	];
+	]);
 	let importTypes: string[] = $state([]);
 	let importPolicy = $state('strip');
 	let importOverwrite = $state(false);
@@ -515,6 +517,7 @@
 	let quickForms = $derived((draft.content?.quick_forms ?? []) as any[]);
 	let addingQuickForm = $state(false);
 	let addingFramework = $state(false);
+	let converting = $state(false);
 
 	// --- Leaf object editors (threats, reference controls) ----------------------
 	const CATEGORIES = ['policy', 'process', 'technical', 'physical', 'procedure'];
@@ -806,6 +809,26 @@
 		} catch (e: any) {
 			setStatus(safeTranslate(e.message), 'error');
 			addingQuickForm = false;
+		}
+	}
+
+	async function convertObject(to: 'frameworks' | 'quick_forms', source: any) {
+		converting = true;
+		try {
+			const res = await fetch(base(), {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ action: 'convert-object', to, source_urn: source.urn })
+			});
+			const result = await res.json();
+			if (!res.ok) throw new Error(result.error || JSON.stringify(result));
+			window.location.href =
+				to === 'frameworks'
+					? frameworkEditorHref({ urn: result.urn })
+					: quickFormEditorHref({ urn: result.urn });
+		} catch (e: any) {
+			setStatus(safeTranslate(e.message), 'error');
+			converting = false;
 		}
 	}
 
@@ -1292,6 +1315,18 @@
 											: m.lbMappingMapTo({ name: original.name })}
 									</button>
 								{/if}
+								{#if quickForms.length === 0}
+									<button
+										type="button"
+										class="btn btn-sm preset-outlined-primary-500"
+										title={m.lbConvertToQuickFormHelp()}
+										disabled={converting}
+										onclick={() => convertObject('quick_forms', framework)}
+									>
+										<i class="fa-solid fa-right-left mr-1" aria-hidden="true"></i>
+										{m.lbConvertToQuickForm()}
+									</button>
+								{/if}
 								<a
 									href={frameworkEditorHref(framework)}
 									class="btn btn-sm preset-filled-primary-500"
@@ -1363,6 +1398,18 @@
 								</div>
 							</div>
 							<div class="flex items-center gap-1 shrink-0">
+								{#if frameworks.length === 0}
+									<button
+										type="button"
+										class="btn btn-sm preset-outlined-primary-500"
+										title={m.lbConvertToFrameworkHelp()}
+										disabled={converting}
+										onclick={() => convertObject('frameworks', quickForm)}
+									>
+										<i class="fa-solid fa-right-left mr-1" aria-hidden="true"></i>
+										{m.lbConvertToFramework()}
+									</button>
+								{/if}
 								<a
 									href={quickFormEditorHref(quickForm)}
 									class="btn btn-sm preset-filled-primary-500"

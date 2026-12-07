@@ -138,3 +138,60 @@ def editor_doc_to_quick_form_object(
     # conversion (pages are its requirement nodes).
     result["pages"] = pages
     return result
+
+
+QUICK_FORM_ONLY_META_KEYS = {
+    "subject_question_urn",
+    "on_accept",
+    "scales_definition",
+    "outcomes_definition",
+    "ref_id_prefix",
+}
+
+QUICK_FORM_ONLY_PAGE_KEYS = {"facts", "aggregation"}
+
+
+def quick_form_to_framework_object(quick_form: dict, *, framework_urn: str) -> dict:
+    """Convert a quick form into a framework: each page becomes a requirement."""
+    framework = editor_doc_to_framework_object(
+        quick_form_to_editor_doc(quick_form), existing={"urn": framework_urn}
+    )
+    for key in QUICK_FORM_ONLY_META_KEYS:
+        framework.pop(key, None)
+    framework["requirement_nodes"] = [
+        {
+            key: value
+            for key, value in node.items()
+            if key not in QUICK_FORM_ONLY_PAGE_KEYS
+        }
+        for node in framework.get("requirement_nodes") or []
+    ]
+    return framework
+
+
+def framework_to_quick_form_object(framework: dict, *, quick_form_urn: str) -> dict:
+    """Convert a framework into a quick form: each assessable requirement becomes a page."""
+    doc = framework_to_editor_doc(framework)
+    nodes = [node for node in doc.get("nodes") or [] if node.get("assessable")]
+    if not nodes:
+        raise BuilderError(
+            "The framework has no assessable requirement to turn into a page"
+        )
+    kept = {str(node.get("id")) for node in nodes}
+    doc["nodes"] = [
+        {**node, "parent_urn": None, "name": node.get("name") or node.get("ref_id")}
+        for node in nodes
+    ]
+    doc["questions"] = [
+        q
+        for q in doc.get("questions") or []
+        if str(q.get("requirement_node_id")) in kept
+    ]
+    question_ids = {str(q.get("id")) for q in doc["questions"]}
+    doc["choices"] = [
+        c for c in doc.get("choices") or [] if str(c.get("question_id")) in question_ids
+    ]
+    quick_form = editor_doc_to_quick_form_object(doc, existing={"urn": quick_form_urn})
+    for key in ("min_score", "max_score", "scores_definition", "outcomes_definition"):
+        quick_form.pop(key, None)
+    return quick_form
