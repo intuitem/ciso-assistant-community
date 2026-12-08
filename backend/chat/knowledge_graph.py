@@ -522,6 +522,93 @@ def compare_frameworks(identifier_a: str, identifier_b: str) -> dict:
     return result
 
 
+def mapping_coverage(identifier_a: str, identifier_b: str) -> dict | None:
+    """
+    How many assessable requirements of each framework map to the other.
+
+    None when a framework is unknown or no mapping links the two: "not mapped"
+    is not "nothing in common", so no figure is given without a mapping set.
+    """
+    G = get_graph()
+    # A loose name ("ISO 27001") fits several editions: the pair that a mapping
+    # set links is the one meant, the most mapped one when several are.
+    best = None
+    for urn_a in _framework_candidates(G, identifier_a):
+        for urn_b in _framework_candidates(G, identifier_b):
+            if urn_a == urn_b or not _has_mapping_set(G, urn_a, urn_b):
+                continue
+            coverage = _pair_coverage(G, urn_a, urn_b)
+            mapped = sum(side["mapped"] for side in coverage["frameworks"])
+            if mapped and (best is None or mapped > best[0]):
+                best = (mapped, coverage)
+    return best[1] if best else None
+
+
+def _framework_candidates(G: "DiGraph", identifier: str) -> list[str]:
+    """Frameworks an identifier may name: the resolved one, then every one
+    whose name or ref_id holds all of its words."""
+    from library.knowledge import _tokens, framework_matches
+
+    direct = _resolve_framework(G, identifier)
+    found = [direct] if direct else []
+    if _tokens(identifier):
+        found += sorted(
+            node_id
+            for node_id, attrs in G.nodes(data=True)
+            if attrs.get("node_type") == "framework"
+            and node_id != direct
+            and framework_matches(
+                identifier, attrs.get("name", ""), attrs.get("ref_id", "")
+            )
+        )
+    return found
+
+
+def _has_mapping_set(G: "DiGraph", urn_a: str, urn_b: str) -> bool:
+    return any(
+        d.get("edge_type") == "has_mapping" and target == other
+        for source, other in ((urn_a, urn_b), (urn_b, urn_a))
+        for _, target, d in G.out_edges(source, data=True)
+    )
+
+
+def _pair_coverage(G: "DiGraph", urn_a: str, urn_b: str) -> dict:
+    def assessable(fw_urn: str) -> set[str]:
+        return {
+            target
+            for _, target, d in G.out_edges(fw_urn, data=True)
+            if d.get("edge_type") == "has_requirement"
+            and G.get(target, {}).get("assessable")
+        }
+
+    reqs = {urn_a: assessable(urn_a), urn_b: assessable(urn_b)}
+    mapped: dict[str, set[str]] = {urn_a: set(), urn_b: set()}
+    # a mapping set is written one way; both directions link the same pair
+    for source, target in ((urn_a, urn_b), (urn_b, urn_a)):
+        for req_urn in reqs[source]:
+            for _, other, d in G.out_edges(req_urn, data=True):
+                if (
+                    d.get("edge_type") == "maps_to"
+                    and other in reqs[target]
+                    and d.get("relationship") != "not_related"
+                ):
+                    mapped[source].add(req_urn)
+                    mapped[target].add(other)
+
+    def side(fw_urn: str) -> dict:
+        attrs = G.get(fw_urn, {})
+        return {
+            "urn": fw_urn,
+            "name": attrs.get("name", ""),
+            "ref_id": attrs.get("ref_id", ""),
+            "total": len(reqs[fw_urn]),
+            "mapped": len(mapped[fw_urn]),
+        }
+
+    # a list: the pair is ordered as asked
+    return {"frameworks": [side(urn_a), side(urn_b)]}
+
+
 def search_requirements(query: str, framework: str = "", limit: int = 20) -> list[dict]:
     """Search requirement nodes by text, optionally within a specific framework."""
     G = get_graph()
