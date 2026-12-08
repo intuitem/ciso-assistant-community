@@ -2133,3 +2133,33 @@ class TestRemovedQuestions:
         assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
         assert answer_for_upload(fresh, Q_HEADCOUNT) is None
         assert answer_for_upload(draft, Q_HEADCOUNT) is not None
+
+    def test_submitting_a_new_response_does_not_bring_it_back(
+        self, app_config: None
+    ) -> None:
+        _, client = _admin_client()
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        res = client.post(
+            "/api/quick-form-responses/",
+            {
+                "name": "After removal",
+                "quick_form": str(form.id),
+                "folder": str(Folder.get_root_folder().id),
+            },
+            format="json",
+        )
+        assert res.status_code == 201, res.json()
+        url = f"/api/quick-form-responses/{res.json()['id']}/"
+        res = client.patch(url, {"answers": {Q_SENSITIVE: False}}, format="json")
+        assert res.status_code == 200, res.json()
+
+        res = client.post(f"{url}set-status/", {"status": "submitted"}, format="json")
+        assert res.status_code == 200, res.json()
+
+        content = client.get(f"{url}content/").json()
+        assert content["status"] == QuickFormResponse.Status.SUBMITTED
+        shown = {urn for page in content["pages"] for urn in page["questions"]}
+        assert Q_HEADCOUNT not in shown
+        assert content["progress"]["total_count"] == 2
