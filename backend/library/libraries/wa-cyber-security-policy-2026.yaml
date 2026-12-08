@@ -1365,6 +1365,8 @@ objects:
 
         _The [Western Australian Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy) is in alignment with WA Cyber Security Policy and Offshoring Governance guidance._
       annotation: |-
+        Exemption: requests to offshore Tier 1 Risk information go through the Policy exemption process (Cyber Security Executive request approved by the Accountable Authority, case-by-case assessment by the CISO), and also require the Minister for Science and Innovation to be notified (Policy, Exemptions).
+
         Supporting resources:
         - [Australian Prudential Regulation Authority Standard 235 – Data Management](https://handbook.apra.gov.au/ppg/cpg-235)
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.6
@@ -2240,6 +2242,8 @@ objects:
       description: Includes the requirement to report confirmed or suspected cyber security incidents
         to DGov within 6 hours of detection/suspicion, and to ACSC through ReportCyber within 12 hours
         of confirmation.
+      annotation: Clause 5.1 sets the ACSC reporting deadline at 12 hours of detection; this item states
+        12 hours of confirmation.
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.d
       assessable: true
       depth: 3
@@ -2308,7 +2312,7 @@ objects:
       description: Recover from the impact of a cyber security incident and restore capability, services
         and information.
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
-      assessable: true
+      assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6
       ref_id: '6.1'
@@ -2317,9 +2321,6 @@ objects:
         in the event of a disruption caused by a cyber security incident, within the timeframes defined
         by the entity’s Business Continuity Plan (BCP), Disaster Recovery Plan (DRP) and Cyber Security
         Incident Response Plan (CIRP).
-      annotation: |-
-        Supporting resources:
-        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.a
       assessable: true
       depth: 3
@@ -2327,6 +2328,9 @@ objects:
       ref_id: 6.1.a
       description: Entities must maintain Disaster Recovery Plans and procedures for their critical (“crown
         jewels”) systems and information
+      annotation: |-
+        Supporting resources:
+        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.b
       assessable: true
       depth: 3
@@ -2334,12 +2338,18 @@ objects:
       ref_id: 6.1.b
       description: Entities must test Disaster Recovery Plans annually, with results reported to DGov
         through the Annual Implementation Report
+      annotation: |-
+        Supporting resources:
+        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.c
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
       ref_id: 6.1.c
       description: Ensure recovery capability aligns with BCP/DRP/CIRP timeframes.
+      annotation: |-
+        Supporting resources:
+        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.2
       assessable: true
       depth: 2

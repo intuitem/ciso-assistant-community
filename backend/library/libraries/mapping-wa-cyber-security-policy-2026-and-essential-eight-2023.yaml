@@ -92,11 +92,6 @@ objects:
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:pa:ism-1699
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
       target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:pa:ism-1905
       relationship: intersect
@@ -207,11 +202,6 @@ objects:
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.b
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1648
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
       target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1175
       relationship: intersect
@@ -229,21 +219,6 @@ objects:
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
       target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1387
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1687
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1688
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1689
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
@@ -718,26 +693,6 @@ objects:
       rationale: semantic
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-0123
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-0123
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:ac:ism-0123
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-0123
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
       target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-0140
       relationship: intersect
       rationale: semantic
@@ -754,26 +709,6 @@ objects:
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
       target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-0140
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-1819
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1819
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:ac:ism-1819
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      target_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-1819
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
@@ -851,11 +786,6 @@ objects:
       rationale: semantic
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:pa:ism-1691
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:pa:ism-1699
       target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
       relationship: intersect
       rationale: semantic
@@ -970,11 +900,6 @@ objects:
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1648
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.b
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1175
       target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
       relationship: intersect
@@ -991,21 +916,6 @@ objects:
       rationale: semantic
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1387
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1687
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1688
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1689
       target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
       relationship: intersect
       rationale: semantic
@@ -1480,26 +1390,6 @@ objects:
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-0123
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-0123
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:ac:ism-0123
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-0123
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-0140
       target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
       relationship: intersect
@@ -1517,26 +1407,6 @@ objects:
       strength_of_relationship: null
     - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-0140
       target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:mfa:ism-1819
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:rap:ism-1819
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:ac:ism-1819
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
-      relationship: intersect
-      rationale: semantic
-      strength_of_relationship: null
-    - source_requirement_urn: urn:intuitem:risk:req_node:essential-eight-2023:uah:ism-1819
-      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
       relationship: intersect
       rationale: semantic
       strength_of_relationship: null
