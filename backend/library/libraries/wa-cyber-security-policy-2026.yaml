@@ -1,0 +1,2355 @@
+urn: urn:intuitem:risk:library:wa-cyber-security-policy-2026
+locale: en
+ref_id: WA-CSP-2026
+name: WA Government Cyber Security Policy 2026
+description: |-
+  The WA Government Cyber Security Policy specifies the measures WA Government entities are required to undertake to manage their cyber security risks. Implementation is mandatory for the WA Public Sector (Public Sector Management Act 1994 (WA)), including Schedule 1 and Schedule 2 (SES) entities; Local Government entities are encouraged to comply. All Domain 3 (Protect) controls must be implemented by December 2028. It supersedes the 2024 WA Government Cyber Security Policy.
+
+  The Policy mandate is supported by the [Cyber Security Measures for WA Government Entities – Premier’s Circular 2025/13](https://www.wa.gov.au/government/publications/cyber-security-measures-wa-government-entities-premiers-circular-202513). WA Government entities captured under the Security of Critical Infrastructure Act 2018 (Cth) can use this Policy as an equivalent framework for reporting on their cyber and information security hazards to the Department of Home Affairs under the CIRMP Rules (LIN23/006).
+
+  The Policy is aligned with the [WA Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy), the [Protective Security Policy Framework (PSPF) Directions](https://www.protectivesecurity.gov.au/publications-library/pspf-guidelines-2025), the [enhanced Critical Infrastructure Risk Management Program (CIRMP)](https://www.cisc.gov.au/resources-subsite/Documents/guidance-for-the-critical-infrastructure-risk-management-program.pdf), the ACSC Essential Eight and the [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework).
+
+  Source: https://www.wa.gov.au/system/files/2026-10/2026.wa_.cyber_.security.policy.v2.pdf
+copyright: © State of Western Australia (Department of the Premier and Cabinet, Office of Digital Government)
+  2026
+version: 1
+publication_date: '2026-10-09'
+provider: WA Office of Digital Government (DGov)
+packager: intuitem
+objects:
+  framework:
+    urn: urn:intuitem:risk:framework:wa-cyber-security-policy-2026
+    ref_id: WA-CSP-2026
+    name: WA Government Cyber Security Policy 2026
+    description: |-
+      The WA Government Cyber Security Policy specifies the measures WA Government entities are required to undertake to manage their cyber security risks. Implementation is mandatory for the WA Public Sector (Public Sector Management Act 1994 (WA)), including Schedule 1 and Schedule 2 (SES) entities; Local Government entities are encouraged to comply. All Domain 3 (Protect) controls must be implemented by December 2028. It supersedes the 2024 WA Government Cyber Security Policy.
+
+      The Policy mandate is supported by the [Cyber Security Measures for WA Government Entities – Premier’s Circular 2025/13](https://www.wa.gov.au/government/publications/cyber-security-measures-wa-government-entities-premiers-circular-202513). WA Government entities captured under the Security of Critical Infrastructure Act 2018 (Cth) can use this Policy as an equivalent framework for reporting on their cyber and information security hazards to the Department of Home Affairs under the CIRMP Rules (LIN23/006).
+
+      The Policy is aligned with the [WA Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy), the [Protective Security Policy Framework (PSPF) Directions](https://www.protectivesecurity.gov.au/publications-library/pspf-guidelines-2025), the [enhanced Critical Infrastructure Risk Management Program (CIRMP)](https://www.cisc.gov.au/resources-subsite/Documents/guidance-for-the-critical-infrastructure-risk-management-program.pdf), the ACSC Essential Eight and the [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework).
+
+      Source: https://www.wa.gov.au/system/files/2026-10/2026.wa_.cyber_.security.policy.v2.pdf
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      assessable: false
+      depth: 1
+      ref_id: '1'
+      name: Govern
+      description: Establish essential governance and foundations of cyber security management.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.1'
+      name: Accountable Authority
+      description: |-
+        The Accountable Authority (DG, CEO or chief officer) of an entity is accountable for the entity’s risk management, including cyber security risk management and implementation of this Policy.
+
+        The Accountable Authority:
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.a
+      description: Remains accountable for their entity’s cyber security risks even when their entity’s
+        IT environment is managed by another entity or managed service provider
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.b
+      description: Allocates executive responsibility for cyber security to the Cyber Security Executive
+        or serves as Cyber Security Executive by default
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.c
+      description: Considers the implications of their risk management decisions on WA Government
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.d
+      description: Shares threat and risk intelligence with the Office of Digital Government (DGov) in
+        support of whole-of-government cyber security
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.e
+      description: Ensures the entity has sufficient resources to implement this Policy and ensure its
+        continued implementation
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.1
+      ref_id: 1.1.f
+      description: Approves the Annual Implementation Report (AIR) before it is submitted to DGov.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.2'
+      name: Cyber Security Executive
+      description: 'The Cyber Security Executive has executive responsibility for the cyber security of
+        an entity and must:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.a
+      description: Have executive authority to implement this Policy
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.b
+      description: Possess or oversee the cyber security qualifications, skills and resources required
+        to implement this Policy and ensure its continued implementation
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.c
+      description: Report to the Accountable Authority on the implementation of this Policy
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.d
+      description: Understand the implications of their entity’s cyber security risk management decisions
+        on other WA entities
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.e
+      description: Share information on risks with DGov where appropriate
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.2
+      ref_id: 1.2.f
+      description: Notify the Cyber Security Unit of DGov on [cyber.policy@dpc.wa.gov.au](mailto:cyber.policy@dpc.wa.gov.au)
+        within 5 days if the entity’s Cyber Security Executive has changed.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.3'
+      name: Cyber Security Operations
+      description: Each entity must have cyber security capability (human resources) of sufficient size
+        and competency to ensure the continued implementation of this Policy.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.4'
+      name: Cyber Security Governance
+      description: 'Each entity must establish cyber security governance and document its overall approach
+        to implementing the requirements of the Policy, either through an existing governance committee
+        or by establishing a dedicated cyber security governance committee. Governance arrangements must
+        cover:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.a
+      description: Development and maintenance of cyber security workplans including roadmaps (staged
+        plans) to manage the implementation of all requirements of the Policy, detailing resources, deadlines
+        and oversight arrangements
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.b
+      description: Implementation and executive reporting related to essential controls outlined in clauses
+        3.1 to 3.13
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.c
+      description: The entity’s strategic and operational cyber security risk and vulnerability assessment
+        of Information Technology (IT), Internet of Things (IoT) and Operational Technology (OT) risks
+        and the potential impact on the entity’s operations
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.d
+      description: Disaster recovery plans and capabilities for IT, OT and IoT technologies
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.e
+      description: Incident reporting, response and disaster recovery documents, processes and capabilities,
+        including ensuring that they are fully understood and tested
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.f
+      description: A review of all entity security policies and procedures every 2 years, with executive
+        oversight
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.g
+      description: Oversight of enterprise mobility
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.h
+      description: Oversight of device and data lifecycle management
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.i
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.i
+      description: Annual Implementation Reporting process (AIR)
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4.j
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.4
+      ref_id: 1.4.j
+      description: Resolution of Office of the Auditor General (OAG) findings.
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 234 – Information Security](https://handbook.apra.gov.au/standard/cps-234)
+        - [Cyber Security Governance Principles | Version 2](https://www.aicd.com.au/risk-management/framework/cyber-security/cyber-security-governance-principles.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.5'
+      name: Annual Implementation Reporting
+      description: Each entity must provide its WA Government Cyber Security Policy AIR, approved by its
+        Accountable Authority, to DGov by the deadline published for the relevant year.
+      annotation: |-
+        WASOC guidance:
+        - [Annual Implementation Report](https://soc.cyber.wa.gov.au/guidelines/annual-implementation-reporting/)
+        - [Collecting Evidence](https://soc.cyber.wa.gov.au/guidelines/collecting-evidence/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:1
+      ref_id: '1.6'
+      name: OAG Management Letters
+      description: Entities must provide a copy of their OAG management letter containing any findings
+        with relevance to cyber security or information systems, and their response to OAG findings, to
+        DGov ([cyber.policy@dpc.wa.gov.au](mailto:cyber.policy@dpc.wa.gov.au)) within seven days of responding
+        to the OAG.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2
+      assessable: false
+      depth: 1
+      ref_id: '2'
+      name: Identify
+      description: Develop organisational understanding to manage cyber security risks.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2
+      ref_id: '2.1'
+      name: Cyber Security Context
+      description: |-
+        Each entity must understand its cyber security context (people, processes, technology, information, procurement and application development) as a basis for sound cyber security decision-making. To achieve this understanding, entities must:
+
+        _While Schedule 1 entities are not currently included in the scope of the [WA Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy), compliance with the mandates of the WA Cyber Security Policy is expected including where they rely on information classification, including clause 2.1 (Cyber Security Risk Context), subclauses c (Risk Assessment Table) and d (Limited Use Obligations)._
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.a
+      description: |-
+        Achieve a reconciled enterprise view (and identify any critical interdependencies of) all tangible and intangible assets, including but not limited to:
+
+        i. Hardware\
+        ii. Software\
+        iii. Applications\
+        iv. Enterprise mobility arrangements\
+        v. Data assets, including those the entity relies on but does not own.
+
+        The reconciled enterprise view should be achieved using automated discovery methods where possible.
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.b
+      description: Understand any vulnerabilities and risks in its cyber security context (IT, OT and
+        IoT)
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.c
+      description: Use the [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        to determine the substantive information risk tier appropriate to their data holdings
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.d
+      description: 'Manage Limited Use Obligations with appropriate [WA Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy)
+        labeling (Official: Sensitive Legal (Limited Use)) to facilitate threat intelligence sharing within
+        WA Government'
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.e
+      description: Implement information classification and labeling processes based on the [WA Information
+        Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy).
+        Automated methods should be used to achieve this where possible
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.f
+      description: |-
+        Implement data loss prevention (DLP) strategies based on static attributes and classification labels. To achieve this, automated methods should be established and used where possible
+
+        i. Technical controls to detect and prevent unauthorised data exfiltration (e.g. DLP solutions)\
+        ii. Monitor for anomalous data transfers, including to removable media, cloud\
+        iii. Apply DLP policies to protect sensitive information in line with the [WA Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy) and DGov Risk Self-Assessment Table
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.g
+      description: Be able to access data within the period defined by the entity’s Record Keeping Plan
+        and the State Records Act 2000 (WA) and ensure that data is not kept for longer than necessary
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1
+      ref_id: 2.1.h
+      description: Review arrangements giving individuals access to entity information and systems and
+        OT systems (whether staff, consultants, contractors or service providers) every two years.
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2
+      ref_id: '2.2'
+      name: Cyber Security Risk Management
+      description: |-
+        Each entity must establish a Cyber Security Risk Management program to manage cyber security risks to the entity’s information and operations (including its mission, image and reputation).
+
+        The Cyber Security Risk Management Program must be documented with reference to this Policy.
+
+        The Cyber Security Risks Management Program should take account of:
+
+        a. The entity information confidentiality and integrity requirements\
+        b. Risks arising from the entity’s cyber security context\
+        c. Risks arising from all individuals accessing the entity’s systems, including staff, consultants, contractors and service providers\
+        d. Any other business continuity risks.
+
+        Risk should be reassessed when any of the following occur:
+
+        e. Two years have elapsed since last risk assessment\
+        f. New systems or services are implemented\
+        g. The security posture or the threat level changes; or\
+        h. There are major changes to the entity’s operating environment.
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [NCSC Cyber Security Risk Management Framework](https://www.ncsc.gov.uk/collection/risk-management/cyber-security-risk-management-framework)
+        - [NIST Risk Management Framework | CSRC](https://csrc.nist.gov/projects/risk-management/about-rmf)
+        - [NIST Risk Management framework Special Publication 800-30 Revision 1 Guide for conducting risk assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+        - [Security of Critical Infrastructure (Critical infrastructure risk management program) Rules (LIN 23/006) 2023](https://www.legislation.gov.au/Details/F2023L00112)
+        - [Australian Prudential Regulation Authority (APRA) Standard 230 - Operational Risk](https://www.apra.gov.au/operational-risk-management)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      assessable: false
+      depth: 1
+      ref_id: '3'
+      name: Protect
+      description: |-
+        Protect critical services and information holdings.
+
+        Each entity must implement all the controls outlined in Policy Domain 3 (Protect) by December 2028.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.1'
+      name: The Essential Controls
+      description: |-
+        The entity’s decision on how to prioritise the implementation of this clause will be determined by the entity’s cyber security context and risk assessment.
+
+        Where primary controls cannot be implemented, compensating/mitigating controls should be implemented to achieve the same or similar security objective and any residual risks documented with executive sign-off.
+
+        _The Essential Controls clause comprises thirteen key controls. Eight are aligned with Essential Eight with specific applications described at Maturity Level 2, and five are aligned with additional five controls from the list of 37 [ACSC Strategies for Mitigating Cyber Security Incidents](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/mitigating-cyber-security-incidents) prioritized by DGov based on WA threat landscape, commonly known as the “further five”._
+
+        Supporting resources:
+        - [Essential Eight Maturity model](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/essential-eight/essential-eight-maturity-model)
+        - [Strategies to mitigate cyber security incidents](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/mitigating-cyber-security-incidents/strategies-to-mitigate-cybersecurity-incidents)
+        - [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+        - [ACSC Gateway security guidance package: Gateway technology guides](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/gateway-security-guidance-package/gateway-security-guidance-package-gateway-technology-guides)
+        - [Memorandum 22-09 – Moving the US Government Toward Zero Trust Cybersecurity Principles](https://www.whitehouse.gov/wp-content/uploads/2022/01/M-22-09.pdf)
+
+        WASOC guidance:
+        - [Essential Eight Assessment Process Guide 2022](https://soc.cyber.wa.gov.au/guidelines/e8-assessment/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.1
+      name: Patch Applications
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      ref_id: 3.1.1.a
+      description: Patches must be applied within 14 days of release, or 48 hours if a critical vulnerability/exploit
+        exists
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      ref_id: 3.1.1.b
+      description: Undertake weekly (or more frequent) scanning for missing patches on all systems including
+        OT and IoT
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      ref_id: 3.1.1.c
+      description: High-risk applications (browser, Microsoft Office, PDF) must be patched at least fortnightly
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      ref_id: 3.1.1.d
+      description: Legacy systems and unsupported application versions must be documented and transition
+        plans developed by the end of 2027
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1
+      ref_id: 3.1.1.e
+      description: Patch deployment should be automated where possible.
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.2
+      name: Patch Operating Systems (OS)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.a
+      description: Internet-facing or important systems must be updated within 48 hours. All other updates
+        must be completed on a maximum 2-week cycle
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.b
+      description: New OS fixes must be verified to ensure functionality
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.c
+      description: Legacy OS must be documented and transition plans developed by the end of 2027
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.d
+      description: OS on all machines must have the latest security patch level
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.e
+      description: Auto-updates should be utilised where possible
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2
+      ref_id: 3.1.2.f
+      description: Entities should test and deploy patches in a timely manner, including outside normal
+        schedules if warranted by risk.
+      annotation: |-
+        WASOC guidance:
+        - [Patch Management Guideline](https://soc.cyber.wa.gov.au/guidelines/patch-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.3
+      name: Multi-factor Authentication (MFA)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.a
+      description: MFA is required for all user accounts accessing agency systems processing, storing
+        or communicating sensitive or official data (enterprise-wide MFA)
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.b
+      description: No login is possible to critical systems (such as operational technology systems or
+        data repositories) without MFA, even on the internal network
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.c
+      description: Entities must implement phishing-resistant MFA, or the strongest form of MFA supported
+        by their systems
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.d
+      description: Legacy authentication protocols that cannot enforce MFA must be disabled
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.e
+      description: Adaptive MFA is encouraged for high-risk actions
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3
+      ref_id: 3.1.3.f
+      description: All MFA events are centrally logged and abnormal patterns trigger alerts
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management](https://csrc.nist.gov/pubs/sp/800/63/b/4/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.4
+      name: Restrict Administrative Privileges
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.a
+      description: Access to administrator functions requires a written justification and formal approval.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.b
+      description: All privileged accounts are re-validated once a year, with a quarterly manager re-approval,
+        or more often if required. Accounts should expire automatically if not re-approved
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.c
+      description: Admin accounts are technically prevented (prevented by systems, not only by policy)
+        from accessing internet or email
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.d
+      description: Entity staff performing admin functions must use dedicated secure admin workstations
+        or jump-servers
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.e
+      description: Just-in-time elevation should be implemented where feasible and standing admin rights
+        minimised. Staff performing admin functions must use non-privileged accounts by default, with
+        their access elevated only when needed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4
+      ref_id: 3.1.4.f
+      description: All administrative actions are centrally logged and actively monitored.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.5
+      name: Application Control (Allowlisting)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.a
+      description: Allowlisting is extended to all entity endpoints, including internet-facing servers
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.b
+      description: All unapproved executables, scripts, installers, libraries, etc. are disallowed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.c
+      description: Microsoft recommended block rules are enabled (e.g. script interpreters, LOLBins)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.d
+      description: Rules are centrally managed and reviewed at least annually or whenever new threats
+        are identified
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.e
+      description: Non-administrative users cannot bypass or alter allowlisting settings
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.f
+      description: All executions (allowed/blocked) are logged centrally
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.g
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5
+      ref_id: 3.1.5.g
+      description: Threat protections are embedded in application workflows to defend against targeted
+        and application-specific threats.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.6
+      name: Restrict Office Macros
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      ref_id: 3.1.6.a
+      description: Macros run only in highly controlled circumstances. Unsolicited macros are universally
+        blocked
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      ref_id: 3.1.6.b
+      description: Macros are disabled by default for all users and only explicit exceptions are allowed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      ref_id: 3.1.6.c
+      description: Even for allowed users, only macros that are trusted (e.g. in Trusted Locations or
+        with a trusted digital signature) can execute. All other macros are blocked without any scope
+        for user override
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      ref_id: 3.1.6.d
+      description: Microsoft Office is configured so that macros cannot call Win32 APIs or spawn child
+        processes (enforced lockdown)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6
+      ref_id: 3.1.6.e
+      description: All macro execution (allowed or blocked) is centrally logged and monitored.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.7
+      name: User Application Hardening
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.a
+      description: Entities must maximise hardening of all user software. All unsupported components (such
+        as Flash, IE11, etc.) should be fully removed or disabled system-wide
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.b
+      description: Browsers are locked down to allow only necessary features. Allow lists are enabled
+        for browser extensions or block all but approved sites for active content
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.c
+      description: Office applications are configured to disable legacy features (e.g., old file format
+        support if not needed, OLE object prompts) and prevent Office from launching external executables
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.d
+      description: |-
+        PDF reader software is:
+
+        i. Blocked from creating child processes\
+        ii. Hardened using ASD and vendor guidance, with the most restrictive guidance taking precedence where advice conflicts\
+        iii. Configured so that security settings cannot be changed by users.
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.e
+      description: |-
+        Any other software that provides macro-like functions or scripting functionality is:
+
+        i. Blocked from creating child processes\
+        ii. Hardened using vendor guidance\
+        iii. Configured so that security settings cannot be changed by users.
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7
+      ref_id: 3.1.7.f
+      description: Any setting that can reduce risk is enabled, using latest [CIS benchmarks](https://www.cisecurity.org/cis-benchmarks)/[ACSC
+        guidelines](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening).
+        These settings are reviewed and updated regularly as new threats emerge. Standard users are unable
+        to modify settings.
+      annotation: |-
+        Supporting resources:
+        - [CIS Benchmarks List](https://www.cisecurity.org/cis-benchmarks)
+        - [ACSC Guidelines for System Hardening](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-system-hardening)
+        - [Microsoft Security Baselines Blog](https://techcommunity.microsoft.com/category/security-baselines/blog/microsoft-security-baselines)
+        - [Security Configuration Guide for Acrobat](https://www.adobe.com/devnet-docs/acrobatetk/tools/AppSec/index.html)
+        - [Chrome Browser Enterprise Security Configuration Guide](https://support.google.com/chrome/a/answer/9710898?hl=en)
+
+        WASOC guidance:
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.8
+      name: Regular Backups
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.a
+      description: Daily or more frequent backups are enabled in line with entity business continuity
+        needs, including multiple snapshots per day for mission-critical data
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.b
+      description: Backups must meet defined Recovery Point Objective and Recovery Time Objective from
+        the entity Business Continuity Plan/ Disaster Recovery Plan
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.c
+      description: Backups must be stored in ways that are immutable and isolated, for example on offline
+        media or cloud storage with write-once controls to preserve integrity
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.d
+      description: 'Access is strictly limited: Administrative staff do not have the ability to easily
+        access and purge backups. Separate credentials or MFA should be used for backup deletion'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.e
+      description: Recovery should be tested regularly, not just annually but through scheduled drills
+        in which ransomware recovery should be simulated to ensure that backups are viable
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.f
+      description: Multiple generations of backups should be kept, ensuring that one copy is always off-network
+        (out of reach of cyberattack)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.g
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8
+      ref_id: 3.1.8.g
+      description: Backups should be encrypted for confidentiality, and integrity verified in accordance
+        with the entity Business Continuity Plan.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.9
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.9
+      name: Server Application Hardening
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.9.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.9
+      ref_id: 3.1.9.a
+      description: Server Application Hardening configurations are implemented
+      annotation: |-
+        Supporting resources:
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.9.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.9
+      ref_id: 3.1.9.b
+      description: Specific attention is paid to securing the entity’s Domain Controllers.
+      annotation: |-
+        Supporting resources:
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Secure Configuration Assessment Guideline](https://soc.cyber.wa.gov.au/guidelines/secure-configuration/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.10
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.10
+      name: Block Spoofed Emails
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.10.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.10
+      ref_id: 3.1.10.a
+      description: Authenticated Email and Anti-spoofing Controls (Block Spoofed Emails controls) are
+        implemented.
+      annotation: |-
+        Supporting resources:
+        - [CISA Binding Operational Directive 18-01](https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.11
+      name: Secure Network Architecture and Design
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11
+      ref_id: 3.1.11.a
+      description: Network segmentation and micro-segmentation are implemented
+      annotation: |-
+        Supporting resources:
+        - [ACSC Gateway security guidance package: Gateway technology guides](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/gateway-security-guidance-package/gateway-security-guidance-package-gateway-technology-guides)
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Network Management Guideline](https://soc.cyber.wa.gov.au/guidelines/network-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11
+      ref_id: 3.1.11.b
+      description: Isolation mechanisms and micro-perimeters restrict lateral movement of threat actors
+        and secure service-specific connections, achieving micro-segregation
+      annotation: |-
+        Supporting resources:
+        - [ACSC Gateway security guidance package: Gateway technology guides](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/gateway-security-guidance-package/gateway-security-guidance-package-gateway-technology-guides)
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Network Management Guideline](https://soc.cyber.wa.gov.au/guidelines/network-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11
+      ref_id: 3.1.11.c
+      description: A protective domain naming system (DNS) is implemented
+      annotation: |-
+        Supporting resources:
+        - [ACSC Gateway security guidance package: Gateway technology guides](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/gateway-security-guidance-package/gateway-security-guidance-package-gateway-technology-guides)
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Network Management Guideline](https://soc.cyber.wa.gov.au/guidelines/network-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.11
+      ref_id: 3.1.11.d
+      description: Network documentation is developed, implemented and maintained.
+      annotation: |-
+        Supporting resources:
+        - [ACSC Gateway security guidance package: Gateway technology guides](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/gateway-security-guidance-package/gateway-security-guidance-package-gateway-technology-guides)
+        - [ACSC Guidelines for Networking](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-networking)
+
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Network Management Guideline](https://soc.cyber.wa.gov.au/guidelines/network-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.12
+      name: Continuous Incident Detection and Response
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12
+      ref_id: 3.1.12.a
+      description: The entity has the capability to perform continuous incident detection and response
+        (The specific requirements have been detailed in the Policy Domains 4, Detect, and 5, Respond).
+      annotation: |-
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.13
+      name: Personnel Management
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13
+      ref_id: 3.1.13.a
+      description: Personnel Management strategies are in place to minimise malicious insider risk
+      annotation: |-
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13
+      ref_id: 3.1.13.b
+      description: |-
+        All staff, consultants and contractors with access to government-owned information and systems must undergo an appropriate background check upon onboarding. Acceptable checks include:
+
+        i. AusCheck (mandatory for critical workers in critical infrastructure entities captured under the SOCI Act 2018)\
+        ii. Australian Government Security Vetting Agency (mandatory for financial institutions such as GESB)\
+        iii. Police clearance\
+        iv. NCCHC (Nationally Coordinated Criminal History Check)\
+        v. Any other clearance provider considered appropriate by the entity
+      annotation: |-
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13
+      ref_id: 3.1.13.c
+      description: Conducts and document targeted reviews of privileged and generic account access
+      annotation: |-
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.13
+      ref_id: 3.1.13.d
+      description: Develop contractor, casual and third-party access management protocols aligned with
+        Identity and Access Management principles.
+      annotation: |-
+        WASOC guidance:
+        - [ACSC Strategies to Mitigate Cyber Security Incidents (Further Five)](https://soc.cyber.wa.gov.au/guidelines/further-five/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.14
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1
+      ref_id: 3.1.14
+      name: Any additional controls
+      description: |-
+        Based on the entity’s cyber security risk assessment, each entity must decide whether it requires the implementation of any additional controls that may include:
+
+        a. Any additional controls from the [ASD Strategies to mitigate Cyber Security Incidents](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/mitigating-cyber-security-incidents)\
+        b. Application of [Modern Defensible Architecture](https://www.cyber.gov.au/business-government/secure-design/secure-by-design/modern-defensible-architecture)\
+        c. Consider appropriate security controls for non-Microsoft platforms.
+      annotation: |-
+        Supporting resources:
+        - [ASD Strategies to mitigate Cyber Security Incidents](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/mitigating-cyber-security-incidents)
+        - [Modern Defensible Architecture](https://www.cyber.gov.au/business-government/secure-design/secure-by-design/modern-defensible-architecture)
+        - [NCSC Mac OS Device security guidance](https://www.ncsc.gov.uk/collection/device-security-guidance/platform-guides/macos)
+        - [NIST Automated Secure Configuration Guidance from the macOS Security Compliance Project](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-219r1.pdf)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.2'
+      name: Cyber Security Training
+      description: 'Each entity must ensure that users accessing their systems undertake:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.2.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.2
+      ref_id: 3.2.a
+      description: Cyber security awareness training on an annual basis
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.2.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.2
+      ref_id: 3.2.b
+      description: Additional tailored cyber security training for staff in specialist positions, such
+        as cyber security specialists, executives, finance/payroll staff or staff with access to personal
+        and sensitive information.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.3'
+      name: Enterprise Mobility
+      description: Each entity must ensure that entity information accessed by corporate-issued and BYO
+        devices is secure at all times.
+      annotation: |-
+        Supporting resources:
+        - [ACSC guidelines for Enterprise Mobility](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-enterprise-mobility)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      ref_id: 3.3.a
+      description: The entity governs device and asset lifecycles via entity-wide policies, automated
+        where possible. Non-compliant devices are identified, isolated, monitored and reviewed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      ref_id: 3.3.b
+      description: Network capabilities are tuned to meet availability demands
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      ref_id: 3.3.c
+      description: The entity undertakes threat modelling for device applications to identify and manage
+        information security risks
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      ref_id: 3.3.d
+      description: Wherever possible, entity devices and virtual assets are continuously monitored, with
+        automated inventory and anomaly detection to flag unauthorised access
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.3
+      ref_id: 3.3.e
+      description: Wherever possible, mission-critical applications are securely accessible over public
+        networks to authorised users with verified credentials via a secure VPN controlled by the entity.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.4'
+      name: Secure Procurement and Supply Chain Risk Management
+      description: |-
+        Each entity must assess and manage cyber security risk as a part of their procurement process for any goods or services that require suppliers or vendors to access the entity’s data or systems.
+
+        These requirements apply to any new procurements, or where existing contract extension options allow for renegotiation or variations of contract requirements.
+
+        In managing procurement risks, an entity should assess the supplier’s/vendor’s (a to f), and should also ensure (g to k):
+
+        _Additional frameworks, including the ACSC Procurement Guidelines, [ACSC Supply Chain Risk Management](https://www.cyber.gov.au/business-government/supplier-cyber-risk-management/managing-cyber-supply-chains) and [ACSC Guidelines for Software Development](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-software-development) are available to assist entities in managing procurement risks._
+      annotation: |-
+        Supporting resources:
+        - [ACSC Guidelines for procurement and outsourcing](https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/ism/cyber-security-guidelines/guidelines-procurement-and-outsourcing)
+        - [ACSC Managing cyber supply chains](https://www.cyber.gov.au/business-government/supplier-cyber-risk-management/managing-cyber-supply-chains)
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+        - [ACSC Infosec Registered Assessors Program (IRAP)](https://www.cyber.gov.au/business-government/protecting-devices-systems/assessment-evaluation-programs/irap)
+        - [Australian Prudential Regulation Authority Standard 235 – Data Management](https://handbook.apra.gov.au/ppg/cpg-235)
+
+        WASOC guidance:
+        - [Vendor Management](https://soc.cyber.wa.gov.au/guidelines/supply-chain-risk-mgmt/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.a
+      description: Information security maturity, including relevant security certifications/assurances.
+        For Tier 1 Risk procurements, preference should be given to suppliers with current certification
+        from an [ACSC Infosec Registered Assessors Program (IRAP)](https://www.cyber.gov.au/business-government/protecting-devices-systems/assessment-evaluation-programs/irap)
+        qualified assessor, or equivalent similar industry certification
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.b
+      description: Ability to enable the procuring entity to implement its WA Cyber Security Policy obligations,
+        including reporting cyber security incidents to DGov within 6 hours of incident being suspected
+        or confirmed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.c
+      description: Personnel security controls for accessing entity data, including subcontractors, service
+        providers and consultants
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.d
+      description: Artificial Intelligence security
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.e
+      description: Software security practices for software that is procured or developed in-house
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.f
+      description: |-
+        Adequate insurance arrangements including, but not limited to:
+
+        i. Public liability insurance\
+        ii. Product liability insurance (where procurement includes products)\
+        iii. Professional indemnity insurance and\
+        iv. Cyber liability insurance.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.g
+      description: Entity information remains the property of the entity for the duration of the contract
+        and will be securely removed, disposed of, or transferred back to the entity upon termination
+        of the contract, termination of a managed service, novation, or assignment to a third party
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.h
+      description: An adequate shared responsibility model exists between the supplier and the entity
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.i
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.i
+      description: Foreign ownership control and influence (FOCI) risks have been assessed and addressed
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.j
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.j
+      description: Key performance indicators relevant to the goods or services being procured are developed
+        for performance management purposes
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4.k
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.4
+      ref_id: 3.4.k
+      description: Remedies are available in the event of default or failure to meet procurement requirements.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.5'
+      name: Data Offshoring
+      description: |-
+        Entities must not offshore information classified as Tier 1 Risk.
+
+        Each entity must perform a risk assessment and establish governance of their information offshoring arrangements, with reference to the [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table) and the Policy Implementation Guideline 3.5 (Data Offshoring Governance with WA Government Offshoring Position).
+
+        _The [Western Australian Information Classification Policy](https://www.wa.gov.au/government/publications/western-australian-information-classification-policy) is in alignment with WA Cyber Security Policy and Offshoring Governance guidance._
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 235 – Data Management](https://handbook.apra.gov.au/ppg/cpg-235)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.6'
+      name: Secure Data Removal and Device Disposal
+      description: Each entity must establish, document and maintain secure data and device disposal governance
+        to ensure that government information is irrecoverable.
+      annotation: |-
+        Supporting resources:
+        - [Australian Prudential Regulation Authority Standard 235 – Data Management](https://handbook.apra.gov.au/ppg/cpg-235)
+        - [NIST SP 800-88 Rev. 2 Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
+        - [ACSC How to dispose of your device securely](https://www.cyber.gov.au/protect-yourself/securing-your-devices/how-secure-your-device/how-dispose-your-device-securely)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.7'
+      name: Vulnerability Management Program
+      description: 'Each entity must develop and implement a Vulnerability Management Program to address
+        identified vulnerabilities and risks, including establishing:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      ref_id: 3.7.a
+      description: Daily automated vulnerability scanning of its ICT environment including OT and IoT
+        capabilities where possible
+      annotation: |-
+        WASOC guidance:
+        - [Baseline for Vulnerability Management](https://soc.cyber.wa.gov.au/baselines/vulnerability-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      ref_id: 3.7.b
+      description: Other processes to identify vulnerabilities where automation is not possible
+      annotation: |-
+        WASOC guidance:
+        - [Baseline for Vulnerability Management](https://soc.cyber.wa.gov.au/baselines/vulnerability-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      ref_id: 3.7.c
+      description: A process for vulnerability disclosure and reporting (internal and external)
+      annotation: |-
+        WASOC guidance:
+        - [Baseline for Vulnerability Management](https://soc.cyber.wa.gov.au/baselines/vulnerability-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      ref_id: 3.7.d
+      description: Remediation of all vulnerabilities identified
+      annotation: |-
+        WASOC guidance:
+        - [Baseline for Vulnerability Management](https://soc.cyber.wa.gov.au/baselines/vulnerability-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7
+      ref_id: 3.7.e
+      description: A documented risk-based approach to manage vulnerabilities that cannot be remediated.
+      annotation: |-
+        WASOC guidance:
+        - [Baseline for Vulnerability Management](https://soc.cyber.wa.gov.au/baselines/vulnerability-management/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.8'
+      name: Identity and Access Management
+      description: 'Each entity must implement and maintain appropriate management, monitoring and review
+        of user accounts, including customer and system accounts, to reduce the risk of unauthorised access,
+        including:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8
+      ref_id: 3.8.a
+      description: Appropriate management of user lifecycle that supports Personnel Management ([ACSC
+        Strategies](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/mitigating-cyber-security-incidents))
+      annotation: |-
+        Supporting resources:
+        - [CISA Trusted Information Guidance Documents](https://www.cisa.gov/resources-tools/programs/trusted-internet-connections-tic)
+        - [Microsoft – FIDO Passkeys: Password less Authentication](https://fidoalliance.org/passkeys/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8
+      ref_id: 3.8.b
+      description: Following the principle of least privilege when providing access
+      annotation: |-
+        Supporting resources:
+        - [CISA Trusted Information Guidance Documents](https://www.cisa.gov/resources-tools/programs/trusted-internet-connections-tic)
+        - [Microsoft – FIDO Passkeys: Password less Authentication](https://fidoalliance.org/passkeys/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.8
+      ref_id: 3.8.c
+      description: A password filtering solution is implemented for all user accounts.
+      annotation: |-
+        Supporting resources:
+        - [CISA Trusted Information Guidance Documents](https://www.cisa.gov/resources-tools/programs/trusted-internet-connections-tic)
+        - [Microsoft – FIDO Passkeys: Password less Authentication](https://fidoalliance.org/passkeys/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.9'
+      name: Physical Security of Assets
+      description: |-
+        Each entity must ensure that physical access to their information technology and operational technology assets is managed to prevent unauthorised use and physical damage.
+
+        In areas which host core technology infrastructure, entities should implement controls which include, but are not limited to:
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.a
+      description: Identify the nature of the site the critical asset is located on, including ownership
+        and tenancy, and how such arrangements could the availability or security of the asset
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.b
+      description: Potential risks posed by nearby attractive targets and other critical infrastructure
+        assets
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.c
+      description: Fences and security barriers
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.d
+      description: Automated fire suppression system
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.e
+      description: Temperature and humidity controls
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.f
+      description: Electronic access control
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.g
+      description: Appropriate surveillance and out of hours controls such as alarms, secure doors, sensors
+        and CCTV monitoring
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.9
+      ref_id: 3.9.h
+      description: Regular testing of arrangements, to ensure they are effective and appropriate to detect,
+        deter, respond to and recover from a breach of physical security.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.10'
+      name: Personnel Security
+      description: |-
+        Entities must manage personnel risks to information and OT security by practicing role-relevant and appropriate vetting processes for staff, consultants and contractors with access to government information systems and OT.
+
+        Entities should ensure that all personnel with access to entity systems, information and OT:
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10
+      ref_id: 3.10.a
+      description: Demonstrate a suitable standard of integrity and honesty required to access and use
+        WA Government data, systems and OT
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10
+      ref_id: 3.10.b
+      description: Meet personnel security requirements for access to entity’s data
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10
+      ref_id: 3.10.c
+      description: |-
+        Demonstrate that personnel (including contractors, casual workers and third parties) are vetted in reference to the risk-assessment of the information, systems and OT they would be accessing at all stages of engagement, including:
+
+        i. Pre-engagement (before they gain access)\
+        ii. Engagement (monitoring whilst accessing)\
+        iii. Separation (after temporary or permanent loss of access)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.10
+      ref_id: 3.10.d
+      description: The entity must actively review, validate and update their personnel security policies
+        and procedures every two years, and embed these security requirements into human resources and
+        local work management practices, as well as Cyber Security Governance.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.11'
+      name: Encryption
+      description: Entities must ensure encryption of entity data at rest and in transit at level AES
+        128, or higher where required.
+      annotation: |-
+        Supporting resources:
+        - [NIST Key Management Guidelines](https://csrc.nist.gov/projects/key-management/key-management-guidelines)
+        - [ACSC Cryptographic fundamentals](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-cryptography)
+        - [OMB M-15-13](https://obamawhitehouse.archives.gov/sites/default/files/omb/memoranda/2015/m-15-13.pdf)
+        - [M-19-26](https://www.whitehouse.gov/wp-content/uploads/2019/09/M-19-26.pdf)
+        - [M-22-09](https://www.whitehouse.gov/wp-content/uploads/2022/01/M-22-09.pdf)
+        - [DHS Binding Operational Directive 18-01](https://www.cisa.gov/news-events/directives/bod-18-01-enhance-email-and-web-security)
+        - [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)
+        - [HTTPS Interception Weakens TLS Security | CISA](https://www.cisa.gov/news-events/alerts/2017/03/16/https-interception-weakens-tls-security)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11
+      ref_id: 3.11.a
+      description: Encryption keys are protected. Secrets are not hard-coded and are rotated on a regular
+        basis
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11
+      ref_id: 3.11.b
+      description: The entity manages issuance and rotation of keys and certificates
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.11
+      ref_id: 3.11.c
+      description: All internal and external traffic protocols are encrypted.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.12'
+      name: Post-Quantum Cryptographic (PQC) Standards
+      description: Each entity must consider and document an approach to transitioning to Post Quantum
+        Cryptography (PQC) standards by December 2027.
+      annotation: 'Supporting resources: [ACSC Guidelines for Cryptography](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-cryptography)
+        controls ISM-2073, ISM-1917, ISM-1990 and ISM-1996.'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.13'
+      name: Secure Development of Applications and Software
+      description: |-
+        Each entity must monitor the security of in-house application and software development, which should attract the same process as risk assessment as procurement of bespoke software, following a process that ensures security requirements are identified, implemented and verified.
+
+        _Additional information on secure development of applications and software can be found in the [ACSC Guidelines for software development](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-software-development)._
+      annotation: |-
+        Supporting resources:
+        - [ACSC Guidelines for software development](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/ism/cyber-security-guidelines/guidelines-for-software-development)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      ref_id: 3.13.a
+      description: Segregate development, security, and operations teams. Restrict unauthorised changes
+        to production environments
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      ref_id: 3.13.b
+      description: Ensure security controls are applied consistently across all environments, including
+        testing, development and production
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      ref_id: 3.13.c
+      description: Sensitive production data is sanitised (deidentified, scrambled, obfuscated) when used
+        in non-production environments
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      ref_id: 3.13.d
+      description: Integrate application security testing, including regular dynamic testing, into the
+        development and deployment process
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.13
+      ref_id: 3.13.e
+      description: Train developers on secure software development processes and common application security
+        risks.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.14'
+      name: Artificial Intelligence Security
+      description: Entities must manage the security risks of Artificial Intelligence.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14
+      ref_id: 3.14.1
+      name: Publicly available AI Systems
+      description: |-
+        Entities must not input Tier 1 or Tier 2 Risk information or security classified information into consumer or publicly available AI systems. Only publicly available, non-sensitive, non-proprietary information or information formally approved for public release may be used with such systems.
+
+        _Tier 1 and Tier 2 Risk information as defined by the [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)._
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14
+      ref_id: 3.14.2
+      name: Enterprise or Custom AI Systems
+      description: 'Where agencies deploy enterprise-grade or custom-built AI models, they must ensure
+        that they are cyber-secure:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2
+      ref_id: 3.14.2.a
+      description: Ensure that WA government inputs into AI (including prompts and datasets used for model
+        training) are under the exclusive control of the entity
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2
+      ref_id: 3.14.2.b
+      description: Implement applicable protective security controls outlined in Policy Domain 3 (Protect)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2
+      ref_id: 3.14.2.c
+      description: Enforce data retention and deletion policies including ensuring that the supplier deletes
+        the model if the entity cancels their service
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.2
+      ref_id: 3.14.2.d
+      description: Ensure foreign ownership and data sovereignty (offshoring) risks of AI systems have
+        been assessed and addressed. Tier 1 Risk information is not offshored.
+      annotation: |-
+        Supporting resources:
+        - [DGov Information Security Risk Self-Assessment Table](https://www.wa.gov.au/information-risk-assessment-table)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14
+      ref_id: 3.14.3
+      name: Quality control and accountability
+      description: 'Agencies must ensure:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.a
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.a
+      description: Inputs are validated to prevent data poisoning or prompt injection attacks
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.b
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.b
+      description: Outputs are reviewed for hallucinations or malicious content before use
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.c
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.c
+      description: AI models are monitored for model drift and adversarial manipulation
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.d
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.d
+      description: Human oversight of AI-generated outputs and AI-assisted decision making to ensure that
+        decisions made by AI are transparent, explainable and contestable
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.e
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.e
+      description: Human oversight and governance of security measures applied to AI systems
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3.f
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.14.3
+      ref_id: 3.14.3.f
+      description: Staff are trained on AI-specific cyber threats and mitigation strategies.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.15'
+      name: Security of Operational Technology (OT) and Industrial Control Systems (ICS)
+      description: 'Entities using OT and Industrial Control Systems (ICS) must manage security risks
+        in their environments, including implementing the following controls:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.a
+      description: OT operators should assess OT security against the WA Cyber Security Policy and apply
+        all controls that are appropriate to their environments
+      annotation: |-
+        Supporting resources:
+        - [NIST 800 82 Rev 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
+        - [CISA ICS best practises](https://www.cisa.gov/resources-tools/resources/ics-recommended-practices)
+        - [IEC/ISA 62443](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards)
+        - [MITRE ATT&CK for ICS](https://attack.mitre.org/techniques/ics/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.b
+      description: Legacy OT must be documented and transition plans developed by the end of 2027
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.c
+      description: Entities using OT should implement Network Segmentation, ensuring the highest practical
+        level of segregation of your entity’s critical systems from all other networks, including implementing
+        relevant standards and zoning models to isolate OT assets
+      annotation: |-
+        Supporting resources:
+        - [NIST 800 82 Rev 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
+        - [CISA OT Segmentation Guide](https://www.cisa.gov/sites/default/files/2025-08/joint-guide-foundations-for-OT-cybersecurity-asset-inventory-guidance_508c.pdf)
+        - [ISA/IEC 62443](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards)
+        - [ISO/IEC 80001-1](https://www.iso.org/standard/72026.html)
+        - [ISO/IEC 27019](https://www.iso.org/standard/85056.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.d
+      description: Establish oversight of patch management and firmware updates
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.e
+      description: Implement compensating controls where possible, to overcome patching limitations
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.f
+      description: Implement protocol-specific protections (e.g. Modbus, DNP3 and OPC-UA)
+      annotation: |-
+        Supporting resources:
+        - [Modbus Specifications and Implementation Guides](https://www.modbus.org/modbus-specifications)
+        - [Overview of DNP3 Protocol](https://www.dnp.org/About/Overview-of-DNP3-Protocol)
+        - [OPC Unified Architecture](https://opcfoundation.org/about/opc-technologies/opc-ua/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.g
+      description: Harden out-of-the-box configurations (passwords are changed and unnecessary services
+        disabled)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.h
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.h
+      description: Harden configurations of other network hosts that interact with OT
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.i
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.i
+      description: Ensure critical systems are operationally independent from IT systems, such that they
+        can be sustained during an IT outage
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.j
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.j
+      description: Maintaining an inventory of critical assets that are important to the delivery of the
+        function of the asset
+      annotation: |-
+        WASOC guidance:
+        - [Running ad-hoc limited scans against OT environments](https://soc.cyber.wa.gov.au/guidelines/runzero-ot/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.k
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.k
+      description: Maintain and review access logs for communication paths between IT and OT networks
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.l
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.l
+      description: Understand and mitigate OT risks associated with AI
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15.m
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.15
+      ref_id: 3.15.m
+      description: Assess OT procurement against requirements outlined in clause 3.4 and apply controls
+        as appropriate.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.16
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.16'
+      name: Security of Internet of Things (IoT) Devices
+      description: 'Entities must manage security risks of IoT whether already in their networks or being
+        procured by:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.16.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.16
+      ref_id: 3.16.a
+      description: Assessing IoT procurement against requirements outlined in clause 3.4 and applying
+        controls as appropriate
+      annotation: 'Supporting resources: DGov Risk Assessment Template for IoT, which can be requested
+        on [cyber.policy@dpc.wa.gov.au](mailto:cyber.policy@dpc.wa.gov.au).'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.16.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.16
+      ref_id: 3.16.b
+      description: Implementing IoT relevant controls from clauses 3.1 (Essential Controls) and 3.15 (Security
+        of Operational Technology and Industrial Control Systems).
+      annotation: 'Supporting resources: DGov Risk Assessment Template for IoT, which can be requested
+        on [cyber.policy@dpc.wa.gov.au](mailto:cyber.policy@dpc.wa.gov.au).'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.17
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.17'
+      name: Cyber Security Insurance
+      description: 'Each entity must collaborate with the Insurance Commission of Western Australia (ICWA)
+        (or make other appropriate insurance arrangements such as self-insurance), including:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.17.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.17
+      ref_id: 3.17.a
+      description: Cyber insurance for losses incurred by the entity as a result of a cyber security incident
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.17.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.17
+      ref_id: 3.17.b
+      description: Cyber Liability insurance.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3
+      ref_id: '3.18'
+      name: Whole-of-Government Cyber Security Advice and Direction
+      description: 'Each entity must:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18
+      ref_id: 3.18.a
+      description: Comply with whole-of-government advice direction and strongly consider advice on cyber
+        security or any related matters issued by the GCIO, or write to DGov ([cyber.policy@dpc.wa.gov.au](mailto:cyber.policy@dpc.wa.gov.au))
+        to request an exemption from the direction
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18
+      ref_id: 3.18.b
+      description: Consider the cyber threat intelligence and advice provided by DGov and take action
+        as required
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.18
+      ref_id: 3.18.c
+      description: Implement whole-of-government advice and DGov government guidance on Limited Use Obligations
+        under the Cyber Security Act 2024 (Cth).
+      annotation: |-
+        Supporting resources:
+        - [Cyber Security Advisory Notice – Limited Use Provisions in the Cyber Security Legislative Package 2024 (Cth)](https://www.wa.gov.au/system/files/2025-09/dgovadvisorynoticelimiteduseprovisions_0.pdf)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4
+      assessable: false
+      depth: 1
+      ref_id: '4'
+      name: Detect
+      description: Detect and triage a cyber security incident.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4
+      ref_id: '4.1'
+      name: Continuous Monitoring
+      description: 'Each entity must continuously monitor, analyse and triage cyber security events and
+        initiate action on suspected or confirmed incidents, specifically:'
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.a
+      description: Establish and maintain a Security Information and Event Management System (SIEM) solution
+        with a continuous incident detection and response system for its assets and networks, aligned
+        to DGov’s [WA Security Operations Centre (WASOC) SIEM Guidance](https://soc.cyber.wa.gov.au/onboarding/sentinel-guidance/)
+        baseline for data sources and detections
+      annotation: |-
+        Supporting resources:
+        - [WASOC SIEM Guidance](https://soc.cyber.wa.gov.au/onboarding/sentinel-guidance/)
+        - [Cyber Security and Record Keeping](https://www.wa.gov.au/government/publications/cyber-security-and-record-keeping)
+        - [Best practices for event logging and threat detection](https://www.cyber.gov.au/business-government/detecting-responding-to-threats/event-logging/best-practices-for-event-logging-and-threat-detection)
+        - [WA Cyber Security Policy Clauses and SRC Standards Table](https://www.wa.gov.au/system/files/2025-04/wa-cyber-security-policy-clauses-and-src-standards-table.pdf)
+
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.b
+      description: Ensure sufficient and appropriate logs are collected to minimise visibility gaps
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.c
+      description: Ensure the collection of logs into the SIEM is timely
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.d
+      description: Ensure the integrity of logs is protected from unauthorised access
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.e
+      description: Retain firewall, networking, DNS and verbose data source logs for a minimum of six
+        months
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.f
+      description: Retain Endpoint Detection, Identity and Access Management (IAM), Email Exchange and
+        Office logs for a minimum of 12 months
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.g
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1
+      ref_id: 4.1.g
+      description: Where possible, automate your entity’s response to threat intelligence information
+        received.
+      annotation: |-
+        WASOC guidance:
+        - [Security Event Collection Guidance](https://soc.cyber.wa.gov.au/guidelines/event-log-guidance/)
+        - [Baseline for Detection Coverage (MITRE ATT&CK)](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4
+      ref_id: '4.2'
+      name: Adverse Event Analysis
+      description: |-
+        Each entity must ensure that the likelihood and potential impact of an adverse event affecting their entity is well understood, by taking the following steps:
+
+        _An adverse event is an occurrence that indicates unauthorized access, a breach, a system failure or unexpected state which could threaten the confidentiality, integrity or availability of information systems. Events can be caused by malicious actors or unintentional errors such as misconfigurations._
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.a
+      description: |-
+        Facilitating the transfer of cyber security incident information from the entity SIEM to WASOC
+
+        i. The entity’s SIEM must connect to WASOC through direct integration\
+        ii. If direct integration is not possible, the entity must work with DGov to find an alternative arrangement to provide DGov with similar visibility over their networks and systems.
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.b
+      description: Identifying adverse events through characteristics such as attacks and compromises,
+        excessive resource utilisation, spikes in service use, behaviour pattern changes, billing spikes
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.c
+      description: Triaging events, categorising them and actioning the entity incident response playbook
+        within four hours of a suspected or confirmed incident
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.d
+      description: Reviewing adverse events at least every 24 hours within normal operational periods,
+        as a part of the entity’s standard operating procedures
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.e
+      description: Understanding the potential impact of adverse events on the entity and the WA government
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2
+      ref_id: 4.2.f
+      description: Sharing any threat intelligence with DGov within six hours of acquiring it via the
+        reporting portal [https://irp.dpc.wa.gov.au](https://irp.dpc.wa.gov.au). (In addition, you can
+        also phone 1800 922 923 (1800 WA CYBER) and/or email [cybersecurity@dpc.wa.gov.au](mailto:cybersecurity@dpc.wa.gov.au))
+      annotation: |-
+        Supporting resources:
+        - [WA Security Operations Centre - IRP](https://irp.dpc.wa.gov.au)
+
+        WASOC guidance:
+        - [Baseline for Security Operations](https://soc.cyber.wa.gov.au/baselines/security-operations/)
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      assessable: false
+      depth: 1
+      ref_id: '5'
+      name: Respond
+      description: Respond to an identified cyber security incident.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      ref_id: '5.1'
+      name: Incident Reporting
+      description: |-
+        Each entity must report any suspected or confirmed cyber security incidents to DGov within 6 hours of suspicion/ confirmation via the reporting portal [https://irp.dpc.wa.gov.au](https://irp.dpc.wa.gov.au). (In addition, you can also phone 1800 922 923 (1800 WA CYBER) and/or email [cybersecurity@dpc.wa.gov.au](mailto:cybersecurity@dpc.wa.gov.au))
+
+        For suspected incidents, DGov will assist with triaging to confirm or classify the incident.
+
+        Confirmed incidents are to be reported to ACSC within 12 hours of detection on Report | Cyber.gov.au.
+
+        For confirmed incidents, the reports must include the following information:
+
+        a. Type of incident\
+        b. Indicators of compromise, if known\
+        c. Tactics, Techniques and Procedures (according to [MITRE ATT&CK matrices](https://attack.mitre.org/matrices/enterprise/))\
+        d. Impact to agency and whether an Incident Response Plan/ playbooks have been activated\
+        e. Any other relevant information provided as it becomes known.
+
+        Any information provided to DGov regarding incident management will be treated in the strictest confidence.
+      annotation: |-
+        Supporting resources:
+        - [ACSC: Cybersecurity incident response planning: Practitioner guidance](https://www.cyber.gov.au/sites/default/files/2025-10/Cybersecurity%20incident%20response%20planning%20-%20Practitioner%20guidance%20%28December%202024%29.pdf)
+        - [CISA Cybersecurity Incident & Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf)
+        - [MITRE ATT&CK Data Sources](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Atlassian - How to create an incident response playbook](https://www.atlassian.com/incident-management/incident-response/how-to-create-an-incident-response-playbook)
+
+        WASOC guidance:
+        - [WA SOC Incident Reporting Portal (IRP)](https://soc.cyber.wa.gov.au/guidelines/incident-reporting/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      ref_id: '5.2'
+      name: Cyber Security Incident Management and Response Plan
+      description: 'Each entity must develop and exercise a cyber security incident management and response
+        plan, which:'
+      annotation: |-
+        Supporting resources:
+        - [ACSC: Cybersecurity incident response planning: Practitioner guidance](https://www.cyber.gov.au/sites/default/files/2025-10/Cybersecurity%20incident%20response%20planning%20-%20Practitioner%20guidance%20%28December%202024%29.pdf)
+        - [CISA Cybersecurity Incident & Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf)
+        - [MITRE ATT&CK Data Sources](https://soc.cyber.wa.gov.au/baselines/data-sources/)
+        - [Atlassian - How to create an incident response playbook](https://www.atlassian.com/incident-management/incident-response/how-to-create-an-incident-response-playbook)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.a
+      description: Is printed out and stored in a secure, but well-known and accessible location and readily
+        available to be executed in the event of a cyber security incident
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.b
+      description: Includes the requirement for the entity to triage incidents and follow the relevant
+        playbook within 4 hours of a suspected or confirmed incident
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.c
+      description: Includes the requirement to report confirmed or suspected cyber security incidents
+        to DGov within 6 hours of detection/suspicion, and to ACSC through ReportCyber within 12 hours
+        of confirmation.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.d
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.d
+      description: If the incident is reported verbally to either DGov or to ACSC within 6 hours the incident,
+        it must also be reported in writing within 48 hours of the verbal report via the reporting portal
+        [https://irp.dpc.wa.gov.au](https://irp.dpc.wa.gov.au). (In addition, you can also phone 1800
+        922 923 (1800 WA CYBER) and/or email [cybersecurity@dpc.wa.gov.au](mailto:cybersecurity@dpc.wa.gov.au))
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.e
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.e
+      description: Documents alignment with the WACSICF
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.f
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      ref_id: 5.2.f
+      description: Incorporates MITRE ATT&CK for ICS into incident response planning for Entities relying
+        on OT.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      ref_id: '5.3'
+      name: Incident Response Playbooks
+      description: In preparation for a cyber security incident, agencies must develop and maintain incident
+        response playbooks for the main types of cyber security incidents (Phishing, Data Breach (Theft),
+        Malware, Ransomware, Denial of Service) based on their entity environment and the WA threat landscape.
+      annotation: |-
+        Supporting resources:
+        - [ACSC: Cybersecurity incident response planning: Practitioner guidance](https://www.cyber.gov.au/sites/default/files/2025-10/Cybersecurity%20incident%20response%20planning%20-%20Practitioner%20guidance%20%28December%202024%29.pdf)
+        - [CISA Cybersecurity Incident & Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf)
+
+        WASOC guidance:
+        - [Cyber Security Playbooks](https://soc.cyber.wa.gov.au/guidelines/playbooks/)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      ref_id: '5.4'
+      name: Cyber Security Exercises and Testing
+      description: Each entity must perform annual cyber security incident response exercises and testing.
+      annotation: |-
+        Supporting resources:
+        - [NIST SP 1800-26 Data Integrity: Detecting and Responding to Ransomware and Other Destructive Events](https://csrc.nist.gov/pubs/sp/1800/26/final)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5
+      ref_id: '5.5'
+      name: Government Ransomware Position
+      description: |-
+        The Western Australian Government does not support the payment of ransom.
+
+        Any ransom demands related to cyber incidents should be reported immediately via the reporting portal [https://irp.dpc.wa.gov.au](https://irp.dpc.wa.gov.au). (In addition, you can also phone 1800 922 923 (1800 WA CYBER) and/or email [cybersecurity@dpc.wa.gov.au](mailto:cybersecurity@dpc.wa.gov.au))
+
+        In the event of a ransomware attack, DGov will assist in determining next steps including involving the WA Police Force. All entities must report ransom requests to DGov immediately.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6
+      assessable: false
+      depth: 1
+      ref_id: '6'
+      name: Recover
+      description: Recover from the impact of a cyber security incident and restore capability, services
+        and information.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6
+      ref_id: '6.1'
+      name: Capability to Restore Services and Information
+      description: Each entity must have the capability to recover and restore their services and information
+        in the event of a disruption caused by a cyber security incident, within the timeframes defined
+        by the entity’s Business Continuity Plan (BCP), Disaster Recovery Plan (DRP) and Cyber Security
+        Incident Response Plan (CIRP).
+      annotation: |-
+        Supporting resources:
+        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.a
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
+      ref_id: 6.1.a
+      description: Entities must maintain Disaster Recovery Plans and procedures for their critical (“crown
+        jewels”) systems and information
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.b
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
+      ref_id: 6.1.b
+      description: Entities must test Disaster Recovery Plans annually, with results reported to DGov
+        through the Annual Implementation Report
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.c
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1
+      ref_id: 6.1.c
+      description: Ensure recovery capability aligns with BCP/DRP/CIRP timeframes.
+    - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6
+      ref_id: '6.2'
+      name: Response Lessons Learned
+      description: |-
+        Following a significant cyber security incident or cyber crisis and once response is complete, each entity must review response lessons learned and create a Post Incident Review (PIR) report. The PIR must be shared with DGov within 20 working days from the date the entity’s cyber incident response is completed.
+
+        Where appropriate, its findings should inform a review of the entity’s Business Continuity and Disaster Recovery Plan as well as future programs of work documented within the entity’s cyber security governance.
+      annotation: |-
+        Supporting resources:
+        - [Governing Through a Cyber Crisis - Cyber Incident Response and Recovery for Australian Directors](https://www.aicd.com.au/risk-management/framework/cyber-security/governing-through-a-cyber-crisis-cyber-incident-response-and-recovery-for-australian-directors.html)
