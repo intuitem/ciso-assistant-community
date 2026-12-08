@@ -4929,6 +4929,7 @@
 	"resetSecret": "Reset secret",
 	"createWebhookEndpoint": "Create webhook endpoint",
 	"loginFailed": "Login failed",
+	"export": "Export",
 	"reports": "Reports",
 	"reportsDescription": "Generate and manage custom reports based on your data",
 	"doraSpecific": "DORA specific",

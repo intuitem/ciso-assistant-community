@@ -960,6 +960,8 @@ class RiskAssessmentImportExportSerializer(BaseModelSerializer):
             "status",
             "observation",
             "risk_matrix",
+            "risk_tolerance",
+            "is_locked",
             "ebios_rm_study",
             "created_at",
             "updated_at",
@@ -1478,6 +1480,16 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "reference_link",
             "security_objectives",
             "disaster_recovery_objectives",
+            "security_capabilities",
+            "recovery_capabilities",
+            "business_value",
+            "is_business_function",
+            "observation",
+            "ref_id",
+            "dora_licenced_activity",
+            "dora_criticality_assessment",
+            "dora_criticality_justification",
+            "dora_discontinuing_impact",
             "parent_assets",
             "asset_class",
             "lifecycle_stage",
@@ -1827,6 +1839,9 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
     risk_origin = serializers.SlugRelatedField(
         slug_field="name", read_only=True, many=False
     )
+    antecedent_scenarios = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
 
     class Meta:
         model = RiskScenario
@@ -1842,6 +1857,10 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "assets",
             "existing_applied_controls",
             "applied_controls",
+            "antecedent_scenarios",
+            "existing_controls",
+            "inherent_proba",
+            "inherent_impact",
             "current_proba",
             "current_impact",
             "residual_proba",
@@ -2486,6 +2505,7 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     objectives = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = AppliedControl
@@ -2508,8 +2528,11 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
             "effort",
             "control_impact",
             "cost",
+            "progress_field",
+            "observation",
             "evidences",
             "objectives",
+            "assets",
         ]
 
 
@@ -3961,6 +3984,7 @@ class EvidenceImportExportSerializer(BaseModelSerializer):
         model = Evidence
         fields = [
             "folder",
+            "ref_id",
             "name",
             "description",
             "created_at",
@@ -5017,6 +5041,7 @@ class ComplianceAssessmentWriteSerializer(
 class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
     framework = serializers.SlugRelatedField(slug_field="urn", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
+    assets = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
 
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     perimeter = HashSlugRelatedField(slug_field="pk", read_only=True)
@@ -5051,7 +5076,9 @@ class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
             "target_score",
             "anchor_na_to_target",
             "field_visibility",
+            "is_locked",
             "evidences",
+            "assets",
             "created_at",
             "updated_at",
         ]
@@ -6222,6 +6249,11 @@ class FindingsAssessmentImportExportSerializer(BaseModelSerializer):
             "eta",
             "due_date",
             "reported_at",
+            "start_date",
+            "objectives",
+            "budget",
+            "expenses",
+            "reference_link",
             "observation",
             "category",
             "is_locked",
@@ -6257,6 +6289,7 @@ class FindingImportExportSerializer(BaseModelSerializer):
             "status",
             "priority",
             "observation",
+            "recommendation",
             "eta",
             "due_date",
             "folder",
@@ -6304,6 +6337,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
     requirement_assessments = HashSlugRelatedField(
         slug_field="pk", read_only=True, many=True
     )
+    evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = SecurityException
@@ -6322,6 +6356,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
             "vulnerabilities",
             "risk_scenarios",
             "requirement_assessments",
+            "evidences",
             "created_at",
             "updated_at",
         ]
@@ -6333,6 +6368,10 @@ class IncidentImportExportSerializer(BaseModelSerializer):
     assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     entities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     vulnerabilities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    applied_controls = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    qualifications = serializers.SlugRelatedField(
+        slug_field="name", read_only=True, many=True
+    )
 
     class Meta:
         model = Incident
@@ -6362,6 +6401,8 @@ class IncidentImportExportSerializer(BaseModelSerializer):
             "assets",
             "entities",
             "vulnerabilities",
+            "applied_controls",
+            "qualifications",
             "created_at",
             "updated_at",
         ]

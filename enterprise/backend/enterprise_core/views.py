@@ -1462,7 +1462,7 @@ class ObjectAuditTrailView(APIView):
                 {
                     "id": entry.id,
                     "cid": entry.cid or None,
-                    "action": entry.get_action_display(),
+                    "action": _format_log_action(entry.action),
                     "actor": (entry.additional_data or {}).get("user_email")
                     or (entry.actor.email if entry.actor else None),
                     "timestamp": entry.timestamp,
