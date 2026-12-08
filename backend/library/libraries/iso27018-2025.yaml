@@ -7,9 +7,9 @@ description: "Outline of ISO/IEC 27018:2025 \u2014 guidance for public cloud ser
   \ acting as PII processors on the ISO/IEC 27002:2022 controls (clauses 5 to 8). Annex A\
   \ adds the public cloud PII processor extended control set, grouped by ISO/IEC 29100 privacy\
   \ principle.\nClause numbers and titles follow the official table of contents; Annex A titles\
-  \ follow the 2019 edition's table of contents, whose numbering the 2025 edition keeps. Control\
-  \ descriptions are unofficial intuitem summaries written from public sources, not ISO text.\n\
-  You can purchase the standard for full details."
+  \ follow the 2025 edition's draft (FDIS) table of contents. Control descriptions are unofficial\
+  \ intuitem summaries written from public sources, not ISO text.\nYou can purchase the standard\
+  \ for full details."
 copyright: ISO - You can purchase the standard for full details.
 version: 1
 publication_date: '2026-12-01'
@@ -25,9 +25,9 @@ objects:
       \ acting as PII processors on the ISO/IEC 27002:2022 controls (clauses 5 to 8). Annex\
       \ A adds the public cloud PII processor extended control set, grouped by ISO/IEC 29100\
       \ privacy principle.\nClause numbers and titles follow the official table of contents;\
-      \ Annex A titles follow the 2019 edition's table of contents, whose numbering the 2025\
-      \ edition keeps. Control descriptions are unofficial intuitem summaries written from\
-      \ public sources, not ISO text.\nYou can purchase the standard for full details."
+      \ Annex A titles follow the 2025 edition's draft (FDIS) table of contents. Control descriptions\
+      \ are unofficial intuitem summaries written from public sources, not ISO text.\nYou\
+      \ can purchase the standard for full details."
     min_score: 0
     max_score: 5
     scores_definition:
@@ -88,8 +88,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
       ref_id: '5.3'
       name: Segregation of duties
-      description: Separate duties so that no single person can access and alter customer
-        PII processing without oversight.
+      description: Segregate conflicting duties and areas of responsibility to reduce the
+        risk of error, fraud and bypassed controls.
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:5.4
@@ -98,8 +98,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
       ref_id: '5.4'
       name: Management responsibilities
-      description: Management makes sure staff apply the PII protection obligations agreed
-        with customers.
+      description: Management requires all personnel to apply information security in line
+        with the established policies and procedures.
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:5.5
@@ -108,8 +108,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
       ref_id: '5.5'
       name: Contact with authorities
-      description: Know which supervisory authorities apply where PII is processed and how
-        their requests are handled.
+      description: Establish and maintain contact with relevant authorities.
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:5.6
@@ -118,8 +117,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
       ref_id: '5.6'
       name: Contact with special interest groups
-      description: Follow privacy and data protection communities to keep up with changes
-        in PII protection practice.
+      description: Maintain contact with special interest groups and professional security
+        forums.
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:5.7
@@ -128,7 +127,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
       ref_id: '5.7'
       name: Threat intelligence
-      description: Use threat intelligence on threats targeting PII in cloud environments.
+      description: Collect and analyse information about information security threats to produce
+        threat intelligence.
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:5.8
@@ -626,8 +626,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
       ref_id: '7.14'
       name: Secure disposal or re-use of equipment
-      description: Erase PII securely before equipment is reused or disposed of (see A.11.7
-        and A.11.13).
+      description: Erase PII securely before equipment is reused or disposed of (see A.11.13).
       implementation_groups:
       - iso27002
     - urn: urn:intuitem:risk:req_node:iso27018-2025:8
@@ -1101,7 +1100,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
       ref_id: A.11.3
       name: Control and logging of data restoration
-      description: 'Log data restorations: who restored which data and when.'
+      description: 'Follow a procedure that limits data restoration to authorized people,
+        and log restorations: who restored which data and when.'
       implementation_groups:
       - annex_a
     - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.4
@@ -1119,8 +1119,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
       ref_id: A.11.5
       name: Use of unencrypted portable storage media and devices
-      description: Avoid unencrypted portable media and devices for PII, or justify and protect
-        their use.
+      description: Do not use portable media or devices that cannot encrypt PII unless this
+        is unavoidable, and document any such use.
       implementation_groups:
       - annex_a
     - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.6
@@ -1155,9 +1155,8 @@ objects:
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
       ref_id: A.11.9
-      name: Records of authorized users
-      description: Keep a current record of the users authorized to access systems processing
-        PII.
+      name: User ID management
+      description: Do not reassign deactivated or expired user IDs to other people.
       implementation_groups:
       - annex_a
     - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.10
@@ -1165,8 +1164,9 @@ objects:
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
       ref_id: A.11.10
-      name: User ID management
-      description: Do not reassign deactivated or expired user IDs to other people.
+      name: Records of authorized users
+      description: Keep a current record of the users authorized to access systems processing
+        PII.
       implementation_groups:
       - annex_a
     - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.11
@@ -1193,8 +1193,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
       ref_id: A.11.13
       name: Access to data on pre-used data storage space
-      description: Clear storage space before it is reassigned so that no customer can see
-        another's data.
+      description: Make sure no customer can see data left on storage space previously assigned
+        to another customer, for example by clearing it before reassignment.
       implementation_groups:
       - annex_a
     - urn: urn:intuitem:risk:req_node:iso27018-2025:a.12
