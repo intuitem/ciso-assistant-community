@@ -3444,8 +3444,8 @@
 	"builderFrameworkNameRequired": "Der Name des Referenzwerks ist erforderlich.",
 	"builderFrameworkNameTooLong": "Der Name des Referenzwerks ist {length} Zeichen lang (max. 200).",
 	"builderNodeNameTooLong": "Der Name überschreitet 200 Zeichen ({length}/200). Verschieben Sie langen Text in das Beschreibungsfeld.",
-	"builderRefIdTooLong": "„{label}\": ref_id ist {length} Zeichen lang (max. 100).",
-	"builderUrnTooLong": "„{label}\": URN ist {length} Zeichen lang (max. 255).",
+	"builderRefIdTooLong": "„{label}“: ref_id ist {length} Zeichen lang (max. 100).",
+	"builderUrnTooLong": "„{label}“: URN ist {length} Zeichen lang (max. 255).",
 	"builderUnsavedChangesNavigation": "Sie haben nicht gespeicherte Änderungen, die verloren gehen. Trotzdem verlassen?",
 	"fieldVisibility": "Feldsichtbarkeit",
 	"fieldVisibilityHelpText": "Steuern Sie, welche Felder jede Rolle sehen und bearbeiten kann.",
@@ -8414,8 +8414,8 @@
 	"ssoEmailVerificationClaimMissing": "Ihr Identitätsanbieter hat Ihre E-Mail-Adresse nicht bestätigt. Bitte kontaktieren Sie Ihren Administrator.",
 	"oidcTrustEmailWithoutVerifiedClaim": "Dieser Identitätsanbieter meldet nicht, ob E-Mail-Adressen verifiziert sind",
 	"oidcTrustEmailWithoutVerifiedClaimHelpText": "Aktivieren Sie diese Option, wenn Ihr Identitätsanbieter nicht mitteilt, ob eine E-Mail-Adresse verifiziert ist. Das ist bei Microsoft Entra ID meist der Fall, sofern es nicht so eingerichtet ist, dass es den Claim xms_edov liefert. Ist diese Option aktiv, vertraut CISO Assistant der vom Anbieter gelieferten E-Mail-Adresse, deshalb dürfen Benutzer sie nicht selbst wählen oder ändern. Lassen Sie die Option deaktiviert, wenn der Anbieter den Verifizierungsstatus meldet, wie es Keycloak, Okta, Google und Auth0 tun.",
-	"prereadDescription": "Für ein Audit nach ISO/IEC 27001:2022: was der Zertifizierungsauditor je Anforderung fragt, anfordert, in Stichproben prüft und wen er befragt – abgeglichen mit den bereits verknüpften Nachweisen. Liste der Nachweisanforderungen und Interviewplan inklusive.",
-	"prereadIntro": "Seien Sie dem Zertifizierungsauditor einen Schritt voraus. Je Anforderung: was er fragt, welche Aufzeichnungen er anfordert, wie er Stichproben zieht und wen er befragt – abgeglichen mit den Nachweisen, die bereits im Audit liegen.",
+	"prereadDescription": "Für ein Audit nach ISO/IEC 27001:2022: was der Zertifizierungsauditor je Anforderung fragt, anfordert, in Stichproben prüft und wen er befragt, abgeglichen mit den bereits verknüpften Nachweisen. Liste der Nachweisanfragen und Interviewplan inklusive.",
+	"prereadIntro": "Seien Sie dem Zertifizierungsauditor einen Schritt voraus. Je Anforderung: was er fragt, welche Aufzeichnungen er anfordert, wie er Stichproben zieht und wen er befragt, abgeglichen mit den Nachweisen, die bereits im Audit liegen.",
 	"prereadNoAudit": "Noch kein Audit nach ISO/IEC 27001:2022 sichtbar. Audits auf einer Kopie der Norm mit denselben Anforderungsnummern erscheinen hier ebenfalls.",
 	"prereadByNumberHint": "Der Leitfaden wird über die Anforderungsnummer zugeordnet",
 	"prereadPartialHint": "Der Leitfaden deckt einen Teil dieses Frameworks ab; öffnen Sie das Audit, um ihn anzuwenden",
@@ -8426,7 +8426,7 @@
 	"prereadVerdictExcluded": "Nicht im Geltungsbereich: Der Auditor fragt trotzdem nach dem Grund, halten Sie ihn bereit.",
 	"prereadVerdictNoGuidance": "Für diese Anforderung gibt es noch keinen Auditor-Leitfaden.",
 	"prereadApplyAnyway": "Leitfaden trotzdem anwenden",
-	"prereadProjected": "Leitfaden ISO/IEC 27001:2022 über die Anforderungsnummer angewendet: {matched} von {total} Anforderungen zugeordnet.",
+	"prereadProjected": "Leitfaden ISO/IEC 27001:2022 anhand der Anforderungsnummer zugeordnet: {matched} von {total} Anforderungen.",
 	"prereadLettered": "Unterpunkte mit Buchstaben nutzen den Leitfaden des übergeordneten Punkts.",
 	"prereadOpenInAuditHint": "Diese Anforderung im Audit bearbeiten. „Abbrechen“ bringt Sie hierher zurück.",
 	"prereadQualityFindings": [
@@ -8491,7 +8491,7 @@
 	],
 	"prereadTodoAssess": "Halten Sie im Audit fest, ob diese Anforderung erfüllt ist.",
 	"prereadTodoJustify": "Schreiben Sie auf, warum diese Anforderung für Sie nicht gilt.",
-	"prereadTodoRehearse": "Lesen Sie die Fragen, die der Auditor stellen wird, damit niemand überrumpelt wird.",
+	"prereadTodoRehearse": "Lesen Sie die Fragen, die der Auditor stellen wird, damit niemand unvorbereitet ist.",
 	"prereadPickHint": "Verknüpft ihn mit dieser Anforderung und ordnet ihn dieser Anfrage zu",
 	"prereadHiddenUnusable": "Zählt nicht (abgelehnt, abgelaufen oder fehlend)",
 	"prereadTodoExpiresBeforeAudit": "Ein unten aufgeführter Nachweis läuft vor dem Auditdatum ab: Erneuern Sie ihn bis dahin.",
@@ -8505,7 +8505,7 @@
 			"selectors": ["countPlural"]
 		}
 	],
-	"prereadReadOnly": "Nur Lesen: Sie können die Vorbereitung verfolgen, Änderungen nehmen jedoch Personen vor, die dieses Audit bearbeiten dürfen.",
+	"prereadReadOnly": "Schreibgeschützt: Sie können die Vorbereitung verfolgen, Änderungen nehmen jedoch Personen vor, die dieses Audit bearbeiten dürfen.",
 	"prereadStageField": "Vorzubereitende Stufe",
 	"prereadStartSessions": [
 		{
@@ -8535,8 +8535,8 @@
 	"lbMappingGenerateReverse": "Umgekehrten Satz erzeugen",
 	"lbMappingAcceptOne": "Vorschlag übernehmen",
 	"lbMappingLegendChained": "über ein anderes Framework verkettet",
-	"lbMappingIssuesOnly": "Nur Auffälligkeiten",
-	"lbMappingIssuesSummary": "{count} Konsistenzauffälligkeit(en)",
+	"lbMappingIssuesOnly": "Nur Probleme",
+	"lbMappingIssuesSummary": "{count} Konsistenzproblem(e)",
 	"lbMappingAcceptSuggestion": "Vorschlag übernehmen",
 	"initialVersion": "Ausgangsversion",
 	"initialVersionHelpText": "Nummer der ersten Revision, etwa um die Versionshistorie eines bestehenden Dokuments fortzuführen.",
@@ -8546,6 +8546,6 @@
 	"showLateControls": "Nur verspätete Maßnahmen anzeigen",
 	"showAllControls": "Alle Maßnahmen anzeigen",
 	"resetStatus": "Status zurücksetzen",
-	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren Kinder und so weiter.",
+	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren untergeordnete Knoten und so weiter.",
 	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
 }
