@@ -37,7 +37,7 @@ In case of issues (unsupported shell, windows, etc.) here are the steps to consi
 
 3. restart the compose and let it handle the migration&#x20;
 
-`docker compose up -d`
+`docker compose up -d` (with Podman, e.g. `podman-compose up -d`)
 
 ## Edge cases
 
