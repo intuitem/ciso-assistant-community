@@ -271,7 +271,11 @@ export async function uploadAttachment(file: File) {
 	}
 }
 
-async function streamResponse(userMessage: string, documentIds: string[] = []) {
+async function streamResponse(
+	userMessage: string,
+	documentIds: string[] = [],
+	rehearsal?: RehearsalStart
+) {
 	isTyping = true;
 	let sid: string | null = null;
 
@@ -292,7 +296,8 @@ async function streamResponse(userMessage: string, documentIds: string[] = []) {
 			body: JSON.stringify({
 				content: userMessage,
 				...(currentPageContext && { page_context: currentPageContext }),
-				...(documentIds.length && { document_ids: documentIds })
+				...(documentIds.length && { document_ids: documentIds }),
+				...(rehearsal && { rehearsal })
 			}),
 			signal: abortController.signal
 		});
@@ -600,6 +605,23 @@ export function sendMessage(text: string) {
 	removePendingAttachment();
 	saveState();
 	streamResponse(content, attachment ? [attachment.id] : []);
+}
+
+/** The coach on one requirement, or the mock auditor on a list of questions. */
+export type RehearsalStart =
+	| { persona: 'coach'; requirement_assessment: string }
+	| {
+			persona: 'auditor';
+			queue: { requirement_assessment: string; question: string }[];
+	  };
+
+/** Rehearse on the auditor pre-read in a new conversation. */
+export function startRehearsal(start: RehearsalStart, text: string) {
+	startNewSession();
+	openChat();
+	messages.push({ id: generateId(), role: 'user', content: text, timestamp: new Date() });
+	saveState();
+	streamResponse(text, [], start);
 }
 
 export function retryLastMessage() {

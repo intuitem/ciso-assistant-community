@@ -123,7 +123,58 @@ export interface Preparation {
 			attendees: ActorRef[];
 		}
 	>;
+	rehearsals?: Rehearsal[];
 }
+
+export type Verdict = 'solid' | 'shaky' | 'nc_risk';
+
+/** The last run of one guide question with a coach or a mock auditor. */
+export interface Rehearsal {
+	guide: string;
+	entry: string;
+	question: string;
+	persona: 'coach' | 'auditor';
+	verdict: Verdict | '';
+	notes: string;
+	mine: boolean;
+	created_at: string;
+}
+
+export const VERDICTS: Record<Verdict, string> = lazy({
+	solid: m.prereadRunSolid,
+	shaky: m.prereadRunShaky,
+	nc_risk: m.prereadRunNcRisk
+});
+
+export const lastRun = (
+	runs: Rehearsal[],
+	item: PrereadItem,
+	question: string,
+	persona: Rehearsal['persona']
+) => runs.find((r) => r.entry === keyOf(item) && r.question === question && r.persona === persona);
+
+/** Questions whose last mock-auditor verdict is solid; passed when all are. */
+export function gate(runs: Rehearsal[], item: PrereadItem) {
+	const questions = item.guidance?.questions ?? [];
+	const solid = questions.filter(
+		(q) => lastRun(runs, item, q.id, 'auditor')?.verdict === 'solid'
+	).length;
+	return {
+		solid,
+		total: questions.length,
+		passed: !!questions.length && solid === questions.length
+	};
+}
+
+/** A mock interview: questions not yet answered solidly, in session order, `max` at most. */
+export const interviewQueue = (runs: Rehearsal[], items: PrereadItem[], max = 8) =>
+	items
+		.flatMap((item) =>
+			(item.guidance?.questions ?? [])
+				.filter((q) => lastRun(runs, item, q.id, 'auditor')?.verdict !== 'solid')
+				.map((q) => ({ requirement_assessment: item.id, question: q.id }))
+		)
+		.slice(0, max);
 
 export const PEOPLE: Record<string, string> = lazy({
 	top: m.prereadRoleTop,

@@ -25,6 +25,7 @@ from core.models import (
     AuditPreparationRole,
     AuditPreparationSession,
     AuditPreparationSetAside,
+    AuditRehearsal,
     ComplianceAssessment,
     Evidence,
     EvidenceRequestLink,
@@ -347,7 +348,9 @@ def auditor_preread(compliance_assessment, user, forced_guide=None) -> dict:
     prep = (
         AuditPreparation.objects.filter(compliance_assessment=compliance_assessment)
         .select_related("certification_body")
-        .prefetch_related("set_asides", "roles__actors", "sessions__attendees")
+        .prefetch_related(
+            "set_asides", "roles__actors", "sessions__attendees", "rehearsals"
+        )
         .first()
     )
     fit = resolve_guide(framework, forced_guide or (prep and prep.guide) or None)
@@ -778,7 +781,30 @@ def _preparation_payload(prep, user) -> dict | None:
             }
             for s, named in sessions.items()
         },
+        "rehearsals": _latest_rehearsals(prep, user),
     }
+
+
+def _latest_rehearsals(prep, user) -> list:
+    """The last run of each question per persona, newest first."""
+    seen, out = set(), []
+    for r in prep.rehearsals.all():
+        if (key := (r.guide, r.entry, r.question, r.persona)) in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                "guide": r.guide,
+                "entry": r.entry,
+                "question": r.question,
+                "persona": r.persona,
+                "verdict": r.verdict,
+                "notes": r.notes,
+                "mine": r.created_by_id == user.id,
+                "created_at": r.created_at,
+            }
+        )
+    return out
 
 
 def _previous_set_asides(compliance_assessment, guide, user) -> list:
@@ -821,9 +847,9 @@ def _guide_summary(fit) -> dict:
 PAIRING_ERRORS = ("unknownRequirementAssessment", "unknownRequest", "unknownEvidence")
 
 
-def _guide_request(compliance_assessment, data, forced_guide=None):
-    """(requirement assessment, guide fit, entry key, request) named by `data`,
-    or an error code from PAIRING_ERRORS. Observations cannot be filed."""
+def _guide_entry(compliance_assessment, data, forced_guide=None):
+    """(requirement assessment, guide fit, entry key, entry) named by `data`,
+    or an error code from PAIRING_ERRORS."""
     ra = compliance_assessment.requirement_assessments.filter(
         id=data.get("requirement_assessment")
     ).first()
@@ -835,6 +861,16 @@ def _guide_request(compliance_assessment, data, forced_guide=None):
     )
     key = fit and fit["applies"] and fit["mapping"].get(ra.requirement_id)
     entry = key and load_audit_guides()[fit["guide"]].get(key)
+    return ra, fit, key, entry
+
+
+def _guide_request(compliance_assessment, data, forced_guide=None):
+    """(requirement assessment, guide fit, entry key, request) named by `data`,
+    or an error code from PAIRING_ERRORS. Observations cannot be filed."""
+    found = _guide_entry(compliance_assessment, data, forced_guide)
+    if isinstance(found, str):
+        return found
+    ra, fit, key, entry = found
     request = next(
         (
             r
@@ -848,7 +884,13 @@ def _guide_request(compliance_assessment, data, forced_guide=None):
     return ra, fit, key, request
 
 
-PREPARATION_ERRORS = ("invalidField", "unknownObject", "reasonRequired")
+PREPARATION_ERRORS = (
+    "invalidField",
+    "unknownObject",
+    "reasonRequired",
+    "unknownQuestion",
+    "verdictRequired",
+)
 
 
 class _Rejected(Exception):
@@ -881,6 +923,7 @@ def update_preparation(compliance_assessment, user, data) -> str | None:
 
     `data` holds one of: "fields" (stage, dates, certification body, auditors,
     guide), "set_aside" (requirement_assessment, request, reason, remove),
+    "rehearsal" (requirement_assessment, question, persona, verdict, notes),
     "carry_over" (take the previous preparation's set-asides), "role" (role,
     actors) or "session" (session, date, times, location, attendees). Returns
     None, or a code from PREPARATION_ERRORS / PAIRING_ERRORS. The caller has
@@ -977,6 +1020,36 @@ def update_preparation(compliance_assessment, user, data) -> str | None:
                         request=a["request"],
                         defaults={"reason": a["reason"], "created_by": user},
                     )
+            elif "rehearsal" in data:
+                rehearsal = data["rehearsal"] or {}
+                found = _guide_entry(compliance_assessment, rehearsal)
+                if isinstance(found, str):
+                    raise _Rejected(found)
+                _ra, fit, key, entry = found
+                question = rehearsal.get("question") or ""
+                persona = rehearsal.get("persona")
+                whole = not question and persona == AuditRehearsal.Persona.COACH
+                if not whole and not any(
+                    q["id"] == question for q in (entry or {}).get("questions", [])
+                ):
+                    raise _Rejected(PREPARATION_ERRORS[3])
+                verdict = rehearsal.get("verdict") or ""
+                if persona == AuditRehearsal.Persona.AUDITOR and not verdict:
+                    raise _Rejected(PREPARATION_ERRORS[4])
+                row = AuditRehearsal(
+                    preparation=prep,
+                    guide=fit["guide"],
+                    entry=key,
+                    question=question,
+                    persona=persona,
+                    verdict=verdict
+                    if persona == AuditRehearsal.Persona.AUDITOR
+                    else "",
+                    notes=(rehearsal.get("notes") or "").strip(),
+                    created_by=user,
+                )
+                row.full_clean()
+                row.save()
             elif "role" in data:
                 role = data["role"] or {}
                 actors = _ids(Actor, role.get("actors"), user)

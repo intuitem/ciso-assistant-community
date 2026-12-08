@@ -522,6 +522,50 @@ def test_preparation_is_lazy_and_drives_readiness():
 
 
 @pytest.mark.django_db
+def test_rehearsals_keep_the_last_run_per_question_and_persona():
+    root = Folder.get_root_folder()
+    folder = Folder.objects.create(parent_folder=root, name="grill")
+    framework = Framework.objects.create(name="ISO", urn=ISO, folder=root)
+    RequirementNode.objects.create(
+        framework=framework,
+        urn="urn:intuitem:risk:req_node:iso27001-2022:a.5.18",
+        ref_id="A.5.18",
+        name="Access rights",
+        assessable=True,
+        folder=root,
+    )
+    audit = ComplianceAssessment.objects.create(
+        name="2027",
+        framework=framework,
+        perimeter=Perimeter.objects.create(name="p", folder=folder),
+        folder=folder,
+    )
+    audit.create_requirement_assessments()
+    ra = audit.requirement_assessments.get()
+    user = User.objects.create_superuser(email="grill@test.local", password="x")
+
+    def rehearse(**kw):
+        return update_preparation(audit, user, {"rehearsal": {"requirement_assessment": ra.id, **kw}})  # fmt: skip
+
+    assert rehearse(question="q9", persona="coach") == "unknownQuestion"
+    assert rehearse(question="q3", persona="auditor") == "verdictRequired"
+    assert rehearse(question="q3", persona="auditor", verdict="nope") == "invalidField"
+    assert rehearse(question="q3", persona="judge", verdict="solid") == "invalidField"
+    assert not AuditPreparation.objects.exists()
+
+    assert rehearse(question="q3", persona="coach", notes="Bring the disable log", verdict="solid") is None  # fmt: skip
+    assert rehearse(question="q3", persona="auditor", verdict="nc_risk", notes="No revocation trail") is None  # fmt: skip
+    assert rehearse(question="q3", persona="auditor", verdict="solid") is None
+
+    runs = auditor_preread(audit, user)["preparation"]["rehearsals"]
+    assert [(r["persona"], r["verdict"], r["notes"]) for r in runs] == [
+        ("auditor", "solid", ""),
+        ("coach", "", "Bring the disable log"),
+    ]
+    assert all(r["entry"] == "a.5.18" and r["mine"] for r in runs)
+
+
+@pytest.mark.django_db
 def test_hidden_participants_are_masked_and_survive_an_edit():
     """A reader who may not view the certification body or an actor gets {} in
     its place, like in the audit API, and an edit of theirs does not remove it."""
@@ -1026,3 +1070,30 @@ def test_non_text_translation_falls_back_to_english():
 
     item = {"questions": [{"id": "q1", "text": "Show me."}]}
     assert _localized(item, {"q1": {"text": "x"}})["questions"][0]["text"] == "Show me."
+
+
+@pytest.mark.django_db
+def test_seed_command_produces_the_expected_readiness(tmp_path, settings):
+    from django.core.management import call_command
+
+    from core.management.commands.populate_auditor_preread import CASES
+
+    settings.MEDIA_ROOT = tmp_path
+    root = Folder.get_root_folder()
+    framework = Framework.objects.create(name="ISO", urn=ISO, folder=root)
+    for case in CASES:
+        RequirementNode.objects.create(
+            framework=framework,
+            urn=f"urn:intuitem:risk:req_node:iso27001-2022:{case.ref_id.lower()}",
+            ref_id=case.ref_id,
+            name=case.ref_id,
+            assessable=True,
+            folder=root,
+        )
+    admin = User.objects.create_superuser(email="seed@test.local", password="x")
+    call_command("populate_auditor_preread", "--fresh")
+    audit = ComplianceAssessment.objects.get(name="GRILL-ISO 27001 surveillance")
+    payload = auditor_preread(audit, admin)
+    got = {i["ref_id"]: (i["readiness"], i["reasons"]) for i in payload["items"]}
+    assert {r: got[r][0] for r in got} == {c.ref_id: c.readiness for c in CASES}, got
+    assert len(payload["preparation"]["rehearsals"]) == 4

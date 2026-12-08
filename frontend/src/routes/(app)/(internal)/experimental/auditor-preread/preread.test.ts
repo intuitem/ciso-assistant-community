@@ -5,7 +5,10 @@ import {
 	sectionOf,
 	requestListTsv,
 	sessionPlan,
-	type PrereadItem
+	gate,
+	interviewQueue,
+	type PrereadItem,
+	type Rehearsal
 } from './preread';
 
 const item = (ref: string, readiness: PrereadItem['readiness'], who: string[]): PrereadItem => ({
@@ -157,5 +160,49 @@ describe('set-aside requests', () => {
 		expect(requestList([i])).toHaveLength(1);
 		i.set_aside = { r1: { reason: 'No development' } };
 		expect(requestList([i])).toHaveLength(0);
+	});
+});
+
+describe('rehearsal gate', () => {
+	const run = (question: string, persona: Rehearsal['persona'], verdict: Rehearsal['verdict']) =>
+		({
+			guide: 'g',
+			entry: 'a.5.18',
+			question,
+			persona,
+			verdict,
+			notes: '',
+			mine: true,
+			created_at: ''
+		}) as Rehearsal;
+	const a518 = {
+		...item('A.5.18', 'weak', ['iam']),
+		guidance: {
+			...item('A.5.18', 'weak', ['iam']).guidance!,
+			questions: [
+				{ id: 'q1', stage: 1 as const, text: 'a' },
+				{ id: 'q3', stage: 2 as const, text: 'b' }
+			]
+		}
+	};
+
+	it('passes only when every question has a solid auditor verdict', () => {
+		expect(gate([], a518)).toEqual({ solid: 0, total: 2, passed: false });
+		// the latest run comes first; a coach run never counts
+		const runs = [
+			run('q1', 'auditor', 'solid'),
+			run('q3', 'coach', ''),
+			run('q3', 'auditor', 'shaky')
+		];
+		expect(gate(runs, a518)).toEqual({ solid: 1, total: 2, passed: false });
+		expect(gate([run('q3', 'auditor', 'solid'), ...runs], a518).passed).toBe(true);
+	});
+
+	it('queues the questions not yet answered solidly, up to the cap', () => {
+		const runs = [run('q1', 'auditor', 'solid'), run('q3', 'auditor', 'shaky')];
+		expect(interviewQueue(runs, [a518])).toEqual([
+			{ requirement_assessment: a518.id, question: 'q3' }
+		]);
+		expect(interviewQueue([], [a518, a518], 3)).toHaveLength(3);
 	});
 });
