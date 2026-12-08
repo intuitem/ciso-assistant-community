@@ -427,28 +427,28 @@ objects:
       name: Encabezado
       description: 'El gerente de la estructura organizacional de ciberseguridad de las prestadoras de servicio acceso a internet y prestadoras de infraestructura activa debe mantener una comunicación continua con la Dirección de Ciberseguridad, Comercio Electrónico y Firma Digital del INDOTEL para el tratamiento de temas como:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.a
-      assessable: true
+      assessable: false
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.a
       name: lit. a)
       description: Seguimiento a los planes de mejoras;
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.b
-      assessable: true
+      assessable: false
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.b
       name: lit. b)
       description: Intercambio de información e inteligencia sobre ciberseguridad;
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.c
-      assessable: true
+      assessable: false
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.c
       name: lit. c)
       description: Esfuerzos en conjunto orientados a la promoción de una cultura de ciberseguridad; y
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.d
-      assessable: true
+      assessable: false
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.d
@@ -2093,6 +2093,7 @@ objects:
         - Disponibilidad red acceso datos.
         - Disponibilidad red core móvil.
         - Disponibilidad red acceso móvil.
+
         Formula de disponibilidad:
         %Disponibilidad = 100 * (TTS − TIS) / TTS
         TTS: Tiempo Total del Servicio (segundos)
