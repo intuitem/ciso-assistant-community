@@ -308,12 +308,14 @@ class EntityAssessmentImportExportSerializer(BaseModelSerializer):
         # authors / reviewers / representatives are User/Actor relations that
         # are not part of a domain export, so they are intentionally omitted.
         fields = [
+            "ref_id",
             "name",
             "description",
             "folder",
             "perimeter",
             "version",
             "status",
+            "is_locked",
             "observation",
             "eta",
             "due_date",

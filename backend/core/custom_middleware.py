@@ -3,10 +3,13 @@ from typing import Optional
 import ipaddress
 
 from auditlog import middleware
-from auditlog.cid import correlation_id, set_cid
+from auditlog.cid import correlation_id, get_cid, set_cid
 from auditlog.context import set_extra_data
 from django.utils.functional import SimpleLazyObject
 from django.http import HttpRequest
+import structlog
+
+logger = structlog.get_logger(__name__)
 
 
 def parse_ip(
@@ -86,4 +89,102 @@ class AuditlogMiddleware(middleware.AuditlogMiddleware):
             context_data["remote_addr"] = client_ip
 
         with set_extra_data(context_data=context_data):
-            return self.get_response(request)
+            response = self.get_response(request)
+            if _is_export(request, response):
+                try:
+                    _log_export(request)
+                except Exception as e:
+                    # A missing trail must not cost the user the file.
+                    logger.error("Export audit logging failed", error=e, exc_info=True)
+            return response
+
+
+QUERY_MAX_LENGTH = 2000
+
+# Plain file serving (evidence, documents, images, templates): not an export.
+FILE_SERVING_VIEWS = frozenset(
+    {
+        "attachment",
+        "file",
+        "serve_image",
+        "excel_template",
+        "download_attachment",
+        "run_attachment",
+        "download_file",
+        "download_default",
+        "import-template",
+        "download_saml_cert",
+    }
+)
+# Some exports leave Content-Disposition to the SvelteKit proxy.
+EXPORT_CONTENT_TYPES = frozenset(
+    {
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/pdf",
+        "application/zip",
+        "text/csv",
+        "text/markdown",
+    }
+)
+
+
+def _view_name(request) -> Optional[str]:
+    match = request.resolver_match
+    actions = getattr(match.func, "actions", None) or {}
+    return actions.get(request.method.lower()) or match.url_name
+
+
+def _is_export(request, response) -> bool:
+    if not 200 <= response.status_code < 300 or request.resolver_match is None:
+        return False
+    # Cheapest checks first: most responses are JSON and stop here.
+    if not (
+        response.get("Content-Disposition", "").startswith("attachment")
+        or response.get("Content-Type", "").split(";")[0] in EXPORT_CONTENT_TYPES
+    ):
+        return False
+    if _view_name(request) in FILE_SERVING_VIEWS:
+        return False
+    user = getattr(request, "user", None)
+    return user is not None and user.is_authenticated
+
+
+def _log_export(request):
+    from auditlog.models import LogEntry
+    from django.contrib.contenttypes.models import ContentType
+
+    from iam.models import Folder
+    from iam.signals import EXPORT_ACTION
+
+    match = request.resolver_match
+    view = getattr(match.func, "cls", None)
+    model = getattr(view, "model", None) or getattr(
+        getattr(view, "queryset", None), "model", None
+    )
+    pk = match.kwargs.get("pk")
+    # The view already answered 2xx, so the user could see this object.
+    target = model.objects.filter(pk=pk).first() if model and pk else None
+    if target is not None:
+        label = str(target)
+        folder = Folder.get_folder(target)
+    elif model is not None:
+        label = str(model._meta.verbose_name_plural)
+        folder = Folder.get_root_folder()
+    else:  # not a model view: full backup, analytics, ...
+        target = folder = Folder.get_root_folder()
+        model, label = Folder, str(target)
+
+    LogEntry.objects.create(
+        action=EXPORT_ACTION,
+        content_type=ContentType.objects.get_for_model(model),
+        object_pk=str(target.pk) if target is not None else "",
+        object_repr=f"{label} ({_view_name(request)})",
+        cid=get_cid(),
+        actor=request.user,
+        actor_email=request.user.email,
+        additional_data={
+            "folder_id": str(folder.id) if folder else None,
+            "query": request.GET.urlencode()[:QUERY_MAX_LENGTH],
+        },
+    )
