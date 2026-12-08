@@ -2198,6 +2198,8 @@ objects:
 
         Any information provided to DGov regarding incident management will be treated in the strictest confidence.
       annotation: |-
+        Clause 5.2.c (incident response plan content) states the ACSC deadline as 12 hours of confirmation; this clause states 12 hours of detection.
+
         Supporting resources:
         - [ACSC: Cybersecurity incident response planning: Practitioner guidance](https://www.cyber.gov.au/sites/default/files/2025-10/Cybersecurity%20incident%20response%20planning%20-%20Practitioner%20guidance%20%28December%202024%29.pdf)
         - [CISA Cybersecurity Incident & Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-08/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf)
@@ -2242,8 +2244,8 @@ objects:
       description: Includes the requirement to report confirmed or suspected cyber security incidents
         to DGov within 6 hours of detection/suspicion, and to ACSC through ReportCyber within 12 hours
         of confirmation.
-      annotation: Clause 5.1 sets the ACSC reporting deadline at 12 hours of detection; this item states
-        12 hours of confirmation.
+      annotation: Clause 5.1 (the reporting obligation) sets the ACSC deadline at 12 hours of detection;
+        this item, which describes plan content, states 12 hours of confirmation.
     - urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2.d
       assessable: true
       depth: 3
