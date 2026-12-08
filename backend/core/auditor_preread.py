@@ -1029,10 +1029,14 @@ def update_preparation(compliance_assessment, user, data) -> str | None:
                 question = rehearsal.get("question") or ""
                 persona = rehearsal.get("persona")
                 whole = not question and persona == AuditRehearsal.Persona.COACH
-                if not whole and not any(
-                    q["id"] == question for q in (entry or {}).get("questions", [])
+                if not entry or (
+                    not whole
+                    and not any(q["id"] == question for q in entry.get("questions", []))
                 ):
                     raise _Rejected(PREPARATION_ERRORS[3])
+                notes = rehearsal.get("notes") or ""
+                if not isinstance(notes, str):
+                    raise _Rejected(PREPARATION_ERRORS[0])
                 verdict = rehearsal.get("verdict") or ""
                 if persona == AuditRehearsal.Persona.AUDITOR and not verdict:
                     raise _Rejected(PREPARATION_ERRORS[4])
@@ -1045,7 +1049,7 @@ def update_preparation(compliance_assessment, user, data) -> str | None:
                     verdict=verdict
                     if persona == AuditRehearsal.Persona.AUDITOR
                     else "",
-                    notes=(rehearsal.get("notes") or "").strip(),
+                    notes=notes.strip(),
                     created_by=user,
                 )
                 row.full_clean()

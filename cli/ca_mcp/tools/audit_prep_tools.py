@@ -36,7 +36,11 @@ def _item(data, requirement):
         (
             i
             for i in data["items"]
-            if wanted in ((i.get("ref_id") or "").casefold(), i["guide_key"].casefold())
+            if wanted
+            in (
+                (i.get("ref_id") or "").casefold(),
+                (i.get("guide_key") or "").casefold(),
+            )
         ),
         None,
     )
@@ -44,9 +48,11 @@ def _item(data, requirement):
 
 def _latest(data):
     runs = (data.get("preparation") or {}).get("rehearsals") or []
+    guide = (data.get("guide") or {}).get("urn")
     out = {}
     for r in runs:
-        out.setdefault((r["entry"], r["question"], r["persona"]), r)
+        if r.get("guide") == guide:
+            out.setdefault((r["entry"], r["question"], r["persona"]), r)
     return out
 
 

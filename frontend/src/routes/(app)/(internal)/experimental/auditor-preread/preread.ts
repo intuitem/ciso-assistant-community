@@ -167,14 +167,19 @@ export function gate(runs: Rehearsal[], item: PrereadItem) {
 }
 
 /** A mock interview: questions not yet answered solidly, in session order, `max` at most. */
-export const interviewQueue = (runs: Rehearsal[], items: PrereadItem[], max = 8) =>
-	items
+export function interviewQueue(runs: Rehearsal[], items: PrereadItem[], max = 8) {
+	const asked = new Set<string>();
+	return items
+		.filter((item) => item.readiness !== 'excluded')
 		.flatMap((item) =>
 			(item.guidance?.questions ?? [])
 				.filter((q) => lastRun(runs, item, q.id, 'auditor')?.verdict !== 'solid')
+				// requirements sharing a guide entry share its questions
+				.filter((q) => !asked.has(`${keyOf(item)}:${q.id}`) && asked.add(`${keyOf(item)}:${q.id}`))
 				.map((q) => ({ requirement_assessment: item.id, question: q.id }))
 		)
 		.slice(0, max);
+}
 
 export const PEOPLE: Record<string, string> = lazy({
 	top: m.prereadRoleTop,

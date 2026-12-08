@@ -22,7 +22,7 @@ you add the follow-ups and the judgement.
 - `read_evidence(evidence_id)`: read a linked file before relying on it
 - `record_rehearsal(audit, requirement, question, persona, verdict, notes)`: store each run
 - `pair_evidence_request(audit, requirement, request, evidence, attach=True)`: mark a file as answering a request; `attach` also links it to the requirement if it is not yet
-- `create_evidence(file_path, ...)` then `pair_evidence_request(..., attach=True)`: file a new document the person gives you
+- `create_evidence(file_path, ...)` (local server) or `prepare_evidence_upload(...)` (remote server), then `pair_evidence_request(..., attach=True)`: file a new document the person gives you. Neither tool listed: ask the person to upload it in the app, then pair it.
 - `update_applied_control(control, add_evidences=[...])`: link a file to a control (existing links are kept)
 
 No `get_auditor_preread` tool: the MCP server is older than this skill, or not connected. Say so and stop.
@@ -68,7 +68,7 @@ When every question of the session has a solid last auditor verdict, the session
 
 ## Pairing
 
-When the person gives you a new file, upload it, read it back, and pair it with `attach=True` once they agree.
+When the person gives you a new file, ask first whether to file it as evidence, and in which domain. Upload, read back and pair it with `attach=True` only once they agree; a file shared only to show you something stays out of the tool.
 
 When a file you read clearly answers a request listed as not on file (right kind of record, recent enough for its window), propose the pairing with the passage that shows it and the date you found. Pair only after the user agrees.
 

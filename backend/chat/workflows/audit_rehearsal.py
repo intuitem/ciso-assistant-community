@@ -46,10 +46,11 @@ def _allowed(user, codename, folder) -> bool:
 
 def _facts(item: dict, question: dict | None, show_pitfalls: bool) -> str:
     g = item.get("guidance") or {}
+    reasons = ", ".join(r.replace("_", " ") for r in item.get("reasons") or [])
     lines = [
         f"Requirement: {item.get('ref_id')} {item.get('name')}",
         f"Result recorded in the audit: {item.get('result') or 'none'}",
-        f"Readiness: {item.get('readiness')} ({', '.join(item.get('reasons') or [])})",
+        f"Readiness: {item.get('readiness')} ({reasons})",
     ]
     for q in [question] if question else g.get("questions") or []:
         lines.append(f"Question (stage {q.get('stage')}): {q['text']}")
@@ -59,7 +60,9 @@ def _facts(item: dict, question: dict | None, show_pitfalls: bool) -> str:
             state = "set aside as not applicable"
         elif (item.get("filed") or {}).get(r["id"]):
             state = "on file: " + ", ".join(
-                e.get("name") or "a file the user cannot view"
+                (e.get("name") or "a file the user cannot view")
+                + ("" if e.get("has_file") else " (no file attached)")
+                + (f" (issue: {e['issue']})" if e.get("issue") else "")
                 for e in item["filed"][r["id"]]
             )
         else:
@@ -139,7 +142,7 @@ class AuditRehearsalWorkflow(Workflow):
     def _load(self, ctx, ra_id, question_id=None):
         """(audit, item, question) the user may view, question None for the coach."""
         from core.auditor_preread import auditor_preread
-        from core.models import RequirementAssessment
+        from core.models import ComplianceAssessment, RequirementAssessment
 
         ra = (
             ctx.scope.queryset(RequirementAssessment)
@@ -150,7 +153,10 @@ class AuditRehearsalWorkflow(Workflow):
         if ra is None:
             return None
         audit = ra.compliance_assessment
-        if not _allowed(ctx.scope.user, "view_auditpreparation", audit.folder):
+        if not (
+            ctx.scope.queryset(ComplianceAssessment).filter(id=audit.id).exists()
+            and _allowed(ctx.scope.user, "view_auditpreparation", audit.folder)
+        ):
             return None
         preread = auditor_preread(audit, ctx.scope.user)
         item = next(
@@ -248,12 +254,18 @@ class AuditRehearsalWorkflow(Workflow):
         ctx.history = []
         yield from self._stream_llm(ctx, prompt)
         advice = getattr(self, "_last_response", "")
-        note = ctx.llm.generate(
-            "In one line of at most 20 words, what should the person bring or fix "
-            f"before the audit, according to this advice?\n\n{advice[:4000]}",
-            "",
-        ).strip()
-        if not self._record(ctx, audit, item, "", "coach", "", note):
+        try:
+            note = ctx.llm.generate(
+                "In one line of at most 20 words, what should the person bring or fix "
+                f"before the audit, according to this advice?\n\n{advice[:4000]}",
+                "",
+            ).strip()
+        except Exception as e:
+            logger.warning("coach_note_failed", error=e)
+            note = None
+        if note is None:
+            yield self._token("\n\n_This run was not saved._")
+        elif not self._record(ctx, audit, item, "", "coach", "", note):
             yield self._token(
                 "\n\n_This run was not saved: you cannot edit the audit preparation._"
             )
@@ -286,7 +298,8 @@ class AuditRehearsalWorkflow(Workflow):
                     },
                 )
             )
-            follow_up = (reply.get("follow_up") or "").strip()
+            follow_up = reply.get("follow_up")
+            follow_up = follow_up.strip() if isinstance(follow_up, str) else ""
             if follow_up:
                 data["asks"].append(follow_up)
                 self._save_state(ctx, "answering", data)

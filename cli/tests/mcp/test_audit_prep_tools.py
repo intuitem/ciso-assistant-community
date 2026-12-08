@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parents[2]))
 
 from ca_mcp import actions, server  # noqa: E402
@@ -44,14 +46,15 @@ ITEM = {
 }
 PREREAD = {
     "supported": True,
-    "guide": {"name": "ISO/IEC 27001:2022 auditor guide"},
-    "items": [ITEM],
+    "guide": {"urn": "g1", "name": "ISO/IEC 27001:2022 auditor guide"},
+    "items": [{"ref_id": "A.99", "guide_key": None, "readiness": "no_guidance"}, ITEM],
     "sessions": [{"id": "access", "label": "Access control", "members": ["a.5.18"]}],
     "preparation": {
         "stage": "surveillance",
         "rehearsals": [
-            {"entry": "a.5.18", "question": "q3", "persona": "auditor", "verdict": "nc_risk", "notes": "No disable dates", "created_at": "2026-12-05T10:00:00Z"},
-            {"entry": "a.5.18", "question": "q1", "persona": "auditor", "verdict": "solid", "notes": "", "created_at": "2026-12-04T10:00:00Z"},
+            {"guide": "g0", "entry": "a.5.18", "question": "q3", "persona": "auditor", "verdict": "solid", "notes": "", "created_at": "2026-12-06T10:00:00Z"},
+            {"guide": "g1", "entry": "a.5.18", "question": "q3", "persona": "auditor", "verdict": "nc_risk", "notes": "No disable dates", "created_at": "2026-12-05T10:00:00Z"},
+            {"guide": "g1", "entry": "a.5.18", "question": "q1", "persona": "auditor", "verdict": "solid", "notes": "", "created_at": "2026-12-04T10:00:00Z"},
         ],
     },
 }  # fmt: skip
@@ -136,13 +139,13 @@ def test_add_evidences_keeps_existing_links():
     assert patch_.call_args.args[1] == {"evidences": [UUID_B, UUID_C]}
 
 
-def test_add_evidences_refuses_when_a_link_is_hidden():
+@pytest.mark.parametrize("body", [{"evidences": [{"id": UUID_B}, {}]}, {}])
+def test_add_evidences_refuses_when_links_are_hidden(body):
     from ca_mcp.tools import update_tools as u
 
-    current = _response(200, {"evidences": [{"id": UUID_B}, {}]})
     with (
         patch.object(u, "resolve_requirement_assessment_id", return_value=UUID_A),
-        patch.object(u, "make_get_request", return_value=current),
+        patch.object(u, "make_get_request", return_value=_response(200, body)),
         patch.object(u, "make_patch_request") as patch_,
     ):
         out = run(u.update_requirement_assessment(UUID_A, add_evidences=[UUID_C]))

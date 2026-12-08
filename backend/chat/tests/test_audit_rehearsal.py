@@ -153,7 +153,7 @@ def test_mock_interview_walks_the_queue_and_ends_with_a_scorecard(lab):
     verdict = {"why": "w", "fix": "f", "note": "n"}
     llm = ScriptedLLM(
         [
-            json.dumps({"follow_up": None}),
+            json.dumps({"follow_up": 1}),
             json.dumps({**verdict, "verdict": "solid"}),
             json.dumps({"follow_up": None}),
             json.dumps({**verdict, "verdict": "nc_risk"}),

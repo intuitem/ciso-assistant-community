@@ -20,6 +20,7 @@ from core.auditor_preread import update_preparation
 from core.models import (
     Actor,
     AppliedControl,
+    AuditGuide,
     AuditPreparation,
     AuditRehearsal,
     ComplianceAssessment,
@@ -318,7 +319,11 @@ class Command(BaseCommand):
         if not name.startswith(PREFIX):
             raise CommandError(f"the domain name must start with {PREFIX}")
         if options["clean"] or options["fresh"]:
-            Folder.objects.filter(name=name).delete()
+            Folder.objects.filter(
+                name=name,
+                parent_folder=Folder.get_root_folder(),
+                content_type=Folder.ContentType.DOMAIN,
+            ).delete()
             if options["clean"]:
                 return
         if Folder.objects.filter(name=name).exists():
@@ -326,6 +331,8 @@ class Command(BaseCommand):
         iso = Framework.objects.filter(urn=ISO).first()
         if iso is None:
             raise CommandError(f"{ISO} is not loaded: import it from the library")
+        if not AuditGuide.objects.filter(urn=GUIDE).exists():
+            raise CommandError(f"{GUIDE} is not loaded: import it from the library")
 
         self.today = timezone.now().date()
         domain = Folder.objects.create(
@@ -342,7 +349,7 @@ class Command(BaseCommand):
         main = self.audit(iso, f"{PREFIX}ISO 27001 surveillance")
         cases = self.prepare(main, actors)
         stage1 = self.audit(iso, f"{PREFIX}ISO 27001 Stage 1 (new scope)")
-        update_preparation(stage1, self.admin, {"fields": {"stage": "stage_1"}})
+        self.prep(stage1, {"fields": {"stage": "stage_1"}})
         other = Framework.objects.exclude(urn=ISO).order_by("name").first()
         unsupported = other and self.audit(other, f"{PREFIX}{other.name} (no guide)")
 
@@ -369,8 +376,8 @@ class Command(BaseCommand):
     def users(self, password):
         actors = {}
         for email, group, roles in USERS:
-            user, _ = User.objects.get_or_create(email=email)
-            if password:
+            user, created = User.objects.get_or_create(email=email)
+            if password and (created or not user.has_usable_password()):
                 user.set_password(password)
                 user.save()
             user.user_groups.add(
@@ -379,6 +386,11 @@ class Command(BaseCommand):
             for role in roles:
                 actors[role] = Actor.objects.get(user=user)
         return actors
+
+    def prep(self, audit, data):
+        error = update_preparation(audit, self.admin, data)
+        if error:
+            raise CommandError(f"{audit.name}: preparation refused ({error})")
 
     def audit(self, framework, name):
         audit = ComplianceAssessment.objects.create(
@@ -402,11 +414,9 @@ class Command(BaseCommand):
             "auditors": "Lead auditor, certification body",
             "certification_body": str(body.id),
         }
-        update_preparation(audit, self.admin, {"fields": fields})
+        self.prep(audit, {"fields": fields})
         for role, actor in actors.items():
-            update_preparation(
-                audit, self.admin, {"role": {"role": role, "actors": [actor.id]}}
-            )
+            self.prep(audit, {"role": {"role": role, "actors": [actor.id]}})
         session = {
             "session": "access",
             "date": start.isoformat(),
@@ -415,7 +425,7 @@ class Command(BaseCommand):
             "location": "Video call",
             "attendees": [actors["iam"].id, actors["ciso"].id],
         }
-        update_preparation(audit, self.admin, {"session": session})
+        self.prep(audit, {"session": session})
         prep = AuditPreparation.objects.get(compliance_assessment=audit)
 
         seeded = []
@@ -454,7 +464,7 @@ class Command(BaseCommand):
                     "request": request,
                     "reason": reason,
                 }
-                update_preparation(audit, self.admin, {"set_aside": payload})
+                self.prep(audit, {"set_aside": payload})
             if case.prior_finding:
                 self.finding(ra, case.prior_finding)
             for question, persona, verdict, notes in case.rehearsals:

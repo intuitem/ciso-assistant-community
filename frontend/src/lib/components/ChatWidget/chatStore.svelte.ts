@@ -587,6 +587,7 @@ export function collapseChat() {
 }
 
 export function sendMessage(text: string) {
+	rehearsalStart = null;
 	const trimmed = text.trim();
 	const attachment = pendingAttachment?.status === 'ready' ? pendingAttachment : null;
 	if (!trimmed && !attachment) return;
@@ -615,10 +616,14 @@ export type RehearsalStart =
 			queue: { requirement_assessment: string; question: string }[];
 	  };
 
+// Kept so that retrying the first message starts the rehearsal again.
+let rehearsalStart: { start: RehearsalStart; text: string } | null = null;
+
 /** Rehearse on the auditor pre-read in a new conversation. */
 export function startRehearsal(start: RehearsalStart, text: string) {
 	startNewSession();
 	openChat();
+	rehearsalStart = { start, text };
 	messages.push({ id: generateId(), role: 'user', content: text, timestamp: new Date() });
 	saveState();
 	streamResponse(text, [], start);
@@ -633,7 +638,12 @@ export function retryLastMessage() {
 	const lastUserIdx = messages.lastIndexOf(lastUserMsg);
 	messages = messages.slice(0, lastUserIdx);
 
-	// Re-send
+	if (rehearsalStart?.text === lastUserMsg.content) {
+		messages.push(lastUserMsg);
+		saveState();
+		streamResponse(lastUserMsg.content, [], rehearsalStart.start);
+		return;
+	}
 	sendMessage(lastUserMsg.content);
 }
 

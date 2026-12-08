@@ -803,8 +803,8 @@ def _with_added_evidences(endpoint, evidences):
     res = make_get_request(endpoint)
     if res.status_code != 200:
         return None, f"Error reading current evidences: {res.status_code}"
-    current = res.json().get("evidences") or []
-    if any(not e.get("id") for e in current):
+    current = res.json().get("evidences")
+    if current is None or any(not e.get("id") for e in current):
         return None, (
             "Error: this object has evidences you cannot see; "
             "adding through the API would unlink them. Add the evidence in the UI."

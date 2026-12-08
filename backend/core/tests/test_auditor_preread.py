@@ -534,6 +534,14 @@ def test_rehearsals_keep_the_last_run_per_question_and_persona():
         assessable=True,
         folder=root,
     )
+    RequirementNode.objects.create(
+        framework=framework,
+        urn="urn:intuitem:risk:req_node:iso27001-2022:x.1",
+        ref_id="X.1",
+        name="Not in the guide",
+        assessable=True,
+        folder=root,
+    )
     audit = ComplianceAssessment.objects.create(
         name="2027",
         framework=framework,
@@ -541,13 +549,16 @@ def test_rehearsals_keep_the_last_run_per_question_and_persona():
         folder=folder,
     )
     audit.create_requirement_assessments()
-    ra = audit.requirement_assessments.get()
+    ra = audit.requirement_assessments.get(requirement__ref_id="A.5.18")
+    unguided = audit.requirement_assessments.get(requirement__ref_id="X.1")
     user = User.objects.create_superuser(email="grill@test.local", password="x")
 
-    def rehearse(**kw):
+    def rehearse(ra=ra, **kw):
         return update_preparation(audit, user, {"rehearsal": {"requirement_assessment": ra.id, **kw}})  # fmt: skip
 
     assert rehearse(question="q9", persona="coach") == "unknownQuestion"
+    assert rehearse(unguided, persona="coach") == "unknownQuestion"
+    assert rehearse(question="q3", persona="coach", notes=5) == "invalidField"
     assert rehearse(question="q3", persona="auditor") == "verdictRequired"
     assert rehearse(question="q3", persona="auditor", verdict="nope") == "invalidField"
     assert rehearse(question="q3", persona="judge", verdict="solid") == "invalidField"

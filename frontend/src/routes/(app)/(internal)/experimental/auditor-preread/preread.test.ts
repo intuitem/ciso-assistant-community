@@ -203,6 +203,10 @@ describe('rehearsal gate', () => {
 		expect(interviewQueue(runs, [a518])).toEqual([
 			{ requirement_assessment: a518.id, question: 'q3' }
 		]);
-		expect(interviewQueue([], [a518, a518], 3)).toHaveLength(3);
+		// a second requirement on the same entry adds nothing; an excluded one neither
+		const sibling = { ...a518, id: 'other' };
+		const excluded = { ...a518, guide_key: 'a.5.15', readiness: 'excluded' as const };
+		expect(interviewQueue([], [a518, sibling, excluded])).toHaveLength(2);
+		expect(interviewQueue([], [a518], 1)).toHaveLength(1);
 	});
 });

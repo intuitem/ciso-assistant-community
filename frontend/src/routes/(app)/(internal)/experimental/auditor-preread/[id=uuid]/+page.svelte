@@ -230,6 +230,17 @@
 	const requests = $derived(requestList(visible));
 	const interviews = $derived(interviewPlan(visible));
 	const sessions = $derived(sessionPlan(visible, data.preread.sessions ?? []));
+	// The gate counts a whole session, whatever the filters.
+	const rehearsed = $derived(
+		new Map(
+			sessionPlan(data.preread.items ?? [], data.preread.sessions ?? []).map(
+				({ session, reqs }) => [
+					session.id,
+					reqs.filter((r) => r.readiness !== 'excluded' && r.guidance?.questions.length)
+				]
+			)
+		)
+	);
 	const filtered = $derived(
 		readinessFilter !== 'all' || section !== 'all' || stage !== 0 || flagged || query.trim() !== ''
 	);
@@ -348,6 +359,10 @@
 		allowed('change_auditpreparation') && (!!prep || allowed('add_auditpreparation'))
 	);
 	const canEditRA = $derived(allowed('change_requirementassessment'));
+	// A guide applied from the URL only is not stored: rehearsals would not find its questions.
+	const canRehearse = $derived(
+		canPrepare && [null, prep?.guide].includes(page.url.searchParams.get('guide'))
+	);
 	// Set-asides of the domain's previous audit, offered until this one has its own.
 	const previous: { reason: string }[] = $derived(
 		canPrepare ? (data.preread.previous_set_asides ?? []) : []
@@ -1152,7 +1167,7 @@
 											</ol>
 										</div>
 									{/if}
-									{#if canChat && canPrepare && g?.questions.length}
+									{#if canChat && canRehearse && g?.questions.length}
 										{@const coached = lastRun(runs, selected, '', 'coach')}
 										<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 											<span class="grow basis-64 text-sm">{m.prereadCoachStep()}</span>
@@ -1609,7 +1624,7 @@
 																			· {run.notes}{/if}
 																	{:else}{m.prereadRunNever()}{/if}
 																</span>
-																{#if canPrepare}
+																{#if canRehearse}
 																	<div class="flex flex-wrap items-baseline gap-x-3 text-xs">
 																		{#if canChat}
 																			<button class="anchor" onclick={() => grill(selected, q)}
@@ -1775,15 +1790,16 @@
 											>{/if}
 									{/each}
 								</span>
-								{#if reqs.length}
-									{@const passed = reqs.filter((r) => gate(runs, r).passed).length}
+								{#if rehearsed.get(session.id)?.length}
+									{@const all = rehearsed.get(session.id) ?? []}
+									{@const passed = all.filter((r) => gate(runs, r).passed).length}
 									<span
-										class="text-xs tabular-nums {passed === reqs.length
+										class="text-xs tabular-nums {passed === all.length
 											? 'text-success-700-300'
 											: 'text-surface-600-400'}"
 										><i class="fa-solid fa-user-tie mr-1"></i>{m.prereadSessionGate({
 											passed,
-											total: reqs.length
+											total: all.length
 										})}</span
 									>
 								{/if}
@@ -1792,8 +1808,8 @@
 										><i class="fa-solid fa-shoe-prints"></i>{m.prereadWalk()}</button
 									>
 								{/if}
-								{#if canChat && canPrepare}
-									{@const queue = interviewQueue(runs, reqs)}
+								{#if canChat && canRehearse}
+									{@const queue = interviewQueue(runs, rehearsed.get(session.id) ?? [])}
 									{#if queue.length}
 										<button
 											class="btn btn-sm preset-tonal-primary"
