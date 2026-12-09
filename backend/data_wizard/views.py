@@ -1922,6 +1922,9 @@ class PerimeterRecordConsumer(RecordConsumer):
 
 class ThreatRecordConsumer(RecordConsumer):
     SERIALIZER_CLASS = ThreatWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, list[str]]] = MappingProxyType(
+        {"filtering_labels": ["filtering_labels", "labels", "étiquette", "label"]}
+    )
 
     def create_context(self):
         return None, None
@@ -1945,7 +1948,15 @@ class ThreatRecordConsumer(RecordConsumer):
             "ref_id": record.get("ref_id", ""),
         }
 
-        filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
+        raw_labels = next(
+            (
+                record.get(key)
+                for key in self.SOURCE_KEY_MAP["filtering_labels"]
+                if record.get(key)
+            ),
+            None,
+        )
+        filtering_labels = _resolve_filtering_labels(raw_labels)
         if filtering_labels:
             data["filtering_labels"] = filtering_labels
 
