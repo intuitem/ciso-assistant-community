@@ -63,6 +63,26 @@ class ChatSessionListSerializer(BaseModelSerializer):
         return obj.messages.count()
 
 
+class RehearsalQuestionSerializer(serializers.Serializer):
+    requirement_assessment = serializers.UUIDField()
+    question = serializers.CharField(max_length=16)
+
+
+class RehearsalStartSerializer(serializers.Serializer):
+    """The coach on one requirement, or the mock auditor on a list of questions."""
+
+    persona = serializers.ChoiceField(choices=["coach", "auditor"])
+    requirement_assessment = serializers.UUIDField(required=False)
+    queue = RehearsalQuestionSerializer(many=True, required=False, max_length=20)
+
+    def validate(self, attrs):
+        if attrs["persona"] == "coach" and not attrs.get("requirement_assessment"):
+            raise serializers.ValidationError("The coach needs a requirement.")
+        if attrs["persona"] == "auditor" and not attrs.get("queue"):
+            raise serializers.ValidationError("The mock auditor needs questions.")
+        return attrs
+
+
 class SendMessageSerializer(serializers.Serializer):
     """Input serializer for sending a message to a chat session."""
 
@@ -71,6 +91,8 @@ class SendMessageSerializer(serializers.Serializer):
     document_ids = serializers.ListField(
         child=serializers.UUIDField(), required=False, default=list, max_length=5
     )
+    # Starts an audit rehearsal on one guide question of the auditor pre-read.
+    rehearsal = RehearsalStartSerializer(required=False)
 
     widget_query = serializers.DictField(
         required=False,

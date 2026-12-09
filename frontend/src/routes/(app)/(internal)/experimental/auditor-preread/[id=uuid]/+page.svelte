@@ -13,6 +13,11 @@
 	import { hasPermissionAnywhere, isAccessAllowed } from '#lib/utils/access-control.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
+	import {
+		getIsStreaming,
+		getIsTyping,
+		startRehearsal
+	} from '#lib/components/ChatWidget/chatStore.svelte.js';
 	import type { PageData } from './$types';
 	import {
 		KINDS,
@@ -28,6 +33,11 @@
 		keyOf,
 		sessionPlan,
 		todos,
+		VERDICTS,
+		gate,
+		interviewQueue,
+		lastRun,
+		type Verdict,
 		unpairedOf,
 		type ActorRef,
 		type Preparation,
@@ -94,6 +104,15 @@
 	let readinessFilter: Readiness | 'all' = $state('all');
 	let section = $state('all');
 	const prep = $derived(data.preread.preparation as Preparation | null);
+	// A guide change starts the rehearsals over: question ids belong to a guide.
+	const runs = $derived(
+		(prep?.rehearsals ?? []).filter((r) => r.guide === data.preread.guide?.urn)
+	);
+	const RUN_STYLE: Record<Verdict, string> = {
+		solid: 'text-success-700-300',
+		shaky: 'text-warning-700-300',
+		nc_risk: 'text-error-600-400'
+	};
 	// Stage 1 is the document review: the page opens on it.
 	let stage: 0 | 1 | 2 = $state(data.preread.preparation?.stage === 'stage_1' ? 1 : 0);
 	let query = $state('');
@@ -211,6 +230,17 @@
 	const requests = $derived(requestList(visible));
 	const interviews = $derived(interviewPlan(visible));
 	const sessions = $derived(sessionPlan(visible, data.preread.sessions ?? []));
+	// The gate counts a whole session, whatever the filters.
+	const rehearsed = $derived(
+		new Map(
+			sessionPlan(data.preread.items ?? [], data.preread.sessions ?? []).map(
+				({ session, reqs }) => [
+					session.id,
+					reqs.filter((r) => r.readiness !== 'excluded' && r.guidance?.questions.length)
+				]
+			)
+		)
+	);
 	const filtered = $derived(
 		readinessFilter !== 'all' || section !== 'all' || stage !== 0 || flagged || query.trim() !== ''
 	);
@@ -329,6 +359,10 @@
 		allowed('change_auditpreparation') && (!!prep || allowed('add_auditpreparation'))
 	);
 	const canEditRA = $derived(allowed('change_requirementassessment'));
+	// A guide applied from the URL only is not stored: rehearsals would not find its questions.
+	const canRehearse = $derived(
+		canPrepare && [null, prep?.guide].includes(page.url.searchParams.get('guide'))
+	);
 	// Set-asides of the domain's previous audit, offered until this one has its own.
 	const previous: { reason: string }[] = $derived(
 		canPrepare ? (data.preread.previous_set_asides ?? []) : []
@@ -398,6 +432,28 @@
 		pickForm.reset();
 		await pair(raId, request, evidence, false, attach);
 	}
+
+	const canChat = $derived(!!page.data.featureflags?.chat_mode);
+	// A chat reply may have recorded a run: reload once the assistant is done.
+	let chatBusy = false;
+	$effect(() => {
+		const busy = getIsTyping() || getIsStreaming();
+		if (chatBusy && !busy) invalidateAll();
+		chatBusy = busy;
+	});
+	const coach = (item: PrereadItem) =>
+		startRehearsal(
+			{ persona: 'coach', requirement_assessment: item.id },
+			m.prereadCoachOn({ ref: item.ref_id, name: item.name })
+		);
+	const grill = (item: PrereadItem, q: { id: string; text: string }) =>
+		startRehearsal(
+			{ persona: 'auditor', queue: [{ requirement_assessment: item.id, question: q.id }] },
+			m.prereadGrillOn({ ref: item.ref_id, question: q.text })
+		);
+
+	const rehearse = (ra: string, question: string, verdict: Verdict) =>
+		savePrep({ rehearsal: { requirement_assessment: ra, question, persona: 'auditor', verdict } });
 
 	/** Store one decision of the preparation; true when saved. */
 	async function savePrep(body: Record<string, unknown>) {
@@ -1033,6 +1089,16 @@
 								</h2>
 							</div>
 							<div class="flex items-center gap-2">
+								{#if g?.questions.length}
+									{@const gt = gate(runs, selected)}
+									<span
+										class="text-xs {gt.passed ? 'text-success-700-300' : 'text-surface-600-400'}"
+										><i class="fa-solid fa-user-tie mr-1"></i>{m.prereadGate({
+											solid: gt.solid,
+											total: gt.total
+										})}</span
+									>
+								{/if}
 								{#if selected.result}<span
 										class="text-xs text-surface-600-400"
 										title={m.prereadResultHint()}
@@ -1099,6 +1165,20 @@
 													</li>
 												{/each}
 											</ol>
+										</div>
+									{/if}
+									{#if canChat && canRehearse && g?.questions.length}
+										{@const coached = lastRun(runs, selected, '', 'coach')}
+										<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+											<span class="grow basis-64 text-sm">{m.prereadCoachStep()}</span>
+											<button
+												class="btn btn-sm preset-tonal-primary"
+												onclick={() => coach(selected)}
+												><i class="fa-solid fa-chalkboard-user"></i>{m.prereadCoachMe()}</button
+											>
+											{#if coached?.notes}<span class="basis-full text-xs text-surface-600-400"
+													>{m.prereadRunCoach({ notes: coached.notes })}</span
+												>{/if}
 										</div>
 									{/if}
 									{#if selected.findings.length}
@@ -1521,6 +1601,7 @@
 												{@render title('fa-solid fa-comments', m.prereadWillAsk())}
 												<ol class="flex flex-col gap-3 border-l-2 border-primary-500/50 pl-4">
 													{#each g.questions as q (q.id)}
+														{@const run = lastRun(runs, selected, q.id, 'auditor')}
 														<li class="flex gap-3 items-start">
 															<span
 																class="shrink-0 mt-0.5 rounded px-1.5 text-[11px] font-mono font-semibold leading-5 {q.stage ===
@@ -1529,7 +1610,52 @@
 																	: 'bg-surface-200-800 text-surface-800-200'}"
 																title={STAGES[q.stage]}>S{q.stage}</span
 															>
-															<span class="leading-relaxed text-[15px]">{q.text}</span>
+															<div class="flex flex-col gap-1.5">
+																<span class="leading-relaxed text-[15px]">{q.text}</span>
+																<span class="text-xs text-surface-600-400">
+																	{#if run?.verdict}<span class={RUN_STYLE[run.verdict]}
+																			>{m.prereadRunLast({
+																				verdict: VERDICTS[run.verdict],
+																				date: new Date(run.created_at).toLocaleDateString(
+																					getLocale()
+																				)
+																			})}</span
+																		>{#if run.notes}
+																			· {run.notes}{/if}
+																	{:else}{m.prereadRunNever()}{/if}
+																</span>
+																{#if canRehearse}
+																	<div class="flex flex-wrap items-baseline gap-x-3 text-xs">
+																		{#if canChat}
+																			<button class="anchor" onclick={() => grill(selected, q)}
+																				><i class="fa-solid fa-user-tie mr-1"
+																				></i>{m.prereadGrillMe()}</button
+																			>
+																		{/if}
+																		<details class="group/off">
+																			<summary class="anchor cursor-pointer list-none"
+																				>{m.prereadRunOffline()}</summary
+																			>
+																			<div
+																				class="flex flex-wrap items-center gap-1.5 mt-1"
+																				role="group"
+																				aria-label={m.prereadRunAsk()}
+																			>
+																				<span class="text-surface-600-400">{m.prereadRunAsk()}</span
+																				>
+																				{#each Object.entries(VERDICTS) as [v, label] (v)}
+																					<button
+																						class="btn btn-sm preset-outlined-surface-300-700 py-0.5"
+																						onclick={() =>
+																							rehearse(selected.id, q.id, v as Verdict)}
+																						>{label}</button
+																					>
+																				{/each}
+																			</div>
+																		</details>
+																	</div>
+																{/if}
+															</div>
 														</li>
 													{/each}
 												</ol>
@@ -1664,10 +1790,37 @@
 											>{/if}
 									{/each}
 								</span>
+								{#if rehearsed.get(session.id)?.length}
+									{@const all = rehearsed.get(session.id) ?? []}
+									{@const passed = all.filter((r) => gate(runs, r).passed).length}
+									<span
+										class="text-xs tabular-nums {passed === all.length
+											? 'text-success-700-300'
+											: 'text-surface-600-400'}"
+										><i class="fa-solid fa-user-tie mr-1"></i>{m.prereadSessionGate({
+											passed,
+											total: all.length
+										})}</span
+									>
+								{/if}
 								{#if toDoIn(session)}
 									<button class="btn btn-sm preset-tonal-primary" onclick={() => walk(session.id)}
 										><i class="fa-solid fa-shoe-prints"></i>{m.prereadWalk()}</button
 									>
+								{/if}
+								{#if canChat && canRehearse}
+									{@const queue = interviewQueue(runs, rehearsed.get(session.id) ?? [])}
+									{#if queue.length}
+										<button
+											class="btn btn-sm preset-tonal-primary"
+											title={m.prereadMockInterviewHint({ count: queue.length })}
+											onclick={() =>
+												startRehearsal(
+													{ persona: 'auditor', queue },
+													m.prereadMockOn({ label: session.label })
+												)}><i class="fa-solid fa-user-tie"></i>{m.prereadMockInterview()}</button
+										>
+									{/if}
 								{/if}
 							</header>
 							<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
