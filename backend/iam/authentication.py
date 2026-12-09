@@ -1,6 +1,9 @@
 """Service account authentication."""
 
+from collections.abc import Callable
 from datetime import date
+from functools import wraps
+from typing import Any
 
 import jwt
 import requests
@@ -8,12 +11,15 @@ from allauth.idp.oidc.contrib.rest_framework.authentication import (
     TokenAuthentication as OIDCTokenAuthentication,
 )
 from allauth.socialaccount.providers.oauth2.client import OAuth2Error
+from django.conf import settings
+from django.utils import translation
 from knox.auth import TokenAuthentication
 from rest_framework import exceptions
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
+from rest_framework.request import Request
 
 from core.net_safety import BlockedRequestError, DnsLookupError
-from iam.models import ServiceAccount
+from iam.models import ServiceAccount, User
 from iam.oidc_federation import (
     resolve_social_app_provider_config,
     verify_and_decode_cached,
@@ -27,7 +33,54 @@ def is_self_registered(client) -> bool:
     return bool(data.get("dcr") or data.get("cimd"))
 
 
+AuthResult = tuple[User, Any] | None
+Authenticate = Callable[[BaseAuthentication, Request], AuthResult]
+
+
+def names_a_supported_language(value: str) -> bool:
+    """Whether an Accept-Language or language cookie value resolves to a language of LANGUAGES."""
+    for entry in value.split(","):
+        try:
+            translation.get_supported_language_variant(entry.split(";")[0].strip())
+        except LookupError:
+            continue
+        return True
+    return False
+
+
+def activate_preferred_language(request: Request, user: User) -> None:
+    """Activate the user's preferred language when the request names no supported one.
+
+    LocaleMiddleware runs before token authentication, so a client sending no
+    usable Accept-Language (MCP, scripts) would otherwise get LANGUAGE_CODE,
+    whatever the user chose.
+    """
+    requested = [
+        request.META.get("HTTP_ACCEPT_LANGUAGE", ""),
+        request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, ""),
+    ]
+    if not any(names_a_supported_language(value) for value in requested):
+        translation.activate(user.language_code())
+
+
+def in_preferred_language(authenticate: Authenticate) -> Authenticate:
+    """Wrap an authenticate() so a successful one applies activate_preferred_language."""
+
+    @wraps(authenticate)
+    def wrapper(self: BaseAuthentication, request: Request) -> AuthResult:
+        result = authenticate(self, request)
+        if result is not None:
+            activate_preferred_language(request, result[0])
+        return result
+
+    return wrapper
+
+
 class KnoxTokenAuthentication(TokenAuthentication):
+    @in_preferred_language
+    def authenticate(self, request):
+        return super().authenticate(request)
+
     def authenticate_credentials(self, token):
         user, auth_token = super().authenticate_credentials(token)
         if auth_token.scim_token.exists():
@@ -36,6 +89,7 @@ class KnoxTokenAuthentication(TokenAuthentication):
 
 
 class OIDCServiceAccountAuthentication(OIDCTokenAuthentication):
+    @in_preferred_language
     def authenticate(self, request):
         from core.context import mcp_access_var
         from iam.mcp_access import is_mcp_token
@@ -80,6 +134,7 @@ class OIDCServiceAccountAuthentication(OIDCTokenAuthentication):
 class FederatedServiceAccountAuthentication(BaseAuthentication):
     keyword = "bearer"
 
+    @in_preferred_language
     def authenticate(self, request):
         auth = get_authorization_header(request).split()
         if not auth or auth[0].lower() != self.keyword.encode():
