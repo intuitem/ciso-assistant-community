@@ -1089,6 +1089,7 @@ class LibraryDraftViewSet(BaseModelViewSet):
         "framework_editor_preview": "view_librarydraft",
         "add_framework": "change_librarydraft",
         "add_quick_form": "change_librarydraft",
+        "convert_object": "change_librarydraft",
         "quick_form_editor_preview": "view_librarydraft",
         "upsert_object": "change_librarydraft",
         "delete_object": "change_librarydraft",
@@ -1712,6 +1713,69 @@ class LibraryDraftViewSet(BaseModelViewSet):
         draft.save(update_fields=["content", "updated_at"])
         return Response(
             {"status": "ok", "quick_form_urn": quick_form_urn},
+            status=HTTP_201_CREATED,
+        )
+
+    @action(detail=True, methods=["post"], url_path="convert-object")
+    @transaction.atomic
+    def convert_object(self, request, pk):
+        """Convert the draft's quick form into a framework (pages become
+        requirements) or its framework into a quick form, next to the source."""
+        draft = self._locked_draft()
+        target = request.data.get("to")
+        if target not in ("frameworks", "quick_forms"):
+            return Response(
+                {"error": "invalidConversionTarget"}, status=HTTP_400_BAD_REQUEST
+            )
+        if not (
+            re.match(LibraryDraft.IDENTITY_REGEX, draft.packager)
+            and re.match(LibraryDraft.IDENTITY_REGEX, draft.ref_id)
+        ):
+            return Response(
+                {"error": "identityNotMintable"}, status=HTTP_400_BAD_REQUEST
+            )
+        content = builder.normalize_objects(draft.content or {})
+        if content.get(target):
+            return Response(
+                {"error": "singleObjectOfKindPerLibrary", "field": target},
+                status=HTTP_400_BAD_REQUEST,
+            )
+        source_urn = request.data.get("source_urn")
+        if target == "frameworks":
+            source, error = self._pick_quick_form(content, source_urn)
+        else:
+            source, error = self._pick_framework(content, source_urn)
+        if error is not None:
+            return error
+        if target == "quick_forms" and not any(
+            node.get("assessable") and node.get("questions")
+            for node in source.get("requirement_nodes") or []
+        ):
+            return Response(
+                {"error": "noQuestionToConvert"}, status=HTTP_400_BAD_REQUEST
+            )
+        urn = builder.object_urn_base(draft.packager, draft.ref_id, target)
+        try:
+            converted, dropped_conditions = (
+                qf_editor.quick_form_to_framework_object(source, framework_urn=urn)
+                if target == "frameworks"
+                else qf_editor.framework_to_quick_form_object(
+                    source, quick_form_urn=urn
+                )
+            )
+        except builder.BuilderError as e:
+            logger.warning("Builder rejected the conversion", error=e)
+            return Response({"error": "conversionFailed"}, status=HTTP_400_BAD_REQUEST)
+        content[target] = [converted]
+        if shape_errors := builder.check_document_shape(content):
+            return Response(
+                {"error": "draftShapeInvalid", "details": shape_errors},
+                status=HTTP_400_BAD_REQUEST,
+            )
+        draft.content = content
+        draft.save(update_fields=["content", "updated_at"])
+        return Response(
+            {"status": "ok", "urn": urn, "dropped_conditions": dropped_conditions},
             status=HTTP_201_CREATED,
         )
 

@@ -684,6 +684,80 @@ class TestBuilderBridge:
             == 2
         )
 
+    def test_convert_between_quick_form_and_framework(self, app_config):
+        user, client = _admin_client()
+        res = client.post(
+            "/api/library-drafts/",
+            {
+                "name": "Vendor intake",
+                "ref_id": "vendor-intake",
+                "packager": "acme",
+                "locale": "en",
+                "folder": str(Folder.get_root_folder().id),
+            },
+            format="json",
+        )
+        draft_id = res.json()["id"]
+        base = f"/api/library-drafts/{draft_id}/"
+        client.post(f"{base}add-quick-form/", {}, format="json")
+        doc = client.get(f"{base}quick-form-editor/").json()["editing_draft"]
+        doc["questions"].append(
+            {
+                "id": "tmp-q1",
+                "ref_id": "iso",
+                "text": "ISO 27001 certified?",
+                "type": "unique_choice",
+                "order": 0,
+                "requirement_node_id": doc["nodes"][0]["id"],
+            }
+        )
+        doc["choices"] += [
+            {"id": "tmp-c1", "question_id": "tmp-q1", "value": "Yes", "order": 0},
+            {"id": "tmp-c2", "question_id": "tmp-q1", "value": "No", "order": 1},
+        ]
+        res = client.put(
+            f"{base}quick-form-editor/", {"editing_draft": doc}, format="json"
+        )
+        assert res.status_code == 200, res.json()
+
+        res = client.post(f"{base}convert-object/", {"to": "frameworks"}, format="json")
+        assert res.status_code == 201, res.json()
+        framework_urn = res.json()["urn"]
+        assert framework_urn == "urn:acme:risk:framework:vendor-intake"
+        framework = LibraryDraft.objects.get(id=draft_id).content["frameworks"][0]
+        assert "pages" not in framework
+        (node,) = framework["requirement_nodes"]
+        assert node["urn"] == "urn:acme:risk:req_node:vendor-intake:page-1"
+        assert node["assessable"] is True
+        question = node["questions"][f"{node['urn']}:question:iso"]
+        assert [c["value"] for c in question["choices"]] == ["Yes", "No"]
+        assert client.get(f"{base}validate/").json()["errors"] == []
+
+        res = client.post(f"{base}convert-object/", {"to": "frameworks"}, format="json")
+        assert res.json()["error"] == "singleObjectOfKindPerLibrary"
+
+        draft = LibraryDraft.objects.get(id=draft_id)
+        draft.content = {"frameworks": [framework]}
+        draft.save()
+        res = client.post(
+            f"{base}convert-object/", {"to": "quick_forms"}, format="json"
+        )
+        assert res.status_code == 201, res.json()
+        (page,) = LibraryDraft.objects.get(id=draft_id).content["quick_forms"][0][
+            "pages"
+        ]
+        assert page["urn"] == "urn:acme:risk:qf_page:vendor-intake:page-1"
+        assert "assessable" not in page
+        assert list(page["questions"]) == [f"{page['urn']}:question:iso"]
+
+        framework["requirement_nodes"][0].pop("questions")
+        draft.content = {"frameworks": [framework]}
+        draft.save()
+        res = client.post(
+            f"{base}convert-object/", {"to": "quick_forms"}, format="json"
+        )
+        assert res.json()["error"] == "noQuestionToConvert"
+
 
 def _role_client(email, role_code, folder):
     """A user holding one built-in role on `folder`, with an authenticated client."""
