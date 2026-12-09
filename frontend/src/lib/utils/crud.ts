@@ -124,9 +124,6 @@ export interface ReverseForeignKeyField extends ForeignKeyField {
 	featureFlag?: FeatureFlag; // Tab only renders when this feature flag is on
 	defaultFilters?: { [key: string]: any[] }; // Default filters to initialize the table with (user can change/remove them)
 	expectedCountField?: string; // Field on parent payload that holds related items (for masked count)
-	// Offer the column picker on this nested table, and widen its head to the model's
-	// optional columns so there is something to pick.
-	columnSelector?: boolean;
 	addExisting?: {
 		parentField: string; // M2M field name on the parent model (e.g., 'elementary_actions')
 		optionsEndpoint?: string; // Defaults to the reverse FK's urlModel
@@ -3061,7 +3058,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' }
 		],
 		reverseForeignKeyFields: [
-			{ field: 'findings_assessment', urlModel: 'findings', columnSelector: true },
+			{ field: 'findings_assessment', urlModel: 'findings' },
 			{
 				field: 'findings_assessments',
 				urlModel: 'evidences',

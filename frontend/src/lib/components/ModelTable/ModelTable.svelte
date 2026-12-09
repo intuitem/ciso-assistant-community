@@ -144,7 +144,6 @@
 		fieldComponents?: Record<string, Component<any>>;
 		detailQueryParameter?: string;
 		fields?: string[];
-		columnSelector?: boolean;
 		columnStateKey?: string;
 		canSelectObject?: boolean;
 		overrideFilters?: { [key: string]: any[] };
@@ -214,7 +213,6 @@
 		fieldComponents = {},
 		detailQueryParameter = $bindable(),
 		fields = [],
-		columnSelector = undefined,
 		columnStateKey = undefined,
 		canSelectObject = false,
 		overrideFilters = {},
@@ -292,7 +290,7 @@
 			)
 	);
 
-	// Column visibility & order, persisted per URLModel through the column selector.
+	// Column visibility & order, persisted through the column selector.
 	const allColumns = $derived(
 		Object.entries(tableSource.head).map(([key, label]) => ({ key, label: label as string }))
 	);
@@ -306,16 +304,9 @@
 				: allColumnKeys
 		).filter((key) => allColumnKeys.includes(key))
 	);
-	// Offered on standalone list pages, or wherever a page opts in explicitly (even alongside `fields`).
-	const showColumnSelector = $derived(
-		(columnSelector ?? Boolean(deleteForm)) &&
-			Boolean(URLModel) &&
-			(columnSelector === true || isStandaloneTable) &&
-			(columnSelector === true || fields.length === 0) &&
-			allColumns.length > 1
-	);
-	// Persistence key: distinct per embedded table when set, else the shared per-model key.
-	const stateKey = $derived(columnStateKey ?? URLModel);
+	const showColumnSelector = $derived(Boolean(URLModel) && allColumns.length > 1);
+	// Persistence key: `columnStateKey` when set, else one key per page route and model.
+	const stateKey = $derived(columnStateKey ?? `${page.route.id}|${URLModel}`);
 	// Stored choice, with stale keys dropped and a fallback to defaults so a table is never empty.
 	const storedColumns = $derived(stateKey ? $tableColumnStates[stateKey] : undefined);
 	const sanitizedStored = $derived(storedColumns?.filter((key) => allColumnKeys.includes(key)));
@@ -638,9 +629,9 @@
 	// A filter emits one query param per key by default; `params` lets one widget drive several
 	// (a date range emits both bounds).
 	const paramsOf = (field: string): string[] => filters[field]?.params ?? [field];
-	// Standalone list pages only: offer the column selector (embedded tables pass
-	// a curated `fields` prop) and sync filters with the URL.
+	// Standalone list pages only: sync filters with the URL.
 	const isStandaloneTable = $derived(hasRemoteSource && baseEndpoint === `/${URLModel}`);
+
 	// Embedded tables share the page URL with sibling tables (DetailView keeps
 	// visited tabs mounted) and their filter names overlap (status, owner, ...):
 	// syncing them would leak one table's filters into another. They persist
