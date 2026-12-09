@@ -5746,11 +5746,11 @@ class AnswerWriteSerializer(BaseModelSerializer):
             )
 
         if response:
-            # Quick form branch: the question must sit on a page of the
-            # response's form, and the response must still be in progress.
-            if question and (
-                question.page_id is None
-                or question.page.quick_form_id != response.quick_form_id
+            # Quick form branch: the question must be one the response shows
+            # (see get_questions), and the response must still be in progress.
+            if (
+                question
+                and not response.get_questions().filter(pk=question.pk).exists()
             ):
                 raise serializers.ValidationError(
                     {

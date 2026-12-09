@@ -24521,11 +24521,14 @@ class MyRequestViewSet(viewsets.ViewSet):
         response = self._own_response(request, pk)
         if response is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND
@@ -24939,11 +24942,14 @@ class QuickFormResponseViewSet(BaseModelViewSet):
 
         # `search` narrows the options below, not the request being looked up.
         response = self.get_object_unfiltered()
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND

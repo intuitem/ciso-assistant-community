@@ -546,6 +546,14 @@ class TestReviewerReferenceOptions:
         assert result.status_code == 200, result.content
         assert [row["label"] for row in result.json()["results"]] == ["Acme"]
 
+    def test_a_removed_question_has_no_options(self, setup: dict) -> None:
+        Question.objects.filter(urn=Q_VENDOR).update(is_removed=True)
+
+        result = self._options(setup)
+
+        assert result.status_code == 404, result.content
+        assert result.json() == {"error": "unknownQuestion"}
+
     def test_stays_closed_without_access_to_the_request(self, setup):
         response = QuickFormResponse.objects.create(
             name="Onboarding", quick_form=setup["form"], folder=setup["domain"]

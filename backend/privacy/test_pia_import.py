@@ -2,9 +2,10 @@ import pytest
 from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
-from core.models import AppliedControl, QuickFormResponse
+from core.models import AppliedControl, Question, QuickForm, QuickFormResponse
 from core.utils import build_answers_dict
 from iam.models import Folder, Role, RoleAssignment, User
+from privacy.models import Processing
 from privacy.pia_import import html_to_text
 from privacy.test_dpia import (  # noqa: F401 (fixtures)
     admin_client,
@@ -118,6 +119,27 @@ def test_import_pia_fills_a_draft_dpia(admin_client, processing, dpia_form):
         url, {"quick_form": str(dpia_form.id), "pia": EXPORT}, format="json"
     )
     assert again.status_code == 409 and again.json()["error"] == "dpiaDraftExists"
+
+
+@pytest.mark.django_db
+def test_import_pia_leaves_a_removed_question_out(
+    admin_client: APIClient, processing: Processing, dpia_form: QuickForm
+) -> None:
+    benefits = f"{P}:overview:question:benefits"
+    Question.objects.filter(urn=benefits).update(is_removed=True)
+
+    res = admin_client.post(
+        f"/api/privacy/processings/{processing.id}/import-pia/",
+        {"quick_form": str(dpia_form.id), "pia": EXPORT},
+        format="json",
+    )
+
+    assert res.status_code == 201, res.json()
+    assert "unmappedAnswers" in res.json()["skipped"]
+    response = QuickFormResponse.objects.get(
+        id=res.json()["redirect"].rsplit("/", 1)[-1]
+    )
+    assert not response.answers.filter(question__urn=benefits).exists()
 
 
 @pytest.mark.django_db

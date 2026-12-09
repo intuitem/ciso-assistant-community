@@ -2163,3 +2163,26 @@ class TestRemovedQuestions:
         shown = {urn for page in content["pages"] for urn in page["questions"]}
         assert Q_HEADCOUNT not in shown
         assert content["progress"]["total_count"] == 2
+
+    def test_the_api_takes_no_first_answer_on_it(self, app_config: None) -> None:
+        user, client = _admin_client()
+        form = _load(LIBRARY_V1)
+        _draft_with_headcount(form)
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        fresh = _new_response(form)
+        fresh.submitted_by = user
+        fresh.save()
+
+        res = client.post(
+            "/api/answers/",
+            {
+                "response": str(fresh.id),
+                "question": str(Question.objects.get(urn=Q_HEADCOUNT).id),
+                "value": 7,
+                "folder": str(fresh.folder_id),
+            },
+            format="json",
+        )
+
+        assert res.status_code == 400, res.json()
+        assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
