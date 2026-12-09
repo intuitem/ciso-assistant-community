@@ -24286,7 +24286,9 @@ def start_quick_form_response(
     if subject_id is not None:
         probe = QuickFormResponse(quick_form=quick_form, folder=folder)
         subject_question = probe.subject_question()
-        if subject_question is None:
+        # seed_answers() skips a removed question, so a new start could never
+        # store its subject.
+        if subject_question is None or subject_question.is_removed:
             raise ReferenceError_("formHasNoSubjectQuestion")
         validate_ids(
             subject_question,

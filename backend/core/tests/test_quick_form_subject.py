@@ -478,6 +478,23 @@ class TestStartWithSubject:
             )
         assert raised.value.code == "formHasNoSubjectQuestion"
 
+    def test_start_is_refused_when_the_subject_question_was_removed(self, setup):
+        # A library update can drop the subject question yet keep
+        # subject_question_urn pointing at it, so the question is kept as removed.
+        # seed_answers() skips removed questions, so starting would lock a
+        # response it can never fill the subject of, and each retry would make a
+        # new draft (the orphaned one has no subject to resume by).
+        user, _client = _admin()
+        Question.objects.filter(page__quick_form=setup["form"], urn=Q_VENDOR).update(
+            is_removed=True
+        )
+        with pytest.raises(ReferenceError_) as raised:
+            start_quick_form_response(
+                user, self._publication(setup), subject_id=str(setup["acme"].id)
+            )
+        assert raised.value.code == "formHasNoSubjectQuestion"
+        assert not QuickFormResponse.objects.filter(quick_form=setup["form"]).exists()
+
     def test_start_endpoint(self, setup):
         _user, client = _admin()
         publication = self._publication(setup)
