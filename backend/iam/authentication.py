@@ -13,6 +13,7 @@ from allauth.idp.oidc.contrib.rest_framework.authentication import (
 from allauth.socialaccount.providers.oauth2.client import OAuth2Error
 from django.conf import settings
 from django.utils import translation
+from django.utils.translation.trans_real import parse_accept_lang_header
 from knox.auth import TokenAuthentication
 from rest_framework import exceptions
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
@@ -38,10 +39,13 @@ Authenticate = Callable[[BaseAuthentication, Request], AuthResult]
 
 
 def names_a_supported_language(value: str) -> bool:
-    """Whether an Accept-Language or language cookie value resolves to a language of LANGUAGES."""
-    for entry in value.split(","):
+    """Whether `value` names a supported language. Parsed like Django does, so a
+    header it rejects reads as none here too and the fallback still runs."""
+    for code, _priority in parse_accept_lang_header(value):
+        if code == "*":
+            continue
         try:
-            translation.get_supported_language_variant(entry.split(";")[0].strip())
+            translation.get_supported_language_variant(code)
         except LookupError:
             continue
         return True

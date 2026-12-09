@@ -76,3 +76,14 @@ class TestGeneratedLanguage:
         description = _generate(french_user_client, HTTP_ACCEPT_LANGUAGE="French")
 
         assert "**Evénements redoutés:**" in description
+
+    def test_a_malformed_requested_language_uses_the_preference(
+        self, french_user_client: APIClient
+    ) -> None:
+        # Django rejects the whole header (bad q value) and activates English, so
+        # the fallback must read the header the same way and still apply the
+        # preference.
+        description = _generate(french_user_client, HTTP_ACCEPT_LANGUAGE="fr;q=bogus")
+
+        assert "**Evénements redoutés:**" in description
+        assert "[Gravité: Critique]" in description
