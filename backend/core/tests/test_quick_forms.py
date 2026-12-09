@@ -750,6 +750,14 @@ class TestBuilderBridge:
         assert "assessable" not in page
         assert list(page["questions"]) == [f"{page['urn']}:question:iso"]
 
+        framework["requirement_nodes"][0].pop("questions")
+        draft.content = {"frameworks": [framework]}
+        draft.save()
+        res = client.post(
+            f"{base}convert-object/", {"to": "quick_forms"}, format="json"
+        )
+        assert res.json()["error"] == "noQuestionToConvert"
+
 
 def _role_client(email, role_code, folder):
     """A user holding one built-in role on `folder`, with an authenticated client."""

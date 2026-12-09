@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getModalStore, confirmModal } from '#lib/components/Modals/stores.js';
 	import { onMount, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { pageTitle } from '#lib/utils/stores.js';
 	import { defaultMatrixObject } from '../builder-helpers';
 	import TranslationsEditor from '../TranslationsEditor.svelte';
@@ -822,10 +823,18 @@
 			});
 			const result = await res.json();
 			if (!res.ok) throw new Error(result.error || JSON.stringify(result));
-			window.location.href =
+			if (result.dropped_conditions?.length) {
+				toastStore.trigger({
+					message: m.lbConvertDroppedConditions({ pages: result.dropped_conditions.join(', ') }),
+					background: 'preset-filled-warning-500',
+					autohide: false
+				});
+			}
+			await goto(
 				to === 'frameworks'
 					? frameworkEditorHref({ urn: result.urn })
-					: quickFormEditorHref({ urn: result.urn });
+					: quickFormEditorHref({ urn: result.urn })
+			);
 		} catch (e: any) {
 			setStatus(safeTranslate(e.message), 'error');
 			converting = false;

@@ -15,10 +15,18 @@ pseudo-framework whose requirement_nodes are its pages, then strips the
 framework-only vocabulary on the way back.
 """
 
-from library.builder import BuilderError
+import copy
+
+from core.cel_service import (
+    validate_framework_expressions,
+    validate_quick_form_expressions,
+)
+from core.quick_form_ratings import expand_scales, scales_error
+from library.builder import BuilderError, rebase_tree
 from library.framework_editor import (
     editor_doc_to_framework_object,
     framework_to_editor_doc,
+    node_base_urn,
 )
 
 # Node-level keys that only make sense on requirement nodes.
@@ -144,17 +152,60 @@ QUICK_FORM_ONLY_META_KEYS = {
     "subject_question_urn",
     "on_accept",
     "scales_definition",
+    "scores_definition",
     "outcomes_definition",
     "ref_id_prefix",
 }
 
-QUICK_FORM_ONLY_PAGE_KEYS = {"facts", "aggregation"}
+QUICK_FORM_ONLY_PAGE_KEYS = {"facts", "aggregation", "threats", "reference_controls"}
 
 
-def quick_form_to_framework_object(quick_form: dict, *, framework_urn: str) -> dict:
-    """Convert a quick form into a framework: each page becomes a requirement."""
+def _rebased_items(items: list, old_base: str, new_base: str) -> list:
+    items = copy.deepcopy(items or [])
+    for index, item in enumerate(items, 1):
+        if not item.get("urn"):
+            item["urn"] = f"{old_base}:node{index}"
+    return rebase_tree(items, {old_base: new_base})
+
+
+def _under(items: list, base: str) -> list:
+    return [
+        item
+        for item in items
+        if str(item.get("urn", "")).lower().startswith(base + ":")
+    ]
+
+
+def _drop_invalid_visibility(items: list, errors: list, where: str) -> list:
+    invalid = {e["ref_id"] for e in errors if e.get("where") == where}
+    dropped = []
+    for item in items:
+        label = str(item.get("ref_id") or item.get("urn") or "")
+        if item.get("visibility_expression") and label in invalid:
+            item.pop("visibility_expression")
+            dropped.append(label)
+    return dropped
+
+
+def quick_form_to_framework_object(
+    quick_form: dict, *, framework_urn: str
+) -> tuple[dict, list]:
+    """Convert a quick form into a framework: each page becomes a requirement.
+
+    Returns the framework and the pages whose visibility condition did not fit
+    a framework and was dropped."""
+    source = copy.deepcopy(quick_form)
+    if scales_error(source) is None:
+        expand_scales(source)
+    old_base = page_base_urn(str(source.get("urn", "")))
+    new_base = node_base_urn(framework_urn)
+    source["pages"] = _rebased_items(source.get("pages"), old_base, new_base)
     framework = editor_doc_to_framework_object(
-        quick_form_to_editor_doc(quick_form), existing={"urn": framework_urn}
+        quick_form_to_editor_doc(source),
+        existing={
+            "urn": framework_urn,
+            "requirement_nodes": _under(source["pages"], new_base),
+        },
     )
     for key in QUICK_FORM_ONLY_META_KEYS:
         framework.pop(key, None)
@@ -166,32 +217,62 @@ def quick_form_to_framework_object(quick_form: dict, *, framework_urn: str) -> d
         }
         for node in framework.get("requirement_nodes") or []
     ]
-    return framework
+    dropped = _drop_invalid_visibility(
+        framework["requirement_nodes"],
+        validate_framework_expressions(framework),
+        "requirement_visibility",
+    )
+    return framework, dropped
 
 
-def framework_to_quick_form_object(framework: dict, *, quick_form_urn: str) -> dict:
-    """Convert a framework into a quick form: each assessable requirement becomes a page."""
-    doc = framework_to_editor_doc(framework)
-    nodes = [node for node in doc.get("nodes") or [] if node.get("assessable")]
-    if not nodes:
-        raise BuilderError(
-            "The framework has no assessable requirement to turn into a page"
-        )
-    kept = {str(node.get("id")) for node in nodes}
-    doc["nodes"] = [
-        {**node, "parent_urn": None, "name": node.get("name") or node.get("ref_id")}
-        for node in nodes
-    ]
-    doc["questions"] = [
-        q
-        for q in doc.get("questions") or []
-        if str(q.get("requirement_node_id")) in kept
-    ]
-    question_ids = {str(q.get("id")) for q in doc["questions"]}
-    doc["choices"] = [
-        c for c in doc.get("choices") or [] if str(c.get("question_id")) in question_ids
-    ]
-    quick_form = editor_doc_to_quick_form_object(doc, existing={"urn": quick_form_urn})
+def framework_to_quick_form_object(
+    framework: dict, *, quick_form_urn: str
+) -> tuple[dict, list]:
+    """Convert a framework into a quick form: each assessable requirement that
+    carries questions becomes a page, under its sections' visibility conditions.
+
+    Returns the quick form and the pages whose visibility condition did not fit
+    a quick form and was dropped."""
+    old_base = node_base_urn(str(framework.get("urn", "")))
+    new_base = page_base_urn(quick_form_urn)
+    nodes = _rebased_items(framework.get("requirement_nodes"), old_base, new_base)
+    by_urn = {str(node["urn"]).lower(): node for node in nodes}
+    pages = []
+    for node in nodes:
+        if not (node.get("assessable") and node.get("questions")):
+            continue
+        conditions = []
+        current = node
+        while current is not None:
+            if current.get("visibility_expression"):
+                conditions.insert(0, str(current["visibility_expression"]))
+            current = by_urn.get(str(current.get("parent_urn") or "").lower())
+        page = {
+            **node,
+            "name": node.get("name") or node.get("ref_id"),
+            "parent_urn": None,
+            "depth": 1,
+        }
+        page.pop("visibility_expression", None)
+        if conditions:
+            page["visibility_expression"] = (
+                conditions[0]
+                if len(conditions) == 1
+                else " && ".join(f"({c})" for c in conditions)
+            )
+        pages.append(page)
+    if not pages:
+        raise BuilderError("The framework has no assessable requirement with questions")
+    pseudo = {**framework, "urn": quick_form_urn, "requirement_nodes": pages}
+    quick_form = editor_doc_to_quick_form_object(
+        framework_to_editor_doc(pseudo),
+        existing={"urn": quick_form_urn, "pages": _under(pages, new_base)},
+    )
     for key in ("min_score", "max_score", "scores_definition", "outcomes_definition"):
         quick_form.pop(key, None)
-    return quick_form
+    dropped = _drop_invalid_visibility(
+        quick_form["pages"],
+        validate_quick_form_expressions(quick_form),
+        "page_visibility",
+    )
+    return quick_form, dropped

@@ -327,8 +327,12 @@ A quick form and a framework share the same building blocks: a page of a quick f
 
 | From | To | What is carried over | What is left behind |
 | --- | --- | --- | --- |
-| Quick form | Framework | Each page becomes an assessable requirement, with its questions, choices, scores, translations and conditions | Outcome rules, scales, the subject question, **On accept** and page scores |
-| Framework | Quick form | Each assessable requirement becomes a page, with its questions, choices, scores, translations and conditions | Section nodes (pages cannot be nested), scoring scale, outcome rules |
+| Quick form | Framework | Each page becomes an assessable requirement, with its questions, choices, scores, translations and conditions. A question that uses a scale gets the scale's levels as its choices. | Outcome rules, scales, form score settings, the subject question, **On accept** and page scores |
+| Framework | Quick form | Each assessable requirement that has at least one question becomes a page, with its questions, choices, scores, translations and conditions. A page also gets the visibility conditions of the sections above it. | Requirements without questions, sections and the questions placed on them (pages cannot be nested), scoring scale, outcome rules |
+
+A framework with no assessable requirement carrying questions cannot be converted.
+
+The two kinds read different values in their conditions: a quick form has `response` and `pages`, a framework has `assessment` and `requirements`, and both have `answers`. A visibility condition that does not work in the new object is not copied, and a message lists the pages or requirements it was on: write their condition again in the editor.
 
 The copy gets new identifiers in the draft's URN family, so it has no link to audits or requests filed against the source. A library holds at most one framework and one quick form: the button only shows when the draft has none of the target kind.
 

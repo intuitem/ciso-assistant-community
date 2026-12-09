@@ -1717,10 +1717,11 @@ class LibraryDraftViewSet(BaseModelViewSet):
         )
 
     @action(detail=True, methods=["post"], url_path="convert-object")
+    @transaction.atomic
     def convert_object(self, request, pk):
         """Convert the draft's quick form into a framework (pages become
         requirements) or its framework into a quick form, next to the source."""
-        draft = self.get_object()
+        draft = self._locked_draft()
         target = request.data.get("to")
         if target not in ("frameworks", "quick_forms"):
             return Response(
@@ -1746,9 +1747,16 @@ class LibraryDraftViewSet(BaseModelViewSet):
             source, error = self._pick_framework(content, source_urn)
         if error is not None:
             return error
+        if target == "quick_forms" and not any(
+            node.get("assessable") and node.get("questions")
+            for node in source.get("requirement_nodes") or []
+        ):
+            return Response(
+                {"error": "noQuestionToConvert"}, status=HTTP_400_BAD_REQUEST
+            )
         urn = builder.object_urn_base(draft.packager, draft.ref_id, target)
         try:
-            converted = (
+            converted, dropped_conditions = (
                 qf_editor.quick_form_to_framework_object(source, framework_urn=urn)
                 if target == "frameworks"
                 else qf_editor.framework_to_quick_form_object(
@@ -1756,9 +1764,8 @@ class LibraryDraftViewSet(BaseModelViewSet):
                 )
             )
         except builder.BuilderError as e:
-            # Author-facing validation text by construction — see BuilderError.
             logger.warning("Builder rejected the conversion", error=e)
-            return Response({"error": str(e)}, status=HTTP_400_BAD_REQUEST)
+            return Response({"error": "conversionFailed"}, status=HTTP_400_BAD_REQUEST)
         content[target] = [converted]
         if shape_errors := builder.check_document_shape(content):
             return Response(
@@ -1767,7 +1774,10 @@ class LibraryDraftViewSet(BaseModelViewSet):
             )
         draft.content = content
         draft.save(update_fields=["content", "updated_at"])
-        return Response({"status": "ok", "urn": urn}, status=HTTP_201_CREATED)
+        return Response(
+            {"status": "ok", "urn": urn, "dropped_conditions": dropped_conditions},
+            status=HTTP_201_CREATED,
+        )
 
     @action(detail=True, methods=["get", "put"], url_path="quick-form-editor")
     def quick_form_editor(self, request, pk):
