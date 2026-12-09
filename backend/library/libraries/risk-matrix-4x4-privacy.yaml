@@ -6,7 +6,7 @@ description: Risk to the rights and freedoms of data subjects, for data protecti
   impact assessments. Four levels of severity and likelihood; a maximum severity is
   never acceptable, whatever its likelihood.
 copyright: intuitem
-version: 2
+version: 3
 publication_date: 2026-09-28
 provider: intuitem
 packager: intuitem
@@ -22,6 +22,11 @@ translations:
     description: Risiko for de registrertes rettigheter og friheter, for vurderinger
       av personvernkonsekvenser. Fire nivåer for alvorlighet og sannsynlighet; maksimal
       alvorlighet er aldri akseptabel, uansett sannsynlighet.
+  hu:
+    name: 4×4-es adatvédelmi kockázati mátrix (DPIA)
+    description: Az érintettek jogaira és szabadságaira jelentett kockázat, adatvédelmi
+      hatásvizsgálatokhoz. A súlyosságnak és a valószínűségnek négy-négy szintje van;
+      a maximális súlyosság a valószínűségtől függetlenül soha nem elfogadható.
 objects:
   risk_matrix:
   - urn: urn:intuitem:risk:matrix:risk-matrix-4x4-privacy
@@ -43,6 +48,10 @@ objects:
           name: Ubetydelig
           description: Den uønskede hendelsen virker ikke mulig ut fra egenskapene
             til støtteverdiene.
+        hu:
+          name: Elhanyagolható
+          description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény
+            nem tűnik lehetségesnek.
       hexcolor: '#F0F4E8'
     - id: 1
       abbreviation: L2
@@ -58,6 +67,10 @@ objects:
           name: Begrenset
           description: Den uønskede hendelsen virker vanskelig å utløse ut fra
             egenskapene til støtteverdiene.
+        hu:
+          name: Korlátozott
+          description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény
+            nehezen előidézhetőnek tűnik.
       hexcolor: '#DDE8C8'
     - id: 2
       abbreviation: L3
@@ -73,6 +86,10 @@ objects:
           name: Betydelig
           description: Den uønskede hendelsen virker mulig ut fra egenskapene til
             støtteverdiene.
+        hu:
+          name: Jelentős
+          description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény
+            lehetségesnek tűnik.
       hexcolor: '#C3D69F'
     - id: 3
       abbreviation: L4
@@ -88,6 +105,10 @@ objects:
           name: Maksimal
           description: Den uønskede hendelsen virker lett å utløse ut fra egenskapene
             til støtteverdiene.
+        hu:
+          name: Maximális
+          description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény
+            könnyen előidézhetőnek tűnik.
       hexcolor: '#A4C170'
     impact:
     - id: 0
@@ -104,6 +125,10 @@ objects:
           name: Ubetydelig
           description: De registrerte påvirkes ikke, eller får mindre ulemper som
             de kommer over uten problemer.
+        hu:
+          name: Elhanyagolható
+          description: Az érintettek nem szenvednek hátrányt, vagy csekély kellemetlenségeket
+            tapasztalnak, amelyeken gond nélkül túlteszik magukat.
       hexcolor: '#E8F0F8'
     - id: 1
       abbreviation: S2
@@ -119,6 +144,10 @@ objects:
           name: Begrenset
           description: De registrerte får merkbare ulemper som de kommer over, men
             med noen vanskeligheter.
+        hu:
+          name: Korlátozott
+          description: Az érintettek számottevő kellemetlenségeket tapasztalnak, amelyeken
+            némi nehézség árán túlteszik magukat.
       hexcolor: '#C6DAEE'
     - id: 2
       abbreviation: S3
@@ -134,6 +163,10 @@ objects:
           name: Betydelig
           description: De registrerte får alvorlige konsekvenser som de bare kommer
             over med store vanskeligheter.
+        hu:
+          name: Jelentős
+          description: Az érintettek számottevő következményekkel szembesülnek, amelyeken
+            csak komoly nehézségek árán teszik túl magukat.
       hexcolor: '#94BBE0'
     - id: 3
       abbreviation: S4
@@ -149,6 +182,10 @@ objects:
           name: Maksimal
           description: De registrerte får alvorlige, muligens uopprettelige konsekvenser
             som de kanskje ikke kommer over.
+        hu:
+          name: Maximális
+          description: Az érintettek számottevő, akár visszafordíthatatlan következményekkel
+            szembesülnek, amelyeken nem biztos, hogy túl tudják tenni magukat.
       hexcolor: '#5E97CF'
     risk:
     - id: 0
@@ -162,6 +199,9 @@ objects:
         nb:
           name: Akseptabel
           description: Risikoen kan aksepteres med tiltakene som er på plass.
+        hu:
+          name: Elfogadható
+          description: A kockázat a meglévő intézkedések mellett elfogadható.
       hexcolor: '#BBF7D0'
     - id: 1
       abbreviation: R
@@ -177,6 +217,10 @@ objects:
           name: Må reduseres
           description: Risikoen må reduseres med ytterligere tiltak før behandlingen
             settes i gang.
+        hu:
+          name: Csökkentendő
+          description: Az adatkezelés megkezdése előtt további intézkedésekkel csökkenteni
+            kell a kockázatot.
       hexcolor: '#FEF08A'
     - id: 2
       abbreviation: U
@@ -192,6 +236,10 @@ objects:
           name: Uakseptabel
           description: Risikoen er ikke akseptabel. Reduser den, eller forhåndsdrøft
             behandlingen med tilsynsmyndigheten.
+        hu:
+          name: Elfogadhatatlan
+          description: A kockázat nem elfogadható. Csökkentse, vagy konzultáljon a
+            felügyeleti hatósággal.
       hexcolor: '#FCA5A5'
     grid:
     - - 0
@@ -218,3 +266,6 @@ objects:
       nb:
         name: 4x4-risikomatrise for personvern (DPIA)
         description: Risiko for de registrertes rettigheter og friheter.
+      hu:
+        name: 4×4-es adatvédelmi kockázati mátrix (DPIA)
+        description: Az érintettek jogaira és szabadságaira jelentett kockázat.

@@ -416,7 +416,6 @@ export const test = base.extend<Fixtures>({
 			{ name: 'description', type: type.TEXT },
 			{ name: 'folder', type: type.SELECT_AUTOCOMPLETE },
 			{ name: 'perimeter', type: type.SELECT_AUTOCOMPLETE },
-			{ name: 'create_audit', type: type.CHECKBOX },
 			{ name: 'framework', type: type.SELECT_AUTOCOMPLETE },
 			{ name: 'solutions', type: type.SELECT_MULTIPLE_AUTOCOMPLETE },
 			{ name: 'due_date', type: type.DATE },

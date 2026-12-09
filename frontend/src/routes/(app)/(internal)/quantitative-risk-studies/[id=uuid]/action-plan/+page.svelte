@@ -14,6 +14,7 @@
 	const appliedControlsHead = {
 		name: 'name',
 		status: 'status',
+		progress_field: 'progress',
 		priority: 'priority',
 		category: 'category',
 		effort: 'effort',
@@ -85,6 +86,7 @@
 			fields={[
 				'name',
 				'status',
+				'progress_field',
 				'priority',
 				'category',
 				'effort',

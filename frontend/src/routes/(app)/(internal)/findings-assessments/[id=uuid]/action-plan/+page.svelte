@@ -6,6 +6,7 @@
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
+	import ActionPlanBudgetOverview from '#lib/components/DataViz/ActionPlanBudgetOverview.svelte';
 
 	let { data } = $props();
 
@@ -29,6 +30,7 @@
 		findings: 'associated_findings',
 		owner: 'owner',
 		status: 'status',
+		progress_field: 'progress',
 		priority: 'priority',
 		category: 'category',
 		csf_function: 'csfFunction',
@@ -78,7 +80,8 @@
 		'owner',
 		'eta',
 		...(showCommitment ? ['commitment_state'] : []),
-		'status'
+		'status',
+		'progress_field'
 	]);
 
 	const taskTemplatesColumns = $derived([
@@ -138,6 +141,9 @@
 	<p>/</p>
 </div>
 
+<ActionPlanBudgetOverview
+	budgetEndpoint={`/findings-assessments/${page.params.id}/action-plan/budget-overview`}
+/>
 <div class="bg-surface-50-950 shadow-sm rounded-lg">
 	<Tabs value={activeTab} onValueChange={(e) => (activeTab = e.value)} class="w-full">
 		<Tabs.List class="border-b border-surface-200-800 px-4">
