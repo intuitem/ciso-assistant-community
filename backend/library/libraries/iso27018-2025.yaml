@@ -1,0 +1,1222 @@
+urn: urn:intuitem:risk:library:iso27018-2025
+locale: en
+ref_id: iso27018-2025
+name: "ISO 27018-2025 \u2014 Guidelines for protection of PII in public clouds acting as PII\
+  \ processors outline"
+description: "Outline of ISO/IEC 27018:2025 \u2014 guidance for public cloud service providers\
+  \ acting as PII processors on the ISO/IEC 27002:2022 controls (clauses 5 to 8). Annex A\
+  \ adds the public cloud PII processor extended control set, grouped by ISO/IEC 29100 privacy\
+  \ principle.\nClause numbers and titles follow the official table of contents; Annex A titles\
+  \ follow the 2025 edition's draft (FDIS) table of contents. Control descriptions are unofficial\
+  \ intuitem summaries written from public sources, not ISO text.\nYou can purchase the standard\
+  \ for full details."
+copyright: ISO - You can purchase the standard for full details.
+version: 1
+publication_date: '2026-12-01'
+provider: ISO
+packager: intuitem
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:iso27018-2025
+    ref_id: iso27018-2025
+    name: "ISO 27018-2025 \u2014 Guidelines for protection of PII in public clouds acting\
+      \ as PII processors outline"
+    description: "Outline of ISO/IEC 27018:2025 \u2014 guidance for public cloud service providers\
+      \ acting as PII processors on the ISO/IEC 27002:2022 controls (clauses 5 to 8). Annex\
+      \ A adds the public cloud PII processor extended control set, grouped by ISO/IEC 29100\
+      \ privacy principle.\nClause numbers and titles follow the official table of contents;\
+      \ Annex A titles follow the 2025 edition's draft (FDIS) table of contents. Control descriptions\
+      \ are unofficial intuitem summaries written from public sources, not ISO text.\nYou\
+      \ can purchase the standard for full details."
+    min_score: 0
+    max_score: 5
+    scores_definition:
+    - score: 0
+      name: Incomplete
+      description: Ad hoc and unknown
+    - score: 1
+      name: Initial
+      description: Unpredictable and reactive
+    - score: 2
+      name: Managed
+      description: Managed on the project level
+    - score: 3
+      name: Defined
+      description: Proactive, rather than reactive
+    - score: 4
+      name: Quantitatively managed
+      description: Measured and controlled
+    - score: 5
+      name: Optimizing
+      description: Stable and flexible
+    implementation_groups_definition:
+    - ref_id: iso27002
+      name: ISO/IEC 27002 controls
+      description: PII processor guidance on the ISO/IEC 27002:2022 controls
+    - ref_id: annex_a
+      name: PII processor extended controls
+      description: Annex A extended control set
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      assessable: false
+      depth: 1
+      ref_id: '5'
+      name: Organizational controls
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.1'
+      name: Policies for information security
+      description: Include in security policies the commitment to protect PII processed for
+        customers and to meet applicable PII protection law and contract terms.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.2'
+      name: Information security roles and responsibilities
+      description: Assign responsibility for PII protection, including a contact point for
+        customers on PII processing.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.3'
+      name: Segregation of duties
+      description: Segregate conflicting duties and areas of responsibility to reduce the
+        risk of error, fraud and bypassed controls.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.4'
+      name: Management responsibilities
+      description: Management requires all personnel to apply information security in line
+        with the established policies and procedures.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.5'
+      name: Contact with authorities
+      description: Establish and maintain contact with relevant authorities.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.6'
+      name: Contact with special interest groups
+      description: Maintain contact with special interest groups and professional security
+        forums.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.7'
+      name: Threat intelligence
+      description: Collect and analyse information about information security threats to produce
+        threat intelligence.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.8'
+      name: Information security in project management
+      description: Address PII protection, such as privacy by design, in projects that change
+        the cloud service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.9'
+      name: Inventory of information and other associated assets
+      description: Identify where customer PII is stored and processed across the cloud service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.10'
+      name: Acceptable use of information and other associated assets
+      description: Limit the use of customer PII to what the customer instructs.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.11'
+      name: Return of assets
+      description: Return customer PII at the end of the service as agreed in the contract
+        (see A.10.3).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.12'
+      name: Classification of information
+      description: Classify customer PII so that it gets protection suited to its sensitivity.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.13'
+      name: Labelling of information
+      description: Label PII and the systems holding it where this helps apply the right protection.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.14'
+      name: Information transfer
+      description: Protect PII transferred over networks, with encryption over public networks
+        (see A.11.6).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.15
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.15'
+      name: Access control
+      description: Limit access to customer PII to authorized staff who need it.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.16
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.16'
+      name: Identity management
+      description: Manage the identities that can access PII so that every action can be traced
+        to an individual (see A.11.8 to A.11.10).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.17
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.17'
+      name: Authentication information
+      description: Protect the authentication information of accounts that can reach customer
+        PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.18
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.18'
+      name: Access rights
+      description: Grant, review and revoke access rights to systems holding PII promptly.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.19
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.19'
+      name: Information security in supplier relationships
+      description: Apply PII protection requirements to suppliers involved in processing customer
+        PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.20
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.20'
+      name: Addressing information security within supplier agreements
+      description: Pass PII protection obligations on to subcontractors through contracts
+        (see A.11.12).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.21
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.21'
+      name: Managing information security in the ICT supply chain
+      description: Manage PII protection risks along the ICT supply chain of the cloud service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.22
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.22'
+      name: Monitoring, review and change management of supplier services
+      description: Monitor subcontractors' compliance with their PII protection obligations.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.23
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.23'
+      name: Information security for use of cloud services
+      description: Apply PII protection requirements to the cloud services the processor itself
+        relies on.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.24
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.24'
+      name: Information security incident management planning and preparation
+      description: Prepare for incidents affecting PII, including timely notification of customers
+        (see A.10.1).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.25
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.25'
+      name: Assessment and decision on information security events
+      description: Assess whether security events involve unauthorized access to PII and may
+        be data breaches.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.26
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.26'
+      name: Response to information security incidents
+      description: Respond to incidents involving PII, involving the customer as agreed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.27
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.27'
+      name: Learning from information security incidents
+      description: Use lessons from incidents involving PII to improve its protection.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.28
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.28'
+      name: Collection of evidence
+      description: Collect evidence on incidents involving PII in a way that supports customer
+        and legal obligations.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.29
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.29'
+      name: Information security during disruption
+      description: Keep PII protected while the service is disrupted.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.30
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.30'
+      name: ICT readiness for business continuity
+      description: Keep PII available within the agreed service levels through continuity
+        measures.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.31
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.31'
+      name: Legal, statutory, regulatory and contractual requirements
+      description: Identify the PII protection laws and contract obligations that apply to
+        the processing.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.32
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.32'
+      name: Intellectual property rights
+      description: Respect intellectual property rights in the cloud service, as in ISO/IEC
+        27002.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.33
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.33'
+      name: Protection of records
+      description: Protect records related to PII processing, such as logs and records of
+        disclosures.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.34
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.34'
+      name: Privacy and protection of PII
+      description: Meet PII protection obligations as a processor, acting only on customer
+        instructions.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.35
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.35'
+      name: Independent review of information security
+      description: Have PII protection controls reviewed independently and share the results
+        with customers.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.36
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.36'
+      name: Compliance with policies, rules and standards for information security
+      description: Check compliance with PII protection policies and commitments made to customers.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:5.37
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:5
+      ref_id: '5.37'
+      name: Documented operating procedures
+      description: Document operating procedures for systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      assessable: false
+      depth: 1
+      ref_id: '6'
+      name: People controls
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.1'
+      name: Screening
+      description: Screen staff with access to customer PII, within the limits of applicable
+        law.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.2'
+      name: Terms and conditions of employment
+      description: Include PII protection duties in terms of employment.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.3'
+      name: Information security awareness, education and training
+      description: Train staff on PII protection and the consequences of breaching it.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.4'
+      name: Disciplinary process
+      description: Apply the disciplinary process to breaches of PII protection rules.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.5'
+      name: Responsibilities after termination or change of employment
+      description: Keep confidentiality duties on PII in force after employment ends or changes.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.6'
+      name: Confidentiality or non-disclosure agreements
+      description: Bind staff with access to PII by confidentiality agreements (see A.11.1).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.7'
+      name: Remote working
+      description: Protect PII handled while working remotely.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:6.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:6
+      ref_id: '6.8'
+      name: Information security event reporting
+      description: Make sure staff report events that may affect PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      assessable: false
+      depth: 1
+      ref_id: '7'
+      name: Physical controls
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.1'
+      name: Physical security perimeters
+      description: Protect facilities where customer PII is processed with defined security
+        perimeters.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.2'
+      name: Physical entry
+      description: Control physical entry to areas holding customer PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.3'
+      name: Securing offices, rooms and facilities
+      description: Secure offices and rooms where PII is processed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.4'
+      name: Physical security monitoring
+      description: Monitor premises holding PII for unauthorized access.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.5'
+      name: Protecting against physical and environmental threats
+      description: Protect facilities processing PII against physical and environmental threats.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.6'
+      name: Working in secure areas
+      description: Apply secure area rules where PII is processed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.7'
+      name: Clear desk and clear screen
+      description: Keep PII off unattended desks and screens (see A.11.2 on hardcopy).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.8'
+      name: Equipment siting and protection
+      description: Site and protect equipment that processes PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.9'
+      name: Security of assets off-premises
+      description: Protect PII on equipment used off-premises.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.10'
+      name: Storage media
+      description: Control storage media holding PII, including their removal from the premises
+        (see A.11.4 and A.11.5).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.11'
+      name: Supporting utilities
+      description: Provide reliable utilities to systems processing PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.12'
+      name: Cabling security
+      description: Protect cabling carrying PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.13'
+      name: Equipment maintenance
+      description: Protect PII during equipment maintenance.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:7.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:7
+      ref_id: '7.14'
+      name: Secure disposal or re-use of equipment
+      description: Erase PII securely before equipment is reused or disposed of (see A.11.13).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      assessable: false
+      depth: 1
+      ref_id: '8'
+      name: Technological controls
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.1'
+      name: User endpoint devices
+      description: Protect PII on user endpoint devices.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.2'
+      name: Privileged access rights
+      description: Restrict privileged access to systems holding customer PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.3'
+      name: Information access restriction
+      description: Restrict access to PII to what each role needs.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.4'
+      name: Access to source code
+      description: Protect the source code of systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.5'
+      name: Secure authentication
+      description: Use strong authentication for access to PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.6'
+      name: Capacity management
+      description: Plan capacity to keep PII processing within service levels.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.7'
+      name: Protection against malware
+      description: Protect PII against malware.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.8'
+      name: Management of technical vulnerabilities
+      description: Fix vulnerabilities in systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.9'
+      name: Configuration management
+      description: Configure systems that process PII securely.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.10'
+      name: Information deletion
+      description: Delete PII when it is no longer needed, including temporary files (see
+        A.5.1).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.11'
+      name: Data masking
+      description: Mask or pseudonymize PII where full identification is not needed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.12'
+      name: Data leakage prevention
+      description: Prevent leakage of PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.13'
+      name: Information backup
+      description: Back up PII, protect the copies and cover backups in deletion commitments
+        to customers.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.14'
+      name: Redundancy of information processing facilities
+      description: Provide redundancy for systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.15
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.15'
+      name: Logging
+      description: Log access to PII, keep each customer's logs separate and protect logs
+        that contain PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.16
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.16'
+      name: Monitoring activities
+      description: Monitor systems processing PII for unauthorized access.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.17
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.17'
+      name: Clock synchronization
+      description: Synchronize clocks so that logs of access to PII can be correlated.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.18
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.18'
+      name: Use of privileged utility programs
+      description: Restrict utility programs that could bypass the controls protecting PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.19
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.19'
+      name: Installation of software on operational systems
+      description: Control software installed on systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.20
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.20'
+      name: Networks security
+      description: Secure the networks that carry PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.21
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.21'
+      name: Security of network services
+      description: Secure the network services used to process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.22
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.22'
+      name: Segregation of networks
+      description: Segregate the networks that carry customer PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.23
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.23'
+      name: Web filtering
+      description: Filter web access from systems that process PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.24
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.24'
+      name: Use of cryptography
+      description: Encrypt PII where appropriate and tell customers which encryption the service
+        provides.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.25
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.25'
+      name: Secure development lifecycle
+      description: Build PII protection into the development life cycle.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.26
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.26'
+      name: Application security requirements
+      description: Include PII protection in application security requirements.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.27
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.27'
+      name: Secure system architecture and engineering principles
+      description: Apply privacy by design in system architecture.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.28
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.28'
+      name: Secure coding
+      description: Code securely to protect PII.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.29
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.29'
+      name: Security testing in development and acceptance
+      description: Test PII protection controls before release.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.30
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.30'
+      name: Outsourced development
+      description: Apply PII protection requirements to outsourced development.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.31
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.31'
+      name: Separation of development, test and production environments
+      description: Separate environments so that PII is not exposed in development and test.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.32
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.32'
+      name: Change management
+      description: Manage changes that affect PII processing.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.33
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.33'
+      name: Test information
+      description: Avoid using real PII as test data; protect it where it cannot be avoided.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:8.34
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:8
+      ref_id: '8.34'
+      name: Protection of information systems during audit testing
+      description: Protect PII during audits and technical tests.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.2
+      assessable: false
+      depth: 1
+      ref_id: A.2
+      name: Consent and choice
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.2.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.2
+      ref_id: A.2.1
+      name: Obligation to co-operate regarding PII principals' rights
+      description: Help the customer respond to PII principals exercising their rights, such
+        as access, correction or erasure.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.3
+      assessable: false
+      depth: 1
+      ref_id: A.3
+      name: Purpose legitimacy and specification
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.3.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.3
+      ref_id: A.3.1
+      name: Public cloud PII processor's purpose
+      description: Process PII only for the purposes the customer instructs.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.3.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.3
+      ref_id: A.3.2
+      name: Public cloud PII processor's commercial use
+      description: Do not use customer PII for marketing or advertising without the PII principal's
+        express consent, and do not make that consent a condition of the service.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.5
+      assessable: false
+      depth: 1
+      ref_id: A.5
+      name: Data minimization
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.5.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.5
+      ref_id: A.5.1
+      name: Secure erasure of temporary files
+      description: Erase temporary files and documents created during processing within a
+        defined period.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.6
+      assessable: false
+      depth: 1
+      ref_id: A.6
+      name: Use, retention and disclosure limitation
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.6.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.6
+      ref_id: A.6.1
+      name: PII disclosure notification
+      description: Notify the customer of legally binding requests to disclose its PII, unless
+        the law prohibits it.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.6.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.6
+      ref_id: A.6.2
+      name: Recording of PII disclosures
+      description: 'Record disclosures of PII to third parties: what was disclosed, to whom
+        and when.'
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.8
+      assessable: false
+      depth: 1
+      ref_id: A.8
+      name: Openness, transparency and notice
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.8.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.8
+      ref_id: A.8.1
+      name: Disclosure of sub-contracted PII processing
+      description: Tell the customer which subcontractors process PII before they start.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.10
+      assessable: false
+      depth: 1
+      ref_id: A.10
+      name: Accountability
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.10.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.10
+      ref_id: A.10.1
+      name: Notification of a data breach involving PII
+      description: Notify the customer promptly of a data breach involving its PII.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.10.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.10
+      ref_id: A.10.2
+      name: Retention period for administrative security policies and guidelines
+      description: Keep copies of superseded security policies and procedures for a defined
+        period.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.10.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.10
+      ref_id: A.10.3
+      name: PII return, transfer and disposal
+      description: Have a policy for returning, transferring or disposing of PII, and make
+        it available to the customer.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      assessable: false
+      depth: 1
+      ref_id: A.11
+      name: Information security
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.1
+      name: Confidentiality or non-disclosure agreements
+      description: Bind staff with access to PII by confidentiality agreements.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.2
+      name: Restriction of the creation of hardcopy material
+      description: Limit the printing or other hardcopy output of PII.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.3
+      name: Control and logging of data restoration
+      description: 'Follow a procedure that limits data restoration to authorized people,
+        and log restorations: who restored which data and when.'
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.4
+      name: Protecting data on storage media leaving the premises
+      description: Authorize and protect media containing PII that leave the premises.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.5
+      name: Use of unencrypted portable storage media and devices
+      description: Do not use portable media or devices that cannot encrypt PII unless this
+        is unavoidable, and document any such use.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.6
+      name: Encryption of PII transmitted over public data-transmission networks
+      description: Encrypt PII sent over public networks.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.7
+      name: Secure disposal of hardcopy materials
+      description: Destroy hardcopy materials containing PII securely.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.8
+      name: Unique use of user IDs
+      description: Give each person who can access PII a distinct user ID; avoid shared IDs.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.9
+      name: User ID management
+      description: Do not reassign deactivated or expired user IDs to other people.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.10
+      name: Records of authorized users
+      description: Keep a current record of the users authorized to access systems processing
+        PII.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.11
+      name: Contract measures
+      description: Specify in the contract the minimum security measures the processor implements.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.12
+      name: Sub-contracted PII processing
+      description: Bind subcontractors by contract to the same PII protection obligations.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.11.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.11
+      ref_id: A.11.13
+      name: Access to data on pre-used data storage space
+      description: Make sure no customer can see data left on storage space previously assigned
+        to another customer, for example by clearing it before reassignment.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.12
+      assessable: false
+      depth: 1
+      ref_id: A.12
+      name: Privacy compliance
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.12.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.12
+      ref_id: A.12.1
+      name: Geographical location of PII
+      description: Tell customers the countries where their PII may be stored.
+      implementation_groups:
+      - annex_a
+    - urn: urn:intuitem:risk:req_node:iso27018-2025:a.12.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27018-2025:a.12
+      ref_id: A.12.2
+      name: Intended destination of PII
+      description: Protect PII sent over networks so that it reaches its intended destination.
+      implementation_groups:
+      - annex_a

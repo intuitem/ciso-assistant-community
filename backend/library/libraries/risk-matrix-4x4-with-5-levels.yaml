@@ -4,7 +4,7 @@ ref_id: risk-matrix-4x4-with-5-levels
 name: 4x4 risk matrix with 5 risk levels
 description: 4x4 risk matrix with 5 risk levels
 copyright: public domain
-version: 2
+version: 3
 publication_date: 2024-07-28
 provider: intuitem
 packager: intuitem
@@ -15,6 +15,9 @@ translations:
   de:
     name: 4x4-Risikomatrix mit 5 Risikostufen
     description: 4x4-Risikomatrix mit 5 Risikostufen
+  hu:
+    name: 4×4-es kockázati mátrix 5 kockázati szinttel
+    description: 4×4-es kockázati mátrix 5 kockázati szinttel
 objects:
   risk_matrix:
   - urn: urn:intuitem:risk:matrix:4x4-with-5-levels
@@ -33,6 +36,8 @@ objects:
         de:
           name: 1 - minimal
           description: null
+        hu:
+          name: 1 - minimális
     - id: 1
       abbreviation: '2'
       name: 2 - significant
@@ -44,6 +49,8 @@ objects:
         de:
           name: 2 - signifikant
           description: null
+        hu:
+          name: 2 - számottevő
     - id: 2
       abbreviation: '3'
       name: 3 - high
@@ -55,6 +62,8 @@ objects:
         de:
           name: 3 - hoch
           description: null
+        hu:
+          name: 3 - magas
     - id: 3
       abbreviation: '4'
       name: 4 - maximal
@@ -66,6 +75,8 @@ objects:
         de:
           name: 4 - maximal
           description: null
+        hu:
+          name: 4 - maximális
     impact:
     - id: 0
       abbreviation: '1'
@@ -78,6 +89,8 @@ objects:
         de:
           name: 1 - gering
           description: null
+        hu:
+          name: 1 - alacsony
     - id: 1
       abbreviation: '2'
       name: 2 - limited
@@ -89,6 +102,8 @@ objects:
         de:
           name: 2 - begrenzt
           description: null
+        hu:
+          name: 2 - korlátozott
     - id: 2
       abbreviation: '3'
       name: 3 - important
@@ -100,6 +115,8 @@ objects:
         de:
           name: 3 - erheblich
           description: null
+        hu:
+          name: 3 - jelentős
     - id: 3
       abbreviation: '4'
       name: 4 - critical
@@ -111,6 +128,8 @@ objects:
         de:
           name: 4 - kritisch
           description: null
+        hu:
+          name: 4 - kritikus
     risk:
     - id: 0
       abbreviation: '1'
@@ -123,6 +142,9 @@ objects:
         de:
           name: 1 - sehr gering
           description: Das Risiko ist in der bestehenden Form akzeptabel.
+        hu:
+          name: 1 - nagyon alacsony
+          description: A kockázat a jelenlegi állapotában elfogadható
       hexcolor: '#92D050'
     - id: 1
       abbreviation: '2'
@@ -135,6 +157,9 @@ objects:
         de:
           name: 2 - gering
           description: Das Risiko ist unter Kontrolle akzeptabel.
+        hu:
+          name: 2 - alacsony
+          description: A kockázat kontroll alatt tartva elfogadható
       hexcolor: '#FFFF00'
     - id: 2
       abbreviation: '3'
@@ -147,6 +172,9 @@ objects:
         de:
           name: 3 - mittel
           description: Das Risiko ist tolerierbar, sofern ein nachverfolgter Risikoreduktionsplan besteht.
+        hu:
+          name: 3 - közepes
+          description: A kockázat nyomon követett kockázatcsökkentési terv mellett tolerálható
       hexcolor: '#FFA600'
     - id: 3
       abbreviation: '4'
@@ -159,6 +187,9 @@ objects:
         de:
           name: 4 - hoch
           description: Das Risiko ist kurzfristig tolerierbar und wird von wirksamen Risikoreduktionsmaßnahmen begleitet.
+        hu:
+          name: 4 - magas
+          description: A kockázat rövid ideig, hatékony kockázatcsökkentő intézkedések mellett tolerálható
       hexcolor: '#FF1A00'
     - id: 4
       abbreviation: '5'
@@ -171,6 +202,9 @@ objects:
         de:
           name: 5 - sehr hoch
           description: Das Risiko ist inakzeptabel.
+        hu:
+          name: 5 - nagyon magas
+          description: A kockázat elfogadhatatlan
       hexcolor: '#000000'
     grid:
     - - 0
@@ -196,3 +230,6 @@ objects:
       de:
         name: 4x4-Risikomatrix mit 5 Risikostufen
         description: 4x4-Risikomatrix mit 5 Risikostufen
+      hu:
+        name: 4×4-es kockázati mátrix 5 kockázati szinttel
+        description: 4×4-es kockázati mátrix 5 kockázati szinttel

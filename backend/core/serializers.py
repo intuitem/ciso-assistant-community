@@ -960,6 +960,8 @@ class RiskAssessmentImportExportSerializer(BaseModelSerializer):
             "status",
             "observation",
             "risk_matrix",
+            "risk_tolerance",
+            "is_locked",
             "ebios_rm_study",
             "created_at",
             "updated_at",
@@ -1478,6 +1480,16 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "reference_link",
             "security_objectives",
             "disaster_recovery_objectives",
+            "security_capabilities",
+            "recovery_capabilities",
+            "business_value",
+            "is_business_function",
+            "observation",
+            "ref_id",
+            "dora_licenced_activity",
+            "dora_criticality_assessment",
+            "dora_criticality_justification",
+            "dora_discontinuing_impact",
             "parent_assets",
             "asset_class",
             "lifecycle_stage",
@@ -1827,6 +1839,9 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
     risk_origin = serializers.SlugRelatedField(
         slug_field="name", read_only=True, many=False
     )
+    antecedent_scenarios = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
 
     class Meta:
         model = RiskScenario
@@ -1842,6 +1857,10 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "assets",
             "existing_applied_controls",
             "applied_controls",
+            "antecedent_scenarios",
+            "existing_controls",
+            "inherent_proba",
+            "inherent_impact",
             "current_proba",
             "current_impact",
             "residual_proba",
@@ -2330,6 +2349,7 @@ class ComplianceAssessmentActionPlanSerializer(ActionPlanSerializer):
             "folder",
             "status",
             "status_code",
+            "progress_field",
             "eta",
             "expiry_date",
             "priority",
@@ -2397,6 +2417,7 @@ class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
             "folder",
             "status",
             "status_code",
+            "progress_field",
             "eta",
             "expiry_date",
             "priority",
@@ -2484,6 +2505,7 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     objectives = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = AppliedControl
@@ -2506,8 +2528,11 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
             "effort",
             "control_impact",
             "cost",
+            "progress_field",
+            "observation",
             "evidences",
             "objectives",
+            "assets",
         ]
 
 
@@ -3959,6 +3984,7 @@ class EvidenceImportExportSerializer(BaseModelSerializer):
         model = Evidence
         fields = [
             "folder",
+            "ref_id",
             "name",
             "description",
             "created_at",
@@ -4290,6 +4316,10 @@ def drop_outcome_for_respondent(data, context, audit):
     if reader_role_from_context(context, audit) == "respondent":
         for field in AUDIT_OUTCOME_FIELDS:
             data.pop(field, None)
+        from core.utils import is_field_visible_to
+
+        if not is_field_visible_to(audit, "audit_observation", "respondent"):
+            data.pop("observation", None)
     return data
 
 
@@ -4732,6 +4762,19 @@ class ComplianceAssessmentWriteSerializer(
             if SCORE_SCALE_PRESETS.get(instance.score_scale_preset) != resolved:
                 attrs["score_scale_preset"] = None
 
+        # The form sends bare levels: keep the alternatives stored next to them.
+        stored = (
+            instance.scores_definition
+            if instance
+            else (default or {}).get("scores_definition")
+        )
+        if (
+            isinstance(attrs.get("scores_definition"), list)
+            and isinstance(stored, dict)
+            and stored.get("alternatives")
+        ):
+            attrs["scores_definition"] = {**stored, "scale": attrs["scores_definition"]}
+
         current = (
             (instance.min_score, instance.max_score) if instance else default_range
         )
@@ -4998,6 +5041,7 @@ class ComplianceAssessmentWriteSerializer(
 class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
     framework = serializers.SlugRelatedField(slug_field="urn", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
+    assets = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
 
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     perimeter = HashSlugRelatedField(slug_field="pk", read_only=True)
@@ -5032,7 +5076,9 @@ class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
             "target_score",
             "anchor_na_to_target",
             "field_visibility",
+            "is_locked",
             "evidences",
+            "assets",
             "created_at",
             "updated_at",
         ]
@@ -6203,6 +6249,11 @@ class FindingsAssessmentImportExportSerializer(BaseModelSerializer):
             "eta",
             "due_date",
             "reported_at",
+            "start_date",
+            "objectives",
+            "budget",
+            "expenses",
+            "reference_link",
             "observation",
             "category",
             "is_locked",
@@ -6238,6 +6289,7 @@ class FindingImportExportSerializer(BaseModelSerializer):
             "status",
             "priority",
             "observation",
+            "recommendation",
             "eta",
             "due_date",
             "folder",
@@ -6285,6 +6337,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
     requirement_assessments = HashSlugRelatedField(
         slug_field="pk", read_only=True, many=True
     )
+    evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = SecurityException
@@ -6303,6 +6356,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
             "vulnerabilities",
             "risk_scenarios",
             "requirement_assessments",
+            "evidences",
             "created_at",
             "updated_at",
         ]
@@ -6314,6 +6368,10 @@ class IncidentImportExportSerializer(BaseModelSerializer):
     assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     entities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     vulnerabilities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    applied_controls = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    qualifications = serializers.SlugRelatedField(
+        slug_field="name", read_only=True, many=True
+    )
 
     class Meta:
         model = Incident
@@ -6343,6 +6401,8 @@ class IncidentImportExportSerializer(BaseModelSerializer):
             "assets",
             "entities",
             "vulnerabilities",
+            "applied_controls",
+            "qualifications",
             "created_at",
             "updated_at",
         ]
@@ -7286,13 +7346,17 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    str = serializers.CharField(source="__str__", read_only=True)
+    # Not __str__: it names the author, who is masked from readers who cannot view them.
+    str = serializers.SerializerMethodField()
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
+
+    def get_str(self, obj):
+        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment
@@ -8345,7 +8409,8 @@ class ComplianceAssessmentEvidenceSerializer(BaseModelSerializer):
 
         # Get requirement assessments for this compliance assessment
         requirement_assessments = RequirementAssessment.objects.filter(
-            compliance_assessment=pk
+            compliance_assessment=pk,
+            id__in=self._viewable_ids(RequirementAssessment),
         ).prefetch_related("evidences")
 
         direct_links = []

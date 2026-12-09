@@ -667,14 +667,84 @@ class TestLinkOrderIndependence:
             ],
             reverse=reverse,
         )
-        assert [target[f] for f in MAPPED_FIELDS] == [
-            "non_compliant",
-            "in_progress",
-            "second",
-            20,
-            True,
-            0,
-        ]
+        fields = dict(zip(MAPPED_FIELDS, [target[f] for f in MAPPED_FIELDS]))
+        observation = fields.pop("observation")
+        assert list(fields.values()) == ["non_compliant", "in_progress", 20, True, 0]
+        assert observation == "first\n\n---\nsecond"
+
+    def test_full_links_observations_are_concatenated(self):
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": "Comment A"}),
+                ("superset", "compliant", {"observation": "  "}),
+                ("equal", "compliant", {"observation": "Comment B"}),
+                ("equal", "compliant", {"observation": "Comment A"}),
+            ]
+        )
+        assert target["observation"] == "Comment A\n\n---\nComment B"
+
+    # No observation to gather leaves the target's observation alone: an
+    # audit created from a baseline keeps it null rather than "".
+    @pytest.mark.parametrize("blank", [None, "", "  "])
+    def test_blank_observations_set_nothing(self, blank):
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": blank}),
+                ("superset", "compliant", {"observation": blank}),
+            ]
+        )
+        assert "observation" not in target
+
+    def test_part_after_a_trailing_rule_is_found_again(self):
+        from core.mappings.engine import observation_parts
+
+        target = self._target(
+            [
+                ("equal", "compliant", {"observation": "A\n\n---"}),
+                ("equal", "compliant", {"observation": "B"}),
+            ]
+        )
+        assert observation_parts(target["observation"]) == ["A", "B"]
+
+    @pytest.mark.parametrize("reverse", [False, True])
+    def test_observations_follow_natural_source_order(self, reverse):
+        engine = _make_engine(
+            frameworks={
+                "urn:fw:A": {"min_score": 0, "max_score": 100},
+                "urn:fw:B": {"min_score": 0, "max_score": 100},
+            }
+        )
+        engine.own_scales = {}
+        urns = ["urn:req:A:1.10", "urn:req:A:1.2", "urn:req:A:1.02"]
+        source = _source_audit(
+            {
+                urn: {
+                    "result": "compliant",
+                    "status": "done",
+                    "observation": f"obs {urn.rsplit(':', 1)[1]}",
+                    "name": urn,
+                    "id": urn,
+                }
+                for urn in urns
+            }
+        )
+        rms = _rms(
+            requirement_mappings=[
+                {
+                    "source_requirement_urn": urn,
+                    "target_requirement_urn": "urn:req:B1",
+                    "relationship": "equal",
+                }
+                for urn in (urns[::-1] if reverse else urns)
+            ]
+        )
+        result = engine.map_audit_results(
+            source, rms, hop_index=1, path=["urn:fw:A", "urn:fw:B"]
+        )
+        assert (
+            result["requirement_assessments"]["urn:req:B1"]["observation"]
+            == "obs 1.02\n\n---\nobs 1.2\n\n---\nobs 1.10"
+        )
 
     # Partial links supply scores only when no full-coverage link does, and
     # never status or observation.
@@ -1178,3 +1248,79 @@ class TestTargetAuditRange:
         assert rescaled["requirement_assessments"]["urn:req:B1"]["score"] == 4
         allowed, _ = engine.best_mapping_inferences(source, "urn:fw:A", "urn:fw:B")
         assert allowed["requirement_assessments"]["urn:req:B1"]["score"] == 80
+
+
+class TestMergeObservation:
+    @staticmethod
+    def _merged_observation(current_obs, engine_obs):
+        from core.mappings.merge import merge_requirement
+
+        merged_fields, _, _ = merge_requirement(
+            {"observation": current_obs},
+            {"observation": engine_obs},
+            is_full_coverage=True,
+            same_framework=False,
+        )
+        return merged_fields.get("observation")
+
+    def test_only_missing_parts_are_appended(self):
+        assert self._merged_observation("A", "A\n\n---\nB") == "A\n\n---\nB"
+
+    def test_replaying_the_same_source_changes_nothing(self):
+        assert self._merged_observation("A\n\n---\nB", "A\n\n---\nB") is None
+
+    # A target ending in a horizontal rule, as it is stored once its trailing
+    # newline is trimmed.
+    def test_replay_after_a_trailing_rule_changes_nothing(self):
+        merged = self._merged_observation("A\n\n---", "B")
+        assert merged == "A\n\n---\n\n\n---\nB"
+        assert self._merged_observation(merged, "B") is None
+
+    def test_empty_target_takes_the_source_text(self):
+        assert self._merged_observation(None, "A\n\n---\nB") == "A\n\n---\nB"
+
+    def test_whole_parts_are_compared_not_substrings(self):
+        assert self._merged_observation("Not OK", "OK") == "Not OK\n\n---\nOK"
+
+    def test_parts_are_stored_as_written(self):
+        assert (
+            self._merged_observation(None, "Intro\n\n---\n    code")
+            == "Intro\n\n---\n    code"
+        )
+
+
+def test_observations_are_deduplicated_across_hops():
+    engine = _make_engine(
+        frameworks={
+            "urn:fw:B": {"min_score": 0, "max_score": 100},
+            "urn:fw:C": {"min_score": 0, "max_score": 100},
+        }
+    )
+    engine.own_scales = {}
+    source = _source_audit(
+        {
+            urn: {"result": "compliant", "status": "done", "observation": obs}
+            for urn, obs in (
+                ("urn:req:B1", "X"),
+                ("urn:req:B2", "X\n\n---\nY"),
+            )
+        }
+    )
+    rms = _rms(
+        source_framework_urn="urn:fw:B",
+        target_framework_urn="urn:fw:C",
+        requirement_mappings=[
+            {
+                "source_requirement_urn": urn,
+                "target_requirement_urn": "urn:req:C1",
+                "relationship": "equal",
+            }
+            for urn in ("urn:req:B1", "urn:req:B2")
+        ],
+    )
+    result = engine.map_audit_results(
+        source, rms, hop_index=2, path=["urn:fw:A", "urn:fw:B", "urn:fw:C"]
+    )
+    assert result["requirement_assessments"]["urn:req:C1"]["observation"] == (
+        "X\n\n---\nY"
+    )

@@ -4408,7 +4408,12 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
         reference_controls = []
         for control in _reference_controls:
             reference_controls.append(
-                {"str": control.display_long, "urn": control.urn, "id": str(control.id)}
+                {
+                    "str": control.display_long,
+                    "display_short": control.display_short,
+                    "urn": control.urn,
+                    "id": str(control.id),
+                }
             )
         return reference_controls
 
@@ -14441,7 +14446,12 @@ auditlog.register(
 )
 auditlog.register(
     RequirementAssessment,
-    m2m_fields={"applied_controls"},
+    m2m_fields={"applied_controls", "evidences"},
+    exclude_fields=common_exclude,
+)
+auditlog.register(
+    Answer,
+    m2m_fields={"selected_choices"},
     exclude_fields=common_exclude,
 )
 auditlog.register(
@@ -14818,6 +14828,39 @@ class AuditPreparationSetAside(AbstractBaseModel):
                 name="unique_preparation_set_aside",
             )
         ]
+
+
+class AuditRehearsal(AbstractBaseModel):
+    """One practice run of a guide question, with a coach or a mock auditor.
+    Kept apart from readiness: it records how answering went, not what is on file."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    class Persona(models.TextChoices):
+        COACH = "coach", _("Coach")
+        AUDITOR = "auditor", _("Auditor")
+
+    class Verdict(models.TextChoices):
+        SOLID = "solid", _("Solid")
+        SHAKY = "shaky", _("Shaky")
+        NONCONFORMITY_RISK = "nc_risk", _("Would draw a nonconformity")
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="rehearsals"
+    )
+    guide = models.CharField(max_length=255)
+    entry = models.CharField(max_length=64)
+    # blank: a coach run on the whole requirement
+    question = models.CharField(max_length=16, blank=True)
+    persona = models.CharField(max_length=16, choices=Persona.choices)
+    verdict = models.CharField(max_length=16, choices=Verdict.choices, blank=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class AuditPreparationRole(AbstractBaseModel):

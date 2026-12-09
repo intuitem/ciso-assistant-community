@@ -27,6 +27,7 @@ from .utils import (
     camel_case,
     escape_excel_formula,
     is_field_visible_to,
+    get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
 )
 
@@ -2142,11 +2143,12 @@ def get_compliance_analytics(user: User, folder_id=None):
         object_ids = RoleAssignment.get_viewable_object_ids(user, model, scoped_folder)
         return model.objects.filter(id__in=object_ids)
 
-    viewable_assessments = restrict_to_respondent_assignments(
-        user,
-        viewable_items(ComplianceAssessment, folder_id),
-        "requirement_assignments__actor__in",
-    ).select_related("framework", "folder", "perimeter")
+    # Progress spans every row of an audit: none of it is a respondent's to read.
+    viewable_assessments = (
+        viewable_items(ComplianceAssessment, folder_id)
+        .exclude(folder_id__in=get_respondent_scoped_folder_ids(user))
+        .select_related("framework", "folder", "perimeter")
+    )
 
     progress_by_id = _compute_progress_by_assessment(
         viewable_assessments.values_list("id", flat=True)
@@ -2870,6 +2872,11 @@ def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dic
         if not is_field_visible_to(compliance_assessment, field, role)
         for key in keys
     }
+    if getattr(compliance_assessment, "anchor_na_to_target", False) and (
+        "result" in dropped
+    ):
+        # An anchored N/A gets a score of its own: the aggregate would reveal it.
+        dropped |= {key for key in _TREE_FIELD_KEYS["score"] if "aggregated" in key}
     if not dropped:
         return tree
 

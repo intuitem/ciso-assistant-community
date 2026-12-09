@@ -90,6 +90,7 @@ from .tools.write_tools import (
     create_findings_assessment,
     create_finding,
     create_evidence,
+    prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
     create_document,
@@ -126,6 +127,11 @@ from .tools.update_tools import (
     update_timeline_entry,
 )
 
+from .tools.audit_prep_tools import (
+    get_auditor_preread,
+    pair_evidence_request,
+    record_rehearsal,
+)
 from .tools.evidence_review_tools import (
     get_evidences_to_review,
     read_evidence,
@@ -189,6 +195,7 @@ from .tools.ebios_rm_tools import (
 )
 
 READ_TOOLS = [
+    get_auditor_preread,
     get_evidences_to_review,
     read_evidence,
     find_requirements,
@@ -272,6 +279,7 @@ CREATE_TOOLS = [
     create_findings_assessment,
     create_finding,
     create_evidence,
+    prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
     create_entity,
@@ -289,6 +297,8 @@ CREATE_TOOLS = [
     create_elementary_action,
     create_operating_mode,
     create_kill_chain_step,
+    record_rehearsal,
+    pair_evidence_request,
 ]
 
 UPDATE_TOOLS = [
@@ -360,8 +370,13 @@ ALSO_NEEDS = {
     approve_document.__name__: {actions.CREATE},
     request_document_changes.__name__: {actions.CREATE},
     publish_document.__name__: {actions.CREATE},
+    # the backend checks change_auditpreparation
+    record_rehearsal.__name__: {actions.UPDATE},
+    pair_evidence_request.__name__: {actions.UPDATE},
     # sets the content on the revision it creates
     create_document.__name__: {actions.UPDATE},
+    # sets the file on the evidence it creates, or changes an existing one
+    prepare_evidence_upload.__name__: {actions.UPDATE},
 }
 
 
@@ -459,6 +474,9 @@ def _register_on(server, read_only, guard_write=None, hooks=None, remote=False):
     for tool in WRITE_TOOLS:
         # reads files from the server's disk: only for a local stdio user
         if (remote or config.IS_HTTP) and tool is create_evidence:
+            continue
+        # the client uploads from its own sandbox: only for a remote/HTTP client
+        if not (remote or config.IS_HTTP) and tool is prepare_evidence_upload:
             continue
         if remote and tool in ADMIN_TOOLS:
             continue

@@ -2166,6 +2166,10 @@ def audit_context_for_typst(
     if effective_role == "respondent":
         # Author and reviewer emails are internal.
         payload["contributors"] = ""
+    if "audit" in payload and not is_field_visible_to(
+        audit, "audit_observation", effective_role
+    ):
+        payload["audit"] = {**payload["audit"], "observation": ""}
 
     # The context's headline is the maturity score when it was built for a
     # reader who sees the documentation score (gen_audit_context's
