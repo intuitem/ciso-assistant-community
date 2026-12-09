@@ -559,6 +559,7 @@ def test_rehearsals_keep_the_last_run_per_question_and_persona():
     assert rehearse(question="q9", persona="coach") == "unknownQuestion"
     assert rehearse(unguided, persona="coach") == "unknownQuestion"
     assert rehearse(question="q3", persona="coach", notes=5) == "invalidField"
+    assert update_preparation(audit, user, {"rehearsal": "x"}) == "invalidField"
     assert rehearse(question="q3", persona="auditor") == "verdictRequired"
     assert rehearse(question="q3", persona="auditor", verdict="nope") == "invalidField"
     assert rehearse(question="q3", persona="judge", verdict="solid") == "invalidField"

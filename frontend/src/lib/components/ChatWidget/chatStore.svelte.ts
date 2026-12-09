@@ -617,14 +617,15 @@ export type RehearsalStart =
 	  };
 
 // Kept so that retrying the first message starts the rehearsal again.
-let rehearsalStart: { start: RehearsalStart; text: string } | null = null;
+let rehearsalStart: { start: RehearsalStart; id: string } | null = null;
 
 /** Rehearse on the auditor pre-read in a new conversation. */
 export function startRehearsal(start: RehearsalStart, text: string) {
 	startNewSession();
 	openChat();
-	rehearsalStart = { start, text };
-	messages.push({ id: generateId(), role: 'user', content: text, timestamp: new Date() });
+	const id = generateId();
+	rehearsalStart = { start, id };
+	messages.push({ id, role: 'user', content: text, timestamp: new Date() });
 	saveState();
 	streamResponse(text, [], start);
 }
@@ -638,7 +639,7 @@ export function retryLastMessage() {
 	const lastUserIdx = messages.lastIndexOf(lastUserMsg);
 	messages = messages.slice(0, lastUserIdx);
 
-	if (rehearsalStart?.text === lastUserMsg.content) {
+	if (rehearsalStart?.id === lastUserMsg.id) {
 		messages.push(lastUserMsg);
 		saveState();
 		streamResponse(lastUserMsg.content, [], rehearsalStart.start);

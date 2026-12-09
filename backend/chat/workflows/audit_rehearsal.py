@@ -63,6 +63,7 @@ def _facts(item: dict, question: dict | None, show_pitfalls: bool) -> str:
                 (e.get("name") or "a file the user cannot view")
                 + ("" if e.get("has_file") else " (no file attached)")
                 + (f" (issue: {e['issue']})" if e.get("issue") else "")
+                + (" (too old)" if e.get("stale") else "")
                 for e in item["filed"][r["id"]]
             )
         else:

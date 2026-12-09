@@ -349,7 +349,7 @@ class Command(BaseCommand):
         main = self.audit(iso, f"{PREFIX}ISO 27001 surveillance")
         cases = self.prepare(main, actors)
         stage1 = self.audit(iso, f"{PREFIX}ISO 27001 Stage 1 (new scope)")
-        self.prep(stage1, {"fields": {"stage": "stage_1"}})
+        self.prep(stage1, {"fields": {"stage": "stage_1", "guide": GUIDE}})
         other = Framework.objects.exclude(urn=ISO).order_by("name").first()
         unsupported = other and self.audit(other, f"{PREFIX}{other.name} (no guide)")
 
@@ -376,8 +376,8 @@ class Command(BaseCommand):
     def users(self, password):
         actors = {}
         for email, group, roles in USERS:
-            user, created = User.objects.get_or_create(email=email)
-            if password and (created or not user.has_usable_password()):
+            user, _ = User.objects.get_or_create(email=email)
+            if password and not (user.password and user.has_usable_password()):
                 user.set_password(password)
                 user.save()
             user.user_groups.add(
@@ -413,6 +413,7 @@ class Command(BaseCommand):
             "end_date": (start + timedelta(days=2)).isoformat(),
             "auditors": "Lead auditor, certification body",
             "certification_body": str(body.id),
+            "guide": GUIDE,
         }
         self.prep(audit, {"fields": fields})
         for role, actor in actors.items():

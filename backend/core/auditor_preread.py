@@ -1021,7 +1021,9 @@ def update_preparation(compliance_assessment, user, data) -> str | None:
                         defaults={"reason": a["reason"], "created_by": user},
                     )
             elif "rehearsal" in data:
-                rehearsal = data["rehearsal"] or {}
+                rehearsal = data["rehearsal"]
+                if not isinstance(rehearsal, dict):
+                    raise _Rejected(PREPARATION_ERRORS[0])
                 found = _guide_entry(compliance_assessment, rehearsal)
                 if isinstance(found, str):
                     raise _Rejected(found)
