@@ -16,6 +16,7 @@ framework-only vocabulary on the way back.
 """
 
 import copy
+from collections import Counter
 
 from core.cel_service import (
     validate_framework_expressions,
@@ -162,9 +163,14 @@ QUICK_FORM_ONLY_PAGE_KEYS = {"facts", "aggregation", "threats", "reference_contr
 
 def _rebased_items(items: list, old_base: str, new_base: str) -> list:
     items = copy.deepcopy(items or [])
-    for index, item in enumerate(items, 1):
+    taken = {str(item.get("urn", "")).lower() for item in items}
+    index = 0
+    for item in items:
         if not item.get("urn"):
+            while f"{old_base}:node{index}" in taken:
+                index += 1
             item["urn"] = f"{old_base}:node{index}"
+            taken.add(item["urn"])
     return rebase_tree(items, {old_base: new_base})
 
 
@@ -176,14 +182,32 @@ def _under(items: list, base: str) -> list:
     ]
 
 
-def _drop_invalid_visibility(items: list, errors: list, where: str) -> list:
-    invalid = {e["ref_id"] for e in errors if e.get("where") == where}
+def _drop_invalid_visibility(obj: dict, items_key: str, validate, where: str) -> list:
+    def label(item):
+        return str(item.get("ref_id") or item.get("urn") or "")
+
+    def invalid_labels(candidate):
+        return {e["ref_id"] for e in validate(candidate) if e.get("where") == where}
+
+    items = obj[items_key]
+    invalid = invalid_labels(obj)
+    counts = Counter(label(item) for item in items if item.get("visibility_expression"))
     dropped = []
     for item in items:
-        label = str(item.get("ref_id") or item.get("urn") or "")
-        if item.get("visibility_expression") and label in invalid:
-            item.pop("visibility_expression")
-            dropped.append(label)
+        name = label(item)
+        if not item.get("visibility_expression") or name not in invalid:
+            continue
+        if counts[name] > 1:
+            alone = [
+                other
+                if other is item
+                else {k: v for k, v in other.items() if k != "visibility_expression"}
+                for other in items
+            ]
+            if name not in invalid_labels({**obj, items_key: alone}):
+                continue
+        item.pop("visibility_expression")
+        dropped.append(name)
     return dropped
 
 
@@ -195,8 +219,9 @@ def quick_form_to_framework_object(
     Returns the framework and the pages whose visibility condition did not fit
     a framework and was dropped."""
     source = copy.deepcopy(quick_form)
-    if scales_error(source) is None:
-        expand_scales(source)
+    if scales_error(source) is not None:
+        raise BuilderError("The quick form's scales are invalid")
+    expand_scales(source)
     old_base = page_base_urn(str(source.get("urn", "")))
     new_base = node_base_urn(framework_urn)
     source["pages"] = _rebased_items(source.get("pages"), old_base, new_base)
@@ -218,8 +243,9 @@ def quick_form_to_framework_object(
         for node in framework.get("requirement_nodes") or []
     ]
     dropped = _drop_invalid_visibility(
-        framework["requirement_nodes"],
-        validate_framework_expressions(framework),
+        framework,
+        "requirement_nodes",
+        validate_framework_expressions,
         "requirement_visibility",
     )
     return framework, dropped
@@ -233,6 +259,7 @@ def framework_to_quick_form_object(
 
     Returns the quick form and the pages whose visibility condition did not fit
     a quick form and was dropped."""
+    framework = copy.deepcopy(framework)
     old_base = node_base_urn(str(framework.get("urn", "")))
     new_base = page_base_urn(quick_form_urn)
     nodes = _rebased_items(framework.get("requirement_nodes"), old_base, new_base)
@@ -242,8 +269,12 @@ def framework_to_quick_form_object(
         if not (node.get("assessable") and node.get("questions")):
             continue
         conditions = []
+        seen = set()
         current = node
         while current is not None:
+            if id(current) in seen:
+                raise BuilderError("A requirement is its own ancestor")
+            seen.add(id(current))
             if current.get("visibility_expression"):
                 conditions.insert(0, str(current["visibility_expression"]))
             current = by_urn.get(str(current.get("parent_urn") or "").lower())
@@ -271,8 +302,6 @@ def framework_to_quick_form_object(
     for key in ("min_score", "max_score", "scores_definition", "outcomes_definition"):
         quick_form.pop(key, None)
     dropped = _drop_invalid_visibility(
-        quick_form["pages"],
-        validate_quick_form_expressions(quick_form),
-        "page_visibility",
+        quick_form, "pages", validate_quick_form_expressions, "page_visibility"
     )
     return quick_form, dropped
