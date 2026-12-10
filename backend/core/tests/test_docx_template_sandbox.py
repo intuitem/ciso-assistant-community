@@ -60,7 +60,7 @@ def test_unsandboxed_render_lets_ssti_through():
     so a plain Environment has to be passed explicitly."""
     template = DocxTemplate(_docx_with(_SSTI_PAYLOAD))
     # would expose <class 'type'> in the rendered doc
-    template.render({}, jinja_env=Environment())
+    template.render({}, jinja_env=Environment(autoescape=True))
 
 
 def _png() -> io.BytesIO:
