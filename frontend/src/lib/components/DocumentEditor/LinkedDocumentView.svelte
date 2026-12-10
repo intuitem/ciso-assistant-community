@@ -84,6 +84,7 @@
 	let isDraft = $derived(status === 'draft' || status === 'change_requested');
 	let isInReview = $derived(status === 'in_review');
 	let isValidated = $derived(status === 'validated');
+	let isPublished = $derived(status === 'published');
 	let currentUrl = $derived(currentRevision?.url as string | undefined);
 	// Only a draft (or a brand-new locale with no revision yet) may change the link.
 	let canEditLink = $derived(isDraft || !currentRevision);
@@ -406,6 +407,16 @@
 					onclick={publish}
 				>
 					{m.publish()}
+				</button>
+			{:else if isPublished && !editing}
+				<!-- link-revision opens a new draft version on top of the published one -->
+				<button
+					class="btn btn-sm preset-filled-primary-500"
+					disabled={busy || !canTransition}
+					title={canTransition ? undefined : m.permissionDenied()}
+					onclick={startEdit}
+				>
+					<i class="fa-solid fa-link mr-2"></i>{m.updateLink()}
 				</button>
 			{/if}
 			<button
