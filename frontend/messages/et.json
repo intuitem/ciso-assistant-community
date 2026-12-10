@@ -852,8 +852,26 @@
 	"composerTitlePlural": "Siin on {number} valitud riskihindamise ülevaade",
 	"statusOfAssociatedMeasures": "Seotud meetmete olek",
 	"forTheSelectedScope": "Valitud ulatuses on sul",
-	"untreatedRiskScenarios": "{count} käsitlemata riskistsenaariumit",
-	"acceptedRiskScenarios": "{count} aktsepteeritud riskistsenaariumit",
+	"untreatedRiskScenarios": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} käsitlemata riskistsenaarium",
+				"countPlural=other": "{count} käsitlemata riskistsenaariumit"
+			}
+		}
+	],
+	"acceptedRiskScenarios": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} aktsepteeritud riskistsenaarium",
+				"countPlural=other": "{count} aktsepteeritud riskistsenaariumit"
+			}
+		}
+	],
 	"reviewNeeded": "Vajab ülevaatust",
 	"ok": "Kinnitatud",
 	"inconsistenciesFoundComposer": "Leiti {count} ebakõla{plural}. Lisateabe jaoks vaata",

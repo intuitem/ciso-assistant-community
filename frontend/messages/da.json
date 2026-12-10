@@ -507,10 +507,28 @@
 	"statusOfAssociatedMeasures": "Status for tilknyttede foranstaltninger",
 	"forTheSelectedScope": "For det valgte omfang har du",
 	"untreatedRiskScenarios": "Ikke-håndterede risikoscenarier: {count}",
-	"acceptedRiskScenarios": "{count} accepterede risikoscenarier",
+	"acceptedRiskScenarios": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} accepteret risikoscenarie",
+				"countPlural=other": "{count} accepterede risikoscenarier"
+			}
+		}
+	],
 	"reviewNeeded": "Gennemgang nødvendig",
 	"ok": "Ok",
-	"inconsistenciesFoundComposer": "Fundet {count} uoverensstemmelser. For flere detaljer, tjek",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Fundet {count} uoverensstemmelse. For flere detaljer, tjek",
+				"countPlural=other": "Fundet {count} uoverensstemmelser. For flere detaljer, tjek"
+			}
+		}
+	],
 	"current": "Nuværende",
 	"residual": "Rest",
 	"jumpToRiskAssessment": "Gå til risikovurdering",
@@ -869,7 +887,16 @@
 	"tableMode": "Tabeltilstand",
 	"owner": "Ejer",
 	"owners": "Ejere",
-	"waitingRiskAcceptances": "Hej! Du har i øjeblikket {number} ventende risikogodkendelser. Du finder dem i governance-menuen",
+	"waitingRiskAcceptances": [
+		{
+			"declarations": ["input number", "local numberPlural = number: plural"],
+			"selectors": ["numberPlural"],
+			"match": {
+				"numberPlural=one": "Hej! Du har i øjeblikket {number} ventende risikogodkendelse. Du finder den i governance-menuen",
+				"numberPlural=other": "Hej! Du har i øjeblikket {number} ventende risikogodkendelser. Du finder dem i governance-menuen"
+			}
+		}
+	],
 	"licenseSeats": "Licenspladser",
 	"licenseExpiration": "Licensudløb",
 	"answer": "Svar",
