@@ -911,7 +911,7 @@
 	"acceptedRiskScenarios": "{count} cenário{s} de risco aceito{s}",
 	"reviewNeeded": "Revisão necessária",
 	"ok": "Ok",
-	"inconsistenciesFoundComposer": "{count} inconsistência{s} encontrada{s}. Para mais detalhes, consulte",
+	"inconsistenciesFoundComposer": "{count} inconsistências encontradas. Para mais detalhes, consulte",
 	"current": "Atual",
 	"residual": "Residual",
 	"jumpToRiskAssessment": "Ir para a avaliação de risco",
