@@ -37,6 +37,12 @@
 
 	let editing = $state(false);
 	let editUrl = $state('');
+	// Switching locale reuses this component: close the editor so its URL can't land on the other locale.
+	let documentId = $derived(document?.id);
+	$effect(() => {
+		void documentId;
+		editing = false;
+	});
 	let reviewerComments = $state('');
 
 	let availableLocales = $derived((data.availableLocales ?? []) as string[]);
@@ -86,7 +92,7 @@
 	let isValidated = $derived(status === 'validated');
 	let isPublished = $derived(status === 'published');
 	let currentUrl = $derived(currentRevision?.url as string | undefined);
-	// Only a draft (or a brand-new locale with no revision yet) may change the link.
+	// Edit in place on a draft or a new locale; a published link goes through "Update link".
 	let canEditLink = $derived(isDraft || !currentRevision);
 
 	function notifyError(msg: string) {
