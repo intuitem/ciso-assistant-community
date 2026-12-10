@@ -282,7 +282,7 @@
 												</Tooltip.Trigger>
 												<Tooltip.Positioner>
 													<Tooltip.Content
-														class="card preset-filled max-w-md p-4 whitespace-pre-line"
+														class="card preset-filled max-w-md p-4 break-words whitespace-pre-line"
 														>{option.description}</Tooltip.Content
 													>
 												</Tooltip.Positioner>
@@ -322,7 +322,8 @@
 												{/snippet}
 											</Tooltip.Trigger>
 											<Tooltip.Positioner>
-												<Tooltip.Content class="card preset-filled max-w-md p-4 whitespace-pre-line"
+												<Tooltip.Content
+													class="card preset-filled max-w-md p-4 break-words whitespace-pre-line"
 													>{option.description}</Tooltip.Content
 												>
 											</Tooltip.Positioner>

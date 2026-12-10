@@ -130,14 +130,6 @@
 					hint: m.briefingPastDueHint(),
 					href: `/entity-assessments?due_date__lt=${today}&${unfinished}`
 				},
-				featureflags.follow_up !== false && {
-					tier: 'housekeeping',
-					count: metrics.operations?.open_findings,
-					label: m.briefingOpenFindings(),
-					hint: m.briefingOpenFindingsHint(),
-					href: '/findings?status=--&status=identified&status=confirmed&status=assigned&status=in_progress&inactive_assessment=false',
-					trend: 'findings_open'
-				},
 				{
 					tier: 'late',
 					count: metrics.compliance?.expired_evidences,
@@ -182,6 +174,14 @@
 					label: m.briefingDegradedControls(),
 					hint: m.briefingDegradedControlsHint(),
 					href: '/applied-controls/?status=degraded'
+				},
+				featureflags.follow_up !== false && {
+					tier: 'housekeeping',
+					count: metrics.operations?.open_findings,
+					label: m.briefingOpenFindings(),
+					hint: m.briefingOpenFindingsHint(),
+					href: '/findings?status=--&status=identified&status=confirmed&status=assigned&status=in_progress&inactive_assessment=false',
+					trend: 'findings_open'
 				}
 			] as (Item | false)[]
 		).filter((i): i is Item => i !== false && i.count > 0)
