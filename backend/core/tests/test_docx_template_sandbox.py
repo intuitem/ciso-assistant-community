@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 from docx import Document
 from docform import DocxTemplate
+from jinja2 import Environment
 from jinja2.exceptions import SecurityError
 from jinja2.sandbox import SandboxedEnvironment
 from PIL import Image
@@ -55,9 +56,11 @@ def test_sandbox_blocks_ssti():
 
 def test_unsandboxed_render_lets_ssti_through():
     """Positive control: without the sandbox the payload renders fine,
-    documenting why the sandbox is required."""
+    documenting why the sandbox is required. docform sandboxes by default,
+    so a plain Environment has to be passed explicitly."""
     template = DocxTemplate(_docx_with(_SSTI_PAYLOAD))
-    template.render({})  # would expose <class 'type'> in the rendered doc
+    # would expose <class 'type'> in the rendered doc
+    template.render({}, jinja_env=Environment())
 
 
 def _png() -> io.BytesIO:
