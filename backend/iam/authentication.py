@@ -38,18 +38,30 @@ AuthResult = tuple[User, Any] | None
 Authenticate = Callable[[BaseAuthentication, Request], AuthResult]
 
 
-def names_a_supported_language(value: str) -> bool:
-    """Whether `value` names a supported language. Parsed like Django does, so a
-    header it rejects reads as none here too and the fallback still runs."""
+def header_names_a_supported_language(value: str) -> bool:
+    """Whether the Accept-Language header names a supported language, read as
+    Django reads it: parsed, and stopped at the first '*' (Django selects the
+    default there, so entries the wildcard masks must not count)."""
     for code, _priority in parse_accept_lang_header(value):
         if code == "*":
-            continue
+            break
         try:
             translation.get_supported_language_variant(code)
         except LookupError:
             continue
         return True
     return False
+
+
+def cookie_names_a_supported_language(value: str) -> bool:
+    """Whether the language cookie's whole value is a supported language. The
+    cookie is a plain code, not an Accept-Language value, so 'fr;q=0.5' is
+    rejected the way Django rejects it."""
+    try:
+        translation.get_supported_language_variant(value)
+    except LookupError:
+        return False
+    return True
 
 
 def activate_preferred_language(request: Request, user: User) -> None:
@@ -59,11 +71,11 @@ def activate_preferred_language(request: Request, user: User) -> None:
     usable Accept-Language (MCP, scripts) would otherwise get LANGUAGE_CODE,
     whatever the user chose.
     """
-    requested = [
-        request.META.get("HTTP_ACCEPT_LANGUAGE", ""),
-        request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, ""),
-    ]
-    if not any(names_a_supported_language(value) for value in requested):
+    header = request.META.get("HTTP_ACCEPT_LANGUAGE", "")
+    cookie = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "")
+    if not header_names_a_supported_language(
+        header
+    ) and not cookie_names_a_supported_language(cookie):
         translation.activate(user.language_code())
 
 

@@ -87,3 +87,25 @@ class TestGeneratedLanguage:
 
         assert "**Evénements redoutés:**" in description
         assert "[Gravité: Critique]" in description
+
+    def test_a_wildcard_before_a_language_uses_the_preference(
+        self, french_user_client: APIClient
+    ) -> None:
+        # Django stops at the wildcard and activates English; the fallback must
+        # stop there too rather than reading the `en` the wildcard masks.
+        description = _generate(
+            french_user_client, HTTP_ACCEPT_LANGUAGE="*;q=1,en;q=0.5"
+        )
+
+        assert "**Evénements redoutés:**" in description
+
+    def test_a_language_cookie_django_rejects_uses_the_preference(
+        self, french_user_client: APIClient
+    ) -> None:
+        # The cookie is a whole language code, not an Accept-Language value:
+        # Django rejects "fr;q=0.5" and activates English, so the fallback must
+        # not parse it as a header and read "fr" out of it.
+        french_user_client.cookies["django_language"] = "fr;q=0.5"
+        description = _generate(french_user_client)
+
+        assert "**Evénements redoutés:**" in description
