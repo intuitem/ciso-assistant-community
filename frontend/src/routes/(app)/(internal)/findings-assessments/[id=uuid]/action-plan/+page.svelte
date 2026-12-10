@@ -193,7 +193,6 @@
 					orderBy={{ identifier: 'eta', direction: 'desc' }}
 					tags={false}
 					baseEndpoint="/applied-controls?findings_assessments={page.params.id}"
-					columnSelector={true}
 					columnStateKey="applied-controls:findings-action-plan"
 					fields={appliedControlsColumns}
 				/>
@@ -231,7 +230,6 @@
 					orderBy={{ identifier: 'task_date', direction: 'desc' }}
 					tags={false}
 					baseEndpoint="/task-templates?findings_assessments={page.params.id}"
-					columnSelector={true}
 					columnStateKey="task-templates:findings-action-plan"
 					fields={taskTemplatesColumns}
 				/>

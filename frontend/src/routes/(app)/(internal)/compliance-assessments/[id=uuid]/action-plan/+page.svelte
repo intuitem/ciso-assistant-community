@@ -178,7 +178,6 @@
 				rowsPerPage={true}
 				orderBy={{ identifier: 'eta', direction: 'desc' }}
 				baseEndpoint="/compliance-assessments/{page.params.id}/action-plan"
-				columnSelector={true}
 				columnStateKey="applied-controls:compliance-action-plan"
 				fields={[
 					'ref_id',
@@ -230,7 +229,6 @@
 					orderBy={{ identifier: 'task_date', direction: 'desc' }}
 					tags={false}
 					baseEndpoint="/task-templates?compliance_assessments={page.params.id}"
-					columnSelector={true}
 					columnStateKey="task-templates:compliance-action-plan"
 					fields={taskTemplatesColumns}
 				/>
