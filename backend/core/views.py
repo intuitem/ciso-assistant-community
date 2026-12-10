@@ -24286,9 +24286,7 @@ def start_quick_form_response(
     if subject_id is not None:
         probe = QuickFormResponse(quick_form=quick_form, folder=folder)
         subject_question = probe.subject_question()
-        # seed_answers() skips a removed question, so a new start could never
-        # store its subject.
-        if subject_question is None or subject_question.is_removed:
+        if subject_question is None:
             raise ReferenceError_("formHasNoSubjectQuestion")
         validate_ids(
             subject_question,
@@ -24317,6 +24315,12 @@ def start_quick_form_response(
             draft = drafts.order_by("-created_at").first()
             if draft is not None:
                 return draft, True
+
+        # No draft to resume: seed_answers() skips a removed question, so a new
+        # response could never store its subject. Refuse rather than create a
+        # locked response with no subject.
+        if subject_question is not None and subject_question.is_removed:
+            raise ReferenceError_("formHasNoSubjectQuestion")
 
         response = QuickFormResponse.objects.create(
             name=publication.name if publication else quick_form.name,

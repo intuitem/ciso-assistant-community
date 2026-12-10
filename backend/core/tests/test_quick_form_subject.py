@@ -495,6 +495,27 @@ class TestStartWithSubject:
         assert raised.value.code == "formHasNoSubjectQuestion"
         assert not QuickFormResponse.objects.filter(quick_form=setup["form"]).exists()
 
+    def test_start_resumes_an_existing_draft_even_if_the_subject_was_removed(
+        self, setup
+    ):
+        # The draft was started while the subject question still existed; its
+        # answer is kept when the question is later removed. Starting again must
+        # resume that draft, not refuse before the resume lookup.
+        user, _client = _admin()
+        publication = self._publication(setup)
+        draft, _ = start_quick_form_response(
+            user, publication, subject_id=str(setup["acme"].id)
+        )
+        Question.objects.filter(page__quick_form=setup["form"], urn=Q_VENDOR).update(
+            is_removed=True
+        )
+
+        resumed, was_resumed = start_quick_form_response(
+            user, publication, subject_id=str(setup["acme"].id)
+        )
+
+        assert was_resumed and resumed.pk == draft.pk
+
     def test_start_endpoint(self, setup):
         _user, client = _admin()
         publication = self._publication(setup)
