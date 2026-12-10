@@ -1202,7 +1202,7 @@ async def get_requirement_assessments(
                     if ca_results:
                         params["compliance_assessment"] = ca_results[0]["id"]
                     else:
-                        return f"Compliance assessment '{compliance_assessment_id_or_name}' not found"
+                        return f"Error: Compliance assessment '{compliance_assessment_id_or_name}' not found"
 
         # Add ref_id filter if provided
         if ref_id:
@@ -1321,7 +1321,7 @@ async def get_quantitative_risk_scenarios(study_id_or_name: str = None):
                     if study_results:
                         params["quantitative_risk_study"] = study_results[0]["id"]
                     else:
-                        return f"Quantitative risk study '{study_id_or_name}' not found"
+                        return f"Error: Quantitative risk study '{study_id_or_name}' not found"
 
         res = make_get_request("/crq/quantitative-risk-scenarios/", params=params)
 
@@ -1383,7 +1383,7 @@ async def get_quantitative_risk_hypotheses(scenario_id_or_name: str = None):
                     if scenario_results:
                         params["quantitative_risk_scenario"] = scenario_results[0]["id"]
                     else:
-                        return f"Quantitative risk scenario '{scenario_id_or_name}' not found"
+                        return f"Error: Quantitative risk scenario '{scenario_id_or_name}' not found"
 
         res = make_get_request("/crq/quantitative-risk-hypotheses/", params=params)
 
