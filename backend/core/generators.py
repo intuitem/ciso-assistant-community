@@ -24,7 +24,7 @@ from django.utils import translation
 from django.utils.safestring import SafeString
 from django.utils.timezone import now
 from docx.shared import Cm
-from docxtpl import DocxTemplate, InlineImage
+from docform import DocxTemplate, InlineImage
 from jinja2.exceptions import TemplateError
 from jinja2.runtime import (
     BlockReference,

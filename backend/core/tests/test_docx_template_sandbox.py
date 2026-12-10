@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from docx import Document
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from jinja2.exceptions import SecurityError
 from jinja2.sandbox import SandboxedEnvironment
 from PIL import Image

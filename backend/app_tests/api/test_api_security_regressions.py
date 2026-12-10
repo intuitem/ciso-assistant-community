@@ -15,7 +15,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.utils import timezone
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from knox.models import AuthToken
 from lxml import etree
 from rest_framework.exceptions import PermissionDenied
