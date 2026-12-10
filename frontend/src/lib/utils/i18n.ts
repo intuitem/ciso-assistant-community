@@ -97,10 +97,6 @@ export function unsafeTranslate(
 		if (Object.hasOwn(m, toCamelCase(key)) && typeof m[toCamelCase(key)] === 'function') {
 			return m[toCamelCase(key)](params, options);
 		}
-		const keyIgnoringCase = typeof key === 'string' && messageKeyIgnoringCase(toCamelCase(key));
-		if (keyIgnoringCase && typeof m[keyIgnoringCase] === 'function') {
-			return m[keyIgnoringCase](params, options);
-		}
 		if (typeof key === 'boolean') {
 			return key ? '✅' : '❌';
 		}
@@ -109,6 +105,10 @@ export function unsafeTranslate(
 		}
 		if (key === 'NO') {
 			return '❌';
+		}
+		const keyIgnoringCase = typeof key === 'string' && messageKeyIgnoringCase(toCamelCase(key));
+		if (keyIgnoringCase && typeof m[keyIgnoringCase] === 'function') {
+			return m[keyIgnoringCase](params, options);
 		}
 		if (typeof key === 'string' && key.includes('->')) {
 			const parts = key.split('->');

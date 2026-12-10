@@ -97,6 +97,8 @@ describe('keys that differ only by case', () => {
 		expect(safeTranslate('add_tasktemplate')).toBe('Add task');
 		expect(safeTranslate('view_ebiosrmstudy')).toBe('View EBIOS RM study');
 		expect(safeTranslate('DOMAIN')).toBe('Domain');
+		expect(safeTranslate('YES')).toBe('✅');
+		expect(safeTranslate('NO')).toBe('❌');
 	});
 
 	it('never carry the same English text twice', async () => {
