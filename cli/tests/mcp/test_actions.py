@@ -257,3 +257,22 @@ def test_get_my_access_refusal_is_an_error_on_the_oauth_app(connected, monkeypat
     connected(_access())
     with pytest.raises(server.ToolError, match="too many calls"):
         asyncio.run(built[0].call_tool("get_my_access", {}))
+
+
+def test_an_unknown_audit_is_an_error(connected, monkeypatch):
+    from unittest.mock import Mock
+
+    from ca_mcp.tools import read_tools
+
+    empty = Mock(status_code=200, json=Mock(return_value={"results": []}))
+    monkeypatch.setattr(read_tools, "make_get_request", lambda *a, **kw: empty)
+    app = server.ActionFilteredServer("test")
+    server._register_on(app, True, remote=True)
+    connected(_access(granted=["read"]))
+    with pytest.raises(server.ToolError, match="not found"):
+        asyncio.run(
+            app.call_tool(
+                "get_requirement_assessments",
+                {"compliance_assessment_id_or_name": "nope"},
+            )
+        )

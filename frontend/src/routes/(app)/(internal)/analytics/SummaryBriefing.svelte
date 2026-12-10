@@ -131,7 +131,7 @@
 					href: `/entity-assessments?due_date__lt=${today}&${unfinished}`
 				},
 				featureflags.follow_up !== false && {
-					tier: 'late',
+					tier: 'housekeeping',
 					count: metrics.operations?.open_findings,
 					label: m.briefingOpenFindings(),
 					hint: m.briefingOpenFindingsHint(),

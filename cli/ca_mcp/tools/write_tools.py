@@ -2290,7 +2290,7 @@ async def create_document(
         if content is not None:
             if not revision_id:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: created document {label} (ID: {document_id}) but failed to "
                     "set content: no revision returned"
                 )
             rev_res = make_patch_request(
@@ -2298,7 +2298,7 @@ async def create_document(
             )
             if rev_res.status_code != 200:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: created document {label} (ID: {document_id}) but failed to "
                     f"set content: {rev_res.status_code} - {rev_res.text}"
                 )
 
