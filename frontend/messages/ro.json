@@ -708,8 +708,6 @@
 	"evidenceNoFile": "Dovada nu are încărcat niciun fișier",
 	"requirementAppliedControlHelpText": "Dovezile legate de măsurile selectate vor fi asociate automat cu cerința.",
 	"requirementEvidenceHelpText": "Acest tab vă permite să adăugați dovezi suplimentare la cerință.",
-	"providerID": "ID furnizor",
-	"clientID": "ID client",
 	"secret": "Secret",
 	"key": "Cheie",
 	"settings": "Setări",

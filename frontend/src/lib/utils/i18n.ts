@@ -17,6 +17,13 @@ const RISK_CATEGORY_KEY_MAP: Record<string, string> = {
 
 let useRiskCategoryLabel = false;
 
+let messageKeyByLowercase: Map<string, string> | undefined;
+
+function messageKeyIgnoringCase(key: string): string | undefined {
+	messageKeyByLowercase ??= new Map(Object.keys(m).map((k) => [k.toLowerCase(), k]));
+	return messageKeyByLowercase.get(key.toLowerCase());
+}
+
 export function setUseRiskCategoryLabel(value: unknown): void {
 	useRiskCategoryLabel = value === true;
 }
@@ -90,6 +97,10 @@ export function unsafeTranslate(
 		if (Object.hasOwn(m, toCamelCase(key)) && typeof m[toCamelCase(key)] === 'function') {
 			return m[toCamelCase(key)](params, options);
 		}
+		const keyIgnoringCase = typeof key === 'string' && messageKeyIgnoringCase(toCamelCase(key));
+		if (keyIgnoringCase && typeof m[keyIgnoringCase] === 'function') {
+			return m[keyIgnoringCase](params, options);
+		}
 		if (typeof key === 'boolean') {
 			return key ? '✅' : '❌';
 		}
@@ -132,11 +143,8 @@ export function safeTranslate(key: string, params = {}, options = {}): string {
 }
 
 // Django model_name (`appliedcontrol`) has no word breaks to camelCase from.
-let messageKeyByLowercase: Map<string, string> | undefined;
-
 export function translateModelName(modelName: string): string {
-	messageKeyByLowercase ??= new Map(Object.keys(m).map((key) => [key.toLowerCase(), key]));
-	return safeTranslate(messageKeyByLowercase.get(modelName) ?? modelName);
+	return safeTranslate(messageKeyIgnoringCase(modelName) ?? modelName);
 }
 
 export function translateEventKey(eventKey: string): string {
