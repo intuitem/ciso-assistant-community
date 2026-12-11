@@ -30,6 +30,7 @@ from iam.models import Folder, RoleAssignment
 
 from .actions import authorization_folder, required_permissions
 from .engine import (
+    LIVE_TOKEN_STATUSES,
     EngineError,
     abort_token,
     coerce_variable_value,
@@ -391,6 +392,14 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
         if not version.is_draft:
             return Response(
                 {"error": "onlyDraftVersionsAreEditable"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if WorkflowToken.objects.filter(
+            instance__version=version,
+            status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
+        ).exists():
+            return Response(
+                {"error": "draftHasUnfinishedRuns"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         # Subprocess, event and task handling are cut from v1 (DISABLED_NODE_TYPES

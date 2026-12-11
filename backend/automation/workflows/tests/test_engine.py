@@ -6,14 +6,18 @@ from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 from core.models import AppliedControl
 from iam.models import Folder, User, UserGroup
 from automation.workflows.engine import broadcast_event, start_instance
-from automation.workflows.graph import save_graph
+from automation.workflows.graph import save_graph, serialize_graph
 from automation.workflows.models import (
     Workflow,
     WorkflowInstance,
     WorkflowToken,
     WorkflowVersion,
 )
-from automation.workflows.views import WorkflowInstanceViewSet, WorkflowTokenViewSet
+from automation.workflows.views import (
+    WorkflowInstanceViewSet,
+    WorkflowTokenViewSet,
+    WorkflowVersionViewSet,
+)
 from automation.workflows.tests.helpers import publisher_user
 
 
@@ -1095,6 +1099,29 @@ class TestTokenAdmin:
         assert not instance.tokens.exclude(
             status=WorkflowToken.Status.CONSUMED
         ).exists()
+
+    def test_draft_graph_is_locked_while_a_run_is_unfinished(self, superuser):
+        instance, token = self._errored_instance()
+        version = instance.version
+        graph = serialize_graph(version)
+        bad = next(n for n in graph["nodes"] if n["type"] == "action")
+        bad["action_config"] = {"type": "log"}
+
+        def put_graph():
+            req = APIRequestFactory().put(
+                f"/api/workflows/workflow-versions/{version.id}/graph/",
+                graph,
+                format="json",
+            )
+            force_authenticate(req, user=superuser)
+            view = WorkflowVersionViewSet.as_view({"put": "graph"})
+            return view(req, pk=str(version.id))
+
+        resp = put_graph()
+        assert resp.status_code == 400
+        assert resp.data["error"] == "draftHasUnfinishedRuns"
+        assert self._post(token, "abort", superuser).status_code == 200
+        assert put_graph().status_code == 200
 
     def test_retry_reruns_the_node(self, superuser, monkeypatch):
         _, version = make_workflow()
