@@ -127,6 +127,11 @@ from .tools.update_tools import (
     update_timeline_entry,
 )
 
+from .tools.audit_prep_tools import (
+    get_auditor_preread,
+    pair_evidence_request,
+    record_rehearsal,
+)
 from .tools.evidence_review_tools import (
     get_evidences_to_review,
     read_evidence,
@@ -190,6 +195,7 @@ from .tools.ebios_rm_tools import (
 )
 
 READ_TOOLS = [
+    get_auditor_preread,
     get_evidences_to_review,
     read_evidence,
     find_requirements,
@@ -291,6 +297,8 @@ CREATE_TOOLS = [
     create_elementary_action,
     create_operating_mode,
     create_kill_chain_step,
+    record_rehearsal,
+    pair_evidence_request,
 ]
 
 UPDATE_TOOLS = [
@@ -362,6 +370,9 @@ ALSO_NEEDS = {
     approve_document.__name__: {actions.CREATE},
     request_document_changes.__name__: {actions.CREATE},
     publish_document.__name__: {actions.CREATE},
+    # the backend checks change_auditpreparation
+    record_rehearsal.__name__: {actions.UPDATE},
+    pair_evidence_request.__name__: {actions.UPDATE},
     # sets the content on the revision it creates
     create_document.__name__: {actions.UPDATE},
     # sets the file on the evidence it creates, or changes an existing one
