@@ -906,7 +906,7 @@
 	"tableMode": "Tablični način",
 	"owner": "Dodijeljeno na",
 	"owners": "Dodijeljeno na",
-	"waitingRiskAcceptances": "Zdravo! Trenutno imate {nubmer} prihvaćanja rizika na čekanju. Možete ih pronaći u meniju upravljanja.",
+	"waitingRiskAcceptances": "Zdravo! Trenutno imate {number} prihvaćanja rizika na čekanju. Možete ih pronaći u meniju upravljanja.",
 	"licenseSeats": "Broj licenci",
 	"licenseExpiration": "Istek licence",
 	"answer": "Odgovor",
