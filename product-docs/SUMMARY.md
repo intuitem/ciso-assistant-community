@@ -68,6 +68,7 @@
 * Deployment methods
   * [Local](installation/local.md)
   * [Docker rootless configuration](installation/docker-rootless.md)
+  * [Podman](installation/podman.md)
   * [Remote/Virtualization](installation/remote-virtualization.md)
   * [Deploy on a VPS](installation/vps.md)
   * [Windows](installation/windows.md)

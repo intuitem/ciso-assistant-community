@@ -1,7 +1,7 @@
 services:
   postgres:
     container_name: postgres
-    image: postgres:16
+    image: docker.io/library/postgres:16
     pull_policy: always
     restart: always
     environment:
@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: {{ postgres.password }}
       {% endif %}
     volumes:
-      - ./db/pg:/var/lib/postgresql/data
+      - ./db/pg:/var/lib/postgresql/data:z
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U {{ postgres.user }} -d {{ postgres.name }}"]
       interval: 10s
@@ -72,7 +72,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
@@ -130,7 +130,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     entrypoint:
       - /bin/sh
@@ -141,7 +141,7 @@ services:
   {% if memcached.enabled %}
   memcached:
     container_name: memcached
-    image: memcached:1.6-alpine
+    image: docker.io/library/memcached:1.6-alpine
     restart: unless-stopped
     # Unix socket only: no network listener, and no network at all.
     command: ["memcached", "-s", "/run/memcached/memcached.sock", "-a", "0700", "-m", "16"]
@@ -224,7 +224,7 @@ services:
     networks: [default, mcp]
     {% endif %}
     container_name: caddy
-    image: caddy:2.11.4
+    image: docker.io/library/caddy:2.11.4
     environment:
       - CISO_ASSISTANT_URL=https://{{ fqdn }}:{{ port }}
     depends_on:
@@ -235,7 +235,7 @@ services:
       - {{ port }}:{{ port }}{% if can_do_tls and port != 443 %}
       - 443:443{% endif %}
     volumes:
-      - ./caddy_data:/data{% if not can_do_tls and use_custom_cert %}
+      - ./caddy_data:/data:z{% if not can_do_tls and use_custom_cert %}
       - {{ cert_config.cert_path }}:/etc/caddy/cert.pem:ro
       - {{ cert_config.key_path }}:/etc/caddy/key.pem:ro{% endif %}
     command: |
@@ -303,6 +303,8 @@ volumes:
 
 {% if mcp.enabled %}
 networks:
+  # declared for podman-compose, which does not know the implicit default network
+  default:
   # the MCP server reaches the backend and the proxy only, never the data stores
   mcp:
     internal: true
