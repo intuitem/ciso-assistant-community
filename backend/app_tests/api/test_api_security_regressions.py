@@ -451,8 +451,17 @@ def test_portal_publication_checks_only_targets_that_would_be_served(
     PublicDocument.objects.all().delete()
     assert c.patch(url, PUBLISH, format="json").status_code == 200
 
-    # Adding a target stays strict: it has to exist and be readable.
-    for snapshot in (str(snap.id), "not-a-uuid"):
+    # Adding a target stays strict: it has to exist, be readable and be spelled the way
+    # the public views look it up.
+    deleted = tiles["snapshot"]["target"]["snapshot"]
+    assert str(uuid.UUID(deleted)) == deleted
+    readable = str(FrameworkSnapshot.objects.create(name="A snapshot", folder=fa).id)
+    for snapshot in (
+        deleted,
+        "not-a-uuid",
+        readable.upper(),
+        readable.replace("-", ""),
+    ):
         tile = {"kind": "framework", "target": {"snapshot": snapshot}}
         r = c.post(
             "/api/portals/",
@@ -463,7 +472,7 @@ def test_portal_publication_checks_only_targets_that_would_be_served(
             },
             format="json",
         )
-        assert r.status_code == 403
+        assert r.status_code == 403, snapshot
 
 
 @pytest.mark.django_db

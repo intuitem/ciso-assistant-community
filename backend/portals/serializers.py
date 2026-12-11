@@ -130,12 +130,15 @@ class PortalWriteSerializer(BaseModelSerializer):
         snapshot_ids = set()
         for snapshot in snapshots:
             try:
-                snapshot_ids.add(uuid.UUID(snapshot))
+                snapshot_id = uuid.UUID(snapshot)
             except ValueError:
-                if not stored:
-                    raise PermissionDenied(
-                        {"content": "framework snapshot not accessible"}
-                    )
+                snapshot_id = None
+            # The public views match a tile to its snapshot on the id as Django prints
+            # it, so any other spelling names no snapshot.
+            if snapshot_id is not None and str(snapshot_id) == snapshot:
+                snapshot_ids.add(snapshot_id)
+            elif not stored:
+                raise PermissionDenied({"content": "framework snapshot not accessible"})
         if snapshot_ids and self._hidden_targets(
             FrameworkSnapshot, "id", snapshot_ids, stored
         ):
