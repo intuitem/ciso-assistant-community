@@ -556,12 +556,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-ii
       ref_id: '9'
       name: Art. 9 – Gestión de activos
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:9.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:9
-      ref_id: 9.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer una gestión de activos de tecnologías de la información, telecomunicaciones e infraestructuras que puedan impactar en la continuidad del servicio. Cada uno de los elementos de configuración debe cumplir con lo siguiente:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:9.a
       assessable: true
@@ -851,12 +845,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '15'
       name: Art. 15 – Seguridad y resiliencia de las redes
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15
-      ref_id: 15.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben implantar medidas para proteger a las redes y componentes críticos de amenazas con el potencial de afectar la confidencialidad, integridad y disponibilidad de las comunicaciones y servicios críticos, incluyendo, entre otras, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.a
       assessable: true
@@ -941,12 +929,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '16'
       name: Art. 16 – Protección contra software malicioso
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:16.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:16
-      ref_id: 16.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben mantener protecciones adecuadas contra el software malicioso en todos los activos tecnológicos comúnmente afectados por esta amenaza, incluyendo servidores, computadoras de escritorio, computadoras portátiles y dispositivos móviles. Las medidas de protección contra software malicioso incluyen, sin limitarse a las siguientes:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:16.a
       assessable: true
@@ -996,12 +978,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '17'
       name: Art. 17 – Gestión de configuración segura
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:17.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:17
-      ref_id: 17.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un proceso de configuración segura para los componentes de las redes y los activos de tecnología de información y comunicación de la organización, tomando como referencia las guías de configuración segura recomendadas por la industria, de forma tal que se reduzca la superficie de ataque de los activos y se mitiguen las vulnerabilidades asociadas a las configuraciones predeterminadas. Los controles de configuración segura deben abordar, entre otras, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:17.a
       assessable: true
@@ -1281,12 +1257,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-v
       ref_id: '23'
       name: Art. 23 – Gestión de eventos
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:23.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:23
-      ref_id: 23.enc
-      name: Párr. inicial
       description: |-
         Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben producir, mantener, centralizar y revisar periódicamente registros sobre los eventos relevantes a la ciberseguridad. Entre los eventos a registrar se encuentran los eventos relativos a la autenticación, el uso de privilegios especiales, ejecución de funciones críticas y/o sensibles, acceso a datos confidenciales o de carácter personal, cambios a la configuración de los sistemas, los eventos y errores críticos.
         Los registros de eventos deben incluir, como mínimo, los siguientes detalles:
@@ -1352,12 +1322,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-v
       ref_id: '24'
       name: Art. 24 – Gestión de amenazas de ciberseguridad
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:24.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:24
-      ref_id: 24.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer mecanismos y procesos para el monitoreo y detección de amenazas de ciberseguridad que comprenda, como mínimo, las siguientes capacidades:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:24.a
       assessable: true
@@ -1777,12 +1741,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-viii
       ref_id: '33'
       name: Art. 33 – Revisión independiente de ciberseguridad
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:33.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:33
-      ref_id: 33.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un programa de auditoría y pruebas de intrusión que permita identificar, evaluar y corregir de manera continua las debilidades e implantar mejoras en la ciberseguridad de las redes y servicios de la entidad. El programa de auditoría y prueba de intrusión debe incorporar, como mínimo, los siguientes requisitos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:33.a
       assessable: true
@@ -1961,12 +1919,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-ix
       ref_id: '36'
       name: Art. 36 – Reporte de métricas
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36
-      ref_id: 36.enc
-      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa están obligados a reportar métricas sobre incidentes de ciberseguridad al INDOTEL, con una frecuencia trimestral y conforme se indica a continuación:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.a
       assessable: true
