@@ -38,8 +38,15 @@ function longDate(date: Date, locale: string, monthFirst: boolean): string {
 	const day = find('day');
 	const month = find('month');
 	const year = find('year');
-	// zh/ja put the date units in literals around a numeric month: keep the native form.
-	if (/^\d+$/.test(month)) return format.format(date);
+	// zh/ja put the date units in literals after a numeric month and day.
+	if (/^\d+$/.test(month)) {
+		if (!monthFirst) return format.format(date);
+		const withUnit = (type: string) => {
+			const i = parts.findIndex((p) => p.type === type);
+			return parts[i].value + (parts[i + 1]?.type === 'literal' ? parts[i + 1].value.trim() : '');
+		};
+		return `${withUnit('month')}${withUnit('day')}, ${year}`;
+	}
 	return monthFirst ? `${month} ${day}, ${year}` : `${day} ${month} ${year}`;
 }
 
