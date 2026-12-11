@@ -7715,6 +7715,23 @@ class AppliedControl(
 
     IMPACT = [(1, "Very Low"), (2, "Low"), (3, "Medium"), (4, "High"), (5, "Very High")]
     MAP_EFFORT = {None: -1, "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5}
+    QUADRANT_PRIORITY = {
+        "quick_win": 1,
+        "major_project": 2,
+        "fill_in": 3,
+        "questionable": 4,
+    }
+    DONE_STATUSES = (Status.ACTIVE, Status.DEPRECATED)
+
+    @classmethod
+    def get_quadrant(cls, impact: int | None, effort: str | None) -> str | None:
+        """Impact x effort quadrant; None when either estimate is missing."""
+        effort_value = cls.MAP_EFFORT.get(effort, -1)
+        if not impact or effort_value < 1:
+            return None
+        if impact >= 3:
+            return "quick_win" if effort_value <= 2 else "major_project"
+        return "questionable" if effort_value >= 4 else "fill_in"
 
     INTEGRATION_SYNCABLE_FIELDS: Final[set[str]] = {
         "name",
