@@ -1,4 +1,5 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import { getModelInfo } from '#lib/utils/crud.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -68,16 +69,24 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	] as string[];
 	// The option lists also label the values saved on a node, so actors keep
 	// the deactivated users a node may still reference.
+	// The autocomplete action serves just the picker fields (id, labels, urn):
+	// full list rows made the page multi-megabyte on real datasets. Some models
+	// live under an app prefix (privacy/processings), which crud.ts records.
 	const fkQuery: Record<string, string> = { actors: '?include_inactive=true' };
-	const fkOptions: Record<string, any[]> = {};
-	await Promise.all(
-		fkEndpoints.map(async (endpoint) => {
-			fkOptions[endpoint] = await fetchAllPages(
-				fetch,
-				`${BASE_API_URL}/${endpoint}/${fkQuery[endpoint] ?? ''}`
-			).catch(() => []);
-		})
-	);
+	// Streamed, not awaited: the canvas needs none of these to open, only the
+	// inspector's pickers do.
+	const fkOptions = Promise.all(
+		fkEndpoints.map(
+			async (endpoint) =>
+				[
+					endpoint,
+					await fetchAllPages(
+						fetch,
+						`${BASE_API_URL}/${getModelInfo(endpoint).endpointUrl ?? endpoint}/autocomplete/${fkQuery[endpoint] ?? ''}`
+					).catch(() => [])
+				] as const
+		)
+	).then((entries): Record<string, any[]> => Object.fromEntries(entries));
 
 	return {
 		workflow,

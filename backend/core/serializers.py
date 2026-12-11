@@ -3236,8 +3236,9 @@ def build_autocomplete_serializer(model_cls, extra_fields=()):
         except FieldDoesNotExist:
             return False
 
+    # urn: library objects are referenced by it where an id is not portable.
     label_fields = [
-        f for f in ("ref_id", "name") if f not in extra_fields and _has_field(f)
+        f for f in ("ref_id", "name", "urn") if f not in extra_fields and _has_field(f)
     ]
     if (
         "name" not in label_fields

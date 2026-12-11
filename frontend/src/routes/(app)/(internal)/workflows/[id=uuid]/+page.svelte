@@ -20,6 +20,18 @@
 	// The canvas bumps this epoch after a discard to force its own remount.
 	let canvasEpoch = $state(0);
 
+	// Picker options stream in after the canvas renders (see +page.server.ts).
+	let fkOptions = $state<Record<string, any[]>>({});
+	$effect(() => {
+		let current = true;
+		data.fkOptions.then((options) => {
+			if (current) fkOptions = options;
+		});
+		return () => {
+			current = false;
+		};
+	});
+
 	// The appbar height varies (breadcrumbs, optional description lines), so a
 	// hardcoded calc() either overflows or leaves a gap. Measure the space left
 	// between the container's top edge and the viewport bottom instead, minus
@@ -67,7 +79,7 @@
 			workflowTimeoutSeconds={data.workflow.timeout_seconds}
 			versions={data.versions}
 			versionPinned={data.versionPinned}
-			fkOptions={data.fkOptions}
+			{fkOptions}
 			onDiscarded={() => (canvasEpoch += 1)}
 		/>
 	{/key}
