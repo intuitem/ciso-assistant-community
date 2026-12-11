@@ -284,7 +284,7 @@
 											{/if}
 										</span>
 										<span class="flex flex-row space-x-2">
-											<h6 class="h6 text-typo-base-light">{m.serviceNow()}</h6>
+											<h6 class="h6 text-typo-base-light">{m.servicenow()}</h6>
 										</span>
 									</div>
 								</a>

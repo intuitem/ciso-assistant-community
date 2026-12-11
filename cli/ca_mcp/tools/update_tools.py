@@ -376,12 +376,12 @@ async def update_document(
         if content is not None:
             revision, error = _get_latest_revision(resolved_id)
             if error:
-                return "; ".join(results + [error])
+                return "Error: " + "; ".join(results + [error])
             rev_res = make_patch_request(
                 f"/document-revisions/{revision['id']}/", {"content": content}
             )
             if rev_res.status_code != 200:
-                return "; ".join(
+                return "Error: " + "; ".join(
                     results
                     + [
                         f"Error updating document content: {rev_res.status_code} - "
