@@ -24270,10 +24270,16 @@ def quick_form_response_content(response, user=None):
     subject = response.subject_summary(user)
     subject_readable = bool(subject and subject["str"] is not None)
     hidden = set(evaluation["hidden_pages"])
+    own_questions = response.get_questions()
     pages = []
     for page in (
-        QuickFormPage.objects.filter(quick_form_id=response.quick_form_id)
-        .prefetch_related("questions__choices")
+        response.get_pages()
+        .prefetch_related(
+            Prefetch(
+                "questions",
+                queryset=own_questions.prefetch_related("choices"),
+            )
+        )
         .order_by("order")
     ):
         pages.append(
@@ -24381,12 +24387,7 @@ def my_request_row(r):
         "score": r.score,
         "computed_outcome": r.computed_outcome,
         "computed_values": r.computed_values,
-        "progress": {
-            "answered_count": r.answers.exclude(Answer.empty_value_q()).count(),
-            "total_count": Question.objects.filter(
-                page__quick_form_id=r.quick_form_id
-            ).count(),
-        },
+        "progress": r.list_progress(),
         "due_date": r.due_date,
         "submitted_at": r.submitted_at,
         "updated_at": r.updated_at,
@@ -24473,6 +24474,12 @@ def start_quick_form_response(
             if draft is not None:
                 return draft, True
 
+        # No draft to resume: seed_answers() skips a removed question, so a new
+        # response could never store its subject. Refuse rather than create a
+        # locked response with no subject.
+        if subject_question is not None and subject_question.is_removed:
+            raise ReferenceError_("formHasNoSubjectQuestion")
+
         response = QuickFormResponse.objects.create(
             name=publication.name if publication else quick_form.name,
             quick_form=quick_form,
@@ -24554,10 +24561,7 @@ class MyRequestViewSet(viewsets.ViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=response.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in response.get_questions().prefetch_related("choices")
         }
         unknown = set(answers) - set(questions_by_urn)
         if unknown:
@@ -24681,11 +24685,14 @@ class MyRequestViewSet(viewsets.ViewSet):
         response = self._own_response(request, pk)
         if response is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND
@@ -25099,11 +25106,14 @@ class QuickFormResponseViewSet(BaseModelViewSet):
 
         # `search` narrows the options below, not the request being looked up.
         response = self.get_object_unfiltered()
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND

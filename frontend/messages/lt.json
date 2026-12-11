@@ -752,7 +752,17 @@
 	"acceptedRiskScenarios": "{count} priimtas rizikos scenarijus{s}",
 	"reviewNeeded": "Reikalinga peržiūra",
 	"ok": "Patvirtinta",
-	"inconsistenciesFoundComposer": "Rasta {count} nenuoseklum{plural}. Daugiau informacijos rasite",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Rastas {count} nenuoseklumas. Daugiau informacijos rasite",
+				"countPlural=few": "Rasti {count} nenuoseklumai. Daugiau informacijos rasite",
+				"countPlural=other": "Rasta {count} nenuoseklumų. Daugiau informacijos rasite"
+			}
+		}
+	],
 	"current": "Dabartinis",
 	"residual": "Likutinis",
 	"jumpToRiskAssessment": "Pereiti į rizikos vertinimą",
