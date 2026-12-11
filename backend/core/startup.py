@@ -2380,7 +2380,7 @@ def startup(sender=None, **kwargs):
     print("startup handler: initialize database")
 
     # if root folder does not exist, then create it
-    Folder._init_root_folder()
+    root_created = Folder._init_root_folder()
     # if main entity does not exist, then create it
     if not Entity.get_main_entity():
         main = Entity.objects.create(
@@ -2414,7 +2414,8 @@ def startup(sender=None, **kwargs):
     # Re-pinning it at every boot is what makes it hard-coded rather than
     # merely seeded. Folder trees are one level deep here, so root-only
     # ambience reproduces exactly what `is_published` used to expose.
-    if not getattr(settings, "CONFIGURABLE_DEFAULT_ROLE", False):
+    # A root created just now gets the same seed as iam 0029 gives migrated installs.
+    if root_created or not getattr(settings, "CONFIGURABLE_DEFAULT_ROLE", False):
         root_folder = Folder.get_root_folder()
         baseline_reader_role = Role.objects.get(name="BI-RL-BSL")
         if root_folder.default_role_id != baseline_reader_role.id:
