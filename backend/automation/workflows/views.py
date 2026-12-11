@@ -395,11 +395,10 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if WorkflowToken.objects.filter(
-            instance__version=version,
-            status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
+            instance__version=version, status=WorkflowToken.Status.ACTIVE
         ).exists():
             return Response(
-                {"error": "draftHasUnfinishedRuns"},
+                {"error": "draftHasRunningSteps"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         # Subprocess, event and task handling are cut from v1 (DISABLED_NODE_TYPES
@@ -434,8 +433,15 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     {"error": "eventNodesUnavailable"},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        unfinished = WorkflowToken.objects.filter(
+            instance__version=version,
+            status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
+        )
         try:
-            document = save_graph(version, request.data)
+            with transaction.atomic():
+                for token in {t.instance_id: t for t in unfinished}.values():
+                    abort_token(token)
+                document = save_graph(version, request.data)
         except GraphValidationError as e:
             return Response({"error": e.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(document)

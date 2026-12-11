@@ -1100,7 +1100,7 @@ class TestTokenAdmin:
             status=WorkflowToken.Status.CONSUMED
         ).exists()
 
-    def test_draft_graph_is_locked_while_a_run_is_unfinished(self, superuser):
+    def test_draft_graph_edit_abandons_unfinished_runs(self, superuser):
         instance, token = self._errored_instance()
         version = instance.version
         graph = serialize_graph(version)
@@ -1117,11 +1117,17 @@ class TestTokenAdmin:
             view = WorkflowVersionViewSet.as_view({"put": "graph"})
             return view(req, pk=str(version.id))
 
+        assert put_graph().status_code == 200
+        instance.refresh_from_db()
+        assert instance.status == WorkflowInstance.Status.ABANDONED
+        assert self._post(token, "retry", superuser).status_code == 400
+        assert self._post(token, "skip", superuser).status_code == 400
+
+        token.status = WorkflowToken.Status.ACTIVE
+        token.save(update_fields=["status"])
         resp = put_graph()
         assert resp.status_code == 400
-        assert resp.data["error"] == "draftHasUnfinishedRuns"
-        assert self._post(token, "abort", superuser).status_code == 200
-        assert put_graph().status_code == 200
+        assert resp.data["error"] == "draftHasRunningSteps"
 
     def test_retry_reruns_the_node(self, superuser, monkeypatch):
         _, version = make_workflow()
