@@ -711,8 +711,6 @@
 	"evidenceNoFile": "Beviset har ingen fil uppladdad",
 	"requirementAppliedControlHelpText": "Bevis kopplade till de valda åtgärderna kommer automatiskt att associeras med kravet.",
 	"requirementEvidenceHelpText": "Denna flik låter dig lägga till extra bevis till kravet.",
-	"providerID": "Leverantörs-ID",
-	"clientID": "Klient-ID",
 	"secret": "Hemlighet",
 	"key": "Nyckel",
 	"settings": "Inställningar",

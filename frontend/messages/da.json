@@ -712,8 +712,6 @@
 	"evidenceNoFile": "Bevismaterialet har ingen fil uploadet",
 	"requirementAppliedControlHelpText": "Beviser knyttet til de valgte kontroller vil automatisk blive knyttet til kravet",
 	"requirementEvidenceHelpText": "Denne fane giver dig mulighed for at tilføje ekstra beviser til kravet",
-	"providerID": "Udbyder-ID",
-	"clientID": "Klient-ID",
 	"secret": "Hemmelighed",
 	"key": "Nøgle",
 	"settings": "Indstillinger",
@@ -1146,7 +1144,6 @@
 	"workshopOne": "Workshop 1",
 	"refIdSemiColon": "Reference-ID:",
 	"addFearedEvent": "Tilføj frygtet hændelse",
-	"addEbiosRmStudy": "Tilføj EBIOS RM-analyse",
 	"noAuthor": "Ingen forfatter tildelt",
 	"noReviewer": "Ingen gennemlæser tildelt",
 	"selectAudit": "Vælg revision",
@@ -2519,5 +2516,6 @@
 	"onlyTheReviewerCanDoThis": "Kun bedømmeren kan udføre dette trin",
 	"commitmentChangedMeanwhile": "Denne forpligtelse er ændret i mellemtiden: genindlæs for at se dens aktuelle status",
 	"actionPlanProgress": "Handlingsplanens fremskridt",
-	"actionPlanProgressHint": "Gennemsnitligt fremskridt for kontrollerne i denne handlingsplan."
+	"actionPlanProgressHint": "Gennemsnitligt fremskridt for kontrollerne i denne handlingsplan.",
+	"addEbiosRMStudy": "Tilføj EBIOS RM-analyse"
 }
