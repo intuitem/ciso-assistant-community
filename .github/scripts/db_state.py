@@ -3,48 +3,127 @@
   python db_state.py dump OUT.json   (run from backend/, with the usual DB env vars)
   python db_state.py diff A.json B.json
 
-Dumps every table's columns, constraints (names dropped) and rows (ids, UUIDs and
-timestamps masked). Exits 1 on any difference not listed in KNOWN_DIFFS.
+Dumps every table's columns, constraints, index/constraint definitions (generated names
+removed) and rows. In rows, ids that differ between two databases are replaced by a stable
+label of the row they point to (content type app.model, permission codename, or the
+target's urn/name when unique), so a grant moved to another role is still a difference.
+Unlabelled UUIDs and timestamps are masked. Exits 1 on any difference not known below.
 """
 
+import datetime
+import hashlib
 import json
 import os
 import re
 import sys
+import uuid
 
-# Differences that are not a bootstrap defect; keep each one justified.
-KNOWN_DIFFS = {
-    # one audit log entry per row startup() seeds through the ORM, where migrations
-    # wrote the same rows on a replay
-    ("auditlog_logentry", "rows"),
-    # ids depend on creation order, which differs; the set of (app_label, model) is compared
-    ("django_content_type", "rows"),
-    # its metrics reference content type ids (see above)
-    ("metrology_builtinmetricsample", "rows"),
-    # Postgres replay never created unique(urn, locale, version): core 0012 declared it with
-    # AlterModelOptions, which changes state only. SQLite got it from a later table rebuild,
-    # and a bootstrapped Postgres DB gets it from the model, as declared.
-    ("core_loadedlibrary", "cons"),
+# Rows that legitimately differ; keep each one justified.
+KNOWN_ROW_DIFFS = {
+    # one entry per row startup() seeds through the ORM, where a replay wrote it in a migration
+    "auditlog_logentry",
 }
+# Schema items that legitimately differ, ignored on both sides by pattern; keep each justified.
+KNOWN_SCHEMA_DIFFS = {
+    # Postgres replay never created unique(urn, locale, version): core 0012 declared it with
+    # AlterModelOptions, which changes state only, and left a stray urn LIKE index behind.
+    # SQLite got the constraint from a later table rebuild; a bootstrapped DB gets it from
+    # the model. Existing Postgres installs need their own migration to add it.
+    "core_loadedlibrary": re.compile(
+        r'"urn", "locale", "version"|\(urn, locale, version\)|urn varchar_pattern_ops'
+        r'|"columns": \["urn"\]'
+    ),
+}
+TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\d[T ]")
 UUID = re.compile(
     r"^([0-9a-f]{32}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$", re.IGNORECASE
 )
-TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\d[T ]")
 ROW_COUNT_ONLY = {"django_migrations", "auditlog_logentry", "django_session"}
-MAX_ROWS = 500
+LABEL_COLUMNS = ("urn", "codename", "name", "email")
+MAX_LISTED_ROWS = 500
+INDEX_NAME = re.compile(r'INDEX (IF NOT EXISTS )?("[^"]+"|\S+) ON', re.IGNORECASE)
 
 
-def mask(value):
-    import datetime
-    import uuid
+def as_uuid(value):
+    if isinstance(value, uuid.UUID):
+        return value.hex
+    if isinstance(value, str) and UUID.match(value):
+        return uuid.UUID(value).hex
+    return None
 
-    if isinstance(value, (uuid.UUID, datetime.date)):
-        return "<m>"
-    if isinstance(value, str) and (UUID.match(value) or TIMESTAMP.match(value)):
-        return "<m>"
-    if isinstance(value, (bytes, memoryview)):
-        return "<bin>"
-    return value
+
+def fetch(cursor, table):
+    cursor.execute(f'SELECT * FROM "{table}"')
+    names = [d[0] for d in cursor.description]
+    return [dict(zip(names, r)) for r in cursor.fetchall()]
+
+
+def labels(cursor, tables):
+    """Stable labels for ids: content types, permissions, and rows with a unique urn/name."""
+    content_types = {
+        r["id"]: f"{r['app_label']}.{r['model']}"
+        for r in fetch(cursor, "django_content_type")
+    }
+    permissions = {
+        r["id"]: f"{content_types[r['content_type_id']]}.{r['codename']}"
+        for r in fetch(cursor, "auth_permission")
+    }
+    by_uuid = {}
+    for table in tables:
+        if table in ROW_COUNT_ONLY:
+            continue
+        rows = fetch(cursor, table)
+        column = next((c for c in LABEL_COLUMNS if rows and c in rows[0]), None)
+        if column is None or "id" not in rows[0]:
+            continue
+        values = [r[column] for r in rows]
+        if len(set(values)) != len(values):
+            continue  # not a natural key here; ids stay masked
+        for r in rows:
+            if key := as_uuid(r["id"]):
+                by_uuid[key] = f"{table}:{r[column]}"
+    return content_types, permissions, by_uuid
+
+
+def canonical(row, content_types, permissions, by_uuid):
+    out = {}
+    for column, value in row.items():
+        if column == "id" and isinstance(value, int):
+            continue  # autoincrement order differs between the two databases
+        if column.endswith("content_type_id") and value is not None:
+            value = content_types.get(value, value)
+        elif column == "permission_id":
+            value = permissions.get(value, value)
+        elif (key := as_uuid(value)) is not None:
+            value = by_uuid.get(key, "<uuid>")
+        elif isinstance(value, (datetime.date, datetime.time)) or (
+            isinstance(value, str) and TIMESTAMP.match(value)
+        ):
+            value = "<time>"
+        elif isinstance(value, (bytes, memoryview)):
+            value = hashlib.sha256(bytes(value)).hexdigest()
+        out[column] = value
+    return json.dumps(out, sort_keys=True, default=str)
+
+
+def definitions(cursor, vendor, table):
+    if vendor == "postgresql":
+        cursor.execute("SELECT indexdef FROM pg_indexes WHERE tablename = %s", [table])
+        defs = [r[0] for r in cursor.fetchall()]
+        cursor.execute(
+            "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+            "WHERE conrelid = %s::regclass",
+            [f'"{table}"'],
+        )
+        defs += [r[0] for r in cursor.fetchall()]
+    else:
+        cursor.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = %s "
+            "AND sql IS NOT NULL",
+            [table],
+        )
+        defs = [r[0] for r in cursor.fetchall()]
+    return sorted(INDEX_NAME.sub("INDEX ON", d) for d in defs)
 
 
 def dump(out_path):
@@ -58,38 +137,36 @@ def dump(out_path):
     intro = connection.introspection
     state = {}
     with connection.cursor() as cursor:
-        for table in sorted(intro.table_names(cursor)):
-            cols = {
-                d.name: [str(d.type_code), d.null_ok]
-                for d in intro.get_table_description(cursor, table)
+        tables = sorted(intro.table_names(cursor))
+        content_types, permissions, by_uuid = labels(cursor, tables)
+        for table in tables:
+            entry = {
+                "cols": {
+                    d.name: [str(d.type_code), d.null_ok]
+                    for d in intro.get_table_description(cursor, table)
+                },
+                "cons": sorted(
+                    json.dumps(
+                        {k: v for k, v in c.items() if k != "definition"},
+                        sort_keys=True,
+                        default=str,
+                    )
+                    for c in intro.get_constraints(cursor, table).values()
+                ),
+                "defs": definitions(cursor, connection.vendor, table),
             }
-            cons = sorted(
-                json.dumps(
-                    {k: v for k, v in c.items() if k != "definition"},
-                    sort_keys=True,
-                    default=str,
-                )
-                for c in intro.get_constraints(cursor, table).values()
-            )
-            entry = {"cols": cols, "cons": cons}
             if table in ROW_COUNT_ONLY:
                 cursor.execute(f'SELECT count(*) FROM "{table}"')
                 entry["rows"] = f"{cursor.fetchone()[0]} rows"
             else:
-                cursor.execute(f'SELECT * FROM "{table}"')
-                names = [d[0] for d in cursor.description]
                 rows = sorted(
-                    json.dumps(
-                        dict(zip(names, map(mask, r))), sort_keys=True, default=str
-                    )
-                    for r in cursor.fetchall()
+                    canonical(r, content_types, permissions, by_uuid)
+                    for r in fetch(cursor, table)
                 )
-                entry["rows"] = rows if len(rows) <= MAX_ROWS else f"{len(rows)} rows"
-            if table == "django_content_type":
-                entry["rows"] = sorted(
-                    json.dumps([r["app_label"], r["model"]])
-                    for r in map(json.loads, entry["rows"])
-                )
+                if len(rows) > MAX_LISTED_ROWS:  # keeps the dump small, still exact
+                    digest = hashlib.sha256("\n".join(rows).encode()).hexdigest()
+                    rows = f"{len(rows)} rows, sha256 {digest}"
+                entry["rows"] = rows
             state[table] = entry
     with open(out_path, "w") as f:
         json.dump(state, f, indent=1, sort_keys=True)
@@ -102,16 +179,22 @@ def diff(path_a, path_b):
     problems = [f"table only in {path_a}: {t}" for t in sorted(set(a) - set(b))]
     problems += [f"table only in {path_b}: {t}" for t in sorted(set(b) - set(a))]
     for table in sorted(set(a) & set(b)):
-        for key in ("cols", "cons", "rows"):
+        for key in ("cols", "cons", "defs", "rows"):
             x, y = a[table][key], b[table][key]
+            known = KNOWN_SCHEMA_DIFFS.get(table)
+            if known and key in ("cons", "defs"):
+                x = [i for i in x if not known.search(i)]
+                y = [i for i in y if not known.search(i)]
             if x == y:
                 continue
-            if (table, key) in KNOWN_DIFFS:
+            if key == "rows" and table in KNOWN_ROW_DIFFS:
                 print(f"known difference: {table} {key}")
                 continue
             if isinstance(x, list) and isinstance(y, list):
-                x = [i for i in x if i not in y][:3]
-                y = [i for i in b[table][key] if i not in a[table][key]][:3]
+                x, y = (
+                    [i for i in x if i not in y][:3],
+                    [i for i in y if i not in x][:3],
+                )
             problems.append(f"{table} {key}:\n  - {x}\n  + {y}")
     for p in problems:
         print(p)

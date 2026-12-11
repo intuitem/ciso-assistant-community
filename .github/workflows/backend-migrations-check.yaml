@@ -115,6 +115,7 @@ jobs:
           - { edition: community, db: sqlite }
           - { edition: community, db: postgres }
           - { edition: enterprise, db: sqlite }
+          - { edition: enterprise, db: postgres }
     env:
       DJANGO_DEBUG: "True"
       DJANGO_SECRET_KEY: ci-only
