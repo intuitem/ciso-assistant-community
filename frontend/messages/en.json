@@ -8745,6 +8745,8 @@
 	"dataImportMappingSaved": "Mapping “{name}” saved.",
 	"dataImportCouldNotDelete": "Could not delete this mapping.",
 	"dataImportNotAllowedHere": "You are not allowed to import these here",
+	"timelineScenarioFilterHelpText": "Shows only the applied controls linked to these scenarios",
+	"excludeActiveControls": "Exclude active controls",
 	"prereadRunSolid": "Solid",
 	"prereadRunShaky": "Shaky",
 	"prereadRunNcRisk": "Would draw a nonconformity",

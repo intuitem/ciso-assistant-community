@@ -8741,6 +8741,8 @@
 	"dataImportMappingSaved": "Correspondance « {name} » enregistrée.",
 	"dataImportCouldNotDelete": "Impossible de supprimer cette correspondance.",
 	"dataImportNotAllowedHere": "Vous n'êtes pas autorisé à importer ces objets ici",
+	"timelineScenarioFilterHelpText": "N'affiche que les mesures appliquées liées à ces scénarios",
+	"excludeActiveControls": "Exclure les mesures actives",
 	"prereadRunSolid": "Solide",
 	"prereadRunShaky": "Fragile",
 	"prereadRunNcRisk": "Entraînerait une non-conformité",
