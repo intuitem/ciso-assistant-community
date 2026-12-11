@@ -478,6 +478,44 @@ class TestStartWithSubject:
             )
         assert raised.value.code == "formHasNoSubjectQuestion"
 
+    def test_start_is_refused_when_the_subject_question_was_removed(self, setup):
+        # A library update can drop the subject question yet keep
+        # subject_question_urn pointing at it, so the question is kept as removed.
+        # seed_answers() skips removed questions, so starting would lock a
+        # response it can never fill the subject of, and each retry would make a
+        # new draft (the orphaned one has no subject to resume by).
+        user, _client = _admin()
+        Question.objects.filter(page__quick_form=setup["form"], urn=Q_VENDOR).update(
+            is_removed=True
+        )
+        with pytest.raises(ReferenceError_) as raised:
+            start_quick_form_response(
+                user, self._publication(setup), subject_id=str(setup["acme"].id)
+            )
+        assert raised.value.code == "formHasNoSubjectQuestion"
+        assert not QuickFormResponse.objects.filter(quick_form=setup["form"]).exists()
+
+    def test_start_resumes_an_existing_draft_even_if_the_subject_was_removed(
+        self, setup
+    ):
+        # The draft was started while the subject question still existed; its
+        # answer is kept when the question is later removed. Starting again must
+        # resume that draft, not refuse before the resume lookup.
+        user, _client = _admin()
+        publication = self._publication(setup)
+        draft, _ = start_quick_form_response(
+            user, publication, subject_id=str(setup["acme"].id)
+        )
+        Question.objects.filter(page__quick_form=setup["form"], urn=Q_VENDOR).update(
+            is_removed=True
+        )
+
+        resumed, was_resumed = start_quick_form_response(
+            user, publication, subject_id=str(setup["acme"].id)
+        )
+
+        assert was_resumed and resumed.pk == draft.pk
+
     def test_start_endpoint(self, setup):
         _user, client = _admin()
         publication = self._publication(setup)
@@ -545,6 +583,14 @@ class TestReviewerReferenceOptions:
 
         assert result.status_code == 200, result.content
         assert [row["label"] for row in result.json()["results"]] == ["Acme"]
+
+    def test_a_removed_question_has_no_options(self, setup: dict) -> None:
+        Question.objects.filter(urn=Q_VENDOR).update(is_removed=True)
+
+        result = self._options(setup)
+
+        assert result.status_code == 404, result.content
+        assert result.json() == {"error": "unknownQuestion"}
 
     def test_stays_closed_without_access_to_the_request(self, setup):
         response = QuickFormResponse.objects.create(

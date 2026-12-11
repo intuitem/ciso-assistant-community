@@ -100,7 +100,6 @@ from django.utils import timezone, translation
 from django.utils.text import slugify
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
-from django.views.decorators.vary import vary_on_cookie
 from django.core.cache import cache
 from django.core.files.uploadedfile import UploadedFile
 
@@ -7379,60 +7378,168 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
 
     @action(detail=False, methods=["get"])
     def impact_effort(self, request):
-        # TODO consider the case of passing the domain as a filter
-        viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
-            request.user, AppliedControl
+        """Viewable controls with their impact x effort quadrant and suggested priority.
+
+        ?folder=<uuid> restricts to a domain and its subfolders; ?include_done=true keeps
+        active/deprecated controls."""
+        folder = None
+        if folder_id := request.query_params.get("folder"):
+            try:
+                folder = Folder.objects.filter(id=UUID(folder_id)).first()
+            except ValueError:
+                return Response(
+                    {"error": "invalidFolder"}, status=status.HTTP_400_BAD_REQUEST
+                )
+            if folder is None:
+                # same answer as a folder the user cannot see: no existence oracle
+                return Response([])
+        controls = AppliedControl.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, AppliedControl, folder
+            )
+        ).annotate(
+            editable=Exists(
+                RoleAssignment.get_changeable_object_ids(
+                    request.user, AppliedControl, folder
+                ).filter(id=OuterRef("id"))
+            )
         )
-        viewable_controls_set = set(viewable_controls_ids)
+        if folder is not None:
+            # focus mode adds Global back to the IAM scope; the filter must not
+            controls = controls.filter(
+                folder__in=folder.get_sub_folders(include_self=True)
+            )
+        if request.query_params.get("include_done") != "true":
+            controls = controls.exclude(status__in=AppliedControl.DONE_STATUSES)
 
-        output = [
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-        ]
-
-        assessed_controls = AppliedControl.objects.filter(
-            id__in=viewable_controls_set,
-            control_impact__isnull=False,
-            effort__isnull=False,
-        ).values_list(
+        rows = []
+        for row in controls.values(
             "id",
+            "ref_id",
             "name",
+            "status",
+            "priority",
             "control_impact",
             "effort",
+            "eta",
+            "folder_id",
+            "folder__name",
+            "editable",
+        ).order_by("ref_id", "name"):
+            quadrant = AppliedControl.get_quadrant(row["control_impact"], row["effort"])
+            rows.append(
+                {
+                    "id": row["id"],
+                    "ref_id": row["ref_id"],
+                    "name": row["name"],
+                    "status": row["status"],
+                    "priority": row["priority"],
+                    "impact": row["control_impact"],
+                    "effort": row["effort"],
+                    "eta": row["eta"],
+                    "folder": {"id": row["folder_id"], "str": row["folder__name"]},
+                    "quadrant": quadrant,
+                    "suggested_priority": AppliedControl.QUADRANT_PRIORITY.get(
+                        quadrant
+                    ),
+                    "editable": row["editable"],
+                }
+            )
+        # same masking of unviewable folders as list/retrieve
+        rows = self._filter_related_fields(
+            rows, {"folder": Folder}, self._get_accessible_ids_map({Folder})
         )
+        return Response(rows)
 
-        # MAP_EFFORT for converting effort strings to integers
-        MAP_EFFORT = {None: -1, "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5}
+    @action(detail=False, methods=["post"])
+    def apply_priority_suggestions(self, request):
+        """Set priority to the quadrant suggestion for the given controls.
 
-        for control_id, name, impact, effort_str in assessed_controls:
-            # Convert effort string to integer
-            effort_int = MAP_EFFORT.get(effort_str, -1)
-
-            # Convert to 0-based indices
-            impact_idx = 5 - impact
-            effort_idx = effort_int - 1
-
-            # Add to matrix if both values are valid (1-5)
-            if 0 <= impact_idx < 5 and 0 <= effort_idx < 5:
-                output[impact_idx][effort_idx].append(
-                    {
-                        "id": control_id,
-                        "impact": impact,
-                        "effort": effort_int,
-                        "name": name,
-                    }
+        Body: {"items": [{"id", "expected_priority", "suggested_priority"}]}: what the
+        user saw. A control is only updated if, under a row lock, its priority still
+        equals expected_priority and its quadrant still suggests suggested_priority,
+        so a concurrent edit or ITSM sync is never overwritten. Each update goes
+        through the write serializer and perform_update, as batch_action does."""
+        items = request.data.get("items") if isinstance(request.data, dict) else None
+        if not isinstance(items, list) or not 0 < len(items) <= BATCH_SIZE_LIMIT:
+            return Response(
+                {"error": "invalidItems", "max": BATCH_SIZE_LIMIT},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            seen = {
+                UUID(str(item["id"])): (
+                    item["expected_priority"],
+                    item["suggested_priority"],
                 )
+                for item in items
+            }
+        except KeyError, TypeError, ValueError:
+            return Response(
+                {"error": "invalidItems"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
-        # Get viewable but not assessed controls
-        all_assessed_ids = set(control_id for control_id, _, _, _ in assessed_controls)
-        viewable_not_assessed = viewable_controls_set - all_assessed_ids
+        ids = (
+            AppliedControl.objects.filter(
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, AppliedControl
+                )
+            )
+            .filter(
+                id__in=RoleAssignment.get_changeable_object_ids(
+                    request.user, AppliedControl
+                )
+            )
+            .filter(id__in=seen.keys())
+            .values_list("id", flat=True)
+        )
+        from metrology.models import BuiltinMetricSample
 
-        print("Matrix populated with assessed controls")
-        print(f"Viewable but not assessed: {len(viewable_not_assessed)} controls")
-        return Response(output)
+        serializer_class = self.get_serializer_class(action="partial_update")
+        updated = 0
+        with BuiltinMetricSample.deferred_snapshots():
+            for pk in list(ids):
+                # per-row transaction: a failing hook rolls its row back, the rest go on
+                try:
+                    updated += self._apply_suggestion(pk, *seen[pk], serializer_class)
+                except Exception:
+                    logger.error(
+                        "priority suggestion failed",
+                        applied_control_id=pk,
+                        exc_info=True,
+                    )
+        return Response({"updated": updated, "skipped": len(seen) - updated})
+
+    def _apply_suggestion(self, pk, expected, shown, serializer_class) -> int:
+        with transaction.atomic():
+            control = AppliedControl.objects.select_for_update().filter(id=pk).first()
+            if control is None:
+                return 0
+            suggestion = AppliedControl.QUADRANT_PRIORITY.get(
+                AppliedControl.get_quadrant(control.control_impact, control.effort)
+            )
+            if (
+                suggestion is None
+                or suggestion != shown
+                or control.priority != expected
+                or control.priority == suggestion
+            ):
+                return 0
+            serializer = serializer_class(
+                control,
+                data={"priority": suggestion},
+                partial=True,
+                context=self.get_serializer_context(),
+            )
+            if not serializer.is_valid():
+                logger.warning(
+                    "priority suggestion rejected by serializer",
+                    applied_control_id=control.id,
+                    errors=serializer.errors,
+                )
+                return 0
+            self.perform_update(serializer)
+            return 1
 
     @action(detail=False, methods=["get"])
     def get_timeline_info(self, request):
@@ -9228,6 +9335,9 @@ class UserFilter(GenericFilterSet):
     idp_groups = df.ModelMultipleChoiceFilter(
         queryset=IdPGroup.objects.all(), method="filter_readable_groups"
     )
+    representative__entity = df.ModelChoiceFilter(
+        queryset=Entity.objects.all(), method="filter_representative_entity"
+    )
 
     def filter_queryset(self, queryset):
         # Full-view fields are only serialized to who has the full view (see
@@ -9270,6 +9380,12 @@ class UserFilter(GenericFilterSet):
         ]
         return queryset.filter(**{f"{name}__in": readable}).distinct()
 
+    def filter_representative_entity(self, queryset, name, value):
+        # A subquery, not a join: a user may represent the same entity twice.
+        return queryset.filter(
+            id__in=Representative.objects.filter(entity=value).values("user_id")
+        )
+
     def filter_approver(self, queryset, name, value):
         """we don't know yet which folders will be used, so filter on any folder"""
         approvers_id = RoleAssignment.users_with_permission_anywhere(
@@ -9280,7 +9396,19 @@ class UserFilter(GenericFilterSet):
         return queryset.exclude(id__in=approvers_id)
 
     def filter_applied_control_owner(self, queryset, name, value):
-        return queryset.filter(applied_controls__isnull=not value)
+        # Owners are actors; only controls the requester can see count, so the
+        # filter does not reveal who owns the others.
+        if self.request is None:
+            return queryset.none()
+        owner_ids = AppliedControl.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(
+                self.request.user, AppliedControl
+            ),
+            owner__user__isnull=False,  # NOT IN over a NULL matches nothing
+        ).values("owner__user")
+        if value:
+            return queryset.filter(id__in=owner_ids)
+        return queryset.exclude(id__in=owner_ids)
 
     def filter_exclude_current(self, queryset, name, value):
         """Exclude the current user from the queryset"""
@@ -9828,27 +9956,28 @@ class UserViewSet(BaseModelViewSet):
 
         # The autocomplete path serializes only id/name/email — skip the
         # user_groups prefetch so it stays lightweight at scale.
+        # No .distinct(): these joins are to-one, so rows are already unique, and
+        # DISTINCT over every column costs each page a full sort at 50k+ users.
+        # A to-many filter dedupes on its own (filter_readable_groups,
+        # filter_representative_entity).
         if self.action == "autocomplete":
-            return queryset.distinct()
+            return queryset
 
         # Add prefetch for user_groups visibility
         viewable_user_group_ids = RoleAssignment.get_viewable_object_ids(
             self.request.user, UserGroup
         )
-        return (
-            queryset.distinct()
-            .select_related("folder")  # serialized by UserReadSerializer.folder
-            .prefetch_related(
-                Prefetch(
-                    "user_groups",
-                    queryset=UserGroup.objects.filter(id__in=viewable_user_group_ids)
-                    .select_related("folder")
-                    .only("id", "builtin", "name", "folder", "folder__name"),
-                ),
-                # UserReadSerializer.idp_groups and .has_mfa_enabled, per row.
-                "idp_groups",
-                "authenticator_set",
-            )
+        # folder: serialized by UserReadSerializer.folder
+        return queryset.select_related("folder").prefetch_related(
+            Prefetch(
+                "user_groups",
+                queryset=UserGroup.objects.filter(id__in=viewable_user_group_ids)
+                .select_related("folder")
+                .only("id", "builtin", "name", "folder", "folder__name"),
+            ),
+            # UserReadSerializer.idp_groups and .has_mfa_enabled, per row.
+            "idp_groups",
+            "authenticator_set",
         )
 
     # Fields whose change on a direct administrator could end in a zero-admin
@@ -11876,23 +12005,20 @@ class FrameworkViewSet(BaseModelViewSet):
 
         return qs
 
-    @method_decorator(cache_page(60 * LONG_CACHE_TTL))
-    @method_decorator(vary_on_cookie)
     @action(detail=False, methods=["get"])
     def names(self, request):
         uuid_list = request.query_params.getlist("id[]", [])
-        queryset = Framework.objects.filter(id__in=uuid_list)
+        queryset = Framework.objects.filter(id__in=uuid_list).filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework)
+        )
 
         return Response(
-            {
-                str(framework.id): framework.get_name_translated()
-                for framework in queryset
-            }
+            {str(framework.id): framework.get_name_translated for framework in queryset}
         )
 
     @action(detail=True, methods=["get"])
     def tree(self, request, pk):
-        _framework = Framework.objects.get(id=pk)
+        _framework = self.get_object()
         return Response(
             get_sorted_requirement_nodes(
                 RequirementNode.objects.filter(framework=_framework)
@@ -12670,8 +12796,7 @@ class FrameworkViewSet(BaseModelViewSet):
 
         engine = MappingEngine()
 
-        framework_urn = Framework.objects.filter(id=pk).values_list("urn")[0][0]
-        res = engine.paths_and_coverages(framework_urn)
+        res = engine.paths_and_coverages(self.get_object().urn)
         return Response({"response": res})
 
     @action(detail=True, methods=["get"], name="Get target frameworks from mappings")
@@ -12689,15 +12814,16 @@ class FrameworkViewSet(BaseModelViewSet):
     @action(detail=False, name="Get provider choices")
     def provider(self, request):
         providers = set(
-            Framework.objects.filter(provider__isnull=False).values_list(
-                "provider", flat=True
-            )
+            Framework.objects.filter(
+                provider__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework),
+            ).values_list("provider", flat=True)
         )
         return Response({p: p for p in providers})
 
     @action(detail=True, methods=["get"], name="Framework as an Excel template")
     def excel_template(self, request, pk):
-        fwk = Framework.objects.get(id=pk)
+        fwk = self.get_object()
         req_nodes = list(
             RequirementNode.objects.filter(framework=fwk)
             .prefetch_related("questions__choices")
@@ -24116,10 +24242,16 @@ def quick_form_response_content(response, user=None):
     subject = response.subject_summary(user)
     subject_readable = bool(subject and subject["str"] is not None)
     hidden = set(evaluation["hidden_pages"])
+    own_questions = response.get_questions()
     pages = []
     for page in (
-        QuickFormPage.objects.filter(quick_form_id=response.quick_form_id)
-        .prefetch_related("questions__choices")
+        response.get_pages()
+        .prefetch_related(
+            Prefetch(
+                "questions",
+                queryset=own_questions.prefetch_related("choices"),
+            )
+        )
         .order_by("order")
     ):
         pages.append(
@@ -24227,12 +24359,7 @@ def my_request_row(r):
         "score": r.score,
         "computed_outcome": r.computed_outcome,
         "computed_values": r.computed_values,
-        "progress": {
-            "answered_count": r.answers.exclude(Answer.empty_value_q()).count(),
-            "total_count": Question.objects.filter(
-                page__quick_form_id=r.quick_form_id
-            ).count(),
-        },
+        "progress": r.list_progress(),
         "due_date": r.due_date,
         "submitted_at": r.submitted_at,
         "updated_at": r.updated_at,
@@ -24319,6 +24446,12 @@ def start_quick_form_response(
             if draft is not None:
                 return draft, True
 
+        # No draft to resume: seed_answers() skips a removed question, so a new
+        # response could never store its subject. Refuse rather than create a
+        # locked response with no subject.
+        if subject_question is not None and subject_question.is_removed:
+            raise ReferenceError_("formHasNoSubjectQuestion")
+
         response = QuickFormResponse.objects.create(
             name=publication.name if publication else quick_form.name,
             quick_form=quick_form,
@@ -24400,10 +24533,7 @@ class MyRequestViewSet(viewsets.ViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=response.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in response.get_questions().prefetch_related("choices")
         }
         unknown = set(answers) - set(questions_by_urn)
         if unknown:
@@ -24527,11 +24657,14 @@ class MyRequestViewSet(viewsets.ViewSet):
         response = self._own_response(request, pk)
         if response is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND
@@ -24945,11 +25078,14 @@ class QuickFormResponseViewSet(BaseModelViewSet):
 
         # `search` narrows the options below, not the request being looked up.
         response = self.get_object_unfiltered()
-        question = Question.objects.filter(
-            page__quick_form_id=response.quick_form_id,
-            urn=request.query_params.get("question"),
-            type=Question.Type.OBJECT_REFERENCE,
-        ).first()
+        question = (
+            response.get_questions()
+            .filter(
+                urn=request.query_params.get("question"),
+                type=Question.Type.OBJECT_REFERENCE,
+            )
+            .first()
+        )
         if question is None:
             return Response(
                 {"error": "unknownQuestion"}, status=status.HTTP_404_NOT_FOUND
