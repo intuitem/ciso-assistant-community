@@ -7913,7 +7913,7 @@ class ActionPlanBudgetOverview:
     @staticmethod
     def _compute_annual_cost(ctrl, daily_rate):
         """Compute annual cost without per-control GlobalSettings lookup."""
-        if not ctrl.cost:
+        if not isinstance(ctrl.cost, dict):
             return 0
         _f = ActionPlanBudgetOverview._safe_float
         build_cost = ctrl.cost.get("build", {})
@@ -7984,7 +7984,7 @@ class ActionPlanBudgetOverview:
             total_annual_cost += cost
             progress_total += ctrl.progress_field or 0
 
-            if ctrl.cost:
+            if isinstance(ctrl.cost, dict):
                 build_cost = ctrl.cost.get("build", {})
                 run_cost = ctrl.cost.get("run", {})
                 build_fixed_total += _f(build_cost.get("fixed_cost", 0))
