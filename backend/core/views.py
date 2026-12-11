@@ -7404,6 +7404,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 ).filter(id=OuterRef("id"))
             )
         )
+        if folder is not None:
+            # focus mode adds Global back to the IAM scope; the filter must not
+            controls = controls.filter(
+                folder__in=folder.get_sub_folders(include_self=True)
+            )
         if request.query_params.get("include_done") != "true":
             controls = controls.exclude(status__in=AppliedControl.DONE_STATUSES)
 
@@ -7440,55 +7445,86 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                     "editable": row["editable"],
                 }
             )
+        # same masking of unviewable folders as list/retrieve
+        rows = self._filter_related_fields(
+            rows, {"folder": Folder}, self._get_accessible_ids_map({Folder})
+        )
         return Response(rows)
 
     @action(detail=False, methods=["post"])
     def apply_priority_suggestions(self, request):
         """Set priority to the quadrant suggestion for the given controls.
 
-        Body: {"items": [{"id": <uuid>, "expected_priority": <int|null>}]}. A control is
-        only updated if its priority still equals expected_priority, so a priority set
-        meanwhile by someone else (or by an ITSM sync) is never overwritten. Each update
-        goes through the write serializer and perform_update, as batch_action does."""
-        items = request.data.get("items")
+        Body: {"items": [{"id", "expected_priority", "suggested_priority"}]}: what the
+        user saw. A control is only updated if, under a row lock, its priority still
+        equals expected_priority and its quadrant still suggests suggested_priority,
+        so a concurrent edit or ITSM sync is never overwritten. Each update goes
+        through the write serializer and perform_update, as batch_action does."""
+        items = request.data.get("items") if isinstance(request.data, dict) else None
         if not isinstance(items, list) or not 0 < len(items) <= BATCH_SIZE_LIMIT:
             return Response(
                 {"error": "invalidItems", "max": BATCH_SIZE_LIMIT},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            expected = {
-                UUID(str(item["id"])): item.get("expected_priority") for item in items
+            seen = {
+                UUID(str(item["id"])): (
+                    item["expected_priority"],
+                    item["suggested_priority"],
+                )
+                for item in items
             }
-        except KeyError, TypeError, ValueError, AttributeError:
+        except KeyError, TypeError, ValueError:
             return Response(
                 {"error": "invalidItems"}, status=status.HTTP_400_BAD_REQUEST
             )
 
-        serializer_class = self.get_serializer_class(action="partial_update")
-        controls = AppliedControl.objects.filter(
-            id__in=RoleAssignment.get_changeable_object_ids(
-                request.user, AppliedControl
+        ids = (
+            AppliedControl.objects.filter(
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    request.user, AppliedControl
+                )
             )
-        ).filter(id__in=expected.keys())
+            .filter(
+                id__in=RoleAssignment.get_changeable_object_ids(
+                    request.user, AppliedControl
+                )
+            )
+            .filter(id__in=seen.keys())
+            .values_list("id", flat=True)
+        )
         from metrology.models import BuiltinMetricSample
 
-        with BuiltinMetricSample.deferred_snapshots():
-            updated = self._apply_suggestions(controls, expected, serializer_class)
-        return Response({"updated": updated, "skipped": len(expected) - updated})
-
-    def _apply_suggestions(self, controls, expected, serializer_class) -> int:
+        serializer_class = self.get_serializer_class(action="partial_update")
         updated = 0
-        for control in controls:
+        with BuiltinMetricSample.deferred_snapshots():
+            for pk in list(ids):
+                # per-row transaction: a failing hook rolls its row back, the rest go on
+                try:
+                    updated += self._apply_suggestion(pk, *seen[pk], serializer_class)
+                except Exception:
+                    logger.error(
+                        "priority suggestion failed",
+                        applied_control_id=pk,
+                        exc_info=True,
+                    )
+        return Response({"updated": updated, "skipped": len(seen) - updated})
+
+    def _apply_suggestion(self, pk, expected, shown, serializer_class) -> int:
+        with transaction.atomic():
+            control = AppliedControl.objects.select_for_update().filter(id=pk).first()
+            if control is None:
+                return 0
             suggestion = AppliedControl.QUADRANT_PRIORITY.get(
                 AppliedControl.get_quadrant(control.control_impact, control.effort)
             )
             if (
                 suggestion is None
-                or control.priority != expected[control.id]
+                or suggestion != shown
+                or control.priority != expected
                 or control.priority == suggestion
             ):
-                continue
+                return 0
             serializer = serializer_class(
                 control,
                 data={"priority": suggestion},
@@ -7501,10 +7537,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                     applied_control_id=control.id,
                     errors=serializer.errors,
                 )
-                continue
+                return 0
             self.perform_update(serializer)
-            updated += 1
-        return updated
+            return 1
 
     @action(detail=False, methods=["get"])
     def get_timeline_info(self, request):

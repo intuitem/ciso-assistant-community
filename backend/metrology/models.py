@@ -784,7 +784,15 @@ class BuiltinMetricSample(AbstractBaseModel):
         finally:
             _deferred_snapshots.reset(token)
             for obj in pending.values():
-                cls.update_or_create_snapshot(obj)
+                # one failing folder must not stop the others nor mask the original error
+                try:
+                    cls.update_or_create_snapshot(obj)
+                except Exception as e:
+                    logger.warning(
+                        "deferred builtin metric snapshot failed",
+                        object_id=obj.pk,
+                        error=e,
+                    )
 
     @classmethod
     def update_or_create_snapshot(cls, obj, date=None, precomputed_metrics=None):

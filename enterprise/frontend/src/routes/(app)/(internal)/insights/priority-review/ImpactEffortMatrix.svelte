@@ -22,7 +22,7 @@
 		impact: number | null;
 		effort: string | null;
 		eta: string | null;
-		folder: { id: string; str: string };
+		folder: { id?: string; str?: string };
 		quadrant: Quadrant | null;
 		suggested_priority: number | null;
 		editable: boolean;
@@ -121,14 +121,21 @@
 	$effect(() => {
 		const ids = controls.filter((c) => c.editable && needsPriority(c)).map((c) => c.id);
 		untrack(() => {
+			const now = new Set(ids);
 			for (const id of ids) if (!wasEligible.has(id)) selected.add(id);
+			for (const id of wasEligible) if (!now.has(id)) selected.delete(id);
 			wasEligible.clear();
 			for (const id of ids) wasEligible.add(id);
 		});
 	});
 
 	let saving = $state<string | null>(null);
-	async function setEstimate(c: Control, field: 'control_impact' | 'effort', raw: string) {
+	async function setEstimate(
+		c: Control,
+		field: 'control_impact' | 'effort',
+		select: HTMLSelectElement
+	) {
+		const raw = select.value;
 		const value = raw === '' ? null : field === 'control_impact' ? Number(raw) : raw;
 		saving = c.id;
 		try {
@@ -141,6 +148,7 @@
 			await invalidateAll();
 		} catch (e) {
 			console.error('priority review: estimate update failed', e);
+			select.value = String((field === 'effort' ? c.effort : c.impact) ?? '');
 			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
 		} finally {
 			saving = null;
@@ -179,7 +187,7 @@
 				(!q ||
 					c.name.toLowerCase().includes(q) ||
 					(c.ref_id ?? '').toLowerCase().includes(q) ||
-					c.folder.str.toLowerCase().includes(q))
+					(c.folder.str ?? '').toLowerCase().includes(q))
 		);
 	});
 
@@ -202,9 +210,9 @@
 	});
 
 	// FolderTreeSelect needs a SuperForm field; this is a one-field client-only form.
-	const folderSchema = z.object({ folder: z.string().optional() });
+	const folderSchema = z.object({ domain: z.string().optional() });
 	const folderForm = superForm(
-		defaults({ folder: page.url.searchParams.get('folder') ?? '' }, zod(folderSchema)),
+		defaults({ domain: page.url.searchParams.get('folder') ?? '' }, zod(folderSchema)),
 		{ dataType: 'json', taintedMessage: false, validators: zod(folderSchema), SPA: true }
 	);
 
@@ -274,7 +282,7 @@
 				<div class="w-72">
 					<FolderTreeSelect
 						form={folderForm}
-						field="folder"
+						field="domain"
 						nullable
 						writePermission={null}
 						onChange={(v) => {
@@ -412,21 +420,31 @@
 								background: skipped ? 'preset-filled-warning-500' : 'preset-filled-success-500'
 							});
 						} else {
+							const saved = result.type === 'failure' ? Number(result.data?.updated ?? 0) : 0;
 							toastStore.trigger({
-								message: safeTranslate(
-									String((result.type === 'failure' && result.data?.error) || 'anErrorOccurred')
-								),
+								message:
+									safeTranslate(
+										String((result.type === 'failure' && result.data?.error) || 'anErrorOccurred')
+									) + (saved ? ` · ${m.prioritiesUpdated({ count: saved })}` : ''),
 								background: 'preset-filled-error-500'
 							});
 						}
+						// failures do not invalidate by default; earlier chunks may be saved
 						await update({ reset: false });
+						if (result.type !== 'success') await invalidateAll();
 					};
 				}}
 			>
 				<input
 					type="hidden"
 					name="items"
-					value={JSON.stringify(toApply.map((c) => ({ id: c.id, expected_priority: c.priority })))}
+					value={JSON.stringify(
+						toApply.map((c) => ({
+							id: c.id,
+							expected_priority: c.priority,
+							suggested_priority: c.suggested_priority
+						}))
+					)}
 				/>
 				<button
 					type="submit"
@@ -486,7 +504,7 @@
 								<a class="font-medium hover:text-primary-500" href="/applied-controls/{c.id}">
 									{c.name}
 								</a>
-								<div class="text-xs text-surface-500">{c.folder.str}</div>
+								<div class="text-xs text-surface-500">{c.folder.str ?? ''}</div>
 							</td>
 							<td class="whitespace-nowrap p-3">{safeTranslate(c.status)}</td>
 							<td class="whitespace-nowrap p-2">
@@ -496,7 +514,7 @@
 										aria-label={m.controlImpact()}
 										value={c.impact ?? ''}
 										disabled={saving === c.id}
-										onchange={(e) => setEstimate(c, 'control_impact', e.currentTarget.value)}
+										onchange={(e) => setEstimate(c, 'control_impact', e.currentTarget)}
 									>
 										<option value="">—</option>
 										{#each IMPACTS as i}
@@ -514,7 +532,7 @@
 										aria-label={m.effort()}
 										value={c.effort ?? ''}
 										disabled={saving === c.id}
-										onchange={(e) => setEstimate(c, 'effort', e.currentTarget.value)}
+										onchange={(e) => setEstimate(c, 'effort', e.currentTarget)}
 									>
 										<option value="">—</option>
 										{#each EFFORTS as e}

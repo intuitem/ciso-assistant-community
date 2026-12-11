@@ -1,5 +1,5 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -10,10 +10,12 @@ export const load = (async ({ fetch, url }) => {
 	if (url.searchParams.get('include_done') === 'true') params.set('include_done', 'true');
 
 	const res = await fetch(`${BASE_API_URL}/applied-controls/impact_effort/?${params}`);
+	// a failed load must not look like an empty review
+	if (!res.ok) error(res.status, 'Could not load the priority review');
 
 	return {
 		title: 'priorityReview',
-		controls: res.ok ? await res.json() : []
+		controls: await res.json()
 	};
 }) satisfies PageServerLoad;
 
