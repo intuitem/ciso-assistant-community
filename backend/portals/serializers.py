@@ -1,8 +1,10 @@
 import re
+import uuid
 
 from django.contrib.auth.models import Permission
+from django.db import transaction
 from rest_framework import serializers
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied
 
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import BaseModelSerializer
@@ -114,40 +116,42 @@ class PortalWriteSerializer(BaseModelSerializer):
                     raise serializers.ValidationError(
                         f"'{title}' has no {missing}; it would fail when clicked."
                     )
-        self._check_tile_targets_visible(value)
         return value
 
-    def _check_tile_targets_visible(self, content):
-        if self.context.get("request") is None:
-            return
-        snapshots, tokens = _tile_refs(content)
-        kept_snapshots, kept_tokens = _tile_refs(
-            getattr(self.instance, "content", None)
-        )
-        self._require_viewable_targets(snapshots - kept_snapshots, tokens - kept_tokens)
+    def _hidden_targets(self, model, field, refs, stored):
+        """Whether `refs` name a `model` row the caller cannot read. Targets taken from
+        `stored` content may have been deleted since: those serve nothing, so they are
+        not held against the caller. A target the caller adds must exist and be readable."""
+        referenced = model.objects.filter(**{f"{field}__in": refs})
+        readable = referenced.filter(id__in=self._viewable_ids(model)).count()
+        return readable != (referenced.count() if stored else len(refs))
 
-    def _require_viewable_targets(self, snapshots, tokens):
-        if snapshots and not snapshots <= {
-            str(i) for i in self._viewable_ids(FrameworkSnapshot)
-        }:
+    def _require_viewable_targets(self, snapshots, tokens, stored=False):
+        snapshot_ids = set()
+        for snapshot in snapshots:
+            try:
+                snapshot_ids.add(uuid.UUID(snapshot))
+            except ValueError:
+                if not stored:
+                    raise PermissionDenied(
+                        {"content": "framework snapshot not accessible"}
+                    )
+        if snapshot_ids and self._hidden_targets(
+            FrameworkSnapshot, "id", snapshot_ids, stored
+        ):
             raise PermissionDenied({"content": "framework snapshot not accessible"})
-        if tokens:
-            viewable_tokens = set(
-                PublicDocument.objects.filter(
-                    id__in=self._viewable_ids(PublicDocument)
-                ).values_list("token", flat=True)
-            )
-            if not tokens <= viewable_tokens:
-                raise PermissionDenied({"content": "document not accessible"})
+        if tokens and self._hidden_targets(PublicDocument, "token", tokens, stored):
+            raise PermissionDenied({"content": "document not accessible"})
 
-    def _is_public(self, data=None):
-        """Whether the portal is served anonymously, as stored or once `data` is applied."""
+    @staticmethod
+    def _is_public(portal, data=None):
+        """Whether `portal` is served anonymously, as it is or once `data` is applied."""
 
         def value(field):
             if data is not None and field in data:
                 return data[field]
-            if self.instance is not None:
-                return getattr(self.instance, field)
+            if portal is not None:
+                return getattr(portal, field)
             return Portal._meta.get_field(field).default
 
         return bool(
@@ -156,21 +160,40 @@ class PortalWriteSerializer(BaseModelSerializer):
             and value("status") == Portal.Status.PUBLISHED
         )
 
-    def _check_publication_targets(self, data):
-        # Tiles already stored are exempt from the check on `content`, so an editor can
-        # keep working on a portal that holds targets they cannot see. Making the portal
-        # public serves every one of them anonymously, so that exemption stops here.
+    def _check_tile_targets(self, data, portal=None):
+        """The caller must be able to read every target they add. Targets already stored
+        are exempt, so an editor can keep working on a portal that holds some they cannot
+        see, until the write makes the portal public: that serves every one of them
+        anonymously, so all of them are checked."""
         if self.context.get("request") is None:
             return
-        if not self._is_public(data):
-            return
-        if self.instance is not None and self._is_public():
-            return
-        content = data.get("content", getattr(self.instance, "content", None))
-        self._require_viewable_targets(*_tile_refs(content))
+        kept_snapshots, kept_tokens = _tile_refs(getattr(portal, "content", None))
+        if "content" in data:
+            snapshots, tokens = _tile_refs(data["content"])
+            self._require_viewable_targets(
+                snapshots - kept_snapshots, tokens - kept_tokens
+            )
+            kept_snapshots &= snapshots
+            kept_tokens &= tokens
+        if self._is_public(portal, data) and not (
+            portal is not None and self._is_public(portal)
+        ):
+            self._require_viewable_targets(kept_snapshots, kept_tokens, stored=True)
+
+    def update(self, instance, validated_data):
+        # `instance` was loaded before validation and is saved whole. Judged on that copy,
+        # a portal unpublished in the meantime still looks public: the write would be let
+        # through as an edit and put the public flags back. Lock the row and work on it.
+        with transaction.atomic():
+            portal = Portal.objects.select_for_update().filter(pk=instance.pk).first()
+            if portal is None:
+                raise NotFound()
+            self._check_tile_targets(validated_data, portal)
+            return super().update(portal, validated_data)
 
     def validate(self, data):
-        self._check_publication_targets(data)
+        if self.instance is None:
+            self._check_tile_targets(data)
         # Claiming the single global primary trust-center URL is an instance-wide effect,
         # so it takes settings-level rights — not just folder-scoped change_portal.
         if data.get("is_primary"):
