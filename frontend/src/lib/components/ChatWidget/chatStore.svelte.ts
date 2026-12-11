@@ -271,7 +271,11 @@ export async function uploadAttachment(file: File) {
 	}
 }
 
-async function streamResponse(userMessage: string, documentIds: string[] = []) {
+async function streamResponse(
+	userMessage: string,
+	documentIds: string[] = [],
+	rehearsal?: RehearsalStart
+) {
 	isTyping = true;
 	let sid: string | null = null;
 
@@ -292,7 +296,8 @@ async function streamResponse(userMessage: string, documentIds: string[] = []) {
 			body: JSON.stringify({
 				content: userMessage,
 				...(currentPageContext && { page_context: currentPageContext }),
-				...(documentIds.length && { document_ids: documentIds })
+				...(documentIds.length && { document_ids: documentIds }),
+				...(rehearsal && { rehearsal })
 			}),
 			signal: abortController.signal
 		});
@@ -582,6 +587,7 @@ export function collapseChat() {
 }
 
 export function sendMessage(text: string) {
+	rehearsalStart = null;
 	const trimmed = text.trim();
 	const attachment = pendingAttachment?.status === 'ready' ? pendingAttachment : null;
 	if (!trimmed && !attachment) return;
@@ -602,6 +608,28 @@ export function sendMessage(text: string) {
 	streamResponse(content, attachment ? [attachment.id] : []);
 }
 
+/** The coach on one requirement, or the mock auditor on a list of questions. */
+export type RehearsalStart =
+	| { persona: 'coach'; requirement_assessment: string }
+	| {
+			persona: 'auditor';
+			queue: { requirement_assessment: string; question: string }[];
+	  };
+
+// Kept so that retrying the first message starts the rehearsal again.
+let rehearsalStart: { start: RehearsalStart; id: string } | null = null;
+
+/** Rehearse on the auditor pre-read in a new conversation. */
+export function startRehearsal(start: RehearsalStart, text: string) {
+	startNewSession();
+	openChat();
+	const id = generateId();
+	rehearsalStart = { start, id };
+	messages.push({ id, role: 'user', content: text, timestamp: new Date() });
+	saveState();
+	streamResponse(text, [], start);
+}
+
 export function retryLastMessage() {
 	// Find the last user message
 	const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
@@ -611,7 +639,12 @@ export function retryLastMessage() {
 	const lastUserIdx = messages.lastIndexOf(lastUserMsg);
 	messages = messages.slice(0, lastUserIdx);
 
-	// Re-send
+	if (rehearsalStart?.id === lastUserMsg.id) {
+		messages.push(lastUserMsg);
+		saveState();
+		streamResponse(lastUserMsg.content, [], rehearsalStart.start);
+		return;
+	}
 	sendMessage(lastUserMsg.content);
 }
 

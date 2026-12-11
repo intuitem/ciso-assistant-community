@@ -854,8 +854,6 @@
 	"evidenceNoFile": "证据未上传文件",
 	"requirementAppliedControlHelpText": "与所选措施关联的证据将自动与要求关联。",
 	"requirementEvidenceHelpText": "此选项卡允许您为要求添加额外证据。",
-	"providerID": "供应商ID",
-	"clientID": "客户端ID",
 	"secret": "密钥",
 	"key": "密钥",
 	"settings": "设置",
@@ -1326,7 +1324,6 @@
 	"fearedEvents": "可怕事件",
 	"isSelected": "已选择",
 	"ebiosRM": "EBIOS RM",
-	"ebiosRMStudies": "EBIOS RM研究",
 	"riskOrigin": "风险源",
 	"riskOrigins": "风险源",
 	"targetObjective": "目标",
@@ -1961,7 +1958,6 @@
 	"campaignDomainHelpText": "活动将附加到的域。",
 	"ebiosRmStudyDomainHelpText": "更改域会将研究及其所有工作坊对象移至所选域。",
 	"associatedFindingsAssessments": "关联的跟踪",
-	"serverURL": "服务器URL",
 	"oidcConfiguration": "openid-configuration",
 	"tokenAuthMethod": "令牌认证方法",
 	"oauthPKCEEnabled": "OAuth PKCE已启用",
@@ -2342,7 +2338,6 @@
 	"errorLoadingVulnerabilityData": "加载漏洞数据错误",
 	"findingsAssessmentDistribution": "发现跟踪分布",
 	"addAssetClass": "添加资产类别",
-	"addEbiosRmStudy": "添加EBIOS RM研究",
 	"addFilteringLabel": "添加筛选标签",
 	"addFramework": "添加框架",
 	"addHistoricalMetric": "添加历史指标",
@@ -2841,7 +2836,6 @@
 	"cascadeDeleteWarning": "警告：删除此项还将永久删除 {count} 个相关对象：",
 	"errorFetching": "无法加载级联信息。请重试。",
 	"cascadeAffectedHint": "以下项目将保留在系统中，但它们与此对象的链接将被删除。",
-	"serviceNow": "ServiceNow",
 	"servicenow": "ServiceNow",
 	"serviceNowIntegrationConfig": "ServiceNow集成配置",
 	"serviceNowInstanceUrlHelpText": "您的ServiceNow实例URL（例如：https://example.service-now.com/）。",
@@ -4013,5 +4007,6 @@
 	"onlyTheReviewerCanDoThis": "只有审核人可以执行此步骤",
 	"commitmentChangedMeanwhile": "此承诺在此期间已发生变化：请重新加载以查看其当前状态",
 	"actionPlanProgress": "行动计划进度",
-	"actionPlanProgressHint": "此行动计划中控制措施的平均进度。"
+	"actionPlanProgressHint": "此行动计划中控制措施的平均进度。",
+	"addEbiosRMStudy": "添加EBIOS RM研究"
 }
