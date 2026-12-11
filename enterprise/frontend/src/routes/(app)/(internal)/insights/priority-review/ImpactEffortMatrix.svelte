@@ -117,13 +117,21 @@
 
 	// Pre-select empty priorities only; conflicts need an explicit tick. On reload, only
 	// rows that just became eligible are ticked, so the user's own (un)ticks survive edits.
+	// A tick is dropped when its row stops being eligible or its priority changed since it
+	// was reviewed: apply must never send a priority the user did not see.
 	const wasEligible = new Set<string>();
+	const reviewedPriority = new Map<string, number | null>();
 	$effect(() => {
 		const ids = controls.filter((c) => c.editable && needsPriority(c)).map((c) => c.id);
+		const priorities = controls.map((c) => [c.id, c.priority] as const);
 		untrack(() => {
 			const now = new Set(ids);
-			for (const id of ids) if (!wasEligible.has(id)) selected.add(id);
+			for (const [id, priority] of priorities) {
+				if (reviewedPriority.has(id) && reviewedPriority.get(id) !== priority) selected.delete(id);
+				reviewedPriority.set(id, priority);
+			}
 			for (const id of wasEligible) if (!now.has(id)) selected.delete(id);
+			for (const id of ids) if (!wasEligible.has(id)) selected.add(id);
 			wasEligible.clear();
 			for (const id of ids) wasEligible.add(id);
 		});
