@@ -3754,7 +3754,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     fields_to_check = ["name", "field_path"]
 
-    # Mirrored in migration 0211: update both together.
+    # Mirrored in migration 0212: update both together.
     DEFAULT_HEXCOLORS = {
         FieldPath.PROJECT_STATUS: {
             "draft": "#e5e7eb",
