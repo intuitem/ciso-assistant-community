@@ -118,6 +118,9 @@
 				return false;
 			}
 			return true;
+		} catch {
+			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+			return false;
 		} finally {
 			await refreshAll();
 			busy = false;

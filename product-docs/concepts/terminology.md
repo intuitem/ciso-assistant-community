@@ -49,7 +49,7 @@ The page lists every customisable field with its number of values and a preview 
 - a colour swatch that opens a colour picker;
 - arrows and a drag handle to move the value;
 - an eye icon to hide or show it;
-- an edit icon for the description and translations;
+- an edit icon for the description and translations of entries your organisation added;
 - a delete icon, for entries your organisation added. The confirmation lists the objects that lose the value, or the objects that block the deletion. Hide a value to keep it on existing objects.
 
 Built-in entries can be recoloured, reordered and hidden, but not renamed or deleted. Their colour and position survive upgrades and restarts.
