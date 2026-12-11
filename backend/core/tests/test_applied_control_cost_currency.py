@@ -7,6 +7,7 @@ used to call `.get()` on it and raise AttributeError.
 
 import pytest
 
+from core.models import AppliedControl
 from core.serializers import AppliedControlReadSerializer
 from core.views import ActionPlanBudgetOverview
 
@@ -47,3 +48,7 @@ def test_annual_cost_ignores_a_string_cost():
         ActionPlanBudgetOverview._compute_annual_cost(Control(LEGACY_STRING_COST), 0)
         == 0
     )
+
+
+def test_compute_annual_cost_ignores_a_string_cost():
+    assert AppliedControl.compute_annual_cost(Control(LEGACY_STRING_COST), 0) == 0

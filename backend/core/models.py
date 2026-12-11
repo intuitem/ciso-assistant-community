@@ -7918,7 +7918,8 @@ class AppliedControl(
 
     def compute_annual_cost(self, daily_rate=None):
         """Annualized cost. Pass daily_rate to skip the per-control GlobalSettings lookup."""
-        if not self.cost:
+        # Legacy rows can hold a non-dict cost (a string from an old import).
+        if not isinstance(self.cost, dict):
             return 0
 
         build_cost = self.cost.get("build", {})
