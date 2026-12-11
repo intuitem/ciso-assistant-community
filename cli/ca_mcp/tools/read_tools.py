@@ -2097,9 +2097,9 @@ async def get_security_advisory(advisory_id: str):
             linked = make_get_request(
                 "/vulnerabilities/", params={"security_advisories": resolved_id}
             )
-        except Exception as e:
+        except Exception:
             linked = None
-            result += f"**Linked vulnerabilities:** could not be retrieved ({e})\n"
+            result += "**Linked vulnerabilities:** could not be retrieved\n"
         if linked is not None and linked.status_code != 200:
             result += (
                 "**Linked vulnerabilities:** could not be retrieved "

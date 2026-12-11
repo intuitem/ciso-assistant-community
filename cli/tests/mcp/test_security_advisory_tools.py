@@ -228,7 +228,7 @@ class TestGetSecurityAdvisory:
     @pytest.mark.parametrize(
         "linked,shown",
         [
-            (ConnectionError("network down"), "could not be retrieved (network down)"),
+            (ConnectionError("network down"), "could not be retrieved\n"),
             (_response(500, text="boom"), "could not be retrieved (HTTP 500)"),
         ],
         ids=["raises", "http-error"],
@@ -320,19 +320,6 @@ class TestCreateSecurityAdvisory:
         assert "Created security advisory: CVE-2021-44228" in result
         assert "Enriched from NVD/EUVD: description, cvss_base_score" in result
 
-    def test_no_enrichment_without_the_update_action(self):
-        with (
-            _posts(_created()) as post,
-            patch.object(write_tools.actions, "allows", return_value=False) as allows,
-        ):
-            result = run(write_tools.create_security_advisory(ref_id="CVE-2026-1234"))
-        allows.assert_called_once_with(write_tools.actions.UPDATE)
-        assert post.call_count == 1
-        assert result.startswith(
-            f"Created security advisory: CVE-2026-1234 (ID: {UUID_A})"
-        )
-        assert "enrichment skipped" in result
-
     def test_lower_case_cve_id_is_upper_cased(self):
         ok = _response(200, {"updated": ["description"]})
         with _posts(_created("CVE-2021-44228"), ok) as post:
@@ -421,7 +408,7 @@ class TestCreateSecurityAdvisory:
                 _response(200, {"detail": "No enrichment data found", "updated": []}),
                 "No enrichment data found",
             ),
-            (ConnectionError("network down"), "network down"),
+            (ConnectionError("network down"), "request failed"),
         ],
         ids=["502", "400", "no-data", "network"],
     )
@@ -561,7 +548,7 @@ class TestEnrichSecurityAdvisory:
                 _response(200, {"detail": "No enrichment data found", "updated": []}),
                 "No enrichment data found",
             ),
-            (TimeoutError("timed out"), "timed out"),
+            (TimeoutError("timed out"), "request failed"),
         ],
         ids=["502", "no-data", "exception"],
     )
