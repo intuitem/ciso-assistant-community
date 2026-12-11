@@ -66,6 +66,7 @@ from .views import (
     LoadFileView,
     ModelType,
     PerimeterRecordConsumer,
+    ThreatRecordConsumer,
     get_accessible_folders_map,
     is_excel_file,
 )
@@ -117,6 +118,7 @@ ALIAS_SOURCES = {
     ModelType.APPLIED_CONTROL: AppliedControlRecordConsumer,
     ModelType.EVIDENCE: EvidenceRecordConsumer,
     ModelType.PERIMETER: PerimeterRecordConsumer,
+    ModelType.THREAT: ThreatRecordConsumer,
 }
 
 # Columns an importer reads that its template leaves out. Not in the downloadable
