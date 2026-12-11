@@ -5,7 +5,7 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
     paths:
       - "backend/**"
       - "enterprise/backend/**"
