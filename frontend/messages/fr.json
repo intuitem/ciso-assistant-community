@@ -1051,7 +1051,16 @@
 	"acceptedRiskScenarios": "{count} scénario{s} de risque accepté{s}",
 	"reviewNeeded": "Révision nécessaire",
 	"ok": "Approuvé",
-	"inconsistenciesFoundComposer": "Il y a {count} incohérence{plural}. Pour plus de détail, vérifiez",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Il y a {count} incohérence. Pour plus de détail, vérifiez",
+				"countPlural=other": "Il y a {count} incohérences. Pour plus de détail, vérifiez"
+			}
+		}
+	],
 	"current": "Actuel",
 	"residual": "Résiduel",
 	"jumpToRiskAssessment": "Passer à l'évaluation des risques",
