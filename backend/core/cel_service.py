@@ -713,7 +713,7 @@ def _quick_form_context(snapshot, hidden_page_ids, computed_outcomes) -> dict:
         if entry["answered"]:
             stats["answered_count"] += 1
             answered_count += 1
-        elif question.required:
+        elif question.required and not question.is_removed:
             stats["required_missing"] += 1
             required_missing += 1
         if entry["scorable"]:
@@ -1806,6 +1806,7 @@ def evaluate_quick_form(response, persist: bool = True) -> dict:
         entry["question"].urn
         for entry in snapshot["per_question"].values()
         if entry["question"].required
+        and not entry["question"].is_removed
         and entry["visible"]
         and entry["page_id"] not in hidden_page_ids
         and not entry["answered"]

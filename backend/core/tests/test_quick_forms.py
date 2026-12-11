@@ -2033,6 +2033,22 @@ class TestRemovedQuestions:
 
         assert not Question.objects.get(urn=Q_HEADCOUNT).is_removed
 
+    def test_a_cleared_removed_required_answer_does_not_block_submission(
+        self, app_config: None
+    ) -> None:
+        # A removed question must not count as missing, or the draft can't submit.
+        from core.cel_service import evaluate_quick_form
+
+        response = _draft_with_headcount(_load(LIBRARY_V1))
+        _load(LIBRARY_WITHOUT_HEADCOUNT)
+        answer = response.answers.get(question__urn=Q_HEADCOUNT)
+        answer.value = None
+        answer.save()
+
+        result = evaluate_quick_form(response, persist=False)
+
+        assert Q_HEADCOUNT not in result["missing_required"]
+
     def test_a_decided_response_keeps_its_blank_removed_question(
         self, app_config: None
     ) -> None:

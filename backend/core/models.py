@@ -12942,10 +12942,10 @@ class QuickFormResponse(
         A question removed from the library stays in the records that hold it
         and never reaches the others, whatever their status.
         """
-        return (
-            Question.objects.filter(page__quick_form_id=self.quick_form_id)
-            .filter(Q(is_removed=False) | Q(given_answers__response=self))
-            .distinct()
+        # Subquery, not a join on `given_answers`, to avoid the distinct() it forces.
+        return Question.objects.filter(page__quick_form_id=self.quick_form_id).filter(
+            Q(is_removed=False)
+            | Q(pk__in=Answer.objects.filter(response=self).values("question_id"))
         )
 
     def get_pages(self):
