@@ -1113,6 +1113,10 @@ class QuantitativeRiskScenarioViewSet(BaseModelViewSet):
                 {"error": "Missing 'quantitative_risk_study' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, QuantitativeRiskStudy, quantitative_risk_study_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             quantitative_risk_study = QuantitativeRiskStudy.objects.get(
                 pk=quantitative_risk_study_id
             )
@@ -1324,6 +1328,10 @@ class QuantitativeRiskHypothesisViewSet(BaseModelViewSet):
                 {"error": "Missing 'quantitative_risk_scenario' parameter."}, status=400
             )
         try:
+            if not RoleAssignment.is_object_readable(
+                request.user, QuantitativeRiskScenario, quantitative_risk_scenario_id
+            ):
+                return Response({"error": "Not found."}, status=404)
             quantitative_risk_scenario = QuantitativeRiskScenario.objects.get(
                 pk=quantitative_risk_scenario_id
             )

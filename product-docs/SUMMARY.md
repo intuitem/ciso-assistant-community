@@ -68,6 +68,7 @@
 * Deployment methods
   * [Local](installation/local.md)
   * [Docker rootless configuration](installation/docker-rootless.md)
+  * [Podman](installation/podman.md)
   * [Remote/Virtualization](installation/remote-virtualization.md)
   * [Deploy on a VPS](installation/vps.md)
   * [Windows](installation/windows.md)
@@ -259,6 +260,7 @@
 * [Outgoing webhooks](integrations/webhooks.md)
 * [Audit log forwarding](integrations/audit-log-forwarding.md)
 * [Microsoft Sentinel](integrations/sentinel.md)
+* [Splunk](integrations/splunk.md)
 * [Setting up the AI assistant](integrations/ai-assistant-setup.md)
 * [Hosted AI providers](integrations/ai-providers.md)
 * [Paul, the EBIOS RM model](integrations/paul.md)

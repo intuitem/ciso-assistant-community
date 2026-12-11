@@ -562,10 +562,24 @@ reserves or rewrites `Authorization`.
 
 #### Read-only by default
 
-The HTTP endpoint exposes **only read tools (57)**. Set
+The HTTP endpoint exposes **only read tools (58)**. Set
 `CA_MCP_READ_ONLY=false` to expose the write tools as well — a deliberate choice,
 since an agent driven by a third-party orchestrator would then be able to modify
 your GRC data.
+
+#### Audit preparation with an agent
+
+Three tools work with the experimental auditor pre-read of an audit that has an
+audit guide. `get_auditor_preread` reads it: the sessions, then per requirement the
+auditor's questions, requests, pitfalls, what is on file and the last rehearsal of
+each question. `record_rehearsal` stores one practice run, with a coach or a mock
+auditor (who gives a verdict: solid, shaky or would draw a nonconformity).
+`pair_evidence_request` marks an evidence as answering one request, and with
+`attach` links it to the requirement on the way. `update_requirement_assessment` and
+`update_applied_control` also take `add_evidences`, which adds links and keeps the
+existing ones. Rehearsals are
+kept on the audit preparation, apart from readiness and findings. The two write
+tools need the right to change the audit preparation.
 
 #### Evidence review with an agent
 
@@ -753,6 +767,12 @@ Once connected, try these example prompts:
 - "Create an evidence from ~/Downloads/pentest-2026.pdf and link it to the firewall control"
 
 `create_evidence` uploads one local file per call. It is only offered over the local stdio transport: over HTTP the path would point at the server's disk. The server checks the file type and size. When the upload fails, the new evidence is deleted; when the outcome is unknown (a network error after the file was sent), the evidence is kept and the tool gives its ID: check whether it holds the file before trying again, to avoid a duplicate. Screenshots pasted into the chat work only when the client saved them on disk and shows their path, as Claude Code does.
+
+**Evidence from a chat attachment** (remote/HTTP only, e.g. claude.ai):
+
+- "Add the attached PDF as evidence of the firewall control"
+
+Over the remote server, `prepare_evidence_upload` takes the place of `create_evidence`. It creates the evidence (or targets an existing one) and returns a single-use upload URL, valid 15 minutes, with a ready `curl` command that Claude runs in its code execution sandbox, where chat attachments are stored. The file goes straight from the sandbox to your instance, without passing through MCP, and the URL carries no OAuth token or PAT. The usual file type and size checks (`ATTACHMENT_MAX_SIZE_MB`) apply, and the file is recorded as uploaded by you. Prerequisite: in claude.ai, code execution must be on and your instance's domain (the host of `CISO_ASSISTANT_URL`) must be allowed in the code execution network egress settings; otherwise the sandbox cannot reach the instance and Claude asks you to allow it. Your reverse proxy must accept `POST /api/evidences/upload/…` from the internet with a body limit of at least `ATTACHMENT_MAX_SIZE_MB` (e.g. nginx `client_max_body_size`). Uploads are rate-limited to 60 per minute per client IP. The URL itself is the credential: CISO Assistant redacts it from its own logs, but proxy and server access logs may record it, and a logged URL stays usable until it is used or expires (15 minutes): redact the `/api/evidences/upload/<token>/` path from your reverse proxy and server access logs. As with any new file, an upload to an evidence that was approved sends it back to review.
 
 **EBIOS RM:**
 

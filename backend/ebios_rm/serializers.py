@@ -325,6 +325,7 @@ class StakeholderImportExportSerializer(BaseModelSerializer):
             "residual_maturity",
             "residual_trust",
             "is_selected",
+            "justification",
             "applied_controls",
         ]
 

@@ -250,13 +250,15 @@ class Folder(NameDescriptionMixin):
         pass
 
     @staticmethod
-    def _init_root_folder():
-        """Initialize (create) and cache the root `Folder` if it doesn't exist yet."""
-        Folder.objects.get_or_create(
+    def _init_root_folder() -> bool:
+        """Create the root `Folder` if it doesn't exist yet; return whether it was created."""
+        _, created = Folder.objects.get_or_create(
             content_type=Folder.ContentType.ROOT,
             builtin=True,
-            defaults={"name": "Global"},
+            # same as iam 0020 sets on migrated installs; the root must keep IAM groups enabled
+            defaults={"name": "Global", "create_iam_groups": True},
         )
+        return created
 
     @staticmethod
     def get_root_folder() -> Optional[Folder]:
@@ -1707,6 +1709,11 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
 
         iam_folder = Folder.objects.get(id=iam_scope_folder_id)
 
+        from core.utils import respondent_hidden_rows
+
+        hidden = respondent_hidden_rows(user, model)
+        if hidden is not None and model.objects.filter(hidden, id=obj.id).exists():
+            return False
         return RoleAssignment.is_access_allowed(user, permission, iam_folder)
 
     @staticmethod
@@ -2135,6 +2142,12 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
         accessible_object_ids_query = Q(
             **{f"{iam_folder_field}__in": allowed_folder_ids}
         )
+
+        from core.utils import respondent_hidden_rows
+
+        hidden = respondent_hidden_rows(user, model)
+        if hidden is not None:
+            accessible_object_ids_query &= ~hidden
 
         accessible_object_ids = model.objects.filter(
             accessible_object_ids_query

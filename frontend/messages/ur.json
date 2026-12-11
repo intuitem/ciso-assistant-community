@@ -707,8 +707,6 @@
 	"evidenceNoFile": "ثبوت میں کوئی فائل اپ لوڈ نہیں کی گئی",
 	"requirementAppliedControlHelpText": "منتخب کردہ اقدامات سے منسلک ثبوت خود بخود ضرورت سے منسلک ہو جائیں گے۔",
 	"requirementEvidenceHelpText": "یہ ٹیب آپ کو ضرورت میں اضافی ثبوت شامل کرنے کی اجازت دیتا ہے۔",
-	"providerID": "مہیا کنندہ ID",
-	"clientID": "کلائنٹ ID",
 	"secret": "خفیہ",
 	"key": "کلید",
 	"settings": "ترتیبات",
@@ -2271,5 +2269,7 @@
 	"briefingOfAssessedRequirements": "{total} جانچی گئی ضروریات میں سے",
 	"briefingPartialCount": "{count} جزوی",
 	"onlyTheReviewerCanDoThis": "صرف جائزہ لینے والا یہ قدم اٹھا سکتا ہے",
-	"commitmentChangedMeanwhile": "اس دوران یہ عہد تبدیل ہو گیا ہے: اس کی موجودہ حالت دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں"
+	"commitmentChangedMeanwhile": "اس دوران یہ عہد تبدیل ہو گیا ہے: اس کی موجودہ حالت دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں",
+	"actionPlanProgress": "عمل کے منصوبے کی پیش رفت",
+	"actionPlanProgressHint": "اس عمل کے منصوبے کے کنٹرولز کی اوسط پیش رفت۔"
 }

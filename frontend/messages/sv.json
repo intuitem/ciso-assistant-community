@@ -343,9 +343,9 @@
 	"october": "Oktober",
 	"november": "November",
 	"december": "December",
-	"errorsFound": "Hittade {count} fel",
-	"warningsFound": "Hittade {count} varningar",
-	"infosFound": "Hittade {count} informationer",
+	"errorsFound": "Hittade fel",
+	"warningsFound": "Hittade varningar",
+	"infosFound": "Hittade info",
 	"remediationPlan": "Åtgärdsplan",
 	"treatmentPlan": "Behandlingsplan",
 	"plan": "Plan",
@@ -711,8 +711,6 @@
 	"evidenceNoFile": "Beviset har ingen fil uppladdad",
 	"requirementAppliedControlHelpText": "Bevis kopplade till de valda åtgärderna kommer automatiskt att associeras med kravet.",
 	"requirementEvidenceHelpText": "Denna flik låter dig lägga till extra bevis till kravet.",
-	"providerID": "Leverantörs-ID",
-	"clientID": "Klient-ID",
 	"secret": "Hemlighet",
 	"key": "Nyckel",
 	"settings": "Inställningar",
@@ -2288,5 +2286,7 @@
 	"briefingOfAssessedRequirements": "av {total} bedömda krav",
 	"briefingPartialCount": "{count} delvis",
 	"onlyTheReviewerCanDoThis": "Endast granskaren kan utföra detta steg",
-	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status"
+	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status",
+	"actionPlanProgress": "Handlingsplanens framsteg",
+	"actionPlanProgressHint": "Genomsnittliga framsteg för kontrollerna i denna handlingsplan."
 }

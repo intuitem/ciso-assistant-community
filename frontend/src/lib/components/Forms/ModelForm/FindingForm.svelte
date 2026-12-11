@@ -269,6 +269,7 @@
 		{form}
 		optionsEndpoint="vulnerabilities"
 		optionsExtraFields={[['folder', 'str']]}
+		optionsLabelField="auto"
 		field="vulnerabilities"
 		label={m.vulnerabilities()}
 	/>

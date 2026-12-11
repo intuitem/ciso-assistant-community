@@ -277,6 +277,7 @@ export const RiskScenarioSchema = z.object({
 	current_impact: z.number().optional(),
 	residual_proba: z.number().optional(),
 	residual_impact: z.number().optional(),
+	target_treatment_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	treatment: z.string().optional(),
 	qualifications: z.string().uuid().optional().array().optional(),
 	strength_of_knowledge: z.number().default(-1).optional(),
@@ -553,6 +554,7 @@ export const UserEditSchema = z.object({
 export const UserCreateSchema = z.object({
 	email: z.string().email(),
 	language: z.string().optional().default(''),
+	user_groups: z.array(z.string().uuid().optional()).optional(),
 	can_connect_apps: z.boolean().optional(),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
@@ -626,12 +628,13 @@ export const ComplianceAssessmentSchema = z.object({
 					.record(
 						z.string(),
 						z.looseObject({
-							name: z.string().optional(),
-							description: z.string().optional(),
-							description_doc: z.string().optional()
+							name: z.string().optional().nullable(),
+							description: z.string().optional().nullable(),
+							description_doc: z.string().optional().nullable()
 						})
 					)
 					.optional()
+					.nullable()
 			})
 		)
 		.optional()
@@ -1009,6 +1012,7 @@ export const EntityAssessmentSchema = z.object({
 	...NameDescriptionMixin,
 	genericcollection: z.preprocess(toArrayPreprocessor, z.array(z.string().optional())).optional(),
 	create_audit: z.boolean().optional().default(false),
+	link_audit: z.string().optional().nullable(),
 	framework: z.string().optional(),
 	selected_implementation_groups: z.array(z.string().optional()).optional(),
 	field_visibility: z

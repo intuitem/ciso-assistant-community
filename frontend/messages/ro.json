@@ -708,8 +708,6 @@
 	"evidenceNoFile": "Dovada nu are încărcat niciun fișier",
 	"requirementAppliedControlHelpText": "Dovezile legate de măsurile selectate vor fi asociate automat cu cerința.",
 	"requirementEvidenceHelpText": "Acest tab vă permite să adăugați dovezi suplimentare la cerință.",
-	"providerID": "ID furnizor",
-	"clientID": "ID client",
 	"secret": "Secret",
 	"key": "Cheie",
 	"settings": "Setări",
@@ -2293,5 +2291,7 @@
 	"briefingOfAssessedRequirements": "din {total} cerințe evaluate",
 	"briefingPartialCount": "{count} parțial",
 	"onlyTheReviewerCanDoThis": "Doar evaluatorul poate efectua acest pas",
-	"commitmentChangedMeanwhile": "Acest angajament s-a schimbat între timp: reîncărcați pagina pentru a vedea starea actuală"
+	"commitmentChangedMeanwhile": "Acest angajament s-a schimbat între timp: reîncărcați pagina pentru a vedea starea actuală",
+	"actionPlanProgress": "Progresul planului de acțiune",
+	"actionPlanProgressHint": "Progresul mediu al controalelor din acest plan de acțiune."
 }

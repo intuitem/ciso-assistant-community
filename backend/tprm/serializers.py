@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
     Answer,
@@ -307,12 +308,14 @@ class EntityAssessmentImportExportSerializer(BaseModelSerializer):
         # authors / reviewers / representatives are User/Actor relations that
         # are not part of a domain export, so they are intentionally omitted.
         fields = [
+            "ref_id",
             "name",
             "description",
             "folder",
             "perimeter",
             "version",
             "status",
+            "is_locked",
             "observation",
             "eta",
             "due_date",
@@ -604,9 +607,14 @@ class EntityAssessmentWriteSerializer(
                 else perimeter.folder
             )
         entity = attrs.get("entity", getattr(instance, "entity", None))
+        entity_changed = instance is None or entity != instance.entity
         representatives = attrs.get("representatives")
-        if representatives is None and instance is not None and "entity" in attrs:
+        if representatives is None and entity_changed and instance is not None:
             representatives = list(instance.representatives.all())
+        if representatives and not entity_changed:
+            # Only users being added: a representative deleted earlier must not block edits.
+            kept = set(instance.representatives.values_list("id", flat=True))
+            representatives = [user for user in representatives if user.id not in kept]
         if entity and representatives:
             linked = set(
                 Representative.objects.filter(
@@ -683,6 +691,20 @@ class EntityAssessmentWriteSerializer(
             # change_complianceassessment in the audit's current folder —
             # not this serializer's own change_entityassessment.
             self._check_object_perm(source_audit, "change", model=ComplianceAssessment)
+            # Leaving its domain cuts the audit off from that domain's users.
+            if (
+                not instance.folder.get_sub_folders(include_self=True)
+                .filter(pk=source_audit.folder_id)
+                .exists()
+            ):
+                try:
+                    self._check_object_perm(
+                        source_audit, "delete", model=ComplianceAssessment
+                    )
+                except PermissionDenied:
+                    raise serializers.ValidationError(
+                        {"link_audit": ["linkAuditOtherDomainForbidden"]}
+                    )
             if (
                 EntityAssessment.objects.filter(compliance_assessment=source_audit)
                 .exclude(pk=instance.pk)
@@ -1120,6 +1142,8 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Representative
         exclude = []
+        # Linked only through create_user and the email: never to an arbitrary account.
+        read_only_fields = ["user"]
 
 
 class SolutionSubcontractorReadSerializer(BaseModelSerializer):

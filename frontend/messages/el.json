@@ -749,8 +749,6 @@
 	"evidenceNoFile": "Το αποδεικτικό δεν έχει αρχείο",
 	"requirementAppliedControlHelpText": "Τα αποδεικτικά που συνδέονται με τους επιλεγμένους ελέγχους θα συσχετιστούν αυτόματα με την απαίτηση.",
 	"requirementEvidenceHelpText": "Αυτή η καρτέλα επιτρέπει την προσθήκη επιπλέον αποδεικτικών στην απαίτηση.",
-	"providerID": "ID παρόχου",
-	"clientID": "Client ID",
 	"secret": "Μυστικό",
 	"key": "Κλειδί",
 	"settings": "Ρυθμίσεις",
@@ -1371,7 +1369,6 @@
 	"workshopOne": "Εργαστήριο 1",
 	"refIdSemiColon": "ID αναφοράς:",
 	"addFearedEvent": "Προσθήκη φοβούμενου γεγονότος",
-	"addEbiosRmStudy": "Προσθήκη μελέτης Ebios RM",
 	"noAuthor": "Χωρίς συντάκτη",
 	"noReviewer": "Χωρίς αναθεωρητή",
 	"selectAudit": "Επιλογή επιθεώρησης",
@@ -2847,5 +2844,8 @@
 	"briefingOfAssessedRequirements": "από {total} αξιολογημένες απαιτήσεις",
 	"briefingPartialCount": "{count} μερικώς",
 	"onlyTheReviewerCanDoThis": "Μόνο ο αξιολογητής μπορεί να εκτελέσει αυτό το βήμα",
-	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της"
+	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της",
+	"actionPlanProgress": "Πρόοδος σχεδίου δράσης",
+	"actionPlanProgressHint": "Μέση πρόοδος των ελέγχων αυτού του σχεδίου δράσης.",
+	"addEbiosRMStudy": "Προσθήκη μελέτης Ebios RM"
 }
