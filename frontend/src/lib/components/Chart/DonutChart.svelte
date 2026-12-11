@@ -167,7 +167,9 @@
 				{
 					onChart: (chart) => {
 						if (onItemClick)
-							chart.on('click', (params) => onItemClick(params.data, params.dataIndex));
+							chart.on('click', (params: { data: unknown; dataIndex: number }) =>
+								onItemClick(params.data, params.dataIndex)
+							);
 					}
 				}
 			);

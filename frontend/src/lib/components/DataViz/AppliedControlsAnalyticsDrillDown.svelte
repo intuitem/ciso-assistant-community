@@ -9,12 +9,14 @@
 		ETA_PARAMS,
 		UNSET_FILTER_VALUE,
 		UNSET_KEY,
-		translateFirst
+		etaRangeLabel,
+		translateFirst,
+		type AnalyticsData
 	} from './appliedControlsAnalytics';
 
 	interface Props {
 		// Server-loaded analytics for the current URL query.
-		analyticsData: any;
+		analyticsData: AnalyticsData | null;
 		showBudget?: boolean;
 		// Page and endpoint of the table that should get the same filters.
 		tableFilterPath?: string;
@@ -39,43 +41,46 @@
 		goto(`?${params}`, { reset: false });
 	}
 
-	function bucketLabel(
-		buckets: { key?: string; [k: string]: any }[] | undefined,
-		field: string,
-		value: string
-	) {
-		const key = value === UNSET_FILTER_VALUE ? UNSET_KEY : value;
-		const bucket = buckets?.find((b) => String(b.key) === key);
-		if (!bucket) return value === UNSET_FILTER_VALUE ? m.notSet() : value;
-		return translateFirst(String(bucket.key), bucket[field]);
-	}
-
-	// Chips for the filters the dashboard itself can set, each removable on its own.
+	// Chips for every active filter on a dimension the dashboard can drill, each removable.
 	let drillChips = $derived.by(() => {
 		const params = page.url.searchParams;
 		const a = analyticsData;
 		const chips: { label: string; clear: Record<string, null> }[] = [];
-		const choice = (param: string, title: string, buckets: any[] | undefined, field: string) => {
+		const choice = <T extends { key?: string }>(
+			param: string,
+			title: string,
+			buckets: T[] | undefined,
+			label: (bucket: T) => string
+		) => {
 			const values = params.getAll(param);
-			if (values.length)
-				chips.push({
-					label: `${title}: ${values.map((v) => bucketLabel(buckets, field, v)).join(', ')}`,
-					clear: { [param]: null }
-				});
-		};
-		choice('status', m.status(), a?.by_status, 'status');
-		choice('priority', m.priority(), a?.by_priority, 'priority');
-		choice('category', m.category(), a?.by_category, 'category');
-		choice('csf_function', m.csfFunction(), a?.by_csf_function, 'csf_function');
-		choice('owner', m.owner(), a?.top_owners, 'label');
-		choice('folder', m.domain(), a?.top_folders, 'label');
-		const etaBucket = a?.eta_buckets?.find(
-			(b: { filter?: Record<string, string> }) =>
-				b.filter && ETA_PARAMS.every((p) => params.get(p) === (b.filter?.[p] ?? null))
-		);
-		if (etaBucket) {
+			if (!values.length) return;
+			const valueLabel = (value: string) => {
+				const key = value === UNSET_FILTER_VALUE ? UNSET_KEY : value;
+				const bucket = buckets?.find((b) => String(b.key) === key);
+				if (bucket) return label(bucket);
+				return value === UNSET_FILTER_VALUE ? m.notSet() : translateFirst(value);
+			};
 			chips.push({
-				label: `${m.eta()}: ${ETA_LABELS[etaBucket.key]?.() ?? etaBucket.key}`,
+				label: `${title}: ${values.map(valueLabel).join(', ')}`,
+				clear: { [param]: null }
+			});
+		};
+		choice('status', m.status(), a?.by_status, (b) => translateFirst(b.key, b.status));
+		choice('priority', m.priority(), a?.by_priority, (b) => translateFirst(b.key, b.priority));
+		choice('category', m.category(), a?.by_category, (b) => translateFirst(b.key, b.category));
+		choice('csf_function', m.csfFunction(), a?.by_csf_function, (b) =>
+			translateFirst(b.key, b.csf_function)
+		);
+		choice('owner', m.owner(), a?.top_owners, (b) => b.label);
+		choice('folder', m.domain(), a?.top_folders, (b) => b.label);
+		// A range equal to a bucket's bounds reads as that bucket; any other range as its dates.
+		const etaBucket = a?.eta_buckets.find(
+			(b) => b.filter && ETA_PARAMS.every((p) => params.get(p) === (b.filter?.[p] ?? null))
+		);
+		const etaLabel = etaBucket ? ETA_LABELS[etaBucket.key]?.() : etaRangeLabel(params);
+		if (etaLabel) {
+			chips.push({
+				label: `${m.eta()}: ${etaLabel}`,
 				clear: Object.fromEntries(ETA_PARAMS.map((p) => [p, null]))
 			});
 		}

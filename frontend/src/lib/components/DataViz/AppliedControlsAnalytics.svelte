@@ -8,50 +8,9 @@
 		ETA_PARAMS,
 		UNSET_FILTER_VALUE,
 		UNSET_KEY,
-		translateFirst
+		translateFirst,
+		type AnalyticsData
 	} from './appliedControlsAnalytics';
-
-	interface Bucket {
-		key?: string;
-		count: number;
-		total: number;
-		total_display: string;
-	}
-
-	interface AnalyticsData {
-		count: number;
-		count_with_cost: number;
-		total_annual_cost: number;
-		total_annual_cost_display: string;
-		currency: string;
-		by_status: (Bucket & { status: string })[];
-		by_priority: (Bucket & { priority: string })[];
-		by_category: (Bucket & { category: string })[];
-		by_csf_function: (Bucket & { csf_function: string })[];
-		eta_buckets: {
-			key: string;
-			count: number;
-			total: number;
-			total_display: string;
-			filter?: Record<string, string>;
-		}[];
-		top_owners: {
-			key: string;
-			label: string;
-			count: number;
-			total: number;
-			total_display: string;
-			status_breakdown: { key: string; status: string; count: number }[];
-			priority_breakdown?: { key: string; priority: string; count: number }[];
-		}[];
-		top_folders: {
-			key: string;
-			label: string;
-			count: number;
-			total: number;
-			total_display: string;
-		}[];
-	}
 
 	interface Props {
 		// Provide either pre-loaded analytics data (server-loaded) ...
