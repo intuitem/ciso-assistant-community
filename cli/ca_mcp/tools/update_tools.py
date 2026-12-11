@@ -376,12 +376,12 @@ async def update_document(
         if content is not None:
             revision, error = _get_latest_revision(resolved_id)
             if error:
-                return "; ".join(results + [error])
+                return "Error: " + "; ".join(results + [error])
             rev_res = make_patch_request(
                 f"/document-revisions/{revision['id']}/", {"content": content}
             )
             if rev_res.status_code != 200:
-                return "; ".join(
+                return "Error: " + "; ".join(
                     results
                     + [
                         f"Error updating document content: {rev_res.status_code} - "
@@ -698,6 +698,7 @@ async def update_applied_control(
     ref_id: str = None,
     owner: list = None,
     reference_control: str = None,
+    add_evidences: list = None,
     assets: list = None,
 ) -> str:
     """Update applied control properties
@@ -729,6 +730,7 @@ async def update_applied_control(
         owner: List of owners as actor UUIDs, emails or names (replaces existing)
         reference_control: Reference control UUID, URN, ref_id or name
         assets: List of asset IDs/names (replaces existing)
+        add_evidences: Evidence IDs/names to link; existing links are kept
     """
     try:
         # Resolve control name to ID if needed
@@ -773,6 +775,13 @@ async def update_applied_control(
             )
         if assets is not None:
             payload["assets"] = [resolve_asset_id(asset) for asset in assets]
+        if add_evidences:
+            ids, error = _with_added_evidences(
+                f"/applied-controls/{resolved_control_id}/", add_evidences
+            )
+            if error:
+                return error
+            payload["evidences"] = ids
 
         if not payload:
             return "Error: No fields provided to update"
@@ -786,6 +795,26 @@ async def update_applied_control(
             return f"Error updating applied control: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in update_applied_control: {str(e)}"
+
+
+def _with_added_evidences(endpoint, evidences):
+    """The object's evidence ids plus `evidences`, or (None, error). Refuses when
+    some current links are hidden from the caller: rewriting the list drops them."""
+    res = make_get_request(endpoint)
+    if res.status_code != 200:
+        return None, f"Error reading current evidences: {res.status_code}"
+    current = res.json().get("evidences")
+    if current is None or any(not e.get("id") for e in current):
+        return None, (
+            "Error: this object has evidences you cannot see; "
+            "adding through the API would unlink them. Add the evidence in the UI."
+        )
+    ids = [e["id"] for e in current]
+    for evidence in evidences:
+        evidence_id = resolve_evidence_id(evidence)
+        if evidence_id not in ids:
+            ids.append(evidence_id)
+    return ids, None
 
 
 RISK_ASSESSMENT_STATUSES = ["planned", "in_progress", "in_review", "done", "deprecated"]
@@ -947,6 +976,7 @@ async def update_requirement_assessment(
     due_date: str = None,
     selected: bool = None,
     applied_controls: list = None,
+    add_evidences: list = None,
 ) -> str:
     """Update requirement assessment in audit. Use get_requirement_assessments() to find IDs
 
@@ -963,6 +993,7 @@ async def update_requirement_assessment(
         due_date: Due date YYYY-MM-DD
         selected: Applicability flag
         applied_controls: List of applied control IDs/names to associate with this requirement assessment. Can be None to leave unchanged, or empty list to clear associations. Elements should be strings representing control identifiers.
+        add_evidences: Evidence IDs/names to link; existing links are kept
     """
     try:
         # Validate UUID
@@ -997,6 +1028,13 @@ async def update_requirement_assessment(
                 resolved_control_id = resolve_applied_control_id(control)
                 resolved_controls.append(resolved_control_id)
             payload["applied_controls"] = resolved_controls
+        if add_evidences:
+            ids, error = _with_added_evidences(
+                f"/requirement-assessments/{resolved_id}/", add_evidences
+            )
+            if error:
+                return error
+            payload["evidences"] = ids
 
         if not payload:
             return "Error: No fields provided to update"
