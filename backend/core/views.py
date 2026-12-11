@@ -100,7 +100,6 @@ from django.utils import timezone, translation
 from django.utils.text import slugify
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
-from django.views.decorators.vary import vary_on_cookie
 from django.core.cache import cache
 from django.core.files.uploadedfile import UploadedFile
 
@@ -11904,23 +11903,20 @@ class FrameworkViewSet(BaseModelViewSet):
 
         return qs
 
-    @method_decorator(cache_page(60 * LONG_CACHE_TTL))
-    @method_decorator(vary_on_cookie)
     @action(detail=False, methods=["get"])
     def names(self, request):
         uuid_list = request.query_params.getlist("id[]", [])
-        queryset = Framework.objects.filter(id__in=uuid_list)
+        queryset = Framework.objects.filter(id__in=uuid_list).filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework)
+        )
 
         return Response(
-            {
-                str(framework.id): framework.get_name_translated()
-                for framework in queryset
-            }
+            {str(framework.id): framework.get_name_translated for framework in queryset}
         )
 
     @action(detail=True, methods=["get"])
     def tree(self, request, pk):
-        _framework = Framework.objects.get(id=pk)
+        _framework = self.get_object()
         return Response(
             get_sorted_requirement_nodes(
                 RequirementNode.objects.filter(framework=_framework)
@@ -12698,8 +12694,7 @@ class FrameworkViewSet(BaseModelViewSet):
 
         engine = MappingEngine()
 
-        framework_urn = Framework.objects.filter(id=pk).values_list("urn")[0][0]
-        res = engine.paths_and_coverages(framework_urn)
+        res = engine.paths_and_coverages(self.get_object().urn)
         return Response({"response": res})
 
     @action(detail=True, methods=["get"], name="Get target frameworks from mappings")
@@ -12717,15 +12712,16 @@ class FrameworkViewSet(BaseModelViewSet):
     @action(detail=False, name="Get provider choices")
     def provider(self, request):
         providers = set(
-            Framework.objects.filter(provider__isnull=False).values_list(
-                "provider", flat=True
-            )
+            Framework.objects.filter(
+                provider__isnull=False,
+                id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework),
+            ).values_list("provider", flat=True)
         )
         return Response({p: p for p in providers})
 
     @action(detail=True, methods=["get"], name="Framework as an Excel template")
     def excel_template(self, request, pk):
-        fwk = Framework.objects.get(id=pk)
+        fwk = self.get_object()
         req_nodes = list(
             RequirementNode.objects.filter(framework=fwk)
             .prefetch_related("questions__choices")

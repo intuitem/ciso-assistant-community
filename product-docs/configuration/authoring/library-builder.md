@@ -317,6 +317,25 @@ When building a draft, copy objects **by value** from an existing source:
 
 When a cloned framework references a control or threat _outside_ the selection, you choose per reference how to resolve it: **skip** (drop the link — a self-contained framework, the default), **pull-in** (also copy the referenced object), or **reference** (keep the original URN and record a dependency on the source library).
 
+### Convert between a quick form and a framework
+
+A quick form and a framework share the same building blocks: a page of a quick form is a requirement with its questions. The builder converts one into the other, so a questionnaire can start as a quick form and become an audit framework, or the reverse.
+
+1. On the draft page, find the object to convert.
+2. Click **Convert to framework** on a quick form, or **Convert to quick form** on a framework.
+3. The converted copy is added to the same draft and opens in its editor. The source stays in the draft: delete it if you no longer need it.
+
+| From | To | What is carried over | What is left behind |
+| --- | --- | --- | --- |
+| Quick form | Framework | Each page becomes an assessable requirement, with its questions, choices, scores, translations and conditions. A question that uses a scale gets the scale's levels as its choices. | Outcome rules, scales, form score settings, the subject question, **On accept** and page scores |
+| Framework | Quick form | Each assessable requirement that has at least one question becomes a page, with its questions, choices, scores, translations and conditions. A page also gets the visibility conditions of the sections above it. | Requirements without questions, sections and the questions placed on them (pages cannot be nested), scoring scale, outcome rules |
+
+A framework with no assessable requirement carrying questions cannot be converted.
+
+The two kinds read different values in their conditions: a quick form has `response` and `pages`, a framework has `assessment` and `requirements`, and both have `answers`. A visibility condition that does not work in the new object is not copied, and a message lists the pages or requirements it was on: write their condition again in the editor.
+
+The copy gets new identifiers in the draft's URN family, so it has no link to audits or requests filed against the source. A library holds at most one framework and one quick form: the button only shows when the draft has none of the target kind.
+
 ## Publishing and lifecycle
 
 Publishing is a **library-level** action on the draft page. The object editors (framework/matrix/quick form/preset) only **save to the draft**; you publish the whole library from the draft page toolbar, which has three controls: **Validate**, **Export**, and **Publish**.
