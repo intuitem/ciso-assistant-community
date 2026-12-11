@@ -9255,6 +9255,9 @@ class UserFilter(GenericFilterSet):
     idp_groups = df.ModelMultipleChoiceFilter(
         queryset=IdPGroup.objects.all(), method="filter_readable_groups"
     )
+    representative__entity = df.ModelChoiceFilter(
+        queryset=Entity.objects.all(), method="filter_representative_entity"
+    )
 
     def filter_queryset(self, queryset):
         # Full-view fields are only serialized to who has the full view (see
@@ -9297,6 +9300,12 @@ class UserFilter(GenericFilterSet):
         ]
         return queryset.filter(**{f"{name}__in": readable}).distinct()
 
+    def filter_representative_entity(self, queryset, name, value):
+        # A subquery, not a join: a user may represent the same entity twice.
+        return queryset.filter(
+            id__in=Representative.objects.filter(entity=value).values("user_id")
+        )
+
     def filter_approver(self, queryset, name, value):
         """we don't know yet which folders will be used, so filter on any folder"""
         approvers_id = RoleAssignment.users_with_permission_anywhere(
@@ -9307,7 +9316,19 @@ class UserFilter(GenericFilterSet):
         return queryset.exclude(id__in=approvers_id)
 
     def filter_applied_control_owner(self, queryset, name, value):
-        return queryset.filter(applied_controls__isnull=not value)
+        # Owners are actors; only controls the requester can see count, so the
+        # filter does not reveal who owns the others.
+        if self.request is None:
+            return queryset.none()
+        owner_ids = AppliedControl.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(
+                self.request.user, AppliedControl
+            ),
+            owner__user__isnull=False,  # NOT IN over a NULL matches nothing
+        ).values("owner__user")
+        if value:
+            return queryset.filter(id__in=owner_ids)
+        return queryset.exclude(id__in=owner_ids)
 
     def filter_exclude_current(self, queryset, name, value):
         """Exclude the current user from the queryset"""
@@ -9855,27 +9876,28 @@ class UserViewSet(BaseModelViewSet):
 
         # The autocomplete path serializes only id/name/email — skip the
         # user_groups prefetch so it stays lightweight at scale.
+        # No .distinct(): these joins are to-one, so rows are already unique, and
+        # DISTINCT over every column costs each page a full sort at 50k+ users.
+        # A to-many filter dedupes on its own (filter_readable_groups,
+        # filter_representative_entity).
         if self.action == "autocomplete":
-            return queryset.distinct()
+            return queryset
 
         # Add prefetch for user_groups visibility
         viewable_user_group_ids = RoleAssignment.get_viewable_object_ids(
             self.request.user, UserGroup
         )
-        return (
-            queryset.distinct()
-            .select_related("folder")  # serialized by UserReadSerializer.folder
-            .prefetch_related(
-                Prefetch(
-                    "user_groups",
-                    queryset=UserGroup.objects.filter(id__in=viewable_user_group_ids)
-                    .select_related("folder")
-                    .only("id", "builtin", "name", "folder", "folder__name"),
-                ),
-                # UserReadSerializer.idp_groups and .has_mfa_enabled, per row.
-                "idp_groups",
-                "authenticator_set",
-            )
+        # folder: serialized by UserReadSerializer.folder
+        return queryset.select_related("folder").prefetch_related(
+            Prefetch(
+                "user_groups",
+                queryset=UserGroup.objects.filter(id__in=viewable_user_group_ids)
+                .select_related("folder")
+                .only("id", "builtin", "name", "folder", "folder__name"),
+            ),
+            # UserReadSerializer.idp_groups and .has_mfa_enabled, per row.
+            "idp_groups",
+            "authenticator_set",
         )
 
     # Fields whose change on a direct administrator could end in a zero-admin
