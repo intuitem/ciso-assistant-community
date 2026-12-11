@@ -874,7 +874,7 @@
 	],
 	"reviewNeeded": "Vajab ülevaatust",
 	"ok": "Kinnitatud",
-	"inconsistenciesFoundComposer": "Leiti {count} ebakõla{plural}. Lisateabe jaoks vaata",
+	"inconsistenciesFoundComposer": "Leiti {count} ebakõla. Lisateabe jaoks vaata",
 	"current": "Praegune",
 	"residual": "Jääk",
 	"jumpToRiskAssessment": "Ava riskihindamine",

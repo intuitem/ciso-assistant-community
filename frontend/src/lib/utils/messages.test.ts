@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 const MESSAGES_DIR = join(process.cwd(), 'messages');
 const PLACEHOLDER = /\{(\w+)\}/g;
 const INPUT = /^input (\w+)$/;
+const ENGLISH_ONLY = new Set(['plural']);
 
 type Message = string | Message[] | { [key: string]: Message };
 type Catalogue = { [key: string]: Message };
@@ -48,15 +49,20 @@ const locales = readdirSync(MESSAGES_DIR)
 	.sort();
 
 describe('translated messages', () => {
-	it.each(locales)('%s uses only parameters the English message declares', (locale) => {
-		const catalogue = readCatalogue(locale);
-		const unknown: string[] = [];
-		for (const [key, message] of Object.entries(catalogue)) {
-			if (!(key in base)) continue;
-			const declared = parameters(base[key]);
-			const extra = [...parameters(message)].filter((name) => !declared.has(name));
-			if (extra.length > 0) unknown.push(`${key}: ${extra.join(', ')}`);
+	it.each(locales)(
+		'%s uses only parameters the English message declares, minus English suffixes',
+		(locale) => {
+			const catalogue = readCatalogue(locale);
+			const unknown: string[] = [];
+			for (const [key, message] of Object.entries(catalogue)) {
+				if (!(key in base)) continue;
+				const declared = parameters(base[key]);
+				const extra = [...parameters(message)].filter(
+					(name) => !declared.has(name) || ENGLISH_ONLY.has(name)
+				);
+				if (extra.length > 0) unknown.push(`${key}: ${extra.join(', ')}`);
+			}
+			expect(unknown).toEqual([]);
 		}
-		expect(unknown).toEqual([]);
-	});
+	);
 });
