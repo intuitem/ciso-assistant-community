@@ -672,8 +672,6 @@
 	"evidenceNoFile": "La evidencia no tiene ningún archivo subido",
 	"requirementAppliedControlHelpText": "Las evidencias vinculadas a las medidas seleccionadas se asociarán automáticamente al requisito.",
 	"requirementEvidenceHelpText": "Esta pestaña le permite agregar evidencias adicionales al requisito.",
-	"providerID": "Identificación del proveedor",
-	"clientID": "Identificación del cliente",
 	"secret": "Secreto",
 	"key": "Llave",
 	"settings": "Ajustes",
@@ -1191,7 +1189,6 @@
 	"addDataRecipient": "Agregar Destinatario de Datos",
 	"addDataSubject": "Agregar Interesado",
 	"addDataTransfer": "Agregar Transferencia de Datos",
-	"addEbiosRmStudy": "Agregar estudio EBIOS RM",
 	"addElementaryAction": "Agregar acción elemental",
 	"addEscalationThreshold": "Agregar un escalón",
 	"addEvidenceRevision": "Agregar Revisión",
@@ -1764,7 +1761,6 @@
 	"ebiosInitialAccess": "Acceso Inicial",
 	"ebiosOperationalScenarioHelp": "Las rutas de ataque proporcionan una descripción de alto nivel de cómo podría desarrollarse un escenario estratégico (del taller 3). Si bien un escenario estratégico puede tener múltiples rutas de ataque, cada ruta se traduce en un escenario operacional en el taller 4. Luego puede desglosar cada escenario operacional en múltiples modos de operación que combinan acciones elementales para describir una cadena de eliminación completa.",
 	"ebiosRM": "EBIOS RM",
-	"ebiosRMStudies": "Estudios EBIOS RM",
 	"ebiosRadarParameters": "Parámetros del radar EBIOS RM",
 	"ebiosReconnaissance": "Reconocimiento",
 	"ebiosRmBaseline": "Fundamentos",
@@ -2780,7 +2776,6 @@
 	"selectedRoToCouples": "Parejas OR/OD seleccionadas",
 	"selfIdentified": "Autoidentificado",
 	"septemberShort": "Sep",
-	"serverURL": "URL del Servidor",
 	"serverUrl": "URL del Servidor",
 	"settingsAggregateMatrix": "Agregar escenarios en matrices de riesgo",
 	"settingsInterface": "Interfaz",
@@ -3235,7 +3230,6 @@
 	"requirementAssessmentResultHelpText": "Resultado de cumplimiento para este requisito",
 	"requirementAssessmentStatusHelpText": "Progreso del auditor en la revisión del requisito",
 	"secretCopiedToClipboard": "Secreto copiado al portapapeles correctamente",
-	"serviceNow": "ServiceNow",
 	"serviceNowColumn": "Columna de ServiceNow",
 	"serviceNowInstanceUrlHelpText": "La URL de tu instancia de ServiceNow (p. ej., https://example.service-now.com/).",
 	"serviceNowIntegrationConfig": "Configuración de la integración con ServiceNow",
@@ -5088,5 +5082,6 @@
 	"notShownOnMap": "No se muestra en el mapa",
 	"targetTreatmentDate": "Fecha objetivo de tratamiento",
 	"mcpServerUrl": "URL del servidor MCP",
-	"mcpServerUrlHelp": "Añada esta URL a su asistente de IA para conectarlo con CISO Assistant."
+	"mcpServerUrlHelp": "Añada esta URL a su asistente de IA para conectarlo con CISO Assistant.",
+	"addEbiosRMStudy": "Agregar estudio EBIOS RM"
 }
