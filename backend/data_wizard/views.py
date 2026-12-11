@@ -489,6 +489,7 @@ def _resolve_filtering_labels(value: Any) -> list[UUID]:
                 label.save()
             except Exception:
                 logging.error(f"Failed to save label: {value}")
+                continue
         label_ids.append(label.id)
     return label_ids
 
@@ -1956,11 +1957,54 @@ class ThreatRecordConsumer(RecordConsumer):
             ),
             None,
         )
-        filtering_labels = _resolve_filtering_labels(raw_labels)
-        if filtering_labels:
-            data["filtering_labels"] = filtering_labels
+        label_names = _split_label_names(raw_labels)
+        invalid_labels = _invalid_label_names(label_names)
+        if invalid_labels:
+            return {}, Error(
+                record=record,
+                error=f"Invalid labels {', '.join(invalid_labels)}: use only "
+                "letters, digits, '_' or '-', 36 characters at most",
+            )
+        if label_names and not self.may_add_labels:
+            existing = set(
+                FilteringLabel.objects.filter(label__in=label_names).values_list(
+                    "label", flat=True
+                )
+            )
+            missing = sorted(label_names - existing)
+            if missing:
+                return {}, Error(
+                    record=record,
+                    error=f"You are not allowed to create labels: {', '.join(missing)}",
+                )
+        if label_names:
+            data["filtering_labels"] = raw_labels
 
         return data, None
+
+    @cached_property
+    def may_add_labels(self) -> bool:
+        return RoleAssignment.is_access_allowed(
+            user=self.request.user,
+            perm=Permission.objects.get(codename="add_filteringlabel"),
+            folder=Folder.get_root_folder(),
+        )
+
+    @cached_property
+    def viewable_label_ids(self) -> set:
+        return set(
+            RoleAssignment.get_viewable_object_ids(self.request.user, FilteringLabel)
+        )
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        if "filtering_labels" not in data:
+            return data
+        label_ids = _resolve_filtering_labels(data["filtering_labels"])
+        if instance is not None:
+            label_ids += instance.filtering_labels.exclude(
+                id__in=self.viewable_label_ids
+            ).values_list("id", flat=True)
+        return {**data, "filtering_labels": label_ids}
 
 
 def _find_one(records, wanted: str, fields: tuple[str, ...], folder_id, label: str):
