@@ -83,5 +83,6 @@ export function etaRangeLabel(params: ReadableParams): string | null {
 		.filter(([param]) => params.get(param))
 		.map(([param, prefix]) => `${prefix()} ${params.get(param)}`)
 		.join(', ');
-	return label || null;
+	if (label) return label;
+	return params.get('eta__isnull') === 'false' ? m.etaSet() : null;
 }

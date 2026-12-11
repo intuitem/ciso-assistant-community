@@ -4022,6 +4022,7 @@
 	"dueIn90Days": "Due within 90 days",
 	"laterDue": "Later",
 	"noEtaSet": "No ETA set",
+	"etaSet": "ETA set",
 	"topOwners": "Top owners",
 	"topDomains": "Top domains",
 	"analyticsFilteredHint": "Analytics reflect the filters applied on the table.",
