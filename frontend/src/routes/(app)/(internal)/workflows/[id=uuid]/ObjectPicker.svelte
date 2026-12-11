@@ -16,7 +16,9 @@
 		onChange?: () => void;
 	}
 
-	let { field, endpoint, value = $bindable(''), onPick, onChange }: Props = $props();
+	// No fallback: a fresh create step has no FK key yet, and bind:value={undefined}
+	// throws against a fallback (props_invalid_value).
+	let { field, endpoint, value = $bindable(), onPick, onChange }: Props = $props();
 
 	let picks = $state(0);
 	let pickPending = false;
@@ -45,7 +47,7 @@
 			});
 			return;
 		}
-		if (next !== value) {
+		if (next !== (value ?? '')) {
 			queueMicrotask(() => {
 				value = next;
 				onChange?.();
