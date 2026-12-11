@@ -600,7 +600,7 @@ def _quick_form_snapshot(response) -> dict:
     Returns everything the context builder and the progress/score
     computation need, keyed to avoid a second round of queries.
     """
-    from core.models import Answer, Question, QuickFormPage
+    from core.models import Answer
     from core.utils import (
         _build_answer_context,
         _is_question_visible,
@@ -608,12 +608,12 @@ def _quick_form_snapshot(response) -> dict:
     )
 
     pages = list(
-        QuickFormPage.objects.filter(quick_form_id=response.quick_form_id)
+        response.get_pages()
         .order_by("order")
         .values("id", "urn", "visibility_expression", "aggregation")
     )
     questions = list(
-        Question.objects.filter(page__quick_form_id=response.quick_form_id)
+        response.get_questions()
         .select_related("page")
         .prefetch_related("choices")
         .order_by("page__order", "order")
@@ -713,7 +713,7 @@ def _quick_form_context(snapshot, hidden_page_ids, computed_outcomes) -> dict:
         if entry["answered"]:
             stats["answered_count"] += 1
             answered_count += 1
-        elif question.required:
+        elif question.required and not question.is_removed:
             stats["required_missing"] += 1
             required_missing += 1
         if entry["scorable"]:
@@ -1806,6 +1806,7 @@ def evaluate_quick_form(response, persist: bool = True) -> dict:
         entry["question"].urn
         for entry in snapshot["per_question"].values()
         if entry["question"].required
+        and not entry["question"].is_removed
         and entry["visible"]
         and entry["page_id"] not in hidden_page_ids
         and not entry["answered"]
