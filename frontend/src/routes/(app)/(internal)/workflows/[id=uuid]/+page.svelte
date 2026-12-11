@@ -24,6 +24,9 @@
 	let fkOptions = $state<Record<string, any[]>>({});
 	$effect(() => {
 		let current = true;
+		// New data (e.g. a Focus Mode switch) may scope options differently: never
+		// offer the old ones meanwhile. Saved values stay, selects only write on change.
+		fkOptions = {};
 		data.fkOptions.then((options) => {
 			if (current) fkOptions = options;
 		});

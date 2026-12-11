@@ -3251,6 +3251,9 @@ def build_autocomplete_serializer(model_cls, extra_fields=()):
     has_path = "path" not in extra_fields and hasattr(model_cls, "get_folder_full_path")
 
     class _AutocompleteSerializer(BaseModelSerializer):
+        # Library objects label in the user's language, as their list serializers do.
+        if "name" in label_fields and hasattr(model_cls, "get_name_translated"):
+            name = serializers.CharField(source="get_name_translated", read_only=True)
         if has_folder:
             folder = FieldsRelatedField()
         if has_path:
