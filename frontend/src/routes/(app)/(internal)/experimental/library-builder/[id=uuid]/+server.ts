@@ -6,6 +6,7 @@ const POST_ACTIONS: Record<string, string> = {
 	'import-objects': 'import-objects',
 	'add-framework': 'add-framework',
 	'add-quick-form': 'add-quick-form',
+	'convert-object': 'convert-object',
 	'upsert-object': 'upsert-object',
 	'delete-object': 'delete-object',
 	'preset-editor-preview': 'preset-editor-preview',
