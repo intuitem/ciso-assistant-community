@@ -1841,14 +1841,18 @@
 							{#if isSearchedEndpoint(endpoint)}
 								<div class="flex flex-col gap-1">
 									{#if !isTemplate(actionConfig.fields[fkName])}
-										<div>
-											<ObjectPicker
-												field={`fk_${fkName}`}
-												{endpoint}
-												bind:value={actionConfig.fields[fkName]}
-												{onChange}
-											/>
-										</div>
+										<!-- Remount per node: a value pushed into a live picker is only
+										looked up in its loaded page, and a miss would clear the field. -->
+										{#key selectedNode?.id}
+											<div>
+												<ObjectPicker
+													field={`fk_${fkName}`}
+													{endpoint}
+													bind:value={actionConfig.fields[fkName]}
+													{onChange}
+												/>
+											</div>
+										{/key}
 									{/if}
 									{#if variables.length}
 										<select
