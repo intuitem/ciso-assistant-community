@@ -124,22 +124,53 @@ class PortalWriteSerializer(BaseModelSerializer):
         kept_snapshots, kept_tokens = _tile_refs(
             getattr(self.instance, "content", None)
         )
-        new_snapshots = snapshots - kept_snapshots
-        new_tokens = tokens - kept_tokens
-        if new_snapshots and not new_snapshots <= {
+        self._require_viewable_targets(snapshots - kept_snapshots, tokens - kept_tokens)
+
+    def _require_viewable_targets(self, snapshots, tokens):
+        if snapshots and not snapshots <= {
             str(i) for i in self._viewable_ids(FrameworkSnapshot)
         }:
             raise PermissionDenied({"content": "framework snapshot not accessible"})
-        if new_tokens:
+        if tokens:
             viewable_tokens = set(
                 PublicDocument.objects.filter(
                     id__in=self._viewable_ids(PublicDocument)
                 ).values_list("token", flat=True)
             )
-            if not new_tokens <= viewable_tokens:
+            if not tokens <= viewable_tokens:
                 raise PermissionDenied({"content": "document not accessible"})
 
+    def _is_public(self, data=None):
+        """Whether the portal is served anonymously, as stored or once `data` is applied."""
+
+        def value(field):
+            if data is not None and field in data:
+                return data[field]
+            if self.instance is not None:
+                return getattr(self.instance, field)
+            return Portal._meta.get_field(field).default
+
+        return bool(
+            value("is_public")
+            and value("enabled")
+            and value("status") == Portal.Status.PUBLISHED
+        )
+
+    def _check_publication_targets(self, data):
+        # Tiles already stored are exempt from the check on `content`, so an editor can
+        # keep working on a portal that holds targets they cannot see. Making the portal
+        # public serves every one of them anonymously, so that exemption stops here.
+        if self.context.get("request") is None:
+            return
+        if not self._is_public(data):
+            return
+        if self.instance is not None and self._is_public():
+            return
+        content = data.get("content", getattr(self.instance, "content", None))
+        self._require_viewable_targets(*_tile_refs(content))
+
     def validate(self, data):
+        self._check_publication_targets(data)
         # Claiming the single global primary trust-center URL is an instance-wide effect,
         # so it takes settings-level rights — not just folder-scoped change_portal.
         if data.get("is_primary"):

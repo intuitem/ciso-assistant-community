@@ -50,7 +50,7 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, Role, RoleAssignment, SCIMToken, User, UserGroup
 from integrations.models import IntegrationProvider
-from portals.models import FrameworkSnapshot, Portal
+from portals.models import FrameworkSnapshot, Portal, PublicDocument
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
 from tprm.models import Entity, EntityAssessment
 from webhooks.models import WebhookEventType
@@ -309,6 +309,75 @@ def test_portal_cannot_reference_foreign_snapshot(app_config):
     )
     assert r.status_code == 403
     assert not Portal.objects.filter(name="p").exists()
+
+
+@pytest.mark.django_db
+def test_portal_cannot_publish_stored_foreign_targets(
+    authenticated_client, settings, tmp_path
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    gs, _ = GlobalSettings.objects.get_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS, defaults={"value": {}}
+    )
+    gs.value = {**(gs.value or {}), "custom_portals": True}
+    gs.save()
+    clear_feature_flags_cache()
+    fa = _domain("DomA")
+    fb = _domain("DomB")
+    snap = FrameworkSnapshot.objects.create(
+        name="B snapshot", folder=fb, framework_ref_id="FX", summary={}, content=[]
+    )
+    doc = PublicDocument.objects.create(
+        name="B document", folder=fb, file=ContentFile(b"x", name="b.pdf")
+    )
+    tiles = {
+        "snapshot": {"kind": "framework", "target": {"snapshot": str(snap.id)}},
+        "document": {
+            "kind": "certificationDocument",
+            "target": {"dest": "document", "token": doc.token},
+        },
+    }
+    u = User.objects.create_user(email="analyst@tests.com")
+    ra = RoleAssignment.objects.create(
+        user=u, role=Role.objects.get(name="BI-RL-ANA"), folder=fa, is_recursive=True
+    )
+    ra.perimeter_folders.add(fa)
+    c = _client(u)
+    publish = {"is_public": True, "status": "published", "enabled": True}
+    anonymous = APIClient()
+
+    for name, tile in tiles.items():
+        # Stored by someone who can read both domains; the analyst only inherits it.
+        portal = Portal.objects.create(
+            name=name, folder=fa, content={"sections": [{"items": [tile]}]}
+        )
+        url = f"/api/portals/{portal.id}/"
+
+        assert c.patch(url, publish, format="json").status_code == 403
+        # One flag at a time is still the same publication.
+        Portal.objects.filter(pk=portal.pk).update(
+            is_public=True, status="published", enabled=False
+        )
+        assert c.patch(url, {"enabled": True}, format="json").status_code == 403
+        portal.refresh_from_db()
+        assert not portal.enabled
+        Portal.objects.filter(pk=portal.pk).update(
+            is_public=False, status="draft", enabled=True
+        )
+
+        # Editing around the stored tile is still allowed while it stays private.
+        assert c.patch(url, {"name": f"{name} 2"}, format="json").status_code == 200
+
+        # Someone who can read the targets publishes; the analyst can then keep editing.
+        assert (
+            authenticated_client.patch(url, publish, format="json").status_code == 200
+        )
+        assert c.patch(url, {"name": f"{name} 3"}, format="json").status_code == 200
+        portal.refresh_from_db()
+        assert (
+            anonymous.get(f"/api/public/portals/{portal.public_token}/").status_code
+            == 200
+        )
 
 
 @pytest.mark.django_db
