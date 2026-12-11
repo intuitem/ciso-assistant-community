@@ -647,6 +647,7 @@ async def create_risk_assessment(
     folder_id: str = None,
     ebios_rm_study_id: str = None,
     risk_tolerance: int | str = None,
+    language: str = None,
 ) -> str:
     """Create risk assessment with risk matrix and perimeter
 
@@ -664,6 +665,8 @@ async def create_risk_assessment(
             Refuses if the study already has one; sync that instead.
         risk_tolerance: Risk level index of the matrix (-1 = unset), or a risk
             level name/abbreviation (e.g. "High") resolved against the matrix
+        language: Two-letter language code (e.g. "fr", "en", "de") of the text
+            generated from the study. Defaults to the user's preferred language
     """
     try:
         if ebios_rm_study_id:
@@ -738,7 +741,7 @@ async def create_risk_assessment(
                 risk_tolerance, risk_matrix_id
             )
 
-        res = make_post_request("/risk-assessments/", payload)
+        res = make_post_request("/risk-assessments/", payload, language=language)
 
         if res.status_code == 201:
             assessment = res.json()
@@ -926,7 +929,9 @@ async def create_risk_scenario(
         )
 
 
-async def sync_risk_assessment_from_ebios_rm(risk_assessment_id: str) -> str:
+async def sync_risk_assessment_from_ebios_rm(
+    risk_assessment_id: str, language: str = None
+) -> str:
     """Refresh a risk assessment from its linked EBIOS RM study (workshop 5)
 
     Use this instead of creating a second assessment for the same study.
@@ -935,11 +940,16 @@ async def sync_risk_assessment_from_ebios_rm(risk_assessment_id: str) -> str:
 
     Args:
         risk_assessment_id: Risk assessment ID/name linked to an EBIOS RM study
+        language: Two-letter language code (e.g. "fr", "en", "de") of the
+            regenerated scenario descriptions. Defaults to the user's preferred
+            language
     """
     try:
         risk_assessment_id = resolve_risk_assessment_id(risk_assessment_id)
         res = make_post_request(
-            f"/risk-assessments/{risk_assessment_id}/sync_from_ebios_rm/", {}
+            f"/risk-assessments/{risk_assessment_id}/sync_from_ebios_rm/",
+            {},
+            language=language,
         )
         if res.status_code != 200:
             return http_error_response(res.status_code, res.text)
@@ -2290,7 +2300,7 @@ async def create_document(
         if content is not None:
             if not revision_id:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: Created document {label} (ID: {document_id}) but failed to "
                     "set content: no revision returned"
                 )
             rev_res = make_patch_request(
@@ -2298,7 +2308,7 @@ async def create_document(
             )
             if rev_res.status_code != 200:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: Created document {label} (ID: {document_id}) but failed to "
                     f"set content: {rev_res.status_code} - {rev_res.text}"
                 )
 

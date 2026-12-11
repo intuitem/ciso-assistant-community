@@ -7674,6 +7674,23 @@ class AppliedControl(
 
     IMPACT = [(1, "Very Low"), (2, "Low"), (3, "Medium"), (4, "High"), (5, "Very High")]
     MAP_EFFORT = {None: -1, "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5}
+    QUADRANT_PRIORITY = {
+        "quick_win": 1,
+        "major_project": 2,
+        "fill_in": 3,
+        "questionable": 4,
+    }
+    DONE_STATUSES = (Status.ACTIVE, Status.DEPRECATED)
+
+    @classmethod
+    def get_quadrant(cls, impact: int | None, effort: str | None) -> str | None:
+        """Impact x effort quadrant; None when either estimate is missing."""
+        effort_value = cls.MAP_EFFORT.get(effort, -1)
+        if not impact or effort_value < 1:
+            return None
+        if impact >= 3:
+            return "quick_win" if effort_value <= 2 else "major_project"
+        return "questionable" if effort_value >= 4 else "fill_in"
 
     INTEGRATION_SYNCABLE_FIELDS: Final[set[str]] = {
         "name",
@@ -14828,6 +14845,39 @@ class AuditPreparationSetAside(AbstractBaseModel):
                 name="unique_preparation_set_aside",
             )
         ]
+
+
+class AuditRehearsal(AbstractBaseModel):
+    """One practice run of a guide question, with a coach or a mock auditor.
+    Kept apart from readiness: it records how answering went, not what is on file."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    class Persona(models.TextChoices):
+        COACH = "coach", _("Coach")
+        AUDITOR = "auditor", _("Auditor")
+
+    class Verdict(models.TextChoices):
+        SOLID = "solid", _("Solid")
+        SHAKY = "shaky", _("Shaky")
+        NONCONFORMITY_RISK = "nc_risk", _("Would draw a nonconformity")
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="rehearsals"
+    )
+    guide = models.CharField(max_length=255)
+    entry = models.CharField(max_length=64)
+    # blank: a coach run on the whole requirement
+    question = models.CharField(max_length=16, blank=True)
+    persona = models.CharField(max_length=16, choices=Persona.choices)
+    verdict = models.CharField(max_length=16, choices=Verdict.choices, blank=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class AuditPreparationRole(AbstractBaseModel):
