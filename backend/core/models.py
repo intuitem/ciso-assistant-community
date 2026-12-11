@@ -3744,7 +3744,7 @@ class Terminology(NameDescriptionMixin, FolderMixin):
     # Vocabularies that are only listed get one neutral tint.
     NEUTRAL_HEXCOLOR = "#e5e7eb"
     hexcolor = models.CharField(
-        max_length=9,
+        max_length=7,
         blank=True,
         default=NEUTRAL_HEXCOLOR,
         validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],

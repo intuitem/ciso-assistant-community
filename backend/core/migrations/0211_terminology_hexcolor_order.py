@@ -256,7 +256,7 @@ class Migration(migrations.Migration):
             field=models.CharField(
                 blank=True,
                 default="#e5e7eb",
-                max_length=9,
+                max_length=7,
                 validators=[django.core.validators.RegexValidator("^#[0-9a-fA-F]{6}$")],
                 verbose_name="Color",
             ),
