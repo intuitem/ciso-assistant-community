@@ -8764,5 +8764,21 @@
 	"prereadRunOffline": "Record a rehearsal done without the assistant",
 	"prereadMockInterview": "Run a mock interview",
 	"prereadMockInterviewHint": "The mock auditor asks, one by one, the questions not yet answered solidly ({count} this time). Each verdict is saved as you go.",
-	"prereadMockOn": "Mock interview: {label}"
+	"prereadMockOn": "Mock interview: {label}",
+	"priorityReviewSubtitle": "Rate each control's impact and effort, then turn its quadrant into a priority.",
+	"openQuickWins": "Open quick wins",
+	"noPriorityYet": "No priority yet",
+	"priorityConflicts": "Priority differs from quadrant",
+	"notEstimated": "Not estimated",
+	"includeDoneControls": "Include done controls",
+	"quickWinsHint": "High impact, low effort: do these first",
+	"majorProjectsHint": "High impact, high effort: plan and fund them",
+	"fillInsHint": "Low impact, low effort: do them when there is room",
+	"questionableHint": "Low impact, high effort: challenge or drop them",
+	"suggestedPriority": "Suggested priority: {priority}",
+	"applyNSuggestions": "Apply suggestions ({count})",
+	"prioritiesUpdated": "Priorities updated: {count}",
+	"prioritiesSkipped": "skipped: {count} (changed meanwhile or not editable)",
+	"priorityConflictTooltip": "The current priority differs from the quadrant suggestion. Tick the row to replace it.",
+	"noControlsMatch": "No controls match this view."
 }

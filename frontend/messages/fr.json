@@ -8760,5 +8760,21 @@
 	"prereadRunOffline": "Noter une répétition faite sans l'assistant",
 	"prereadMockInterview": "Simuler l'entretien",
 	"prereadMockInterviewHint": "L'auditeur fictif pose une à une les questions pas encore réussies ({count} cette fois). Chaque verdict est enregistré au fil de l'eau.",
-	"prereadMockOn": "Entretien simulé : {label}"
+	"prereadMockOn": "Entretien simulé : {label}",
+	"priorityReviewSubtitle": "Évaluez l'impact et l'effort de chaque mesure, puis déduisez sa priorité de son quadrant.",
+	"openQuickWins": "Gains rapides à traiter",
+	"noPriorityYet": "Sans priorité",
+	"priorityConflicts": "Priorité différente du quadrant",
+	"notEstimated": "Non évaluées",
+	"includeDoneControls": "Inclure les mesures terminées",
+	"quickWinsHint": "Impact fort, effort faible : à faire en premier",
+	"majorProjectsHint": "Impact fort, effort important : à planifier et financer",
+	"fillInsHint": "Impact faible, effort faible : à faire quand il reste du temps",
+	"questionableHint": "Impact faible, effort important : à remettre en question",
+	"suggestedPriority": "Priorité suggérée : {priority}",
+	"applyNSuggestions": "Appliquer les suggestions ({count})",
+	"prioritiesUpdated": "Priorités mises à jour : {count}",
+	"prioritiesSkipped": "ignorées : {count} (modifiées entre-temps ou non modifiables)",
+	"priorityConflictTooltip": "La priorité actuelle diffère de la suggestion du quadrant. Cochez la ligne pour la remplacer.",
+	"noControlsMatch": "Aucune mesure ne correspond à cette vue."
 }
