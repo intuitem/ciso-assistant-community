@@ -35,11 +35,18 @@ export const actions: Actions = {
 		let updated = 0;
 		let skipped = 0;
 		for (let i = 0; i < items.length; i += APPLY_CHUNK) {
-			const res = await fetch(`${BASE_API_URL}/applied-controls/apply_priority_suggestions/`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ items: items.slice(i, i + APPLY_CHUNK) })
-			});
+			let res: Response;
+			try {
+				res = await fetch(`${BASE_API_URL}/applied-controls/apply_priority_suggestions/`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ items: items.slice(i, i + APPLY_CHUNK) })
+				});
+			} catch (e) {
+				// Transport error: this chunk's outcome is unknown, report only confirmed saves.
+				console.error('priority review: apply chunk failed', e);
+				return fail(503, { error: 'anErrorOccurred', updated });
+			}
 			const body = await res.json().catch(() => ({}));
 			// Earlier chunks are saved: report them, so the reload shows the real state.
 			if (!res.ok) return fail(res.status, { error: body?.error ?? 'anErrorOccurred', updated });
