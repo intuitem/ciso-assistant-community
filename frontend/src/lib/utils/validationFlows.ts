@@ -28,7 +28,7 @@ export function validationFlowModelLabels(): Record<string, string> {
 		risk_assessments: m.riskAssessments(),
 		business_impact_analysis: m.businessImpactAnalysis(),
 		crq_studies: m.quantitativeRiskStudies(),
-		ebios_studies: m.ebiosRMStudies(),
+		ebios_studies: m.ebiosRmStudies(),
 		entity_assessments: m.entityAssessments(),
 		findings_assessments: m.findingsAssessments(),
 		evidences: m.evidences(),
