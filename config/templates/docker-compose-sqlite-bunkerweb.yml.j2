@@ -42,7 +42,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
@@ -97,7 +97,7 @@ services:
       {% if memcached.enabled %}
       - memcached_socket:/run/memcached
       {% endif %}
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     entrypoint:
       - /bin/sh
@@ -110,7 +110,7 @@ services:
   {% if memcached.enabled %}
   memcached:
     container_name: memcached
-    image: memcached:1.6-alpine
+    image: docker.io/library/memcached:1.6-alpine
     restart: unless-stopped
     # Unix socket only: no network listener, and no network at all.
     command: ["memcached", "-s", "/run/memcached/memcached.sock", "-a", "0700", "-m", "16"]
@@ -191,7 +191,7 @@ services:
   {% endif %}
 
   bunkerweb:
-    image: bunkerity/bunkerweb:1.6.17
+    image: docker.io/bunkerity/bunkerweb:1.6.17
     ports:
       {% if can_do_tls %}- "80:8080/tcp"{% endif %}
       - "{{ port }}:8443/tcp"
@@ -207,7 +207,7 @@ services:
     depends_on:
       bw-db:
         condition: service_started
-    image: bunkerity/bunkerweb-scheduler:1.6.17
+    image: docker.io/bunkerity/bunkerweb-scheduler:1.6.17
     environment:
       - "DATABASE_URI=mariadb+pymysql://{{ bunkerweb.db_username }}:{{ bunkerweb.db_password }}@bw-db:3306/{{ bunkerweb.db_name }}"
       - "API_WHITELIST_IP=127.0.0.0/8 10.20.30.0/24"
@@ -264,7 +264,7 @@ services:
       - bw-db
 
   bw-db:
-    image: mariadb:11
+    image: docker.io/library/mariadb:11
     environment:
       - MYSQL_RANDOM_ROOT_PASSWORD=yes
       - MYSQL_DATABASE={{ bunkerweb.db_name }}
@@ -277,7 +277,7 @@ services:
       - bw-db
 
   {% if bunkerweb.use_ui %}bw-ui:
-    image: bunkerity/bunkerweb-ui:1.6.17
+    image: docker.io/bunkerity/bunkerweb-ui:1.6.17
     depends_on:
       bw-db:
         condition: service_started
