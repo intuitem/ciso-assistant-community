@@ -23,16 +23,29 @@ KNOWN_ROW_DIFFS = {
     # one entry per row startup() seeds through the ORM, where a replay wrote it in a migration
     "auditlog_logentry",
 }
-# Schema items that legitimately differ, ignored on both sides by pattern; keep each justified.
+# Schema items that legitimately differ, ignored on both sides as exact strings; keep each
+# justified. Exact Postgres-format strings, so they never hide a SQLite or a variant difference.
 KNOWN_SCHEMA_DIFFS = {
     # Postgres replay never created unique(urn, locale, version): core 0012 declared it with
     # AlterModelOptions, which changes state only, and left a stray urn LIKE index behind.
     # SQLite got the constraint from a later table rebuild; a bootstrapped DB gets it from
     # the model. Existing Postgres installs need their own migration to add it.
-    "core_loadedlibrary": re.compile(
-        r'"urn", "locale", "version"|\(urn, locale, version\)|urn varchar_pattern_ops'
-        r'|"columns": \["urn"\]'
-    ),
+    "core_loadedlibrary": {
+        # only in a bootstrapped database
+        (
+            '{"check": false, "columns": ["urn", "locale", "version"], "foreign_key": null, '
+            '"index": false, "options": null, "primary_key": false, "unique": true}'
+        ),
+        "CREATE UNIQUE INDEX ON public.core_loadedlibrary USING btree (urn, locale, version)",
+        "UNIQUE (urn, locale, version)",
+        # only in a replayed database
+        (
+            '{"check": false, "columns": ["urn"], "foreign_key": null, "index": true, '
+            '"options": null, "orders": ["ASC"], "primary_key": false, "type": "idx", '
+            '"unique": false}'
+        ),
+        "CREATE INDEX ON public.core_loadedlibrary USING btree (urn varchar_pattern_ops)",
+    },
 }
 TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\d[T ]")
 UUID = re.compile(
@@ -183,8 +196,8 @@ def diff(path_a, path_b):
             x, y = a[table][key], b[table][key]
             known = KNOWN_SCHEMA_DIFFS.get(table)
             if known and key in ("cons", "defs"):
-                x = [i for i in x if not known.search(i)]
-                y = [i for i in y if not known.search(i)]
+                x = [i for i in x if i not in known]
+                y = [i for i in y if i not in known]
             if x == y:
                 continue
             if key == "rows" and table in KNOWN_ROW_DIFFS:
