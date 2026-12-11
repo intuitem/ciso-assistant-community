@@ -15,6 +15,7 @@
 	import { fetchHookSecret, publicHookUrl } from './hook-url';
 	import { postOps } from './ops';
 	import DataBrowser from './DataBrowser.svelte';
+	import ObjectPicker from './ObjectPicker.svelte';
 	import CelInput from '#lib/components/Cel/CelInput.svelte';
 	import type { Scope as CelScope } from '#lib/components/Cel/compute-assist.js';
 	import { dig, renderTemplate } from '#lib/components/Cel/expressions.js';
@@ -1127,6 +1128,15 @@
 		syncAiFields();
 	}
 
+	// Too many rows to list up front: these pickers search the server instead.
+	function isSearchedEndpoint(endpoint: unknown): endpoint is 'users' | 'actors' {
+		return endpoint === 'users' || endpoint === 'actors';
+	}
+
+	function isTemplate(value: unknown): boolean {
+		return typeof value === 'string' && value.trim().startsWith('{{');
+	}
+
 	function optionLabel(option: Option): string {
 		return option.name ?? option.str ?? option.id;
 	}
@@ -1828,29 +1838,64 @@
 					{#each Object.entries(creatableEntry?.fk_fields ?? {}) as [fkName, endpoint] (fkName)}
 						<label>
 							{@render fieldLabel(safeTranslate(fkName))}
-							<select
-								class="select w-full text-sm"
-								bind:value={actionConfig.fields[fkName]}
-								onchange={onChange}
-							>
-								<option value={''}>—</option>
-								{#if fkOptions[endpoint as string]?.length}
-									<optgroup label={safeTranslate(endpoint as string)}>
-										{#each fkOptions[endpoint as string] as option (option.id)}
-											<option value={option.id}>{optionLabel(option)}</option>
-										{/each}
-									</optgroup>
-								{/if}
-								{#if variables.length}
-									<optgroup label={m.workflowVariables()}>
-										{#each variables as variable (variable.id)}
-											<option value={'{{' + variable.key + '}}'}>
-												{'{{' + variable.key + '}}'}
-											</option>
-										{/each}
-									</optgroup>
-								{/if}
-							</select>
+							{#if isSearchedEndpoint(endpoint)}
+								<div class="flex flex-col gap-1">
+									{#if !isTemplate(actionConfig.fields[fkName])}
+										<div>
+											<ObjectPicker
+												field={`fk_${fkName}`}
+												{endpoint}
+												bind:value={actionConfig.fields[fkName]}
+												{onChange}
+											/>
+										</div>
+									{/if}
+									{#if variables.length}
+										<select
+											class="select w-full text-xs px-1 py-0.5"
+											aria-label={m.workflowVariables()}
+											value={isTemplate(actionConfig.fields[fkName])
+												? actionConfig.fields[fkName]
+												: ''}
+											onchange={(e) => {
+												actionConfig.fields[fkName] = e.currentTarget.value;
+												onChange();
+											}}
+										>
+											<option value={''}>{'{{…}}'}</option>
+											{#each variables as variable (variable.id)}
+												<option value={'{{' + variable.key + '}}'}>
+													{'{{' + variable.key + '}}'}
+												</option>
+											{/each}
+										</select>
+									{/if}
+								</div>
+							{:else}
+								<select
+									class="select w-full text-sm"
+									bind:value={actionConfig.fields[fkName]}
+									onchange={onChange}
+								>
+									<option value={''}>—</option>
+									{#if fkOptions[endpoint as string]?.length}
+										<optgroup label={safeTranslate(endpoint as string)}>
+											{#each fkOptions[endpoint as string] as option (option.id)}
+												<option value={option.id}>{optionLabel(option)}</option>
+											{/each}
+										</optgroup>
+									{/if}
+									{#if variables.length}
+										<optgroup label={m.workflowVariables()}>
+											{#each variables as variable (variable.id)}
+												<option value={'{{' + variable.key + '}}'}>
+													{'{{' + variable.key + '}}'}
+												</option>
+											{/each}
+										</optgroup>
+									{/if}
+								</select>
+							{/if}
 						</label>
 					{/each}
 				{:else if actionConfig.type === 'upsert_objects' && actionConfig.fields}
@@ -2059,6 +2104,19 @@
 										<i class="fa-solid fa-xmark"></i>
 									</button>
 								</div>
+								{#if isSearchedEndpoint(endpoint)}
+									<div class="mb-1">
+										<ObjectPicker
+											field={`m2m_${name}`}
+											{endpoint}
+											onPick={(picked) => {
+												const current = actionConfig.m2m[name].values;
+												actionConfig.m2m[name].values = current ? `${current},${picked}` : picked;
+												onChange();
+											}}
+										/>
+									</div>
+								{/if}
 							{/each}
 						</div>
 					{/if}
