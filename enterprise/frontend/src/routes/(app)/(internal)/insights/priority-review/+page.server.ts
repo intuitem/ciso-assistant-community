@@ -1,12 +1,49 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import { fail } from '@sveltejs/kit';
 
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-export const load = (async ({ fetch }) => {
-	const endpoint = `${BASE_API_URL}/applied-controls/impact_effort/`;
+export const load = (async ({ fetch, url }) => {
+	const params = new URLSearchParams();
+	const folder = url.searchParams.get('folder');
+	if (folder) params.set('folder', folder);
+	if (url.searchParams.get('include_done') === 'true') params.set('include_done', 'true');
 
-	const res = await fetch(endpoint);
-	const data = await res.json();
+	const res = await fetch(`${BASE_API_URL}/applied-controls/impact_effort/?${params}`);
 
-	return { data };
+	return {
+		title: 'priorityReview',
+		controls: res.ok ? await res.json() : []
+	};
 }) satisfies PageServerLoad;
+
+// Backend caps one call at BATCH_SIZE_LIMIT (100).
+const APPLY_CHUNK = 100;
+
+export const actions: Actions = {
+	apply: async ({ fetch, request }) => {
+		const form = await request.formData();
+		let items: unknown;
+		try {
+			items = JSON.parse(String(form.get('items') ?? '[]'));
+		} catch {
+			return fail(400, { error: 'invalidItems' });
+		}
+		if (!Array.isArray(items) || !items.length) return fail(400, { error: 'invalidItems' });
+		let updated = 0;
+		let skipped = 0;
+		for (let i = 0; i < items.length; i += APPLY_CHUNK) {
+			const res = await fetch(`${BASE_API_URL}/applied-controls/apply_priority_suggestions/`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ items: items.slice(i, i + APPLY_CHUNK) })
+			});
+			const body = await res.json().catch(() => ({}));
+			// Earlier chunks are saved: report them, so the reload shows the real state.
+			if (!res.ok) return fail(res.status, { error: body?.error ?? 'anErrorOccurred', updated });
+			updated += body.updated ?? 0;
+			skipped += body.skipped ?? 0;
+		}
+		return { updated, skipped };
+	}
+};

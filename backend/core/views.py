@@ -7378,60 +7378,133 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
 
     @action(detail=False, methods=["get"])
     def impact_effort(self, request):
-        # TODO consider the case of passing the domain as a filter
-        viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
-            request.user, AppliedControl
+        """Viewable controls with their impact x effort quadrant and suggested priority.
+
+        ?folder=<uuid> restricts to a domain and its subfolders; ?include_done=true keeps
+        active/deprecated controls."""
+        folder = None
+        if folder_id := request.query_params.get("folder"):
+            try:
+                folder = Folder.objects.filter(id=UUID(folder_id)).first()
+            except ValueError:
+                return Response(
+                    {"error": "invalidFolder"}, status=status.HTTP_400_BAD_REQUEST
+                )
+            if folder is None:
+                # same answer as a folder the user cannot see: no existence oracle
+                return Response([])
+        controls = AppliedControl.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, AppliedControl, folder
+            )
+        ).annotate(
+            editable=Exists(
+                RoleAssignment.get_changeable_object_ids(
+                    request.user, AppliedControl, folder
+                ).filter(id=OuterRef("id"))
+            )
         )
-        viewable_controls_set = set(viewable_controls_ids)
+        if request.query_params.get("include_done") != "true":
+            controls = controls.exclude(status__in=AppliedControl.DONE_STATUSES)
 
-        output = [
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-            [[], [], [], [], []],
-        ]
-
-        assessed_controls = AppliedControl.objects.filter(
-            id__in=viewable_controls_set,
-            control_impact__isnull=False,
-            effort__isnull=False,
-        ).values_list(
+        rows = []
+        for row in controls.values(
             "id",
+            "ref_id",
             "name",
+            "status",
+            "priority",
             "control_impact",
             "effort",
-        )
+            "eta",
+            "folder_id",
+            "folder__name",
+            "editable",
+        ).order_by("ref_id", "name"):
+            quadrant = AppliedControl.get_quadrant(row["control_impact"], row["effort"])
+            rows.append(
+                {
+                    "id": row["id"],
+                    "ref_id": row["ref_id"],
+                    "name": row["name"],
+                    "status": row["status"],
+                    "priority": row["priority"],
+                    "impact": row["control_impact"],
+                    "effort": row["effort"],
+                    "eta": row["eta"],
+                    "folder": {"id": row["folder_id"], "str": row["folder__name"]},
+                    "quadrant": quadrant,
+                    "suggested_priority": AppliedControl.QUADRANT_PRIORITY.get(
+                        quadrant
+                    ),
+                    "editable": row["editable"],
+                }
+            )
+        return Response(rows)
 
-        # MAP_EFFORT for converting effort strings to integers
-        MAP_EFFORT = {None: -1, "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5}
+    @action(detail=False, methods=["post"])
+    def apply_priority_suggestions(self, request):
+        """Set priority to the quadrant suggestion for the given controls.
 
-        for control_id, name, impact, effort_str in assessed_controls:
-            # Convert effort string to integer
-            effort_int = MAP_EFFORT.get(effort_str, -1)
+        Body: {"items": [{"id": <uuid>, "expected_priority": <int|null>}]}. A control is
+        only updated if its priority still equals expected_priority, so a priority set
+        meanwhile by someone else (or by an ITSM sync) is never overwritten. Each update
+        goes through the write serializer and perform_update, as batch_action does."""
+        items = request.data.get("items")
+        if not isinstance(items, list) or not 0 < len(items) <= BATCH_SIZE_LIMIT:
+            return Response(
+                {"error": "invalidItems", "max": BATCH_SIZE_LIMIT},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            expected = {
+                UUID(str(item["id"])): item.get("expected_priority") for item in items
+            }
+        except KeyError, TypeError, ValueError, AttributeError:
+            return Response(
+                {"error": "invalidItems"}, status=status.HTTP_400_BAD_REQUEST
+            )
 
-            # Convert to 0-based indices
-            impact_idx = 5 - impact
-            effort_idx = effort_int - 1
+        serializer_class = self.get_serializer_class(action="partial_update")
+        controls = AppliedControl.objects.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(
+                request.user, AppliedControl
+            )
+        ).filter(id__in=expected.keys())
+        from metrology.models import BuiltinMetricSample
 
-            # Add to matrix if both values are valid (1-5)
-            if 0 <= impact_idx < 5 and 0 <= effort_idx < 5:
-                output[impact_idx][effort_idx].append(
-                    {
-                        "id": control_id,
-                        "impact": impact,
-                        "effort": effort_int,
-                        "name": name,
-                    }
+        with BuiltinMetricSample.deferred_snapshots():
+            updated = self._apply_suggestions(controls, expected, serializer_class)
+        return Response({"updated": updated, "skipped": len(expected) - updated})
+
+    def _apply_suggestions(self, controls, expected, serializer_class) -> int:
+        updated = 0
+        for control in controls:
+            suggestion = AppliedControl.QUADRANT_PRIORITY.get(
+                AppliedControl.get_quadrant(control.control_impact, control.effort)
+            )
+            if (
+                suggestion is None
+                or control.priority != expected[control.id]
+                or control.priority == suggestion
+            ):
+                continue
+            serializer = serializer_class(
+                control,
+                data={"priority": suggestion},
+                partial=True,
+                context=self.get_serializer_context(),
+            )
+            if not serializer.is_valid():
+                logger.warning(
+                    "priority suggestion rejected by serializer",
+                    applied_control_id=control.id,
+                    errors=serializer.errors,
                 )
-
-        # Get viewable but not assessed controls
-        all_assessed_ids = set(control_id for control_id, _, _, _ in assessed_controls)
-        viewable_not_assessed = viewable_controls_set - all_assessed_ids
-
-        print("Matrix populated with assessed controls")
-        print(f"Viewable but not assessed: {len(viewable_not_assessed)} controls")
-        return Response(output)
+                continue
+            self.perform_update(serializer)
+            updated += 1
+        return updated
 
     @action(detail=False, methods=["get"])
     def get_timeline_info(self, request):
