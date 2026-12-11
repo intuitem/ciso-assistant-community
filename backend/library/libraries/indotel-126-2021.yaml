@@ -390,7 +390,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4
       ref_id: 4.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben contar con una estructura organizacional definida y con alta competencia para desempeñar las funciones de ciberseguridad dentro de la entidad y velar por el cumplimiento de lo dispuesto en el presente Reglamento.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p1
       assessable: true
@@ -419,36 +419,30 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4
       ref_id: 4.P4
       name: Párr. IV
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
-      ref_id: 4.P4.enc
-      name: Encabezado
       description: 'El gerente de la estructura organizacional de ciberseguridad de las prestadoras de servicio acceso a internet y prestadoras de infraestructura activa debe mantener una comunicación continua con la Dirección de Ciberseguridad, Comercio Electrónico y Firma Digital del INDOTEL para el tratamiento de temas como:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.a
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.a
       name: lit. a)
       description: Seguimiento a los planes de mejoras;
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.b
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.b
       name: lit. b)
       description: Intercambio de información e inteligencia sobre ciberseguridad;
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.c
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.c
       name: lit. c)
       description: Esfuerzos en conjunto orientados a la promoción de una cultura de ciberseguridad; y
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4.d
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:4.p4
       ref_id: 4.P4.d
@@ -471,7 +465,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:5
       ref_id: 5.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener una política de ciberseguridad, la cual aborde todos los aspectos relevantes para una efectiva gestión de los riesgos de ciberseguridad, la protección de sus redes, activos de información y servicios, en adición a la protección de las comunicaciones, informaciones y privacidad de sus usuarios.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:5.p
       assessable: true
@@ -491,7 +485,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:6
       ref_id: 6.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer un proceso de gestión de riesgo que permita la identificación, tratamiento y control de los riesgos de ciberseguridad en la infraestructura tecnológica, partiendo del análisis y evaluación de las amenazas, vulnerabilidades, impacto potencial y probabilidades de ocurrencia.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:6.p
       assessable: true
@@ -506,12 +500,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-ii
       ref_id: '7'
       name: Art. 7 – Capacitación sobre ciberseguridad
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:7.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:7
-      ref_id: 7.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un programa de educación sobre ciberseguridad con el objetivo de capacitar al personal, asociados y usuarios en la protección de los sistemas y activos de tecnología de información y comunicación de la organización, el manejo adecuado de los datos y la aplicación de salvaguardas ante las amenazas relevantes, así como el cumplimiento con las regulaciones aplicables. El programa debe contemplar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:7.a
       assessable: true
@@ -573,7 +561,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:9
       ref_id: 9.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer una gestión de activos de tecnologías de la información, telecomunicaciones e infraestructuras que puedan impactar en la continuidad del servicio. Cada uno de los elementos de configuración debe cumplir con lo siguiente:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:9.a
       assessable: true
@@ -635,7 +623,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:10
       ref_id: 10.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un esquema de clasificación de los datos en función de su valor, sensibilidad, criticidad y requisitos legales y/o regulatorios. Se debe revisar y actualizar el esquema de clasificación anualmente, o cuando ocurran cambios significativos en la empresa que puedan afectar esta medida.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:10.p
       assessable: true
@@ -655,7 +643,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:11
       ref_id: 11.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben identificar, documentar y gestionar el cumplimiento con todos los requisitos legales, regulatorios y contractuales relacionados con la ciberseguridad, incluyendo las obligaciones sobre la privacidad, así como las responsabilidades y el enfoque de la entidad para cumplir con estos requisitos.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:11.p
       assessable: false
@@ -716,7 +704,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12
       ref_id: 12.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben restringir el acceso físico y lógico a los activos e instalaciones asociadas únicamente a los usuarios, procesos y dispositivos autorizados, según las necesidades legítimas de acceso para el desempeño de las actividades y/o funciones autorizadas dentro de la entidad. Las identidades y credenciales de acceso deben ser otorgados, administrados, validados, revocados y auditados según la política de control de acceso establecida y acorde con el principio de mínimo privilegio, la segregación de funciones, la clasificación de los datos y los activos tecnológicos y los requisitos regulatorios y contractuales aplicables.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12.p
       assessable: false
@@ -724,12 +712,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12
       ref_id: 12.P
       name: Párr.
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12.p.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12.p
-      ref_id: 12.P.enc
-      name: Encabezado
       description: 'Los procesos de gestión de las identidades y el acceso deben incorporar medidas para asegurar cumplimiento con las políticas de control de acceso establecidas y minimizar los riesgos de acceso no autorizado a los activos y componentes de las redes de la empresa. Entre estas medidas se encuentran:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:12.p.a
       assessable: true
@@ -772,12 +754,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iii
       ref_id: '13'
       name: Art. 13 – Autenticación
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:13.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:13
-      ref_id: 13.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben autenticar todo acceso a las redes y activos de la entidad por parte de los usuarios, dispositivos y sistemas, a través de métodos que ofrezcan niveles adecuados de seguridad en proporción con el grado de riesgo y el valor de los activos objeto del acceso. Los requisitos de autenticación deben abarcar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:13.a
       assessable: true
@@ -820,12 +796,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iii
       ref_id: '14'
       name: Art. 14 – Gestión del acceso privilegiado
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:14.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:14
-      ref_id: 14.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben asegurar un control estricto sobre el acceso privilegiado, tales como acceso de superusuario, de forma tal que se restrinja su uso al personal mínimo que requiera este nivel de acceso, así como garantizar la trazabilidad de la actividad realizada con estos privilegios. El control sobre el acceso privilegiado debe incluir, como mínimo, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:14.a
       assessable: true
@@ -886,7 +856,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15
       ref_id: 15.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben implantar medidas para proteger a las redes y componentes críticos de amenazas con el potencial de afectar la confidencialidad, integridad y disponibilidad de las comunicaciones y servicios críticos, incluyendo, entre otras, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.a
       assessable: true
@@ -936,12 +906,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15
       ref_id: 15.P
       name: Párr.
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.p.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.p
-      ref_id: 15.P.enc
-      name: Encabezado
       description: 'En adición a lo anterior, las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben adoptar medidas orientadas a proteger las redes y servicios a los usuarios de amenazas y patrones de ataque comunes en internet, entre las que se encuentran:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:15.p.a
       assessable: true
@@ -982,7 +946,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:16
       ref_id: 16.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben mantener protecciones adecuadas contra el software malicioso en todos los activos tecnológicos comúnmente afectados por esta amenaza, incluyendo servidores, computadoras de escritorio, computadoras portátiles y dispositivos móviles. Las medidas de protección contra software malicioso incluyen, sin limitarse a las siguientes:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:16.a
       assessable: true
@@ -1037,7 +1001,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:17
       ref_id: 17.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un proceso de configuración segura para los componentes de las redes y los activos de tecnología de información y comunicación de la organización, tomando como referencia las guías de configuración segura recomendadas por la industria, de forma tal que se reduzca la superficie de ataque de los activos y se mitiguen las vulnerabilidades asociadas a las configuraciones predeterminadas. Los controles de configuración segura deben abordar, entre otras, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:17.a
       assessable: true
@@ -1101,12 +1065,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '18'
       name: Art. 18 – Gestión de cambios
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:18.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:18
-      ref_id: 18.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben controlar los cambios a la configuración de los sistemas y componentes de las redes de la entidad, a través de un proceso de control de cambios formal que permita minimizar los riesgos introducidos por cambios no autorizados y que tengan el potencial de aumentar el grado de exposición de los activos críticos de las redes. El proceso de control de cambios debe contemplar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:18.a
       assessable: true
@@ -1142,12 +1100,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '19'
       name: Art. 19 – Seguridad de los datos y registros
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:19.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:19
-      ref_id: 19.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben aplicar medidas para proteger la confidencialidad, integridad y disponibilidad de los datos en reposo y/o en tránsito por las redes, en concordancia con su nivel de sensibilidad, criticidad y/o requisitos de integridad, así como las exigencias regulatorias y contractuales que apliquen. Las medidas para proteger los datos deben incluir, sin limitarse a, lo siguiente:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:19.a
       assessable: true
@@ -1190,12 +1142,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '20'
       name: Art. 20 – Gestión de Respaldo (Backups)
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:20.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:20
-      ref_id: 20.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer una política de respaldo de la información crítica y/o sensible para los servicios ofrecidos por la entidad, que permita recuperar de forma oportuna y adecuada los datos en caso de pérdida, corrupción, alteración o destrucción. El método, período de retención, frecuencia y medidas de protección de las copias de respaldo deben ser establecidos con base en la clasificación o grado de sensibilidad y/o criticidad de la información o activo, así como los requisitos regulatorios, legales y contractuales correspondientes. La política de respaldo debe contemplar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:20.a
       assessable: true
@@ -1245,12 +1191,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-iv
       ref_id: '21'
       name: Art. 21 – Seguridad durante el ciclo de desarrollo de sistemas
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:21.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:21
-      ref_id: 21.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener requisitos y prácticas de seguridad durante el ciclo de desarrollo de sistemas de manera que se aborde la ciberseguridad en las etapas tempranas del desarrollo y se mitiguen de forma oportuna los riesgos asociados al desarrollo de sistemas. Los requisitos de seguridad durante el ciclo de desarrollo de sistemas deben abarcar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:21.a
       assessable: true
@@ -1299,12 +1239,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-v
       ref_id: '22'
       name: Art. 22 – Gestión de vulnerabilidades
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:22.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:22
-      ref_id: 22.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un proceso de gestión de vulnerabilidades para los activos informáticos y de telecomunicaciones de la organización. El proceso de gestión de vulnerabilidades debe abordar, como mínimo, los siguientes aspectos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:22.a
       assessable: true
@@ -1352,7 +1286,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:23
       ref_id: 23.enc
-      name: Encabezado
+      name: Párr. inicial
       description: |-
         Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben producir, mantener, centralizar y revisar periódicamente registros sobre los eventos relevantes a la ciberseguridad. Entre los eventos a registrar se encuentran los eventos relativos a la autenticación, el uso de privilegios especiales, ejecución de funciones críticas y/o sensibles, acceso a datos confidenciales o de carácter personal, cambios a la configuración de los sistemas, los eventos y errores críticos.
         Los registros de eventos deben incluir, como mínimo, los siguientes detalles:
@@ -1423,7 +1357,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:24
       ref_id: 24.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer mecanismos y procesos para el monitoreo y detección de amenazas de ciberseguridad que comprenda, como mínimo, las siguientes capacidades:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:24.a
       assessable: true
@@ -1478,7 +1412,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:25
       ref_id: 25.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben consumir inteligencia sobre amenazas cibernéticas proveniente de fuentes confiables, tales como foros sobre intercambio de inteligencia y otros grupos de expertos en la materia, que permitan perfilar las amenazas en base a sus tácticas, técnicas y procedimientos, así como obtener información oportuna sobre indicadores de compromiso que permitan apoyar la gestión de los riesgos y la respuesta efectiva a las amenazas de ciberseguridad.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:25.p1
       assessable: false
@@ -1505,7 +1439,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26
       ref_id: 26.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un proceso de gestión de incidentes de ciberseguridad de forma tal que se minimice el impacto de los incidentes y permita tomar medidas para evitar su reincidencia. El proceso de gestión de incidentes de ciberseguridad debe contemplar el ciclo completo de manejo de incidentes, incluyendo el establecimiento de roles y responsabilidades, el reporte y comunicación sobre los incidentes, así como las acciones a ejecutar antes, durante y después del incidente, orientadas a detectar, priorizar, contener y erradicar las amenazas, así como recuperar los activos y/o servicios afectados por el incidente.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26.p
       assessable: false
@@ -1513,12 +1447,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26
       ref_id: 26.P
       name: Párr.
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26.p.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26.p
-      ref_id: 26.P.enc
-      name: Encabezado
       description: 'En adición, se deben establecer y mantener procedimientos detallados de manejo de incidentes para las principales amenazas de ciberseguridad, así como para amenazas relevantes para el sector de las telecomunicaciones y los servicios de acceso a internet, entre estas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:26.p.a
       assessable: true
@@ -1594,7 +1522,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:27
       ref_id: 27.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben implementar la gestión de problemas, que será el principal apoyo para la causa raíz de los incidentes, que ayudará a determinar una solución definitiva o temporal del problema luego de un incidente regular de alto impacto a la disponibilidad de los servicios o incidente de ciberseguridad.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:27.p
       assessable: true
@@ -1627,7 +1555,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:29
       ref_id: 29.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener una política de gestión de proveedores externos. Esta política debe abordar todas las fases del ciclo de gestión de proveedores externos, incluyendo la identificación y clasificación de los proveedores, así como la evaluación, el seguimiento y la terminación de la relación con los proveedores de servicios.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:29.p1
       assessable: true
@@ -1656,12 +1584,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-vi
       ref_id: '30'
       name: Art. 30 – Seguridad en ambientes de nube
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:30.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:30
-      ref_id: 30.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa que provean servicios en nube deben asegurar que la infraestructura dedicada a habilitar estos servicios cuente con las debidas medidas de ciberseguridad, resiliencia y privacidad para proteger adecuadamente los sistemas, aplicaciones, datos, servicios y demás activos alojados y/o gestionados por o para los clientes. Las prestadoras de servicios de nube deben incorporar, entre otras, las siguientes medidas:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:30.a
       assessable: true
@@ -1732,12 +1654,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:tit-ii.cap-vi
       ref_id: '31'
       name: Art. 31 – Gestión de la privacidad
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:31.enc
-      assessable: true
-      depth: 4
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:31
-      ref_id: 31.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer, aplicar y mantener políticas y procedimientos para identificar y tratar los riesgos asociados a la adquisición, procesamiento y manejo de datos de carácter personal. Estas políticas y procedimientos deben abordar, como mínimo, lo siguiente:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:31.a
       assessable: true
@@ -1812,7 +1728,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32
       ref_id: 32.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben implementar y mantener una Gestión de continuidad de servicio que esté presente en las fases de diseño, transición y operación de los servicios ofrecidos.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32.p1
       assessable: true
@@ -1827,12 +1743,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32
       ref_id: 32.P2
       name: Párr. II
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32.p2.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32.p2
-      ref_id: 32.P2.enc
-      name: Encabezado
       description: 'Los servicios y funciones identificados como altamente críticos para el negocio, bajo la gestión de riesgo, deben estar sujetos a medidas que garanticen su continuidad y recuperación ante incidencias y/o desastres con el potencial de provocar interrupciones, fallas y/o indisponibilidad. Estas medidas de continuidad y recuperación deben incluir, sin limitarse a, lo siguiente:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:32.p2.a
       assessable: true
@@ -1872,7 +1782,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:33
       ref_id: 33.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa deben establecer y mantener un programa de auditoría y pruebas de intrusión que permita identificar, evaluar y corregir de manera continua las debilidades e implantar mejoras en la ciberseguridad de las redes y servicios de la entidad. El programa de auditoría y prueba de intrusión debe incorporar, como mínimo, los siguientes requisitos:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:33.a
       assessable: true
@@ -1940,7 +1850,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:35
       ref_id: 35.enc
-      name: Encabezado
+      name: Párr. inicial
       description: Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa están obligadas a reportar oportunamente según se establece en el Párrafo III del presente artículo, al INDOTEL los incidentes de ciberseguridad que presente su infraestructura, redes o sistemas de información. INDOTEL tendrá la potestad de compartir dicha información con cualquier Equipo de Respuesta de Incidente Seguridad Cibernética que entienda prudente.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:35.p1
       assessable: true
@@ -2056,7 +1966,7 @@ objects:
       depth: 4
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36
       ref_id: 36.enc
-      name: Encabezado
+      name: Párr. inicial
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa están obligados a reportar métricas sobre incidentes de ciberseguridad al INDOTEL, con una frecuencia trimestral y conforme se indica a continuación:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.a
       assessable: true
@@ -2074,12 +1984,6 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36
       ref_id: 36.P1
       name: Párr. I
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p1.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p1
-      ref_id: 36.P1.enc
-      name: Encabezado
       description: 'Las prestadoras de servicios de acceso a internet y prestadoras de infraestructura activa están obligadas a reportar métricas sobre disponibilidad de las redes al INDOTEL, con una frecuencia trimestral y conforme se indica a continuación:'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p1.b
       assessable: true
@@ -2111,22 +2015,16 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36
       ref_id: 36.P3
       name: Párr. III
-    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3.enc
-      assessable: true
-      depth: 5
-      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3
-      ref_id: 36.P3.enc
-      name: Encabezado
       description: Se llevará las métricas de disponibilidad segmentadas para los elementos de red core y los elementos de la red de acceso, manteniendo la misma fórmula de cálculo. Para los elementos de la red core el valor de la disponibilidad deberá ser mayor a 99.99% medido en un periodo mensual y los elementos de accesos deberá ser mayor de 99.50% medido en un periodo mensual.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3.a
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3
       ref_id: 36.P3.a
       name: lit. a)
       description: 'Elementos red core: Media Gateway, Packet Data Media Gateway, Service Gateway, Home Location Register, Home Suscriber Server, Broadband Access Server (BAS)/MultiService Broadband Networg Gateway (MSBNG), y Mobility Management Entity (MME), Serving GPRS Support Node (SGSN), Gateway GPRS Support Node (GGSN), Packet Gateway (PGW), Serving Gateway (SGW), Mobile Switching Center (MSC), Radio Network Controller (RNC), Base Station Controller (BSC), y otros nodos de la red core.'
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3.b
-      assessable: false
+      assessable: true
       depth: 5
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3
       ref_id: 36.P3.b
