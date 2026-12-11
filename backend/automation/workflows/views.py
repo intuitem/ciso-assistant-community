@@ -437,6 +437,15 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
             instance__version=version,
             status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
         )
+        if unfinished.exists() and not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_workflowtoken"),
+            folder=version.folder,
+        ):
+            return Response(
+                {"error": "draftHasUnfinishedRuns"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
             with transaction.atomic():
                 for token in {t.instance_id: t for t in unfinished}.values():

@@ -5,7 +5,7 @@ from rest_framework.test import APIClient, APIRequestFactory, force_authenticate
 
 from core.models import AppliedControl
 from iam.models import Folder, User, UserGroup
-from automation.workflows.engine import broadcast_event, start_instance
+from automation.workflows.engine import abort_token, broadcast_event, start_instance
 from automation.workflows.graph import save_graph, serialize_graph
 from automation.workflows.models import (
     Workflow,
@@ -1128,6 +1128,46 @@ class TestTokenAdmin:
         resp = put_graph()
         assert resp.status_code == 400
         assert resp.data["error"] == "draftHasRunningSteps"
+
+    def test_draft_graph_edit_needs_abort_permission_to_abandon_runs(self):
+        from django.contrib.auth.models import Permission
+        from iam.models import Role, RoleAssignment
+
+        instance, _ = self._errored_instance()
+        version = instance.version
+        editor = User.objects.create_user(email="editor@example.com")
+        role = Role.objects.create(name="draft-editor")
+        role.permissions.set(
+            Permission.objects.filter(
+                codename__in=[
+                    "view_workflowversion",
+                    "change_workflowversion",
+                    "view_folder",
+                ]
+            )
+        )
+        ra = RoleAssignment.objects.create(
+            user=editor, role=role, folder=version.folder, is_recursive=True
+        )
+        ra.perimeter_folders.add(version.folder)
+        req = APIRequestFactory().put(
+            f"/api/workflows/workflow-versions/{version.id}/graph/",
+            serialize_graph(version),
+            format="json",
+        )
+        force_authenticate(req, user=editor)
+        resp = WorkflowVersionViewSet.as_view({"put": "graph"})(req, pk=str(version.id))
+        assert resp.status_code == 400
+        assert resp.data["error"] == "draftHasUnfinishedRuns"
+        instance.refresh_from_db()
+        assert instance.status == WorkflowInstance.Status.FAILED
+
+    def test_abort_leaves_a_completed_run_alone(self, superuser):
+        instance, token = self._errored_instance()
+        assert self._post(token, "skip", superuser).status_code == 200
+        abort_token(token)
+        instance.refresh_from_db()
+        assert instance.status == WorkflowInstance.Status.COMPLETED
 
     def test_retry_reruns_the_node(self, superuser, monkeypatch):
         _, version = make_workflow()
