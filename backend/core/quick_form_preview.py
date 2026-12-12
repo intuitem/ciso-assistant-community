@@ -10,11 +10,20 @@ then call `fill_preview`.
 def loaded_form_document(quick_form) -> dict:
     """A loaded form back in its library's document shape, labels in the active
     language, with everything the evaluator reads (scales, on_accept)."""
-    from core.models import QuickFormPage
+    from django.db.models import Prefetch
+
+    from core.models import Question, QuickFormPage
 
     pages = (
-        QuickFormPage.objects.filter(quick_form=quick_form)
-        .prefetch_related("questions__choices")
+        QuickFormPage.objects.filter(quick_form=quick_form, is_removed=False)
+        .prefetch_related(
+            Prefetch(
+                "questions",
+                queryset=Question.objects.filter(is_removed=False).prefetch_related(
+                    "choices"
+                ),
+            )
+        )
         .order_by("order")
     )
     return {

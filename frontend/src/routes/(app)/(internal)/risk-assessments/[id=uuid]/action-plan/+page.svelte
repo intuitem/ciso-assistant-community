@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
+	import { tableFilterStates } from '#lib/utils/stores.js';
+	import { tableFilterKey, filterStateToSearch } from '#lib/utils/tableFilterSearch.js';
 	import type { TableSource } from '#lib/components/ModelTable/types.js';
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -10,14 +12,20 @@
 	import { goto } from '$app/navigation';
 	import {
 		LINK_TYPES,
+		actionPlanParams,
 		LINK_TYPE_PARAM,
 		readLinkType,
-		selectionParams,
 		withParams,
 		type LinkType
 	} from '#lib/utils/scenarioSelection.js';
 
 	let { data } = $props();
+
+	const tableFilterSearch = $derived(
+		filterStateToSearch(
+			$tableFilterStates[tableFilterKey(`/risk-assessments/${page.params.id}/action-plan`)]
+		)
+	);
 
 	const LINK_TYPE_LABELS: Record<LinkType, () => string> = {
 		additional: m.linkTypeAdditional,
@@ -28,11 +36,7 @@
 	const linkType = $derived(readLinkType(page.url.searchParams));
 	// What the action plan is computed from: the scenario selection and the
 	// measure type. The table's own control filters come on top.
-	const planQuery = $derived.by(() => {
-		const params = selectionParams(page.url.searchParams);
-		params.set(LINK_TYPE_PARAM, linkType);
-		return params;
-	});
+	const planQuery = $derived(actionPlanParams(page.url.searchParams));
 
 	function pickLinkType(next: LinkType) {
 		const url = new URL(page.url.href);
@@ -152,7 +156,10 @@
 			<div class="flex gap-2 ml-auto items-center">
 				<Anchor
 					breadcrumbAction="push"
-					href={withParams(`/risk-assessments/${page.params.id}/action-plan/analytics`, planQuery)}
+					href={withParams(
+						withParams(`/risk-assessments/${page.params.id}/action-plan/analytics`, planQuery),
+						tableFilterSearch.slice(1)
+					)}
 					label={m.analytics()}
 					class="btn btn-quiet h-fit"
 					title={m.appliedControlsAnalytics()}

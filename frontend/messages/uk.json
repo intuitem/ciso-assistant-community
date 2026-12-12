@@ -520,7 +520,18 @@
 	"acceptedRiskScenarios": "{count} прийнятий сценарій ризику {s}",
 	"reviewNeeded": "Потрібен перегляд",
 	"ok": "Гаразд",
-	"inconsistenciesFoundComposer": "Знайдено невідповідність {count} {plural} . Для отримання додаткової інформації див.",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Знайдено {count} невідповідність. Для отримання додаткової інформації див.",
+				"countPlural=few": "Знайдено {count} невідповідності. Для отримання додаткової інформації див.",
+				"countPlural=many": "Знайдено {count} невідповідностей. Для отримання додаткової інформації див.",
+				"countPlural=other": "Знайдено {count} невідповідності. Для отримання додаткової інформації див."
+			}
+		}
+	],
 	"current": "Поточний",
 	"residual": "Залишковий",
 	"jumpToRiskAssessment": "Перейти до оцінки ризиків",
