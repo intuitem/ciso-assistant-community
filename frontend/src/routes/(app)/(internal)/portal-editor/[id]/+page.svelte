@@ -11,7 +11,7 @@
 	import { getSidebarVisibleItems } from '#lib/utils/sidebar-config.js';
 	import { urlParamModelVerboseName } from '#lib/utils/crud.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { savedToast, savedToastEnhance } from '#lib/utils/portalActions.js';
+	import { failedToast, savedToast, savedToastEnhance } from '#lib/utils/portalActions.js';
 	import { superForm } from 'sveltekit-superforms';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
@@ -108,6 +108,9 @@
 		dataType: 'json',
 		resetForm: false,
 		invalidateAll: true,
+		onResult: ({ result }) => {
+			if (result.type === 'failure' && result.data?.error) failedToast(toast, result.data.error);
+		},
 		onUpdated: ({ form }) => {
 			if (form.valid) savedToast(toast);
 		}
