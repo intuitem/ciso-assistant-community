@@ -80,6 +80,7 @@ OBJECTS = {
     "tactics": "tactics",
     "techniques": "techniques",
     "cwes": "cwes",
+    "security_advisories": "security-advisories",
     # journeys / portals / presets
     "journeys": "journeys",
     "journey_steps": "journey-steps",
