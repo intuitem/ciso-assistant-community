@@ -4,6 +4,7 @@ behave as before: password reset and user creation."""
 import pytest
 from django.core import mail
 from django.urls import reverse
+from huey.contrib.djhuey import HUEY
 from rest_framework.test import APIClient
 
 from iam.models import User
@@ -25,7 +26,14 @@ def disable_mail(settings):
 # --- password reset ---------------------------------------------------------
 
 
-def test_password_reset_sends_when_configured(settings):
+@pytest.fixture
+def huey_immediate():
+    HUEY.immediate = True
+    yield
+    HUEY.immediate = False
+
+
+def test_password_reset_sends_when_configured(settings, huey_immediate):
     configure_mail(settings)
     User.objects.create_user(email="jane@tests.local", password="pw-not-mailed")
     mail.outbox.clear()
@@ -49,6 +57,14 @@ def test_password_reset_stays_neutral_for_unknown_address(settings):
 
     assert response.status_code == 202
     assert mail.outbox == []
+
+
+def test_password_reset_without_email_is_a_bad_request(settings):
+    configure_mail(settings)
+
+    response = APIClient().post(reverse("password-reset"), {}, format="json")
+
+    assert response.status_code == 400
 
 
 def test_password_reset_reports_missing_mailer(settings):

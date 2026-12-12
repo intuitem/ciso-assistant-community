@@ -1340,7 +1340,7 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
                 "Email delivery failed",
                 recipient=self.email,
                 subject=subject,
-                error=str(error),
+                error=error,
             )
             raise
         logger.info("Email sent successfully", recipient=self.email, subject=subject)
