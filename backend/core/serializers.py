@@ -7876,9 +7876,8 @@ class TerminologyReadSerializer(BaseModelSerializer):
 
 
 class TerminologyWriteSerializer(BaseModelSerializer):
-    # Built-in terminologies are seeded at startup; users may only toggle their
-    # visibility, not rename or otherwise modify them.
-    BUILTIN_EDITABLE_FIELDS = {"is_visible"}
+    # Built-in terminologies are seeded at startup: not renamable, but restylable.
+    BUILTIN_EDITABLE_FIELDS = {"is_visible", "hexcolor", "order"}
     builtin = serializers.BooleanField(read_only=True)
 
     def validate_field_path(self, value):
@@ -7898,6 +7897,12 @@ class TerminologyWriteSerializer(BaseModelSerializer):
                 "This term is in use and cannot move to another field."
             )
         return value
+
+    def update(self, instance, validated_data):
+        new_path = validated_data.get("field_path")
+        if new_path and new_path != instance.field_path:
+            validated_data["order"] = Terminology.next_order(new_path)
+        return super().update(instance, validated_data)
 
     class Meta:
         model = Terminology
