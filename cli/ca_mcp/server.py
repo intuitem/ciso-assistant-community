@@ -381,8 +381,6 @@ ALSO_NEEDS = {
     approve_document.__name__: {actions.CREATE},
     request_document_changes.__name__: {actions.CREATE},
     publish_document.__name__: {actions.CREATE},
-    # the backend checks add_ on the enrich POST
-    enrich_security_advisory.__name__: {actions.CREATE},
     # enriches the advisory it creates
     create_security_advisory.__name__: {actions.UPDATE},
     # the backend checks change_auditpreparation

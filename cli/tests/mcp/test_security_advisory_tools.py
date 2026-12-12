@@ -685,10 +685,7 @@ def test_tool_actions():
         actions.UPDATE,
     }
     assert server.needed_actions("update_security_advisory") == {actions.UPDATE}
-    assert server.needed_actions("enrich_security_advisory") == {
-        actions.UPDATE,
-        actions.CREATE,
-    }
+    assert server.needed_actions("enrich_security_advisory") == {actions.UPDATE}
     assert server.needed_actions("delete_security_advisory") == {actions.DELETE}
 
 
