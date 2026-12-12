@@ -7976,7 +7976,8 @@ class AppliedControl(
 
     def compute_annual_cost(self, daily_rate=None):
         """Annualized cost. Pass daily_rate to skip the per-control GlobalSettings lookup."""
-        if not self.cost:
+        # Legacy rows can hold a non-dict cost (a string from an old import).
+        if not isinstance(self.cost, dict):
             return 0
 
         build_cost = self.cost.get("build", {})
@@ -8015,14 +8016,15 @@ class AppliedControl(
     @property
     def display_cost(self) -> str:
         """Returns a human-readable cost display string"""
-        if not self.cost:
+        # A row imported before the field became a JSON object holds a string.
+        if not isinstance(self.cost, dict):
             return ""
 
         currency = self.cost.get("currency", "")
         string_parts: list[str] = []
 
         for cost_type in ["build", "run"]:
-            if (cost_data := self.cost.get(cost_type)) is None:
+            if not isinstance(cost_data := self.cost.get(cost_type), dict):
                 continue
 
             fixed_cost = cost_data.get("fixed_cost", 0)

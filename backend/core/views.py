@@ -6676,16 +6676,17 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     search_fields = ["name", "description", "ref_id"]
 
     @staticmethod
-    def _extract_cost_field(control, *path):
-        """Helper to safely extract nested cost fields."""
-        value = control.cost
-        if not value:
-            return ""
+    def _extract_cost_field(cost, *path):
+        """A nested value of a cost object, or "" for a legacy non-dict cost.
+
+        Some rows imported before the field became a JSON object still carry the
+        cost as a string, and `.get()` on one raises AttributeError.
+        """
         for key in path:
-            value = value.get(key, "")
-            if not value:
+            if not isinstance(cost, dict):
                 return ""
-        return value
+            cost = cost.get(key)
+        return "" if cost is None else cost
 
     export_config = {
         "fields": {
@@ -6730,41 +6731,43 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             "cost_currency": {
                 "source": "cost",
                 "label": "cost_currency",
-                "format": lambda cost: cost.get("currency", "") if cost else "",
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "currency"
+                ),
             },
             "cost_build_fixed": {
                 "source": "cost",
                 "label": "cost_build_fixed",
-                "format": lambda cost: (
-                    cost.get("build", {}).get("fixed_cost", "") if cost else ""
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "build", "fixed_cost"
                 ),
             },
             "cost_build_people_days": {
                 "source": "cost",
                 "label": "cost_build_people_days",
-                "format": lambda cost: (
-                    cost.get("build", {}).get("people_days", "") if cost else ""
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "build", "people_days"
                 ),
             },
             "cost_run_fixed": {
                 "source": "cost",
                 "label": "cost_run_fixed",
-                "format": lambda cost: (
-                    cost.get("run", {}).get("fixed_cost", "") if cost else ""
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "run", "fixed_cost"
                 ),
             },
             "cost_run_people_days": {
                 "source": "cost",
                 "label": "cost_run_people_days",
-                "format": lambda cost: (
-                    cost.get("run", {}).get("people_days", "") if cost else ""
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "run", "people_days"
                 ),
             },
             "cost_amortization_period": {
                 "source": "cost",
                 "label": "cost_amortization_period",
-                "format": lambda cost: (
-                    cost.get("amortization_period", "") if cost else ""
+                "format": lambda cost: AppliedControlViewSet._extract_cost_field(
+                    cost, "amortization_period"
                 ),
             },
             "owner": {
@@ -8036,7 +8039,7 @@ class ActionPlanBudgetOverview:
     @staticmethod
     def _compute_annual_cost(ctrl, daily_rate):
         """Compute annual cost without per-control GlobalSettings lookup."""
-        if not ctrl.cost:
+        if not isinstance(ctrl.cost, dict):
             return 0
         _f = ActionPlanBudgetOverview._safe_float
         build_cost = ctrl.cost.get("build", {})
@@ -8107,7 +8110,7 @@ class ActionPlanBudgetOverview:
             total_annual_cost += cost
             progress_total += ctrl.progress_field or 0
 
-            if ctrl.cost:
+            if isinstance(ctrl.cost, dict):
                 build_cost = ctrl.cost.get("build", {})
                 run_cost = ctrl.cost.get("run", {})
                 build_fixed_total += _f(build_cost.get("fixed_cost", 0))
