@@ -446,7 +446,9 @@ def headless_password_reset_not_served(request, client, action):
     mail sent through core.mailer, login tokens revoked.
     """
     return JsonResponse(
-        {"error": "Not served here, use /api/iam/password-reset/ instead."},
+        {
+            "error": "Not served here. Start a new reset by sending your email to /api/iam/password-reset/."
+        },
         status=status.HTTP_404_NOT_FOUND,
     )
 

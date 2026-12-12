@@ -69,5 +69,9 @@ def test_a_valid_allauth_key_does_not_change_the_password(client, user):
     response = post(client, "reset", {"key": key, "password": NEW_PASSWORD})
 
     assert response.status_code == 404
+    assert (
+        "Start a new reset by sending your email to /api/iam/password-reset/"
+        in response.json()["error"]
+    )
     user.refresh_from_db()
     assert user.check_password(PASSWORD)
