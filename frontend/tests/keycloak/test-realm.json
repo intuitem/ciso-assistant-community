@@ -389,7 +389,7 @@
 						"attribute.nameformat": "urn:oasis:names:tc:SAML:2.0:attrname-format:uri",
 						"user.attribute": "email",
 						"friendly.name": "email",
-						"attribute.name": "urn:oid:1.2.840.113549.1.9.1"
+						"attribute.name": "urn:oid:0.9.2342.19200300.100.1.3"
 					}
 				},
 				{
