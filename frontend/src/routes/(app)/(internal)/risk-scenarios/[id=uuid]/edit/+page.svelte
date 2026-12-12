@@ -305,6 +305,7 @@
 						optionsEndpoint="vulnerabilities"
 						optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
 						optionsExtraFields={[['folder', 'str']]}
+						optionsLabelField="auto"
 						field="vulnerabilities"
 						portalDropdown
 						label={m.vulnerabilities()}

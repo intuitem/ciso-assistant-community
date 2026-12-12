@@ -163,6 +163,7 @@
 		form={_form}
 		multiple
 		optionsEndpoint="actors?is_third_party=false"
+		lazy
 		optionsLabelField="str"
 		optionsInfoFields={{
 			fields: [{ field: 'type', translate: true }],
@@ -234,6 +235,7 @@
 			form={_form}
 			multiple
 			optionsEndpoint="policies"
+			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
 			field="policies"
@@ -243,6 +245,7 @@
 			form={_form}
 			multiple
 			optionsEndpoint="applied-controls"
+			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
 			optionsInfoFields={{
@@ -256,6 +259,7 @@
 			form={_form}
 			multiple
 			optionsEndpoint="task-templates"
+			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
 			field="task_templates"
@@ -265,6 +269,7 @@
 			form={_form}
 			multiple
 			optionsEndpoint="processings"
+			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
 			field="processings"

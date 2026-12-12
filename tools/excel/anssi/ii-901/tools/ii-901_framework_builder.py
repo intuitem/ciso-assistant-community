@@ -4,7 +4,7 @@
 
 import argparse
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -51,12 +51,13 @@ CONTENT_COLUMNS = [
     "name",
     "description",
     "annotation",
+    "implementation_groups",
 ]
 
 LIBRARY_META_ROWS: tuple[tuple[str, str], ...] = (
     ("type", "library"),
     ("urn", f"urn:intuitem:risk:library:{URN_ROOT}"),
-    ("version", "1"),
+    ("version", "2"),
     ("locale", "fr"),
     ("ref_id", FRAMEWORK_REF_ID),
     ("name", FRAMEWORK_NAME),
@@ -73,7 +74,50 @@ FRAMEWORK_META_ROWS: tuple[tuple[str, str], ...] = (
     ("ref_id", FRAMEWORK_REF_ID),
     ("name", FRAMEWORK_NAME),
     ("description", FRAMEWORK_DESCRIPTION),
+    ("implementation_groups_definition", "implementation_groups"),
 )
+
+IMPLEMENTATION_GROUPS_META_ROWS: tuple[tuple[str, str], ...] = (
+    ("type", "implementation_groups"),
+    ("name", "implementation_groups"),
+)
+
+# Applicability profiles, as set out by article 4 of the instruction.
+IMPLEMENTATION_GROUPS_COLUMNS = ["ref_id", "name", "description"]
+IMPLEMENTATION_GROUPS_ROWS: tuple[tuple[str, str, str], ...] = (
+    (
+        "sens",
+        "SI sensible (entité hors PSSIE)",
+        "Entité publique ou privée, hors administrations de l'État, qui met en œuvre "
+        "un système d'information sensible : titre II et annexe 1 (article 4.1).",
+    ),
+    (
+        "dr",
+        "SI Diffusion Restreinte (entité hors PSSIE)",
+        "Entité publique ou privée, hors administrations de l'État, qui met en œuvre "
+        "un système d'information Diffusion Restreinte : titres II et III et annexe 1 "
+        "(article 4.2).",
+    ),
+    (
+        "etat-dr",
+        "SI Diffusion Restreinte (administration de l'État)",
+        "Administration de l'État qui met en œuvre un système d'information Diffusion "
+        "Restreinte : titre III, en complément de la PSSIE (article 4.2). Le respect "
+        "de la PSSIE vaut conformité au titre II (article 4.1).",
+    ),
+)
+
+# Groups of every row of a top-level section. Titles I and IV hold no rule
+# (definitions, scope, final provisions) and stay visible in every profile.
+# Annex 2 defines the network classes that only title III refers to.
+IMPLEMENTATION_GROUPS_BY_SECTION: dict[str, str] = {
+    "Titre I": "sens,dr,etat-dr",
+    "Titre II": "sens,dr",
+    "Titre III": "dr,etat-dr",
+    "Titre IV": "sens,dr,etat-dr",
+    "Annexe 1": "sens,dr",
+    "Annexe 2": "dr,etat-dr",
+}
 
 SECTION_NAMES_BY_ORDER: tuple[str, ...] = (
     "Politique, organisation, gouvernance",
@@ -152,6 +196,7 @@ class ContentRow:
     description: str | None = None
     last_description_block: TextBlock | None = None
     annotation: str | None = None
+    implementation_groups: str | None = None
 
     def as_tuple(self) -> tuple[str | int | None, ...]:
         return (
@@ -161,6 +206,7 @@ class ContentRow:
             self.name,
             self.description,
             self.annotation,
+            self.implementation_groups,
         )
 
 @dataclass(slots=True)
@@ -1320,6 +1366,25 @@ def shift_depth(rows: Sequence[ContentRow], offset: int) -> list[ContentRow]:
     ]
 
 
+def assign_implementation_groups(rows: Sequence[ContentRow]) -> list[ContentRow]:
+    """Give every row the implementation groups of its top-level section."""
+
+    tagged_rows: list[ContentRow] = []
+    section: str | None = None
+    for row in rows:
+        if row.depth == 1:
+            section = row.ref_id
+        if section not in IMPLEMENTATION_GROUPS_BY_SECTION:
+            raise ValueError(
+                f"No implementation groups for section {section!r} "
+                f"(row {row.ref_id or row.name!r})"
+            )
+        tagged_rows.append(
+            replace(row, implementation_groups=IMPLEMENTATION_GROUPS_BY_SECTION[section])
+        )
+    return tagged_rows
+
+
 # =============================================================================
 # Excel file writing
 # =============================================================================
@@ -1358,6 +1423,7 @@ def write_content_sheet(workbook: Workbook, rows: Sequence[ContentRow]) -> None:
         "D": 55,
         "E": 120,
         "F": 120,
+        "G": 22,
     }
     for column, width in widths.items():
         worksheet.column_dimensions[column].width = width
@@ -1378,6 +1444,25 @@ def write_content_sheet(workbook: Workbook, rows: Sequence[ContentRow]) -> None:
     )
 
 
+def write_implementation_groups_sheets(workbook: Workbook) -> None:
+    """Write the implementation groups definition worksheets."""
+
+    write_key_value_sheet(
+        workbook, "implementation_groups_meta", IMPLEMENTATION_GROUPS_META_ROWS
+    )
+    worksheet = workbook.create_sheet("implementation_groups_content")
+    worksheet.append(IMPLEMENTATION_GROUPS_COLUMNS)
+    for row in IMPLEMENTATION_GROUPS_ROWS:
+        worksheet.append(row)
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True)
+    for column, width in {"A": 16, "B": 55, "C": 120}.items():
+        worksheet.column_dimensions[column].width = width
+    for row in worksheet.iter_rows(min_row=1):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+
 def build_workbook(rows: Sequence[ContentRow], output_path: Path) -> None:
     """Build the complete workbook with metadata and content."""
 
@@ -1388,6 +1473,7 @@ def build_workbook(rows: Sequence[ContentRow], output_path: Path) -> None:
     write_key_value_sheet(workbook, "library_meta", LIBRARY_META_ROWS)
     write_key_value_sheet(workbook, "II-901_meta", FRAMEWORK_META_ROWS)
     write_content_sheet(workbook, rows)
+    write_implementation_groups_sheets(workbook)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(output_path)
@@ -1439,7 +1525,9 @@ def main() -> None:
     attach_footnotes_to_rows(annexe_2_content_rows, footnotes_by_page)
     annexe_2_rows.extend(annexe_2_content_rows)
 
-    rows = [*front_matter_rows, *annexe_1_rows, *annexe_2_rows]
+    rows = assign_implementation_groups(
+        [*front_matter_rows, *annexe_1_rows, *annexe_2_rows]
+    )
     build_workbook(rows, args.output)
     print(f"Wrote {args.output}")
 
