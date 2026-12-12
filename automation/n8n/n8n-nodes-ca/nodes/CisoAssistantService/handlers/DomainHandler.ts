@@ -39,20 +39,10 @@ export class DomainHandler extends BaseResourceHandler {
       "domainDescription",
       "",
     );
-    const additionalFields = this.getParameter<IDataObject>(
-      "additionalFields",
-      {},
-    );
-
-    const body = this.buildBody(
-      {
-        name: domainName,
-        description: domainDescription,
-      },
-      {
-        owner: additionalFields.owner,
-      },
-    );
+    const body = this.buildBody({
+      name: domainName,
+      description: domainDescription,
+    });
 
     return this.createResource(body);
   }
@@ -64,6 +54,10 @@ export class DomainHandler extends BaseResourceHandler {
 
   private async list(): Promise<IDataObject> {
     const folderIdFilter = this.getParameter<string>("folderIdFilter", "");
-    return this.listResources(folderIdFilter);
+    return this.listResources(
+      undefined,
+      undefined,
+      folderIdFilter ? { parent_folder: folderIdFilter } : {},
+    );
   }
 }
