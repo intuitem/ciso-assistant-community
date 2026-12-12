@@ -170,7 +170,9 @@ class PortalWriteSerializer(BaseModelSerializer):
         anonymously, so all of them are checked."""
         if self.context.get("request") is None:
             return
-        kept_snapshots, kept_tokens = _tile_refs(getattr(portal, "content", None))
+        kept_snapshots, kept_tokens = _tile_refs(
+            portal.content if portal is not None else self.context.get("source_content")
+        )
         if "content" in data:
             snapshots, tokens = _tile_refs(data["content"])
             self._require_viewable_targets(
@@ -191,6 +193,7 @@ class PortalWriteSerializer(BaseModelSerializer):
             portal = Portal.objects.select_for_update().filter(pk=instance.pk).first()
             if portal is None:
                 raise NotFound()
+            self._check_object_perm(portal, "change")
             self._check_tile_targets(validated_data, portal)
             return super().update(portal, validated_data)
 

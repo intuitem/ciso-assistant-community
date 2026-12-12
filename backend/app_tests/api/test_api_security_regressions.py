@@ -390,6 +390,20 @@ def test_portal_cannot_publish_stored_foreign_targets(
 
 
 @pytest.mark.django_db
+def test_portal_duplicate_keeps_stored_foreign_targets(settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, tiles, _ = _portal_with_foreign_targets()
+    portal = Portal.objects.create(
+        name="src", folder=fa, content={"sections": [{"items": list(tiles.values())}]}
+    )
+    r = _client(u).post(f"/api/portals/{portal.id}/duplicate/")
+    assert r.status_code == 201
+    clone = Portal.objects.get(pk=r.json()["id"])
+    assert clone.content == portal.content
+    assert not Portal._meta.get_field("is_public").default
+
+
+@pytest.mark.django_db
 def test_portal_publication_is_judged_on_the_stored_row(
     authenticated_client, settings, tmp_path
 ):
