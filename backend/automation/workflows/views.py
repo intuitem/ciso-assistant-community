@@ -30,6 +30,7 @@ from iam.models import Folder, RoleAssignment
 
 from .actions import authorization_folder, required_permissions
 from .engine import (
+    LIVE_TOKEN_STATUSES,
     EngineError,
     abort_token,
     coerce_variable_value,
@@ -393,6 +394,13 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                 {"error": "onlyDraftVersionsAreEditable"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if WorkflowToken.objects.filter(
+            instance__version=version, status=WorkflowToken.Status.ACTIVE
+        ).exists():
+            return Response(
+                {"error": "draftHasRunningSteps"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # Subprocess, event and task handling are cut from v1 (DISABLED_NODE_TYPES
         # / DISABLED_ACTION_TYPES): the engine still runs nodes that seeded/legacy
         # graphs carry, but users may not create or edit them through the API.
@@ -425,8 +433,24 @@ class WorkflowVersionViewSet(WorkflowsFeatureGate, BaseModelViewSet):
                     {"error": "eventNodesUnavailable"},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        unfinished = WorkflowToken.objects.filter(
+            instance__version=version,
+            status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR],
+        )
+        if unfinished.exists() and not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_workflowtoken"),
+            folder=version.folder,
+        ):
+            return Response(
+                {"error": "draftHasUnfinishedRuns"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
-            document = save_graph(version, request.data)
+            with transaction.atomic():
+                for token in {t.instance_id: t for t in unfinished}.values():
+                    abort_token(token)
+                document = save_graph(version, request.data)
         except GraphValidationError as e:
             return Response({"error": e.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(document)

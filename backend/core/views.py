@@ -456,15 +456,19 @@ class NullableChoiceFilter(df.MultipleChoiceFilter):
         has_null = "--" in value
         real_values = [v for v in value if v != "--"]
 
+        unset = Q(**{f"{self.field_name}__isnull": True})
+        # Text choices may also be stored blank.
+        if "__" not in self.field_name and isinstance(
+            qs.model._meta.get_field(self.field_name), models.CharField
+        ):
+            unset |= Q(**{self.field_name: ""})
+
         if has_null and real_values:
             # Both null and specific values: OR condition
-            return qs.filter(
-                Q(**{f"{self.field_name}__isnull": True})
-                | Q(**{f"{self.field_name}__in": real_values})
-            )
+            return qs.filter(unset | Q(**{f"{self.field_name}__in": real_values}))
         elif has_null:
             # Only null values
-            return qs.filter(**{f"{self.field_name}__isnull": True})
+            return qs.filter(unset)
         elif real_values:
             # Only real values - filter by those values
             return qs.filter(**{f"{self.field_name}__in": real_values})
@@ -8193,6 +8197,7 @@ class ActionPlanBudgetOverview:
                         "count": 0,
                         "total": 0.0,
                         "status_breakdown": {},
+                        "priority_breakdown": {},
                     },
                 )
                 bucket["count"] += 1
@@ -8204,6 +8209,11 @@ class ActionPlanBudgetOverview:
                     {"key": sb_key, "status": status_label, "count": 0},
                 )
                 sb_entry["count"] += 1
+                pb_entry = bucket["priority_breakdown"].setdefault(
+                    str(p),
+                    {"key": str(p), "priority": priority_label, "count": 0},
+                )
+                pb_entry["count"] += 1
 
             # top folders — same: key by folder_id so two folders sharing a name don't merge
             folder_key = str(ctrl.folder_id) if ctrl.folder_id else "_unset"
@@ -8226,6 +8236,20 @@ class ActionPlanBudgetOverview:
             bucket["total_display"] = fmt(bucket["total"])
         for bucket in eta_buckets.values():
             bucket["total_display"] = fmt(bucket["total"])
+        # Query params that select each ETA bucket, in the table's date filter format.
+        d30 = (today + timedelta(days=30)).isoformat()
+        d90 = (today + timedelta(days=90)).isoformat()
+        eta_buckets["overdue"]["filter"] = {"eta__lt": today.isoformat()}
+        eta_buckets["due_30d"]["filter"] = {
+            "eta__gte": today.isoformat(),
+            "eta__lte": d30,
+        }
+        eta_buckets["due_90d"]["filter"] = {
+            "eta__gte": (today + timedelta(days=31)).isoformat(),
+            "eta__lte": d90,
+        }
+        eta_buckets["later"]["filter"] = {"eta__gt": d90}
+        eta_buckets["no_eta"]["filter"] = {"eta__isnull": "true"}
 
         top_owners = sorted(
             owner_counts.values(), key=lambda x: x["count"], reverse=True
@@ -8237,6 +8261,10 @@ class ActionPlanBudgetOverview:
                 bucket["status_breakdown"].values(),
                 key=lambda x: x["count"],
                 reverse=True,
+            )
+            bucket["priority_breakdown"] = sorted(
+                bucket["priority_breakdown"].values(),
+                key=lambda x: x["key"],
             )
 
         top_folders = sorted(
