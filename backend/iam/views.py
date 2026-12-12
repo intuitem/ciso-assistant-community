@@ -10,10 +10,11 @@ from django.db import transaction
 from django.db.models import Q, Exists, OuterRef
 from django.db.models.deletion import ProtectedError
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from knox import crypto
 from knox.auth import get_token_model, knox_settings
 from knox.models import AuthToken
@@ -435,6 +436,19 @@ class ResetPasswordConfirmView(views.APIView):
             data={"error": "The link is invalid or has expired."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+
+@csrf_exempt
+def headless_password_reset_not_served(request, client, action):
+    """
+    Stands in for allauth's headless password reset, which knows nothing of the
+    rules PasswordResetView and ResetPasswordConfirmView apply: local users only,
+    mail sent through core.mailer, login tokens revoked.
+    """
+    return JsonResponse(
+        {"error": "Not served here, use /api/iam/password-reset/ instead."},
+        status=status.HTTP_404_NOT_FOUND,
+    )
 
 
 def _revoke_login_tokens(user, keep_digest=None):
