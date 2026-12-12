@@ -134,11 +134,6 @@ cleanup() {
     kill $BACKEND_PID >/dev/null 2>&1
     echo "| backend server stopped"
   fi
-  if [[ -n "$HUEY_PID" ]]; then
-    kill $HUEY_PID >/dev/null 2>&1
-    rm -f "$HUEY_FILE_PATH"
-    echo "| task worker stopped"
-  fi
   if [[ "$KEEP_DATABASE_SNAPSHOT" -ne 1 || ! -f "$DB_DIR/$DB_INIT_NAME" ]]; then
     rm "$DB_DIR/$DB_INIT_NAME"
     echo "| test initial database snapshot deleted"
@@ -287,7 +282,6 @@ export DJANGO_DEBUG=True
 export DJANGO_SUPERUSER_EMAIL=admin@tests.com
 export DJANGO_SUPERUSER_PASSWORD=1234
 export SQLITE_FILE=db/$DB_NAME
-export HUEY_FILE_PATH=$DB_DIR/huey-e2e.db
 # Small pages so pagination-regression.test.ts can reach a second page.
 export PAGINATE_BY=100
 export EMAIL_HOST_USER=tests@tests.com
@@ -322,8 +316,6 @@ else
 fi
 BACKEND_PID=$!
 echo "Test backend server started on port $BACKEND_PORT (PID: $BACKEND_PID)"
-nohup uv run python3 manage.py run_huey -w 1 -k process $(django_args) >/dev/null 2>&1 &
-HUEY_PID=$!
 
 echo "Starting playwright tests"
 export ORIGIN=http://localhost:4173

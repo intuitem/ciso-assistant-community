@@ -85,7 +85,7 @@ test('forgot password process is working properly', async ({
 			email
 	);
 
-	const lastMail = await mailer.getEmailBySubject('CISO Assistant: Password Reset', email);
+	const lastMail = await mailer.getLastEmail();
 	await lastMail.hasResetPasswordEmailDetails();
 	await lastMail.hasEmailRecipient(email);
 

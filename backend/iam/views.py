@@ -13,6 +13,7 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from knox import crypto
 from knox.auth import get_token_model, knox_settings
@@ -35,7 +36,6 @@ from core import mailer
 from core.models import Actor
 from core.utils import RoleCodename
 from .authentication import KnoxTokenAuthentication
-from .tasks import send_password_reset_email
 from .models import (
     Folder,
     PersonalAccessToken,
@@ -333,17 +333,23 @@ class PasswordResetView(views.APIView):
         associated_user = User.objects.filter(email__iexact=email).first()
         if mailer.mailing_enabled():
             if associated_user is not None and associated_user.is_local:
-                # sent from a task so the response time does not reveal the account
                 try:
-                    send_password_reset_email(associated_user.pk)
+                    logger.info(
+                        "Attempting to send password reset email", recipient=email
+                    )
+                    associated_user.mailing(
+                        email_template_name="registration/password_reset_email.html",
+                        subject=_("CISO Assistant: Password Reset"),
+                    )
+                    logger.info(
+                        "Password reset email request processed", recipient=email
+                    )
                 except Exception as e:
                     logger.error(
-                        "Password reset email could not be queued",
+                        "Failed to send password reset email",
                         recipient=email,
                         error=e,
                     )
-                else:
-                    logger.info("Password reset email queued", recipient=email)
             else:
                 # Provide detailed logging about why password reset was not sent
                 if associated_user is None:
