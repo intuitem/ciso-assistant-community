@@ -754,7 +754,8 @@ def _sync_questions_from_data(
     URNs in `protected_urns` (questions) and `protected_choice_urns` (choices)
     are never pruned: deleting either cascades into answers that a decided
     record depends on — a dropped choice silently empties the selection it was
-    part of.
+    part of. A protected question that left the library is flagged `is_removed`
+    instead, so only the responses that answered it still show it.
     """
     # Question, QuestionChoice and QuickFormPage are module globals here: this
     # helper only runs after the module has finished loading.
@@ -785,6 +786,7 @@ def _sync_questions_from_data(
             "weight": q_data.get("weight", 1),
             "required": q_data.get("required", True) is not False,
             "translations": q_data.get("translations"),
+            "is_removed": False,
         }
 
         if q_urn in existing_questions:
@@ -882,12 +884,16 @@ def _sync_questions_from_data(
                     **choice_fields,
                 )
 
-    # Delete questions whose URNs are no longer in the incoming data
-    stale_urns = (
-        set(existing_questions.keys()) - incoming_urns - (protected_urns or set())
-    )
-    if stale_urns:
-        Question.objects.filter(**{owner_field: owner}, urn__in=stale_urns).delete()
+    stale_urns = set(existing_questions.keys()) - incoming_urns
+    kept_urns = stale_urns & (protected_urns or set())
+    if stale_urns - kept_urns:
+        Question.objects.filter(
+            **{owner_field: owner}, urn__in=stale_urns - kept_urns
+        ).delete()
+    if kept_urns:
+        Question.objects.filter(**{owner_field: owner}, urn__in=kept_urns).update(
+            is_removed=True
+        )
 
 
 ########################### Referential objects #########################
@@ -2590,6 +2596,7 @@ class LibraryUpdater:
                             page.get("aggregation")
                         ),
                         "facts": page.get("facts") or [],
+                        "is_removed": False,
                     }
                     page_object, _ = QuickFormPage.objects.update_or_create(
                         quick_form=quick_form,
@@ -2610,8 +2617,8 @@ class LibraryUpdater:
                         protected_choice_urns=decided_choice_urns,
                     )
                 # Dropped pages cascade to their questions and their answers, so a
-                # page a decided response answered is kept instead of pruned: its
-                # record is what the decision was made on.
+                # page a decided response answered is kept and flagged removed
+                # instead of pruned: its record is what the decision was made on.
                 prunable = quick_form.pages.exclude(urn__in=incoming_page_urns)
                 for stale_page in prunable:
                     if decided_question_urns & {
@@ -2622,9 +2629,27 @@ class LibraryUpdater:
                             quick_form=quick_form.urn,
                             page=stale_page.urn,
                         )
+                        _sync_questions_from_data(
+                            stale_page,
+                            {},
+                            protected_urns=decided_question_urns,
+                            protected_choice_urns=decided_choice_urns,
+                        )
+                        stale_page.is_removed = True
+                        stale_page.save(update_fields=["is_removed"])
                         continue
                     stale_page.delete()
 
+                # A blank row would otherwise keep a removed question in a draft,
+                # and in the record it becomes once submitted.
+                removed_draft_rows = Answer.objects.filter(
+                    response__quick_form=quick_form,
+                    response__status=QuickFormResponse.Status.DRAFT,
+                    question__is_removed=True,
+                )
+                removed_draft_rows.exclude(
+                    id__in=removed_draft_rows.filter(Answer.answered_q()).values("id")
+                ).delete()
                 questions = list(
                     Question.objects.filter(
                         page__quick_form=quick_form
@@ -2645,6 +2670,8 @@ class LibraryUpdater:
                     for question in questions:
                         answer = existing_answers.get(question.id)
                         if answer is None:
+                            if question.is_removed:
+                                continue
                             Answer.objects.create(
                                 response=response,
                                 question=question,
@@ -4781,6 +4808,13 @@ class QuickFormPage(ReferentialObjectMixin, I18nObjectMixin):
         verbose_name=_("Quick form"),
     )
     order = models.IntegerField(default=0, verbose_name=_("Order"))
+    is_removed = models.BooleanField(
+        default=False,
+        verbose_name=_("Is removed"),
+        help_text=_(
+            "Dropped from the library but kept for the responses that answered it."
+        ),
+    )
     visibility_expression = models.TextField(
         blank=True,
         null=True,
@@ -4960,6 +4994,13 @@ class Question(AbstractBaseModel, FolderMixin):
     weight = models.IntegerField(default=1, verbose_name=_("Weight"))
     translations = models.JSONField(
         blank=True, null=True, verbose_name=_("Translations")
+    )
+    is_removed = models.BooleanField(
+        default=False,
+        verbose_name=_("Is removed"),
+        help_text=_(
+            "Dropped from the library but kept for the responses that answered it."
+        ),
     )
 
     class Meta:
@@ -12987,13 +13028,50 @@ class QuickFormResponse(
         self.subject_content_type = content_type
         self.subject_object_id = subject_id
 
+    def get_questions(self):
+        """Return the questions this response is made of: those still in the
+        form, and the removed ones it already holds an answer row for.
+
+        A question removed from the library stays in the records that hold it
+        and never reaches the others, whatever their status.
+        """
+        # Subquery, not a join on `given_answers`, to avoid the distinct() it forces.
+        return Question.objects.filter(page__quick_form_id=self.quick_form_id).filter(
+            Q(is_removed=False)
+            | Q(pk__in=Answer.objects.filter(response=self).values("question_id"))
+        )
+
+    def get_pages(self):
+        """Return the pages this response is made of: those still in the form,
+        and the removed ones holding one of its questions."""
+        return (
+            QuickFormPage.objects.filter(quick_form_id=self.quick_form_id)
+            .filter(Q(is_removed=False) | Q(questions__in=self.get_questions()))
+            .distinct()
+        )
+
+    def list_progress(self) -> dict[str, int]:
+        """Return the answered and total question counts of a list row.
+
+        Cheap: page visibility and `depends_on` are ignored, the content endpoint
+        carries the exact figures.
+        """
+        return {
+            "answered_count": self.answers.filter(Answer.answered_q())
+            .distinct()
+            .count(),
+            "total_count": self.get_questions().count(),
+        }
+
     def seed_answers(self) -> None:
-        """One empty Answer per question of the form, like audits do at
+        """One empty Answer per question still in the form, like audits do at
         creation, so progress counting and the renderer see every question."""
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
-            for question in Question.objects.filter(page__quick_form=self.quick_form)
+            for question in Question.objects.filter(
+                page__quick_form=self.quick_form, is_removed=False
+            )
             if question.id not in existing
         ]
         if answers:
@@ -13214,6 +13292,16 @@ class Answer(AbstractBaseModel, FolderMixin):
             | Q(value="")
             | Q(value=[])
             | Q(value={})
+        )
+
+    @staticmethod
+    def answered_q() -> Q:
+        """Answered in any form: a value, a selected choice or an attachment.
+        Use with `.distinct()`, the last two join to many rows."""
+        return (
+            ~Answer.empty_value_q()
+            | Q(selected_choices__isnull=False)
+            | Q(attachments__isnull=False)
         )
 
     def __str__(self) -> str:

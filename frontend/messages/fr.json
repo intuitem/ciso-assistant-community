@@ -1051,7 +1051,16 @@
 	"acceptedRiskScenarios": "{count} scénario{s} de risque accepté{s}",
 	"reviewNeeded": "Révision nécessaire",
 	"ok": "Approuvé",
-	"inconsistenciesFoundComposer": "Il y a {count} incohérence{plural}. Pour plus de détail, vérifiez",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Il y a {count} incohérence. Pour plus de détail, vérifiez",
+				"countPlural=other": "Il y a {count} incohérences. Pour plus de détail, vérifiez"
+			}
+		}
+	],
 	"current": "Actuel",
 	"residual": "Résiduel",
 	"jumpToRiskAssessment": "Passer à l'évaluation des risques",
@@ -3963,9 +3972,11 @@
 	"dueIn90Days": "Échéance dans 90 jours",
 	"laterDue": "Plus tard",
 	"noEtaSet": "Sans échéance",
+	"etaSet": "Échéance définie",
 	"topOwners": "Principaux responsables",
 	"topDomains": "Principaux domaines",
 	"analyticsFilteredHint": "Les analyses reflètent les filtres appliqués au tableau.",
+	"analyticsDrillHint": "Cliquez sur un segment, un responsable ou un domaine pour filtrer. Les filtres sont conservés dans le tableau.",
 	"noAnalyticsData": "Aucune donnée disponible pour les filtres actuels.",
 	"backToList": "Retour à la liste",
 	"annualCostDisplay": "Coût annuel",
