@@ -239,15 +239,31 @@ for administration: users, user groups, roles, domains, settings or tokens.
 
 #### Microsoft Copilot Studio
 
-1. On your agent, go to **Tools** > **Add a tool** > **New tool** > **Model
+Copilot Studio is a separate app from Microsoft 365 Copilot, at
+[copilotstudio.microsoft.com](https://copilotstudio.microsoft.com). Its Power
+Platform environment needs **Copilot Credits** allocated to it, or agents
+cannot answer.
+
+1. Create an agent, or open an existing one.
+2. On your agent, go to **Tools** > **Add a tool** > **New tool** > **Model
    Context Protocol**.
-2. Enter the server name, a precise description, and the URL ending in `/mcp`.
-3. For authentication, choose **OAuth 2.0**, type **Dynamic discovery**.
-4. Create the connection. A browser window opens on CISO Assistant. Sign in,
-   then click **Authorize**.
+3. Enter the server name, a precise description, and the URL ending in `/mcp`.
+   The agent uses the description to decide when to call CISO Assistant.
+4. For authentication, choose **OAuth 2.0**, type **Dynamic discovery**, then
+   click **Create**.
+5. Create the connection. A browser window opens on CISO Assistant. Sign in,
+   choose what the app may do, then click **Authorize**.
+6. The **Edit tool** window lists the CISO Assistant tools. Click **Done**.
+7. Try it in the agent's **Preview** tab, for example: "List my domains".
 
 The app shows up as **Credential Manager** on the consent page and in
-**Connected apps**. That's the name Copilot Studio registers with.
+**Connected apps**. That's the name Copilot Studio registers with. With
+authentication set to **End user account**, each user of the agent signs in
+with their own CISO Assistant account, and sees only what their rights allow.
+
+After an upgrade that adds, removes or renames tools, Copilot Studio can take
+12 to 24 hours to show the new list. To see it sooner, remove the tool from the
+agent and add it again.
 
 Copilot Studio runs in Microsoft's cloud, so it must reach your instance over
 HTTPS from the internet. See [Making it reachable](mcp.md#making-it-reachable).
