@@ -271,18 +271,36 @@ class TestOIDCEmailVerification:
         assert exc.value.code == "ssoEmailVerificationClaimMissing"
         sociallogin.connect.assert_not_called()
 
-    def test_trust_switch_keeps_the_username_fallback(self):
+    @pytest.mark.parametrize("claim", ["preferred_username", "upn"])
+    def test_trust_switch_keeps_the_username_fallback(self, claim):
         # Entra ID: no verification claim, no email claim, the UPN is the address
         user = User.objects.create_user(email="alice@example.com", password="pw")
         _make_sso_settings(trust_unverified_email=True)
         sociallogin = FakeSocialLogin(
-            extra_data={"id_token": {"preferred_username": "alice@example.com"}}
+            extra_data={"id_token": {claim: "alice@example.com"}}
         )
         request = RequestFactory().get("/")
 
         SocialAccountAdapter().pre_social_login(request, sociallogin)
 
         sociallogin.connect.assert_called_once_with(request, user)
+
+    @pytest.mark.parametrize(
+        "extra_data",
+        [
+            {"attributes": {"email": "alice@example.com"}},
+            {"contact": "alice@example.com"},
+        ],
+        ids=["nested-email", "any-at-string"],
+    )
+    def test_guessed_claims_are_never_read_as_the_email(self, extra_data):
+        User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings(trust_unverified_email=True)
+        sociallogin = FakeSocialLogin(extra_data=extra_data)
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        sociallogin.connect.assert_not_called()
 
     def test_missing_claim_is_refused_by_default(self):
         User.objects.create_user(email="alice@example.com", password="pw")

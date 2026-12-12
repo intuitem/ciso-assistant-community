@@ -1412,6 +1412,8 @@
 	"nameIDEncrypted": "Nom ID chiffré",
 	"rejectDeprecatedAlgorithm": "Rejeter les algorithmes obsolètes",
 	"rejectIdPInitiatedSSO": "Rejeter le SSO initié par l'IdP",
+	"samlTrustNameIdAsEmail": "Utiliser le NameID comme adresse e-mail quel que soit son format",
+	"samlTrustNameIdAsEmailHelpText": "Un NameID au format emailAddress est toujours rapproché des comptes utilisateurs par leur adresse e-mail. Activez cette option lorsque votre fournisseur d'identité transmet l'adresse e-mail dans un NameID d'un autre format (unspecified, persistent…). Les utilisateurs ne doivent pas pouvoir choisir eux-mêmes leur NameID. Sinon, laissez-la désactivée et renseignez plutôt l'attribut e-mail.",
 	"signatureAlgorithm": "Algorithme de signature",
 	"wantAssertionSigned": "Exiger que l'affirmation soit signée",
 	"wantAssertionEncrypted": "Exiger que l'affirmation soit chiffrée",

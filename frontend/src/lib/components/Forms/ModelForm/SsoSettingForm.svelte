@@ -453,6 +453,13 @@
 						label={m.rejectIdPInitiatedSSO()}
 						disabled={!data.is_enabled}
 					/>
+					<Checkbox
+						{form}
+						field="trust_name_id_as_email"
+						label={m.samlTrustNameIdAsEmail()}
+						helpText={m.samlTrustNameIdAsEmailHelpText()}
+						disabled={!data.is_enabled}
+					/>
 					<TextField
 						{form}
 						field="signature_algorithm"
