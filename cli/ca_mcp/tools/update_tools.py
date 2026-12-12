@@ -8,6 +8,7 @@ from ..client import (
     fetch_all_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_asset_id,
     resolve_asset_class_id,
     resolve_risk_scenario_id,
@@ -81,9 +82,9 @@ async def update_asset(
     sec_integrity_enabled: bool = None,
     sec_availability: int = None,
     sec_availability_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     asset_class: str = None,
     sec_proof: int = None,
     sec_proof_enabled: bool = None,
@@ -107,9 +108,9 @@ async def update_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Update asset properties
 
@@ -832,7 +833,7 @@ async def update_risk_assessment(
     version: str = None,
     ref_id: str = None,
     status: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
     eta: str = None,
     due_date: str = None,
 ) -> str:

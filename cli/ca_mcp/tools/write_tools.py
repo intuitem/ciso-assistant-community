@@ -11,6 +11,7 @@ from ..client import (
     get_paginated_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_ebios_rm_study_id,
     resolve_folder_id,
     resolve_perimeter_id,
@@ -373,9 +374,9 @@ async def create_asset(
     sec_privacy_enabled: bool = None,
     sec_safety: int = None,
     sec_safety_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     cap_confidentiality: int = None,
     cap_confidentiality_enabled: bool = None,
     cap_integrity: int = None,
@@ -390,9 +391,9 @@ async def create_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Create asset in folder
 
@@ -648,7 +649,7 @@ async def create_risk_assessment(
     status: str = "planned",
     folder_id: str = None,
     ebios_rm_study_id: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
     language: str = None,
 ) -> str:
     """Create risk assessment with risk matrix and perimeter
