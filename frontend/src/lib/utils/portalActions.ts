@@ -17,7 +17,7 @@ export const confirmDeleteForm = (modalStore: ModalStore, e: MouseEvent, name: s
 	});
 };
 type EnhanceArgs = {
-	result: { type: string };
+	result: { type: string; data?: { error?: unknown } };
 	update: (opts?: { reset?: boolean }) => Promise<void>;
 };
 
@@ -32,11 +32,25 @@ export const onActivateKey = (handler: () => void) => (e: KeyboardEvent) => {
 export const savedToast = (toast: Toast) =>
 	toast.trigger({ message: m.saved(), background: 'preset-filled-success-500' });
 
-// use:enhance factory that fires a "saved" toast only when the action actually succeeds.
+// The first message of the backend error body an action passes back as `error`.
+const failureMessage = (error: unknown) => {
+	try {
+		const first = Object.values(JSON.parse(String(error)))[0];
+		return String(Array.isArray(first) ? first[0] : first);
+	} catch {
+		return m.error();
+	}
+};
+
+export const failedToast = (toast: Toast, error: unknown) =>
+	toast.trigger({ message: failureMessage(error), background: 'preset-filled-error-500' });
+
+// use:enhance factory: a "saved" toast when the action succeeds, the backend's reason when it fails.
 export const savedToastEnhance =
 	(toast: Toast, opts?: { reset?: boolean }) =>
 	() =>
 	async ({ result, update }: EnhanceArgs) => {
 		await update({ ...opts, navigate: false });
 		if (result.type === 'success') savedToast(toast);
+		else if (result.type === 'failure') failedToast(toast, result.data?.error);
 	};

@@ -123,8 +123,10 @@ class PortalWriteSerializer(BaseModelSerializer):
         `stored` content may have been deleted since: those serve nothing, so they are
         not held against the caller. A target the caller adds must exist and be readable."""
         referenced = model.objects.filter(**{f"{field}__in": refs})
-        readable = referenced.filter(id__in=self._viewable_ids(model)).count()
-        return readable != (referenced.count() if stored else len(refs))
+        viewable = self._viewable_ids(model)
+        if stored:
+            return referenced.exclude(id__in=viewable).exists()
+        return referenced.filter(id__in=viewable).count() != len(refs)
 
     def _require_viewable_targets(self, snapshots, tokens, stored=False):
         snapshot_ids = set()
