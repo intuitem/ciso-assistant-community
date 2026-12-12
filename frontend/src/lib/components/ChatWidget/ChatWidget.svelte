@@ -8,6 +8,7 @@
 	import { formatDate } from '#lib/utils/datetime.js';
 	import type { ChatMessage } from './types';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import WidgetRenderer from './widgets/WidgetRenderer.svelte';
 	import {
 		getView,
 		getMessages,
@@ -227,6 +228,9 @@
 					<MarkdownRenderer content={message.content} />
 				</div>
 			{/if}
+			{#each message.widgets ?? [] as widget}
+				<WidgetRenderer {widget} />
+			{/each}
 			{#if message.pendingAction}
 				{@render pendingActionCard(message)}
 			{/if}

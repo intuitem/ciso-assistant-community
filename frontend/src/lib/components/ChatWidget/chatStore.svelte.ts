@@ -4,12 +4,19 @@ import type {
 	ChatView,
 	PendingAction,
 	PendingAttachment,
-	SuggestedAction
+	SuggestedAction,
+	WidgetQuery
 } from './types';
 import { browser } from '$app/env';
 import { m } from '#paraglide/messages.js';
 import { getLocale } from '#paraglide/runtime.js';
 import { formatDate } from '#lib/utils/datetime.js';
+import {
+	isPlatformAnswer,
+	parseWidget,
+	widgetQueryFromRefs,
+	widgetsFromRefs
+} from './widgets/payload';
 
 const CHAT_API = '/fe-api/chat';
 const STORAGE_KEY = 'ciso-chat-state';
@@ -274,6 +281,7 @@ export async function uploadAttachment(file: File) {
 async function streamResponse(
 	userMessage: string,
 	documentIds: string[] = [],
+	widgetQuery?: WidgetQuery,
 	rehearsal?: RehearsalStart
 ) {
 	isTyping = true;
@@ -297,6 +305,7 @@ async function streamResponse(
 				content: userMessage,
 				...(currentPageContext && { page_context: currentPageContext }),
 				...(documentIds.length && { document_ids: documentIds }),
+				...(widgetQuery && { widget_query: widgetQuery }),
 				...(rehearsal && { rehearsal })
 			}),
 			signal: abortController.signal
@@ -394,6 +403,13 @@ async function streamResponse(
 						if (data.url) {
 							const { goto } = await import('#lib/utils/breadcrumbs.js');
 							goto(data.url, { label: '', breadcrumbAction: 'push' });
+						}
+					} else if (data.type === 'widget') {
+						const msg = messages.find((m) => m.id === assistantMessageId);
+						const widget = parseWidget(data);
+						if (msg && widget) {
+							msg.widgets = [...(msg.widgets ?? []), widget];
+							messages = [...messages];
 						}
 					} else if (data.type === 'pending_choice') {
 						const msg = messages.find((m) => m.id === assistantMessageId);
@@ -608,6 +624,24 @@ export function sendMessage(text: string) {
 	streamResponse(content, attachment ? [attachment.id] : []);
 }
 
+/**
+ * Run a widget's own query again, narrowed to a bar or moved to another page.
+ * `label` is what the click means, shown as the user's message; the backend
+ * answers from `query` alone, without the model.
+ */
+export function sendWidgetQuery(label: string, query: WidgetQuery) {
+	if (isTyping || typeof query.model !== 'string') return;
+	messages.push({
+		id: generateId(),
+		role: 'user',
+		content: label,
+		timestamp: new Date(),
+		widgetQuery: query
+	});
+	saveState();
+	streamResponse(label, [], query);
+}
+
 /** The coach on one requirement, or the mock auditor on a list of questions. */
 export type RehearsalStart =
 	| { persona: 'coach'; requirement_assessment: string }
@@ -627,7 +661,7 @@ export function startRehearsal(start: RehearsalStart, text: string) {
 	rehearsalStart = { start, id };
 	messages.push({ id, role: 'user', content: text, timestamp: new Date() });
 	saveState();
-	streamResponse(text, [], start);
+	streamResponse(text, [], undefined, start);
 }
 
 export function retryLastMessage() {
@@ -642,10 +676,12 @@ export function retryLastMessage() {
 	if (rehearsalStart?.id === lastUserMsg.id) {
 		messages.push(lastUserMsg);
 		saveState();
-		streamResponse(lastUserMsg.content, [], rehearsalStart.start);
+		streamResponse(lastUserMsg.content, [], undefined, rehearsalStart.start);
 		return;
 	}
-	sendMessage(lastUserMsg.content);
+	// Re-send: a click on a widget runs its query again, not its label as a question
+	if (lastUserMsg.widgetQuery) sendWidgetQuery(lastUserMsg.content, lastUserMsg.widgetQuery);
+	else sendMessage(lastUserMsg.content);
 }
 
 export async function copyToClipboard(text: string): Promise<boolean> {
@@ -986,13 +1022,18 @@ export async function switchToSession(targetSessionId: string) {
 		const res = await fetch(`${CHAT_API}/sessions/${targetSessionId}`);
 		if (!res.ok) return;
 		const data = await res.json();
-		const loadedMessages: ChatMessage[] = (data.messages ?? []).map((msg: any) => ({
-			id: msg.id,
-			role: msg.role as 'user' | 'assistant',
-			content: msg.content,
-			timestamp: new Date(msg.created_at),
-			contextRefs: msg.context_refs
-		}));
+		const loadedMessages: ChatMessage[] = (data.messages ?? []).map((msg: any) => {
+			const widgetQuery = msg.role === 'user' ? widgetQueryFromRefs(msg.context_refs) : undefined;
+			return {
+				id: msg.id,
+				role: msg.role as 'user' | 'assistant',
+				content: isPlatformAnswer(msg.context_refs) ? '' : msg.content,
+				timestamp: new Date(msg.created_at),
+				contextRefs: msg.context_refs,
+				widgets: widgetsFromRefs(msg.context_refs),
+				...(widgetQuery && { widgetQuery })
+			};
+		});
 		messages = loadedMessages.length > 0 ? loadedMessages : [getWelcomeMessage()];
 	} catch {
 		messages = [getWelcomeMessage()];

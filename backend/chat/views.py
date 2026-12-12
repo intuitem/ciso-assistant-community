@@ -60,6 +60,171 @@ from .serializers import (
 
 logger = structlog.get_logger(__name__)
 
+# Appended when the UI already renders the queries' results as widgets (widgets.py)
+_WIDGET_DIRECTIVES = (
+    "The counts, breakdowns and listed items, with links, are already displayed "
+    "in the UI.\n"
+    "YOUR RESPONSE MUST:\n"
+    "- Answer the question in 1-3 sentences.\n"
+    "YOUR RESPONSE MUST NOT:\n"
+    "- List the items or repeat what the UI shows.\n"
+    "- Count or tally the items yourself. Quote a number only when the "
+    "data already contains it.\n"
+    "- Generate links or URLs. Name an item only when the answer needs it, "
+    "as plain text."
+)
+
+
+def _compact_session(session, llm) -> None:
+    """Fold fallen-off turns into the session summary; failures retry next turn."""
+    try:
+        if CHAT_SESSION_SUMMARY_ASYNC:
+            from .tasks import update_session_summary
+
+            update_session_summary(str(session.pk))
+        else:
+            update_summary_for_session(session, llm)
+    except Exception as e:
+        logger.warning(
+            "summary_compaction_failed",
+            session_id=str(session.pk),
+            error=str(e),
+        )
+
+
+def _platform_answer_response(
+    session, llm, widgets, transcript, context_refs, tool_observation
+) -> StreamingHttpResponse:
+    """Answer with widgets alone: the data is the answer, no model call."""
+
+    def stream():
+        try:
+            for widget in widgets:
+                widget_data = json.dumps({"type": "widget", **widget})
+                yield f"data: {widget_data}\n\n"
+            ChatMessage.objects.create(
+                session=session,
+                role=ChatMessage.Role.ASSISTANT,
+                content=transcript,
+                context_refs=context_refs,
+                tool_observation=tool_observation,
+            )
+            logger.info(
+                "platform_answer_complete",
+                widgets=[widget["kind"] for widget in widgets],
+            )
+            done_data = json.dumps({"type": "done", "context_refs": context_refs})
+            yield f"data: {done_data}\n\n"
+            # after 'done' is flushed, as for model answers
+            _compact_session(session, llm)
+        except Exception as e:
+            logger.error("Chat platform answer error: %s", e)
+            error_msg = "Sorry, I encountered an error. Please try again."
+            ChatMessage.objects.create(
+                session=session,
+                role=ChatMessage.Role.ASSISTANT,
+                content=error_msg,
+            )
+            error_data = json.dumps({"type": "error", "content": error_msg})
+            yield f"data: {error_data}\n\n"
+
+    response = StreamingHttpResponse(stream(), content_type="text/event-stream")
+    response["Cache-Control"] = "no-cache"
+    response["X-Accel-Buffering"] = "no"
+    return response
+
+
+def _query_context_refs(query_result: dict, arguments: dict) -> list[dict]:
+    """The listed objects and the paging state of a query, as context refs."""
+    url_slug = query_result.get("url_slug", "")
+    refs = [
+        {
+            "type": query_result["model_name"],
+            "id": obj.get("id", ""),
+            "name": obj.get("name", ""),
+            "url": f"/{url_slug}/{obj.get('id', '')}",
+            "source": "orm_query",
+        }
+        for obj in query_result.get("objects", [])
+    ]
+    # Save query metadata for follow-up (next page, etc.)
+    refs.append(
+        {
+            "source": "query_meta",
+            "model": arguments.get("model"),
+            "domain": arguments.get("domain"),
+            "page": query_result.get("page", 1),
+            "total_pages": query_result.get("total_pages", 1),
+            "total_count": query_result.get("total_count", 0),
+        }
+    )
+    return refs
+
+
+def _widget_query_response(session, llm, scope, widget_query: dict):
+    """
+    A widget running its own query again, narrowed to a bar or moved to a page.
+
+    No model is involved: the arguments are the widget's, the rows are the
+    caller's to read (ReadScope), and the answer is widgets again.
+    """
+    from .memory import build_replay_payload
+    from .orm_query import format_query_result
+    from .page_context import ParsedContext
+    from .tools import MODEL_MAP, dispatch_tool_call
+    from .widget_data import PAGE_KEY, PARENT_KEY
+    from .widgets import (
+        PLATFORM_ANSWER_SOURCE,
+        empty_widget,
+        platform_transcript,
+        widget_refs,
+        widgets_from_query_result,
+    )
+
+    arguments = {**widget_query, "action": "list"}
+    parent = arguments.pop(PARENT_KEY, None)
+    # the page the widget was built on, not the one the user has moved to
+    parsed_context = None
+    if (
+        isinstance(parent, list)
+        and len(parent) == 2
+        and parent[0] in MODEL_MAP
+        and isinstance(parent[1], str)
+    ):
+        parsed_context = ParsedContext(
+            model_key=parent[0], object_id=parent[1], page_type="detail"
+        )
+
+    query_result = dispatch_tool_call(
+        "query_objects", arguments, scope, parsed_context
+    ) or {
+        "model_name": "",
+        "display_name": "",
+        "url_slug": "",
+        "total_count": 0,
+        "objects": [],
+    }
+    widgets = widgets_from_query_result(query_result)
+    if PAGE_KEY in widget_query:
+        # a page button asks for other rows: the cards above them stay as shown
+        widgets = [widget for widget in widgets if widget["kind"] == "object_table"]
+    widgets = widgets or [empty_widget(query_result)]
+    context_refs = [
+        *widget_refs(widgets),
+        *_query_context_refs(query_result, arguments),
+        {"source": PLATFORM_ANSWER_SOURCE},
+    ]
+    return _platform_answer_response(
+        session,
+        llm,
+        widgets,
+        platform_transcript(query_result),
+        context_refs,
+        build_replay_payload(
+            "query_objects", arguments, format_query_result(query_result)
+        ),
+    )
+
 
 def _sanitize_user_input(text: str) -> str:
     """
@@ -159,11 +324,20 @@ class ChatSessionViewSet(BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-        # Save user message
+        # Save user message. A click on a widget keeps the query it ran next to
+        # its label, so a reopened session can run it again (retry).
+        from .widgets import WIDGET_QUERY_SOURCE
+
+        widget_query = serializer.validated_data.get("widget_query")
         ChatMessage.objects.create(
             session=session,
             role=ChatMessage.Role.USER,
             content=user_content,
+            context_refs=(
+                [{"source": WIDGET_QUERY_SOURCE, "query": widget_query}]
+                if widget_query
+                else []
+            ),
         )
 
         # Auto-set title from first message
@@ -188,8 +362,16 @@ class ChatSessionViewSet(BaseModelViewSet):
         )
 
         from .scoping import ReadScope
+        from .widgets import (
+            PLATFORM_ANSWER_SOURCE,
+            platform_transcript,
+            widget_refs,
+            widgets_from_query_result,
+        )
 
         scope = ReadScope(request.user)
+        if widget_query:
+            return _widget_query_response(session, get_llm(), scope, widget_query)
         context_refs = []
         context = ""
         enrichment = ""
@@ -483,6 +665,8 @@ class ChatSessionViewSet(BaseModelViewSet):
         creation_proposal = None
         # platform-authored response constraints, kept out of the context
         response_directives = ""
+        # what the UI renders from the query result (see widgets.py)
+        widgets: list[dict] = []
 
         if query_result and query_result.get("type") == "propose_create":
             # Creation proposal — don't execute, let the user confirm via UI
@@ -546,11 +730,15 @@ class ChatSessionViewSet(BaseModelViewSet):
                 }
             )
         elif query_result and query_result.get("type") == "multi_query":
+            widgets = widgets_from_query_result(query_result)
             response_directives = (
                 "Multiple queries were executed to answer the question. "
                 "Present ALL results to the user in a clear, structured way. "
                 "Do NOT hallucinate additional information."
             )
+            if widgets:
+                response_directives += "\n" + _WIDGET_DIRECTIVES
+            context_refs.extend(widget_refs(widgets))
             parts = []
             for i, sub in enumerate(query_result.get("results", []), 1):
                 parts.append(f"--- Query {i}: {sub.get('display_name', '')} ---")
@@ -563,8 +751,32 @@ class ChatSessionViewSet(BaseModelViewSet):
                 "When citing requirements, always include the framework name and reference ID. "
                 "Do NOT hallucinate additional information beyond what is provided."
             )
+            widgets = widgets_from_query_result(query_result)
+            if widgets:
+                # The card carries the figures. Given them, a small model swaps
+                # the two directions; told only to leave them out, it says they
+                # cannot be determined. So the card is named as the answer.
+                coverage_card = (
+                    "A card displayed right below your answer already tells the user "
+                    "how much each framework covers of the other, with exact figures. "
+                    "Do NOT state, estimate or compute coverage figures or percentages, "
+                    "and do NOT say that the coverage is unknown or cannot be determined. "
+                )
+                if query_result.get("action") == "compare_frameworks":
+                    response_directives = (
+                        "The context data comes from the frameworks knowledge base. "
+                        + coverage_card
+                        + "Answer in 2 sentences at most: name the main topics the two "
+                        "frameworks have in common, using only the context data."
+                    )
+                else:
+                    # a mapping lookup is still answered from its data: the
+                    # card only takes the figures off the model's hands
+                    response_directives += " " + coverage_card.strip()
+            context_refs.extend(widget_refs(widgets))
             context = query_result.get("text", "No results found.")
         elif query_result:
+            widgets = widgets_from_query_result(query_result)
             response_directives = (
                 "The context data comes from a database query. "
                 "Present ONLY this data to the user. Use the total_count as the authoritative count. "
@@ -575,29 +787,23 @@ class ChatSessionViewSet(BaseModelViewSet):
                 "you MUST preserve these links exactly as-is in your response so the user "
                 "can click them. Do NOT rewrite, shorten, or remove the links."
             )
+            context_refs.extend(widget_refs(widgets))
             context = format_query_result(query_result)
-            url_slug = query_result.get("url_slug", "")
-            for obj in query_result.get("objects", []):
-                context_refs.append(
-                    {
-                        "type": query_result["model_name"],
-                        "id": obj.get("id", ""),
-                        "name": obj.get("name", ""),
-                        "url": f"/{url_slug}/{obj.get('id', '')}",
-                        "source": "orm_query",
-                    }
-                )
-            # Save query metadata for follow-up (next page, etc.)
-            context_refs.append(
-                {
-                    "source": "query_meta",
-                    "model": tool_response.get("arguments", {}).get("model"),
-                    "domain": tool_response.get("arguments", {}).get("domain"),
-                    "page": query_result.get("page", 1),
-                    "total_pages": query_result.get("total_pages", 1),
-                    "total_count": query_result.get("total_count", 0),
-                }
+            context_refs.extend(
+                _query_context_refs(query_result, tool_response.get("arguments", {}))
             )
+            if widgets:
+                # One query, fully rendered: a model would only retype the
+                # numbers, and small ones get them wrong.
+                context_refs.append({"source": PLATFORM_ANSWER_SOURCE})
+                return _platform_answer_response(
+                    session,
+                    llm,
+                    widgets,
+                    platform_transcript(query_result),
+                    context_refs,
+                    tool_observation_payload,
+                )
         else:
             # Page enrichment doubles as the signal for whether we already have
             # something to say about this page (see the auto-attach fallback).
@@ -861,6 +1067,12 @@ class ChatSessionViewSet(BaseModelViewSet):
                         )
                     yield f"data: {action_data}\n\n"
 
+                # Widgets go out before the first token: the data is on screen
+                # while the model is still writing its comment.
+                for widget in widgets:
+                    widget_data = json.dumps({"type": "widget", **widget})
+                    yield f"data: {widget_data}\n\n"
+
                 t_stream = time.time()
                 t_first_token = None
                 t_first_content = None
@@ -926,19 +1138,7 @@ class ChatSessionViewSet(BaseModelViewSet):
                 yield f"data: {done_data}\n\n"
 
                 # Compaction runs after 'done' flushed; failures retried next turn
-                try:
-                    if CHAT_SESSION_SUMMARY_ASYNC:
-                        from .tasks import update_session_summary
-
-                        update_session_summary(str(session.pk))
-                    else:
-                        update_summary_for_session(session, llm)
-                except Exception as e:
-                    logger.warning(
-                        "summary_compaction_failed",
-                        session_id=str(session.pk),
-                        error=str(e),
-                    )
+                _compact_session(session, llm)
 
             except Exception as e:
                 logger.error("Chat stream error: %s", e)

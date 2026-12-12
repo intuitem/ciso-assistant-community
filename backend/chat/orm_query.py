@@ -9,6 +9,7 @@ natural language understanding in any language.
 
 import structlog
 from datetime import timedelta
+from typing import Any, NamedTuple
 
 from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist, FieldError
@@ -20,6 +21,7 @@ from .risk_levels import (
     known_level_names,
     level_label,
     matrices_for_scenarios,
+    resolve_labels_by_matrix,
     resolve_levels_by_matrix,
 )
 
@@ -31,27 +33,20 @@ LIST_PAGE_SIZE = 20
 SUMMARY_THRESHOLD = 30
 
 
-def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | None:
-    """
-    Execute a structured query from tool call arguments.
+class _Query(NamedTuple):
+    """The filtered, permission-scoped queryset of a tool call, before paging."""
 
-    arguments keys:
-        model (required): e.g. "applied_control", "asset", "risk_scenario"
-        action (required): "list", "count", "summary"
-        domain: folder/domain name filter
-        status, treatment, result: status-like filters
-        priority, category, effort, severity: categorization filters
-        risk_level, risk_level_scope: risk scenario rating filters
-        date_filter: "overdue", "due_this_month", "expiring_this_month", "created_recently"
-        search: text search in name/description/ref_id
-        page: page number (default 1)
+    qs: Any
+    model_class: Any
+    model_name: str
+    display_name: str
+    url_slug: str
+    filters_applied: list[str]
 
-    scope: ReadScope — every row returned is one the user could read via the API.
 
-    parsed_context: optional ParsedContext from page_context.py — when provided,
-        queries are auto-scoped to the parent object (e.g., risk scenarios for
-        a specific risk assessment).
-    """
+def _filtered_query(arguments: dict, scope, parsed_context=None):
+    """Resolve the arguments' filters: a _Query, or the result dict that
+    explains why a filter matched nothing, or None for an unknown model."""
     from .tools import MODEL_MAP, PARENT_CHILD_MAP
 
     model_key = arguments.get("model")
@@ -218,9 +213,16 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
         level_field = LEVEL_FIELDS.get(level_scope, "current_level")
         terms = _as_list(risk_level)
         matrices = matrices_for_scenarios(qs)
+        # a bar of a breakdown names a label as displayed: it selects that
+        # label alone, where a term of the user is matched loosely
+        resolve = (
+            resolve_labels_by_matrix
+            if arguments.get("risk_level_exact") is True
+            else resolve_levels_by_matrix
+        )
         per_matrix: dict[str, set[int]] = {}
         for term in terms:
-            for matrix_id, levels in resolve_levels_by_matrix(term, matrices).items():
+            for matrix_id, levels in resolve(term, matrices).items():
                 per_matrix.setdefault(matrix_id, set()).update(levels)
         wanted = " or ".join(str(t) for t in terms)
         if per_matrix:
@@ -362,6 +364,46 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
                 qs = matched
                 filters_applied.append(f"search = '{search}'")
 
+    return _Query(qs, model_class, model_name, display_name, url_slug, filters_applied)
+
+
+def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | None:
+    """
+    Execute a structured query from tool call arguments.
+
+    arguments keys:
+        model (required): e.g. "applied_control", "asset", "risk_scenario"
+        action (required): "list", "count", "summary"
+        domain: folder/domain name filter
+        status, treatment, result: status-like filters
+        priority, category, effort, severity: categorization filters
+        risk_level, risk_level_scope: risk scenario rating filters
+        date_filter: "overdue", "due_this_month", "expiring_this_month", "created_recently"
+        search: text search in name/description/ref_id
+        page: page number (default 1)
+
+    scope: ReadScope — every row returned is one the user could read via the API.
+
+    parsed_context: optional ParsedContext from page_context.py — when provided,
+        queries are auto-scoped to the parent object (e.g., risk scenarios for
+        a specific risk assessment).
+    """
+    query = _filtered_query(arguments, scope, parsed_context)
+    if not isinstance(query, _Query):
+        return query
+    result = _paged_result(query, arguments, scope)
+    if result["total_count"]:
+        from .widget_data import widget_data
+
+        result.update(widget_data(query, arguments, scope, parsed_context))
+    return result
+
+
+def _paged_result(query: _Query, arguments: dict, scope) -> dict:
+    """Count, summarise or list a filtered query, one page at a time."""
+    qs, model_class, model_name, display_name, url_slug, filters_applied = query
+    action = arguments.get("action", "list")
+
     total_count = qs.count()
     try:
         page = int(arguments.get("page", 1) or 1)
@@ -380,6 +422,11 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
         "has_more": offset + LIST_PAGE_SIZE < total_count,
     }
 
+    # Pages are cut from a fixed order: without one the database may return
+    # the same row on two pages. Only for the rows: an ordering would join the
+    # GROUP BY of the breakdowns.
+    listed = qs if qs.ordered else qs.order_by(*_stable_order(model_class))
+
     # A small count or summary also carries its items: models pick "count" or
     # "summary" for "which X are Y?" and the answer then has no names to give.
     if action in ("count", "summary") and 0 < total_count <= LIST_PAGE_SIZE:
@@ -392,7 +439,7 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
             filters_applied,
             total_count,
         )
-        result["objects"] = _serialize_objects(qs, model_class, model_name, scope)
+        result["objects"] = _serialize_objects(listed, model_class, model_name, scope)
         result["query_type"] = "summary_with_list"
         result.update(pagination)
         return result
@@ -433,11 +480,12 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
                 total_count,
             )
             result["summary"] = summary.get("summary", {})
+            result["breakdowns"] = summary.get("breakdowns", [])
         return result
 
     # List query — always paginated, include summary on first page of large sets
     objects = _serialize_objects(
-        qs[offset : offset + LIST_PAGE_SIZE], model_class, model_name, scope
+        listed[offset : offset + LIST_PAGE_SIZE], model_class, model_name, scope
     )
 
     if total_count > SUMMARY_THRESHOLD and page == 1:
@@ -466,6 +514,11 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
     }
     result.update(pagination)
     return result
+
+
+def _stable_order(model_class) -> tuple[str, ...]:
+    """Creation order, as lists read today, with the id to settle equal dates."""
+    return ("created_at", "id") if _has_field(model_class, "created_at") else ("id",)
 
 
 def format_query_result(result: dict) -> str:
@@ -803,6 +856,15 @@ def _resolve_domain(domain_name: str, accessible_folder_ids: list[str]) -> list[
     return [str(f.id) for f in matching]
 
 
+def month_date_field(date_filter: str, model_class) -> str | None:
+    """The date a filter reads: what expires is read on its expiry date, what is
+    due on its ETA, and a model with only one of the two on the one it has."""
+    fields = ("eta", "expiry_date")
+    if date_filter == "expiring_this_month":
+        fields = fields[::-1]
+    return next((field for field in fields if hasattr(model_class, field)), None)
+
+
 def _build_date_filter(date_filter: str, model_class) -> dict | None:
     """Build a Q object for date-based filtering."""
     now = timezone.now()
@@ -825,17 +887,16 @@ def _build_date_filter(date_filter: str, model_class) -> dict | None:
         end_of_month = (now.replace(day=28) + timedelta(days=4)).replace(
             day=1
         ) - timedelta(days=1)
-        if hasattr(model_class, "eta"):
-            return {
-                "q": Q(eta__gte=now.date(), eta__lte=end_of_month.date()),
-                "label": "due this month",
-            }
-        if hasattr(model_class, "expiry_date"):
+        field = month_date_field(date_filter, model_class)
+        if field:
             return {
                 "q": Q(
-                    expiry_date__gte=now.date(), expiry_date__lte=end_of_month.date()
+                    **{
+                        f"{field}__gte": now.date(),
+                        f"{field}__lte": end_of_month.date(),
+                    }
                 ),
-                "label": "expiring this month",
+                "label": "due this month" if field == "eta" else "expiring this month",
             }
 
     elif date_filter == "created_recently":
@@ -974,7 +1035,9 @@ def _choice_breakdown(qs, model_class, field: str, order_by: str) -> dict:
         labels = dict(model_class._meta.get_field(field).choices or [])
     except Exception:
         labels = {}
-    counts = qs.values(field).annotate(count=Count("id")).order_by(order_by)
+    # the value settles equal counts: the bars keep their order on any database
+    ordering = (order_by,) if order_by.lstrip("-") == field else (order_by, field)
+    counts = qs.values(field).annotate(count=Count("id")).order_by(*ordering)
     breakdown = {}
     for item in counts:
         if not item["count"]:
@@ -1016,11 +1079,37 @@ def _risk_level_breakdowns(qs) -> dict:
     return breakdowns
 
 
+def _drill_filter(model_class, field: str, label: str) -> dict | None:
+    """Query arguments selecting one bar of a breakdown; None when no filter can."""
+    if label == "--" or field == "folder":
+        # a domain filter matches by name fragment: it could select more than the bar
+        return None
+    if field.endswith("_risk_level"):
+        return {
+            "risk_level": [label],
+            "risk_level_scope": field.removesuffix("_risk_level"),
+            # the label as displayed, not a term to match across matrices
+            "risk_level_exact": True,
+        }
+    if field == "type":
+        # an asset's type is reached through the category filter
+        return {"category": [label]}
+    try:
+        choices = model_class._meta.get_field(field).flatchoices or []
+    except FieldDoesNotExist:
+        choices = []
+    # the stored value, so the filter survives a change of language
+    stored = next((value for value, text in choices if str(text) == label), label)
+    return {field: [stored]}
+
+
 def _build_summary(
     qs, model_class, model_name, display_name, url_slug, filters_applied, total_count
 ) -> dict:
     """Build a summary/breakdown of the queryset."""
     summary = {}
+    # (summary title, field it breaks down), in display order
+    fields: list[tuple[str, str]] = []
 
     for field, title, order_by in (
         ("status", "Status breakdown", "-count"),
@@ -1034,36 +1123,49 @@ def _build_summary(
         breakdown = _choice_breakdown(qs, model_class, field, order_by)
         if breakdown:
             summary[title] = breakdown
+            fields.append((title, field))
 
     if hasattr(model_class, "category"):
         cat_counts = (
-            qs.values("category").annotate(count=Count("id")).order_by("-count")
+            qs.values("category")
+            .annotate(count=Count("id"))
+            .order_by("-count", "category")
         )
         if cat_counts:
             summary["Category breakdown"] = {
                 (item["category"] or "--"): item["count"] for item in cat_counts
             }
+            fields.append(("Category breakdown", "category"))
 
     if hasattr(model_class, "type") and model_name == "Asset":
-        type_counts = qs.values("type").annotate(count=Count("id")).order_by("-count")
+        type_counts = (
+            qs.values("type").annotate(count=Count("id")).order_by("-count", "type")
+        )
         if type_counts:
             summary["Type breakdown"] = {
                 (item["type"] or "--"): item["count"] for item in type_counts
             }
+            fields.append(("Type breakdown", "type"))
 
     if model_name == "RiskScenario":
-        summary.update(_risk_level_breakdowns(qs))
+        risk_levels = _risk_level_breakdowns(qs)
+        summary.update(risk_levels)
+        # "Current risk level breakdown" -> current_risk_level
+        fields.extend(
+            (title, f"{title.split()[0].lower()}_risk_level") for title in risk_levels
+        )
 
     if hasattr(model_class, "folder"):
         folder_counts = (
             qs.values("folder__name")
             .annotate(count=Count("id"))
-            .order_by("-count")[:10]
+            .order_by("-count", "folder__name")[:10]
         )
         if folder_counts:
             summary["By domain (top 10)"] = {
                 (item["folder__name"] or "--"): item["count"] for item in folder_counts
             }
+            fields.append(("By domain (top 10)", "folder"))
 
     return {
         "model_name": model_name,
@@ -1074,4 +1176,15 @@ def _build_summary(
         "total_count": total_count,
         "objects": [],
         "summary": summary,
+        # the same counts as lists, for the UI: JSON object keys carry no order
+        "breakdowns": [
+            {
+                "field": field,
+                "items": [
+                    [str(label), count, _drill_filter(model_class, field, str(label))]
+                    for label, count in summary[title].items()
+                ],
+            }
+            for title, field in fields
+        ],
     }

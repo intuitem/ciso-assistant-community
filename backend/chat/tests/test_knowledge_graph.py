@@ -161,3 +161,81 @@ class TestFormatGraphResult:
         assert "empty" not in result
         assert "null" not in result
         assert "blank" not in result
+
+
+class TestMappingCoverage:
+    """Requirements of two frameworks that map to each other, both directions."""
+
+    @pytest.fixture
+    def mapped_graph(self):
+        from unittest.mock import patch
+
+        G = DiGraph()
+        for key, name, ref_id in (
+            ("iso-2013", "ISO/IEC 27001:2013", "ISO/IEC 27001:2013"),
+            ("iso-2022", "ISO/IEC 27001:2022", "ISO/IEC 27001:2022"),
+            ("nis2", "NIS 2 directive requirements", "NIS2"),
+        ):
+            fw = f"urn:fw:{key}"
+            G.add_node(fw, node_type="framework", name=name, ref_id=ref_id)
+            for index in range(4):
+                req = f"urn:req:{key}:{index}"
+                # the last node of each framework is a heading
+                G.add_node(
+                    req,
+                    node_type="requirement_node",
+                    assessable=index < 3,
+                    framework_urn=fw,
+                )
+                G.add_edge(fw, req, edge_type="has_requirement")
+        # only the 2022 edition has a mapping set with NIS2
+        G.add_edge("urn:fw:iso-2022", "urn:fw:nis2", edge_type="has_mapping")
+        for source, target, relationship in (
+            ("urn:req:iso-2022:0", "urn:req:nis2:0", "equal"),
+            ("urn:req:iso-2022:0", "urn:req:nis2:1", "intersect"),
+            ("urn:req:iso-2022:1", "urn:req:nis2:1", "subset"),
+            ("urn:req:iso-2022:2", "urn:req:nis2:2", "not_related"),
+            ("urn:req:iso-2022:3", "urn:req:nis2:3", "equal"),
+        ):
+            G.add_edge(source, target, edge_type="maps_to", relationship=relationship)
+        with patch("chat.knowledge_graph.get_graph", return_value=G):
+            yield G
+
+    def sides(self, coverage):
+        return [
+            (side["ref_id"], side["mapped"], side["total"])
+            for side in coverage["frameworks"]
+        ]
+
+    def test_counts_assessable_requirements_in_both_directions(self, mapped_graph):
+        from chat.knowledge_graph import mapping_coverage
+
+        coverage = mapping_coverage("urn:fw:iso-2022", "urn:fw:nis2")
+        # headings and "not related" pairs do not count
+        assert self.sides(coverage) == [("ISO/IEC 27001:2022", 2, 3), ("NIS2", 2, 3)]
+
+    def test_the_pair_is_ordered_as_asked(self, mapped_graph):
+        from chat.knowledge_graph import mapping_coverage
+
+        coverage = mapping_coverage("urn:fw:nis2", "urn:fw:iso-2022")
+        assert [ref for ref, _, _ in self.sides(coverage)] == [
+            "NIS2",
+            "ISO/IEC 27001:2022",
+        ]
+
+    def test_a_loose_name_is_settled_by_the_mapping_set(self, mapped_graph):
+        from chat.knowledge_graph import mapping_coverage
+
+        # "ISO 27001" fits two editions; one of them is mapped to NIS2
+        coverage = mapping_coverage("ISO 27001", "NIS2")
+        assert [ref for ref, _, _ in self.sides(coverage)] == [
+            "ISO/IEC 27001:2022",
+            "NIS2",
+        ]
+
+    def test_no_mapping_set_no_figure(self, mapped_graph):
+        from chat.knowledge_graph import mapping_coverage
+
+        assert mapping_coverage("urn:fw:iso-2013", "urn:fw:nis2") is None
+        assert mapping_coverage("urn:fw:nis2", "urn:fw:nis2") is None
+        assert mapping_coverage("urn:fw:nis2", "no such framework") is None

@@ -94,6 +94,28 @@ class SendMessageSerializer(serializers.Serializer):
     # Starts an audit rehearsal on one guide question of the auditor pre-read.
     rehearsal = RehearsalStartSerializer(required=False)
 
+    widget_query = serializers.DictField(
+        required=False,
+        default=dict,
+        help_text=(
+            "Set by a chat widget to run its own query again, narrowed to one "
+            "bar of a breakdown or moved to another page. The `query` object of "
+            "the widget, plus `page` and the filter of the clicked bar. Answered "
+            "without the language model, under the caller's read permissions."
+        ),
+    )
+
+    def validate_widget_query(self, value):
+        """Only the arguments a widget carries, and a bounded payload."""
+        if not value:
+            return {}
+        from .widget_data import widget_query_error
+
+        error = widget_query_error(value)
+        if error:
+            raise serializers.ValidationError(error)
+        return value
+
     def validate_page_context(self, value):
         """Whitelist page_context keys and sanitize values."""
         if not value:
