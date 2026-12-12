@@ -492,9 +492,10 @@ def abort_token(token):
     and marks the instance ABANDONED (a manual terminal state)."""
     with transaction.atomic():
         instance = _lock_instance_tree(token.instance_id)
-        instance.tokens.filter(
+        if not instance.tokens.filter(
             status__in=[*LIVE_TOKEN_STATUSES, WorkflowToken.Status.ERROR]
-        ).update(status=WorkflowToken.Status.CONSUMED)
+        ).update(status=WorkflowToken.Status.CONSUMED):
+            return
         instance.status = WorkflowInstance.Status.ABANDONED
         instance.save(update_fields=["status", "updated_at"])
         _log(
