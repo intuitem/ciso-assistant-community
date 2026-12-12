@@ -28,7 +28,7 @@ from allauth.socialaccount.internal.flows.login import (
     pre_social_login,
     record_authentication,
 )
-from allauth.socialaccount.models import SocialLogin
+from allauth.socialaccount.models import SocialAccount, SocialLogin
 from allauth.socialaccount.providers.saml.provider import SAMLProvider
 from allauth.socialaccount.providers.saml.views import (
     AuthProcess,
@@ -263,15 +263,23 @@ class FinishACSView(SAMLViewMixin, View):
                     group_names = [g for xs in group_values for g in xs]
                     sync_user_idp_groups(user, group_names)
             token = generate_token(user)
-            pre_social_login(request, login)
-            if login.account.pk and login.account.user_id != user.pk:
-                # Stale link from the former NameID matching: the token follows
-                # the resolved user, the link is left for an admin to remove.
+            # Read before pre_social_login, which may move the link to the user.
+            linked_user_id = (
+                SocialAccount.objects.filter(
+                    provider=login.account.provider, uid=login.account.uid
+                )
+                .values_list("user_id", flat=True)
+                .first()
+            )
+            if linked_user_id and linked_user_id != user.pk:
+                # Stale link, e.g. from the former NameID matching. The token
+                # follows the resolved user, whatever the link says.
                 logger.warning(
-                    "SAML: NameID is linked to another user than the one resolved",
-                    linked_user_id=str(login.account.user_id),
+                    "SAML: NameID was linked to another user than the one resolved",
+                    linked_user_id=str(linked_user_id),
                     user_id=str(user.pk),
                 )
+            pre_social_login(request, login)
             if request.user.is_authenticated:
                 get_account_adapter(request).logout(request)
             login._accept_login(request)  # complete_social_login not working
