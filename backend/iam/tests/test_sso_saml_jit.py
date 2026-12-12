@@ -13,6 +13,9 @@ GIVENNAME_URI = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname
 SURNAME_URI = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname"
 EMAIL_URI = "test-email-uri"
 GROUPS_URI = "groups"
+NAMEID_EMAIL = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
+NAMEID_UNSPECIFIED = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
+NAMEID_PERSISTENT = "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
 
 
 def _set_feature_flag(name, value):
@@ -25,7 +28,9 @@ def _set_feature_flag(name, value):
     clear_feature_flags_cache()
 
 
-def _make_sso_settings(jit_provisioning_enabled=False, default_user_groups=None):
+def _make_sso_settings(
+    jit_provisioning_enabled=False, default_user_groups=None, advanced=None
+):
     GlobalSettings.objects.update_or_create(
         name=GlobalSettings.Names.SSO,
         defaults={
@@ -39,14 +44,17 @@ def _make_sso_settings(jit_provisioning_enabled=False, default_user_groups=None)
                 "default_user_groups": default_user_groups or [],
                 "settings": {
                     "attribute_mapping": {"email": [EMAIL_URI], "groups": [GROUPS_URI]},
-                    "advanced": {"reject_idp_initiated_sso": False},
+                    "advanced": {
+                        "reject_idp_initiated_sso": False,
+                        **(advanced or {}),
+                    },
                 },
             }
         },
     )
 
 
-def _make_mock_auth(nameid, attributes=None):
+def _make_mock_auth(nameid, attributes=None, nameid_format=NAMEID_EMAIL):
     attrs = attributes or {}
     auth = MagicMock()
     auth.process_response.return_value = None
@@ -54,6 +62,7 @@ def _make_mock_auth(nameid, attributes=None):
     auth.is_authenticated.return_value = True
     auth.get_last_response_in_response_to.return_value = None
     auth.get_nameid.return_value = nameid
+    auth.get_nameid_format.return_value = nameid_format
     auth.get_attribute.side_effect = lambda uri: attrs.get(uri, [])
     return auth
 
@@ -91,6 +100,60 @@ def _call_finish_acs(auth, sso_settings=None):
         client = Client()
         url = reverse("saml_finish_acs", kwargs={"organization_slug": "default"})
         return client.get(url)
+
+
+@pytest.mark.django_db
+class TestSAMLNameIdFormat:
+    @pytest.mark.parametrize("nameid_format", [NAMEID_UNSPECIFIED, NAMEID_PERSISTENT])
+    def test_non_email_nameid_does_not_match_a_local_account(self, nameid_format):
+        User.objects.create_user(email="admin@company.com", password="pw")
+        _make_sso_settings()
+        # the IdP lets users pick their username, and one picked an email
+        auth = _make_mock_auth(
+            nameid="admin@company.com",
+            attributes={EMAIL_URI: ["mallory@example.com"]},
+            nameid_format=nameid_format,
+        )
+
+        response = _call_finish_acs(auth)
+
+        assert "error" in response.url
+
+    def test_unspecified_nameid_matches_when_trusted(self):
+        User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings(advanced={"trust_name_id_as_email": True})
+        auth = _make_mock_auth(
+            nameid="alice@example.com", nameid_format=NAMEID_UNSPECIFIED
+        )
+
+        response = _call_finish_acs(auth)
+
+        assert "error" not in response.url
+
+    def test_persistent_nameid_matches_when_trusted(self):
+        # ADFS and Entra setups that put the email in a persistent NameID
+        User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings(advanced={"trust_name_id_as_email": True})
+        auth = _make_mock_auth(
+            nameid="alice@example.com", nameid_format=NAMEID_PERSISTENT
+        )
+
+        response = _call_finish_acs(auth)
+
+        assert "error" not in response.url
+
+    def test_email_attribute_still_logs_in_with_an_opaque_nameid(self):
+        User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings()
+        auth = _make_mock_auth(
+            nameid="a1b2c3",
+            attributes={EMAIL_URI: ["alice@example.com"]},
+            nameid_format=NAMEID_PERSISTENT,
+        )
+
+        response = _call_finish_acs(auth)
+
+        assert "error" not in response.url
 
 
 @pytest.mark.django_db

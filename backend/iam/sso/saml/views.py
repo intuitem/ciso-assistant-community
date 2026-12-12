@@ -42,6 +42,8 @@ from allauth.socialaccount.providers.saml.views import (
     render_authentication_error,
 )
 from allauth.utils import ValidationError
+from onelogin.saml2.constants import OneLogin_Saml2_Constants
+
 
 # === Application-specific imports ===
 from core.permissions import IsGlobalAdmin  # ou une permission plus adaptée
@@ -56,6 +58,7 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import ff_is_enabled
 
 DEFAULT_SAML_ATTRIBUTE_MAPPING_EMAIL = SAMLProvider.default_attribute_mapping["email"]
+NAMEID_EMAIL_ADDRESS = OneLogin_Saml2_Constants.NAMEID_EMAIL_ADDRESS
 
 logger = structlog.get_logger(__name__)
 
@@ -204,7 +207,25 @@ class FinishACSView(SAMLViewMixin, View):
             jit_provisioning_active = sso_settings.jit_provisioning_enabled and (
                 ff_is_enabled("jit_provisioning")
             )
-            user = User.objects.filter(email__iexact=auth.get_nameid()).first()
+            # A NameID is an email only when its format says so. Other formats
+            # can carry any IdP identifier, so they count only on opt-in.
+            nameid_format = auth.get_nameid_format()
+            nameid_is_email = nameid_format == NAMEID_EMAIL_ADDRESS or bool(
+                provider.app.settings.get("advanced", {}).get(
+                    "trust_name_id_as_email", False
+                )
+            )
+            if not nameid_is_email:
+                logger.warning(
+                    "SAML: NameID not used as email, its format is not emailAddress "
+                    "and 'trust NameID as email' is off",
+                    nameid_format=nameid_format,
+                )
+            user = (
+                User.objects.filter(email__iexact=auth.get_nameid()).first()
+                if nameid_is_email
+                else None
+            )
             if not user and emails:
                 logger.info(
                     "User not found by NameID, trying email lookup",

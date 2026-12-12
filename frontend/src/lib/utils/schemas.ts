@@ -936,6 +936,7 @@ export const SSOSettingsSchema = z.object({
 	name_id_encrypted: z.boolean().optional().nullable(),
 	reject_deprecated_algorithm: z.boolean().optional().nullable(),
 	reject_idp_initiated_sso: z.boolean().optional().nullable(),
+	trust_name_id_as_email: z.boolean().optional().nullable(),
 	signature_algorithm: z.string().optional().nullable(),
 	want_assertion_encrypted: z.boolean().optional().nullable(),
 	want_assertion_signed: z.boolean().optional().nullable(),
