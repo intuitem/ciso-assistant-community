@@ -5752,11 +5752,11 @@ class AnswerWriteSerializer(BaseModelSerializer):
             )
 
         if response:
-            # Quick form branch: the question must sit on a page of the
-            # response's form, and the response must still be in progress.
-            if question and (
-                question.page_id is None
-                or question.page.quick_form_id != response.quick_form_id
+            # Quick form branch: the question must be one the response shows
+            # (see get_questions), and the response must still be in progress.
+            if (
+                question
+                and not response.get_questions().filter(pk=question.pk).exists()
             ):
                 raise serializers.ValidationError(
                     {
@@ -8621,18 +8621,7 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
         return answers[obj.status]
 
     def get_progress(self, obj):
-        """Cheap list-view progress: answered vs seeded questions, ignoring
-        page visibility and depends_on. The `content` endpoint carries the
-        exact figures."""
-        total = Question.objects.filter(page__quick_form_id=obj.quick_form_id).count()
-        answered = (
-            obj.answers.filter(
-                ~Answer.empty_value_q() | Q(selected_choices__isnull=False)
-            )
-            .distinct()
-            .count()
-        )
-        return {"answered_count": answered, "total_count": total}
+        return obj.list_progress()
 
     class Meta:
         model = QuickFormResponse
@@ -8706,10 +8695,7 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
         from core.utils import apply_answers_dict
 
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=instance.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in instance.get_questions().prefetch_related("choices")
         }
         apply_answers_dict(
             "response",

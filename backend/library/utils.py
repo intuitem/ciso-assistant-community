@@ -571,6 +571,7 @@ class QuickFormPageImporter:
                 locale=quick_form.locale,
                 default_locale=quick_form.default_locale,
                 translations=self.page_data.get("translations", {}),
+                is_removed=False,
             ),
         )
         questions_data = self.page_data.get("questions")

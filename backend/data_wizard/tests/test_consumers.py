@@ -9,6 +9,7 @@ Tests are grouped by consumer. Each group covers:
   - Conflict modes (STOP / SKIP / UPDATE) via process_records
 """
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -104,6 +105,12 @@ class TestResolveFilteringLabels:
         ids = _resolve_filtering_labels("existing-label")
         assert len(ids) == 1
         assert FilteringLabel.objects.filter(label="existing-label").count() == 1
+
+    def test_label_that_cannot_be_saved_is_skipped(self):
+        from core.models import FilteringLabel
+
+        ids = _resolve_filtering_labels("good-label|bad label")
+        assert ids == [FilteringLabel.objects.get(label="good-label").id]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -687,6 +694,65 @@ class TestThreatConsumer:
         )
         assert error is None
         assert record_data["name"] == "Ransomware"
+
+    def test_labels_are_created_only_when_written(self, base_context, domain_folder):
+        from core.models import FilteringLabel, Threat
+
+        existing = FilteringLabel.objects.create(label="Corporate")
+        consumer = ThreatRecordConsumer(base_context)
+        record_data, error = consumer.prepare_create(
+            {"name": "Phishing", "labels": "Corporate|Finance"}, None
+        )
+        assert error is None
+        assert not FilteringLabel.objects.filter(label="Finance").exists()
+
+        result = _run(
+            ThreatRecordConsumer,
+            base_context,
+            [{"name": "Phishing", "filtering_labels": "Corporate|Finance"}],
+        )
+        assert result.created == 1
+        threat = Threat.objects.get(name="Phishing")
+        assert set(threat.filtering_labels.values_list("id", flat=True)) == {
+            existing.id,
+            FilteringLabel.objects.get(label="Finance").id,
+        }
+
+    def test_skipped_row_creates_no_label(self, base_context, domain_folder):
+        from core.models import FilteringLabel, Threat
+
+        Threat.objects.create(name="Phishing", folder=domain_folder)
+        result = _run(
+            ThreatRecordConsumer,
+            replace(base_context, on_conflict=ConflictMode.SKIP),
+            [{"name": "Phishing", "labels": "Orphan"}],
+        )
+        assert result.skipped == 1
+        assert not FilteringLabel.objects.filter(label="Orphan").exists()
+
+    def test_invalid_label_fails_the_row(self, base_context):
+        _, error = ThreatRecordConsumer(base_context).prepare_create(
+            {"name": "Phishing", "labels": "bad label"}, None
+        )
+        assert error is not None
+        assert "Invalid labels bad label" in error.error
+
+    def test_label_creation_requires_permission(self, domain_folder):
+        from core.models import FilteringLabel
+
+        FilteringLabel.objects.create(label="Corporate")
+        request = MagicMock()
+        request.user = User.objects.create_user("no-labels-threat@datawizard.test")
+        consumer = ThreatRecordConsumer(
+            BaseContext(request=request, folders_map={}, on_conflict=ConflictMode.STOP)
+        )
+        _, error = consumer.prepare_create({"name": "A", "labels": "Corporate"}, None)
+        assert error is None
+        _, error = consumer.prepare_create(
+            {"name": "B", "labels": "Corporate,Secret"}, None
+        )
+        assert "not allowed to create labels: Secret" in error.error
+        assert not FilteringLabel.objects.filter(label="Secret").exists()
 
 
 # ─────────────────────────────────────────────────────────────────────────────

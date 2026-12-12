@@ -542,6 +542,7 @@ Reference controls can be bundled also as a library.
 * name
 * description&#x20;
 * domain
+* filtering\_labels - pipe- or comma-separated label names (created if missing)
 
 {% file src="../.gitbook/assets/sample_threats.xlsx" %}
 

@@ -233,14 +233,19 @@ def format_currency(value, currency: str) -> str:
         return f"{value} *"
 
     if isinstance(value, (int, float, Decimal)):
-        if value >= 1_000_000_000:
-            formatted = f"{value / 1_000_000_000:.1f}B"
-        elif value >= 1_000_000:
-            formatted = f"{value / 1_000_000:.1f}M"
-        elif value >= 1_000:
-            formatted = f"{value / 1_000:.0f}K"
+        # Abbreviate the absolute value so negative amounts keep their sign, and
+        # switch unit before rounding pushes the figure to 1000 of the smaller
+        # one: 999,999 must read "1.0M", not "1000K".
+        magnitude = abs(value)
+        sign = "-" if value < 0 else ""
+        if magnitude >= 999_500_000:
+            formatted = f"{sign}{magnitude / 1_000_000_000:.1f}B"
+        elif magnitude >= 999_500:
+            formatted = f"{sign}{magnitude / 1_000_000:.1f}M"
+        elif magnitude >= 1_000:
+            formatted = f"{sign}{magnitude / 1_000:.0f}K"
         else:
-            formatted = f"{value:,.0f}"
+            formatted = f"{sign}{magnitude:,.0f}"
     else:
         formatted = str(value)
 
@@ -2525,7 +2530,7 @@ def escape_excel_formula(value):
     s = str(value)
     if not s:
         return ""
-    stripped = s.lstrip()
+    stripped = ILLEGAL_XLSX_CHARS_RE.sub("", s).lstrip()
     if stripped and stripped[0] in ("=", "+", "-", "@"):
         return "'" + s
     return s
