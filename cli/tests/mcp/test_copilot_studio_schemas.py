@@ -14,6 +14,8 @@ def _problems(node, path=""):
                 yield f"{path}/{key}"
         if isinstance(node.get("type"), list):
             yield f"{path}/type"
+        if node.get("type") == "array" and "type" not in node.get("items", {}):
+            yield f"{path}/items"
         for key, value in node.items():
             yield from _problems(value, f"{path}/{key}")
     elif isinstance(node, list):
