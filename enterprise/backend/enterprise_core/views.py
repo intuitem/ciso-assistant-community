@@ -946,7 +946,7 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
 
                     check_typst_override(template.template_key, uploaded.read())
                 else:
-                    from docxtpl import DocxTemplate
+                    from docform import DocxTemplate
                     import io
 
                     DocxTemplate(io.BytesIO(uploaded.read()))

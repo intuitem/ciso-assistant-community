@@ -449,7 +449,7 @@ dependencies = [
     { name = "django-storages", extra = ["azure"] },
     { name = "django-structlog" },
     { name = "djangorestframework" },
-    { name = "docxtpl" },
+    { name = "docform" },
     { name = "drf-spectacular" },
     { name = "fido2" },
     { name = "gunicorn" },
@@ -519,7 +519,7 @@ requires-dist = [
     { name = "django-storages", extras = ["azure"], specifier = ">=1.14.6,<2" },
     { name = "django-structlog", specifier = ">=10.0.0,<11" },
     { name = "djangorestframework", specifier = ">=3.16.1,<4" },
-    { name = "docxtpl", specifier = ">=0.20.2,<0.21" },
+    { name = "docform", specifier = "==1.1.0" },
     { name = "drf-spectacular", specifier = ">=0.29.0,<0.31" },
     { name = "fido2", specifier = ">=2.1.1,<3" },
     { name = "gunicorn", specifier = ">=23.0.0,<27" },
@@ -944,17 +944,17 @@ wheels = [
 ]
 
 [[package]]
-name = "docxtpl"
-version = "0.20.2"
+name = "docform"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jinja2" },
     { name = "lxml" },
     { name = "python-docx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b2/b4/4435f3fcb1357ec441079c4af1dda3ea926fad6dcead4aed2d93b369944e/docxtpl-0.20.2.tar.gz", hash = "sha256:eddf3350d70b4d123208e801d585bcb313d21044a377a14f75a66d0965841de1", size = 17890, upload-time = "2025-11-13T12:47:15.943Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/0a/9a007f584994ef2e3c45de8578092ad4f4674628a305d8258c7383393bb4/docform-1.1.0.tar.gz", hash = "sha256:5f0e00bb3a61aa7d1cbad6b5269b1b2ddbc80e2d7eb90e2c0e9f38ed73a495c8", size = 2139376, upload-time = "2026-12-06T01:30:48.351Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/ad/e07939d8e020e513d3860400413ba1e0e06102c469639b440d921337efef/docxtpl-0.20.2-py3-none-any.whl", hash = "sha256:626d5c570a46a62b2ca73b4d08f1c240fa031a5bc45371e1466a4fe184923d10", size = 17881, upload-time = "2025-11-13T12:47:13.704Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/e0/f50997f5737256549909f248fedeac11fde2a2d244c60c1e343cbcd36e67/docform-1.1.0-py3-none-any.whl", hash = "sha256:8dd081d42847611dfb5f59e6e28daa44cf85a0589713848085ee1fdd22c053b9", size = 41406, upload-time = "2026-12-06T01:30:46.724Z" },
 ]
 
 [[package]]

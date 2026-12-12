@@ -70,7 +70,7 @@ import io
 import random
 from django.db.models.functions import Lower
 
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from integrations.models import SyncMapping
 from integrations.tasks import sync_object_to_integrations
 from webhooks.service import dispatch_webhook_event

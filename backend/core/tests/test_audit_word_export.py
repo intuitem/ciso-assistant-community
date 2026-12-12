@@ -26,7 +26,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from docx import Document
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from knox.models import AuthToken
 from rest_framework import status
 from rest_framework.test import APIClient
