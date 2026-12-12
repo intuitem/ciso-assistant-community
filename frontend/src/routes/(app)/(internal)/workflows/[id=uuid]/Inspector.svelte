@@ -378,14 +378,17 @@
 	}
 
 	function initActionConfig() {
+		// Drop the previous type's keys so a switch leaves no dead config behind.
+		for (const key of Object.keys(actionConfig)) {
+			if (key !== 'type') delete actionConfig[key];
+		}
 		applyActionDefaults(actionConfig, ACTION_CONFIG_DEFAULTS[actionConfig.type] ?? {});
 		onChange();
 	}
 
-	// Older nodes may carry a bare {type} config — so do the ones the palette
-	// drops pre-typed; make sure the shape the bindings expect exists before
-	// the template reads it.
-	$effect(() => {
+	// .pre, not a plain $effect: this must seed the config before the render
+	// that reads it, or a bare update_object node crashes on action_config.fields.
+	$effect.pre(() => {
 		if (nodeDomain?.type === 'action' && actionConfig?.type) {
 			applyActionDefaults(actionConfig, ACTION_CONFIG_DEFAULTS[actionConfig.type] ?? {});
 		}

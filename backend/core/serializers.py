@@ -2107,7 +2107,9 @@ class AppliedControlReadSerializer(AppliedControlWriteSerializer):
         return time_state(obj.eta.isoformat())
 
     def get_currency(self, obj):
-        return (obj.cost or {}).get("currency") or get_global_currency()
+        # Legacy rows can hold a non-dict cost (a string from an old import).
+        cost = obj.cost if isinstance(obj.cost, dict) else {}
+        return cost.get("currency") or get_global_currency()
 
     def get_annual_cost_display(self, obj):
         annual_cost = obj.annual_cost
