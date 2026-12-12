@@ -1928,7 +1928,7 @@ objects:
       name: lit. a)
       description: |-
         Incidentes de ciberseguridad:
-        – Incidentes de ciberseguridad: bajo un formato implementado por la Dirección de Ciberseguridad, Comercio Electrónico y Firma Digital.
+        - Incidentes de ciberseguridad: bajo un formato implementado por la Dirección de Ciberseguridad, Comercio Electrónico y Firma Digital.
         - Tiempo promedio de recuperación de incidentes de ciberseguridad: bajo un formato implementado por la Dirección de Ciberseguridad, Comercio Electrónico y Firma Digital.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p1
       assessable: false
@@ -1967,6 +1967,12 @@ objects:
       parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36
       ref_id: 36.P3
       name: Párr. III
+    - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3.enc
+      assessable: true
+      depth: 5
+      parent_urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3
+      ref_id: 36.P3.enc
+      name: Párr. inicial
       description: Se llevará las métricas de disponibilidad segmentadas para los elementos de red core y los elementos de la red de acceso, manteniendo la misma fórmula de cálculo. Para los elementos de la red core el valor de la disponibilidad deberá ser mayor a 99.99% medido en un periodo mensual y los elementos de accesos deberá ser mayor de 99.50% medido en un periodo mensual.
     - urn: urn:soluciones-ge:risk:req_node:indotel-126-2021:36.p3.a
       assessable: true
