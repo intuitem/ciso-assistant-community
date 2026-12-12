@@ -460,7 +460,10 @@ class PortalViewSet(CustomPortalsViewSet):
             "branding": portal.branding,
             "source_ref": portal.source_ref,
         }
-        serializer = PortalWriteSerializer(data=data, context={"request": request})
+        # The clone starts private, so the source's tiles count as kept, not added.
+        serializer = PortalWriteSerializer(
+            data=data, context={"request": request, "source_content": portal.content}
+        )
         serializer.is_valid(raise_exception=True)
         clone = serializer.save()
         return Response(
