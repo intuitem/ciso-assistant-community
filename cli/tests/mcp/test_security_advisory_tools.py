@@ -680,7 +680,10 @@ def test_tool_actions():
 
     assert server.needed_actions("get_security_advisories") == {actions.READ}
     assert server.needed_actions("get_security_advisory") == {actions.READ}
-    assert server.needed_actions("create_security_advisory") == {actions.CREATE}
+    assert server.needed_actions("create_security_advisory") == {
+        actions.CREATE,
+        actions.UPDATE,
+    }
     assert server.needed_actions("update_security_advisory") == {actions.UPDATE}
     assert server.needed_actions("enrich_security_advisory") == {
         actions.UPDATE,

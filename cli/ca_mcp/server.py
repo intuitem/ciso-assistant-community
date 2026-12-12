@@ -383,6 +383,8 @@ ALSO_NEEDS = {
     publish_document.__name__: {actions.CREATE},
     # the backend checks add_ on the enrich POST
     enrich_security_advisory.__name__: {actions.CREATE},
+    # enriches the advisory it creates
+    create_security_advisory.__name__: {actions.UPDATE},
     # the backend checks change_auditpreparation
     record_rehearsal.__name__: {actions.UPDATE},
     pair_evidence_request.__name__: {actions.UPDATE},
