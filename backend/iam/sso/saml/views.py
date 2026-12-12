@@ -264,6 +264,14 @@ class FinishACSView(SAMLViewMixin, View):
                     sync_user_idp_groups(user, group_names)
             token = generate_token(user)
             pre_social_login(request, login)
+            if login.account.pk and login.account.user_id != user.pk:
+                # Stale link from the former NameID matching: the token follows
+                # the resolved user, the link is left for an admin to remove.
+                logger.warning(
+                    "SAML: NameID is linked to another user than the one resolved",
+                    linked_user_id=str(login.account.user_id),
+                    user_id=str(user.pk),
+                )
             if request.user.is_authenticated:
                 get_account_adapter(request).logout(request)
             login._accept_login(request)  # complete_social_login not working
