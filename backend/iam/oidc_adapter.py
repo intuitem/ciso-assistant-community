@@ -44,10 +44,13 @@ def is_mcp_resource(uri: str) -> bool:
 
 
 class CISOOIDCAdapter(DefaultOIDCAdapter):
-    scope_display = {
-        **DefaultOIDCAdapter.scope_display,
-        "mcp": _("Use CISO Assistant through MCP"),
-    }
+    def get_scope_choices(self):
+        # offline_access is accepted at registration (ChatGPT asks for it), never granted
+        return [
+            *super().get_scope_choices(),
+            ("offline_access", "offline_access"),
+            ("mcp", _("Use CISO Assistant through MCP")),
+        ]
 
     def get_issuer(self) -> str:
         # allauth serves its metadata under /api/.well-known/, so the issuer must
@@ -57,7 +60,6 @@ class CISOOIDCAdapter(DefaultOIDCAdapter):
 
     def populate_server_metadata(self, data) -> None:
         data["authorization_response_iss_parameter_supported"] = True
-        data["scopes_supported"] = [*data["scopes_supported"], *MCP_SCOPES]
 
     def validate_resource_uris(self, *, uris, **kwargs) -> None:
         for uri in uris:
