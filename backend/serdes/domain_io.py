@@ -374,7 +374,11 @@ def import_terminologies(
         Terminology.objects.bulk_create(
             [
                 Terminology(
-                    name=name, field_path=field_path, is_visible=True, order=first + i
+                    name=name,
+                    field_path=field_path,
+                    is_visible=True,
+                    order=first + i,
+                    hexcolor=Terminology.default_hexcolor(field_path, name),
                 )
                 for i, name in enumerate(sorted(missing_names))
             ],

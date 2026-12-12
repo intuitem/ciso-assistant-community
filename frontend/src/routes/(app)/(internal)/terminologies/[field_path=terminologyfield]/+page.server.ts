@@ -51,8 +51,15 @@ export const actions: Actions = {
 	},
 	update: async ({ request, fetch }) => {
 		const form = await request.formData();
-		const payload = JSON.parse(String(form.get('payload') ?? '{}'));
-		return forward(fetch, `${ENDPOINT}${form.get('id')}/`, {
+		const id = z.string().uuid().safeParse(form.get('id'));
+		let payload: unknown;
+		try {
+			payload = JSON.parse(String(form.get('payload') ?? '{}'));
+		} catch {
+			return fail(400, { error: 'Invalid payload' });
+		}
+		if (!id.success) return fail(400, { error: 'Invalid id' });
+		return forward(fetch, `${ENDPOINT}${id.data}/`, {
 			method: 'PATCH',
 			body: JSON.stringify(payload)
 		});
@@ -60,12 +67,15 @@ export const actions: Actions = {
 	delete: (event) => defaultDeleteFormAction({ event, urlModel: 'terminologies' }),
 	reorder: async ({ request, fetch, params }) => {
 		const form = await request.formData();
+		let ids: unknown;
+		try {
+			ids = JSON.parse(String(form.get('ids') ?? '[]'));
+		} catch {
+			return fail(400, { error: 'Invalid ids' });
+		}
 		return forward(fetch, `${ENDPOINT}reorder/`, {
 			method: 'POST',
-			body: JSON.stringify({
-				field_path: params.field_path,
-				ids: JSON.parse(String(form.get('ids') ?? '[]'))
-			})
+			body: JSON.stringify({ field_path: params.field_path, ids })
 		});
 	}
 };

@@ -42,7 +42,6 @@ export const load: PageServerLoad = async (event) => {
 	function toEnumOptions(items: TerminologyTerm[]): { value: string; label: string }[] {
 		return items
 			.filter((t) => t.is_visible)
-			.sort((a, b) => a.name.localeCompare(b.name))
 			.map((t) => ({ value: t.id, label: t.translated_name ?? t.name }));
 	}
 	const statusOptions = toEnumOptions(statusTerms);

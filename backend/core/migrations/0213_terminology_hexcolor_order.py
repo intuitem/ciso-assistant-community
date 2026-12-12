@@ -241,7 +241,7 @@ def set_colors_and_order(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0211_audit_rehearsal"),
+        ("core", "0212_merge_20261209_1524"),
         ("privacy", "0020_convert_nature_and_category_to_terminology"),
     ]
 

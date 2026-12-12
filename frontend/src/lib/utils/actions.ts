@@ -277,7 +277,7 @@ export async function defaultDeleteFormAction({
 	if (!res.ok) {
 		const response = await res.json();
 		// Refusals (403, 409 conflicts) carry their reason in `detail`.
-		if (response.detail) {
+		if ([403, 409].includes(res.status) && response.detail) {
 			setFlash({ type: 'error', message: response.detail }, event);
 			return message(deleteForm, { status: res.status });
 		}

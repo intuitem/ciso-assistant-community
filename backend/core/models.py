@@ -3836,10 +3836,9 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def _seed_defaults(cls, items):
-        # Rank follows the list's position, which is the business order.
-        for position, item in enumerate(items, start=1):
+        for item in items:
             seeded = {
-                "order": position,
+                "order": cls.next_order(item["field_path"]),
                 "hexcolor": cls.default_hexcolor(item["field_path"], item["name"]),
                 **item,
             }
