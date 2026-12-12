@@ -3,6 +3,19 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Inspector from './Inspector.svelte';
 
+vi.hoisted(() => {
+	window.matchMedia ??= ((query: string) => ({
+		matches: false,
+		media: query,
+		onchange: null,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+		addListener: () => {},
+		removeListener: () => {},
+		dispatchEvent: () => false
+	})) as typeof window.matchMedia;
+});
+
 // Registry order matters: an unset model select falls back to the first entry,
 // so quick_form_response (first) is what an unseeded update_object form shows.
 const UPDATABLE_MODELS = [
