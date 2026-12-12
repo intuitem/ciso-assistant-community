@@ -31,6 +31,7 @@ class FakeSocialLogin:
         self.provider = SimpleNamespace(id=provider)
         self.user = FakeUser(first_name, last_name)
         self.connect = MagicMock()
+        self.is_existing = False
 
 
 def _set_feature_flag(name, value):
@@ -437,6 +438,28 @@ class TestOIDCPreSSOJitProvisioning:
         user.refresh_from_db()
         idp_group = IdPGroup.objects.get(name="Sales")
         assert list(user.idp_groups.all()) == [idp_group]
+
+    def test_linked_user_without_email_claim_still_gets_group_sync(self):
+        user = User.objects.create_user(email="erin@example.com", password="pw")
+        user.idp_groups.add(
+            IdPGroup.objects.create(name="Admins", source=IdPGroup.Source.SSO)
+        )
+        _make_sso_settings(jit_provisioning_enabled=True, trust_unverified_email=True)
+        _set_feature_flag("jit_provisioning", True)
+
+        sociallogin = FakeSocialLogin(
+            extra_data={"attributes": {"email": "erin@example.com"}, "groups": []}
+        )
+        sociallogin.user = user
+        sociallogin.is_existing = True
+
+        result = SocialAccountAdapter().pre_social_login(
+            RequestFactory().get("/"), sociallogin
+        )
+
+        assert result is None
+        sociallogin.connect.assert_not_called()
+        assert list(user.idp_groups.all()) == []
 
     def test_empty_group_claim_clears_previous_membership(self):
         user = User.objects.create_user(email="dora@example.com", password="pw")

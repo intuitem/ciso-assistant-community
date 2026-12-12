@@ -216,7 +216,7 @@ class FinishACSView(SAMLViewMixin, View):
                 )
             )
             if not nameid_is_email:
-                logger.warning(
+                logger.debug(
                     "SAML: NameID not used as email, its format is not emailAddress "
                     "and 'trust NameID as email' is off",
                     nameid_format=nameid_format,
