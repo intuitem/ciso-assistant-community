@@ -8016,14 +8016,15 @@ class AppliedControl(
     @property
     def display_cost(self) -> str:
         """Returns a human-readable cost display string"""
-        if not self.cost:
+        # A row imported before the field became a JSON object holds a string.
+        if not isinstance(self.cost, dict):
             return ""
 
         currency = self.cost.get("currency", "")
         string_parts: list[str] = []
 
         for cost_type in ["build", "run"]:
-            if (cost_data := self.cost.get(cost_type)) is None:
+            if not isinstance(cost_data := self.cost.get(cost_type), dict):
                 continue
 
             fixed_cost = cost_data.get("fixed_cost", 0)
