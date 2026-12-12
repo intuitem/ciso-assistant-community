@@ -325,7 +325,11 @@ class PasswordResetView(views.APIView):
 
     @method_decorator(ensure_csrf_cookie)
     def post(self, request):
-        email = request.data["email"]  # type: ignore
+        email = request.data.get("email")
+        if not isinstance(email, str) or not email:
+            return Response(
+                {"error": "email is required"}, status=status.HTTP_400_BAD_REQUEST
+            )
         associated_user = User.objects.filter(email__iexact=email).first()
         if mailer.mailing_enabled():
             if associated_user is not None and associated_user.is_local:
@@ -344,7 +348,7 @@ class PasswordResetView(views.APIView):
                     logger.error(
                         "Failed to send password reset email",
                         recipient=email,
-                        error=str(e),
+                        error=e,
                     )
             else:
                 # Provide detailed logging about why password reset was not sent
@@ -451,6 +455,16 @@ def headless_password_reset_not_served(request, client, action):
         },
         status=status.HTTP_404_NOT_FOUND,
     )
+
+
+@csrf_exempt
+def headless_account_not_served(request, client):
+    """
+    Stands in for allauth's headless password change and email/phone management:
+    the product changes passwords at /api/iam/change-password/, which revokes
+    login tokens, and does not let users manage their own addresses.
+    """
+    return JsonResponse({"error": "Not served here."}, status=status.HTTP_404_NOT_FOUND)
 
 
 def _revoke_login_tokens(user, keep_digest=None):

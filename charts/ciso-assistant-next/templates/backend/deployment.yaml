@@ -106,7 +106,7 @@ spec:
             value: /tmp/ciso-assistant.sqlite3
           {{- end }}
           - name: HUEY_FILE_PATH
-            value: /tmp/huey.db
+            value: {{ ternary "/ciso/db/huey.db" "/tmp/huey.db" .Values.backend.persistence.sqlite.enabled }}
           {{- if .Values.backend.persistence.localStorage.enabled }}
           - name: LOCAL_STORAGE_DIRECTORY
             value: /ciso/localStorage
@@ -194,7 +194,7 @@ spec:
           - name: memcached-socket
             mountPath: /run/memcached
           {{- end }}
-          {{- if and (eq .Values.backend.config.databaseType "sqlite") .Values.backend.persistence.sqlite.enabled }}
+          {{- if .Values.backend.persistence.sqlite.enabled }}
           - name: sqlite-data
             mountPath: /ciso/db
           {{- end }}
