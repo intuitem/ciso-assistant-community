@@ -2525,7 +2525,7 @@ def escape_excel_formula(value):
     s = str(value)
     if not s:
         return ""
-    stripped = s.lstrip()
+    stripped = ILLEGAL_XLSX_CHARS_RE.sub("", s).lstrip()
     if stripped and stripped[0] in ("=", "+", "-", "@"):
         return "'" + s
     return s

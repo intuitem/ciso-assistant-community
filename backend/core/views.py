@@ -4683,7 +4683,7 @@ class FilteringLabelFilterSet(GenericFilterSet):
         )
 
 
-class FilteringLabelViewSet(BaseModelViewSet):
+class FilteringLabelViewSet(ExportMixin, BaseModelViewSet):
     """
     API endpoint that allows labels to be viewed or edited.
     """
@@ -4693,10 +4693,21 @@ class FilteringLabelViewSet(BaseModelViewSet):
     search_fields = ["label"]
     ordering = ["label"]
 
+    export_config = {
+        "fields": {
+            "internal_id": {"source": "id", "label": "internal_id"},
+            "label": {"source": "label", "label": "label", "escape": True},
+            "folder": {"source": "folder.name", "label": "folder", "escape": True},
+        },
+        "filename": "filtering_labels_export",
+        "select_related": ["folder"],
+    }
+
     def get_queryset(self):
         queryset = super().get_queryset().select_related("folder")
         params = self.request.query_params
-        if self.action == "list" and (
+
+        if self.action in ("list", "export_csv", "export_xlsx") and (
             "usage_count" in params
             or params.get("usage") == "rare"
             or "usage_count" in params.get("ordering", "")
