@@ -31,13 +31,13 @@ In case of issues (unsupported shell, windows, etc.) here are the steps to consi
 
 2. stop and clean the containers, this won't affect your data
 
-`docker compose rm -fs`
+`docker compose down` (this also recreates the project network; with Podman, use your compose tool, e.g. `podman-compose down`, see [Podman](podman.md))
 
 
 
 3. restart the compose and let it handle the migration&#x20;
 
-`docker compose up -d`
+`docker compose up -d` (with Podman, e.g. `podman-compose up -d`)
 
 ## Edge cases
 

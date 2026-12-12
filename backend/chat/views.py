@@ -224,7 +224,18 @@ class ChatSessionViewSet(BaseModelViewSet):
         from .tabular import TABULAR_CONTENT_TYPES
         from .workflows.import_document import should_resume
 
-        if any(
+        rehearsal = serializer.validated_data.get("rehearsal")
+        if rehearsal:
+            session.workflow_state = {
+                "workflow": "audit_rehearsal",
+                "step": "start",
+                "data": json.loads(json.dumps(rehearsal, default=str)),
+            }
+            session.save(update_fields=["workflow_state"])
+        if (session.workflow_state or {}).get("workflow") == "audit_rehearsal":
+            # a rehearsal in progress takes every turn until its verdict
+            pre_routed_workflow = get_workflow_by_tool_name("workflow_audit_rehearsal")
+        elif any(
             d.content_type in TABULAR_CONTENT_TYPES for d in documents
         ) or should_resume(session.workflow_state, user_content):
             pre_routed_workflow = get_workflow_by_tool_name("workflow_import_document")

@@ -34,9 +34,26 @@ Underlying endpoint: `/applied-controls/impact_graph/`.
 
 ### Priority review
 
-`/insights/priority-review` — an **impact-effort matrix** plotting applied controls on two axes: how much each one would reduce risk (impact) versus how much work it would take to put in place (effort). The classic quadrant chart — do the high-impact / low-effort ones first. Useful for triaging a remediation backlog.
+`/insights/priority-review` — places applied controls on an **impact × effort matrix** and turns each control's quadrant into a suggested priority:
 
-Underlying endpoint: `/applied-controls/impact_effort/`.
+| Quadrant | Rule | Suggested priority |
+|---|---|---|
+| **Quick Wins** | impact Medium or more, effort XS or S | P1 |
+| **Major Projects** | impact Medium or more, effort M, L or XL | P2 |
+| **Fill-ins** | impact Low or Very low, effort XS, S or M | P3 |
+| **Questionable** | impact Low or Very low, effort L or XL | P4 |
+
+What's on the page:
+
+- **Counters** — **Open quick wins**, **No priority yet**, **Priority differs from quadrant**, **Not estimated**. Click one to filter the table.
+- **Matrix and quadrant cards** — click a cell or a quadrant to filter the table.
+- **Domain** picker and **Include done controls** toggle (done = Active or Deprecated, hidden by default).
+- **Table** — Impact and Effort are editable in place; the quadrant, suggestion and counters update right away. The Priority column shows the current value and, when it differs, the suggested one.
+- **Apply suggestions (n)** — sets the suggested priority on the ticked rows. Controls without a priority are ticked by default; a control whose priority differs from its quadrant is only changed if you tick it. A control whose priority changed since the page loaded is skipped.
+
+Each change goes through the normal edit path (audit log, webhooks, ITSM sync). Only controls you can change get a checkbox and editable cells.
+
+Underlying endpoints: `/applied-controls/impact_effort/` (`?folder=<uuid>`, `?include_done=true`) and `/applied-controls/apply_priority_suggestions/` (at most 100 controls per call). Both are in the community API.
 
 ### Timeline view
 

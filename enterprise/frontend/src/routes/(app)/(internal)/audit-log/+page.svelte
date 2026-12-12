@@ -22,7 +22,8 @@
 				{ label: 'update', value: '1' },
 				{ label: 'delete', value: '2' },
 				{ label: 'access', value: '3' },
-				{ label: 'loginFailed', value: '4' }
+				{ label: 'loginFailed', value: '4' },
+				{ label: 'export', value: '5' }
 			],
 			multiple: true
 		}

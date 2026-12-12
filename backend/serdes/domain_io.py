@@ -587,6 +587,7 @@ def import_objects(
 
             resolve_security_exception_m2m(objects, link_dump_database_ids)
             resolve_self_referencing_fks(objects, link_dump_database_ids)
+            resolve_self_referencing_m2m(objects, link_dump_database_ids)
             restore_entity_assessment_enclaves(objects, link_dump_database_ids)
 
         return {
@@ -950,9 +951,9 @@ def process_model_relationships(
                 _fields["ref_id"] = None
 
         case "asset":
-            many_to_many_map_ids["parent_ids"] = get_mapped_ids(
-                _fields.pop("parent_assets", []), link_dump_database_ids
-            )
+            # Wired by resolve_self_referencing_m2m: a parent in the same batch
+            # has no database id yet.
+            _fields.pop("parent_assets", None)
             _fields["asset_class"] = import_asset_class(
                 _fields.get("asset_class"), create_missing_asset_classes
             )
@@ -985,6 +986,9 @@ def process_model_relationships(
             many_to_many_map_ids["evidence_ids"] = get_mapped_ids(
                 _fields.pop("evidences", []), link_dump_database_ids
             )
+            many_to_many_map_ids["asset_ids"] = get_mapped_ids(
+                _fields.pop("assets", []), link_dump_database_ids
+            )
 
         case "appliedcontrol":
             many_to_many_map_ids["evidence_ids"] = get_mapped_ids(
@@ -992,6 +996,9 @@ def process_model_relationships(
             )
             many_to_many_map_ids["objective_ids"] = get_mapped_ids(
                 _fields.pop("objectives", []), link_dump_database_ids
+            )
+            many_to_many_map_ids["asset_ids"] = get_mapped_ids(
+                _fields.pop("assets", []), link_dump_database_ids
             )
             ref_control_id = link_dump_database_ids.get(_fields["reference_control"])
             _fields["reference_control"] = ReferenceControl.objects.filter(
@@ -1080,6 +1087,7 @@ def process_model_relationships(
             _fields["risk_origin"] = import_terminologies(
                 _fields.get("risk_origin"), Terminology.FieldPath.ROTO_RISK_ORIGIN
             )
+            _fields.pop("antecedent_scenarios", None)  # resolve_self_referencing_m2m
             # Keys here must match those read in set_many_to_many_relations.
             # (Previously derived with `.rstrip('s')`, which strips *chars*,
             # not the suffix — silently dropping vulnerabilities /
@@ -1392,10 +1400,19 @@ def process_model_relationships(
             )
 
         case "incident":
-            for field in ("threats", "assets", "entities", "vulnerabilities"):
+            for field in (
+                "threats",
+                "assets",
+                "entities",
+                "vulnerabilities",
+                "applied_controls",
+            ):
                 many_to_many_map_ids[f"{field}_ids"] = get_mapped_ids(
                     _fields.pop(field, []), link_dump_database_ids
                 )
+            many_to_many_map_ids["qualifications"] = import_terminologies(
+                _fields.pop("qualifications", []), Terminology.FieldPath.QUALIFICATIONS
+            )
 
         case "campaign":
             many_to_many_map_ids["framework_urns"] = _fields.pop("frameworks", [])
@@ -1438,6 +1455,7 @@ def process_model_relationships(
                 "vulnerabilities",
                 "risk_scenarios",
                 "requirement_assessments",
+                "evidences",
             ):
                 _fields.pop(field, None)
 
@@ -1453,14 +1471,11 @@ def set_many_to_many_relations(
     model_name = model._meta.model_name
 
     match model_name:
-        case "asset":
-            if parent_ids := many_to_many_map_ids.get("parent_ids"):
-                logger.debug("Setting parent assets", asset=obj, parent_ids=parent_ids)
-                obj.parent_assets.set(Asset.objects.filter(id__in=parent_ids))
-
         case "complianceassessment":
             if evidence_ids := many_to_many_map_ids.get("evidence_ids"):
                 obj.evidences.set(Evidence.objects.filter(id__in=evidence_ids))
+            if asset_ids := many_to_many_map_ids.get("asset_ids"):
+                obj.assets.set(Asset.objects.filter(id__in=asset_ids))
 
         case "appliedcontrol":
             if evidence_ids := many_to_many_map_ids.get("evidence_ids"):
@@ -1470,6 +1485,8 @@ def set_many_to_many_relations(
                 obj.objectives.set(
                     OrganisationObjective.objects.filter(id__in=objectives_ids)
                 )
+            if asset_ids := many_to_many_map_ids.get("asset_ids"):
+                obj.assets.set(Asset.objects.filter(id__in=asset_ids))
 
         case "requirementassessment":
             if applied_control_ids := many_to_many_map_ids.get("applied_controls"):
@@ -1674,6 +1691,10 @@ def set_many_to_many_relations(
                 obj.vulnerabilities.set(
                     Vulnerability.objects.filter(id__in=vulnerability_ids)
                 )
+            if ac_ids := many_to_many_map_ids.get("applied_controls_ids"):
+                obj.applied_controls.set(AppliedControl.objects.filter(id__in=ac_ids))
+            if qualifications := many_to_many_map_ids.get("qualifications"):
+                obj.qualifications.set(qualifications)
 
         case "campaign":
             if framework_urns := many_to_many_map_ids.get("framework_urns"):
@@ -1728,6 +1749,7 @@ def resolve_security_exception_m2m(
         ("vulnerabilities", Vulnerability),
         ("risk_scenarios", RiskScenario),
         ("requirement_assessments", RequirementAssessment),
+        ("evidences", Evidence),
     )
     for obj in objects:
         if obj["model"] != se_model_name:
@@ -1781,6 +1803,34 @@ def resolve_self_referencing_fks(
             if not parent_id:
                 continue
             model_cls.objects.filter(id=db_id).update(**{f"{field_name}_id": parent_id})
+
+
+def resolve_self_referencing_m2m(
+    objects: List[dict], link_dump_database_ids: dict[str, Any]
+) -> None:
+    """Post-pass: set self-referencing M2Ms once every row exists.
+
+    Same reason as resolve_self_referencing_fks: links are mapped before a
+    batch is created, so a target in the same batch would be dropped.
+    """
+    self_ref = (
+        ("core.asset", Asset, "parent_assets"),
+        ("core.riskscenario", RiskScenario, "antecedent_scenarios"),
+    )
+    for model_name, model_cls, field_name in self_ref:
+        for obj in objects:
+            if obj["model"] != model_name:
+                continue
+            db_id = link_dump_database_ids.get(obj["id"])
+            targets = [
+                link_dump_database_ids[h]
+                for h in obj.get("fields", {}).get(field_name) or []
+                if h in link_dump_database_ids
+            ]
+            if db_id and targets:
+                getattr(model_cls.objects.get(id=db_id), field_name).set(
+                    model_cls.objects.filter(id__in=targets)
+                )
 
 
 def restore_entity_assessment_enclaves(

@@ -367,6 +367,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 115. OWASP Software Assurance Maturity Model (SAMM) v2.2 🐝🖥️
 116. Australian Information Security Manual (ASD ISM) (September 2026) 🇦🇺
 117. ITSP.10.033 - Security and privacy controls and assurance activities catalogue, with the medium impact profile (ITSP.10.033-01) 🇨🇦
+118. WA Government Cyber Security Policy 2026 (Western Australia) 🇦🇺
 
 ### Community contributions
 
@@ -486,6 +487,7 @@ To run CISO Assistant locally in a straightforward way, you can use Docker compo
 0. Update docker
 
 Make sure you have a recent version of docker (>= 27.0).
+Podman (>= 5.0) with podman-compose (>= 1.4) works too: the Linux/macOS scripts detect it (see the [Podman guide](product-docs/installation/podman.md)).
 
 1. Clone the repository
 
@@ -512,7 +514,7 @@ When asked for, enter your email and password for your superuser.
 
 You can then reach CISO Assistant using your web browser at [https://localhost:8443/](https://localhost:8443/)
 
-For the following executions, use "docker compose up" directly.
+For the following executions, use "docker compose up" (or "podman-compose up") directly.
 
 ## Setting up CISO Assistant for development
 

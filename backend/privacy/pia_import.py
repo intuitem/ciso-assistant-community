@@ -14,7 +14,7 @@ from html.parser import HTMLParser
 
 from django.utils.dateparse import parse_date
 
-from core.models import AppliedControl, Question
+from core.models import AppliedControl
 from core.utils import apply_answers_dict
 
 
@@ -167,9 +167,7 @@ def import_pia(response, processing, data, user, *, labels) -> dict:
     folder = processing.folder
     questions = {}
     pages = {}
-    for question in Question.objects.filter(
-        page__quick_form_id=response.quick_form_id
-    ).select_related("page"):
+    for question in response.get_questions().select_related("page"):
         if not question.page.urn or not question.urn:
             continue
         page_leaf = question.page.urn.rsplit(":", 1)[-1]
