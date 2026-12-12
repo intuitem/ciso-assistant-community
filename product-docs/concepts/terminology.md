@@ -30,7 +30,7 @@ For each field path, the platform ships a **built-in** set of entries (state, or
 
 - **Hide** built-in entries you don't want to surface — the `is_visible` flag controls dropdown inclusion.
 - **Recolour** any entry, built-in or not. The colour is used by the badges that show the value, for example the status and health of a project or the status and category of an accreditation. Text switches between dark and light to stay readable on the chosen colour.
-- **Reorder** the entries of a field. The order is the one the API returns for that field; dropdowns and filters still list values alphabetically.
+- **Reorder** the entries of a field. The status and health selectors of a project follow this order; other dropdowns and table filters list values alphabetically.
 - **Add** organisation-specific entries alongside the built-ins.
 - **Translate** entries through the standard library translation mechanism.
 
@@ -49,7 +49,8 @@ The page lists every customisable field with its number of values and a preview 
 - a colour swatch that opens a colour picker;
 - arrows and a drag handle to move the value;
 - an eye icon to hide or show it;
-- an edit icon for the description and translations of entries your organisation added;
+- for entries your organisation added, the name, which you can rename in place unless the entry has translations;
+- an edit icon that opens the full form, for the description and translations of entries your organisation added;
 - a delete icon, for entries your organisation added. The confirmation lists the objects that lose the value, or the objects that block the deletion. Hide a value to keep it on existing objects.
 
 Built-in entries can be recoloured, reordered and hidden, but not renamed or deleted. Their colour and position survive upgrades and restarts.
