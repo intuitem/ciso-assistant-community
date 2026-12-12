@@ -32,11 +32,21 @@ export const onActivateKey = (handler: () => void) => (e: KeyboardEvent) => {
 export const savedToast = (toast: Toast) =>
 	toast.trigger({ message: m.saved(), background: 'preset-filled-success-500' });
 
-// The first message of the backend error body an action passes back as `error`.
-const failureMessage = (error: unknown) => {
+// The first string, however deeply nested, in a DRF error body.
+const firstMessage = (value: unknown): string | undefined => {
+	if (typeof value === 'string') return value || undefined;
+	if (value && typeof value === 'object') {
+		for (const v of Object.values(value)) {
+			const found = firstMessage(v);
+			if (found) return found;
+		}
+	}
+};
+
+// The backend error body an action passes back as `error`, as one message.
+export const failureMessage = (error: unknown) => {
 	try {
-		const first = Object.values(JSON.parse(String(error)))[0];
-		return String(Array.isArray(first) ? first[0] : first);
+		return firstMessage(JSON.parse(String(error))) ?? m.error();
 	} catch {
 		return m.error();
 	}
