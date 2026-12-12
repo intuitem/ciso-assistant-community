@@ -1239,6 +1239,14 @@
       "created_at": "2026-12-09T21:30:36Z",
       "repoId": 694266896,
       "pullRequestNo": 5510
+    },
+    {
+      "name": "fabriziosalmi",
+      "id": 1569108,
+      "comment_id": 7653166477,
+      "created_at": "2026-12-12T14:20:18Z",
+      "repoId": 694266896,
+      "pullRequestNo": 5526
     }
   ]
 }
