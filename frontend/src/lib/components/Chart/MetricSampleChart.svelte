@@ -3,6 +3,8 @@
 	import { sampleMoment } from '#lib/utils/derived-metrics.js';
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
+	import { formatDate } from '#lib/utils/datetime.js';
+	import { getLocale } from '#paraglide/runtime.js';
 
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
@@ -73,7 +75,7 @@
 					tooltip: {
 						trigger: 'axis',
 						formatter: function (params) {
-							const date = new Date(params[0].value[0]).toLocaleString();
+							const date = formatDate(new Date(params[0].value[0]), true, getLocale());
 							const value = params[0].value[1];
 							let displayValue = isQualitative
 								? value
@@ -97,7 +99,7 @@
 						axisLabel: {
 							hideOverlap: true,
 							formatter: function (value) {
-								return new Date(value).toLocaleDateString();
+								return formatDate(new Date(value), false, getLocale());
 							}
 						}
 					},

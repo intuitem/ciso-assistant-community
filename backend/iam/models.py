@@ -250,13 +250,15 @@ class Folder(NameDescriptionMixin):
         pass
 
     @staticmethod
-    def _init_root_folder():
-        """Initialize (create) and cache the root `Folder` if it doesn't exist yet."""
-        Folder.objects.get_or_create(
+    def _init_root_folder() -> bool:
+        """Create the root `Folder` if it doesn't exist yet; return whether it was created."""
+        _, created = Folder.objects.get_or_create(
             content_type=Folder.ContentType.ROOT,
             builtin=True,
-            defaults={"name": "Global"},
+            # same as iam 0020 sets on migrated installs; the root must keep IAM groups enabled
+            defaults={"name": "Global", "create_iam_groups": True},
         )
+        return created
 
     @staticmethod
     def get_root_folder() -> Optional[Folder]:

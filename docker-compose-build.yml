@@ -26,7 +26,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev
     volumes:
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
@@ -62,7 +62,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev
     volumes:
-      - ./db:/code/db
+      - ./db:/code/db:z
     entrypoint:
       - /bin/sh
       - -c
@@ -99,7 +99,7 @@ services:
 
   qdrant:
     container_name: qdrant
-    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.19.1}
+    image: ${QDRANT_IMAGE:-docker.io/qdrant/qdrant:v1.19.1}
     restart: unless-stopped
     volumes:
       - qdrant_data:/qdrant/storage
@@ -151,14 +151,14 @@ services:
   caddy:
     networks: [default, mcp]
     container_name: caddy
-    image: ${CADDY_IMAGE:-caddy:2.11.4}
+    image: ${CADDY_IMAGE:-docker.io/library/caddy:2.11.4}
     environment:
       - CISO_ASSISTANT_URL=https://localhost:8443
     restart: unless-stopped
     ports:
       - 127.0.0.1:8443:8443
     volumes:
-      - ./db/caddy:/data/caddy
+      - ./db/caddy:/data/caddy:z
     command: |
       sh -c 'echo $$CISO_ASSISTANT_URL "{
       reverse_proxy /api/* backend:8000
@@ -173,6 +173,8 @@ services:
       }" > Caddyfile && caddy run'
 
 networks:
+  # declared for podman-compose, which does not know the implicit default network
+  default:
   # the MCP server reaches the backend and the proxy only, never the data stores
   mcp:
     internal: true

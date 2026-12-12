@@ -1,4 +1,4 @@
-"""Applied control list filters: linked risk scenarios and excluded statuses."""
+"""Applied control list filters: linked risk scenarios and viewable choices."""
 
 from uuid import uuid4
 
@@ -112,40 +112,6 @@ def test_linked_risk_scenarios_lists_a_control_once(client, domain, scenarios):
         f"&linked_risk_scenarios={s2.id}"
     )
     assert response.json()["count"] == 1
-
-
-def test_exclude_status_drops_only_that_status(client, domain):
-    _control(domain, "active", status=AppliedControl.Status.ACTIVE)
-    _control(domain, "in progress", status=AppliedControl.Status.IN_PROGRESS)
-    _control(domain, "undefined")
-
-    assert _names(client, "exclude_status=active") == {"in progress", "undefined"}
-
-
-def test_impact_effort_honors_exclude_status(client, domain):
-    _control(
-        domain,
-        "active",
-        status=AppliedControl.Status.ACTIVE,
-        control_impact=5,
-        effort="XS",
-    )
-    _control(
-        domain,
-        "to do",
-        status=AppliedControl.Status.TO_DO,
-        control_impact=5,
-        effort="XS",
-    )
-
-    def cell(query=""):
-        # Impact 5 is the first row, effort XS the first column.
-        response = client.get(f"/api/applied-controls/impact_effort/{query}")
-        assert response.status_code == 200, response.content
-        return {item["name"] for item in response.json()[0][0]}
-
-    assert cell() == {"active", "to do"}
-    assert cell("?exclude_status=active") == {"to do"}
 
 
 @pytest.fixture

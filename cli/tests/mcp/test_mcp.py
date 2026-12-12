@@ -40,6 +40,15 @@ def api(stdio_token):
         yield get
 
 
+def test_unknown_compliance_assessment_name_is_an_error(api):
+    api.return_value = _response(200, {"results": []})
+    result = run(
+        read_tools.get_requirement_assessments(compliance_assessment_id_or_name="nope")
+    )
+    assert result.startswith("Error")
+    assert "not found" in result
+
+
 class TestMCPSetup:
     def test_mcp_server_initialization(self):
         assert server.mcp.name == "ciso-assistant"

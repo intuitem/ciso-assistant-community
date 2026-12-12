@@ -1,30 +1,58 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load = (async ({ fetch, url }) => {
-	// Only the matrix's own filter goes through: the table below writes its
-	// cell filters (impact, effort) to the page URL too.
 	const params = new URLSearchParams();
-	for (const status of url.searchParams.getAll('exclude_status')) {
-		params.append('exclude_status', status);
-	}
-	const query = params.size ? `?${params}` : '';
-	const endpoint = `${BASE_API_URL}/applied-controls/impact_effort/${query}`;
+	const folder = url.searchParams.get('folder');
+	if (folder) params.set('folder', folder);
+	if (url.searchParams.get('include_done') === 'true') params.set('include_done', 'true');
 
-	const res = await fetch(endpoint);
-	if (!res.ok) {
-		// A status the backend does not know is refused. Drop the filter so the
-		// matrix and the table below it still load.
-		if (res.status === 400 && params.size) {
-			const unfiltered = new URL(url);
-			unfiltered.searchParams.delete('exclude_status');
-			redirect(307, `${unfiltered.pathname}${unfiltered.search}`);
-		}
-		error(res.status, 'Could not load the impact/effort matrix');
-	}
-	const data = await res.json();
+	const res = await fetch(`${BASE_API_URL}/applied-controls/impact_effort/?${params}`);
+	// a failed load must not look like an empty review
+	if (!res.ok) error(res.status, 'Could not load the priority review');
 
-	return { data };
+	return {
+		title: 'priorityReview',
+		controls: await res.json()
+	};
 }) satisfies PageServerLoad;
+
+// Backend caps one call at BATCH_SIZE_LIMIT (100).
+const APPLY_CHUNK = 100;
+
+export const actions: Actions = {
+	apply: async ({ fetch, request }) => {
+		const form = await request.formData();
+		let items: unknown;
+		try {
+			items = JSON.parse(String(form.get('items') ?? '[]'));
+		} catch {
+			return fail(400, { error: 'invalidItems' });
+		}
+		if (!Array.isArray(items) || !items.length) return fail(400, { error: 'invalidItems' });
+		let updated = 0;
+		let skipped = 0;
+		for (let i = 0; i < items.length; i += APPLY_CHUNK) {
+			let res: Response;
+			try {
+				res = await fetch(`${BASE_API_URL}/applied-controls/apply_priority_suggestions/`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ items: items.slice(i, i + APPLY_CHUNK) })
+				});
+			} catch (e) {
+				// Transport error: this chunk's outcome is unknown, report only confirmed saves.
+				console.error('priority review: apply chunk failed', e);
+				return fail(503, { error: 'anErrorOccurred', updated });
+			}
+			const body = await res.json().catch(() => ({}));
+			// Earlier chunks are saved: report them, so the reload shows the real state.
+			if (!res.ok) return fail(res.status, { error: body?.error ?? 'anErrorOccurred', updated });
+			updated += body.updated ?? 0;
+			skipped += body.skipped ?? 0;
+		}
+		return { updated, skipped };
+	}
+};

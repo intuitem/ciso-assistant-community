@@ -7,7 +7,7 @@ description: >
   WP29/EDPB criteria as CNIL applies them. Two or more criteria met means a
   DPIA is required.
 copyright: © intuitem
-version: 7
+version: 8
 publication_date: 2026-10-29
 provider: intuitem
 packager: intuitem
@@ -32,6 +32,9 @@ objects:
           name: DSFA-Vorprüfung
           description: |-
             Ist für diese Verarbeitung eine Datenschutz-Folgenabschätzung erforderlich?
+        hu:
+          name: DPIA-előszűrés
+          description: Szükséges-e adatvédelmi hatásvizsgálat ehhez az adatkezeléshez?
       description: Is a data protection impact assessment required for this processing?
       ref_id_prefix: PDS
       subject_question_urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:processing
@@ -70,6 +73,10 @@ objects:
               label: DSFA erforderlich
               description: Mindestens zwei Kriterien sind erfüllt – vor Beginn der Verarbeitung muss eine
                 vollständige DSFA durchgeführt werden.
+            hu:
+              label: Adatvédelmi hatásvizsgálat szükséges
+              description: Két vagy több kritérium teljesül – az adatkezelés megkezdése előtt teljes körű
+                adatvédelmi hatásvizsgálatot kell végezni.
           color: '#dc2626'
           description: Two or more criteria are met — a full DPIA must be carried out before the processing starts.
           expression: 'response.score_sum >= 2 && !("exemption:question:exemption" in answers && answers["exemption:question:exemption"].answered && !("exemption:question:exemption:choice:none" in answers["exemption:question:exemption"].selected_choices))'
@@ -93,6 +100,11 @@ objects:
               description: Ein Kriterium ist erfüllt. Eine DSFA ist nicht verpflichtend, wird von der
                 Vorprüfung aber vorsorglich als erforderlich markiert. Ändern Sie dies manuell, falls
                 die oder der Datenschutzbeauftragte anders entscheidet.
+            hu:
+              label: Adatvédelmi hatásvizsgálat ajánlott
+              description: Egy kritérium teljesül. Az adatvédelmi hatásvizsgálat nem kötelező, de az előszűrés
+                az óvatosság kedvéért szükségesnek jelöli; ha az adatvédelmi tisztviselő másként dönt,
+                állítsa be manuálisan.
           color: '#ea580c'
           description: One criterion is met. A DPIA is not mandatory, but the screening errs on the safe side and marks it required; set it manually if the DPO decides otherwise.
           expression: 'response.score_sum == 1'
@@ -112,6 +124,9 @@ objects:
             de:
               label: Keine DSFA erforderlich
               description: Kein Kriterium ist erfüllt. Dokumentieren Sie diese Vorprüfung als Begründung.
+            hu:
+              label: Hatásvizsgálat nem szükséges
+              description: Egyetlen kritérium sem teljesül. Őrizze meg ezt az előszűrést a döntés indoklásaként.
           color: '#16a34a'
           description: No criterion is met. Record this screening as the justification.
           expression: 'response.complete && response.score_sum == 0'
@@ -133,6 +148,10 @@ objects:
               label: Ausnahme geltend gemacht – keine DSFA erforderlich
               description: Mindestens zwei Kriterien sind erfüllt, aber eine Ausnahme greift. Bewahren
                 Sie den Verweis darauf zusammen mit dieser Vorprüfung auf.
+            hu:
+              label: Mentességre hivatkoztak – hatásvizsgálat nem szükséges
+              description: Két vagy több kritérium teljesül, de mentesség alkalmazható. Az előszűréssel
+                együtt őrizze meg a mentességre vonatkozó hivatkozást.
           description: Two or more criteria are met but an exemption applies. Keep its reference with this screening.
           color: '#7c3aed'
           expression: '"exemption:question:exemption" in answers && answers["exemption:question:exemption"].answered && !("exemption:question:exemption:choice:none" in answers["exemption:question:exemption"].selected_choices)'
@@ -172,6 +191,14 @@ objects:
                 # DSFA-Vorprüfung
 
                 Dieses kurze Formular dokumentiert, **warum** für eine Verarbeitungstätigkeit eine DSFA erforderlich ist oder nicht. Bewahren Sie die ausgefüllte Antwort als Nachweis für die Entscheidung auf – nach Artikel 35 Absatz 1 DSGVO müssen Sie diese begründen können.
+            hu:
+              name: Az adatkezelés azonosítása
+              description: |
+                # DPIA-előszűrés
+
+                Ez a rövid űrlap rögzíti, **miért** szükséges vagy nem szükséges adatvédelmi hatásvizsgálat
+                egy adatkezelési tevékenységhez. Őrizze meg a kitöltött választ a döntés bizonyítékaként –
+                a GDPR 35. cikkének (1) bekezdése megköveteli, hogy meg tudja indokolni.
           description: |
             # Pre-DPIA screening
 
@@ -191,6 +218,8 @@ objects:
                   text: Behandling
                 de:
                   text: Verarbeitung
+                hu:
+                  text: Adatkezelés
               config:
                 model: processing
             urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:role:
@@ -205,6 +234,8 @@ objects:
                   text: Vår rolle
                 de:
                   text: Unsere Rolle
+                hu:
+                  text: Szerepünk
               choices:
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:role:choice:controller
                   value: Controller
@@ -217,6 +248,8 @@ objects:
                       value: Behandlingsansvarlig
                     de:
                       value: Verantwortlicher
+                    hu:
+                      value: Adatkezelő
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:role:choice:joint
                   value: Joint controller
                   translations:
@@ -228,6 +261,8 @@ objects:
                       value: Felles behandlingsansvarlig
                     de:
                       value: Gemeinsam Verantwortlicher
+                    hu:
+                      value: Közös adatkezelő
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:role:choice:processor
                   value: Processor
                   translations:
@@ -239,6 +274,8 @@ objects:
                       value: Databehandler
                     de:
                       value: Auftragsverarbeiter
+                    hu:
+                      value: Adatfeldolgozó
             urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:stage:
               type: unique_choice
               text: Stage
@@ -251,6 +288,8 @@ objects:
                   text: Fase
                 de:
                   text: Anlass
+                hu:
+                  text: Szakasz
               choices:
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:stage:choice:new
                   value: New processing
@@ -263,6 +302,8 @@ objects:
                       value: Ny behandling
                     de:
                       value: Neue Verarbeitung
+                    hu:
+                      value: Új adatkezelés
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:stage:choice:changed
                   value: Existing processing being changed
                   translations:
@@ -274,6 +315,8 @@ objects:
                       value: Eksisterende behandling som endres
                     de:
                       value: Änderung einer bestehenden Verarbeitung
+                    hu:
+                      value: Módosítás alatt álló meglévő adatkezelés
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:stage:choice:review
                   value: Periodic review
                   translations:
@@ -285,6 +328,8 @@ objects:
                       value: Periodisk gjennomgang
                     de:
                       value: Regelmäßige Überprüfung
+                    hu:
+                      value: Időszakos felülvizsgálat
             urn:intuitem:risk:qf_page:pre-dpia-screening:identification:question:start_date:
               type: date
               text: Planned start date
@@ -297,6 +342,8 @@ objects:
                   text: Planlagt startdato
                 de:
                   text: Geplanter Beginn
+                hu:
+                  text: Tervezett kezdő dátum
               required: false
         - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria
           ref_id: criteria
@@ -331,6 +378,12 @@ objects:
               name: Kriterien der Artikel-29-Datenschutzgruppe
               description: |
                 Wählen Sie alle Kriterien aus, die auf die Verarbeitung zutreffen. **Bei mindestens zwei Kriterien ist eine DSFA erforderlich.** Dies sind die neun Kriterien aus den Leitlinien der Artikel-29-Datenschutzgruppe (WP248 rev.01), die vom EDSA bestätigt und von der CNIL angewendet werden.
+            hu:
+              name: A 29. cikk szerinti munkacsoport kritériumai
+              description: |
+                Jelöljön be minden kritériumot, amelynek az adatkezelés megfelel. **Két vagy több teljesülő
+                kritérium esetén adatvédelmi hatásvizsgálat szükséges.** Ezek a 29. cikk szerinti adatvédelmi
+                munkacsoport iránymutatásának (WP248 rev.01) kilenc kritériuma, amelyeket az Európai Adatvédelmi Testület (EDPB) jóváhagyott, a CNIL pedig alkalmaz.
           description: |
             Tick every criterion the processing meets. **Two or more means a DPIA
             is required.** These are the nine criteria of the WP29 guidelines
@@ -348,6 +401,8 @@ objects:
                   text: Hvilke av disse gjelder for behandlingen?
                 de:
                   text: Welche dieser Kriterien treffen auf die Verarbeitung zu?
+                hu:
+                  text: Ezek közül melyek vonatkoznak az adatkezelésre?
               choices:
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:evaluation_scoring
                   value: Evaluation or scoring, including profiling and prediction
@@ -361,6 +416,8 @@ objects:
                         og forutsigelser
                     de:
                       value: Bewertung oder Einstufung, einschließlich Profiling und Vorhersagen
+                    hu:
+                      value: Értékelés vagy pontozás, ideértve a profilalkotást és az előrejelzést is
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:automated_decision
                   value: Automated decision-making with legal or similarly significant effect
@@ -374,6 +431,8 @@ objects:
                         betydelig virkning
                     de:
                       value: Automatisierte Entscheidungen mit rechtlicher oder ähnlich erheblicher Wirkung
+                    hu:
+                      value: Joghatással vagy hasonló jelentős hatással járó automatizált döntéshozatal
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:systematic_monitoring
                   value: Systematic monitoring, including of a publicly accessible area
@@ -387,6 +446,8 @@ objects:
                         områder
                     de:
                       value: Systematische Überwachung, auch öffentlich zugänglicher Bereiche
+                    hu:
+                      value: Módszeres megfigyelés, ideértve a nyilvános helyek megfigyelését is
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:sensitive_data
                   value: Sensitive data or data of a highly personal nature
@@ -400,6 +461,8 @@ objects:
                         av svært personlig karakter
                     de:
                       value: Sensible Daten oder höchstpersönliche Daten
+                    hu:
+                      value: Különleges adatok vagy fokozottan személyes jellegű adatok
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:large_scale
                   value: Data processed on a large scale
@@ -412,6 +475,8 @@ objects:
                       value: Personopplysninger som behandles i stor skala
                     de:
                       value: Umfangreiche Datenverarbeitung
+                    hu:
+                      value: Nagy számban kezelt adatok
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:matching_datasets
                   value: Matching or combining datasets from different sources
@@ -425,6 +490,9 @@ objects:
                         kilder
                     de:
                       value: Abgleichen oder Zusammenführen von Datensätzen aus verschiedenen Quellen
+                    hu:
+                      value: Különböző forrásokból származó adatkészletek egymással való megfeleltetése
+                        vagy összevonása
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:vulnerable_subjects
                   value: Data concerning vulnerable data subjects (children, employees, patients...)
@@ -438,6 +506,9 @@ objects:
                         pasienter …)
                     de:
                       value: Daten schutzbedürftiger betroffener Personen (Kinder, Beschäftigte, Patienten …)
+                    hu:
+                      value: Kiszolgáltatott helyzetben lévő érintettekkel kapcsolatos adatok (gyermekek,
+                        munkavállalók, betegek...)
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:innovative_technology
                   value: Innovative use or new technological or organisational solutions
@@ -451,6 +522,8 @@ objects:
                         organisatoriske løsninger
                     de:
                       value: Innovative Nutzung oder neue technische oder organisatorische Lösungen
+                    hu:
+                      value: Új technológiai vagy szervezési megoldások innovatív használata vagy alkalmazása
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:prevents_rights
                   value: Processing that prevents data subjects from exercising a right or using a service
@@ -465,6 +538,9 @@ objects:
                     de:
                       value: Verarbeitung, die betroffene Personen an der Ausübung eines Rechts oder der Nutzung
                         eines Dienstes hindert
+                    hu:
+                      value: Olyan adatkezelés, amely megakadályozza, hogy az érintettek a jogaikat gyakorolják
+                        vagy szolgáltatást vegyenek igénybe
                   add_score: 1
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:criteria:choice:none
                   value: None of these criteria applies
@@ -477,6 +553,8 @@ objects:
                       value: Ingen av disse kriteriene gjelder
                     de:
                       value: Keines dieser Kriterien trifft zu
+                    hu:
+                      value: E kritériumok egyike sem teljesül
                   add_score: 0
             urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:evidence:
               type: text
@@ -490,6 +568,8 @@ objects:
                   text: Begrunn kort kriteriene du krysset av for
                 de:
                   text: Begründen Sie kurz die ausgewählten Kriterien
+                hu:
+                  text: Röviden indokolja a bejelölt kritériumokat
               required: false
             urn:intuitem:risk:qf_page:pre-dpia-screening:criteria:question:supporting_document:
               type: file
@@ -509,6 +589,10 @@ objects:
                   text: Belegendes Dokument
                   annotation: Eine E-Mail oder PDF-Datei, die die Entscheidung stützt, etwa die Stellungnahme
                     der oder des Datenschutzbeauftragten.
+                hu:
+                  text: Alátámasztó dokumentum
+                  annotation: Egy e-mail vagy PDF, amely alátámasztja a döntést, például az adatvédelmi
+                    tisztviselő véleménye.
               required: false
               annotation: An email or a PDF that backs the decision, such as the DPO's opinion.
               config:
@@ -538,6 +622,11 @@ objects:
               name: Ausnahmen
               description: |
                 Eine DSFA scheint erforderlich zu sein. Prüfen Sie vor dem Fortfahren, ob die Verarbeitung auf der CNIL-Liste der von einer DSFA **ausgenommenen** Verarbeitungsvorgänge steht.
+            hu:
+              name: Mentességek
+              description: |
+                Úgy tűnik, adatvédelmi hatásvizsgálat szükséges. Mielőtt továbblépne, ellenőrizze, hogy az adatkezelés
+                szerepel-e a CNIL jegyzékében az adatvédelmi hatásvizsgálat alól **mentes** adatkezelési műveletekről.
           visibility_expression: 'response.score_sum >= 2'
           description: |
             A DPIA looks required. Before proceeding, check whether the processing
@@ -555,6 +644,8 @@ objects:
                   text: Gjelder et unntak?
                 de:
                   text: Greift eine Ausnahme?
+                hu:
+                  text: Alkalmazható-e mentesség?
               choices:
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:exemption:question:exemption:choice:none
                   value: No exemption applies
@@ -567,6 +658,8 @@ objects:
                       value: Ingen unntak gjelder
                     de:
                       value: Keine Ausnahme greift
+                    hu:
+                      value: Nem alkalmazható mentesség
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:exemption:question:exemption:choice:legal
                   value: Processing has a legal basis with a DPIA already carried out by the legislator
                   translations:
@@ -581,6 +674,9 @@ objects:
                     de:
                       value: Die Verarbeitung hat eine Rechtsgrundlage, für die der Gesetzgeber bereits eine DSFA
                         durchgeführt hat
+                    hu:
+                      value: Az adatkezelés olyan jogalappal rendelkezik, amelynek elfogadásakor a jogalkotó
+                        már elvégezte az adatvédelmi hatásvizsgálatot
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:exemption:question:exemption:choice:list
                   value: Processing appears on the supervisory authority's exemption list
                   translations:
@@ -592,6 +688,8 @@ objects:
                       value: Behandlingen står på tilsynsmyndighetens unntaksliste
                     de:
                       value: Die Verarbeitung steht auf der Ausnahmeliste der Aufsichtsbehörde
+                    hu:
+                      value: Az adatkezelés szerepel a felügyeleti hatóság mentességi jegyzékében
                 - urn: urn:intuitem:risk:qf_page:pre-dpia-screening:exemption:question:exemption:choice:prior
                   value: An equivalent DPIA already covers this processing
                   translations:
@@ -603,6 +701,8 @@ objects:
                       value: En tilsvarende DPIA dekker allerede denne behandlingen
                     de:
                       value: Eine gleichwertige DSFA deckt diese Verarbeitung bereits ab
+                    hu:
+                      value: Ezt az adatkezelést már lefedi egy egyenértékű adatvédelmi hatásvizsgálat
             urn:intuitem:risk:qf_page:pre-dpia-screening:exemption:question:reference:
               type: text
               text: Reference of the exemption or of the existing DPIA
@@ -615,6 +715,8 @@ objects:
                   text: Henvisning til unntaket eller til den eksisterende DPIA-en
                 de:
                   text: Verweis auf die Ausnahme oder die bestehende DSFA
+                hu:
+                  text: Hivatkozás a mentességre vagy a meglévő adatvédelmi hatásvizsgálatra
               required: false
 translations:
   fr:
@@ -641,3 +743,7 @@ translations:
       Prüfen Sie anhand der neun Kriterien der Artikel-29-Datenschutzgruppe bzw. des EDSA in der Anwendung der CNIL, ob eine Verarbeitungstätigkeit eine vollständige DSFA benötigt. Sind mindestens zwei Kriterien erfüllt, ist eine DSFA erforderlich.
 
       Hinweis zur Übersetzung: KI-gestützte Übersetzung der englischen Fassung, ohne unabhängige menschliche Prüfung. Im Zweifel gilt die englische Fassung.
+  hu:
+    name: DPIA-előszűrés
+    description: |
+      Döntse el, hogy egy adatkezelési tevékenységhez szükséges-e teljes körű adatvédelmi hatásvizsgálat, a 29. cikk szerinti adatvédelmi munkacsoport és az Európai Adatvédelmi Testület (EDPB) kilenc kritériuma alapján, ahogyan a CNIL alkalmazza őket. Ha két vagy több kritérium teljesül, adatvédelmi hatásvizsgálat szükséges.

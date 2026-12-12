@@ -1,6 +1,8 @@
 import json
 import math
 import structlog
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
@@ -718,6 +720,12 @@ class CustomMetricSample(AbstractBaseModel, FolderMixin):
         return result
 
 
+# Set inside BuiltinMetricSample.deferred_snapshots(): snapshot requests collected per object.
+_deferred_snapshots: ContextVar[dict | None] = ContextVar(
+    "deferred_builtin_snapshots", default=None
+)
+
+
 class BuiltinMetricSample(AbstractBaseModel):
     content_type = models.ForeignKey(
         ContentType,
@@ -766,8 +774,34 @@ class BuiltinMetricSample(AbstractBaseModel):
         return f"{self.content_type.model} {self.object_id} - {self.date}"
 
     @classmethod
+    @contextmanager
+    def deferred_snapshots(cls):
+        """Bulk edits: compute each object's snapshot once on exit instead of on every save."""
+        pending: dict = {}
+        token = _deferred_snapshots.set(pending)
+        try:
+            yield
+        finally:
+            _deferred_snapshots.reset(token)
+            for obj in pending.values():
+                # one failing folder must not stop the others nor mask the original error
+                try:
+                    cls.update_or_create_snapshot(obj)
+                except Exception as e:
+                    logger.warning(
+                        "deferred builtin metric snapshot failed",
+                        object_id=obj.pk,
+                        error=e,
+                    )
+
+    @classmethod
     def update_or_create_snapshot(cls, obj, date=None, precomputed_metrics=None):
-        # Returns (sample, created). Pass precomputed_metrics to skip compute_metrics().
+        # Returns (sample, created), or (None, False) when deferred. Pass
+        # precomputed_metrics to skip compute_metrics().
+        pending = _deferred_snapshots.get()
+        if pending is not None and date is None and precomputed_metrics is None:
+            pending[(type(obj), obj.pk)] = obj
+            return None, False
         if date is None:
             date = timezone.now().date()
 

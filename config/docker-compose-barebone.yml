@@ -21,7 +21,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev
     volumes:
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://backend:8000/api/health/', timeout=5)"]
@@ -58,7 +58,7 @@ services:
       - /tmp:rw,noexec,nosuid,nodev
 
     volumes:
-      - ./db:/code/db
+      - ./db:/code/db:z
     user: "1001:1001"
     entrypoint:
       - /bin/sh

@@ -180,9 +180,7 @@ def promote_to_evidence(attachment, user):
 def answer_for_upload(response, question_urn):
     """The Answer row a file attaches to. Created on demand: a file question has no
     value, so nothing else would have made one."""
-    question = Question.objects.filter(
-        page__quick_form_id=response.quick_form_id, urn=question_urn
-    ).first()
+    question = response.get_questions().filter(urn=question_urn).first()
     if question is None:
         return None
     answer, _ = Answer.objects.get_or_create(
