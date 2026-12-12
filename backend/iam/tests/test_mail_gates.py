@@ -59,6 +59,36 @@ def test_password_reset_stays_neutral_for_unknown_address(settings):
     assert mail.outbox == []
 
 
+def test_password_reset_task_skips_a_user_no_longer_local(settings, huey_immediate):
+    from iam.tasks import send_password_reset_email
+
+    configure_mail(settings)
+    user = User.objects.create_user(email="jane@tests.local", password="pw")
+    user.is_active = False
+    user.save()
+    mail.outbox.clear()
+
+    send_password_reset_email(user.pk)
+
+    assert mail.outbox == []
+
+
+def test_password_reset_answers_202_when_the_queue_fails(settings, monkeypatch):
+    configure_mail(settings)
+    User.objects.create_user(email="jane@tests.local", password="pw")
+
+    def broken_queue(*args, **kwargs):
+        raise RuntimeError("queue down")
+
+    monkeypatch.setattr("iam.views.send_password_reset_email", broken_queue)
+
+    response = APIClient().post(
+        reverse("password-reset"), {"email": "jane@tests.local"}, format="json"
+    )
+
+    assert response.status_code == 202
+
+
 def test_password_reset_without_email_is_a_bad_request(settings):
     configure_mail(settings)
 

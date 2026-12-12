@@ -10,7 +10,7 @@ logger = structlog.get_logger(__name__)
 @db_task()
 def send_password_reset_email(user_id):
     user = User.objects.filter(pk=user_id).first()
-    if user is None:
+    if user is None or not user.is_local:
         return
     try:
         user.mailing(

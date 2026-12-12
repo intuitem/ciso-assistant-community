@@ -446,6 +446,7 @@ jobs:
         run: |
           uv run python manage.py createsuperuser --noinput
           nohup uv run python manage.py runserver localhost:8173 &
+          nohup uv run python manage.py run_huey -w 1 -k process &
 
       - name: Run tests with browser ${{ matrix.playwright-browser }}
         working-directory: ${{ env.frontend-directory }}/
@@ -646,6 +647,7 @@ jobs:
         run: |
           uv run --project ../enterprise/backend python manage.py createsuperuser --noinput --settings="$SETTINGS_MODULE"
           nohup uv run --project ../enterprise/backend python manage.py runserver localhost:8173 --settings="$SETTINGS_MODULE" &
+          nohup uv run --project ../enterprise/backend python manage.py run_huey -w 1 -k process --settings="$SETTINGS_MODULE" &
 
       - name: Run tests with browser ${{ matrix.playwright-browser }}
         working-directory: ${{ env.enterprise-frontend-build-directory }}/

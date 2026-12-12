@@ -334,8 +334,16 @@ class PasswordResetView(views.APIView):
         if mailer.mailing_enabled():
             if associated_user is not None and associated_user.is_local:
                 # sent from a task so the response time does not reveal the account
-                send_password_reset_email(associated_user.pk)
-                logger.info("Password reset email queued", recipient=email)
+                try:
+                    send_password_reset_email(associated_user.pk)
+                except Exception as e:
+                    logger.error(
+                        "Password reset email could not be queued",
+                        recipient=email,
+                        error=e,
+                    )
+                else:
+                    logger.info("Password reset email queued", recipient=email)
             else:
                 # Provide detailed logging about why password reset was not sent
                 if associated_user is None:
