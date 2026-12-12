@@ -80,8 +80,10 @@ export class Mailer {
 		return new Email(this.emails.first());
 	}
 
-	async getEmailBySubject(subject: string) {
-		const email = this.emails.filter({ hasText: subject }).first();
+	async getEmailBySubject(subject: string, recipient?: string) {
+		let matching = this.emails.filter({ hasText: subject });
+		if (recipient) matching = matching.filter({ hasText: recipient });
+		const email = matching.first();
 		await expect(email).toBeVisible();
 		return new Email(email);
 	}
