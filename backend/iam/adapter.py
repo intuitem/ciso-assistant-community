@@ -95,36 +95,6 @@ class MFAAdapter(DefaultMFAAdapter):
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     @staticmethod
-    def _find_email_in_dict(data, _depth=0, _max_depth=5):
-        """Recursively search for an email in a dict or list, checking known keys at each level."""
-        if _depth >= _max_depth:
-            return None
-        if isinstance(data, dict):
-            email = data.get("email") or data.get("email_address")
-            if isinstance(email, str) and email:
-                return email
-            if isinstance(email, list):
-                candidate = next((e for e in email if isinstance(e, str) and e), None)
-                if candidate:
-                    return candidate
-            for value in data.values():
-                if isinstance(value, (dict, list)):
-                    email = SocialAccountAdapter._find_email_in_dict(
-                        value, _depth=_depth + 1, _max_depth=_max_depth
-                    )
-                    if email:
-                        return email
-        elif isinstance(data, list):
-            for item in data:
-                if isinstance(item, (dict, list)):
-                    email = SocialAccountAdapter._find_email_in_dict(
-                        item, _depth=_depth + 1, _max_depth=_max_depth
-                    )
-                    if email:
-                        return email
-        return None
-
-    @staticmethod
     def _extract_claim_values(extra, claim_names):
         if not claim_names:
             return []
@@ -230,7 +200,6 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         )
         from global_settings.utils import ff_is_enabled
         from .sso.models import SSOSettings
-        from .utils import sync_user_idp_groups
 
         try:
             sso_settings = SSOSettings.objects.get()
@@ -268,25 +237,42 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 "The identity provider sent no email claim.",
                 code=AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
             )
-        # Fallback: check preferred_username / upn (common in Entra ID / Azure AD)
+        # Fallback: preferred_username / upn, which Entra ID sends in place of
+        # the email claim. Only reached when the operator trusts this IdP's
+        # email. Nested claims and other '@' strings are never read as the email.
         if not email_address:
-            for source in [extra, extra.get("userinfo", {}), extra.get("id_token", {})]:
+            for source in (
+                extra,
+                extra.get("userinfo") or {},
+                extra.get("id_token") or {},
+            ):
                 candidate = source.get("preferred_username") or source.get("upn")
-                # preferred_username/upn can be a non-email identifier, only accept if it contains '@'
-                if candidate and "@" in candidate:
+                if isinstance(candidate, str) and "@" in candidate:
                     email_address = candidate
                     break
-        # Fallback: deep search in nested dicts (some IdPs nest email in sub-objects like "attributes")
-        if not email_address:
-            email_address = self._find_email_in_dict(extra)
-        # Fallback: first string value containing '@'
-        if not email_address:
-            email_address = next(
-                (v for v in extra.values() if isinstance(v, str) and "@" in v), None
-            )
         if isinstance(email_address, list):
             # We assume the first email is the primary one
             email_address = email_address[0] if email_address else None
+        jit_provisioning_active = (
+            bool(sso_settings)
+            and sso_settings.jit_provisioning_enabled
+            and ff_is_enabled("jit_provisioning")
+        )
+        if (
+            not email_address
+            and sociallogin.is_existing
+            and sociallogin.provider.id != "saml"
+        ):
+            # Linked to this IdP subject: the link is the identity. Still sync
+            # the groups, so roles the IdP took away do not linger.
+            logger.info(
+                "pre_social_login: no email claim, using the existing link",
+                provider=sociallogin.account.provider,
+                user_id=str(sociallogin.user.pk),
+            )
+            if jit_provisioning_active:
+                self._sync_groups(sso_settings, extra, sociallogin.user)
+            return
         if not email_address:
             logger.error(
                 "pre_social_login: no email found in extra_data",
@@ -302,12 +288,6 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             idp_email=email_address,
             idp_email_repr=repr(email_address),
             provider=sociallogin.account.provider,
-        )
-
-        jit_provisioning_active = (
-            bool(sso_settings)
-            and sso_settings.jit_provisioning_enabled
-            and ff_is_enabled("jit_provisioning")
         )
 
         try:
@@ -365,12 +345,16 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             sociallogin.connect(request, user)
 
         if jit_provisioning_active:
-            group_claims = (sso_settings.settings or {}).get(
-                "attribute_mapping", {}
-            ).get("groups") or DEFAULT_ATTRIBUTE_MAPPING_GROUPS
-            if group_claims:
-                group_names = self._extract_claim_values(extra, group_claims)
-                sync_user_idp_groups(user, group_names)
+            self._sync_groups(sso_settings, extra, user)
+
+    def _sync_groups(self, sso_settings, extra, user):
+        from .utils import sync_user_idp_groups
+
+        group_claims = (sso_settings.settings or {}).get("attribute_mapping", {}).get(
+            "groups"
+        ) or DEFAULT_ATTRIBUTE_MAPPING_GROUPS
+        if group_claims:
+            sync_user_idp_groups(user, self._extract_claim_values(extra, group_claims))
 
     def list_apps(self, request, provider=None, client_id=None):
         """SSOSettings's can be setup in the database, or, via

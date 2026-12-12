@@ -75,3 +75,17 @@ def test_a_valid_allauth_key_does_not_change_the_password(client, user):
     )
     user.refresh_from_db()
     assert user.check_password(PASSWORD)
+
+
+@pytest.mark.parametrize("client", ["app", "browser"])
+@pytest.mark.parametrize("route", ["password/change", "email", "phone"])
+def test_account_management_is_not_served(client, route, user):
+    response = Client(enforce_csrf_checks=True, raise_request_exception=False).post(
+        f"/api/_allauth/{client}/v1/account/{route}",
+        data=json.dumps({"current_password": PASSWORD, "new_password": NEW_PASSWORD}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 404
+    user.refresh_from_db()
+    assert user.check_password(PASSWORD)

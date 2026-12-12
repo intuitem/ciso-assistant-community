@@ -1295,6 +1295,8 @@
 	"nameIDEncrypted": "Name ID encrypted",
 	"rejectDeprecatedAlgorithm": "Reject deprecated algorithm",
 	"rejectIdPInitiatedSSO": "Reject IdP initiated SSO",
+	"samlTrustNameIdAsEmail": "Use the NameID as the email address whatever its format",
+	"samlTrustNameIdAsEmailHelpText": "A NameID in the emailAddress format is always matched against user accounts by email. Enable this option when your identity provider sends the email address in a NameID of another format (unspecified, persistent…). Users must not be able to choose their NameID themselves. Otherwise, keep it disabled and map the email attribute instead.",
 	"signatureAlgorithm": "Signature algorithm",
 	"wantAssertionSigned": "Want assertion signed",
 	"wantAssertionEncrypted": "Want assertion encrypted",
