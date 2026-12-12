@@ -8393,5 +8393,159 @@
 	"showAllControls": "Alle Maßnahmen anzeigen",
 	"resetStatus": "Status zurücksetzen",
 	"builderWeakestLinkDepthHint": "1 = oberste Knoten, 2 = deren untergeordnete Knoten und so weiter.",
-	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren."
+	"errorMcpNeedsSharedCache": "KI-App-Verbindungen setzen einen gemeinsamen Cache (memcached) voraus. Richten Sie ihn zuerst ein, dann lässt sich diese Option aktivieren.",
+	"auditObservation": "Gesamtbeobachtung des Audits",
+	"linkExistingAudit": "Bestehendes Audit verknüpfen",
+	"linkExistingAuditHelpText": "Aufgeführt werden nur Audits, die noch nicht mit einem Drittanbieter verknüpft sind. Das Audit wechselt in den Arbeitsbereich dieses Drittanbieters, verlässt seinen bisherigen Bereich und verliert seinen Perimeter.",
+	"saveAndReturn": "Speichern und zurück",
+	"unverifiedOption": "{value} (nicht verifiziert)",
+	"missesTargetTreatmentDate": "Zieltermin der Behandlung verfehlt",
+	"controlsEtaAfterTargetDate": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Maßnahme verfehlt den Zieltermin der Behandlung",
+				"countPlural=other": "{count} Maßnahmen verfehlen den Zieltermin der Behandlung"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportTitle": "Datenimport",
+	"dataImportIntro": "Legen Sie Ihre Datei hier ab. Wir erkennen den Inhalt an den Spaltenüberschriften. Bis zum Import wird nichts gespeichert.",
+	"dataImportProgress": "Fortschritt",
+	"dataImportStageChoose": "Datei wählen",
+	"dataImportStageReview": "Prüfen",
+	"dataImportDryRun": "Probelauf",
+	"dataImportImport": "Importieren",
+	"dataImportReading": "Datei wird gelesen…",
+	"dataImportDropHere": "Datei hier ablegen oder klicken zum Auswählen",
+	"dataImportMaxSize": "Bis zu 10 MB",
+	"dataImportFormatHint": "Wird vom eigenen Importer erkannt und vollständig gelesen",
+	"dataImportTemplatesTitle": "Lieber mit einer Vorlage starten?",
+	"dataImportTemplatesHint": "Blatt ausfüllen und oben ablegen: Unsere Vorlagen werden erkannt und Spalte für Spalte zugeordnet.",
+	"dataImportLibrariesHint": "Framework oder Zuordnung importieren? Nutzen Sie",
+	"dataImportSavedMappings": "Gespeicherte Zuordnungen",
+	"dataImportNoSavedMappings": "Noch keine.",
+	"dataImportSavedMappingsHint": "Ihre Dateien haben eigene Spalten und Werte? Ordnen Sie sie einmal zu und speichern Sie die Zuordnung nach einem Probelauf. Dateien mit denselben Spalten werden beim nächsten Mal automatisch zugeordnet.",
+	"dataImportSheetCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": { "countPlural=one": "{count} Blatt", "countPlural=other": "{count} Blätter" },
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportRowCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": { "countPlural=one": "{count} Zeile", "countPlural=other": "{count} Zeilen" },
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportUsedTimes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count}-mal verwendet",
+				"countPlural=other": "{count}-mal verwendet"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportNeverUsed": "nie verwendet",
+	"dataImportBy": "von {email}",
+	"dataImportDeleteMappingConfirm": "Diese Zuordnung löschen?",
+	"dataImportDeleteNamed": "{name} löschen",
+	"dataImportRecognisedAs": "Erkannt als {format}",
+	"dataImportToImport": "{count} zum Importieren",
+	"dataImportChooseAnother": "Andere Datei wählen",
+	"dataImportUsingSaved": "Gespeicherte Zuordnung wird verwendet",
+	"dataImportNewColumns": "neue Spalten: {columns}",
+	"dataImportIgnoreSaved": "Gespeicherte Zuordnungen ignorieren",
+	"dataImportSavedIgnored": "Gespeicherte Zuordnungen für diese Datei ignoriert.",
+	"dataImportUseAgain": "Erneut verwenden",
+	"dataImportRecognised": "Erkannt",
+	"dataImportWholeFileNote": "Die ganze Datei wird vom eigenen Importer gelesen: keine Zuordnung zu prüfen.",
+	"dataImportMapMyself": "Blätter selbst zuordnen",
+	"dataImportCompanionOccurrences": "Frühere Vorkommen, mit den Aufgaben importiert",
+	"dataImportCompanionNotes": "Hinweise der Vorlage, nicht importiert",
+	"dataImportNoDataRows": "Keine Datenzeilen, übersprungen",
+	"dataImportHeaderOnRow": "Kopfzeile in Zeile {row}",
+	"dataImportWhatBecomes": "Was aus {sheet} wird",
+	"dataImportChooseObject": "Objekt wählen…",
+	"dataImportTemplateSheetFor": "Vorlagenblatt für {sheet}",
+	"dataImportMatch": "{percent} % Übereinstimmung",
+	"dataImportColumnsMapped": "{mapped} von {total} Spalten zugeordnet",
+	"dataImportUnmatchedHint": "Werte in Ihrer Datei, die keiner der erlaubten Auswahlmöglichkeiten entsprechen",
+	"dataImportValuesToReview": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Wert zu prüfen",
+				"countPlural=other": "{count} Werte zu prüfen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportAdjust": "Anpassen",
+	"dataImportHeaderRow": "Kopfzeile",
+	"dataImportYourColumn": "Ihre Spalte",
+	"dataImportSampleValues": "Beispielwerte",
+	"dataImportField": "Feld",
+	"dataImportFieldFor": "Feld für {column}",
+	"dataImportValueFor": "Wert für {value}",
+	"dataImportNotMatched": "Nicht zugeordnet: Wert wählen",
+	"dataImportKeepAsIs": "Unverändert übernehmen",
+	"dataImportSameValue": "Derselbe Wert für jede Zeile",
+	"dataImportSameValueHint": "Für Felder, die keine Spalte füllt. Im Modus Aktualisieren ersetzen diese Werte das Feld auch bei bestehenden Datensätzen",
+	"dataImportValueForEveryRow": "Wert für jede Zeile von {field}",
+	"dataImportChooseValue": "Wert wählen",
+	"dataImportRemoveValueFor": "Wert für {field} entfernen",
+	"dataImportAddValueForEveryRow": "Wert für jede Zeile hinzufügen",
+	"dataImportAddField": "Feld hinzufügen…",
+	"dataImportCreateNewAudit": "Neues Audit erstellen",
+	"dataImportUpdateAudit": "{name} aktualisieren",
+	"dataImportAuditName": "Audit-Name",
+	"dataImportAuditNamePlaceholder": "Drittanbieter-Bewertungen können das Audit über diesen Namen verknüpfen",
+	"dataImportChooseMatrix": "Matrix wählen…",
+	"dataImportWholeFile": "Ganze Datei · {format}",
+	"dataImportDryRunFirst": "Erst einen Probelauf dieser Zuordnung ausführen",
+	"dataImportDryRunDone": "Probelauf: Das würde passieren. Gespeichert wird nichts.",
+	"dataImportDone": "Import abgeschlossen",
+	"dataImportWouldBeCreated": "würde erstellt werden",
+	"dataImportWouldBeUpdated": "würde aktualisiert werden",
+	"dataImportNew": "Neu",
+	"dataImportStopped": "Abgebrochen",
+	"dataImportWouldAlsoCreate": "Würde außerdem {items} erstellen, mit diesen Zeilen verknüpft",
+	"dataImportAlsoCreated": "Außerdem erstellt: {items}, mit diesen Zeilen verknüpft",
+	"dataImportErrorsAndWarnings": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"match": {
+				"countPlural=one": "{count} Fehler oder Warnung",
+				"countPlural=other": "{count} Fehler und Warnungen"
+			},
+			"selectors": ["countPlural"]
+		}
+	],
+	"dataImportImportedWithWarning": "Mit Warnung importiert",
+	"dataImportNotImported": "Nicht importiert",
+	"dataImportSaveForNextTime": "Diese Zuordnung für das nächste Mal speichern",
+	"dataImportUpdateNamed": "„{name}“ aktualisieren",
+	"dataImportSaveAsNew": "Als neue Zuordnung speichern",
+	"dataImportOpenStudy": "EBIOS RM-Studie öffnen",
+	"dataImportOpenAudit": "Audit öffnen",
+	"dataImportGoTo": "Zu {model} wechseln",
+	"dataImportRefusalHeaderRow": "Diese Kopfzeile liegt hinter dem Ende des Blatts.",
+	"dataImportRefusalTooManySheets": "Diese Datei hat zu viele Blätter zum Auswerten (höchstens 30).",
+	"dataImportRefusalTooManyColumns": "Ein Blatt hat zu viele Spalten zum Auswerten (höchstens 100).",
+	"dataImportRefusalUnrecognised": "Diese Datei ist weder eine Tabelle noch ein Export, den wir lesen können.",
+	"dataImportCouldNotRead": "Diese Datei konnte nicht gelesen werden.",
+	"dataImportIncludeOneSheet": "Wählen Sie mindestens ein Blatt aus.",
+	"dataImportNoLongerFits": "Diese Zuordnung passt nicht mehr zur Datei. Bitte lesen Sie sie erneut ein.",
+	"dataImportNameMapping": "Geben Sie der Zuordnung einen Namen.",
+	"dataImportNotAllowedSave": "Sie dürfen keine Zuordnungen speichern.",
+	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
+	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
+	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
 }

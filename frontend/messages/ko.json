@@ -701,7 +701,7 @@
 	"acceptedRiskScenarios": "{count}건의 수용된 위험 시나리오{s}",
 	"reviewNeeded": "검토 필요",
 	"ok": "승인됨",
-	"inconsistenciesFoundComposer": "불일치 항목 {count}건{plural}을 찾았습니다. 자세한 내용은 다음을 확인하세요",
+	"inconsistenciesFoundComposer": "불일치 항목 {count}건을 찾았습니다. 자세한 내용은 다음을 확인하세요",
 	"current": "현재",
 	"residual": "잔여",
 	"jumpToRiskAssessment": "위험 평가로 이동",

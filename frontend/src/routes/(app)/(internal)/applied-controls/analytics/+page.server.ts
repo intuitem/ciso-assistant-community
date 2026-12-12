@@ -6,7 +6,7 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 	// Forward the user-applied filters from the table page so analytics reflect them.
 	const queryParams = new URLSearchParams();
 	for (const [key, value] of url.searchParams.entries()) {
-		if (!['backUrl', 'backLabel'].includes(key)) {
+		if (!['backUrl', 'backLabel', 'backTable'].includes(key)) {
 			queryParams.append(key, value);
 		}
 	}
@@ -18,12 +18,17 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 
 	const backUrl = getSecureRedirect(url.searchParams.get('backUrl')) || '/applied-controls';
 	const backLabel = url.searchParams.get('backLabel') ?? 'Applied Controls';
+	// The table to return to: its page path and its endpoint, which key its saved filters.
+	const tablePath = backUrl.split('?')[0];
+	const tableEndpoint = url.searchParams.get('backTable') ?? tablePath;
 
 	return {
 		analytics,
 		hasFilters: qs.length > 0,
 		filterSearch: qs ? `?${qs}` : '',
 		backUrl,
-		backLabel
+		backLabel,
+		tablePath,
+		tableEndpoint
 	};
 };

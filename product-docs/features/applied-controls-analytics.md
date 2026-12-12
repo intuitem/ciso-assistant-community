@@ -30,8 +30,20 @@ The dashboard surfaces several blocks, all computed live from the filtered query
 | **By category** | Counts and cost per category |
 | **By CSF function** | Counts and cost per Identify / Protect / Detect / Respond / Recover (when set) |
 | **ETA distribution** | Five buckets — overdue / due within 30 days / due within 90 days / later / no ETA set |
-| **Top owners** (10) | Owners with the most controls; each broken down internally by status |
+| **Top owners** (10) | Owners with the most controls, each broken down by status or by priority (toggle in the block header) |
 | **Top domains** (10) | Domains with the most controls |
+
+## Drilling down
+
+On every applied controls analytics page (controls table, audit action plan, risk assessment action plan), most elements are clickable and narrow the dashboard to that slice:
+
+- a donut segment (status, priority, category, CSF function) or an ETA bar;
+- an owner or a domain name in the top tables;
+- a segment of an owner's breakdown bar, which filters on both the owner and that status or priority.
+
+Each active drill-down shows as a chip above the dashboard; click a chip to remove it. The filters are kept when you go back to the controls table or the action plan, so the table shows the same slice. The filters set on an action plan table are also carried to its analytics page.
+
+Owners you are not allowed to see (grouped as one anonymous row) are not clickable.
 
 ## Cost computation
 
