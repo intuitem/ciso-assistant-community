@@ -45,3 +45,36 @@ def test_update_omitting_flags_keeps_stored_values():
     assert value["slo_enabled"] is True
     assert value["settings"]["trust_email_without_verified_claim"] is True
     assert value["settings"]["oauth_pkce_enabled"] is True
+
+
+@pytest.mark.django_db
+def test_forcing_sso_keeps_auth_hash_of_already_unusable_passwords():
+    # allauth's OIDC provider revokes OAuth tokens when this hash changes
+    from django.contrib.auth.hashers import make_password
+    from rest_framework.test import APIClient
+
+    from core.startup import startup
+    from iam.models import User, UserGroup
+
+    startup(sender=None)
+    admin = User.objects.create_superuser("admin@tests.com")
+    admin_group = UserGroup.objects.get(name="BI-UG-ADM")
+    admin.folder = admin_group.folder
+    admin.save()
+    admin_group.user_set.add(admin)
+    sso_user = User.objects.create_user(email="sso@tests.com", password=None)
+    local_user = User.objects.create_user(email="local@tests.com")
+    User.objects.filter(pk=local_user.pk).update(password=make_password("x-Y-z-123!"))
+    auth_hash = User.objects.get(pk=sso_user.pk).get_session_auth_hash()
+
+    client = APIClient()
+    client.force_authenticate(admin)
+    response = client.put(
+        "/api/settings/sso/",
+        {"is_enabled": True, "force_sso": True},
+        format="json",
+    )
+    assert response.status_code == 200, response.content
+
+    assert User.objects.get(pk=sso_user.pk).get_session_auth_hash() == auth_hash
+    assert not User.objects.get(pk=local_user.pk).has_usable_password()
