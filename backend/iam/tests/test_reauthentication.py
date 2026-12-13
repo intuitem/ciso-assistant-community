@@ -111,7 +111,7 @@ def test_sso_account_without_password_or_mfa_can_set_up_mfa(user):
     ]
     request.session["account_authentication_methods_user"] = str(user.pk)
     with context.request_context(request):
-        assert is_reauthentication_required(request, app="mfa") is False
+        assert is_reauthentication_required(request, app="allauth.mfa") is False
 
 
 def test_password_account_must_reauthenticate_to_set_up_mfa(user):
@@ -127,4 +127,4 @@ def test_password_account_must_reauthenticate_to_set_up_mfa(user):
     ]
     request.session["account_authentication_methods_user"] = str(user.pk)
     with context.request_context(request):
-        assert is_reauthentication_required(request, app="mfa") is True
+        assert is_reauthentication_required(request, app="allauth.mfa") is True
