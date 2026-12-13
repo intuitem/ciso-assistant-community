@@ -127,6 +127,8 @@ You need a token to authenticate the MCP server with CISO Assistant:
 
 > **Important:** Save this token somewhere safe. You won't be able to see it again.
 
+> **Note:** The server works only while your account may use personal access tokens. If an administrator turns them off for you, your token is deleted and the server stops working. See [Who can use personal access tokens](pat.md#who-can-use-personal-access-tokens).
+
 ### Step 2: Configure the MCP Server
 
 Navigate to the `cli` folder in your CISO Assistant installation:

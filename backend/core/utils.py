@@ -316,6 +316,14 @@ class UserGroupCodename(Enum):
         return self.value
 
 
+def is_third_party_respondent_group(group) -> bool:
+    """The only kind of user group a third-party user may join. Builtin too: the
+    name alone can be given to a custom group."""
+    return (
+        group.builtin and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+    )
+
+
 # Translations for builtin role names, following the library localization pattern.
 # Structure: {role_codename: {locale: {"name": translated_name}}}
 # The English name serves as the base; other locales provide translations.
