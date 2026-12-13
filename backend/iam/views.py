@@ -141,7 +141,12 @@ class PersonalAccessTokenViewSet(views.APIView):
         return Response(data)
 
     def post(self, request, format=None):
-        if request.user.is_third_party:
+        # A service account signs in with its client credentials or a federated
+        # identity only: a personal access token would outlive a secret rotation.
+        if (
+            request.user.is_third_party
+            or ServiceAccount.objects.filter(user=request.user).exists()
+        ):
             return Response(
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,

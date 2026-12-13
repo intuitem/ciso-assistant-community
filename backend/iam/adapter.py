@@ -210,7 +210,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             extra_data=extra,
             provider=sociallogin.account.provider,
         )
-        from global_settings.utils import ff_is_enabled
+        from global_settings.utils import default_can_use_pat, ff_is_enabled
         from .sso.models import SSOSettings
 
         try:
@@ -347,6 +347,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 last_name=sociallogin.user.last_name,
                 user_groups=sso_settings.default_user_groups,
                 is_jit_provisioned=True,
+                can_use_pat=default_can_use_pat(),
             )
             logger.info(
                 "pre_social_login: user auto-provisioned via JIT",

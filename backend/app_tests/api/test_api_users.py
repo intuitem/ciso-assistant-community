@@ -559,6 +559,29 @@ class TestUserPrivilegeEscalationGuards:
         assert accepted.status_code == status.HTTP_201_CREATED
         assert User.objects.get(email="pat.default@tests.com").can_use_pat is default
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_user_manager_omitting_the_pat_flag_gets_the_default(
+        self, escalation_env, default
+    ):
+        from global_settings.models import GlobalSettings
+
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {**(settings.value or {}), "default_can_use_pat": default}
+        settings.save()
+
+        by_manager = escalation_env.manager_client.post(
+            reverse("users-list"), {"email": "pat.omitted@tests.com"}, format="json"
+        )
+        by_admin = escalation_env.admin_client.post(
+            reverse("users-list"), {"email": "pat.admin@tests.com"}, format="json"
+        )
+
+        assert by_manager.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.omitted@tests.com").can_use_pat is default
+        # an administrator's API call is unchanged: allowed unless it says otherwise
+        assert by_admin.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.admin@tests.com").can_use_pat is True
+
     def test_user_manager_cannot_grant_groups_on_create(self, escalation_env):
         env = escalation_env
 
@@ -1682,6 +1705,53 @@ class TestThirdPartyUserGuards:
             reverse("users-detail", args=[env.user.id]), data, format="json"
         )
 
+    def test_custom_group_named_like_a_respondent_group_refused(self, tp_guard_env):
+        lookalike = UserGroup.objects.create(
+            name="BI-UG-TPR", folder=tp_guard_env.reader_group.folder
+        )
+        by_user = self._patch(
+            tp_guard_env,
+            {"user_groups": [str(tp_guard_env.held.id), str(lookalike.id)]},
+        )
+        by_group = tp_guard_env.admin_client.post(
+            reverse("user-groups-add-members", args=[lookalike.id]),
+            {"users": [str(tp_guard_env.user.id)]},
+            format="json",
+        )
+        assert by_user.status_code == status.HTTP_403_FORBIDDEN
+        assert by_group.status_code == status.HTTP_403_FORBIDDEN
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.held}
+
+    def test_third_party_status_cannot_be_changed(self, tp_guard_env):
+        env = tp_guard_env
+        internal = User.objects.create_user("insider@tests.com")
+        internal.user_groups.add(env.reader_group)
+
+        def patch(user, value):
+            return env.admin_client.patch(
+                reverse("users-detail", args=[user.id]),
+                {"is_third_party": value},
+                format="json",
+            )
+
+        assert patch(internal, True).status_code == status.HTTP_403_FORBIDDEN
+        assert patch(env.user, False).status_code == status.HTTP_403_FORBIDDEN
+        created = env.admin_client.post(
+            reverse("users-list"),
+            {"email": "new.vendor@tests.com", "is_third_party": True},
+            format="json",
+        )
+        assert created.status_code == status.HTTP_403_FORBIDDEN
+        # echoing the current value back stays valid
+        assert patch(internal, False).status_code == status.HTTP_200_OK
+        assert patch(env.user, True).status_code == status.HTTP_200_OK
+
+        internal.refresh_from_db()
+        env.user.refresh_from_db()
+        assert internal.is_third_party is False
+        assert env.user.is_third_party is True
+        assert not User.objects.filter(email="new.vendor@tests.com").exists()
+
     def test_internal_group_refused(self, tp_guard_env):
         response = self._patch(
             tp_guard_env,
@@ -1701,6 +1771,23 @@ class TestThirdPartyUserGuards:
         )
         assert response.status_code == status.HTTP_200_OK
         assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.other}
+
+    def test_add_members_picker_offers_a_third_party_to_respondent_groups_only(
+        self, tp_guard_env
+    ):
+        def offered(group):
+            response = tp_guard_env.admin_client.get(
+                reverse("users-autocomplete"), {"exclude_user_groups": str(group.id)}
+            )
+            rows = (
+                response.data["results"]
+                if isinstance(response.data, dict)
+                else response.data
+            )
+            return tp_guard_env.user.email in [r["email"] for r in rows]
+
+        assert not offered(tp_guard_env.reader_group)
+        assert offered(tp_guard_env.other)
 
     def test_add_members_refuses_a_third_party_in_an_internal_group(self, tp_guard_env):
         def add_to(group):
@@ -2068,6 +2155,8 @@ class TestUserFullView:
         "has_mfa_enabled",
         "expiry_date",
         "keep_local_login",
+        "can_connect_apps",
+        "can_use_pat",
         "is_scim_managed",
         "is_jit_provisioned",
         "observation",

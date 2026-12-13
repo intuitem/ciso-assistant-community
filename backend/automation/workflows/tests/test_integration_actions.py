@@ -424,6 +424,19 @@ class TestIamActions:
         user = User.objects.get(email="climber@example.com")
         assert root_admins not in user.user_groups.all()
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_provisioned_user_gets_the_default_pat_setting(self, default):
+        from global_settings.models import GlobalSettings
+
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _, version = make_workflow()
+        linear_graph(version, {"type": "provision_user", "email": "new@example.com"})
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert User.objects.get(email="new@example.com").can_use_pat is default
+
     def test_provision_user_deactivation(self):
         _, version = make_workflow()
         User.objects.create_user(email="leaver@example.com")

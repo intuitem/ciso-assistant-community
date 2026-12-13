@@ -36,6 +36,16 @@ class TestIdPGroupSource:
 
         assert not vendor.idp_groups.exists()
 
+    def test_sso_login_clears_idp_groups_a_third_party_already_had(self):
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        vendor.idp_groups.add(IdPGroup.objects.create(name="Analysts"))
+
+        sync_user_idp_groups(vendor, ["Analysts"])
+
+        assert not vendor.idp_groups.exists()
+
     def test_scim_add_members_stamps_source_scim(self):
         user = User.objects.create_user(email="bob@example.com", password="pw")
         user.is_scim_managed = True

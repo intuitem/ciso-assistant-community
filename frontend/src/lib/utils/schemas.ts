@@ -546,7 +546,7 @@ export const UserEditSchema = z.object({
 	is_active: z.boolean().optional(),
 	keep_local_login: z.boolean().optional(),
 	can_connect_apps: z.boolean().optional(),
-	can_use_pat: z.boolean().optional().default(true),
+	can_use_pat: z.boolean().optional(),
 	has_mfa_enabled: z.boolean().optional(),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),

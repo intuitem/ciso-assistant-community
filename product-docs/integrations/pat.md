@@ -98,7 +98,7 @@ Every user can use personal access tokens unless an administrator turns them off
 
 To change it for one user, go to **Organization** > **Users**, edit the user and tick or untick **Can use personal access tokens**. To change it for several users at once, select them in the users list and click **Allow personal access tokens** or **Turn off personal access tokens**. Only administrators can change this setting. The checkbox is not shown for third-party users.
 
-For new accounts, the **New users can use personal access tokens** checkbox, in the **Security** section of the general settings, sets the initial state of the checkbox on the user creation form. It is on by default, changes nothing for existing users, and does not apply to users created through the API, who are allowed unless the request says otherwise.
+For new accounts, the **New users can use personal access tokens** checkbox, in the **Security** section of the general settings, sets the initial state of the checkbox on the user creation form. It also applies to accounts created without that form: by single sign-on just-in-time provisioning, by SCIM and by workflow automation. It is on by default, changes nothing for existing users, and does not apply to users created by an administrator through the API, who are allowed unless the request says otherwise.
 
 When you turn it off for a user:
 

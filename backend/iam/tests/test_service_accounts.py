@@ -328,6 +328,27 @@ class TestServiceAccountTokenFlow:
         )
         assert response.status_code == 403
 
+    def test_cannot_create_a_personal_access_token(self, admin_client, domain_folder):
+        from iam.models import PersonalAccessToken, ServiceAccount, User
+
+        payload = _create_sa(admin_client, domain_folder)
+        access_token = _fetch_token(
+            payload["client_id"], payload["client_secret"]
+        ).json()["access_token"]
+        user = ServiceAccount.objects.get(id=payload["id"]).user
+        assert user.can_use_pat is False
+
+        def create_token():
+            return _bearer_client(access_token).post(
+                "/api/iam/auth-tokens/", {"name": "x"}
+            )
+
+        assert create_token().status_code == 403
+        # an account created before the flag was set at creation still holds it
+        User.objects.filter(pk=user.pk).update(can_use_pat=True)
+        assert create_token().status_code == 403
+        assert not PersonalAccessToken.objects.exists()
+
     def test_wrong_secret_rejected(self, admin_client, domain_folder):
         payload = _create_sa(admin_client, domain_folder)
         response = _fetch_token(payload["client_id"], "wrong-secret")

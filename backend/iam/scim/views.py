@@ -27,6 +27,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.viewsets import ViewSet
 
 from global_settings.models import GlobalSettings
+from global_settings.utils import default_can_use_pat
 from iam.models import Folder, IdPGroup, UserGroup
 
 from core.permissions import FeatureFlagRequired
@@ -302,6 +303,7 @@ class SCIMUserViewSet(ViewSet):
             is_active=is_active,
             keep_local_login=False,
             is_scim_managed=True,
+            can_use_pat=default_can_use_pat(),
             folder=Folder.get_root_folder(),
             preferences={"lang": default_lang},
         )

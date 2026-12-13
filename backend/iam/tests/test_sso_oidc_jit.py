@@ -429,6 +429,21 @@ class TestOIDCPreSSOJitProvisioning:
         assert sociallogin.user == user
         sociallogin.connect.assert_called_once_with(request, user)
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_jit_user_gets_the_default_pat_setting(self, default):
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _make_sso_settings(jit_provisioning_enabled=True)
+        _set_feature_flag("jit_provisioning", True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "new.user@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert User.objects.get(email="new.user@example.com").can_use_pat is default
+
     def test_jit_creation_syncs_idp_groups_with_sso_source(self):
         _make_sso_settings(jit_provisioning_enabled=True)
         _set_feature_flag("jit_provisioning", True)

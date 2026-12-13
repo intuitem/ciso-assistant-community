@@ -19,14 +19,16 @@ def generate_token(user):
 def sync_user_idp_groups(user, group_names) -> None:
     from iam.models import IdPGroup
 
+    # A third party may sign in through SSO, but holds rights through
+    # respondent groups only: IdP groups, which can map to internal user
+    # groups, are never applied to one. Cleared rather than skipped, so
+    # memberships from before this rule go at the next login.
+    if user.is_third_party:
+        user.idp_groups.clear()
+        return
     # SCIM already owns idp_groups membership for SCIM-managed users
     # (iam/scim/views.py: _resolve_user_ids only ever touches those).
     if user.is_scim_managed:
-        return
-    # A third party may sign in through SSO, but holds rights through
-    # respondent groups only: IdP groups, which can map to internal user
-    # groups, are never synced onto one.
-    if user.is_third_party:
         return
 
     names = {

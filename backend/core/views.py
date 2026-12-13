@@ -237,6 +237,7 @@ from core.utils import (
     _generate_occurrences,
     _create_task_dict,
     UserGroupCodename,
+    is_third_party_respondent_group,
 )
 from dateutil import relativedelta as rd
 
@@ -9406,7 +9407,12 @@ class UserFilter(GenericFilterSet):
             and self.request
             and RoleAssignment.is_object_readable(self.request.user, UserGroup, value)
         ):
-            return queryset.exclude(user_groups__id=value)
+            queryset = queryset.exclude(user_groups__id=value)
+            # Nor users the group cannot take: a third party joins respondent
+            # groups only (add_members would refuse it).
+            group = UserGroup.objects.filter(pk=value).first()
+            if group and not is_third_party_respondent_group(group):
+                queryset = queryset.exclude(is_third_party=True)
         return queryset
 
     def filter_readable_groups(self, queryset, name, value):
@@ -10342,7 +10348,7 @@ class UserGroupViewSet(BaseModelViewSet):
         # Same rule as UserWriteSerializer._enforce_third_party_rules: a third
         # party holds rights through respondent groups only.
         if (
-            group.name != UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+            not is_third_party_respondent_group(group)
             and users.filter(is_third_party=True).exists()
         ):
             return Response(

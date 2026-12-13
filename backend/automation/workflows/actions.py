@@ -3105,6 +3105,10 @@ class ProvisionUserAction(BaseAction):
         user = User.objects.filter(email__iexact=email).first()
         created = user is None
         if created:
+            from global_settings.utils import default_can_use_pat
+
+            # no form here to start from the organisation default: apply it
+            fields["can_use_pat"] = default_can_use_pat()
             if config.get("send_onboarding_email"):
                 user = User.objects.create_user(email=email, **fields)
             else:
