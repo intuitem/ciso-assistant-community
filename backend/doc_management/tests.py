@@ -5,6 +5,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.core.exceptions import ValidationError
+from rest_framework.test import APIClient
 from django.db import connection
 from django.db.models import Prefetch
 from django.test.utils import CaptureQueriesContext
@@ -595,3 +597,98 @@ def test_upload_link_initial_version_parsing(raw, expected):
 
     data = {} if raw is None else {"initial_version": raw}
     assert _initial_version(SimpleNamespace(data=data)) == expected
+
+
+@pytest.mark.django_db
+class TestPublishingAnOlderRevision:
+    """A validated revision a newer one has replaced must not be published
+    afterwards: it would deprecate the newer text and put the old one in force.
+    """
+
+    def _document(self):
+        folder = Folder.objects.create(
+            name="stale-revision", parent_folder=Folder.get_root_folder()
+        )
+        serializer = ManagedDocumentWriteSerializer(
+            data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
+            context={},
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
+    def _validated(self, document, version_number, content):
+        return DocumentRevision.objects.create(
+            document=document,
+            version_number=version_number,
+            status=DocumentRevision.Status.VALIDATED,
+            content=content,
+        )
+
+    def test_an_older_validated_revision_cannot_replace_a_newer_published_one(self):
+        document = self._document()
+        older = document.revisions.first()
+        older.status = DocumentRevision.Status.VALIDATED
+        older.save()
+        newer = self._validated(document, 2, "the text in force")
+        newer.publish()
+
+        with pytest.raises(ValidationError, match="v2 is already published"):
+            older.publish()
+
+        older.refresh_from_db()
+        newer.refresh_from_db()
+        document.refresh_from_db()
+        assert older.status == DocumentRevision.Status.VALIDATED
+        assert newer.status == DocumentRevision.Status.PUBLISHED
+        assert document.current_revision == newer
+
+    def test_a_newer_validated_revision_still_publishes(self):
+        document = self._document()
+        first = document.revisions.first()
+        first.publish()
+        second = self._validated(document, 2, "the new text")
+        second.publish()
+
+        first.refresh_from_db()
+        document.refresh_from_db()
+        assert first.status == DocumentRevision.Status.DEPRECATED
+        assert document.current_revision == second
+
+
+@pytest.mark.django_db
+class TestPublishRefusalReachesTheEditor:
+    """The editor shows `error`, not the serializer's `non_field_errors`, so the
+    refusal has to come back in that shape or the user sees "Error: 400".
+    """
+
+    def _stale_document(self):
+        folder = Folder.objects.create(
+            name="stale-endpoint", parent_folder=Folder.get_root_folder()
+        )
+        serializer = ManagedDocumentWriteSerializer(
+            data={"folder": str(folder.id), "locale": "en", "name": "Doc"},
+            context={},
+        )
+        serializer.is_valid(raise_exception=True)
+        document = serializer.save()
+        older = document.revisions.first()
+        older.status = DocumentRevision.Status.VALIDATED
+        older.save()
+        newer = DocumentRevision.objects.create(
+            document=document,
+            version_number=2,
+            status=DocumentRevision.Status.VALIDATED,
+            content="the text in force",
+        )
+        newer.publish()
+        return older
+
+    def test_publishing_a_stale_revision_returns_the_reason(self):
+        older = self._stale_document()
+        client = APIClient()
+        client.force_authenticate(User.objects.create_superuser("publisher@tests.com"))
+
+        response = client.post(f"/api/document-revisions/{older.id}/publish/")
+
+        assert response.status_code == 400, response.content
+        assert "already published" in response.json()["error"]

@@ -291,6 +291,28 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
     def publish(self):
         """Publish this revision: set PUBLISHED, deprecate old, set as current."""
         with transaction.atomic():
+            # Two publishes of one document must not both pass the check below and
+            # then write, so the document row is locked for the whole transition.
+            # FOR NO KEY UPDATE, not FOR UPDATE: a concurrent draft insert checks
+            # this row through its foreign key (KEY SHARE), which must not wait.
+            ManagedDocument.objects.select_for_update(no_key=True).filter(
+                pk=self.document_id
+            ).first()
+            # A revision approved but never published stays VALIDATED, so it keeps
+            # its Publish button after a newer revision took over. Publishing it
+            # would deprecate the newer text and put the older one in force.
+            newer = (
+                self.document.revisions.filter(
+                    status=self.Status.PUBLISHED,
+                    version_number__gt=self.version_number,
+                )
+                .order_by("-version_number")
+                .first()
+            )
+            if newer:
+                raise ValidationError(
+                    f"v{newer.version_number} is already published: an older revision cannot replace it."
+                )
             self.status = self.Status.PUBLISHED
             self.published_at = timezone.now()
             self.save()
