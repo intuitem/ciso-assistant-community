@@ -113,7 +113,7 @@ A **Personal Access Token** is a time-limited secret that allows a script, CI/CD
 
 #### Governance controls <a href="#ember962" id="ember962"></a>
 
-* admins can restrict who may generate PATs
+* admins can turn PATs off per user, which deletes that user's existing tokens at once (see [Generating a PAT](../../integrations/pat.md#who-can-use-personal-access-tokens))
 * all tokens are auditable and managed via UI or API
 
 > This ensures **tight control over non-human access**, balancing automation flexibility with strict security hygiene.

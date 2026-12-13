@@ -10,6 +10,10 @@ description: Personal Access Token to interact with the API
 
 Learn how to generate a Personal Access Token (PAT) for CISO Assistant quickly and securely
 
+{% hint style="info" %}
+If **Personal Access Tokens** is missing from your settings, an administrator has not allowed your account to use them. See [Who can use personal access tokens](#who-can-use-personal-access-tokens).
+{% endhint %}
+
 #### First you need to sign into  your instance&#x20;
 
 #### 1. Introduction
@@ -87,3 +91,17 @@ Complete the process by clicking 'Done' to save your settings and exit the token
 This guide walked you through generating a Personal Access Token for CISO Assistant. Make sure that you save it and use it using secure channels/tools and be cautious of its impact as it inherents your permissions on the app.
 
 Once created, the value cannot be seen nor edited. You'll have to generate a new one to do so. <br>
+
+## Who can use personal access tokens
+
+Every user can use personal access tokens unless an administrator turns them off. Third-party users never can.
+
+To change it for one user, go to **Organization** > **Users**, edit the user and tick or untick **Can use personal access tokens**. To change it for several users at once, select them in the users list and click **Allow personal access tokens** or **Turn off personal access tokens**. Only administrators can change this setting.
+
+When you turn it off for a user:
+
+- all their existing tokens are deleted at once, and any script or tool using one, such as a self-hosted [MCP server](mcp.md), stops working;
+- they cannot generate new tokens, and **Personal Access Tokens** no longer shows in their settings;
+- their own sign-in and their [AI app connections](mcp-oauth.md) are not affected.
+
+When you turn it back on, the user can generate new tokens. Their old tokens do not come back: they must generate new ones and update the tools that used them.
