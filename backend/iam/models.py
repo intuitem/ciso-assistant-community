@@ -983,6 +983,7 @@ class UserManager(BaseUserManager):
                 folder=_get_root_folder(),
                 keep_local_login=extra_fields.get("keep_local_login", False),
                 can_connect_apps=extra_fields.get("can_connect_apps", False),
+                can_use_pat=extra_fields.get("can_use_pat", True),
                 expiry_date=extra_fields.get("expiry_date"),
                 is_jit_provisioned=extra_fields.get("is_jit_provisioned", False),
             ),
@@ -1088,6 +1089,10 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         help_text=_(
             "If True allow the user to connect AI apps (MCP) with their account."
         ),
+    )
+    can_use_pat = models.BooleanField(
+        default=True,
+        help_text=_("If True allow the user to create and use personal access tokens."),
     )
     is_third_party = models.BooleanField(default=False)
     is_active = models.BooleanField(
@@ -2812,13 +2817,14 @@ for _rbac_model in (RoleAssignment, Role, UserGroup):
     pre_log.connect(_skip_builtin_rbac, sender=_rbac_model)
 
 
-_APP_ACCESS_FIELDS = ("can_connect_apps", "is_active")
+_APP_ACCESS_FIELDS = ("can_connect_apps", "can_use_pat", "is_active")
 
 
 def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
     # unticking the flag or deactivating is a decision about this person: their
     # connections must not come back if it is reverted, so the tokens go
     instance._lost_app_access = None
+    instance._lost_pat = False
     if instance._state.adding or (
         update_fields is not None and not set(update_fields) & set(_APP_ACCESS_FIELDS)
     ):
@@ -2826,6 +2832,7 @@ def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
     before = User.objects.filter(pk=instance.pk).values(*_APP_ACCESS_FIELDS).first()
     if not before:
         return
+    instance._lost_pat = before["can_use_pat"] and not instance.can_use_pat
     if before["is_active"] and not instance.is_active:
         instance._lost_app_access = "all"
     elif before["can_connect_apps"] and not instance.can_connect_apps:
@@ -2833,6 +2840,11 @@ def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
 
 
 def _revoke_lost_app_access(sender, instance, **kwargs):
+    if getattr(instance, "_lost_pat", False):
+        instance._lost_pat = False
+        AuthToken.objects.filter(
+            user=instance, personalaccesstoken__isnull=False
+        ).delete()
     lost = getattr(instance, "_lost_app_access", None)
     instance._lost_app_access = None
     if lost == "all":

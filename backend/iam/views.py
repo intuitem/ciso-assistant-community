@@ -146,6 +146,11 @@ class PersonalAccessTokenViewSet(views.APIView):
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        if not request.user.can_use_pat:
+            return Response(
+                {"error": "errorPatNotAllowed"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         token_limit_per_user = self.get_token_limit_per_user()
         name = request.data.get("name")
@@ -277,6 +282,7 @@ class CurrentUserView(views.APIView):
             "is_local": request.user.is_local,
             "is_sso": request.user.is_sso,
             "can_connect_apps": request.user.can_connect_apps,
+            "can_use_pat": request.user.can_use_pat,
             "accessible_domains": [str(f) for f in accessible_domains],
             "permission_sets": permission_sets,
             "domain_permissions": domain_permissions,

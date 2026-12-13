@@ -1591,6 +1591,33 @@ class TestBatchActionGuards:
         # same revocation as unticking the box on the user form
         assert not Token.objects.filter(user=users[0]).exists()
 
+    def test_admin_batch_turns_off_pat_and_revokes_them(self, escalation_env):
+        from datetime import timedelta
+
+        from knox.models import AuthToken
+
+        from iam.models import PersonalAccessToken
+
+        target = User.objects.create_user("batch.pat@tests.com", is_published=True)
+        token, _ = AuthToken.objects.create(user=target, expiry=timedelta(days=1))
+        PersonalAccessToken.objects.create(auth_token=token, name="pat")
+
+        off = escalation_env.admin_client.post(
+            reverse("users-batch-action"),
+            {
+                "action": "change_field",
+                "ids": [str(target.id)],
+                "field": "can_use_pat",
+                "value": "false",
+            },
+            format="json",
+        )
+
+        assert len(off.json()["succeeded"]) == 1
+        target.refresh_from_db()
+        assert target.can_use_pat is False
+        assert not AuthToken.objects.filter(user=target).exists()
+
 
 @pytest.mark.django_db
 class TestLastAdminWriteTimeRecheck:

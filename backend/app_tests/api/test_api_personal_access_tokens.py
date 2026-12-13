@@ -262,3 +262,52 @@ class TestPersonalAccessTokenViewSet:
         assert expired_response.status_code == status.HTTP_401_UNAUTHORIZED, (
             f"Expired token should be rejected. Status: {expired_response.status_code}, Data: {expired_response.data}"
         )
+
+
+class TestCanUsePat:
+    @pytest.mark.django_db
+    def test_creation_refused(self, authenticated_client, user):
+        User.objects.filter(pk=user.pk).update(can_use_pat=False)
+        user.refresh_from_db()
+        response = authenticated_client.post("/api/iam/auth-tokens/", {"name": "x"})
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.data["error"] == "errorPatNotAllowed"
+        assert not PersonalAccessToken.objects.exists()
+
+    @pytest.mark.django_db
+    def test_existing_token_refused(self, authenticated_client, protected_url, user):
+        token = authenticated_client.post("/api/iam/auth-tokens/", {"name": "x"}).data[
+            "token"
+        ]
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        assert client.get(protected_url).status_code == status.HTTP_200_OK
+
+        # bypasses save(), so only the authentication check stands in the way
+        User.objects.filter(pk=user.pk).update(can_use_pat=False)
+        assert client.get(protected_url).status_code == status.HTTP_401_UNAUTHORIZED
+
+    @pytest.mark.django_db
+    def test_turning_off_revokes_tokens_but_not_sessions(self, user, auth_token):
+        PersonalAccessToken.objects.create(auth_token=auth_token[0], name="x")
+        session, _ = AuthToken.objects.create(user=user, expiry=timedelta(days=1))
+        user.can_use_pat = False
+        user.save()
+        assert not PersonalAccessToken.objects.exists()
+        assert list(AuthToken.objects.filter(user=user)) == [session]
+
+    @pytest.mark.django_db
+    def test_only_an_admin_may_change_the_flag(self, user):
+        from types import SimpleNamespace
+        from rest_framework.exceptions import PermissionDenied
+        from core.serializers import UserWriteSerializer
+
+        manager = User.objects.create_user(email="manager@example.com")
+        serializer = UserWriteSerializer(
+            user,
+            data={"can_use_pat": False},
+            partial=True,
+            context={"request": SimpleNamespace(user=manager)},
+        )
+        with pytest.raises(PermissionDenied):
+            serializer.is_valid(raise_exception=True)

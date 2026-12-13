@@ -4319,8 +4319,9 @@ export const quickFilterPresets: Partial<
 };
 
 export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
-	// Only the MCP flag: UserWriteSerializer keeps it admin-only, and turning it
-	// off revokes the users' app connections (iam/models.py _revoke_lost_app_access).
+	// Only the MCP and PAT flags: UserWriteSerializer keeps them admin-only, and
+	// turning one off revokes the users' app connections or personal access tokens
+	// (iam/models.py _revoke_lost_app_access).
 	users: [
 		{
 			type: 'change_field',
@@ -4338,6 +4339,23 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			value: 'false',
 			adminOnly: true,
 			confirmMessage: 'blockAppConnectionsConfirm'
+		},
+		{
+			type: 'change_field',
+			label: 'allowPersonalAccessTokens',
+			icon: 'fa-solid fa-key',
+			field: 'can_use_pat',
+			value: 'true',
+			adminOnly: true
+		},
+		{
+			type: 'change_field',
+			label: 'blockPersonalAccessTokens',
+			icon: 'fa-solid fa-ban',
+			field: 'can_use_pat',
+			value: 'false',
+			adminOnly: true,
+			confirmMessage: 'blockPersonalAccessTokensConfirm'
 		}
 	],
 	// The whole vocabulary: read stops the reminder, delete removes the message (§4).

@@ -2697,6 +2697,7 @@ class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
             "idp_groups",
             "keep_local_login",
             "can_connect_apps",
+            "can_use_pat",
             "is_third_party",
             "observation",
             "has_mfa_enabled",
@@ -2752,6 +2753,7 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
             "user_groups",
             "keep_local_login",
             "can_connect_apps",
+            "can_use_pat",
             "is_third_party",
             "is_local",
             "observation",
@@ -3123,7 +3125,20 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self._enforce_lifecycle_field_rights(attrs)
         self._enforce_email_change_rights(attrs)
         self._enforce_connect_apps_rights(attrs)
+        self._enforce_pat_rights(attrs)
         return attrs
+
+    def _enforce_pat_rights(self, attrs: dict) -> None:
+        if "can_use_pat" not in attrs:
+            return
+        current = self.instance.can_use_pat if self.instance else True
+        request = self.context.get("request")
+        if (
+            attrs["can_use_pat"] != current
+            and request is not None
+            and not request.user.is_admin()
+        ):
+            self._deny("use_pat", {"can_use_pat": ["usePatRequiresAdmin"]})
 
     def _enforce_connect_apps_rights(self, attrs: dict) -> None:
         """Who may connect AI apps is an admin decision, like who keeps a local
