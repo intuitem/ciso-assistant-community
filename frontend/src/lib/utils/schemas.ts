@@ -51,6 +51,7 @@ const CURRENCY_SYMBOLS = [
 	'NT$',
 	'฿',
 	'MYR',
+	'₴',
 	'XPF'
 ] as const;
 

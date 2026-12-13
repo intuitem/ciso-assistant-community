@@ -789,6 +789,7 @@
 						{ label: 'Taiwan Dollar (NT$)', value: 'NT$' },
 						{ label: 'Thai Baht (฿)', value: '฿' },
 						{ label: 'Malaysian Ringgit (MYR)', value: 'MYR' },
+						{ label: 'Ukrainian Hryvnia (₴)', value: '₴' },
 						{ label: 'CFP Franc (XPF)', value: 'XPF' }
 					]}
 					label={m.currency()}
