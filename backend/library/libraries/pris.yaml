@@ -16,6 +16,11 @@ description: 'Référentiel d''exigences applicable aux prestataires de réponse
   et physique), RE (responsable d''évaluation).
 
 
+  Les onglets II901 et GHY de la trame s''évaluent avec les frameworks II 901 et Guide d''hygiène informatique
+  ; l''onglet Examens reste hors de CISO Assistant. Les notes « Note intuitem » signalent les points de
+  contrôle de la trame qui semblent repris d''une autre exigence.
+
+
   Source : https://cyber.gouv.fr/sites/default/files/document/PRIS_Referentiel-exigences_v3.2.pdf'
 copyright: ANSSI
 version: 1
@@ -39,6 +44,11 @@ translations:
       technical expert), RE (evaluation lead).
 
 
+      The II901 and GHY tabs of the grid are assessed with the II 901 and hygiene guide frameworks; the
+      Examens tab stays outside CISO Assistant. "Note intuitem" lines flag grid checks that seem copied
+      from another requirement.
+
+
       Source: https://cyber.gouv.fr/sites/default/files/document/PRIS_Referentiel-exigences_v3.2.pdf'
 objects:
   framework:
@@ -59,6 +69,11 @@ objects:
       technique organisationnel et physique), RE (responsable d''évaluation).
 
 
+      Les onglets II901 et GHY de la trame s''évaluent avec les frameworks II 901 et Guide d''hygiène
+      informatique ; l''onglet Examens reste hors de CISO Assistant. Les notes « Note intuitem » signalent
+      les points de contrôle de la trame qui semblent repris d''une autre exigence.
+
+
       Source : https://cyber.gouv.fr/sites/default/files/document/PRIS_Referentiel-exigences_v3.2.pdf'
     translations:
       en:
@@ -75,6 +90,11 @@ objects:
           ET - CODE (malicious code analysis), ET - PCI (investigation steering and coordination), ET
           - CRISE (cyber crisis management), ETA (architecture technical expert), ET - ORGA&PHY (organisational
           and physical technical expert), RE (evaluation lead).
+
+
+          The II901 and GHY tabs of the grid are assessed with the II 901 and hygiene guide frameworks;
+          the Examens tab stays outside CISO Assistant. "Note intuitem" lines flag grid checks that seem
+          copied from another requirement.
 
 
           Source: https://cyber.gouv.fr/sites/default/files/document/PRIS_Referentiel-exigences_v3.2.pdf'
@@ -621,6 +641,9 @@ objects:
 
         • Le processus d''enregistrement peut également s''intégrer au suivi qualité des prestations.
 
+        Note intuitem : ce point de contrôle de la trame v1.4 semble repris de IV.1.g (enregistrement
+        et traitement des plaintes) ; l''information de l''ANSSI n''est pas vérifiée.
+
 
         V02 – Évaluateur(s) : ET - ORGA&PHY – Processus
 
@@ -632,7 +655,10 @@ objects:
 
         • Cette exigence ne s''appliquant qu''à certains contextes, le responsable d''évaluation devra
         définir si ce point de contrôle s''applique à l''échantillonnage des prestations. Dans le cas
-        contraire, ce point de contrôle est non applicable et devra être justifié par le prestataire.'
+        contraire, ce point de contrôle est non applicable et devra être justifié par le prestataire.
+
+        Note intuitem : ce point de contrôle de la trame v1.4 semble repris de l''information du commanditaire
+        sur ses obligations de déclaration ; l''information de l''ANSSI n''est pas vérifiée.'
       implementation_groups:
       - REC-S
       - REC-E
@@ -689,11 +715,10 @@ objects:
 
         • faire passer un entretien technique.
 
-        • Il n''est pas attendu que le centre d''évaluation prenne_x000D_
-
-        • connaissance de l''ensemble de ces éléments (p. ex. : données personnelles) ; en revanche le
-        centre d''évaluation doit évaluer de la bonne conformité du prestataire à respecter l''exigence
-        (processus et preuves de l''applicabilité du processus).'
+        • Il n''est pas attendu que le centre d''évaluation prenne connaissance de l''ensemble de ces
+        éléments (p. ex. : données personnelles) ; en revanche le centre d''évaluation doit évaluer de
+        la bonne conformité du prestataire à respecter l''exigence (processus et preuves de l''applicabilité
+        du processus).'
       implementation_groups:
       - REC-S
       - REC-E
@@ -1729,7 +1754,11 @@ objects:
         Précision(s) :
 
         • Il n''est pas attendu de statuts de conformité (conforme, non conforme, non applicable) à ce
-        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).'
+        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).
+
+
+        Note intuitem : dans CISO Assistant, évaluer le SI Diffusion Restreinte avec le framework « ANSSI
+        - Guide d''hygiène informatique », groupe renforcé.'
       implementation_groups:
       - REC-E
       - INV-E
@@ -1757,7 +1786,11 @@ objects:
         Précision(s) :
 
         • Il n''est pas attendu de statuts de conformité (conforme, non conforme, non applicable) à ce
-        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).'
+        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).
+
+
+        Note intuitem : dans CISO Assistant, évaluer le SI Diffusion Restreinte avec le framework « II
+        n° 901/SGDSN/ANSSI », groupe SI Diffusion Restreinte.'
       implementation_groups:
       - REC-E
       - INV-E
@@ -1802,7 +1835,11 @@ objects:
         Précision(s) :
 
         • Il n''est pas attendu de statuts de conformité (conforme, non conforme, non applicable) à ce
-        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).'
+        point de contrôle (les points de contrôles sont spécifiés dans l''onglet associé).
+
+
+        Note intuitem : dans CISO Assistant, évaluer le SI avec le framework « ANSSI - Guide d''hygiène
+        informatique », groupe standard.'
       implementation_groups:
       - REC-S
       - INV-S
@@ -2010,7 +2047,11 @@ objects:
 
         Précision(s) :
 
-        • Aucun entretien spécifique sur ce point n''est attendu.'
+        • Aucun entretien spécifique sur ce point n''est attendu.
+
+
+        Note intuitem : dans CISO Assistant, les examens écrits et oraux (onglet Examens de la trame)
+        se déroulent hors de CISO Assistant.'
       implementation_groups:
       - REC-S
       - REC-E
@@ -3749,7 +3790,10 @@ objects:
         Précision(s) :
 
         • Si le modèle type n''a pas été utilisé, le prestataire doit le justifier. Le centre d''évaluation
-        doit évaluer de la conformité à l''exigence.'
+        doit évaluer de la conformité à l''exigence.
+
+        Note intuitem : ce point de contrôle de la trame v1.4 semble repris de VI.2.4.c (restitution,
+        effacement ou destruction) ; la conservation hors ligne n''est pas vérifiée.'
       implementation_groups:
       - REC-S
       - REC-E
@@ -4423,30 +4467,34 @@ objects:
         \ du processus est attendu de la part du centre d'évaluation.\n• Le point de contrôle spécifie\
         \ en particulier le processus de réponse aux incidents, en revanche, le prestataire peut présenter\
         \ tout autre document permettant de répondre au besoin de documenter le processus attendu. Le\
-        \ centre d'évaluation évaluera de la conformité à l'exigence.\n\nV02 – Évaluateur(s) : ET - PCI\
-        \ – Applicabilite\n• Le centre d'évaluation doit vérifier par échantillonnage des prestations\
-        \ que le prestataire a proposé au commanditaire une posture initiale identifiant notamment :\n\
-        \  i. la démarche générale de réponse aux incidents adaptée aux besoins de la prestation ;\n \
-        \ ii. les grands jalons de la prestation et le calendrier associé ;\n  iii. les activités de réponse\
-        \ à réaliser ;\n  iv. les informations à collecter et analyser et les modes opératoires associés\
-        \ ;\n  v. le nombre d’analystes et le cas échéant d’experts à engager ;\n  vi. le niveau de discrétion\
-        \ à adopter vis-à-vis de l’attaquant :\n• o élevé : le prestataire réalise ses activités sans\
-        \ possibilité de détection par l’attaquant (copie de disques sur systèmes déconnectés, collecte\
-        \ d’informations sur des équipements inaccessibles par l’attaquant, etc.). Les activités réalisées\
-        \ par le prestataire n’exposent pas la connaissance sur l’attaquant et n’entravent pas les opérations\
-        \ de l’attaquant, ses moyens et ses canaux de communication ne sont pas modifiés ou supprimés,\n\
-        • o moyen : le prestataire réalise ses activités avec une faible probabilité de détection (collecte\
-        \ d’informations confondues avec l’activité normale d’un administrateur ou utilisateur, actions\
-        \ de sécurisation réalisées par un administrateur, etc.). Les activités du prestataire peuvent\
-        \ entraver partiellement ou totalement les opérations de l’attaquant, mais n’apparaissent pas\
-        \ nécessairement dirigées contre lui, ses moyens et canaux de communication peuvent être restreints\
-        \ (limitation de la bande passante, durcissement de la configuration, extinction de postes compromis,\
-        \ etc.),\n• o faible : le prestataire réalise ses activités sans se préoccuper de la présence\
-        \ de l’attaquant. Les activités du prestataire peuvent entraver partiellement ou totalement les\
-        \ opérations de l’attaquant et ne lui laissent aucun doute quant à la détection de sa présence.\
-        \ Les canaux de communication et moyens de l’attaquant peuvent parfois être bloqués ou supprimés.\n\
-        Précision(s) :\n• Si des éléments sont manquants, le prestataire doit le justifier au centre d'évaluation\
-        \ qui estimera de la conformité ou non à ce point de contrôle."
+        \ centre d'évaluation évaluera de la conformité à l'exigence.\nNote intuitem : ce point de contrôle\
+        \ de la trame v1.4 semble repris de VI.3.b (contenu de la posture initiale) ; la soumission pour\
+        \ validation n'est pas vérifiée.\n\nV02 – Évaluateur(s) : ET - PCI – Applicabilite\n• Le centre\
+        \ d'évaluation doit vérifier par échantillonnage des prestations que le prestataire a proposé\
+        \ au commanditaire une posture initiale identifiant notamment :\n  i. la démarche générale de\
+        \ réponse aux incidents adaptée aux besoins de la prestation ;\n  ii. les grands jalons de la\
+        \ prestation et le calendrier associé ;\n  iii. les activités de réponse à réaliser ;\n  iv. les\
+        \ informations à collecter et analyser et les modes opératoires associés ;\n  v. le nombre d’analystes\
+        \ et le cas échéant d’experts à engager ;\n  vi. le niveau de discrétion à adopter vis-à-vis de\
+        \ l’attaquant :\n• o élevé : le prestataire réalise ses activités sans possibilité de détection\
+        \ par l’attaquant (copie de disques sur systèmes déconnectés, collecte d’informations sur des\
+        \ équipements inaccessibles par l’attaquant, etc.). Les activités réalisées par le prestataire\
+        \ n’exposent pas la connaissance sur l’attaquant et n’entravent pas les opérations de l’attaquant,\
+        \ ses moyens et ses canaux de communication ne sont pas modifiés ou supprimés,\n• o moyen : le\
+        \ prestataire réalise ses activités avec une faible probabilité de détection (collecte d’informations\
+        \ confondues avec l’activité normale d’un administrateur ou utilisateur, actions de sécurisation\
+        \ réalisées par un administrateur, etc.). Les activités du prestataire peuvent entraver partiellement\
+        \ ou totalement les opérations de l’attaquant, mais n’apparaissent pas nécessairement dirigées\
+        \ contre lui, ses moyens et canaux de communication peuvent être restreints (limitation de la\
+        \ bande passante, durcissement de la configuration, extinction de postes compromis, etc.),\n•\
+        \ o faible : le prestataire réalise ses activités sans se préoccuper de la présence de l’attaquant.\
+        \ Les activités du prestataire peuvent entraver partiellement ou totalement les opérations de\
+        \ l’attaquant et ne lui laissent aucun doute quant à la détection de sa présence. Les canaux de\
+        \ communication et moyens de l’attaquant peuvent parfois être bloqués ou supprimés.\nPrécision(s)\
+        \ :\n• Si des éléments sont manquants, le prestataire doit le justifier au centre d'évaluation\
+        \ qui estimera de la conformité ou non à ce point de contrôle.\nNote intuitem : ce point de contrôle\
+        \ de la trame v1.4 semble repris de VI.3.b (contenu de la posture initiale) ; la soumission pour\
+        \ validation n'est pas vérifiée."
       implementation_groups:
       - PCI-E
       translations:
@@ -5146,7 +5194,9 @@ objects:
         \ est accepté par le commanditaire ;\n  iii. les experts sont dûment encadrés par le responsable\
         \ d’équipe.\nPrécision(s) :\n• Si les prestations présentées ne présentent pas le recours à des\
         \ sous-traitants, ce point de contrôle est non applicable.\n• Le centre d'évaluation doit vérifier\
-        \ que la définition d'expert correspond à la définition précisée dans le référentiel."
+        \ que la définition d'expert correspond à la définition précisée dans le référentiel.\nNote intuitem\
+        \ : ce point de contrôle de la trame v1.4 semble repris de VI.2.5 (cadre contractuel et encadrement\
+        \ des experts) plutôt que VI.2.6 (sous-traitance)."
       implementation_groups:
       - REC-S
       - REC-E
@@ -5240,7 +5290,10 @@ objects:
         Précision(s) :
 
         • Si le modèle type n''a pas été utilisé, le prestataire doit le justifier. Le centre d''évaluation
-        doit évaluer de la conformité à l''exigence.'
+        doit évaluer de la conformité à l''exigence.
+
+        Note intuitem : ce point de contrôle de la trame v1.4 semble repris de VI.4.2.f (recours à des
+        experts) ; la composition de l''équipe n''est pas vérifiée par échantillonnage.'
       implementation_groups:
       - REC-S
       - REC-E
@@ -6492,31 +6545,37 @@ objects:
         \ techniques suivantes :\n  i. les configurations des équipements ;\n  ii. les systèmes de fichiers\
         \ ;\n  iii. les programmes (services, processus, etc.) en exécution.\nPrécision(s) :\n• Le centre\
         \ d'évaluation doit donner un avis technique sur la pertinence de ces procédures et sur la capacité\
-        \ du prestataire à répondre à l'exigence.\n\nV02 – Évaluateur(s) : ET - SYSTÈME et ETA – Processus\n\
-        • Le centre d'évaluation doit vérifier que le prestataire dispose des moyens et outils, en cohérence\
-        \ avec ces procédures de collecte :\n  i. les configurations des équipements ;\n  ii. les systèmes\
-        \ de fichiers ;\n  iii. les programmes (services, processus, etc.) en exécution.\n• En complément,\
-        \ le centre d'évaluation doit vérifier que le prestataire dipose du savoir-faire et des capacités\
-        \ nécessaires pour collecter ces éléments de lui-même, en concertation avec le commanditaire/bénéficiaire,\
-        \ depuis le ou les sites du commanditaire/bénéficiaire (présentiel), si besoin.\n• En complément,\
-        \ le centre d'évaluation doit vérifier que le prestataire dispose du savoir-faire et est capable\
-        \ de mettre à dispostion des moyens au commanditaire/bénéficiaire pour la collecte de ces éléments\
-        \ à distance. Dans ce cas, le prestataire doit garantir l'intégrité des outils mis à disposition\
-        \ du commanditaire/bénéficiaire ainsi que la protection des données collectées.\nPrécision(s)\
-        \ :\n• Un travail conjoint entre les experts techniques et l'expert technique architecture pourrait\
-        \ être nécessaire.\n• Rappel du référentiel :\n• La collecte est une étape fondamentale qui nécessite\
-        \ une approche méthodique. Elle peut être réalisée par le prestataire, le commanditaire, le bénéficiaire\
-        \ ou un tiers, en mode connecté ou déconnecté. Si la collecte n’est pas réalisée par le prestataire,\
-        \ celui-ci doit sensibiliser le commanditaire aux risques de ne pas respecter les exigences du\
-        \ présent chapitre.\n\nV03 – Évaluateur(s) : ET - SYSTÈME – Applicabilite\n• Le centre d'évaluation\
-        \ doit vérifier par échantillonnage de prestations que le prestataire a été capable de collecter\
-        \ les informations techniques suivantes :\n  i. les configurations des équipements ;\n  ii. les\
-        \ systèmes de fichiers ;\n  iii. les programmes (services, processus, etc.) en exécution.\nPrécision(s)\
-        \ :\n• Toutes les prestations ne nécessitent pas la collecte de l'ensemble de ces types d'informations\
-        \ techniques, le centre d'évaluation doit étayer de ses constats et évaluer de la capacité du\
-        \ prestataire à répondre à l'exigence. Le besoin du commanditaire, le contexte de la prestation\
-        \ le devoir de conseil et l'expertise du prestataire doivent être pris en compte dans le cadre\
-        \ de l'évaluation par le centre, ces éléments sont justifiés par le prestataire."
+        \ du prestataire à répondre à l'exigence.\nNote intuitem : ce point de contrôle de la trame v1.4\
+        \ semble repris de VI.5.1.2.b (informations techniques) ; la collecte des journaux d'événements\
+        \ n'est pas vérifiée.\n\nV02 – Évaluateur(s) : ET - SYSTÈME et ETA – Processus\n• Le centre d'évaluation\
+        \ doit vérifier que le prestataire dispose des moyens et outils, en cohérence avec ces procédures\
+        \ de collecte :\n  i. les configurations des équipements ;\n  ii. les systèmes de fichiers ;\n\
+        \  iii. les programmes (services, processus, etc.) en exécution.\n• En complément, le centre d'évaluation\
+        \ doit vérifier que le prestataire dipose du savoir-faire et des capacités nécessaires pour collecter\
+        \ ces éléments de lui-même, en concertation avec le commanditaire/bénéficiaire, depuis le ou les\
+        \ sites du commanditaire/bénéficiaire (présentiel), si besoin.\n• En complément, le centre d'évaluation\
+        \ doit vérifier que le prestataire dispose du savoir-faire et est capable de mettre à dispostion\
+        \ des moyens au commanditaire/bénéficiaire pour la collecte de ces éléments à distance. Dans ce\
+        \ cas, le prestataire doit garantir l'intégrité des outils mis à disposition du commanditaire/bénéficiaire\
+        \ ainsi que la protection des données collectées.\nPrécision(s) :\n• Un travail conjoint entre\
+        \ les experts techniques et l'expert technique architecture pourrait être nécessaire.\n• Rappel\
+        \ du référentiel :\n• La collecte est une étape fondamentale qui nécessite une approche méthodique.\
+        \ Elle peut être réalisée par le prestataire, le commanditaire, le bénéficiaire ou un tiers, en\
+        \ mode connecté ou déconnecté. Si la collecte n’est pas réalisée par le prestataire, celui-ci\
+        \ doit sensibiliser le commanditaire aux risques de ne pas respecter les exigences du présent\
+        \ chapitre.\nNote intuitem : ce point de contrôle de la trame v1.4 semble repris de VI.5.1.2.b\
+        \ (informations techniques) ; la collecte des journaux d'événements n'est pas vérifiée.\n\nV03\
+        \ – Évaluateur(s) : ET - SYSTÈME – Applicabilite\n• Le centre d'évaluation doit vérifier par échantillonnage\
+        \ de prestations que le prestataire a été capable de collecter les informations techniques suivantes\
+        \ :\n  i. les configurations des équipements ;\n  ii. les systèmes de fichiers ;\n  iii. les programmes\
+        \ (services, processus, etc.) en exécution.\nPrécision(s) :\n• Toutes les prestations ne nécessitent\
+        \ pas la collecte de l'ensemble de ces types d'informations techniques, le centre d'évaluation\
+        \ doit étayer de ses constats et évaluer de la capacité du prestataire à répondre à l'exigence.\
+        \ Le besoin du commanditaire, le contexte de la prestation le devoir de conseil et l'expertise\
+        \ du prestataire doivent être pris en compte dans le cadre de l'évaluation par le centre, ces\
+        \ éléments sont justifiés par le prestataire.\nNote intuitem : ce point de contrôle de la trame\
+        \ v1.4 semble repris de VI.5.1.2.b (informations techniques) ; la collecte des journaux d'événements\
+        \ n'est pas vérifiée."
       implementation_groups:
       - REC-S
       - REC-E
@@ -7232,7 +7291,9 @@ objects:
         \ plateforme en ligne d’analyse de fichiers suspects ;\n  ii. une analyse statique et dynamique\
         \ du code malveillant ;\n  iii. une rétroconception du code malveillant.\nPrécision(s) :\n• Un\
         \ travail conjoint entre les experts technique et l'expert technique architecture pourrait être\
-        \ nécessaire."
+        \ nécessaire.\nNote intuitem : ce point de contrôle de la trame v1.4 semble repris de VI.5.2.3.a\
+        \ (analyse de codes malveillants) ; l'application de la méthode de recherche en sources ouvertes\
+        \ n'est pas vérifiée."
       implementation_groups:
       - REC-E
       - INV-E
@@ -9567,7 +9628,10 @@ objects:
         doit évaluer de la conformité à l''exigence.
 
         • Le centre d''évaluation (évaluateurs techniques par type d''activité) doit évaluer de la pertinence
-        de l''ensemble des éléments émis et étayer des constats.'
+        de l''ensemble des éléments émis et étayer des constats.
+
+        Note intuitem : ce point de contrôle de la trame v1.4 semble repris de VI.7.3.f (risques critiques)
+        ; la description des mesures d''endiguement n''est pas vérifiée.'
       implementation_groups:
       - REC-S
       - REC-E
