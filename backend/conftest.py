@@ -4,7 +4,9 @@ import pytest
 
 
 @pytest.fixture(scope="session")
-def django_db_modify_db_settings(django_db_modify_db_settings):
+def django_db_modify_db_settings(
+    django_db_modify_db_settings, django_db_use_migrations
+):
     """Fresh test databases take the fresh-install fast path (see startup.sh):
     bootstrap_schema builds the final schema at once, then migrate only seeds."""
     from django.core import management
@@ -12,8 +14,9 @@ def django_db_modify_db_settings(django_db_modify_db_settings):
     real_call_command = management.call_command
 
     def call_command(name, *args, **kwargs):
-        # create_test_db's migrate is the only run_syncdb=True call
-        if name == "migrate" and kwargs.get("run_syncdb"):
+        # create_test_db's migrate is the only run_syncdb=True call; nothing to
+        # bootstrap when --nomigrations builds tables straight from the models
+        if name == "migrate" and kwargs.get("run_syncdb") and django_db_use_migrations:
             real_call_command(
                 "bootstrap_schema",
                 database=kwargs.get("database", "default"),
