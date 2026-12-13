@@ -1191,7 +1191,12 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         if self.is_superuser and not self.is_active:
             # avoid deactivation of superuser
             self.is_active = True
-        if not self.is_local and not (self.is_scim_managed and self.keep_local_login):
+        if (
+            not self.is_local
+            and not (self.is_scim_managed and self.keep_local_login)
+            and self.has_usable_password()
+        ):
+            # A new unusable hash would change the auth hash and revoke OAuth tokens
             self.set_unusable_password()
         super().save(*args, **kwargs)
         logger.info("user saved", user=self)
