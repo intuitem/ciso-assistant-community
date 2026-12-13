@@ -1644,6 +1644,116 @@ class TestBatchActionGuards:
         assert not AuthToken.objects.filter(user=target).exists()
 
 
+@pytest.fixture
+def tp_guard_env(escalation_env):
+    """A third-party user holding a respondent group on an enclave, plus a second
+    respondent group to repair with."""
+
+    def respondents(name):
+        enclave = Folder.objects.create(
+            content_type=Folder.ContentType.ENCLAVE,
+            name=name,
+            parent_folder=Folder.get_root_folder(),
+        )
+        return UserGroup.objects.create(name="BI-UG-TPR", folder=enclave, builtin=True)
+
+    user = User.objects.create_user(
+        "vendor@tests.com",
+        is_third_party=True,
+        keep_local_login=True,
+        is_published=True,
+    )
+    held = respondents("vendor workspace")
+    user.user_groups.add(held)
+    return SimpleNamespace(
+        user=user,
+        held=held,
+        other=respondents("other workspace"),
+        **vars(escalation_env),
+    )
+
+
+@pytest.mark.django_db
+class TestThirdPartyUserGuards:
+    """Even an administrator cannot give a third party internal rights."""
+
+    def _patch(self, env, data):
+        return env.admin_client.patch(
+            reverse("users-detail", args=[env.user.id]), data, format="json"
+        )
+
+    def test_internal_group_refused(self, tp_guard_env):
+        response = self._patch(
+            tp_guard_env,
+            {
+                "user_groups": [
+                    str(tp_guard_env.held.id),
+                    str(tp_guard_env.reader_group.id),
+                ]
+            },
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.held}
+
+    def test_respondent_groups_can_be_added_and_removed(self, tp_guard_env):
+        response = self._patch(
+            tp_guard_env, {"user_groups": [str(tp_guard_env.other.id)]}
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.other}
+
+    def test_add_members_refuses_a_third_party_in_an_internal_group(self, tp_guard_env):
+        def add_to(group):
+            return tp_guard_env.admin_client.post(
+                reverse("user-groups-add-members", args=[group.id]),
+                {"users": [str(tp_guard_env.user.id)]},
+                format="json",
+            )
+
+        assert (
+            add_to(tp_guard_env.reader_group).status_code == status.HTTP_403_FORBIDDEN
+        )
+        assert add_to(tp_guard_env.other).status_code == status.HTTP_200_OK
+        assert set(tp_guard_env.user.user_groups.all()) == {
+            tp_guard_env.held,
+            tp_guard_env.other,
+        }
+
+    def test_groups_can_be_listed_by_name_for_the_picker(self, tp_guard_env):
+        for action in ("user-groups-list", "user-groups-autocomplete"):
+            response = tp_guard_env.admin_client.get(
+                reverse(action), {"name": "BI-UG-TPR"}
+            )
+            assert response.status_code == status.HTTP_200_OK
+            rows = response.json()
+            rows = rows["results"] if isinstance(rows, dict) else rows
+            assert {row["id"] for row in rows} == {
+                str(tp_guard_env.held.id),
+                str(tp_guard_env.other.id),
+            }
+
+    def test_local_login_stays_a_choice(self, tp_guard_env):
+        # an SSO-only third party is a possible configuration
+        response = self._patch(tp_guard_env, {"keep_local_login": False})
+        assert response.status_code == status.HTTP_200_OK
+        tp_guard_env.user.refresh_from_db()
+        assert tp_guard_env.user.keep_local_login is False
+
+    def test_internal_user_is_unaffected(self, tp_guard_env):
+        target = User.objects.create_user(
+            "internal@tests.com", keep_local_login=True, is_published=True
+        )
+        response = tp_guard_env.admin_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {
+                "user_groups": [str(tp_guard_env.reader_group.id)],
+                "keep_local_login": False,
+            },
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+
+
 @pytest.mark.django_db
 class TestLastAdminWriteTimeRecheck:
     """The serializer's last-admin checks read before any lock is held, so on

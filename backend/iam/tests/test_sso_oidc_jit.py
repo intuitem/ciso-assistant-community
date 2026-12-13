@@ -108,6 +108,36 @@ class TestOIDCPreSSOMainBehavior:
         assert response is None
         sociallogin.connect.assert_called_once_with(request, user)
 
+    def test_third_party_account_can_sign_in(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+        request = RequestFactory().get("/")
+
+        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        assert response is None
+        sociallogin.connect.assert_called_once_with(request, user)
+
+    def test_third_party_account_gets_no_idp_groups_with_jit_on(self):
+        _set_feature_flag("jit_provisioning", True)
+        _make_sso_settings(jit_provisioning_enabled=True)
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={
+                "email": "vendor@example.com",
+                "email_verified": True,
+                "groups": ["analysts"],
+            }
+        )
+        request = RequestFactory().get("/")
+
+        SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        sociallogin.connect.assert_called_once_with(request, user)
+        assert not user.idp_groups.exists()
+
     def test_unknown_email_without_sso_settings_returns_401(self):
         sociallogin = FakeSocialLogin(
             extra_data={"email": "ghost@example.com", "email_verified": True}

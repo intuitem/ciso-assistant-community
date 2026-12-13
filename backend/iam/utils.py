@@ -23,6 +23,11 @@ def sync_user_idp_groups(user, group_names) -> None:
     # (iam/scim/views.py: _resolve_user_ids only ever touches those).
     if user.is_scim_managed:
         return
+    # A third party may sign in through SSO, but holds rights through
+    # respondent groups only: IdP groups, which can map to internal user
+    # groups, are never synced onto one.
+    if user.is_third_party:
+        return
 
     names = {
         name.strip() for name in group_names if isinstance(name, str) and name.strip()

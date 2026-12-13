@@ -21,6 +21,21 @@ class TestIdPGroupSource:
         group = IdPGroup.objects.get(name="Marketing")
         assert group.source == IdPGroup.Source.SSO
 
+    def test_third_party_never_gets_idp_groups(self):
+        # neither from an SSO login nor from a SCIM push, even when SCIM-managed
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        vendor.is_scim_managed = True
+        vendor.save(update_fields=["is_scim_managed"])
+        group = IdPGroup.objects.create(name="Analysts")
+
+        _add_members(group, [str(vendor.id)])
+        vendor.is_scim_managed = False
+        sync_user_idp_groups(vendor, ["Analysts"])
+
+        assert not vendor.idp_groups.exists()
+
     def test_scim_add_members_stamps_source_scim(self):
         user = User.objects.create_user(email="bob@example.com", password="pw")
         user.is_scim_managed = True

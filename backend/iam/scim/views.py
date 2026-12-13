@@ -815,14 +815,16 @@ def _resolve_user_ids(ids):
     passed into the ORM, which would raise on an invalid UUID. Only SCIM-managed
     users may be members of an IdP group, so a locally-managed account (e.g. a
     hand-created admin) can never be pulled into a role-bearing group via SCIM.
+    Nor may a third party, which holds rights through respondent groups only
+    (same rule as sync_user_idp_groups for SSO logins).
     """
     valid = [v for v in (_valid_uuid(i) for i in ids) if v is not None]
     if not valid:
         return []
     return list(
-        User.objects.filter(id__in=valid, is_scim_managed=True).values_list(
-            "id", flat=True
-        )
+        User.objects.filter(
+            id__in=valid, is_scim_managed=True, is_third_party=False
+        ).values_list("id", flat=True)
     )
 
 

@@ -10289,7 +10289,7 @@ class UserGroupViewSet(BaseModelViewSet):
 
     model = UserGroup
     ordering_fields = ["name"]
-    filterset_fields = ["folder"]
+    filterset_fields = ["folder", "name"]
     filter_backends = [
         DjangoFilterBackend,
         UserGroupFilter,
@@ -10339,6 +10339,16 @@ class UserGroupViewSet(BaseModelViewSet):
         change_user. Authorized on the group's folder (see permission_overrides)."""
         group = self.get_object()
         users = User.objects.filter(pk__in=self._member_ids(request))
+        # Same rule as UserWriteSerializer._enforce_third_party_rules: a third
+        # party holds rights through respondent groups only.
+        if (
+            group.name != UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+            and users.filter(is_third_party=True).exists()
+        ):
+            return Response(
+                {"error": "thirdPartyUserGroupsLimitedToRespondent"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         group.user_set.add(*users)
         logger.info(
             "users added to user group",

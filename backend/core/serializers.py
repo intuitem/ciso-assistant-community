@@ -19,7 +19,7 @@ from core.serializer_fields import (
     PathField,
 )
 from core.constants import LEGACY_TTP_LIBRARIES
-from core.utils import get_global_currency, time_state
+from core.utils import UserGroupCodename, get_global_currency, time_state
 from ebios_rm.models import EbiosRMStudy, Stakeholder
 from tprm.models import Contract, Solution
 from threat_modeling.models import ThreatModel
@@ -2854,6 +2854,38 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
                     {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
                 )
 
+    def _enforce_third_party_rules(self, attrs: dict) -> None:
+        """A third party holds rights only through the respondent groups of the
+        workspaces it answers in. Hence, for everyone, admins included, it can
+        be added to third-party respondent groups only (removals stay free, and
+        so does re-adding one to repair a lost access).
+        Runs after _enforce_group_membership_rights, which folds the memberships
+        the requester cannot see back into attrs."""
+        is_third_party = attrs.get(
+            "is_third_party", self.instance.is_third_party if self.instance else False
+        )
+        if not is_third_party:
+            return
+        if "user_groups" in attrs:
+            current_ids = (
+                set(
+                    UserGroup.objects.filter(user=self.instance).values_list(
+                        "pk", flat=True
+                    )
+                )
+                if self.instance
+                else set()
+            )
+            respondent = UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+            if any(
+                group.pk not in current_ids and group.name != respondent
+                for group in attrs["user_groups"] or []
+            ):
+                self._deny(
+                    "third_party_groups",
+                    {"user_groups": ["thirdPartyUserGroupsLimitedToRespondent"]},
+                )
+
     def _enforce_last_admin_group(self, attrs: dict) -> None:
         """Stripping BI-UG-ADM from the last direct administrator would lock the
         deployment out of administration, so it is blocked for everyone —
@@ -3120,6 +3152,7 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self._enforce_superuser_immutable()
         self._enforce_scim_managed_fields(attrs)
         self._enforce_group_membership_rights(attrs)
+        self._enforce_third_party_rules(attrs)
         self._enforce_last_admin_group(attrs)
         self._enforce_last_active_admin(attrs)
         self._enforce_lifecycle_field_rights(attrs)
