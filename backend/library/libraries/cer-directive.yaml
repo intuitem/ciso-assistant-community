@@ -94,7 +94,8 @@ objects:
           \ illet\xE9kes hat\xF3s\xE1g ut\xE1nk\xF6vet\xE9si feladatai (15.3, 15.4)\
           \ nem \xE9rt\xE9kelhet\u0151, t\xE1j\xE9koztat\xF3 elemk\xE9nt szerepelnek.\
           \ Az I., II., IV. \xE9s V. fejezetb\u0151l ered\u0151, tag\xE1llami szint\u0171\
-          \ feladatok nem tartoznak a hat\xF3k\xF6rbe, \xE9s itt nem szerepelnek."
+          \ feladatok nem tartoznak a hat\xF3k\xF6rbe, \xE9s itt nincsenek lek\xE9\
+          pezve."
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:cer-directive:art12
       assessable: false
