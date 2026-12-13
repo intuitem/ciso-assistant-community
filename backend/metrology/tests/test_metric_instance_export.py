@@ -35,6 +35,12 @@ def export(action):
 @pytest.mark.django_db
 def test_csv_export_carries_the_latest_value():
     instance = make_instance_with_sample()
+    CustomMetricSample.objects.create(
+        metric_instance=instance,
+        folder=instance.folder,
+        timestamp=datetime.datetime(2026, 4, 18, 12, tzinfo=datetime.timezone.utc),
+        value={"result": 7},
+    )
     response = export("export_csv")
 
     assert response.status_code == 200

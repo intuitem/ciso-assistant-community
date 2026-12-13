@@ -444,6 +444,11 @@ def _annotations(fn, is_read):
         return ToolAnnotations(
             read_only_hint=False, destructive_hint=True, idempotent_hint=True
         )
+    # a value for a taken second or period replaces it; "now" by default
+    if name == record_metric_value.__name__:
+        return ToolAnnotations(
+            read_only_hint=False, destructive_hint=True, idempotent_hint=False
+        )
     # create_/import_/refresh_: additive, and not idempotent
     return ToolAnnotations(
         read_only_hint=False, destructive_hint=False, idempotent_hint=False

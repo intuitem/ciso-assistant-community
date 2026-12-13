@@ -188,7 +188,6 @@ OPERATIONS = {
     ("POST", "business-impact-analysis-list"): CREATE,
     ("POST", "compliance-assessments-list"): CREATE,
     ("POST", "contracts-list"): CREATE,
-    ("POST", "custom-metric-samples-list"): CREATE,
     ("POST", "elementary-actions-list"): CREATE,
     ("POST", "entities-list"): CREATE,
     ("POST", "entity-assessments-list"): CREATE,
@@ -226,6 +225,8 @@ OPERATIONS = {
     ("PATCH", "assets-detail"): UPDATE,
     ("PATCH", "attack-paths-detail"): UPDATE,
     ("POST", "compliance-assessments-auditor-preread-pair"): UPDATE,
+    # a value for a taken second or period replaces it
+    ("POST", "custom-metric-samples-list"): UPDATE,
     ("POST", "compliance-assessments-auditor-preread-preparation"): UPDATE,
     ("PATCH", "contracts-detail"): UPDATE,
     ("POST", "document-revisions-approve"): UPDATE,

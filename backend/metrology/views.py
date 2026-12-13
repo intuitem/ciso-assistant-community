@@ -1,7 +1,7 @@
 import uuid
 
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.db.models.functions import Coalesce
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -451,7 +451,12 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
             "owner",
             "applied_controls",
             "filtering_labels",
-            "samples",
+            # the latest value only: every column reads that one sample
+            Prefetch(
+                "samples",
+                queryset=CustomMetricSample.objects.all()[:1],
+                to_attr="latest_samples",
+            ),
         ],
         "wrap_columns": ["name", "description"],
     }

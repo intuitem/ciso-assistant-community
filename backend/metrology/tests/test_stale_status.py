@@ -86,3 +86,32 @@ class TestPeriodValueFreshness:
             instance, start.replace(day=5), value={"result": 1}, period_start=start
         )
         assert status_of(instance) == MetricInstance.Status.STALE
+
+
+@pytest.mark.django_db
+class TestOtherChangesSettleStatus:
+    def test_backdating_the_only_value_makes_it_stale(self):
+        instance = monthly(MetricInstance.Status.STALE)
+        sample, _ = CustomMetricSample.record(
+            instance, timezone.now(), value={"result": 1}
+        )
+        assert status_of(instance) == MetricInstance.Status.ACTIVE
+        sample.timestamp = timezone.now() - datetime.timedelta(days=60)
+        sample.save()
+        assert status_of(instance) == MetricInstance.Status.STALE
+
+    def test_deleting_the_only_value_makes_it_stale(self):
+        instance = monthly(MetricInstance.Status.STALE)
+        sample, _ = CustomMetricSample.record(
+            instance, timezone.now(), value={"result": 1}
+        )
+        sample.delete()
+        assert status_of(instance) == MetricInstance.Status.STALE
+
+    def test_a_deprecation_made_meanwhile_is_kept(self):
+        loaded = monthly(MetricInstance.Status.STALE)
+        MetricInstance.objects.filter(pk=loaded.pk).update(
+            status=MetricInstance.Status.DEPRECATED
+        )
+        CustomMetricSample.record(loaded, timezone.now(), value={"result": 1})
+        assert status_of(loaded) == MetricInstance.Status.DEPRECATED

@@ -9,7 +9,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
 
-from ca_mcp import resolvers  # noqa: E402
+from pydantic import TypeAdapter  # noqa: E402
+
+from ca_mcp import resolvers, server  # noqa: E402
 from ca_mcp.tools import write_tools  # noqa: E402
 from tests.mcp.helpers import UUID_A, UUID_B, _response, _router, run  # noqa: E402
 
@@ -109,3 +111,59 @@ class TestRecordMetricValue:
         post.return_value = _response(400, text='{"timestamp": ["future"]}')
         result = run(write_tools.record_metric_value(UUID_A, "1"))
         assert "400" in result
+
+
+NUMERIC = [
+    ("9007199254740993", 9007199254740993),
+    ("92.5", 92.5),
+    ("1e3", 1000),
+    ("-4", -4),
+]
+
+
+@pytest.mark.parametrize("text,result", NUMERIC)
+def test_numbers_are_kept_exact(text, result):
+    value = write_tools._sample_value(QUANTITATIVE, text)
+    assert value == {"result": result}
+    assert type(value["result"]) is type(result)
+
+
+@pytest.mark.parametrize("text", ["nan", "inf", "-Infinity", "", "lots"])
+def test_non_finite_or_non_numbers_are_refused(text):
+    with pytest.raises(ValueError, match="is not a number"):
+        write_tools._sample_value(QUANTITATIVE, text)
+
+
+@pytest.mark.parametrize("sent,received", [(92.5, "92.5"), (7, "7"), ("3", "3")])
+def test_json_numbers_reach_the_tool_as_text(sent, received):
+    assert TypeAdapter(write_tools.MetricValue).validate_python(sent) == received
+
+
+def test_a_boolean_is_not_a_number():
+    with pytest.raises(Exception):
+        TypeAdapter(write_tools.MetricValue).validate_python(True)
+
+
+@pytest.mark.parametrize("text", ["", "   "])
+def test_a_blank_choice_is_refused_even_with_nameless_choices(text):
+    nameless = {"category": "qualitative", "choices_definition": [{"ref_id": "L"}]}
+    with pytest.raises(ValueError):
+        write_tools._sample_value(nameless, text)
+
+
+def test_a_name_wins_over_a_position():
+    numbered = {
+        "category": "qualitative",
+        "choices_definition": [{"name": "2"}, {"name": "1"}],
+    }
+    assert write_tools._sample_value(numbered, "1") == {"choice_index": 2}
+
+
+def test_a_position_out_of_range_is_refused():
+    with pytest.raises(ValueError, match="Low, High"):
+        write_tools._sample_value(QUALITATIVE, "3")
+
+
+def test_recording_is_flagged_as_overwriting():
+    hints = server._annotations(write_tools.record_metric_value, is_read=False)
+    assert (hints.destructive_hint, hints.idempotent_hint) == (True, False)

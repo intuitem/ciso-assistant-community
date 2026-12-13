@@ -119,6 +119,7 @@ PREFERRED = [
     # metrics: the latest value, and each sample's own
     "metric_instance",
     "timestamp",
+    "period_start",
     "current_value",
     "target_value",
     "display_value",

@@ -334,7 +334,13 @@ class MetricInstance(
         # model's own (latest period or moment first), so first() is the
         # current value.
         if "_latest_sample" not in self.__dict__:
-            self.__dict__["_latest_sample"] = self.samples.first()
+            # `latest_samples`: a sliced prefetch of the latest one (the export)
+            latest = self.__dict__.get("latest_samples")
+            self.__dict__["_latest_sample"] = (
+                (latest[0] if latest else None)
+                if latest is not None
+                else self.samples.first()
+            )
         return self.__dict__["_latest_sample"]
 
     def last_refresh(self):
@@ -362,15 +368,18 @@ class MetricInstance(
         return None
 
     def refresh_stale_status(self):
-        """Active or stale as of now: a new value clears the stale status at
-        once instead of at the next periodic check."""
-        if self.status not in (self.Status.ACTIVE, self.Status.STALE):
-            return
+        """Active or stale as of now, when its values change, instead of at
+        the next periodic check. Written only over a stored active or stale
+        status: a metric deprecated or put back to draft meanwhile keeps it."""
         self.__dict__.pop("_latest_sample", None)
-        status = self.Status.STALE if self.is_stale() else self.Status.ACTIVE
-        if status != self.status:
-            self.status = status
-            self.save(update_fields=["status", "updated_at"])
+        if self.get_latest_sample() is None:
+            stale = bool(self.collection_frequency)
+        else:
+            stale = self.is_stale()
+        status = self.Status.STALE if stale else self.Status.ACTIVE
+        MetricInstance.objects.filter(
+            pk=self.pk, status__in=[self.Status.ACTIVE, self.Status.STALE]
+        ).exclude(status=status).update(status=status, updated_at=timezone.now())
 
     def is_stale(self):
         # Strict thresholds suitable for alerting: collection_frequency + grace period.
@@ -603,21 +612,18 @@ class CustomMetricSample(AbstractBaseModel, FolderMixin):
             # Looked up among every sample: a formula that stopped computing
             # leaves its samples behind as plain history, and the period one
             # of them holds is taken over, not inserted beside it.
-            result = cls.objects.update_or_create(
+            return cls.objects.update_or_create(
                 metric_instance=metric_instance,
                 period_start=period_start,
                 defaults={"timestamp": timestamp, **defaults},
             )
-        else:
-            # A value typed without a period answers for its moment only: a
-            # period sample replaced this way loses its period too.
-            result = entered.update_or_create(
-                metric_instance=metric_instance,
-                timestamp=timestamp,
-                defaults={"period_start": None, **defaults},
-            )
-        metric_instance.refresh_stale_status()
-        return result
+        # A value typed without a period answers for its moment only: a
+        # period sample replaced this way loses its period too.
+        return entered.update_or_create(
+            metric_instance=metric_instance,
+            timestamp=timestamp,
+            defaults={"period_start": None, **defaults},
+        )
 
     def raw_value(self):
         if not self.value:
