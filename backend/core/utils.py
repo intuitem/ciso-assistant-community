@@ -205,6 +205,7 @@ _CURRENCY_FORMAT = {
     "NOK": ("after", True),
     "DKK": ("after", True),
     "PLN": ("after", True),
+    "₴": ("after", True),
     "XPF": ("after", True),
 }
 
