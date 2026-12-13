@@ -96,12 +96,7 @@
 		label={m.canConnectApps()}
 		helpText={m.canConnectAppsHelpText()}
 	/>
-	<Checkbox
-		{form}
-		field="can_use_pat"
-		label={m.canUsePat()}
-		helpText={m.canUsePatHelpText()}
-	/>
+	<Checkbox {form} field="can_use_pat" label={m.canUsePat()} helpText={m.canUsePatHelpText()} />
 {/if}
 {#if shape.expiry_date && !page.data.object?.is_superuser}
 	<TextField

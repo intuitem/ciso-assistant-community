@@ -146,11 +146,6 @@ class PersonalAccessTokenViewSet(views.APIView):
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if not request.user.can_use_pat:
-            return Response(
-                {"error": "errorPatNotAllowed"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
 
         token_limit_per_user = self.get_token_limit_per_user()
         name = request.data.get("name")
@@ -173,8 +168,19 @@ class PersonalAccessTokenViewSet(views.APIView):
                     {"error": "errorMaxPatAmountExceeded"},
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        instance, token = self.create_token(timedelta(days=int(expiry_days)))
-        pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
+        with transaction.atomic():
+            # the row lock orders this against a disable, whose revocation then sees the new token
+            if (
+                not User.objects.select_for_update()
+                .filter(pk=request.user.pk, can_use_pat=True)
+                .exists()
+            ):
+                return Response(
+                    {"error": "errorPatNotAllowed"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            instance, token = self.create_token(timedelta(days=int(expiry_days)))
+            pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
         return self.get_post_response(request, token, pat.name, pat.auth_token)
 
     def get(self, request, *args, **kwargs):

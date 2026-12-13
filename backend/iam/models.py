@@ -2832,7 +2832,11 @@ def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
     before = User.objects.filter(pk=instance.pk).values(*_APP_ACCESS_FIELDS).first()
     if not before:
         return
-    instance._lost_pat = before["can_use_pat"] and not instance.can_use_pat
+    instance._lost_pat = (
+        (update_fields is None or "can_use_pat" in update_fields)
+        and before["can_use_pat"]
+        and not instance.can_use_pat
+    )
     if before["is_active"] and not instance.is_active:
         instance._lost_app_access = "all"
     elif before["can_connect_apps"] and not instance.can_connect_apps:
