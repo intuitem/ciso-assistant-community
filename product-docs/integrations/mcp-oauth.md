@@ -244,7 +244,9 @@ Copilot Studio is a separate app from Microsoft 365 Copilot, at
 Platform environment needs **Copilot Credits** allocated to it, or agents
 cannot answer.
 
-1. Create an agent, or open an existing one.
+1. Create an agent, or open an existing one. MCP tools only work with
+   generative orchestration: new agents have it on by default, but check it
+   in the settings of an existing agent.
 2. On your agent, go to **Tools** > **Add a tool** > **New tool** > **Model
    Context Protocol**.
 3. Enter the server name, a precise description, and the URL ending in `/mcp`.
