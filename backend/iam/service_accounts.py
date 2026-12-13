@@ -117,7 +117,7 @@ def provision_service_account(
             name=name,
             type=Client.Type.CONFIDENTIAL,
             grant_types=Client.GrantType.CLIENT_CREDENTIALS,
-            scopes="",
+            scopes="openid",
             response_types="",
             owner=user,
         )

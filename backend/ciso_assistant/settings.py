@@ -936,6 +936,7 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 # It is used to reauthenticate the user when they are performing sensitive operations. E.g. enabling/disabling MFA.
 ACCOUNT_REAUTHENTICATION_TIMEOUT = 2 * 60 * 60  # 2 hours
+ACCOUNT_REAUTHENTICATION_METHODS = ("password", "mfa")
 
 # Login rate limits, adjustable on the backend container. A value is a
 # comma-separated list of "amount/period/per" rules: period is s, m, h or d,

@@ -8,6 +8,7 @@ from ..client import (
     fetch_all_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_asset_id,
     resolve_asset_class_id,
     resolve_risk_scenario_id,
@@ -64,13 +65,13 @@ async def update_asset(
     reference_link: str = None,
     is_business_function: bool = None,
     folder_id: str = None,
-    parent_assets: list = None,
-    support_assets: list = None,
-    applied_controls: list = None,
-    vulnerabilities: list = None,
-    security_exceptions: list = None,
-    filtering_labels: list = None,
-    owner: list = None,
+    parent_assets: list[str] = None,
+    support_assets: list[str] = None,
+    applied_controls: list[str] = None,
+    vulnerabilities: list[str] = None,
+    security_exceptions: list[str] = None,
+    filtering_labels: list[str] = None,
+    owner: list[str] = None,
     dora_licenced_activity: str = None,
     dora_criticality_assessment: str = None,
     dora_criticality_justification: str = None,
@@ -81,9 +82,9 @@ async def update_asset(
     sec_integrity_enabled: bool = None,
     sec_availability: int = None,
     sec_availability_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     asset_class: str = None,
     sec_proof: int = None,
     sec_proof_enabled: bool = None,
@@ -107,9 +108,9 @@ async def update_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Update asset properties
 
@@ -285,8 +286,8 @@ async def update_team(
     folder_id: str = None,
     team_email: str = None,
     leader: str = None,
-    deputies: list = None,
-    members: list = None,
+    deputies: list[str] = None,
+    members: list[str] = None,
 ) -> str:
     """Update team properties
 
@@ -538,13 +539,13 @@ async def update_risk_scenario(
     strength_of_knowledge: int = None,
     justification: str = None,
     ref_id: str = None,
-    assets: list = None,
-    threats: list = None,
-    applied_controls: list = None,
-    existing_applied_controls: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    owner: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
+    applied_controls: list[str] = None,
+    existing_applied_controls: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    owner: list[str] = None,
 ) -> str:
     """Update risk scenario properties and ratings
 
@@ -701,10 +702,10 @@ async def update_applied_control(
     expiry_date: str = None,
     link: str = None,
     ref_id: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     reference_control: str = None,
-    add_evidences: list = None,
-    assets: list = None,
+    add_evidences: list[str] = None,
+    assets: list[str] = None,
 ) -> str:
     """Update applied control properties
 
@@ -832,7 +833,7 @@ async def update_risk_assessment(
     version: str = None,
     ref_id: str = None,
     status: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
     eta: str = None,
     due_date: str = None,
 ) -> str:
@@ -922,7 +923,7 @@ async def update_perimeter(
     description: str = None,
     ref_id: str = None,
     lc_status: str = None,
-    default_assignee: list = None,
+    default_assignee: list[str] = None,
 ) -> str:
     """Update perimeter properties (the folder cannot be changed)
 
@@ -980,8 +981,8 @@ async def update_requirement_assessment(
     eta: str = None,
     due_date: str = None,
     selected: bool = None,
-    applied_controls: list = None,
-    add_evidences: list = None,
+    applied_controls: list[str] = None,
+    add_evidences: list[str] = None,
 ) -> str:
     """Update requirement assessment in audit. Use get_requirement_assessments() to find IDs
 
@@ -1060,7 +1061,7 @@ async def update_requirement_assessment(
 
 async def update_requirement_assessments(
     compliance_assessment_id: str,
-    updates: list,
+    updates: list[dict],
 ) -> str:
     """Batch update requirement assessments of a compliance assessment. Each update targets a requirement by ref_id and sets its own fields. Ideal for importing audit results from files.
 
@@ -1301,8 +1302,8 @@ async def update_quantitative_risk_scenario(
     status: str = None,
     priority: int = None,
     observation: str = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
 ) -> str:
     """Update quantitative risk scenario
 
@@ -1393,8 +1394,8 @@ async def update_quantitative_risk_hypothesis(
     impact_distribution: str = None,
     is_selected: bool = None,
     observation: str = None,
-    existing_applied_controls: list = None,
-    added_applied_controls: list = None,
+    existing_applied_controls: list[str] = None,
+    added_applied_controls: list[str] = None,
 ) -> str:
     """Update quantitative risk hypothesis
 
@@ -1515,28 +1516,28 @@ async def update_task_template(
     description: str = None,
     status: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     task_date: str = None,
     is_recurrent: bool = None,
     ref_id: str = None,
     schedule_frequency: str = None,
     schedule_interval: int = None,
-    schedule_days_of_week: list = None,
-    schedule_weeks_of_month: list = None,
-    schedule_months_of_year: list = None,
+    schedule_days_of_week: list[int] = None,
+    schedule_weeks_of_month: list[int] = None,
+    schedule_months_of_year: list[int] = None,
     schedule_end_date: str = None,
     schedule_occurrences: int = None,
     schedule_overdue_behavior: str = None,
     enabled: bool = None,
     link: str = None,
     folder_id: str = None,
-    assigned_to: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    applied_controls: list = None,
-    compliance_assessments: list = None,
-    risk_assessments: list = None,
-    findings_assessment: list = None,
+    assigned_to: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    applied_controls: list[str] = None,
+    compliance_assessments: list[str] = None,
+    risk_assessments: list[str] = None,
+    findings_assessment: list[str] = None,
 ) -> str:
     """Update task template properties
 
@@ -1780,19 +1781,19 @@ async def update_vulnerability(
     name: str = None,
     description: str = None,
     observation: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     ref_id: str = None,
     status: str = None,
     severity: int = None,
     folder_id: str = None,
-    filtering_labels: list = None,
-    applied_controls: list = None,
-    assets: list = None,
-    security_exceptions: list = None,
-    evidences: list = None,
-    incidents: list = None,
-    task_templates: list = None,
-    security_advisories: list = None,
+    filtering_labels: list[str] = None,
+    applied_controls: list[str] = None,
+    assets: list[str] = None,
+    security_exceptions: list[str] = None,
+    evidences: list[str] = None,
+    incidents: list[str] = None,
+    task_templates: list[str] = None,
+    security_advisories: list[str] = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1913,7 +1914,7 @@ async def update_finding(
     description: str = None,
     status: str = None,
     eta: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     ref_id: str = None,
 ) -> str:
     """Partially update a finding (only provided fields are updated)
@@ -1998,8 +1999,8 @@ async def update_security_advisory(
     name: str = None,
     description: str = None,
     source: str = None,
-    aliases: list = None,
-    references: list = None,
+    aliases: list[dict] = None,
+    references: list[dict] = None,
     published_date: str = None,
     cvss_base_score: float = None,
     cvss_vector: str = None,
@@ -2008,7 +2009,7 @@ async def update_security_advisory(
     is_actively_exploited: bool = None,
     exploited_date_added: str = None,
     folder_id: str = None,
-    filtering_labels: list = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Partially update a security advisory (only provided fields are updated)
 
@@ -2143,15 +2144,15 @@ async def update_incident(
     is_bcp_activated: bool = None,
     link: str = None,
     folder_id: str = None,
-    threats: list = None,
-    owners: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    entities: list = None,
-    applied_controls: list = None,
-    task_templates: list = None,
-    filtering_labels: list = None,
+    threats: list[str] = None,
+    owners: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    entities: list[str] = None,
+    applied_controls: list[str] = None,
+    task_templates: list[str] = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Partially update an incident (only provided fields are updated)
 
@@ -2271,7 +2272,7 @@ async def update_timeline_entry(
     entry_type: str = None,
     timestamp: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
 ) -> str:
     """Partially update an incident timeline entry (only provided fields are updated)
 

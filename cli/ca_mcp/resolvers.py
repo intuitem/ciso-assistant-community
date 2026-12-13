@@ -2,8 +2,18 @@
 
 import json
 import re
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from .client import fetch_all_results, make_get_request
+
+NumberOrText = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: str(v) if isinstance(v, int) and not isinstance(v, bool) else v
+    ),
+]
 
 
 # the canonical form only: an ID lands in a URL path, so nothing else may pass
