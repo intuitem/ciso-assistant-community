@@ -2832,16 +2832,20 @@ def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
     before = User.objects.filter(pk=instance.pk).values(*_APP_ACCESS_FIELDS).first()
     if not before:
         return
-    pat_fields = {"can_use_pat", "is_third_party"}
+    after = {
+        f: getattr(instance, f)
+        if update_fields is None or f in update_fields
+        else before[f]
+        for f in _APP_ACCESS_FIELDS
+    }
     instance._lost_pat = (
-        (update_fields is None or bool(pat_fields & set(update_fields)))
-        and before["can_use_pat"]
+        before["can_use_pat"]
         and not before["is_third_party"]
-        and not (instance.can_use_pat and not instance.is_third_party)
+        and not (after["can_use_pat"] and not after["is_third_party"])
     )
-    if before["is_active"] and not instance.is_active:
+    if before["is_active"] and not after["is_active"]:
         instance._lost_app_access = "all"
-    elif before["can_connect_apps"] and not instance.can_connect_apps:
+    elif before["can_connect_apps"] and not after["can_connect_apps"]:
         instance._lost_app_access = "mcp"
 
 

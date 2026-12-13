@@ -307,11 +307,14 @@ class TestCanUsePat:
         assert list(AuthToken.objects.filter(user=user)) == [session]
 
     @pytest.mark.django_db
-    def test_partial_save_of_a_stale_instance_keeps_tokens(self, user, auth_token):
+    @pytest.mark.parametrize("saved", ["is_active", "is_third_party"])
+    def test_partial_save_of_a_stale_instance_keeps_tokens(
+        self, user, auth_token, saved
+    ):
         PersonalAccessToken.objects.create(auth_token=auth_token[0], name="x")
         stale = User.objects.get(pk=user.pk)
         stale.can_use_pat = False
-        stale.save(update_fields=["is_active"])
+        stale.save(update_fields=[saved])
         assert PersonalAccessToken.objects.exists()
 
     @pytest.mark.django_db
