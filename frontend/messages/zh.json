@@ -3028,6 +3028,7 @@
 	"licenseExpiresToday": "您的许可证今天到期。",
 	"licenseExpiresTomorrow": "您的许可证明天到期。",
 	"licenseExpiresInDays": "您的许可证将在 {days_left} 天后到期。",
+	"licenseGracePeriodMessage": "您的许可证已过期。写入操作在 {date} 之前仍可使用，之后应用将变为只读。请联系您的管理员续订。",
 	"licenseExpiredMessage": "您的许可证已过期。写入操作已禁用。请联系您的管理员续订。",
 	"likelihoodHelpText": "风险发生的可行性或概率估计",
 	"listRecoveryCodes": "列出恢复代码",

@@ -1901,6 +1901,7 @@
 	"licenseExpiresToday": "Your license expires today.",
 	"licenseExpiresTomorrow": "Your license expires tomorrow.",
 	"licenseExpiresInDays": "Your license expires in {days_left} days.",
+	"licenseGracePeriodMessage": "Your license has expired. Write operations remain available until {date}, after which the application becomes read-only. Please contact your administrator to renew it.",
 	"proof": "Proof",
 	"privacy": "Privacy",
 	"safety": "Safety",

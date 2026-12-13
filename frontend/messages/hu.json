@@ -10,6 +10,7 @@
 	"licenseExpiresToday": "Az Ön licence ma lejár.",
 	"licenseExpiresTomorrow": "Az Ön licence holnap lejár.",
 	"licenseExpiresInDays": "Az Ön licence {days_left} nap múlva lejár.",
+	"licenseGracePeriodMessage": "Az Ön licence lejárt. Az írási műveletek eddig maradnak elérhetők: {date}, ezt követően az alkalmazás csak olvasható lesz. A megújításhoz forduljon az adminisztrátorhoz.",
 	"mapToFramework": "Leképezés egy keretrendszerre",
 	"mapToFrameworkDescription": "Új audit létrehozása egy másik keretrendszerben, ebből leképezve.",
 	"mapFromAudit": "Leképezés egy auditból",

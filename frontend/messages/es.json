@@ -2086,6 +2086,7 @@
 	"licenseExpiresToday": "Su licencia expira hoy.",
 	"licenseExpiresTomorrow": "Su licencia expira mañana.",
 	"licenseExpiresInDays": "Su licencia expira en {days_left} días.",
+	"licenseGracePeriodMessage": "Su licencia ha expirado. Las operaciones de escritura siguen disponibles hasta el {date}; después, la aplicación pasará a ser de solo lectura. Comuníquese con su administrador para renovarla.",
 	"likelihood": "Probabilidad",
 	"likelihoodHelpText": "Estimación de la viabilidad o probabilidad de que ocurra un riesgo",
 	"likely": "Probable",

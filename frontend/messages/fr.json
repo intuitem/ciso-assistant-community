@@ -1917,6 +1917,7 @@
 	"licenseExpiresToday": "Votre licence expire aujourd'hui.",
 	"licenseExpiresTomorrow": "Votre licence expire demain.",
 	"licenseExpiresInDays": "Votre licence expire dans {days_left} jours.",
+	"licenseGracePeriodMessage": "Votre licence a expiré. Les opérations d'écriture restent disponibles jusqu'au {date}, après quoi l'application passera en lecture seule. Veuillez contacter votre administrateur pour la renouveler.",
 	"proof": "Preuve",
 	"privacy": "Vie privée",
 	"safety": "Sûreté",

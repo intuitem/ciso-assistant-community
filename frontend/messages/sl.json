@@ -1560,6 +1560,7 @@
 	"licenseExpiresToday": "Vaša licenca poteče danes.",
 	"licenseExpiresTomorrow": "Vaša licenca poteče jutri.",
 	"licenseExpiresInDays": "Vaša licenca poteče čez {days_left} dni.",
+	"licenseGracePeriodMessage": "Vaša licenca je potekla. Operacije zapisovanja ostanejo na voljo do {date}, nato bo aplikacija samo za branje. Za podaljšanje se obrnite na skrbnika.",
 	"proof": "Dokazilo",
 	"privacy": "Zasebnost",
 	"safety": "Varnost",

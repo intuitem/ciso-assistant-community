@@ -1534,6 +1534,7 @@
 	"licenseExpiresToday": "Teie litsents aegub täna.",
 	"licenseExpiresTomorrow": "Teie litsents aegub homme.",
 	"licenseExpiresInDays": "Teie litsents aegub {days_left} päeva pärast.",
+	"licenseGracePeriodMessage": "Teie litsents on aegunud. Kirjutustoimingud on lubatud kuni {date}, seejärel muutub rakendus kirjutuskaitstuks. Uuendamiseks võtke ühendust administraatoriga.",
 	"proof": "Tõendus",
 	"privacy": "Privaatsus",
 	"safety": "Ohutus",

@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.utils.formats import date_format
 
 import magic
@@ -81,7 +81,12 @@ from .template_registry import (
     WORD_TEMPLATE_REGISTRY,
     DOC_HTML_TEMPLATE_REGISTRY,
 )
-from .license import effective_expiration, get_editors, seat_limit_reachable
+from .license import (
+    effective_expiration,
+    get_editors,
+    nominal_expiration,
+    seat_limit_reachable,
+)
 
 from auditlog.models import LogEntry
 
@@ -283,7 +288,14 @@ class LicenseStatusView(APIView):
 
         if effective > now:
             days_left = (effective - now).days
-            return Response({"status": "active", "days_left": days_left})
+            response = {"status": "active", "days_left": days_left}
+            # Past the expiration date, writes stay allowed until `effective`
+            response["in_grace_period"] = nominal_expiration(expiration_date) <= now
+            if response["in_grace_period"]:
+                # Last day on which writes are allowed
+                last_day = (effective - timedelta(microseconds=1)).date()
+                response["grace_period_end"] = last_day.isoformat()
+            return Response(response)
         else:
             days_expired = (now - effective).days
             return Response({"status": "expired", "days_expired": days_expired})
