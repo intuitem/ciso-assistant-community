@@ -25,7 +25,7 @@ from tprm.models import Contract, Solution
 from threat_modeling.models import ThreatModel
 from pmbok.models import GenericCollection
 from doc_management.models import DocumentContainer
-from global_settings.utils import ff_is_enabled
+from global_settings.utils import default_can_use_pat, ff_is_enabled
 
 from core.commitment import COMMITMENT_LIST_FIELDS, CommitmentSerializerMixin
 from core.scenario_selection import LINK_ALL, linked_scenarios_q
@@ -3131,7 +3131,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
     def _enforce_pat_rights(self, attrs: dict) -> None:
         if "can_use_pat" not in attrs:
             return
-        current = self.instance.can_use_pat if self.instance else True
+        # On create, the form starts from the organisation default: sending it
+        # back is not a decision, departing from it is.
+        current = self.instance.can_use_pat if self.instance else default_can_use_pat()
         request = self.context.get("request")
         if (
             attrs["can_use_pat"] != current

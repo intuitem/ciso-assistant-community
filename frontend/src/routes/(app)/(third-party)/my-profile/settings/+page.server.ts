@@ -65,6 +65,9 @@ export const load: PageServerLoad = async (event) => {
 	const patUser = await event.locals.getUser();
 	const isFirstParty = patUser != null && !patUser.is_third_party;
 	const patAllowed = isFirstParty && patUser.can_use_pat !== false;
+	// Turned off by an administrator: said on the page, unlike for third parties,
+	// who never had the section.
+	const patBlocked = isFirstParty && !patAllowed;
 	let personalAccessTokens = [];
 
 	if (patAllowed) {
@@ -104,6 +107,7 @@ export const load: PageServerLoad = async (event) => {
 		webauthnCreationOptions,
 		registerWebAuthnForm,
 		patAllowed,
+		patBlocked,
 		personalAccessTokens,
 		personalAccessTokenCreateForm,
 		personalAccessTokenDeleteForm,

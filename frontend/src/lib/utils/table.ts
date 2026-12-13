@@ -2387,6 +2387,7 @@ export const listViewFields = {
 			'expiryDate',
 			'keep_local_login',
 			'canConnectApps',
+			'canUsePat',
 			'is_third_party',
 			'hasMfaEnabled'
 		],
@@ -2400,6 +2401,7 @@ export const listViewFields = {
 			'expiry_date',
 			'keep_local_login',
 			'can_connect_apps',
+			'can_use_pat',
 			'is_third_party',
 			'has_mfa_enabled'
 		],

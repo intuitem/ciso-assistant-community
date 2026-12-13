@@ -534,6 +534,31 @@ class TestUserPrivilegeEscalationGuards:
         target.refresh_from_db()
         assert not target.user_groups.exists()
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_user_manager_creates_with_the_default_pat_setting_only(
+        self, escalation_env, default
+    ):
+        from global_settings.models import GlobalSettings
+
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {**(settings.value or {}), "default_can_use_pat": default}
+        settings.save()
+
+        def create(email, can_use_pat):
+            return escalation_env.manager_client.post(
+                reverse("users-list"),
+                {"email": email, "can_use_pat": can_use_pat},
+                format="json",
+            )
+
+        refused = create("pat.other@tests.com", not default)
+        assert refused.status_code == status.HTTP_403_FORBIDDEN
+        assert not User.objects.filter(email="pat.other@tests.com").exists()
+
+        accepted = create("pat.default@tests.com", default)
+        assert accepted.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.default@tests.com").can_use_pat is default
+
     def test_user_manager_cannot_grant_groups_on_create(self, escalation_env):
         env = escalation_env
 

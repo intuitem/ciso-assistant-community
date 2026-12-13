@@ -98,6 +98,7 @@ GENERAL_SETTINGS_KEYS = [
     "builtin_metrics_retention_days",
     "allow_assignments_to_entities",
     "enforce_mfa",
+    "default_can_use_pat",
     "default_language",
     "default_date_format",
     "report_timezone",

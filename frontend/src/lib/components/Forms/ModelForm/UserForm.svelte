@@ -96,7 +96,10 @@
 		label={m.canConnectApps()}
 		helpText={m.canConnectAppsHelpText()}
 	/>
-	<Checkbox {form} field="can_use_pat" label={m.canUsePat()} helpText={m.canUsePatHelpText()} />
+	<!-- third parties cannot create tokens whatever the flag says -->
+	{#if !page.data.object?.is_third_party}
+		<Checkbox {form} field="can_use_pat" label={m.canUsePat()} helpText={m.canUsePatHelpText()} />
+	{/if}
 {/if}
 {#if shape.expiry_date && !page.data.object?.is_superuser}
 	<TextField

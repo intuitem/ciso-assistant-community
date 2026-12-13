@@ -11,7 +11,7 @@ description: Personal Access Token to interact with the API
 Learn how to generate a Personal Access Token (PAT) for CISO Assistant quickly and securely
 
 {% hint style="info" %}
-If **Personal Access Tokens** is missing from your settings, an administrator has not allowed your account to use them. See [Who can use personal access tokens](#who-can-use-personal-access-tokens).
+If **Personal Access Tokens** shows a notice instead of the **Generate new token** button, an administrator has not allowed your account to use them. See [Who can use personal access tokens](#who-can-use-personal-access-tokens).
 {% endhint %}
 
 #### First you need to sign into  your instance&#x20;
@@ -96,12 +96,14 @@ Once created, the value cannot be seen nor edited. You'll have to generate a new
 
 Every user can use personal access tokens unless an administrator turns them off. Third-party users never can.
 
-To change it for one user, go to **Organization** > **Users**, edit the user and tick or untick **Can use personal access tokens**. To change it for several users at once, select them in the users list and click **Allow personal access tokens** or **Turn off personal access tokens**. Only administrators can change this setting.
+To change it for one user, go to **Organization** > **Users**, edit the user and tick or untick **Can use personal access tokens**. To change it for several users at once, select them in the users list and click **Allow personal access tokens** or **Turn off personal access tokens**. Only administrators can change this setting. The checkbox is not shown for third-party users.
+
+For new accounts, the **New users can use personal access tokens** checkbox, in the **Security** section of the general settings, sets the initial state of the checkbox on the user creation form. It is on by default, changes nothing for existing users, and does not apply to users created through the API, who are allowed unless the request says otherwise.
 
 When you turn it off for a user:
 
 - all their existing tokens are deleted at once, and any script or tool using one, such as a self-hosted [MCP server](mcp.md), stops working;
-- they cannot generate new tokens, and **Personal Access Tokens** no longer shows in their settings;
+- they cannot generate new tokens, and **Personal Access Tokens** in their settings shows a notice telling them so;
 - their own sign-in and their [AI app connections](mcp-oauth.md) are not affected.
 
 When you turn it back on, the user can generate new tokens. Their old tokens do not come back: they must generate new ones and update the tools that used them.

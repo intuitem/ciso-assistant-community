@@ -3118,6 +3118,8 @@
 	"connectAppsNotAllowed": "Your administrator has not allowed your account to connect AI apps. Contact your CISO Assistant administrator if you need to connect Copilot, Claude or another assistant.",
 	"canUsePat": "Can use personal access tokens",
 	"canUsePatHelpText": "Lets this user create personal access tokens for the API. Unticking it deletes their existing tokens right away.",
+	"defaultCanUsePat": "New users can use personal access tokens",
+	"defaultCanUsePatHelpText": "Initial state of the \"Can use personal access tokens\" checkbox when creating a user. Existing users are not changed.",
 	"usePatRequiresAdmin": "Only an administrator can change who may use personal access tokens.",
 	"errorPatNotAllowed": "Your administrator has not allowed your account to use personal access tokens.",
 	"allowPersonalAccessTokens": "Allow personal access tokens",

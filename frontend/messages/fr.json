@@ -3125,6 +3125,8 @@
 	"connectAppsNotAllowed": "Votre administrateur n'a pas autorisé votre compte à connecter des applications IA. Contactez votre administrateur CISO Assistant si vous devez connecter Copilot, Claude ou un autre assistant.",
 	"canUsePat": "Peut utiliser des jetons d'accès personnels",
 	"canUsePatHelpText": "Permet à cet utilisateur de créer des jetons d'accès personnels pour l'API. Décocher cette case supprime immédiatement ses jetons existants.",
+	"defaultCanUsePat": "Les nouveaux utilisateurs peuvent utiliser des jetons d'accès personnels",
+	"defaultCanUsePatHelpText": "État initial de la case « Peut utiliser des jetons d'accès personnels » à la création d'un utilisateur. Les utilisateurs existants ne sont pas modifiés.",
 	"usePatRequiresAdmin": "Seul un administrateur peut modifier qui peut utiliser des jetons d'accès personnels.",
 	"errorPatNotAllowed": "Votre administrateur n'a pas autorisé votre compte à utiliser des jetons d'accès personnels.",
 	"allowPersonalAccessTokens": "Autoriser les jetons d'accès personnels",
