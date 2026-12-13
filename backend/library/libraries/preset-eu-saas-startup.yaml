@@ -142,7 +142,7 @@ objects:
             description: "Fournisseur principal d'infrastructure cloud (ex. AWS, GCP, Azure) hébergeant la plateforme SaaS et les données clients."
           hu:
             name: "Felhőalapú tárhelyszolgáltató"
-            description: "Az elsődleges felhőinfrastruktúra-szolgáltató (pl. AWS, GCP, Azure), amely a SaaS-platform és az ügyféladatok tárhelyét biztosítja."
+            description: "Az elsődleges felhőinfrastruktúra-szolgáltató (pl. AWS, GCP, Azure), amelyen a SaaS-platform fut, és az ügyféladatok tárolódnak."
       - type: entity
         name: "Payment processor"
         description: "Third-party payment service provider handling customer billing and payment card data (e.g. Stripe, Adyen)."

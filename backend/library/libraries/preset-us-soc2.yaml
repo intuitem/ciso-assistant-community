@@ -156,7 +156,7 @@ objects:
             description: "Plateforme cloud principale (ex. AWS, GCP, Azure) h\xE9bergeant l\u2019application et les donn\xE9es clients."
           hu:
             name: "Felhőinfrastruktúra-szolgáltató"
-            description: "Az elsődleges felhőplatform (pl. AWS, GCP, Azure), amely az alkalmazás és az ügyféladatok tárhelyét biztosítja."
+            description: "Az elsődleges felhőplatform (pl. AWS, GCP, Azure), amelyen az alkalmazás fut, és az ügyféladatok tárolódnak."
       - type: entity
         name: "Identity provider"
         description: "SSO and identity management service (e.g. Okta, Auth0, Azure AD) used for employee and customer authentication."
