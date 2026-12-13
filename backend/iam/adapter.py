@@ -71,6 +71,18 @@ class AccountAdapter(DefaultAccountAdapter):
             )
         return super().reauthenticate(user, password)
 
+    def is_reauthentication_required(self, *, app, **kwargs):
+        from allauth.account.internal.flows.reauthentication import (
+            get_reauthentication_flows,
+        )
+        from allauth.core import context
+
+        user = context.request.user
+        if user.is_authenticated and not get_reauthentication_flows(user):
+            # SSO-only accounts have no way to reauthenticate here (allauth < 65.23 behavior)
+            return False
+        return super().is_reauthentication_required(app=app, **kwargs)
+
 
 class MFAAdapter(DefaultMFAAdapter):
     def is_mfa_enabled(self, user, types=None) -> bool:
