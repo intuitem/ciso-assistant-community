@@ -2817,7 +2817,7 @@ for _rbac_model in (RoleAssignment, Role, UserGroup):
     pre_log.connect(_skip_builtin_rbac, sender=_rbac_model)
 
 
-_APP_ACCESS_FIELDS = ("can_connect_apps", "can_use_pat", "is_active")
+_APP_ACCESS_FIELDS = ("can_connect_apps", "can_use_pat", "is_third_party", "is_active")
 
 
 def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
@@ -2832,10 +2832,12 @@ def _note_lost_app_access(sender, instance, update_fields=None, **kwargs):
     before = User.objects.filter(pk=instance.pk).values(*_APP_ACCESS_FIELDS).first()
     if not before:
         return
+    pat_fields = {"can_use_pat", "is_third_party"}
     instance._lost_pat = (
-        (update_fields is None or "can_use_pat" in update_fields)
+        (update_fields is None or bool(pat_fields & set(update_fields)))
         and before["can_use_pat"]
-        and not instance.can_use_pat
+        and not before["is_third_party"]
+        and not (instance.can_use_pat and not instance.is_third_party)
     )
     if before["is_active"] and not instance.is_active:
         instance._lost_app_access = "all"

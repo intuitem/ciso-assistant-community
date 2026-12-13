@@ -275,7 +275,12 @@ class TestCanUsePat:
         assert not PersonalAccessToken.objects.exists()
 
     @pytest.mark.django_db
-    def test_existing_token_refused(self, authenticated_client, protected_url, user):
+    @pytest.mark.parametrize(
+        "change", [{"can_use_pat": False}, {"is_third_party": True}]
+    )
+    def test_existing_token_refused(
+        self, authenticated_client, protected_url, user, change
+    ):
         token = authenticated_client.post("/api/iam/auth-tokens/", {"name": "x"}).data[
             "token"
         ]
@@ -284,14 +289,19 @@ class TestCanUsePat:
         assert client.get(protected_url).status_code == status.HTTP_200_OK
 
         # bypasses save(), so only the authentication check stands in the way
-        User.objects.filter(pk=user.pk).update(can_use_pat=False)
+        User.objects.filter(pk=user.pk).update(**change)
         assert client.get(protected_url).status_code == status.HTTP_401_UNAUTHORIZED
 
     @pytest.mark.django_db
-    def test_turning_off_revokes_tokens_but_not_sessions(self, user, auth_token):
+    @pytest.mark.parametrize(
+        "field,value", [("can_use_pat", False), ("is_third_party", True)]
+    )
+    def test_turning_off_revokes_tokens_but_not_sessions(
+        self, user, auth_token, field, value
+    ):
         PersonalAccessToken.objects.create(auth_token=auth_token[0], name="x")
         session, _ = AuthToken.objects.create(user=user, expiry=timedelta(days=1))
-        user.can_use_pat = False
+        setattr(user, field, value)
         user.save()
         assert not PersonalAccessToken.objects.exists()
         assert list(AuthToken.objects.filter(user=user)) == [session]

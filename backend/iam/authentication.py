@@ -101,7 +101,9 @@ class KnoxTokenAuthentication(TokenAuthentication):
         user, auth_token = super().authenticate_credentials(token)
         if auth_token.scim_token.exists():
             raise exceptions.AuthenticationFailed("Invalid token.")
-        if not user.can_use_pat and auth_token.personalaccesstoken_set.exists():
+        if (
+            not user.can_use_pat or user.is_third_party
+        ) and auth_token.personalaccesstoken_set.exists():
             raise exceptions.AuthenticationFailed("Invalid token.")
         return user, auth_token
 
