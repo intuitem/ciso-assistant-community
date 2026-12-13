@@ -58,9 +58,6 @@ jobs:
       - name: Install backend requirements
         working-directory: ${{ env.backend-directory }}
         run: uv sync --locked
-      - name: Run migrations
-        working-directory: ${{ env.backend-directory }}
-        run: uv run python manage.py migrate
       - name: Run coverage
         working-directory: ${{ env.backend-directory }}
         env:
