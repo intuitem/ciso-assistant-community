@@ -424,6 +424,33 @@ class TestIamActions:
         user = User.objects.get(email="climber@example.com")
         assert root_admins not in user.user_groups.all()
 
+    @pytest.mark.parametrize(
+        "name,builtin,accepted",
+        [("internal team", False, False), ("BI-UG-TPR", True, True)],
+    )
+    def test_membership_keeps_a_third_party_to_respondent_groups(
+        self, name, builtin, accepted
+    ):
+        _, version = make_workflow()
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        group = UserGroup.objects.create(
+            name=name, folder=Folder.get_root_folder(), builtin=builtin
+        )
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "vendor@example.com",
+                "group": str(group.id),
+                "operation": "add",
+            },
+        )
+        instance = start_instance(version)
+        assert (instance.status == WorkflowInstance.Status.COMPLETED) is accepted
+        assert vendor.user_groups.filter(pk=group.pk).exists() is accepted
+
     @pytest.mark.parametrize("default", [True, False])
     def test_provisioned_user_gets_the_default_pat_setting(self, default):
         from global_settings.models import GlobalSettings

@@ -810,7 +810,7 @@ def _member_ids(members):
     return ids
 
 
-def _resolve_user_ids(ids):
+def _resolve_user_ids(ids, *, include_third_parties):
     """Filter SCIM member ids down to existing, SCIM-managed User PKs.
 
     Non-UUID member values (e.g. an external IdP id) are dropped rather than
@@ -818,16 +818,17 @@ def _resolve_user_ids(ids):
     users may be members of an IdP group, so a locally-managed account (e.g. a
     hand-created admin) can never be pulled into a role-bearing group via SCIM.
     Nor may a third party, which holds rights through respondent groups only
-    (same rule as sync_user_idp_groups for SSO logins).
+    (same rule as sync_user_idp_groups for SSO logins): callers that add
+    members leave third parties out, the one that removes keeps them in, so a
+    membership from before this rule can still be taken away.
     """
     valid = [v for v in (_valid_uuid(i) for i in ids) if v is not None]
     if not valid:
         return []
-    return list(
-        User.objects.filter(
-            id__in=valid, is_scim_managed=True, is_third_party=False
-        ).values_list("id", flat=True)
-    )
+    users = User.objects.filter(id__in=valid, is_scim_managed=True)
+    if not include_third_parties:
+        users = users.filter(is_third_party=False)
+    return list(users.values_list("id", flat=True))
 
 
 def _mark_scim_sourced(idp_group):
@@ -837,21 +838,21 @@ def _mark_scim_sourced(idp_group):
 
 
 def _add_members(idp_group, ids):
-    valid = _resolve_user_ids(ids)
+    valid = _resolve_user_ids(ids, include_third_parties=False)
     if valid:
         idp_group.users.add(*valid)
         _mark_scim_sourced(idp_group)
 
 
 def _remove_members(idp_group, ids):
-    valid = _resolve_user_ids(ids)
+    valid = _resolve_user_ids(ids, include_third_parties=True)
     if valid:
         idp_group.users.remove(*valid)
         _mark_scim_sourced(idp_group)
 
 
 def _set_members(idp_group, ids):
-    resolved = _resolve_user_ids(ids)
+    resolved = _resolve_user_ids(ids, include_third_parties=False)
     # Guard the wipe footgun: a non-empty members list that resolves to nothing
     # (every id unprovisioned / not SCIM-managed) would otherwise clear the whole
     # group. Treat that as a no-op rather than stripping every member (incl. the

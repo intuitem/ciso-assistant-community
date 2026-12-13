@@ -3,7 +3,7 @@ from django.test import RequestFactory
 
 from iam.models import IdPGroup, User
 from iam.scim.serializers import scim_group_to_dict
-from iam.scim.views import _add_members, _set_members
+from iam.scim.views import _add_members, _remove_members, _set_members
 from iam.utils import sync_user_idp_groups
 
 
@@ -33,6 +33,20 @@ class TestIdPGroupSource:
         _add_members(group, [str(vendor.id)])
         vendor.is_scim_managed = False
         sync_user_idp_groups(vendor, ["Analysts"])
+
+        assert not vendor.idp_groups.exists()
+
+    def test_scim_can_remove_a_third_party_from_an_idp_group(self):
+        # a membership from before the rule must not be stuck
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        vendor.is_scim_managed = True
+        vendor.save(update_fields=["is_scim_managed"])
+        group = IdPGroup.objects.create(name="Analysts")
+        vendor.idp_groups.add(group)
+
+        _remove_members(group, [str(vendor.id)])
 
         assert not vendor.idp_groups.exists()
 

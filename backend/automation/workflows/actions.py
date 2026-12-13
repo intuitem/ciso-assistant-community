@@ -3230,6 +3230,15 @@ class ManageGroupMembershipAction(BaseAction):
             else:
                 user.user_groups.remove(group)
         else:
+            from core.utils import is_third_party_respondent_group
+
+            # Same rule as the user form and add-members: a third party holds
+            # rights through respondent groups only.
+            if user.is_third_party and not is_third_party_respondent_group(group):
+                raise ActionError(
+                    "manage_group_membership: a third-party user can only join "
+                    "third-party respondent groups"
+                )
             user.user_groups.add(group)
         return {
             "user_id": str(user.id),

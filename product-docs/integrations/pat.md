@@ -94,7 +94,7 @@ Once created, the value cannot be seen nor edited. You'll have to generate a new
 
 ## Who can use personal access tokens
 
-Every user can use personal access tokens unless an administrator turns them off. Third-party users never can.
+Every user can use personal access tokens unless an administrator turns them off. Third-party users and service accounts never can.
 
 To change it for one user, go to **Organization** > **Users**, edit the user and tick or untick **Can use personal access tokens**. To change it for several users at once, select them in the users list and click **Allow personal access tokens** or **Turn off personal access tokens**. Only administrators can change this setting. The checkbox is not shown for third-party users.
 

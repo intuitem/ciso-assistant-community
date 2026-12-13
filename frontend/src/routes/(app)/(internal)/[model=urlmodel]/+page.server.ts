@@ -27,11 +27,14 @@ export const load: PageServerLoad = async ({ params, fetch, url, locals }) => {
 	const URLModel = params.model!;
 	const createSchema = modelSchema(params.model!);
 	// The PAT checkbox of a new user starts from the organisation default.
-	const createDefaults =
+	const createForm =
 		params.model === 'users'
-			? { can_use_pat: (await locals.getSettings())?.default_can_use_pat !== false }
-			: {};
-	const createForm = await superValidate(createDefaults, zod(createSchema), { errors: false });
+			? await superValidate(
+					{ can_use_pat: (await locals.getSettings())?.default_can_use_pat !== false },
+					zod(createSchema),
+					{ errors: false }
+				)
+			: await superValidate(zod(createSchema));
 	const model: ModelInfo = getModelInfo(params.model!);
 	const selectFields = urlParamModelSelectFields(params.model);
 
