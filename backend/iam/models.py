@@ -968,6 +968,8 @@ class UserManager(BaseUserManager):
         On mail error, raise a corresponding exception, but the user is properly created
         TODO: find a better way to manage mailing error
         """
+        from global_settings.utils import default_can_use_pat
+
         validate_email(email)
         email = self.normalize_email(email)
         user = cast(
@@ -983,7 +985,10 @@ class UserManager(BaseUserManager):
                 folder=_get_root_folder(),
                 keep_local_login=extra_fields.get("keep_local_login", False),
                 can_connect_apps=extra_fields.get("can_connect_apps", False),
-                can_use_pat=extra_fields.get("can_use_pat", True),
+                # unspecified: the organisation default, whoever creates the user
+                can_use_pat=extra_fields["can_use_pat"]
+                if "can_use_pat" in extra_fields
+                else default_can_use_pat(),
                 expiry_date=extra_fields.get("expiry_date"),
                 is_jit_provisioned=extra_fields.get("is_jit_provisioned", False),
             ),

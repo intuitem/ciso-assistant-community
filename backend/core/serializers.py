@@ -3189,10 +3189,7 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         request = self.context.get("request")
         is_admin = request is None or request.user.is_admin()
         if "can_use_pat" not in attrs:
-            # Leaving it out must not be a way around the organisation default
-            # for a creator who could not have set it.
-            if self.instance is None and not is_admin:
-                attrs["can_use_pat"] = default_can_use_pat()
+            # left out on create: UserManager applies the organisation default
             return
         # On create, the form starts from the organisation default: sending it
         # back is not a decision, departing from it is.

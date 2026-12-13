@@ -303,6 +303,7 @@ class SCIMUserViewSet(ViewSet):
             is_active=is_active,
             keep_local_login=False,
             is_scim_managed=True,
+            # built without UserManager, which applies this default
             can_use_pat=default_can_use_pat(),
             folder=Folder.get_root_folder(),
             preferences={"lang": default_lang},
@@ -852,6 +853,15 @@ def _remove_members(idp_group, ids):
 
 
 def _set_members(idp_group, ids):
+    # A third party is never a member (see _resolve_user_ids): a replace drops
+    # any left from before that rule, even when the guard below keeps the rest.
+    stale = list(
+        idp_group.users.filter(is_scim_managed=True, is_third_party=True).values_list(
+            "id", flat=True
+        )
+    )
+    if stale:
+        idp_group.users.remove(*stale)
     resolved = _resolve_user_ids(ids, include_third_parties=False)
     # Guard the wipe footgun: a non-empty members list that resolves to nothing
     # (every id unprovisioned / not SCIM-managed) would otherwise clear the whole

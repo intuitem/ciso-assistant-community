@@ -55,7 +55,7 @@ from iam.sso.redirects import get_sso_authenticate_url
 from iam.sso.slo import stash_saml_slo_state
 from iam.utils import generate_token, sync_user_idp_groups
 from global_settings.models import GlobalSettings
-from global_settings.utils import default_can_use_pat, ff_is_enabled
+from global_settings.utils import ff_is_enabled
 
 DEFAULT_SAML_ATTRIBUTE_MAPPING_EMAIL = SAMLProvider.default_attribute_mapping["email"]
 NAMEID_EMAIL_ADDRESS = OneLogin_Saml2_Constants.NAMEID_EMAIL_ADDRESS
@@ -244,7 +244,6 @@ class FinishACSView(SAMLViewMixin, View):
                         last_name=idp_last_names[0] if idp_last_names else "",
                         user_groups=sso_settings.default_user_groups,
                         is_jit_provisioned=True,
-                        can_use_pat=default_can_use_pat(),
                     )
                     logger.info(
                         "SAML: user auto-provisioned via JIT", user_id=str(user.id)
@@ -254,6 +253,10 @@ class FinishACSView(SAMLViewMixin, View):
             user.first_name = idp_first_names[0] if idp_first_names else user.first_name
             user.last_name = idp_last_names[0] if idp_last_names else user.last_name
             user.save()
+            if user.is_third_party and not jit_provisioning_active:
+                # no sync without JIT, but a third party never keeps IdP groups
+                # (see sync_user_idp_groups)
+                user.idp_groups.clear()
             if jit_provisioning_active:
                 group_claims_string = attribute_mapping.get("groups", [])
                 group_claims = [

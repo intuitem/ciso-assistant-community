@@ -560,7 +560,7 @@ class TestUserPrivilegeEscalationGuards:
         assert User.objects.get(email="pat.default@tests.com").can_use_pat is default
 
     @pytest.mark.parametrize("default", [True, False])
-    def test_user_manager_omitting_the_pat_flag_gets_the_default(
+    def test_user_created_without_the_pat_flag_gets_the_default(
         self, escalation_env, default
     ):
         from global_settings.models import GlobalSettings
@@ -578,9 +578,9 @@ class TestUserPrivilegeEscalationGuards:
 
         assert by_manager.status_code == status.HTTP_201_CREATED
         assert User.objects.get(email="pat.omitted@tests.com").can_use_pat is default
-        # an administrator's API call is unchanged: allowed unless it says otherwise
+        # one rule for everyone, so an import run by an administrator follows it too
         assert by_admin.status_code == status.HTTP_201_CREATED
-        assert User.objects.get(email="pat.admin@tests.com").can_use_pat is True
+        assert User.objects.get(email="pat.admin@tests.com").can_use_pat is default
 
     def test_user_manager_cannot_grant_groups_on_create(self, escalation_env):
         env = escalation_env
@@ -1805,19 +1805,6 @@ class TestThirdPartyUserGuards:
             tp_guard_env.held,
             tp_guard_env.other,
         }
-
-    def test_groups_can_be_listed_by_name_for_the_picker(self, tp_guard_env):
-        for action in ("user-groups-list", "user-groups-autocomplete"):
-            response = tp_guard_env.admin_client.get(
-                reverse(action), {"name": "BI-UG-TPR"}
-            )
-            assert response.status_code == status.HTTP_200_OK
-            rows = response.json()
-            rows = rows["results"] if isinstance(rows, dict) else rows
-            assert {row["id"] for row in rows} == {
-                str(tp_guard_env.held.id),
-                str(tp_guard_env.other.id),
-            }
 
     def test_local_login_stays_a_choice(self, tp_guard_env):
         # an SSO-only third party is a possible configuration

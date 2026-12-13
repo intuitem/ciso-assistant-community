@@ -120,6 +120,17 @@ class TestOIDCPreSSOMainBehavior:
         assert response is None
         sociallogin.connect.assert_called_once_with(request, user)
 
+    def test_third_party_account_loses_idp_groups_at_login_without_jit(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        user.idp_groups.add(IdPGroup.objects.create(name="analysts"))
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert not user.idp_groups.exists()
+
     def test_third_party_account_gets_no_idp_groups_with_jit_on(self):
         _set_feature_flag("jit_provisioning", True)
         _make_sso_settings(jit_provisioning_enabled=True)

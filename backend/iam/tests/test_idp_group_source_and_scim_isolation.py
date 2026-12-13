@@ -50,6 +50,24 @@ class TestIdPGroupSource:
 
         assert not vendor.idp_groups.exists()
 
+    def test_scim_replace_drops_a_third_party_even_when_nothing_resolves(self):
+        vendor = User.objects.create_user(
+            email="vendor@example.com", is_third_party=True
+        )
+        vendor.is_scim_managed = True
+        vendor.save(update_fields=["is_scim_managed"])
+        staff = User.objects.create_user(email="staff@example.com")
+        staff.is_scim_managed = True
+        staff.save(update_fields=["is_scim_managed"])
+        group = IdPGroup.objects.create(name="Analysts")
+        group.users.add(vendor, staff)
+
+        # the replace names the third party only: nothing resolves, so the
+        # other members are kept (wipe guard), but the third party goes
+        _set_members(group, [str(vendor.id)])
+
+        assert set(group.users.all()) == {staff}
+
     def test_sso_login_clears_idp_groups_a_third_party_already_had(self):
         vendor = User.objects.create_user(
             email="vendor@example.com", is_third_party=True

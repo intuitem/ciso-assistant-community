@@ -62,7 +62,6 @@
 		{form}
 		multiple
 		optionsEndpoint="user-groups"
-		optionsDetailedUrlParameters={isThirdParty ? [['name', 'BI-UG-TPR']] : []}
 		lazy
 		field="user_groups"
 		pathField="path"

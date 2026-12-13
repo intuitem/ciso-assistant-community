@@ -10295,7 +10295,7 @@ class UserGroupViewSet(BaseModelViewSet):
 
     model = UserGroup
     ordering_fields = ["name"]
-    filterset_fields = ["folder", "name"]
+    filterset_fields = ["folder"]
     filter_backends = [
         DjangoFilterBackend,
         UserGroupFilter,
