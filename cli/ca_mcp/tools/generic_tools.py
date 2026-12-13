@@ -89,6 +89,10 @@ OBJECTS = {
     "portal_presets": "portal-presets",
     "validation_flows": "validation-flows",
     "library_drafts": "library-drafts",
+    # metrology (indicators)
+    "metric_definitions": "metrology/metric-definitions",
+    "metric_instances": "metrology/metric-instances",
+    "custom_metric_samples": "metrology/custom-metric-samples",
     # libraries
     "stored_libraries": "stored-libraries",
     "loaded_libraries": "loaded-libraries",
@@ -112,6 +116,12 @@ PREFERRED = [
     "severity",
     "treatment",
     "category",
+    # metrics: the latest value, and each sample's own
+    "metric_instance",
+    "timestamp",
+    "current_value",
+    "target_value",
+    "display_value",
     "folder",
     "description",
 ]

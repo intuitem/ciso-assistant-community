@@ -361,6 +361,17 @@ class MetricInstance(
             return self.metric_definition.unit
         return None
 
+    def refresh_stale_status(self):
+        """Active or stale as of now: a new value clears the stale status at
+        once instead of at the next periodic check."""
+        if self.status not in (self.Status.ACTIVE, self.Status.STALE):
+            return
+        self.__dict__.pop("_latest_sample", None)
+        status = self.Status.STALE if self.is_stale() else self.Status.ACTIVE
+        if status != self.status:
+            self.status = status
+            self.save(update_fields=["status", "updated_at"])
+
     def is_stale(self):
         # Strict thresholds suitable for alerting: collection_frequency + grace period.
         if not self.collection_frequency:
@@ -370,8 +381,21 @@ class MetricInstance(
         if not latest_sample:
             return self.status == self.Status.ACTIVE
 
+        # A value for a period is as fresh as its period's end, whichever day
+        # inside the period it was dated: last month's value typed today is
+        # the latest there can be.
+        reference = latest_sample.timestamp
+        if latest_sample.period_start:
+            from metrology.series import period_start, shift_period
+
+            frequency = self.collection_frequency
+            period_end = shift_period(
+                period_start(latest_sample.period_start, frequency), frequency
+            )
+            reference = max(reference, period_end)
+
         now = timezone.now()
-        time_since_last_sample = now - latest_sample.timestamp
+        time_since_last_sample = now - reference
 
         threshold = STALENESS_THRESHOLDS.get(self.collection_frequency)
         if threshold:
@@ -579,18 +603,21 @@ class CustomMetricSample(AbstractBaseModel, FolderMixin):
             # Looked up among every sample: a formula that stopped computing
             # leaves its samples behind as plain history, and the period one
             # of them holds is taken over, not inserted beside it.
-            return cls.objects.update_or_create(
+            result = cls.objects.update_or_create(
                 metric_instance=metric_instance,
                 period_start=period_start,
                 defaults={"timestamp": timestamp, **defaults},
             )
-        # A value typed without a period answers for its moment only: a
-        # period sample replaced this way loses its period too.
-        return entered.update_or_create(
-            metric_instance=metric_instance,
-            timestamp=timestamp,
-            defaults={"period_start": None, **defaults},
-        )
+        else:
+            # A value typed without a period answers for its moment only: a
+            # period sample replaced this way loses its period too.
+            result = entered.update_or_create(
+                metric_instance=metric_instance,
+                timestamp=timestamp,
+                defaults={"period_start": None, **defaults},
+            )
+        metric_instance.refresh_stale_status()
+        return result
 
     def raw_value(self):
         if not self.value:

@@ -96,6 +96,7 @@ from .tools.write_tools import (
     prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
+    record_metric_value,
     create_document,
     submit_document_for_review,
     approve_document,
@@ -291,6 +292,7 @@ CREATE_TOOLS = [
     prepare_evidence_upload,
     create_incident,
     create_timeline_entry,
+    record_metric_value,
     create_entity,
     create_entity_assessment,
     create_representative,
@@ -386,6 +388,8 @@ ALSO_NEEDS = {
     # the backend checks change_auditpreparation
     record_rehearsal.__name__: {actions.UPDATE},
     pair_evidence_request.__name__: {actions.UPDATE},
+    # a value for a taken second or period replaces it
+    record_metric_value.__name__: {actions.UPDATE},
     # sets the content on the revision it creates
     create_document.__name__: {actions.UPDATE},
     # sets the file on the evidence it creates, or changes an existing one
