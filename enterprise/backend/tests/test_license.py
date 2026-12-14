@@ -185,7 +185,21 @@ class TestGracePeriodEnforcement:
         assert self._write_allowed()
         assert admin_client.get("/api/license-status/").json() == {
             "status": "active",
-            "days_left": 10,
+            # Counted to the expiration date, not to the end of the grace period
+            "days_left": 0,
+            "in_grace_period": False,
+        }
+
+    def test_countdown_before_expiration_ignores_the_grace_period(
+        self, monkeypatch, admin_client
+    ):
+        """The renewal warning is driven by days_left: it must reach the
+        notification threshold before the license expires."""
+        self._at(monkeypatch, datetime(2026, 1, 25, 12))
+
+        assert admin_client.get("/api/license-status/").json() == {
+            "status": "active",
+            "days_left": 6,
             "in_grace_period": False,
         }
 
