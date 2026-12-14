@@ -73,6 +73,8 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         "assets",
         "classification",
         "filtering_labels",
+        "status",
+        "authors",
     ]
 
     model = EbiosRMStudy
@@ -1559,6 +1561,12 @@ class OperationalScenarioViewSet(BaseModelViewSet):
     model = OperationalScenario
 
     filterset_fields = ["ebios_rm_study", "likelihood", "threats", "techniques"]
+    search_fields = [
+        "attack_path__ref_id",
+        "attack_path__name",
+        "operating_modes_description",
+    ]
+    ordering_remap = {"ref_id": "attack_path__ref_id"}
 
     def get_queryset(self):
         return (
