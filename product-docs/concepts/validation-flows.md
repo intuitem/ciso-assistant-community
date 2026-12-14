@@ -6,6 +6,8 @@ description: Formal sign-off workflow that routes assessments, policies, evidenc
 
 Compatible with: SaaS or on-premises, CE or Pro
 
+Validation flows are off by default. An administrator turns them on with the **Validations** [feature flag](../configuration/settings/feature-flags.md).
+
 A **validation flow** (labelled **Validations** in the sidebar) is the platform's structured sign-off workflow. It takes one or more objects — an audit, a risk assessment, a policy, a security exception, a contract, an accreditation — bundles them into a single request, and routes that request to a designated approver for a formal decision. The decision and its context are preserved as an audit trail.
 
 It's the answer to _"who approved this, when, and on what evidence?"_ — the question that comes up in every certification audit, every internal review, and every regulator visit.
