@@ -34,7 +34,7 @@ async function run(
     getNode: () => ({ name: "CA", typeVersion }),
     getCredentials: async () => ({
       baseUrl: "http://ca/api",
-      patKey: "t",
+      patToken: "t",
       skipTLS: false,
     }),
     getNodeParameter: (n: string, _i: number, fallback?: unknown) =>

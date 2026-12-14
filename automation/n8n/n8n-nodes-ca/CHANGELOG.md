@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- The credential's token field is renamed from `patKey` to `patToken`, to follow the n8n community node rules (`@n8n/community-nodes/credential-unnecessary-password` expects a masked field to have a secret-sounding name). Credentials saved with an earlier version keep working: their token is still read from the old field until you enter one in the new field.
+- Node and credential icons declared for both light and dark themes.
+- Codex `nodeVersion` set to 2.0, to match the node version.
+
 ## 1.1.0
 
 - Fixed Data Breach and Right Request, which called endpoints that don't exist (`/data-breaches`, `/right-requests` instead of `/privacy/...`) and always failed. Create now sends the fields shown in the form (discovered on, breach type, risk level, affected subjects, requested on, request type, due date, observation), and their Get by Name and Update operations work. Type, risk level and status gain a "No Change" choice, which is the default; on create it gives the same values as before.
