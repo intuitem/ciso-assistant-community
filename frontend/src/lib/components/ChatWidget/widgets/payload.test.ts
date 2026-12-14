@@ -297,11 +297,28 @@ describe('drillQuery', () => {
 		const residual = { risk_level: ['Low'], risk_level_scope: 'residual' };
 		// the widget was filtered on the current level: a residual bar cannot be added to it
 		expect(drillQuery(risks, residual)).toBeNull();
-		expect(drillQuery(risks, { risk_level: ['High'], risk_level_scope: 'current' })).not.toBeNull();
 		expect(drillQuery({ model: 'risk_scenario' }, residual)).toEqual({
 			model: 'risk_scenario',
 			...residual
 		});
+	});
+
+	it('does not widen a risk level filter of the same rating', () => {
+		const bar = { risk_level: ['High'], risk_level_scope: 'current', risk_level_exact: true };
+		// "H" is matched loosely, per matrix: it may select fewer scenarios than
+		// the label of the bar, which would replace it
+		expect(drillQuery({ model: 'risk_scenario', risk_level: ['H'] }, bar)).toBeNull();
+		expect(drillQuery({ model: 'risk_scenario', risk_level: 'High' }, bar)).toBeNull();
+		// exact labels of the same rating: the bar is one of them, the click narrows
+		const exact = {
+			model: 'risk_scenario',
+			domain: 'IT',
+			risk_level: ['High', 'Medium'],
+			risk_level_exact: true
+		};
+		expect(drillQuery(exact, bar)).toEqual({ ...exact, ...bar });
+		expect(drillQuery(exact, { ...bar, risk_level: ['Low'] })).toBeNull();
+		expect(drillQuery({ ...exact, risk_level_scope: 'residual' }, bar)).toBeNull();
 	});
 });
 

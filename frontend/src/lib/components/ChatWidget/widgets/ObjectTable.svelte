@@ -2,7 +2,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { getIsTyping, sendWidgetQuery } from '../chatStore.svelte';
+	import { getIsBusy, sendWidgetQuery } from '../chatStore.svelte';
 	import type { ObjectTableWidget } from '../types';
 	import { pageQuery } from './drill';
 	import { valueLabel, widgetTitle } from './labels';
@@ -10,7 +10,7 @@
 
 	let { widget }: { widget: ObjectTableWidget } = $props();
 
-	const busy = $derived(getIsTyping());
+	const busy = $derived(getIsBusy());
 
 	function goToPage(page: number) {
 		const query = pageQuery(widget.query, page);

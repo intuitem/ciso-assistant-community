@@ -392,9 +392,11 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
     if not isinstance(query, _Query):
         return query
     result = _paged_result(query, arguments, scope)
-    if result["total_count"]:
-        from .widget_data import widget_data
+    from .widget_data import TIMELINE_FILTERS, widget_data
 
+    # An empty answer has no card, but for a due date: nothing due this month
+    # must not hide what is already late.
+    if result["total_count"] or arguments.get("date_filter") in TIMELINE_FILTERS:
         result.update(widget_data(query, arguments, scope, parsed_context))
     return result
 
@@ -425,7 +427,7 @@ def _paged_result(query: _Query, arguments: dict, scope) -> dict:
     # Pages are cut from a fixed order: without one the database may return
     # the same row on two pages. Only for the rows: an ordering would join the
     # GROUP BY of the breakdowns.
-    listed = qs if qs.ordered else qs.order_by(*_stable_order(model_class))
+    listed = qs.order_by(*_listing_order(qs, model_class))
 
     # A small count or summary also carries its items: models pick "count" or
     # "summary" for "which X are Y?" and the answer then has no names to give.
@@ -519,6 +521,16 @@ def _paged_result(query: _Query, arguments: dict, scope) -> dict:
 def _stable_order(model_class) -> tuple[str, ...]:
     """Creation order, as lists read today, with the id to settle equal dates."""
     return ("created_at", "id") if _has_field(model_class, "created_at") else ("id",)
+
+
+def _listing_order(qs, model_class) -> tuple:
+    """The order the rows are already read in, or creation order, ending on the
+    id: a model's default ordering alone (a date, a rank) leaves ties."""
+    current = tuple(qs.query.order_by) or (
+        tuple(model_class._meta.ordering) if qs.query.default_ordering else ()
+    )
+    order = current or _stable_order(model_class)
+    return order if "id" in order or "pk" in order else (*order, "id")
 
 
 def format_query_result(result: dict) -> str:
@@ -875,13 +887,24 @@ def _build_date_filter(date_filter: str, model_class) -> dict | None:
             return {"q": model_class.overdue_q(), "label": "overdue (due date passed)"}
         if hasattr(model_class, "eta_missed_q"):
             # Model defines its own "overdue" logic
-            return {"q": model_class.eta_missed_q(), "label": "overdue (ETA missed)"}
-        if hasattr(model_class, "eta"):
-            return {"q": Q(eta__lt=now.date()), "label": "overdue (ETA passed)"}
-        if hasattr(model_class, "expiry_date"):
-            return {"q": Q(expiry_date__lt=now.date()), "label": "expired"}
-        if hasattr(model_class, "end_date"):
-            return {"q": Q(end_date__lt=now.date()), "label": "past end date"}
+            return {
+                "q": model_class.eta_missed_q(),
+                "label": "overdue (ETA missed)",
+                "field": "eta",
+            }
+        # "field": the date the filter reads, for the timeline to tell whether
+        # it lists what is late on its axis
+        for field, label in (
+            ("eta", "overdue (ETA passed)"),
+            ("expiry_date", "expired"),
+            ("end_date", "past end date"),
+        ):
+            if hasattr(model_class, field):
+                return {
+                    "q": Q(**{f"{field}__lt": now.date()}),
+                    "label": label,
+                    "field": field,
+                }
 
     elif date_filter in ("due_this_month", "expiring_this_month"):
         end_of_month = (now.replace(day=28) + timedelta(days=4)).replace(

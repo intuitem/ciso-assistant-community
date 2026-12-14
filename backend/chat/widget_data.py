@@ -438,8 +438,10 @@ def due_timeline(query, arguments: dict, scope, parsed_context=None) -> dict | N
         "date_field": date_field,
         "today": today.isoformat(),
         "end": end.isoformat(),
-        # whether the query's "overdue" filter lists exactly the late ones
-        "overdue_drill": by_overdue_filter,
+        # whether the query's "overdue" filter lists exactly the late ones: it
+        # has to read the date of the axis. A vulnerability is overdue on its
+        # SLA due date, whatever its ETA.
+        "overdue_drill": bool(overdue) and overdue.get("field") == date_field,
         # the most recently missed dates, oldest first
         "overdue": {
             "count": late_count,

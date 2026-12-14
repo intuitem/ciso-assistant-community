@@ -1027,6 +1027,8 @@ class ChatSessionViewSet(BaseModelViewSet):
         def stream_response():
             """Generator for SSE streaming."""
             full_response = ""
+            # widgets already on the user's screen, kept if the model fails
+            delivered: list[dict] = []
 
             try:
                 # Emit pending_action event before streaming text
@@ -1072,6 +1074,7 @@ class ChatSessionViewSet(BaseModelViewSet):
                 for widget in widgets:
                     widget_data = json.dumps({"type": "widget", **widget})
                     yield f"data: {widget_data}\n\n"
+                    delivered.append(widget)
 
                 t_stream = time.time()
                 t_first_token = None
@@ -1155,6 +1158,8 @@ class ChatSessionViewSet(BaseModelViewSet):
                     session=session,
                     role=ChatMessage.Role.ASSISTANT,
                     content=saved_content,
+                    # a reopened session shows them again, as the live one does
+                    context_refs=widget_refs(delivered),
                 )
                 error_data = json.dumps({"type": "error", "content": saved_content})
                 yield f"data: {error_data}\n\n"

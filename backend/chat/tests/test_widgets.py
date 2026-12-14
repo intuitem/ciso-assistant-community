@@ -206,15 +206,21 @@ def test_widget_refs_are_marked_for_reload():
 
 def test_transcript_says_what_was_shown():
     listed = query_result(
-        [{"id": "1", "name": "a"}],
+        [
+            {"id": "1", "name": "a"},
+            {"id": "2", "name": "", "ref_id": "A.5"},
+            {"id": "3", "name": "n" * 200},
+        ],
         filters_applied=["overdue"],
         page=1,
         total_pages=3,
         total_count=52,
     )
+    # the rows by name and rank: a follow-up on "the second one" is routed from
+    # this text alone
     assert platform_transcript(listed) == (
         "Here are the Applied Controls (filters: overdue): 52 in total. "
-        "1 listed, page 1 of 3."
+        f"3 listed, page 1 of 3, in this order: 1. a; 2. A.5; 3. {'n' * 80}."
     )
     counted = query_result([], query_type="count", total_count=59)
     assert platform_transcript(counted) == (
@@ -392,3 +398,20 @@ def test_empty_widget_names_what_matched_nothing():
         "Applied Controls",
         ["status = To do"],
     )
+
+
+def test_rows_are_listed_in_an_order_without_ties():
+    """A default ordering alone (creation date) leaves rows of equal value free
+    to move between two pages."""
+    from chat.orm_query import _listing_order
+    from core.models import Incident
+    from ebios_rm.models import FearedEvent
+
+    assert FearedEvent._meta.ordering == ["created_at"]
+    assert _listing_order(FearedEvent.objects.all(), FearedEvent) == (
+        "created_at",
+        "id",
+    )
+    by_name = FearedEvent.objects.order_by("-name")
+    assert _listing_order(by_name, FearedEvent) == ("-name", "id")
+    assert _listing_order(Incident.objects.all(), Incident) == ("created_at", "id")

@@ -565,6 +565,11 @@ export function getIsStreaming(): boolean {
 	return isStreaming;
 }
 
+/** A request is in flight: waiting for the answer, or reading it. */
+export function getIsBusy(): boolean {
+	return isTyping || isStreaming;
+}
+
 export function getSessionId(): string | null {
 	return sessionId;
 }
@@ -630,7 +635,8 @@ export function sendMessage(text: string) {
  * answers from `query` alone, without the model.
  */
 export function sendWidgetQuery(label: string, query: WidgetQuery) {
-	if (isTyping || typeof query.model !== 'string') return;
+	// A click while an answer is still being read would abort it mid-stream
+	if (getIsBusy() || typeof query.model !== 'string') return;
 	messages.push({
 		id: generateId(),
 		role: 'user',

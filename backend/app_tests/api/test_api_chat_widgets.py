@@ -94,7 +94,8 @@ def test_platform_answer_is_stored_for_reload_and_history(authenticated_client):
     message = ChatMessage.objects.get(session_id=session_id, role="assistant")
     # the next turns read what was shown; the UI renders the widgets instead
     assert message.content == (
-        "Here are the Incidents: 1 in total. 1 listed, page 1 of 1."
+        "Here are the Incidents: 1 in total. "
+        "1 listed, page 1 of 1, in this order: 1. incident 00."
     )
     assert message.tool_observation["tool"] == "query_objects"
     assert {"source": "platform_answer"} in message.context_refs
@@ -729,3 +730,119 @@ def test_framework_comparison_shows_coverage_and_keeps_the_model(authenticated_c
     assert "2 sentences at most" in llm.directives
     message = ChatMessage.objects.get(session_id=session_id, role="assistant")
     assert {"source": "platform_answer"} not in message.context_refs
+
+
+# --- Review follow-ups: empty month, SLA due dates, a model that fails ---
+
+
+@pytest.mark.django_db
+def test_nothing_due_this_month_still_shows_what_is_late(authenticated_client):
+    from datetime import date, timedelta
+
+    from core.models import AppliedControl
+
+    today = date.today()
+    late = AppliedControl.objects.create(
+        name="late control",
+        folder=Folder.get_root_folder(),
+        status="to_do",
+        eta=today - timedelta(days=10),
+    )
+    call = {
+        "name": "query_objects",
+        "arguments": {
+            "model": "applied_control",
+            "action": "list",
+            "date_filter": "due_this_month",
+        },
+    }
+    _, events = ask(authenticated_client, FakeLLM(call), "What is due this month?")
+
+    (timeline,) = widgets_of(events)
+    assert timeline["kind"] == "timeline"
+    assert timeline["total_count"] == 0
+    assert [item["id"] for item in timeline["overdue"]["items"]] == [str(late.id)]
+    assert timeline["upcoming"] == {"count": 0, "items": []}
+
+
+@pytest.mark.django_db
+def test_nothing_due_and_nothing_late_is_explained_by_the_model(authenticated_client):
+    call = {
+        "name": "query_objects",
+        "arguments": {
+            "model": "applied_control",
+            "action": "list",
+            "date_filter": "due_this_month",
+        },
+    }
+    _, events = ask(authenticated_client, FakeLLM(call), "What is due this month?")
+
+    kinds = [event["type"] for event in events]
+    assert "widget" not in kinds and "token" in kinds
+
+
+@pytest.mark.django_db
+def test_late_figure_is_no_link_when_overdue_reads_another_date(authenticated_client):
+    """A vulnerability is overdue on its SLA due date, whatever its ETA."""
+    from datetime import date, timedelta
+
+    from core.models import Vulnerability
+
+    root = Folder.get_root_folder()
+    today = date.today()
+    Vulnerability.objects.create(
+        name="late fix",
+        folder=root,
+        eta=today - timedelta(days=5),
+        due_date=today - timedelta(days=5),
+    )
+    # past its SLA, with a fix still planned: overdue, yet not late on the axis
+    Vulnerability.objects.create(
+        name="planned fix", folder=root, eta=today, due_date=today - timedelta(days=2)
+    )
+    call = {
+        "name": "query_objects",
+        "arguments": {
+            "model": "vulnerability",
+            "action": "list",
+            "date_filter": "due_this_month",
+        },
+    }
+    session_id, events = ask(authenticated_client, FakeLLM(call), "Fixes due?")
+
+    timeline = next(w for w in widgets_of(events) if w["kind"] == "timeline")
+    assert timeline["overdue"]["count"] == 1
+    # the "overdue" filter would list both: the figure must not link to it
+    _, overdue_events = ask_widget(
+        authenticated_client,
+        "Overdue",
+        {"model": "vulnerability", "date_filter": "overdue"},
+    )
+    assert widgets_of(overdue_events)[-1]["total_count"] == 2
+    assert timeline["overdue_drill"] is False
+
+
+class FailingLLM(FakeLLM):
+    def stream(self, prompt, context, history=None, directives=""):
+        raise RuntimeError("model down")
+        yield
+
+
+@pytest.mark.django_db
+def test_widgets_shown_before_a_model_failure_survive_a_reload(authenticated_client):
+    make_incidents(1)
+    call = {
+        "name": "multi_query",
+        "arguments": {
+            "queries": [
+                {"model": "incident", "action": "list"},
+                {"model": "incident", "action": "list", "status": ["new"]},
+            ]
+        },
+    }
+    session_id, events = ask(authenticated_client, FailingLLM(call), "Compare")
+
+    assert [event["type"] for event in events] == ["widget", "widget", "error"]
+    message = ChatMessage.objects.get(session_id=session_id, role="assistant")
+    stored = [ref for ref in message.context_refs if ref["source"] == "widget"]
+    assert [ref["kind"] for ref in stored] == ["object_table", "object_table"]

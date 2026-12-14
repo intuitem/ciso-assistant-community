@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { getIsTyping, sendWidgetQuery } from '../chatStore.svelte';
+	import { getIsBusy, sendWidgetQuery } from '../chatStore.svelte';
 	import type { BreakdownWidget } from '../types';
 	import { drillQuery } from './drill';
 	import { valueLabel, widgetTitle } from './labels';
@@ -19,7 +19,7 @@
 		widget.total_count || series.items.reduce((sum, item) => sum + item.count, 0)
 	);
 	const share = (count: number) => (total > 0 ? Math.round((count / total) * 100) : 0);
-	const busy = $derived(getIsTyping());
+	const busy = $derived(getIsBusy());
 
 	function drill(item: BreakdownWidget['series'][number]['items'][number]) {
 		const query = drillQuery(widget.query, item.filter);

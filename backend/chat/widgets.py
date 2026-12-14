@@ -22,6 +22,8 @@ _ROW_KEYS = {"id", "name", "ref_id", "description"}
 
 # A chat bubble is narrow: the most telling columns first, the rest dropped
 MAX_COLUMNS = 4
+# Names in the transcript of a platform answer are cut: it is read on every turn
+TRANSCRIPT_NAME_LENGTH = 80
 _COLUMN_PRIORITY = (
     "status",
     "result",
@@ -267,11 +269,18 @@ def platform_transcript(result: dict) -> str:
     """
     filters = result.get("filters_applied", [])
     filter_desc = f" (filters: {', '.join(filters)})" if filters else ""
-    shown = len(result.get("objects") or [])
+    # The rows by name, in the order displayed: tool routing reads this text
+    # alone, and "the second one" has to name something it can search for.
+    names = [
+        str(obj.get("name") or obj.get("ref_id") or "unnamed")[:TRANSCRIPT_NAME_LENGTH]
+        for obj in result.get("objects") or []
+    ]
     listed = (
-        f" {shown} listed, page {result.get('page', 1)} of "
-        f"{result.get('total_pages', 1)}."
-        if shown
+        f" {len(names)} listed, page {result.get('page', 1)} of "
+        f"{result.get('total_pages', 1)}, in this order: "
+        + "; ".join(f"{rank}. {name}" for rank, name in enumerate(names, 1))
+        + "."
+        if names
         else ""
     )
     # A plain sentence, not a marker: small models copy the shape of earlier
