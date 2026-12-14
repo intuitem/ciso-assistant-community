@@ -25,7 +25,7 @@ Star the project 🌟 to get releases notification and help growing the communit
 ![](gh_banner.png)
 
 ![GitHub Release](https://img.shields.io/github/v/release/intuitem/ciso-assistant-community?style=for-the-badge)
-![GitHub contributors](https://img.shields.io/github/contributors-anon/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
+![GitHub contributors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fintuitem.github.io%2Fmetrics%2Factivity%2Fsummary.json&query=%24.trends.contributors.total&label=contributors&style=for-the-badge&color=%235D4596)
 ![GitHub Repo stars](https://img.shields.io/github/stars/intuitem/ciso-assistant-community?style=for-the-badge)
 ![GitHub forks](https://img.shields.io/github/forks/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
 ![Discord](https://img.shields.io/discord/1155083727932764190?style=for-the-badge&label=Discord)
@@ -997,4 +997,4 @@ Unless otherwise noted, all files are © intuitem.
 
 ## Activity
 
-![Alt](https://repobeats.axiom.co/api/embed/02f80d1b099ffd1ae66d9cfdc3a0e13234606f35.svg "Repobeats analytics image")
+[![Project activity](https://intuitem.github.io/metrics/activity/activity.svg)](https://intuitem.github.io/metrics/activity/)
