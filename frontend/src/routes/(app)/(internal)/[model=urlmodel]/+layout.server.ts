@@ -1,7 +1,12 @@
 import { listViewFields } from '#lib/utils/table.js';
 import { type TableSource } from '#lib/components/ModelTable/types.js';
 import { urlParamModelVerboseName, urlParamModelDescriptionKey } from '#lib/utils/crud.js';
-import { CUSTOM_FIELD_HOST_MODELS, type CustomFieldDef } from '#lib/utils/customFields.js';
+import {
+	CUSTOM_FIELD_HOST_MODELS,
+	hasSharedChoiceKeys,
+	scopeSharedChoiceDefs,
+	type CustomFieldDef
+} from '#lib/utils/customFields.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 
@@ -31,6 +36,18 @@ export const load = async ({ fetch, params }) => {
 			fetch,
 			`${BASE_API_URL}/custom-fields/?model=${contentType}`
 		).catch(() => []);
+		// Sibling domains may give the same key different choice labels: the table needs the
+		// folder tree to tell which definition applies to a row.
+		if (hasSharedChoiceKeys(customFields)) {
+			const folders = await fetchAllPages<{ id: string; parent_folder?: { id: string } | null }>(
+				fetch,
+				`${BASE_API_URL}/folders/`
+			).catch(() => []);
+			customFields = scopeSharedChoiceDefs(
+				customFields,
+				new Map(folders.map((folder) => [folder.id, folder.parent_folder?.id ?? null]))
+			);
+		}
 		// Visible fields become opt-in columns (offered in the picker, off by default).
 		for (const def of customFields) {
 			if (def.visible) headData[`cf__${def.key}`] = def.label_localized;

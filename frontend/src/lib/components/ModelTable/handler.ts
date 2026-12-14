@@ -1,5 +1,5 @@
 import { getListViewFields, tableSourceMapper } from '#lib/utils/table.js';
-import { flattenCustomFields, type CustomFieldDef } from '#lib/utils/customFields.js';
+import { customFieldFlattener, type CustomFieldDef } from '#lib/utils/customFields.js';
 import type { urlModel } from '#lib/utils/types.js';
 import type { State } from '@vincjo/datatables/remote';
 import type { TableSource } from './types';
@@ -56,9 +56,11 @@ export const loadTableData = async ({
 			: baseFields;
 
 	// Flatten custom field values to top-level `cf__<key>` so they map to opt-in columns.
+	const flattenCustomFields = customFieldFlattener(customFields);
 	const results = (response.results ?? []).map((row: Record<string, any>) => {
 		if (row.custom_fields && typeof row.custom_fields === 'object') {
-			return { ...row, ...flattenCustomFields(row.custom_fields, customFields) };
+			const folderId = typeof row.folder === 'string' ? row.folder : row.folder?.id;
+			return { ...row, ...flattenCustomFields(row.custom_fields, folderId) };
 		}
 		return row;
 	});

@@ -24,34 +24,103 @@ export interface CustomFieldDef {
 	visible?: boolean;
 	filterable?: boolean;
 	choices: CustomFieldChoice[];
+	folder?: { id: string } | string | null;
+	/** Folders the definition applies to. Only set when another definition shares its key. */
+	scope_folder_ids?: string[];
+}
+
+const isChoice = (def: CustomFieldDef) =>
+	def.field_type === 'choice' || def.field_type === 'multi_choice';
+
+const folderIdOf = (def: CustomFieldDef) =>
+	typeof def.folder === 'string' ? def.folder : def.folder?.id;
+
+/** Choice definitions grouped by key. A `Map`, as a key may be named like an Object property. */
+function choiceDefsByKey(defs: CustomFieldDef[]): Map<string, CustomFieldDef[]> {
+	const byKey = new Map<string, CustomFieldDef[]>();
+	for (const def of defs) {
+		if (!isChoice(def)) continue;
+		const group = byKey.get(def.key);
+		if (group) group.push(def);
+		else byKey.set(def.key, [def]);
+	}
+	return byKey;
+}
+
+/** Whether some choice key is defined in more than one domain, each with its own labels. */
+export function hasSharedChoiceKeys(defs: CustomFieldDef[]): boolean {
+	return [...choiceDefsByKey(defs).values()].some((group) => group.length > 1);
 }
 
 /**
- * Flatten a row's `custom_fields` to top-level `cf__<key>` cells for the table.
- * Choice values are stored as slugs: resolve them to their label, as the detail view does.
- * A key can be defined in several domains, so labels are looked up across every definition
- * sharing it; a value with no matching choice is shown as stored.
+ * Give each definition sharing its key with another one the ids of the folders it applies to
+ * (its own folder and everything below), so a row can be matched to its own definition.
+ * `parents` maps a folder id to its parent's.
  */
-export function flattenCustomFields(
-	values: Record<string, unknown>,
-	defs: CustomFieldDef[] = []
-): Record<string, unknown> {
-	const labels: Record<string, Map<string, string>> = {};
-	for (const def of defs) {
-		if (def.field_type !== 'choice' && def.field_type !== 'multi_choice') continue;
-		const byValue = (labels[def.key] ??= new Map());
-		for (const choice of def.choices ?? []) {
-			if (!byValue.has(choice.value)) byValue.set(choice.value, choice.label_localized);
+export function scopeSharedChoiceDefs(
+	defs: CustomFieldDef[],
+	parents: Map<string, string | null>
+): CustomFieldDef[] {
+	const shared = new Set(
+		[...choiceDefsByKey(defs).values()].filter((group) => group.length > 1).flat()
+	);
+	if (!shared.size) return defs;
+	const scopes = new Map<string, string[]>();
+	for (const folderId of parents.keys()) {
+		const seen = new Set<string>();
+		let current: string | null | undefined = folderId;
+		while (current && !seen.has(current)) {
+			seen.add(current);
+			const scope = scopes.get(current);
+			if (scope) scope.push(folderId);
+			else scopes.set(current, [folderId]);
+			current = parents.get(current);
 		}
 	}
-	const resolve = (key: string, value: unknown) =>
-		typeof value === 'string' ? (labels[key]?.get(value) ?? value) : value;
+	return defs.map((def) =>
+		shared.has(def) ? { ...def, scope_folder_ids: scopes.get(folderIdOf(def) ?? '') ?? [] } : def
+	);
+}
 
-	const flat: Record<string, unknown> = {};
-	for (const [key, value] of Object.entries(values)) {
-		flat[`cf__${key}`] = Array.isArray(value)
-			? value.map((item) => resolve(key, item))
-			: resolve(key, value);
-	}
-	return flat;
+/**
+ * Build the function flattening a row's `custom_fields` to top-level `cf__<key>` cells for the
+ * table. Choice values are stored as slugs: they are resolved to their label, as the detail view
+ * does; a value matching no choice is shown as stored.
+ *
+ * Sibling domains may define the same key with different labels. The definition applying to the
+ * row's folder wins. When it cannot be told, a label is used only if every definition of the key
+ * agrees on it: a row never gets another domain's label.
+ */
+export function customFieldFlattener(
+	defs: CustomFieldDef[] = []
+): (values: Record<string, unknown>, folderId?: string) => Record<string, unknown> {
+	const byKey = choiceDefsByKey(defs);
+	const labelOf = (def: CustomFieldDef, value: string) =>
+		def.choices?.find((choice) => choice.value === value)?.label_localized;
+
+	const resolve = (key: string, value: unknown, folderId?: string) => {
+		if (typeof value !== 'string') return value;
+		const candidates = byKey.get(key);
+		if (!candidates) return value;
+		const applicable = folderId
+			? candidates.find(
+					(def) => folderIdOf(def) === folderId || def.scope_folder_ids?.includes(folderId)
+				)
+			: undefined;
+		if (applicable) return labelOf(applicable, value) ?? value;
+		const labels = new Set(
+			candidates.map((def) => labelOf(def, value)).filter((label) => label !== undefined)
+		);
+		return labels.size === 1 ? [...labels][0] : value;
+	};
+
+	return (values, folderId) => {
+		const flat: Record<string, unknown> = {};
+		for (const [key, value] of Object.entries(values)) {
+			flat[`cf__${key}`] = Array.isArray(value)
+				? value.map((item) => resolve(key, item, folderId))
+				: resolve(key, value, folderId);
+		}
+		return flat;
+	};
 }

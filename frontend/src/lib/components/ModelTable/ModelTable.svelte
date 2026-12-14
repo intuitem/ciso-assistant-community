@@ -1498,7 +1498,7 @@
 																					{/if}
 																				{:else if val.str}
 																					{safeTranslate(val.str)}
-																				{:else if typeof val === 'string' && val.includes(':') && unsafeTranslate(val.split(':')[0])}
+																				{:else if typeof val === 'string' && !key.startsWith('cf__') && val.includes(':') && unsafeTranslate(val.split(':')[0])}
 																					{@const [labelKey, ...valueParts] = val.split(':')}
 																					<span class="text"
 																						>{unsafeTranslate(labelKey + 'Colon') ??
@@ -1578,7 +1578,7 @@
 																			: bd.colorClass}"
 																	></i></span
 																>
-															{:else if value === 'YES' || value === 'NO'}
+															{:else if (value === 'YES' || value === 'NO') && !key.startsWith('cf__')}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
 															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}
