@@ -78,3 +78,22 @@ def test_forcing_sso_keeps_auth_hash_of_already_unusable_passwords():
 
     assert User.objects.get(pk=sso_user.pk).get_session_auth_hash() == auth_hash
     assert not User.objects.get(pk=local_user.pk).has_usable_password()
+
+
+@pytest.mark.django_db
+def test_server_url_trailing_slash_is_stripped():
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.SSO,
+        defaults={"value": {"settings": {"advanced": {}}}},
+    )
+    serializer = SSOSettingsWriteSerializer(
+        SSOSettings.objects.get(),
+        data={"server_url": "https://idp.example.com/application/o/app/"},
+    )
+    assert serializer.is_valid(), serializer.errors
+    serializer.save()
+
+    value = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO).value
+    assert (
+        value["settings"]["server_url"] == "https://idp.example.com/application/o/app"
+    )

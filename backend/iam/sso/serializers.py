@@ -317,6 +317,10 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         except SSOSettings.DoesNotExist:
             return False
 
+    def validate_server_url(self, value):
+        # the discovery path is appended to this URL as is
+        return value.rstrip("/") if value else value
+
     def validate_default_user_groups(self, value):
         existing_ids = set(
             UserGroup.objects.filter(id__in=value).values_list("id", flat=True)
