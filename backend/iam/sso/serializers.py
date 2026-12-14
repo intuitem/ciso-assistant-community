@@ -318,8 +318,11 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
             return False
 
     def validate_server_url(self, value):
-        # the discovery path is appended to this URL as is
-        return value.rstrip("/") if value else value
+        # the discovery path is appended to a base URL as is,
+        # while a full discovery URL is used unchanged
+        if not value or "/.well-known/" in value:
+            return value
+        return value.rstrip("/")
 
     def validate_default_user_groups(self, value):
         existing_ids = set(

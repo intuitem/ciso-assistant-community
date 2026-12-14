@@ -97,3 +97,14 @@ def test_server_url_trailing_slash_is_stripped():
     assert (
         value["settings"]["server_url"] == "https://idp.example.com/application/o/app"
     )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://idp.example.com/.well-known/openid-configuration",
+        "https://idp.example.com/.well-known/openid-configuration/",
+    ],
+)
+def test_full_discovery_url_is_left_unchanged(url):
+    assert SSOSettingsWriteSerializer().validate_server_url(url) == url
