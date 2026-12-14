@@ -12499,6 +12499,7 @@ class FrameworkViewSet(BaseModelViewSet):
                 "folder_path_ids": [str(f.id) for f in folder_chain_for(ca.folder)],
                 "eta": ca.eta,
                 "due_date": ca.due_date,
+                "progress": ca.progress,
                 "labels": [
                     {"id": str(label.id), "name": label.label}
                     for label in ca.filtering_labels.all()

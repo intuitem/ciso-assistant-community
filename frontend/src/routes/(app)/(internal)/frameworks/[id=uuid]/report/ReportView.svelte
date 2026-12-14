@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { pageTitle, frameworkReportFiltersOpen as filtersOpen } from '#lib/utils/stores.js';
 	import { breadcrumbs } from '#lib/utils/breadcrumbs.js';
-	import { goto } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -115,6 +115,7 @@
 		authors?: { id: string; name: string }[];
 		eta: string | null;
 		due_date: string | null;
+		progress?: number | null;
 		// Verdicts (met) and numbers (value) the viewer may read; null when none.
 		outcomes: { ref_id: string; met?: boolean; value?: number; error?: boolean }[] | null;
 		is_counted: boolean;
@@ -230,7 +231,7 @@
 	// stay in sync. The dropdown is therefore one-way: `value={igFilter}` and
 	// the change handler does the goto().
 	let igFilter = $derived(page.url.searchParams.get('implementation_group') ?? 'all');
-	let view = $state<'requirement' | 'domain'>('requirement');
+	let view = $state<'requirement' | 'domain' | 'audit'>('requirement');
 	let domainDepth = $state<number>(2);
 	let expandedRows = $state<Set<string>>(new Set());
 	function toggleRow(urn: string) {
@@ -249,9 +250,11 @@
 	let dateFromMonths = $state<number | null>(null);
 	let dateToMonths = $state<number | null>(null);
 	let customWindow = $state(false);
-	let openMenu = $state<'domains' | 'labels' | 'authors' | null>(null);
+	let openMenu = $state<'domains' | 'labels' | 'authors' | 'audits' | null>(null);
 	let selectedLabels = $state<Set<string>>(new Set());
 	let selectedAuthors = $state<Set<string>>(new Set());
+	let selectedAudits = $state<Set<string>>(new Set());
+	let optionQuery = $state('');
 	let domainQuery = $state('');
 
 	type DomainSortKey = 'name' | 'compliance' | 'score' | 'documentation' | 'maturity';
@@ -292,6 +295,7 @@
 	// Server-side filters live in the URL; null or 'all' drops the param.
 	function setParams(params: Record<string, string | null>) {
 		const url = new URL(page.url.href);
+		if (perLevelRequested) url.searchParams.set('per_level', '1');
 		for (const [key, value] of Object.entries(params)) {
 			if (value && value !== 'all') url.searchParams.set(key, value);
 			else url.searchParams.delete(key);
@@ -451,7 +455,9 @@
 		}[(showCompliance ? 1 : 0) + (showDocumentation ? 3 : 1) + 2]
 	);
 	// Columns of the requirement table, for the drill-down row's colspan.
-	let requirementColumns = $derived(3 + (showCompliance ? 2 : 0) + (showDocumentation ? 3 : 1));
+	let requirementColumns = $derived(
+		3 + (showCompliance ? 2 : 0) + (showDocumentation ? 3 : 1) + levelColumns.length
+	);
 
 	let scaleById = $derived(
 		new Map(
@@ -546,12 +552,13 @@
 		selectedFolders.size > 0 ||
 			selectedLabels.size > 0 ||
 			selectedAuthors.size > 0 ||
+			selectedAudits.size > 0 ||
 			dateWindowActive ||
 			igFilter !== 'all' ||
 			liveOnly
 	);
 
-	type FilterOption = { id: string; name: string };
+	type FilterOption = { id: string; name: string; hint?: string };
 	function optionsOf(pick: (ca: ComplianceAssessmentSummary) => FilterOption[] | undefined) {
 		const seen = new Map<string, FilterOption>();
 		for (const ca of complianceAssessments) for (const o of pick(ca) ?? []) seen.set(o.id, o);
@@ -559,14 +566,23 @@
 	}
 	let labelOptions = $derived(optionsOf((ca) => ca.labels));
 	let authorOptions = $derived(optionsOf((ca) => ca.authors));
+	let auditOptions = $derived<FilterOption[]>(
+		complianceAssessments
+			.filter((ca) => ca.is_counted)
+			.map((ca) => ({ id: ca.id, name: ca.name, hint: ca.folder_path_str }))
+	);
 	let optionName = $derived(
-		new Map([...labelOptions, ...authorOptions].map((o) => [o.id, o.name]))
+		new Map([...labelOptions, ...authorOptions, ...auditOptions].map((o) => [o.id, o.name]))
 	);
 	function toggleIn(set: Set<string>, id: string): Set<string> {
 		const next = new Set(set);
 		if (next.has(id)) next.delete(id);
 		else next.add(id);
 		return next;
+	}
+	function matchesQuery(option: FilterOption, query: string): boolean {
+		const q = query.trim().toLowerCase();
+		return !q || `${option.name} ${option.hint ?? ''}`.toLowerCase().includes(q);
 	}
 	const matchesAny = (items: FilterOption[] | undefined, selected: Set<string>) =>
 		selected.size === 0 || (items ?? []).some((o) => selected.has(o.id));
@@ -625,6 +641,7 @@
 		selectedFolders = new Set();
 		selectedLabels = new Set();
 		selectedAuthors = new Set();
+		selectedAudits = new Set();
 		clearDateWindow();
 		if (igFilter !== 'all' || liveOnly) setParams({ implementation_group: null, statuses: null });
 	}
@@ -634,6 +651,7 @@
 			complianceAssessments
 				.filter(
 					(ca) =>
+						(selectedAudits.size === 0 || selectedAudits.has(ca.id)) &&
 						(selectedFolders.size === 0 ||
 							(ca.folder_path_ids ?? []).some((id) => selectedFolders.has(id))) &&
 						matchesAny(ca.labels, selectedLabels) &&
@@ -800,6 +818,11 @@
 			};
 		});
 
+		return sortRollups(entries);
+	});
+
+	type Rollup = { key: string; compliance: number | null; scores: ScoreLayers };
+	function sortRollups<T extends Rollup>(entries: T[]): T[] {
 		const sortScore = {
 			score: 'implementation_score',
 			documentation: 'documentation_score',
@@ -815,7 +838,7 @@
 			return domainSortDir === 'asc' ? a - b : b - a;
 		};
 
-		entries.sort((a, b) => {
+		return [...entries].sort((a, b) => {
 			if (domainSortKey === 'name') {
 				const cmp = a.key.localeCompare(b.key);
 				return domainSortDir === 'asc' ? cmp : -cmp;
@@ -824,9 +847,73 @@
 			const layer = sortScore[domainSortKey];
 			return compareNumeric(a.scores[layer], b.scores[layer]);
 		});
+	}
 
-		return entries;
+	let perAudit = $derived.by(() => {
+		const byAudit = new Map<string, ReportRow[]>();
+		for (const r of filteredRows) {
+			if (!byAudit.has(r.compliance_assessment_id)) byAudit.set(r.compliance_assessment_id, []);
+			byAudit.get(r.compliance_assessment_id)!.push(r);
+		}
+		return sortRollups(
+			filteredAudits.map((ca) => {
+				const rs = byAudit.get(ca.id) ?? [];
+				const dist = distribution(rs);
+				return {
+					key: ca.name,
+					ca,
+					row_count: rs.length,
+					dist,
+					compliance: ca.result_visible ? compliancePct(dist) : null,
+					scores: auditsScores([ca.id], (s) => s.total),
+					rows: rs
+				};
+			})
+		);
 	});
+
+	function focusAudit(id: string) {
+		selectedAudits = new Set([id]);
+		view = 'requirement';
+	}
+
+	// Per-level breakdown: a requirement counts at the first of its groups, in framework order.
+	let perLevelRequested = $state(page.url.searchParams.get('per_level') === '1');
+	let perLevelAvailable = $derived(igDefs.length >= 2 && showCompliance);
+	let igRank = $derived(new Map(igDefs.map((d, i) => [igKey(d), i])));
+	let introLevelByUrn = $derived.by(() => {
+		const map = new Map<string, string | null>();
+		for (const r of rows) {
+			if (map.has(r.requirement_urn)) continue;
+			let best: string | null = null;
+			for (const g of r.implementation_groups ?? []) {
+				const rank = igRank.get(g);
+				if (rank !== undefined && (best === null || rank < igRank.get(best)!)) best = g;
+			}
+			map.set(r.requirement_urn, best);
+		}
+		return map;
+	});
+	let levelColumns = $derived.by(() => {
+		if (!perLevelRequested || !perLevelAvailable) return [];
+		const present = new Set(filteredRows.map((r) => introLevelByUrn.get(r.requirement_urn)));
+		return igDefs.filter((d) => present.has(igKey(d)));
+	});
+	type LevelValue = { pct: number | null; count: number };
+	function levelValues(rs: ReportRow[]): LevelValue[] {
+		return levelColumns.map((d) => {
+			const key = igKey(d);
+			const inLevel = rs.filter((r) => introLevelByUrn.get(r.requirement_urn) === key);
+			return { pct: compliancePct(distribution(inLevel)), count: inLevel.length };
+		});
+	}
+	function setPerLevel(on: boolean) {
+		perLevelRequested = on;
+		const url = new URL(page.url.href);
+		if (on) url.searchParams.set('per_level', '1');
+		else url.searchParams.delete('per_level');
+		replaceState(url, page.state);
+	}
 
 	let overallDist = $derived(distribution(filteredRows));
 	let overallScores = $derived(
@@ -1077,6 +1164,12 @@
 		const pct = compliancePct(d);
 		return [pct === null ? null : Math.round(pct * 10) / 10, ...RESULT_ORDER.map((r) => d[r])];
 	}
+	function levelExportHeaders(): string[] {
+		return levelColumns.map((d) => `${m.compliancePercentage()} (${d.name})`);
+	}
+	function levelExportCells(rs: ReportRow[]): Cell[] {
+		return levelValues(rs).map((v) => (v.pct === null ? null : Math.round(v.pct * 10) / 10));
+	}
 
 	async function exportXlsx() {
 		exporting = true;
@@ -1088,16 +1181,24 @@
 				m.authors(),
 				m.labels(),
 				...(showDates ? [m.eta(), m.dueDate()] : []),
+				m.progress(),
+				m.rowsLabel(),
+				...(showCompliance ? [m.compliancePercentage()] : []),
+				...levelExportHeaders(),
 				...scoreColumns(),
 				...outcomeRollup.map((o) => o.label)
 			];
-			const audits = filteredAudits.map((ca) => [
+			const audits = perAudit.map(({ ca, rows: rs, row_count, compliance }) => [
 				ca.name,
 				ca.folder_path_str,
 				safeTranslate(ca.status ?? 'unknown'),
 				(ca.authors ?? []).map((a) => a.name).join(', '),
 				(ca.labels ?? []).map((l) => l.name).join(', '),
 				...(showDates ? [ca.eta, ca.due_date] : []),
+				ca.progress ?? null,
+				row_count,
+				...(showCompliance ? [compliance === null ? null : Math.round(compliance * 10) / 10] : []),
+				...levelExportCells(rs),
 				...scoreValues(auditScoresById.get(ca.id)?.total),
 				...outcomeRollup.map((o) => outcomeExportValue(ca, o.def))
 			]);
@@ -1121,6 +1222,7 @@
 					section.name,
 					section.ca_count,
 					...complianceValues(section.dist),
+					...levelExportCells(section.requirements.flatMap((req) => req.rows)),
 					...scoreValues(section.scores)
 				],
 				...section.requirements.map((req) => [
@@ -1128,11 +1230,20 @@
 					req.name,
 					req.ca_count,
 					...complianceValues(req.dist),
+					...levelExportCells(req.rows),
 					...scoreValues(req.scores)
 				])
 			]);
 			const domains = perDomain.flatMap((d) => [
-				[d.key, '', '', d.ca_count, ...complianceValues(d.dist), ...scoreValues(d.scores)],
+				[
+					d.key,
+					'',
+					'',
+					d.ca_count,
+					...complianceValues(d.dist),
+					...levelExportCells(d.rows),
+					...scoreValues(d.scores)
+				],
 				...buildHierarchy(d.rows).flatMap((section) =>
 					section.requirements.map((req) => [
 						d.key,
@@ -1140,6 +1251,7 @@
 						req.name,
 						req.ca_count,
 						...complianceValues(req.dist),
+						...levelExportCells(req.rows),
 						...scoreValues(req.scores)
 					])
 				)
@@ -1149,6 +1261,9 @@
 				r.compliance_assessment_name,
 				r.requirement_ref_id,
 				r.requirement_name || r.requirement_description,
+				...(levelColumns.length
+					? [igDefs.find((d) => igKey(d) === introLevelByUrn.get(r.requirement_urn))?.name ?? null]
+					: []),
 				...(showCompliance ? [r.result ? resultLabel(r.result) : null] : []),
 				...scoreValues(r.scores),
 				r.applied_controls_count,
@@ -1163,6 +1278,7 @@
 						m.sectionOrRequirement(),
 						m.coverage(),
 						...complianceColumns(),
+						...levelExportHeaders(),
 						...scoreColumns()
 					],
 					rows: requirements
@@ -1175,6 +1291,7 @@
 						m.requirement(),
 						m.complianceAssessments(),
 						...complianceColumns(),
+						...levelExportHeaders(),
 						...scoreColumns()
 					],
 					rows: domains
@@ -1201,6 +1318,7 @@
 						m.assessment(),
 						m.refLabel(),
 						m.requirement(),
+						...(levelColumns.length ? [m.introductionLevel()] : []),
 						...(showCompliance ? [m.result()] : []),
 						...scoreColumns(),
 						m.controls(),
@@ -1250,8 +1368,38 @@
 	{/if}
 {/snippet}
 
+{#snippet levelHeaders(cls: string)}
+	{#each levelColumns as level (igKey(level))}
+		<th class={cls} title={m.perLevelComplianceTooltip()}>
+			<span class="line-clamp-2">{level.name}</span>
+		</th>
+	{/each}
+{/snippet}
+
+{#snippet levelCellsOf(rs: ReportRow[], cls: string)}
+	{#each levelValues(rs) as v, i (igKey(levelColumns[i]))}
+		<td class={cls}>
+			{#if v.count > 0}{v.pct === null ? '—' : `${v.pct.toFixed(0)}%`}{/if}
+		</td>
+	{/each}
+{/snippet}
+
+{#snippet complianceBar(dist: Record<Result, number>, height: string)}
+	<div class="flex {height} w-full rounded overflow-hidden border">
+		{#each RESULT_ORDER as r}
+			{@const w = distTotal(dist) === 0 ? 0 : (dist[r] / distTotal(dist)) * 100}
+			{#if w > 0}
+				<div
+					style="width:{w}%; background:{RESULT_COLORS[r]};"
+					title="{resultLabel(r)}: {dist[r]}"
+				></div>
+			{/if}
+		{/each}
+	</div>
+{/snippet}
+
 {#snippet optionFilter(
-	key: 'labels' | 'authors',
+	key: 'labels' | 'authors' | 'audits',
 	label: string,
 	icon: string,
 	options: FilterOption[],
@@ -1270,7 +1418,10 @@
 			aria-expanded={openMenu === key}
 			aria-labelledby="{key}-filter-label"
 			disabled={options.length === 0}
-			onclick={() => (openMenu = openMenu === key ? null : key)}
+			onclick={() => {
+				optionQuery = '';
+				openMenu = openMenu === key ? null : key;
+			}}
 		>
 			<span class="truncate">
 				{options.length === 0
@@ -1291,8 +1442,19 @@
 				tabindex="-1"
 				onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
 			>
+				{#if options.length > 8}
+					<div class="p-2 border-b border-surface-200-800">
+						<input
+							type="search"
+							class="input w-full py-1 text-sm"
+							placeholder={m.search()}
+							aria-label={m.search()}
+							bind:value={optionQuery}
+						/>
+					</div>
+				{/if}
 				<ul class="max-h-64 overflow-auto p-1">
-					{#each options as option (option.id)}
+					{#each options.filter((o) => matchesQuery(o, optionQuery)) as option (option.id)}
 						<li>
 							<label
 								class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900"
@@ -1303,9 +1465,18 @@
 									checked={selected.has(option.id)}
 									onchange={() => toggle(option.id)}
 								/>
-								<span class="truncate" title={option.name}>{option.name}</span>
+								<span class="min-w-0">
+									<span class="block truncate" title={option.name}>{option.name}</span>
+									{#if option.hint}
+										<span class="block truncate text-xs text-surface-500" title={option.hint}
+											>{option.hint}</span
+										>
+									{/if}
+								</span>
 							</label>
 						</li>
+					{:else}
+						<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
 					{/each}
 				</ul>
 				{#if selected.size > 0}
@@ -1512,7 +1683,7 @@
 
 			<div
 				id="report-filters"
-				class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3"
+				class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3"
 				hidden={!$filtersOpen}
 			>
 				<!-- Domains -->
@@ -1609,6 +1780,15 @@
 					(id) => (selectedAuthors = toggleIn(selectedAuthors, id)),
 					() => (selectedAuthors = new Set())
 				)}
+				{@render optionFilter(
+					'audits',
+					m.complianceAssessments(),
+					'fa-solid fa-list-check',
+					auditOptions,
+					selectedAudits,
+					(id) => (selectedAudits = toggleIn(selectedAudits, id)),
+					() => (selectedAudits = new Set())
+				)}
 
 				<!-- Implementation group -->
 				<div>
@@ -1651,7 +1831,7 @@
 				</div>
 
 				<!-- Deadline window -->
-				<div class="md:col-span-2 xl:col-span-5">
+				<div class="md:col-span-2 xl:col-span-6">
 					<div class="flex items-center gap-2 mb-1">
 						<span class="text-xs font-medium text-surface-600-400" id="deadline-label"
 							><i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{m.deadline()}</span
@@ -1761,6 +1941,17 @@
 							>
 						</span>
 					{/each}
+					{#each selectedAudits as id (id)}
+						<span class="chip preset-tonal-primary text-xs">
+							<i class="fa-solid fa-list-check" aria-hidden="true"></i>{optionName.get(id)}
+							<button
+								type="button"
+								aria-label="{m.remove()} {optionName.get(id)}"
+								onclick={() => (selectedAudits = toggleIn(selectedAudits, id))}
+								><i class="fa-solid fa-xmark"></i></button
+							>
+						</span>
+					{/each}
 					{#if igFilter !== 'all'}
 						<span class="chip preset-tonal-primary text-xs">
 							<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{igDefs.find(
@@ -1838,6 +2029,21 @@
 				<div class="text-xs text-surface-600-400">{m.inScopeAfterIGFilter()}</div>
 			</div>
 		</div>
+		{#if levelColumns.length}
+			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 mt-3">
+				{#each levelValues(filteredRows) as v, i (igKey(levelColumns[i]))}
+					<div class="rounded border p-2" title={m.perLevelComplianceTooltip()}>
+						<div class="text-xs text-surface-600-400 truncate">{levelColumns[i].name}</div>
+						<div class="text-lg font-semibold">
+							{v.pct === null ? '—' : `${v.pct.toFixed(1)}%`}
+						</div>
+						<div class="text-xs text-surface-600-400">
+							{m.introducedRequirementsCount({ count: v.count })}
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
 
 		<!-- Overall distribution -->
 		{#if totalAssessments > 0 && showCompliance}
@@ -2066,7 +2272,7 @@
 				role="group"
 				aria-labelledby="view-label"
 			>
-				{#each [['requirement', m.requirementsTree()], ['domain', m.perDomainView()]] as [k, label]}
+				{#each [['requirement', m.requirementsTree()], ['domain', m.perDomainView()], ['audit', m.byAudit()]] as [k, label]}
 					<button
 						type="button"
 						class="px-3 py-1 text-sm {view === k
@@ -2094,6 +2300,24 @@
 						bind:checked={applyInheritance}
 					/>
 					{m.applyDomainInheritance()}
+				</label>
+			</div>
+		{/if}
+
+		{#if perLevelAvailable}
+			<div>
+				<label class="text-xs text-surface-600-400 block" for="per-level"
+					>{m.implementationGroup()}</label
+				>
+				<label class="inline-flex items-center gap-2 text-sm cursor-pointer h-[34px]">
+					<input
+						id="per-level"
+						type="checkbox"
+						class="checkbox"
+						checked={perLevelRequested}
+						onchange={(e) => setPerLevel(e.currentTarget.checked)}
+					/>
+					{m.perLevelBreakdown()}
 				</label>
 			</div>
 		{/if}
@@ -2142,7 +2366,9 @@
 					{/each}
 				</select>
 			</div>
+		{/if}
 
+		{#if view === 'domain' || view === 'audit'}
 			<div>
 				<label class="text-xs text-surface-600-400 block" for="domain-sort">{m.sortBy()}</label>
 				<div class="inline-flex items-center gap-1">
@@ -2155,7 +2381,9 @@
 							)}
 						class="rounded-lg border-surface-300-700 text-surface-700-300 text-sm bg-surface-50-950"
 					>
-						<option value="name">{m.domainAlphabetical()}</option>
+						<option value="name"
+							>{view === 'audit' ? m.alphabetical() : m.domainAlphabetical()}</option
+						>
 						{#if showCompliance}
 							<option value="compliance">{m.compliancePercentage()}</option>
 						{/if}
@@ -2261,6 +2489,7 @@
 								>{m.compliancePercentage()}</th
 							>
 						{/if}
+						{@render levelHeaders('px-3 py-2 w-24 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2331,6 +2560,10 @@
 										>{sectionCompliance === null ? '—' : `${sectionCompliance.toFixed(0)}%`}</td
 									>
 								{/if}
+								{@render levelCellsOf(
+									section.requirements.flatMap((req) => req.rows),
+									'px-3 py-2 text-right font-mono'
+								)}
 								{@render scoreCells(section.scores, 'px-3 py-2 text-right font-mono')}
 							</tr>
 						{/if}
@@ -2385,6 +2618,7 @@
 											>{reqCompliance === null ? '—' : `${reqCompliance.toFixed(0)}%`}</td
 										>
 									{/if}
+									{@render levelCellsOf(req.rows, 'px-3 py-2 text-right font-mono')}
 									{@render scoreCells(req.scores, 'px-3 py-2 text-right font-mono')}
 								</tr>
 								{#if expandedRows.has(req.urn)}
@@ -2558,6 +2792,7 @@
 								>{m.compliancePercentage()}</th
 							>
 						{/if}
+						{@render levelHeaders('px-3 py-2 w-24 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2593,7 +2828,74 @@
 									>{dCompliance === null ? '—' : `${dCompliance.toFixed(0)}%`}</td
 								>
 							{/if}
+							{@render levelCellsOf(d.rows, 'px-3 py-2 text-right font-mono')}
 							{@render scoreCells(d.scores, 'px-3 py-2 text-right font-mono')}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if view === 'audit'}
+			<table class="w-full text-sm">
+				<thead class="bg-surface-50-950 text-left">
+					<tr>
+						<th class="px-3 py-2">{m.assessment()}</th>
+						<th class="px-3 py-2 w-28">{m.status()}</th>
+						<th class="px-3 py-2 w-24 text-right">{m.progress()}</th>
+						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
+						{#if showCompliance}
+							<th class="px-3 py-2 w-[20%]">{m.resultDistribution()}</th>
+							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
+								>{m.compliancePercentage()}</th
+							>
+						{/if}
+						{@render levelHeaders('px-3 py-2 w-24 text-right')}
+						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
+					</tr>
+				</thead>
+				<tbody>
+					{#each perAudit as a (a.ca.id)}
+						<tr
+							class="border-t hover:bg-surface-100-900 cursor-pointer"
+							tabindex="0"
+							title={m.showAuditRequirements()}
+							onclick={() => focusAudit(a.ca.id)}
+							onkeydown={(e) => onActivate(e, () => focusAudit(a.ca.id))}
+						>
+							<td class="px-3 py-2">
+								<a
+									class="anchor"
+									href="/compliance-assessments/{a.ca.id}"
+									onclick={(e) => e.stopPropagation()}>{a.ca.name}</a
+								>
+								<div class="text-xs text-surface-600-400">{a.ca.folder_path_str}</div>
+							</td>
+							<td class="px-3 py-2">{safeTranslate(a.ca.status ?? 'unknown')}</td>
+							<td class="px-3 py-2 text-right font-mono"
+								>{a.ca.progress === null || a.ca.progress === undefined
+									? '—'
+									: `${a.ca.progress}%`}</td
+							>
+							<td class="px-3 py-2 text-center">{a.row_count}</td>
+							{#if showCompliance}
+								<td class="px-3 py-2">
+									{#if a.ca.result_visible}
+										{@render complianceBar(a.dist, 'h-4')}
+									{:else}
+										<span class="text-surface-500">—</span>
+									{/if}
+								</td>
+								<td class="px-3 py-2 text-right font-mono"
+									>{a.compliance === null ? '—' : `${a.compliance.toFixed(0)}%`}</td
+								>
+							{/if}
+							{#if a.ca.result_visible}
+								{@render levelCellsOf(a.rows, 'px-3 py-2 text-right font-mono')}
+							{:else}
+								{#each levelColumns as level (igKey(level))}
+									<td class="px-3 py-2 text-right text-surface-500">—</td>
+								{/each}
+							{/if}
+							{@render scoreCells(a.scores, 'px-3 py-2 text-right font-mono')}
 						</tr>
 					{/each}
 				</tbody>
