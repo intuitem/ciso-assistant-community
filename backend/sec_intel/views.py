@@ -21,6 +21,7 @@ class SecurityAdvisoryViewSet(BaseModelViewSet):
     """
 
     model = SecurityAdvisory
+    permission_overrides = {"enrich": "change_securityadvisory"}
     filterset_fields = [
         "folder",
         "provider",

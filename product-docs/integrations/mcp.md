@@ -127,6 +127,8 @@ You need a token to authenticate the MCP server with CISO Assistant:
 
 > **Important:** Save this token somewhere safe. You won't be able to see it again.
 
+> **Note:** The server works only while your account may use personal access tokens. If an administrator turns them off for you, your token is deleted and the server stops working. See [Who can use personal access tokens](pat.md#who-can-use-personal-access-tokens).
+
 ### Step 2: Configure the MCP Server
 
 Navigate to the `cli` folder in your CISO Assistant installation:
@@ -562,10 +564,24 @@ reserves or rewrites `Authorization`.
 
 #### Read-only by default
 
-The HTTP endpoint exposes **only read tools (57)**. Set
+The HTTP endpoint exposes **only read tools (58)**. Set
 `CA_MCP_READ_ONLY=false` to expose the write tools as well — a deliberate choice,
 since an agent driven by a third-party orchestrator would then be able to modify
 your GRC data.
+
+#### Audit preparation with an agent
+
+Three tools work with the experimental auditor pre-read of an audit that has an
+audit guide. `get_auditor_preread` reads it: the sessions, then per requirement the
+auditor's questions, requests, pitfalls, what is on file and the last rehearsal of
+each question. `record_rehearsal` stores one practice run, with a coach or a mock
+auditor (who gives a verdict: solid, shaky or would draw a nonconformity).
+`pair_evidence_request` marks an evidence as answering one request, and with
+`attach` links it to the requirement on the way. `update_requirement_assessment` and
+`update_applied_control` also take `add_evidences`, which adds links and keeps the
+existing ones. Rehearsals are
+kept on the audit preparation, apart from readiness and findings. The two write
+tools need the right to change the audit preparation.
 
 #### Evidence review with an agent
 

@@ -76,10 +76,12 @@ def _finish_acs(auth):
             {EMAIL_URI: ["jane@example.com"]},
             NAMEID_UNSPECIFIED,
         ),
+        # No mapped email attribute: the email comes from the NameID, which
+        # needs the emailAddress format.
         (
             [f"{EMAIL_OID},{EMAIL_URI}"],
             {"mail": ["jane@example.com"]},
-            NAMEID_UNSPECIFIED,
+            NAMEID_EMAIL,
         ),
         ([f"{EMAIL_OID},{EMAIL_URI}"], {EMAIL_URI: ["jane@example.com"]}, NAMEID_EMAIL),
     ],

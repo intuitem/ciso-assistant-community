@@ -31,6 +31,7 @@ class FakeSocialLogin:
         self.provider = SimpleNamespace(id=provider)
         self.user = FakeUser(first_name, last_name)
         self.connect = MagicMock()
+        self.is_existing = False
 
 
 def _set_feature_flag(name, value):
@@ -106,6 +107,47 @@ class TestOIDCPreSSOMainBehavior:
 
         assert response is None
         sociallogin.connect.assert_called_once_with(request, user)
+
+    def test_third_party_account_can_sign_in(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+        request = RequestFactory().get("/")
+
+        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        assert response is None
+        sociallogin.connect.assert_called_once_with(request, user)
+
+    def test_third_party_account_loses_idp_groups_at_login_without_jit(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        user.idp_groups.add(IdPGroup.objects.create(name="analysts"))
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert not user.idp_groups.exists()
+
+    def test_third_party_account_gets_no_idp_groups_with_jit_on(self):
+        _set_feature_flag("jit_provisioning", True)
+        _make_sso_settings(jit_provisioning_enabled=True)
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={
+                "email": "vendor@example.com",
+                "email_verified": True,
+                "groups": ["analysts"],
+            }
+        )
+        request = RequestFactory().get("/")
+
+        SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        sociallogin.connect.assert_called_once_with(request, user)
+        assert not user.idp_groups.exists()
 
     def test_unknown_email_without_sso_settings_returns_401(self):
         sociallogin = FakeSocialLogin(
@@ -271,18 +313,36 @@ class TestOIDCEmailVerification:
         assert exc.value.code == "ssoEmailVerificationClaimMissing"
         sociallogin.connect.assert_not_called()
 
-    def test_trust_switch_keeps_the_username_fallback(self):
+    @pytest.mark.parametrize("claim", ["preferred_username", "upn"])
+    def test_trust_switch_keeps_the_username_fallback(self, claim):
         # Entra ID: no verification claim, no email claim, the UPN is the address
         user = User.objects.create_user(email="alice@example.com", password="pw")
         _make_sso_settings(trust_unverified_email=True)
         sociallogin = FakeSocialLogin(
-            extra_data={"id_token": {"preferred_username": "alice@example.com"}}
+            extra_data={"id_token": {claim: "alice@example.com"}}
         )
         request = RequestFactory().get("/")
 
         SocialAccountAdapter().pre_social_login(request, sociallogin)
 
         sociallogin.connect.assert_called_once_with(request, user)
+
+    @pytest.mark.parametrize(
+        "extra_data",
+        [
+            {"attributes": {"email": "alice@example.com"}},
+            {"contact": "alice@example.com"},
+        ],
+        ids=["nested-email", "any-at-string"],
+    )
+    def test_guessed_claims_are_never_read_as_the_email(self, extra_data):
+        User.objects.create_user(email="alice@example.com", password="pw")
+        _make_sso_settings(trust_unverified_email=True)
+        sociallogin = FakeSocialLogin(extra_data=extra_data)
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        sociallogin.connect.assert_not_called()
 
     def test_missing_claim_is_refused_by_default(self):
         User.objects.create_user(email="alice@example.com", password="pw")
@@ -380,6 +440,21 @@ class TestOIDCPreSSOJitProvisioning:
         assert sociallogin.user == user
         sociallogin.connect.assert_called_once_with(request, user)
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_jit_user_gets_the_default_pat_setting(self, default):
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _make_sso_settings(jit_provisioning_enabled=True)
+        _set_feature_flag("jit_provisioning", True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "new.user@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert User.objects.get(email="new.user@example.com").can_use_pat is default
+
     def test_jit_creation_syncs_idp_groups_with_sso_source(self):
         _make_sso_settings(jit_provisioning_enabled=True)
         _set_feature_flag("jit_provisioning", True)
@@ -419,6 +494,28 @@ class TestOIDCPreSSOJitProvisioning:
         user.refresh_from_db()
         idp_group = IdPGroup.objects.get(name="Sales")
         assert list(user.idp_groups.all()) == [idp_group]
+
+    def test_linked_user_without_email_claim_still_gets_group_sync(self):
+        user = User.objects.create_user(email="erin@example.com", password="pw")
+        user.idp_groups.add(
+            IdPGroup.objects.create(name="Admins", source=IdPGroup.Source.SSO)
+        )
+        _make_sso_settings(jit_provisioning_enabled=True, trust_unverified_email=True)
+        _set_feature_flag("jit_provisioning", True)
+
+        sociallogin = FakeSocialLogin(
+            extra_data={"attributes": {"email": "erin@example.com"}, "groups": []}
+        )
+        sociallogin.user = user
+        sociallogin.is_existing = True
+
+        result = SocialAccountAdapter().pre_social_login(
+            RequestFactory().get("/"), sociallogin
+        )
+
+        assert result is None
+        sociallogin.connect.assert_not_called()
+        assert list(user.idp_groups.all()) == []
 
     def test_empty_group_claim_clears_previous_membership(self):
         user = User.objects.create_user(email="dora@example.com", password="pw")

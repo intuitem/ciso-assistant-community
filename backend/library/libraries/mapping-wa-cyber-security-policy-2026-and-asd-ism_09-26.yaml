@@ -1,0 +1,1114 @@
+urn: urn:intuitem:risk:library:mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26
+locale: en
+ref_id: mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26
+name: WA Government Cyber Security Policy 2026 <-> ASD Information Security Manual (ISM) (September 2026)
+description: 'Mapping between the WA Government Cyber Security Policy 2026 and the ASD Information Security
+  Manual (ISM) (September 2026), built by intuitem. The policy sets clauses 3.1.1 to 3.1.8 at Essential
+  Eight Maturity Level 2: each of their items is mapped to the ISM controls behind the Essential Eight
+  Maturity Levels One and Two it overlaps, and so are the later clauses that restate one of those controls
+  (asset discovery, vulnerability scanning, event logging, incident reporting and response, restoration
+  testing). Items with no Maturity Level One or Two counterpart, such as automated patch deployment, legacy
+  authentication protocols or trusted-only macros, are not mapped. Clause 3.12 is mapped to the four ISM
+  cryptography controls the policy cites (ISM-2073, ISM-1917, ISM-1990, ISM-1996).'
+copyright: intuitem
+version: 1
+publication_date: '2026-12-08'
+provider: intuitem
+packager: intuitem
+dependencies:
+- urn:intuitem:risk:library:wa-cyber-security-policy-2026
+- urn:intuitem:risk:library:asd-ism_09-26
+objects:
+  requirement_mapping_sets:
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26
+    ref_id: mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26
+    name: WA Government Cyber Security Policy 2026 <-> ASD Information Security Manual (ISM) (September
+      2026)
+    description: 'Mapping between the WA Government Cyber Security Policy 2026 and the ASD Information
+      Security Manual (ISM) (September 2026), built by intuitem. The policy sets clauses 3.1.1 to 3.1.8
+      at Essential Eight Maturity Level 2: each of their items is mapped to the ISM controls behind the
+      Essential Eight Maturity Levels One and Two it overlaps, and so are the later clauses that restate
+      one of those controls (asset discovery, vulnerability scanning, event logging, incident reporting
+      and response, restoration testing). Items with no Maturity Level One or Two counterpart, such as
+      automated patch deployment, legacy authentication protocols or trusted-only macros, are not mapped.
+      Clause 3.12 is mapped to the four ISM cryptography controls the policy cites (ISM-2073, ISM-1917,
+      ISM-1990, ISM-1996).'
+    source_framework_urn: urn:intuitem:risk:framework:wa-cyber-security-policy-2026
+    target_framework_urn: urn:intuitem:risk:framework:asd-ism_09-26
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1876
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1690
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1691
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1693
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1808
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1698
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1699
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1700
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1701
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1702
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1691
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1905
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1704
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1877
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1694
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1695
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1501
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1694
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1695
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1504
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1679
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1680
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1173
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0974
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1173
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0974
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1872
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1682
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1401
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1683
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1507
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1647
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1175
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1883
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1380
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1387
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.e
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0445
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1509
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1650
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1815
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0843
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1490
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1870
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1871
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1657
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1544
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1582
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1660
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1488
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1671
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1673
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1667
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1654
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1412
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1486
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1485
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1585
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1542
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1667
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1668
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1669
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1859
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1670
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1860
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1824
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1412
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1859
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1860
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1585
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1823
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1824
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1511
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1810
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1511
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1812
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1705
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1814
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1707
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.e
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.f
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.g
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1807
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1808
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1698
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1701
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1906
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0123
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0140
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1819
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1906
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1815
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1819
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0140
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-2073
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1917
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1990
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1996
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      target_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0576
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26-revert
+    ref_id: mapping-wa-cyber-security-policy-2026-and-asd-ism_09-26-revert
+    name: WA Government Cyber Security Policy 2026 <-> ASD Information Security Manual (ISM) (September
+      2026)
+    description: 'Mapping between the WA Government Cyber Security Policy 2026 and the ASD Information
+      Security Manual (ISM) (September 2026), built by intuitem. The policy sets clauses 3.1.1 to 3.1.8
+      at Essential Eight Maturity Level 2: each of their items is mapped to the ISM controls behind the
+      Essential Eight Maturity Levels One and Two it overlaps, and so are the later clauses that restate
+      one of those controls (asset discovery, vulnerability scanning, event logging, incident reporting
+      and response, restoration testing). Items with no Maturity Level One or Two counterpart, such as
+      automated patch deployment, legacy authentication protocols or trusted-only macros, are not mapped.
+      Clause 3.12 is mapped to the four ISM cryptography controls the policy cites (ISM-2073, ISM-1917,
+      ISM-1990, ISM-1996).'
+    source_framework_urn: urn:intuitem:risk:framework:asd-ism_09-26
+    target_framework_urn: urn:intuitem:risk:framework:wa-cyber-security-policy-2026
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1876
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1690
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1691
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1693
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1808
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1698
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1699
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1700
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1701
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1702
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1691
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1905
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1704
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.1.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1877
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1694
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1695
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1501
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1694
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1695
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.2.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1504
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1679
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1680
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1173
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0974
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1173
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0974
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1872
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1682
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1401
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1683
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.3.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1507
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1647
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1175
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1883
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1380
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1387
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0445
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.e
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1509
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1650
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1815
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.4.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0843
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1490
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1870
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1871
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1657
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1544
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1582
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1660
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.5.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1488
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1671
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1673
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1667
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.6.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1654
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1412
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1486
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1485
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1585
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1542
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1667
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1668
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1669
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1859
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1670
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1860
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1824
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1412
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1859
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1860
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1585
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1823
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1824
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.7.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1511
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1810
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1511
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1812
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1705
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1814
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1707
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.e
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.f
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1811
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.8.g
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1807
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:2.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1808
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1698
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1701
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.7.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1906
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0123
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0140
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1819
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.1.12.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1906
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.a
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1815
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.1.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1819
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.c
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1228
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:4.2.d
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0140
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.1
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1515
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:6.1.b
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-2073
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1917
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1990
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-1996
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:3.12
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null
+    - source_requirement_urn: urn:intuitem:risk:req_node:asd-ism_09-26:ism-0576
+      target_requirement_urn: urn:intuitem:risk:req_node:wa-cyber-security-policy-2026:5.2
+      relationship: intersect
+      rationale: semantic
+      strength_of_relationship: null

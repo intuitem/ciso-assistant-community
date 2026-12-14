@@ -1,6 +1,11 @@
 """Write/Create MCP tools for CISO Assistant"""
 
+import math
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from ..client import (
     make_post_request,
@@ -11,6 +16,7 @@ from ..client import (
     get_paginated_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_ebios_rm_study_id,
     resolve_folder_id,
     resolve_perimeter_id,
@@ -26,10 +32,13 @@ from ..resolvers import (
     resolve_threat_id,
     resolve_entity_id,
     resolve_incident_id,
+    resolve_metric_instance_id,
     resolve_task_template_id,
     resolve_in_folder_or_global,
     parse_duration,
     resolve_vulnerability_id,
+    canonical_advisory_ref,
+    public_advisory_source,
 )
 from ..config import GLOBAL_FOLDER_ID
 from ..utils.response_formatter import (
@@ -265,8 +274,8 @@ async def create_team(
     folder_id: str = None,
     team_email: str = None,
     leader: str = None,
-    deputies: list = None,
-    members: list = None,
+    deputies: list[str] = None,
+    members: list[str] = None,
 ) -> str:
     """Create a team
 
@@ -355,8 +364,8 @@ async def create_asset(
     description: str = "",
     asset_type: str = "PR",
     folder_id: str = None,
-    owner: list = None,
-    parent_assets: list = None,
+    owner: list[str] = None,
+    parent_assets: list[str] = None,
     sec_confidentiality: int = None,
     sec_confidentiality_enabled: bool = None,
     sec_integrity: int = None,
@@ -371,9 +380,9 @@ async def create_asset(
     sec_privacy_enabled: bool = None,
     sec_safety: int = None,
     sec_safety_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     cap_confidentiality: int = None,
     cap_confidentiality_enabled: bool = None,
     cap_integrity: int = None,
@@ -388,9 +397,9 @@ async def create_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Create asset in folder
 
@@ -563,8 +572,8 @@ async def create_applied_control(
     category: str = "technical",
     status: str = None,
     reference_control: str = None,
-    assets: list = None,
-    owner: list = None,
+    assets: list[str] = None,
+    owner: list[str] = None,
     priority: int = None,
     ref_id: str = None,
     csf_function: str = None,
@@ -646,7 +655,8 @@ async def create_risk_assessment(
     status: str = "planned",
     folder_id: str = None,
     ebios_rm_study_id: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
+    language: str = None,
 ) -> str:
     """Create risk assessment with risk matrix and perimeter
 
@@ -664,6 +674,8 @@ async def create_risk_assessment(
             Refuses if the study already has one; sync that instead.
         risk_tolerance: Risk level index of the matrix (-1 = unset), or a risk
             level name/abbreviation (e.g. "High") resolved against the matrix
+        language: Two-letter language code (e.g. "fr", "en", "de") of the text
+            generated from the study. Defaults to the user's preferred language
     """
     try:
         if ebios_rm_study_id:
@@ -738,7 +750,7 @@ async def create_risk_assessment(
                 risk_tolerance, risk_matrix_id
             )
 
-        res = make_post_request("/risk-assessments/", payload)
+        res = make_post_request("/risk-assessments/", payload, language=language)
 
         if res.status_code == 201:
             assessment = res.json()
@@ -766,13 +778,13 @@ async def create_risk_scenario(
     folder_id: str = None,
     current_proba: int = None,
     current_impact: int = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
     threat_library: str = None,
-    applied_controls: list = None,
-    existing_applied_controls: list = None,
-    qualifications: list = None,
-    owner: list = None,
+    applied_controls: list[str] = None,
+    existing_applied_controls: list[str] = None,
+    qualifications: list[str] = None,
+    owner: list[str] = None,
     inherent_proba: int = None,
     inherent_impact: int = None,
     residual_proba: int = None,
@@ -926,7 +938,9 @@ async def create_risk_scenario(
         )
 
 
-async def sync_risk_assessment_from_ebios_rm(risk_assessment_id: str) -> str:
+async def sync_risk_assessment_from_ebios_rm(
+    risk_assessment_id: str, language: str = None
+) -> str:
     """Refresh a risk assessment from its linked EBIOS RM study (workshop 5)
 
     Use this instead of creating a second assessment for the same study.
@@ -935,11 +949,16 @@ async def sync_risk_assessment_from_ebios_rm(risk_assessment_id: str) -> str:
 
     Args:
         risk_assessment_id: Risk assessment ID/name linked to an EBIOS RM study
+        language: Two-letter language code (e.g. "fr", "en", "de") of the
+            regenerated scenario descriptions. Defaults to the user's preferred
+            language
     """
     try:
         risk_assessment_id = resolve_risk_assessment_id(risk_assessment_id)
         res = make_post_request(
-            f"/risk-assessments/{risk_assessment_id}/sync_from_ebios_rm/", {}
+            f"/risk-assessments/{risk_assessment_id}/sync_from_ebios_rm/",
+            {},
+            language=language,
         )
         if res.status_code != 200:
             return http_error_response(res.status_code, res.text)
@@ -1187,8 +1206,8 @@ async def create_quantitative_risk_scenario(
     status: str = "draft",
     priority: int = None,
     folder_id: str = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
     threat_library: str = None,
 ) -> str:
     """Create quantitative risk scenario in study
@@ -1278,8 +1297,8 @@ async def create_quantitative_risk_hypothesis(
     impact_ub: float = None,
     impact_distribution: str = "LOGNORMAL-CI90",
     folder_id: str = None,
-    existing_applied_controls: list = None,
-    added_applied_controls: list = None,
+    existing_applied_controls: list[str] = None,
+    added_applied_controls: list[str] = None,
 ) -> str:
     """Create quantitative risk hypothesis for scenario
 
@@ -1509,27 +1528,27 @@ async def create_task_template(
     description: str = None,
     status: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     task_date: str = None,
     is_recurrent: bool = None,
     ref_id: str = None,
     schedule_frequency: str = None,
     schedule_interval: int = None,
-    schedule_days_of_week: list = None,
-    schedule_weeks_of_month: list = None,
-    schedule_months_of_year: list = None,
+    schedule_days_of_week: list[int] = None,
+    schedule_weeks_of_month: list[int] = None,
+    schedule_months_of_year: list[int] = None,
     schedule_end_date: str = None,
     schedule_occurrences: int = None,
     schedule_overdue_behavior: str = None,
     enabled: bool = True,
     link: str = None,
-    assigned_to: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    applied_controls: list = None,
-    compliance_assessments: list = None,
-    risk_assessments: list = None,
-    findings_assessment: list = None,
+    assigned_to: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    applied_controls: list[str] = None,
+    compliance_assessments: list[str] = None,
+    risk_assessments: list[str] = None,
+    findings_assessment: list[str] = None,
 ) -> str:
     """Create task template
 
@@ -1660,18 +1679,19 @@ async def create_vulnerability(
     name: str,
     description: str = None,
     observation: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     ref_id: str = None,
     status: str = "--",
     severity: int = -1,
     folder_id: str = None,
-    filtering_labels: list = None,
-    applied_controls: list = None,
-    assets: list = None,
-    security_exceptions: list = None,
-    evidences: list = None,
-    incidents: list = None,
-    task_templates: list = None,
+    filtering_labels: list[str] = None,
+    applied_controls: list[str] = None,
+    assets: list[str] = None,
+    security_exceptions: list[str] = None,
+    evidences: list[str] = None,
+    incidents: list[str] = None,
+    task_templates: list[str] = None,
+    security_advisories: list[str] = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1696,6 +1716,7 @@ async def create_vulnerability(
         evidences: List of evidence IDs/names
         incidents: List of incident IDs/names
         task_templates: List of task IDs/names
+        security_advisories: List of security advisory UUIDs, ref_ids (e.g. 'CVE-2021-44228') or names
         detected_at: Detection date (YYYY-MM-DD)
         published_date: Publication date of the advisory (YYYY-MM-DD)
         due_date: Due date (YYYY-MM-DD); computed from the SLA policy when left empty
@@ -1708,6 +1729,7 @@ async def create_vulnerability(
             resolve_asset_id,
             resolve_evidence_id,
             resolve_incident_id,
+            resolve_security_advisory_id,
             resolve_task_template_id,
         )
 
@@ -1757,6 +1779,10 @@ async def create_vulnerability(
             payload["task_templates"] = [
                 resolve_task_template_id(x) for x in task_templates
             ]
+        if security_advisories is not None:
+            payload["security_advisories"] = [
+                resolve_security_advisory_id(x) for x in security_advisories
+            ]
         if detected_at is not None:
             payload["detected_at"] = detected_at
         if published_date is not None:
@@ -1777,6 +1803,223 @@ async def create_vulnerability(
             return f"Error creating vulnerability: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in create_vulnerability: {str(e)}"
+
+
+# ---------------------------------------------------------------------------
+# Security advisories (CVE / EUVD / GHSA records)
+# ---------------------------------------------------------------------------
+
+# Backend sec_intel.models.SecurityAdvisory.Source
+ADVISORY_SOURCES = ("CVE", "EUVD", "GHSA", "other")
+
+# Sources of the identifiers the backend enrich action can look up: NVD for a
+# CVE id, ENISA for an EUVD id.
+ENRICHABLE_SOURCES = ("CVE", "EUVD")
+
+
+def _advisory_source(value):
+    """The canonical source choice (case-insensitive), None if unknown."""
+    if not isinstance(value, str):
+        return None
+    for choice in ADVISORY_SOURCES:
+        if choice.casefold() == value.strip().casefold():
+            return choice
+    return None
+
+
+def _invalid_advisory_source_error(value) -> str:
+    return (
+        f"Error: invalid source '{value}'. Valid values: {', '.join(ADVISORY_SOURCES)}"
+    )
+
+
+def _is_enrichable(ref_id) -> bool:
+    """A full CVE or EUVD identifier; a custom reference that only shares the
+    prefix (CVE-INTERNAL-A) is not looked up."""
+    return public_advisory_source(ref_id) in ENRICHABLE_SOURCES
+
+
+def _enrich_source_mismatch(ref_id, source):
+    """Error when an explicit source contradicts the identifier: the backend
+    looks an advisory up in EUVD only when its source is EUVD, and in NVD
+    otherwise, so enrichment would fail after the advisory is created."""
+    id_source = public_advisory_source(ref_id)
+    if id_source not in ENRICHABLE_SOURCES or source is None:
+        return None
+    if (id_source == "EUVD") == (source == "EUVD"):
+        return None
+    return (
+        f"Error: source '{source}' does not match ref_id '{ref_id}', so its "
+        f"enrichment would fail. Use source='{id_source}', or enrich=False to "
+        "keep this source without enrichment."
+    )
+
+
+def _check_advisory_links(aliases, references):
+    """Error for alias/reference entries the backend would store but never show
+    back: it reads aliases from source+id and references from url, so the
+    {"str": ...} entries a read returns must not be sent as they are."""
+    for alias in aliases or []:
+        if not (
+            isinstance(alias, dict)
+            and str(alias.get("source") or "").strip()
+            and str(alias.get("id") or "").strip()
+        ):
+            return (
+                f"Error: invalid alias {alias!r}: each alias must be "
+                '{"source": "...", "id": "..."}'
+            )
+    for reference in references or []:
+        if not (
+            isinstance(reference, dict) and str(reference.get("url") or "").strip()
+        ):
+            return (
+                f"Error: invalid reference {reference!r}: each reference must be "
+                '{"url": "https://...", "source": "..."}'
+            )
+    return None
+
+
+def _enrichment_unavailable(reason: str) -> str:
+    """Answer for an advisory kept without enrichment: the agent must ask first."""
+    return (
+        f"NVD/EUVD enrichment unavailable: {reason}\n"
+        "ACTION REQUIRED: tell the user that automatic enrichment from NVD/EUVD "
+        "is unavailable (give the reason above), then ask whether they want you "
+        "to fill the details yourself (description, CVSS score and vector, "
+        "published date, references) with update_security_advisory. Do not fill "
+        "them without the user's explicit consent."
+    )
+
+
+def _enrich_advisory(advisory_id: str) -> tuple[bool, str]:
+    """POST the backend enrich action; (enriched, answer line(s))."""
+    try:
+        res = make_post_request(f"/security-advisories/{advisory_id}/enrich/", {})
+    except Exception:
+        return False, _enrichment_unavailable("request failed")
+
+    if res.status_code != 200:
+        return False, _enrichment_unavailable(
+            f"backend returned {res.status_code} - {res.text}"
+        )
+
+    try:
+        data = res.json() or {}
+    except Exception:
+        data = {}
+    updated = data.get("updated") or []
+    if not updated:
+        detail = str(data.get("detail") or "No enrichment data found")
+        if detail.startswith("Enriched"):
+            # NVD/EUVD answered, but every field it has was already filled.
+            return True, "Already up to date: NVD/EUVD had nothing new to fill"
+        return False, _enrichment_unavailable(detail)
+    return True, f"Enriched from NVD/EUVD: {', '.join(updated)}"
+
+
+async def create_security_advisory(
+    ref_id: str,
+    name: str = None,
+    description: str = None,
+    source: str = None,
+    aliases: list[dict] = None,
+    references: list[dict] = None,
+    published_date: str = None,
+    cvss_base_score: float = None,
+    cvss_vector: str = None,
+    epss_score: float = None,
+    epss_percentile: float = None,
+    is_actively_exploited: bool = None,
+    exploited_date_added: str = None,
+    folder_id: str = None,
+    filtering_labels: list[str] = None,
+    enrich: bool = True,
+) -> str:
+    """Create a security advisory (CVE, EUVD, GHSA or other record)
+
+    For a CVE-/EUVD- ref_id, leave the details empty and keep enrich=True: the
+    backend fills description, CVSS, EPSS, dates and references from NVD/EUVD.
+    Do not type CVSS/EPSS values yourself unless enrichment is unavailable and
+    the user agreed.
+
+    Args:
+        ref_id: Advisory identifier (e.g. 'CVE-2021-44228', 'EUVD-2025-1234', 'GHSA-xxxx-xxxx-xxxx')
+        name: Display name (defaults to ref_id)
+        description: Description
+        source: CVE | EUVD | GHSA | other (defaults to the ref_id's own source for a CVE, EUVD or GHSA id, else CVE)
+        aliases: List of {"source": "GHSA", "id": "GHSA-..."} objects
+        references: List of {"url": "https://...", "source": "..."} objects
+        published_date: Publication date (YYYY-MM-DD)
+        cvss_base_score: CVSS base score, 0-10
+        cvss_vector: CVSS vector string
+        epss_score: EPSS score, 0-1
+        epss_percentile: EPSS percentile, 0-1
+        is_actively_exploited: Listed as actively exploited (e.g. CISA KEV)
+        exploited_date_added: Date added to the exploited list (YYYY-MM-DD)
+        folder_id: Folder ID/name (defaults to the global folder)
+        filtering_labels: List of label UUIDs
+        enrich: Enrich from NVD (CVE-) or EUVD (EUVD-) right after creation (default True)
+    """
+    if source is not None:
+        canonical = _advisory_source(source)
+        if canonical is None:
+            return _invalid_advisory_source_error(source)
+        source = canonical
+    # The backend enrich action checks the identifier prefix case-sensitively.
+    ref_id = canonical_advisory_ref(ref_id)
+    if enrich:
+        mismatch = _enrich_source_mismatch(ref_id, source)
+        if mismatch:
+            return mismatch
+    invalid = _check_advisory_links(aliases, references)
+    if invalid:
+        return invalid
+    try:
+        if not folder_id and GLOBAL_FOLDER_ID:
+            folder_id = GLOBAL_FOLDER_ID
+
+        payload = {"ref_id": ref_id, "name": name if name is not None else ref_id}
+        if source is None:
+            # The backend defaults to CVE, even for an EUVD or GHSA id.
+            source = public_advisory_source(ref_id)
+
+        for key, value in (
+            ("description", description),
+            ("source", source),
+            ("aliases", aliases),
+            ("references", references),
+            ("published_date", published_date),
+            ("cvss_base_score", cvss_base_score),
+            ("cvss_vector", cvss_vector),
+            ("epss_score", epss_score),
+            ("epss_percentile", epss_percentile),
+            ("is_actively_exploited", is_actively_exploited),
+            ("exploited_date_added", exploited_date_added),
+            ("filtering_labels", filtering_labels),
+        ):
+            if value is not None:
+                payload[key] = value
+        if folder_id:
+            payload["folder"] = resolve_folder_id(folder_id)
+
+        res = make_post_request("/security-advisories/", payload)
+
+        if res.status_code != 201:
+            return f"Error creating security advisory: {res.status_code} - {res.text}"
+
+        advisory = res.json()
+        advisory_id = advisory.get("id")
+        result = (
+            f"Created security advisory: "
+            f"{advisory.get('ref_id') or advisory.get('name')} (ID: {advisory_id})"
+        )
+        if enrich and advisory_id and _is_enrichable(advisory.get("ref_id") or ref_id):
+            _, line = _enrich_advisory(advisory_id)
+            result += f"\n{line}"
+        return result
+    except Exception as e:
+        return f"Error in create_security_advisory: {str(e)}"
 
 
 # ---------------------------------------------------------------------------
@@ -1877,7 +2120,7 @@ async def create_finding(
     description: str = None,
     status: str = None,
     eta: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     ref_id: str = None,
 ) -> str:
     """Create a new finding in a findings assessment (binder)
@@ -2026,7 +2269,7 @@ async def create_evidence(
     description: str = None,
     folder_id: str = None,
     status: str = None,
-    findings_assessments: list = None,
+    findings_assessments: list[str] = None,
 ) -> str:
     """Create a new evidence with one attachment read from a local file
 
@@ -2120,7 +2363,7 @@ async def prepare_evidence_upload(
     description: str = None,
     folder_id: str = None,
     status: str = None,
-    findings_assessments: list = None,
+    findings_assessments: list[str] = None,
 ) -> str:
     """Get a single-use upload URL to attach a chat file to an evidence
 
@@ -2290,7 +2533,7 @@ async def create_document(
         if content is not None:
             if not revision_id:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: Created document {label} (ID: {document_id}) but failed to "
                     "set content: no revision returned"
                 )
             rev_res = make_patch_request(
@@ -2298,7 +2541,7 @@ async def create_document(
             )
             if rev_res.status_code != 200:
                 return (
-                    f"Created document: {label} (ID: {document_id}) but failed to "
+                    f"Error: Created document {label} (ID: {document_id}) but failed to "
                     f"set content: {rev_res.status_code} - {rev_res.text}"
                 )
 
@@ -2485,15 +2728,15 @@ async def create_incident(
     is_bcp_activated: bool = None,
     link: str = None,
     folder_id: str = None,
-    threats: list = None,
-    owners: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    entities: list = None,
-    applied_controls: list = None,
-    task_templates: list = None,
-    filtering_labels: list = None,
+    threats: list[str] = None,
+    owners: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    entities: list[str] = None,
+    applied_controls: list[str] = None,
+    task_templates: list[str] = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Create a new incident
 
@@ -2605,7 +2848,7 @@ async def create_timeline_entry(
     entry_type: str = None,
     timestamp: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
 ) -> str:
     """Add an entry to an incident's timeline (detection, mitigation or observation)
 
@@ -2661,3 +2904,105 @@ async def create_timeline_entry(
             return f"Error creating timeline entry: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in create_timeline_entry: {str(e)}"
+
+
+def _sample_value(definition: dict, value: str):
+    """The sample payload for a value: {"result": n} for a quantitative metric,
+    {"choice_index": i} (1-based) for a qualitative one, chosen by name or
+    ref_id, else by position."""
+    if definition.get("category") == "qualitative":
+        choices = definition.get("choices_definition") or []
+        wanted = value.strip().casefold()
+        if not wanted:
+            raise ValueError("A qualitative metric needs one of its choices")
+        for index, choice in enumerate(choices, start=1):
+            names = {str(choice.get(k) or "").casefold() for k in ("name", "ref_id")}
+            if wanted in names - {""}:
+                return {"choice_index": index}
+        if wanted.isdigit() and 1 <= int(wanted) <= len(choices):
+            return {"choice_index": int(wanted)}
+        allowed = ", ".join(str(c.get("name") or c.get("ref_id")) for c in choices)
+        raise ValueError(f"'{value}' is not one of this metric's choices: {allowed}")
+    try:
+        return {"result": int(value)}
+    except ValueError:
+        pass
+    try:
+        number = float(value)
+    except ValueError:
+        number = math.nan
+    if not math.isfinite(number):
+        raise ValueError(f"'{value}' is not a number")
+    return {"result": int(number) if number.is_integer() else number}
+
+
+# A JSON number (int or float) arrives as text: _sample_value parses it.
+MetricValue = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: (
+            str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+        )
+    ),
+]
+
+
+async def record_metric_value(
+    metric_instance: str,
+    value: MetricValue,
+    timestamp: str = None,
+    period: str = None,
+) -> str:
+    """Record a value of a metric (a new sample of a metric instance)
+
+    A value recorded at the same second, or for the same period, as an existing
+    one replaces it. Metrics computed from a formula cannot be written.
+
+    Args:
+        metric_instance: Metric instance UUID or exact name (required)
+        value: A number for a quantitative metric; for a qualitative one, the
+            choice's name, ref_id or position (1 = first) (required)
+        timestamp: When the value was measured (ISO 8601 with timezone, e.g.
+            2026-01-01T10:00:00Z; defaults to now, must not be in the future)
+        period: Any moment inside the period the value answers for (ISO 8601),
+            e.g. 2026-03-01T00:00:00Z for March on a monthly metric. A second
+            value for that period replaces the first.
+    """
+    try:
+        instance_id = resolve_metric_instance_id(metric_instance)
+        res = make_get_request(f"/metrology/metric-instances/{instance_id}/")
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+        instance = res.json()
+        if instance.get("is_derived"):
+            return error_response(
+                "Computed metric",
+                f"'{instance.get('name')}' is computed from its formula.",
+                "Record values on the metrics its formula reads instead.",
+            )
+        payload = {
+            "metric_instance": instance_id,
+            "value": _sample_value(instance.get("metric_definition") or {}, value),
+            "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
+        }
+        if period:
+            payload["period_start"] = period
+
+        res = make_post_request("/metrology/custom-metric-samples/", payload)
+        if res.status_code != 201:
+            return http_error_response(res.status_code, res.text)
+        sample = res.json()
+        return success_response(
+            f"Recorded {sample.get('display_value', value)} for "
+            f"{instance.get('name')} at {sample.get('timestamp')} "
+            f"(sample ID: {sample.get('id')})",
+            "record_metric_value",
+            "Use list_objects(object_type='custom_metric_samples', "
+            f"filters={{'metric_instance': '{instance_id}'}}) to see its history.",
+        )
+    except ValueError as e:
+        return error_response(
+            "Invalid input", str(e), "Fix the input and retry.", retry_allowed=True
+        )
+    except Exception as e:
+        return f"Error in record_metric_value: {str(e)}"
