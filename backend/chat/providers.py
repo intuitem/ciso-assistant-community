@@ -923,7 +923,12 @@ def _current_settings() -> dict:
     except Exception as e:
         # A failed read is not a change: keep the working providers.
         logger.warning("chat_settings_load_failed", error=e)
-        return _cached_settings or _read_chat_settings(default_only=True)
+        with _cache_lock:
+            # Cold start: cache what is built from the defaults, so an outage does
+            # not rebuild the providers on every call.
+            if _cached_settings is None:
+                _cached_settings = _read_chat_settings(default_only=True)
+            return _cached_settings
     with _cache_lock:
         if settings != _cached_settings:
             clear_provider_cache()

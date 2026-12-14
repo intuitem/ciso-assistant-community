@@ -790,7 +790,7 @@ def test_unfinished_reasoning_is_not_an_answer():
 
 def _settings_store(monkeypatch, providers, saved):
     def read(default_only=False):
-        if saved.get("fail"):
+        if saved.get("fail") and not default_only:
             raise RuntimeError("database unavailable")
         return dict(saved)
 
@@ -829,6 +829,18 @@ def test_a_failed_settings_read_keeps_the_working_provider(monkeypatch):
     saved["fail"] = True
     assert providers._current_settings() == {"llm_provider": "openai_compatible"}
     assert providers._cached_llm is sentinel
+
+
+def test_a_cold_failed_read_still_caches_what_the_defaults_build(monkeypatch):
+    # An outage must not rebuild the providers (an ONNX session each) on every call.
+    from chat import providers
+
+    _settings_store(monkeypatch, providers, {"fail": True})
+    sentinel = object()
+    providers._publish("_cached_embedder", sentinel, providers._current_settings())
+
+    providers._current_settings()
+    assert providers._cached_embedder is sentinel
 
 
 def test_a_provider_built_from_old_settings_is_not_cached(monkeypatch):
