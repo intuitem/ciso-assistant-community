@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { pageTitle, frameworkReportFiltersOpen as filtersOpen } from '#lib/utils/stores.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { breadcrumbs } from '#lib/utils/breadcrumbs.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -608,7 +609,7 @@
 
 	let visibleFolderNodes = $derived(
 		domainQuery.trim()
-			? folderNodes.filter((n) => n.path.toLowerCase().includes(domainQuery.trim().toLowerCase()))
+			? folderNodes.filter((n) => foldAccents(n.path).includes(foldAccents(domainQuery)))
 			: folderNodes
 	);
 	let folderName = $derived(new Map(folderNodes.map((n) => [n.id, n.path])));

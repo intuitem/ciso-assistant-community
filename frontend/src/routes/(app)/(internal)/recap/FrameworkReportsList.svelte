@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	type UsedFramework = { id: string; name: string; compliance_assessments_count: number };
 	let { frameworks, error = false }: { frameworks: UsedFramework[]; error?: boolean } = $props();
@@ -7,7 +8,7 @@
 	let search = $state('');
 	let shown = $derived(
 		[...frameworks]
-			.filter((fw) => fw.name.toLowerCase().includes(search.trim().toLowerCase()))
+			.filter((fw) => foldAccents(fw.name).includes(foldAccents(search)))
 			.sort((a, b) => a.name.localeCompare(b.name))
 	);
 </script>

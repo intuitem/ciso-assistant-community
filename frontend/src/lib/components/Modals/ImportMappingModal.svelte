@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { getModalStore, type ModalStore } from './stores';
 
 	const modalStore: ModalStore = getModalStore();
@@ -96,7 +97,7 @@
 
 	const filteredAssets = $derived(
 		assetFilter
-			? assets.filter((a) => a.name.toLowerCase().includes(assetFilter.toLowerCase()))
+			? assets.filter((a) => foldAccents(a.name).includes(foldAccents(assetFilter)))
 			: assets
 	);
 

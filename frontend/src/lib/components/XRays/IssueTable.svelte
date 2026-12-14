@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { m } from '#paraglide/messages.js';
 	import { ISSUE_COLUMNS, formatCell, type Issue } from './utils';
 
@@ -27,10 +28,8 @@
 					const haystack = [
 						occurrence.name,
 						...columns.map((column) => formatCell(occurrence.object?.[column.key], column.kind))
-					]
-						.join(' ')
-						.toLowerCase();
-					return haystack.includes(search.trim().toLowerCase());
+					].join(' ');
+					return foldAccents(haystack).includes(foldAccents(search));
 				})
 	);
 

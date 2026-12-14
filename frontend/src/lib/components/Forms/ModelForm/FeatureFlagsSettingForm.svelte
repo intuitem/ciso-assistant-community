@@ -2,6 +2,7 @@
 	import type { SuperForm } from 'sveltekit-superforms';
 	import { m } from '#paraglide/messages.js';
 	import FeatureFlagGroupList from '#lib/components/Forms/FeatureFlagGroupList.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { page } from '$app/state';
 	import { getFeatureFlagGroups } from '#lib/utils/feature-flag-groups.js';
 
@@ -89,7 +90,7 @@
 
 	let query = $state('');
 
-	const normalizedQuery = $derived(query.trim().toLowerCase());
+	const normalizedQuery = $derived(foldAccents(query));
 
 	const filteredGroups = $derived(
 		normalizedQuery === ''
@@ -99,8 +100,8 @@
 						...group,
 						fields: group.fields.filter(
 							({ label, description }) =>
-								label.toLowerCase().includes(normalizedQuery) ||
-								(description ?? '').toLowerCase().includes(normalizedQuery)
+								foldAccents(label).includes(normalizedQuery) ||
+								foldAccents(description ?? '').includes(normalizedQuery)
 						)
 					}))
 					.filter((group) => group.fields.length > 0)

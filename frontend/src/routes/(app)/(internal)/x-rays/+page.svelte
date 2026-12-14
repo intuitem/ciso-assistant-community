@@ -3,6 +3,7 @@
 	import type { PageData } from './$types';
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import LoadingSpinner from '#lib/components/utils/LoadingSpinner.svelte';
 	import AssessmentIssues from '#lib/components/XRays/AssessmentIssues.svelte';
 	import IssueSections from '#lib/components/XRays/IssueSections.svelte';
@@ -86,11 +87,11 @@
 	};
 
 	const visibleFolders = (folders: any[]) => {
-		const needle = domainSearch.trim().toLowerCase();
+		const needle = foldAccents(domainSearch);
 		const kept = folders.filter(
 			(folder) =>
 				folderCounts(folder).some((count) => count > 0) &&
-				(needle === '' || folder.folder.name.toLowerCase().includes(needle))
+				(needle === '' || foldAccents(folder.folder.name).includes(needle))
 		);
 		return kept.sort((a, b) =>
 			sortBy === 'name'

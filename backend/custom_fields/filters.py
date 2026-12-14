@@ -1,6 +1,11 @@
+import operator
+from functools import reduce
+
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 from rest_framework.filters import BaseFilterBackend, SearchFilter
 
+from core.text_search import accent_regex
 from global_settings.utils import ff_is_enabled
 
 from .models import CustomFieldDefinition, CustomFieldValue, coerce_value
@@ -78,11 +83,22 @@ class CustomFieldFilterBackend(BaseFilterBackend):
         return coerce_value(definition.field_type, raw)
 
 
-class CustomFieldSearchFilter(SearchFilter):
-    """Extends DRF search to also match ``searchable`` custom text values.
+class AccentInsensitiveSearchFilter(SearchFilter):
+    """SearchFilter that ignores case and accents: each term matches via
+    ``__iregex`` against an accent-folding pattern, so "modele" finds "modèle".
+    """
 
-    The default model-field search and the custom-field search are OR-ed so an
-    object surfaces if either matches the term.
+    default_lookup = "iregex"
+
+    def get_search_terms(self, request):
+        return [accent_regex(term) for term in super().get_search_terms(request)]
+
+
+class CustomFieldSearchFilter(AccentInsensitiveSearchFilter):
+    """Extends the search to also match ``searchable`` custom text values.
+
+    The native-field search and the custom-field search are OR-ed so an object
+    surfaces if either matches the term.
 
     Native search is never penalised: the extra value scan runs only when there is
     a search term, the feature is enabled, and the model actually has at least one
@@ -91,8 +107,8 @@ class CustomFieldSearchFilter(SearchFilter):
 
     def filter_queryset(self, request, queryset, view):
         base = super().filter_queryset(request, queryset, view)
-        term = " ".join(self.get_search_terms(request)).strip()
-        if not term or not ff_is_enabled("custom_fields"):
+        patterns = self.get_search_terms(request)
+        if not patterns or not ff_is_enabled("custom_fields"):
             return base
         content_type = ContentType.objects.get_for_model(queryset.model)
         searchable = CustomFieldDefinition.objects.filter(
@@ -100,10 +116,14 @@ class CustomFieldSearchFilter(SearchFilter):
         )
         if not searchable.exists():
             return base
-        cf_ids = CustomFieldValue.objects.filter(
-            definition__in=searchable,
-            value_text__icontains=term,
-        ).values_list("object_id", flat=True)
+        term_match = reduce(
+            operator.and_, (Q(value_text__iregex=pattern) for pattern in patterns)
+        )
+        cf_ids = (
+            CustomFieldValue.objects.filter(definition__in=searchable)
+            .filter(term_match)
+            .values_list("object_id", flat=True)
+        )
         if not cf_ids.exists():
             return base
         return (base | queryset.filter(pk__in=cf_ids)).distinct()

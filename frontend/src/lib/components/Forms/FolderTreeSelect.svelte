@@ -4,6 +4,7 @@
 	import * as m from '#paraglide/messages.js';
 	import { page } from '$app/state';
 	import type { CacheLock } from '#lib/utils/types.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import FolderTreeNode, { type TreeNode } from '../FocusMode/FolderTreeNode.svelte';
 	import { keepOnlyEnclaveOf } from './folder-tree';
 
@@ -191,7 +192,7 @@
 	type SearchResult = { node: TreeNode; path: string[] };
 
 	const searchData = $derived.by(() => {
-		const q = debouncedQuery.trim().toLowerCase();
+		const q = foldAccents(debouncedQuery);
 		if (!q) return null;
 		const results: SearchResult[] = [];
 		function visit(n: TreeNode, ancestors: string[]) {
@@ -199,7 +200,7 @@
 			if (excluded.has(String(n.uuid))) return;
 			const selectable =
 				(!n.content_type || contentTypes.includes(n.content_type)) && n.writable !== false;
-			if (selectable && n.uuid && n.name.toLowerCase().includes(q)) {
+			if (selectable && n.uuid && foldAccents(n.name).includes(q)) {
 				results.push({ node: n, path: ancestors });
 			}
 			(n.children ?? []).forEach((c) => visit(c, [...ancestors, n.name]));

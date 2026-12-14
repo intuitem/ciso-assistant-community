@@ -9,6 +9,7 @@
 	import { getReferentialCatalog } from './referential-catalog';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	interface Props {
 		node: BuilderNode;
@@ -60,7 +61,7 @@
 
 	const pickable = $derived.by(() => {
 		const linked = new Set(current);
-		const term = search.trim().toLowerCase();
+		const term = foldAccents(search);
 		const entries: { item: ReferentialCatalogItem; source: ReferentialCatalogSource }[] = [];
 		for (const source of sources) {
 			for (const item of source[kind] ?? []) {
@@ -68,7 +69,7 @@
 				linked.add(item.urn); // same URN from two sources → list it once
 				if (
 					term &&
-					!`${item.ref_id ?? ''} ${item.name ?? ''} ${item.urn}`.toLowerCase().includes(term)
+					!foldAccents(`${item.ref_id ?? ''} ${item.name ?? ''} ${item.urn}`).includes(term)
 				) {
 					continue;
 				}

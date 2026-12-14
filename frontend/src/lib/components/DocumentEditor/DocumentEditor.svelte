@@ -2,6 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { onMount, onDestroy } from 'svelte';
 	import DiffViewer from '#lib/components/PolicyEditor/DiffViewer.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import DocumentReferencesPanel from './DocumentReferencesPanel.svelte';
 	import DocumentLinkModal from './DocumentLinkModal.svelte';
@@ -49,10 +50,10 @@
 	let templates: any[] = $state(data.templates || []);
 	let templateSearch = $state('');
 	let filteredTemplates = $derived.by(() => {
-		const q = templateSearch.trim().toLowerCase();
+		const q = foldAccents(templateSearch);
 		if (!q) return templates;
 		return templates.filter((t: any) =>
-			`${t.title ?? ''} ${t.description ?? ''} ${t.provider ?? ''}`.toLowerCase().includes(q)
+			foldAccents(`${t.title ?? ''} ${t.description ?? ''} ${t.provider ?? ''}`).includes(q)
 		);
 	});
 	// The container's type scopes the template picker to relevant templates.

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DonutChart from '#lib/components/Chart/DonutChart.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import RadarChart from '#lib/components/Chart/RadarChart.svelte';
 
 	import { goto } from '$app/navigation';
@@ -1084,7 +1085,7 @@
 					{:else}
 						{@const currentSelectionId = customDashboard?.id ?? ''}
 						{@const filteredDashboards = (dashboardsList ?? []).filter((d: any) =>
-							d.name.toLowerCase().includes(dashboardPickerSearch.toLowerCase())
+							foldAccents(d.name).includes(foldAccents(dashboardPickerSearch))
 						)}
 						<div class="space-y-4">
 							<!-- Unified picker: same popover whether or not a dashboard is selected. -->

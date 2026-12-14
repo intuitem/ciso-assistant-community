@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	export interface PaletteTechnique {
 		id: string;
@@ -32,11 +33,11 @@
 	let expandedLanes = $state(new Set<string>());
 	let expandedParents = $state(new Set<string>());
 
-	const needle = $derived(query.trim().toLowerCase());
+	const needle = $derived(foldAccents(query));
 
 	function matches(technique: PaletteTechnique): boolean {
 		if (!needle) return true;
-		return `${technique.ref_id} ${technique.name}`.toLowerCase().includes(needle);
+		return foldAccents(`${technique.ref_id} ${technique.name}`).includes(needle);
 	}
 
 	// a parent stays visible when only its sub-techniques match

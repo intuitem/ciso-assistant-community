@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import { defaults, superForm } from 'sveltekit-superforms';
@@ -166,8 +167,8 @@
 		};
 	});
 	const matchesQuery = (i: PrereadItem) => {
-		const q = query.trim().toLowerCase();
-		return !q || i.ref_id.toLowerCase().includes(q) || i.name.toLowerCase().includes(q);
+		const q = foldAccents(query);
+		return !q || foldAccents(i.ref_id).includes(q) || foldAccents(i.name).includes(q);
 	};
 	// Section counts ignore the section filter itself, so each chip says what it would show.
 	// Several requirements of a projected framework share one entry (4.2 a, 4.2 b).

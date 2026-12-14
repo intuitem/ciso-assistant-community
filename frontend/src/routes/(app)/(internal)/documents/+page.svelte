@@ -7,6 +7,7 @@
 		documentTypeIcon as typeIcon
 	} from '#lib/utils/documentTypes.js';
 	import ClassificationBadge from '#lib/components/ClassificationBadge.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { page } from '$app/state';
 	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import type { PageData } from './$types';
@@ -31,11 +32,11 @@
 	});
 
 	let filtered = $derived.by(() => {
-		const q = query.trim().toLowerCase();
+		const q = foldAccents(query);
 		return catalog.filter((c) => {
 			if (selectedTypes.size && !selectedTypes.has(c.document_type)) return false;
 			if (q) {
-				const hay = `${c.name ?? ''} ${c.folder?.str ?? ''}`.toLowerCase();
+				const hay = foldAccents(`${c.name ?? ''} ${c.folder?.str ?? ''}`);
 				if (!hay.includes(q)) return false;
 			}
 			return true;

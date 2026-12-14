@@ -4,14 +4,13 @@ Scoped with ``RoleAssignment.get_viewable_object_ids`` — the primitive
 ``BaseModelViewSet.get_queryset`` uses — applied before matching, never after.
 """
 
-import re
-import unicodedata
 from collections import Counter
 from functools import reduce
 from operator import and_, or_
 
 from automation.models import PostureAssessment
 from automation.workflows.models import Workflow
+from core.text_search import accent_regex, strip_accents
 from crq.models import (
     QuantitativeRiskHypothesis,
     QuantitativeRiskScenario,
@@ -198,34 +197,6 @@ SEARCHABLE_MODELS = [
 ]
 
 
-_ACCENT_MAP = {
-    "a": "[aàáâãäåæ]",
-    "e": "[eèéêë]",
-    "i": "[iìíîï]",
-    "o": "[oòóôõöø]",
-    "u": "[uùúûü]",
-    "c": "[cç]",
-    "n": "[nñ]",
-    "y": "[yýÿ]",
-    "s": "[sß]",
-}
-
-
-def _strip_accents(s: str) -> str:
-    return "".join(
-        c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn"
-    ).lower()
-
-
-def _accent_regex(word: str) -> str:
-    """Convert a word to a regex pattern that matches accented variants.
-
-    E.g. "referentiel" -> "r[eèéêë]f[eèéêë]r[eèéêë][nñ]t[iìíîï][eèéêë]l"
-    Works on both SQLite and PostgreSQL with __iregex.
-    """
-    return "".join(_ACCENT_MAP.get(c, re.escape(c)) for c in _strip_accents(word))
-
-
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
 def global_search(request):
@@ -302,12 +273,12 @@ def global_search(request):
 
             word_filters = []
             for word in words:
-                pattern = _accent_regex(word)
+                pattern = accent_regex(word)
                 word_q = Q()
                 for field in searchable:
                     word_q |= Q(**{f"{field}__iregex": pattern})
                 if len(word) >= 3:
-                    prefix_pattern = rf"(^|\W){_accent_regex(word[:3])}"
+                    prefix_pattern = rf"(^|\W){accent_regex(word[:3])}"
                     word_q |= Q(name__iregex=prefix_pattern)
                     if has_ref_id:
                         word_q |= Q(ref_id__iregex=prefix_pattern)
@@ -324,9 +295,7 @@ def global_search(request):
             if model_class is DocumentContainer:
                 content_q = Q()
                 for word in words:
-                    content_q |= Q(
-                        current_revision__content__iregex=_accent_regex(word)
-                    )
+                    content_q |= Q(current_revision__content__iregex=accent_regex(word))
                 qs = qs.annotate(
                     content_hit=Exists(
                         ManagedDocument.objects.filter(
@@ -392,13 +361,13 @@ def global_search(request):
         if candidates or len(words) == 1:
             break
 
-    query_norm = _strip_accents(query)
+    query_norm = strip_accents(query)
 
     # Score and rank with rapidfuzz
     for candidate in candidates:
-        name_norm = _strip_accents(candidate["name"])
-        ref_norm = _strip_accents(candidate["ref_id"])
-        desc_norm = _strip_accents(candidate["description"])
+        name_norm = strip_accents(candidate["name"])
+        ref_norm = strip_accents(candidate["ref_id"])
+        desc_norm = strip_accents(candidate["description"])
 
         # Fuzzy scores (on normalized strings for accent-insensitive comparison)
         name_score = fuzz.WRatio(query_norm, name_norm)

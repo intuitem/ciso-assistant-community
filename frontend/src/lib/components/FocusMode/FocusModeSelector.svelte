@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { focusMode, setFocusMode, clearFocusMode } from '#lib/utils/stores.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { refreshAll } from '$app/navigation';
 	import * as m from '#paraglide/messages.js';
 	import FolderTreeNode, { type TreeNode } from './FolderTreeNode.svelte';
@@ -31,11 +32,11 @@
 	// O(N) DFS: collects all directly-matching nodes with their ancestor paths
 	type SearchResult = { node: TreeNode; path: string[] };
 	const searchData = $derived.by(() => {
-		const q = debouncedQuery.trim().toLowerCase();
+		const q = foldAccents(debouncedQuery);
 		if (!q) return null;
 		const results: SearchResult[] = [];
 		function visit(n: TreeNode, ancestors: string[]) {
-			if (n.name.toLowerCase().includes(q) && n.uuid) {
+			if (foldAccents(n.name).includes(q) && n.uuid) {
 				results.push({ node: n, path: ancestors });
 			}
 			(n.children ?? []).forEach((c) => visit(c, [...ancestors, n.name]));

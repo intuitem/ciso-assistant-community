@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { m } from '#paraglide/messages.js';
 	import type { PageData } from './$types';
 
@@ -7,10 +8,9 @@
 	let query = $state('');
 	const audits = $derived(
 		data.audits.filter((a: any) =>
-			[a.name, a.framework, a.folder?.str, a.perimeter?.str]
-				.join(' ')
-				.toLowerCase()
-				.includes(query.trim().toLowerCase())
+			foldAccents([a.name, a.framework, a.folder?.str, a.perimeter?.str].join(' ')).includes(
+				foldAccents(query)
+			)
 		)
 	);
 </script>

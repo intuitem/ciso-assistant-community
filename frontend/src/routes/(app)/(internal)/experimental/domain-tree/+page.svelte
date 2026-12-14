@@ -5,6 +5,7 @@
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { z } from 'zod';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import RingGlyph from '#lib/components/DataViz/RingTree/RingGlyph.svelte';
 	import { pageTitle } from '#lib/utils/stores.js';
 	import { complianceResultColorMap } from '#lib/utils/constants.js';
@@ -210,9 +211,9 @@
 	);
 
 	const matches = $derived.by(() => {
-		const q = query.trim().toLowerCase();
+		const q = foldAccents(query);
 		if (q.length < 2) return [];
-		return nodes.filter((n) => n.viewable && n.name.toLowerCase().includes(q)).slice(0, 8);
+		return nodes.filter((n) => n.viewable && foldAccents(n.name).includes(q)).slice(0, 8);
 	});
 
 	const fmt = formatPercent;

@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	export interface MatrixColumn {
 		id: string;
@@ -74,8 +75,8 @@
 
 	// a parent stays when only its sub-techniques match
 	function matchesSelf(cell: MatrixCell): boolean {
-		const needle = query.trim().toLowerCase();
-		if (needle && !`${cell.ref_id ?? ''} ${cell.name}`.toLowerCase().includes(needle)) return false;
+		const needle = foldAccents(query);
+		if (needle && !foldAccents(`${cell.ref_id ?? ''} ${cell.name}`).includes(needle)) return false;
 		for (const [dimension, group] of Object.entries(facetsByDimension)) {
 			const selected = group.filter((facet) => activeFacets.includes(facet.ref_id));
 			if (!selected.length) continue;

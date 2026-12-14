@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	interface PaletteItem {
 		type: string;
@@ -93,7 +94,7 @@
 				...group,
 				// Group name included so "ai" finds Extract/Generate.
 				items: group.items.filter((item) =>
-					`${item.label} ${group.label}`.toLowerCase().includes(nodeSearch.trim().toLowerCase())
+					foldAccents(`${item.label} ${group.label}`).includes(foldAccents(nodeSearch))
 				)
 			}))
 			.filter((group) => group.items.length > 0)

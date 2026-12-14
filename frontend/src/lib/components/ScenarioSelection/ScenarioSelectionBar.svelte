@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { breadcrumbs } from '#lib/utils/breadcrumbs.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { FILTER_LABELS, filterLabel, optionLabel as labelFor } from './labels';
 	import RelatedFilterOptions from './RelatedFilterOptions.svelte';
 	import {
@@ -125,10 +126,10 @@
 	}
 
 	function matchingOptions(name: SelectionFilter): FacetOption[] {
-		const q = query.trim().toLowerCase();
+		const q = foldAccents(query);
 		if (!q) return options(name);
 		return options(name).filter((o) =>
-			(o.label ?? optionLabel(name, o.value)).toLowerCase().includes(q)
+			foldAccents(o.label ?? optionLabel(name, o.value)).includes(q)
 		);
 	}
 

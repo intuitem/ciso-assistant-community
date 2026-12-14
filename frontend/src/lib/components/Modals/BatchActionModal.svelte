@@ -2,6 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore, type ModalStore } from './stores';
 	import { safeTranslate, unsafeTranslate } from '#lib/utils/i18n.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import { fetchAllPages } from '#lib/utils/pagination.js';
 	import { onMount } from 'svelte';
 
@@ -59,9 +60,7 @@
 
 	const filteredOptions = $derived(
 		searchQuery.trim()
-			? options.filter((o) =>
-					translateOption(o).toLowerCase().includes(searchQuery.trim().toLowerCase())
-				)
+			? options.filter((o) => foldAccents(translateOption(o)).includes(foldAccents(searchQuery)))
 			: options
 	);
 

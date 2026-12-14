@@ -154,7 +154,11 @@ from core.domain_quality_checks import (
     object_xrays,
 )
 from rest_framework import filters, generics, permissions, serializers, status, viewsets
-from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from custom_fields.filters import (
+    AccentInsensitiveSearchFilter,
+    CustomFieldFilterBackend,
+    CustomFieldSearchFilter,
+)
 from django.utils.translation import gettext_lazy as _, get_language
 from rest_framework.decorators import (
     action,
@@ -1510,7 +1514,7 @@ class SparseFieldsMixin:
 class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewSet):
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        AccentInsensitiveSearchFilter,
         SmartOrderingFilter,
     ]
     ordering = ["created_at"]
@@ -3066,7 +3070,7 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     model = Asset
     filterset_class = AssetFilter
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is AccentInsensitiveSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     search_fields = ["name", "description", "ref_id", "folder__name"]
@@ -6671,7 +6675,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     model = AppliedControl
     filterset_class = AppliedControlFilterSet
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is AccentInsensitiveSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     search_fields = ["name", "description", "ref_id"]
@@ -8014,7 +8018,7 @@ class ActionPlanList(MaskedListMixin, generics.ListAPIView):
 
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        AccentInsensitiveSearchFilter,
         SmartOrderingFilter,
     ]
     ordering_fields = "__all__"
@@ -8314,7 +8318,7 @@ class UserRolesOnFolderList(generics.ListAPIView):
 
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        AccentInsensitiveSearchFilter,
         SmartOrderingFilter,
     ]
     # The serialized fields only: sorting on a full-view field (`is_superuser`,
@@ -8431,7 +8435,7 @@ class ComplianceAssessmentEvidenceList(MaskedListMixin, generics.ListAPIView):
 
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        AccentInsensitiveSearchFilter,
         SmartOrderingFilter,
     ]
 
@@ -20163,7 +20167,7 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
     }
     search_fields = ["name", "description", "ref_id"]
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is AccentInsensitiveSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
 
@@ -23286,7 +23290,7 @@ class TaskNodeEvidenceList(MaskedListMixin, generics.ListAPIView):
 
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        AccentInsensitiveSearchFilter,
         SmartOrderingFilter,
     ]
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 
 	interface ElementaryActionItem {
 		id: string;
@@ -48,8 +49,7 @@
 		for (const ea of elementaryActions) {
 			const stage = getStageNumber(ea.attack_stage);
 			if (!groups[stage]) groups[stage] = [];
-			const matchesSearch =
-				!searchQuery || ea.name.toLowerCase().includes(searchQuery.toLowerCase());
+			const matchesSearch = !searchQuery || foldAccents(ea.name).includes(foldAccents(searchQuery));
 			if (matchesSearch) {
 				groups[stage].push(ea);
 			}

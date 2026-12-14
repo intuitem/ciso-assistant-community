@@ -289,6 +289,15 @@ export function normalizeSearchString(str: string): string {
 		.trim();
 }
 
+/** Case- and accent-insensitive fold for search matching, keeping punctuation
+ * so list filters match the backend search and the Cmd-K palette. */
+export function foldAccents(str: string): string {
+	return str
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLocaleLowerCase();
+}
+
 export function isQuestionVisible(
 	question: any,
 	answers: any,

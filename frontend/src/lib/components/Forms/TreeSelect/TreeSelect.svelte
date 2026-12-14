@@ -3,6 +3,7 @@
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import * as m from '#paraglide/messages.js';
 	import type { CacheLock } from '#lib/utils/types.js';
+	import { foldAccents } from '#lib/utils/helpers.js';
 	import TreeSelectNode, { type TreeSelectItem } from './TreeSelectNode.svelte';
 
 	interface Props {
@@ -92,11 +93,11 @@
 	type SearchResult = { node: TreeSelectItem; path: string[] };
 
 	const searchData = $derived.by(() => {
-		const q = debouncedQuery.trim().toLowerCase();
+		const q = foldAccents(debouncedQuery);
 		if (!q) return null;
 		const results: SearchResult[] = [];
 		function visit(n: TreeSelectItem, ancestors: string[]) {
-			if (n.selectable && n.label.toLowerCase().includes(q)) {
+			if (n.selectable && foldAccents(n.label).includes(q)) {
 				results.push({ node: n, path: ancestors });
 			}
 			(n.children ?? []).forEach((c) => visit(c, [...ancestors, n.label]));
