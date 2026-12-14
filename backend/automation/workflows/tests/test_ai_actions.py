@@ -730,7 +730,7 @@ class TestAiFencingPostedResults:
         codes = self.looped("{{item}}")
         assert "action_update_ai_value_on_fenced_field" not in codes
 
-    def over_ai_rows(self, body_results, collect=None):
+    def over_ai_rows(self, body_results, collect=None, body=None):
         # The loop walks the model's own list: each `item` is one of its rows.
         workflow = Workflow.objects.create(
             name="Fencing AI rows", folder=Folder.get_root_folder()
@@ -763,7 +763,7 @@ class TestAiFencingPostedResults:
         post_each = node(
             "action",
             ref="post_each",
-            action_config={**post_config, "results": body_results},
+            action_config=body or {**post_config, "results": body_results},
         )
         post_all = node(
             "action",
@@ -794,6 +794,26 @@ class TestAiFencingPostedResults:
             for node_id, code in errors
             if code == "action_update_ai_value_on_fenced_field"
         }
+
+    def upsert_in_body(self, items):
+        return self.fenced(
+            self.over_ai_rows(
+                None,
+                body={
+                    "type": "upsert_objects",
+                    "model": "vulnerability",
+                    "items": items,
+                    "fields": {"name": "{{item.name}}", "status": "{{item.status}}"},
+                },
+            )
+        )
+
+    def test_an_upsert_row_shadows_the_ai_loop_item(self):
+        # Inside the upsert, `item` is its own literal row, not the loop's.
+        assert not self.upsert_in_body('[{"name": "Scanner", "status": "open"}]')
+
+    def test_an_upsert_over_the_ai_loop_item_stays_fenced(self):
+        assert len(self.upsert_in_body("{{item.rows}}")) == 1
 
     def test_rows_of_an_ai_list_cannot_be_posted_in_the_loop_body(self):
         errors = self.over_ai_rows(

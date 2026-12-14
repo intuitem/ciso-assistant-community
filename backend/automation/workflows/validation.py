@@ -803,11 +803,16 @@ def _validate_ai_value_fencing(node, ai_refs, ai_variables):
     items_from_ai = action_type == "upsert_objects" and _ai_sources_in(
         config.get("items"), ai_refs, ai_variables
     )
+    # upsert_objects renders `fields` with its own row as `item`, shadowing any
+    # outer loop's: that row is AI only when `items` is.
+    field_variables = (
+        ai_variables - {"item"} if action_type == "upsert_objects" else ai_variables
+    )
     errors = []
     for key, value in sorted((config.get("fields") or {}).items()):
         if key not in fields or fenced(key) is None:
             continue
-        sources = _ai_sources_in(value, ai_refs, ai_variables)
+        sources = _ai_sources_in(value, ai_refs, field_variables)
         if items_from_ai:
             sources |= {
                 path for path in _template_paths(value) if path.split(".")[0] == "item"
