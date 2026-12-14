@@ -73,8 +73,6 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         "assets",
         "classification",
         "filtering_labels",
-        "status",
-        "authors",
     ]
 
     model = EbiosRMStudy

@@ -401,7 +401,6 @@ export const FILTER_KEYS = new Set([
 	'result',
 	'risk',
 	'risk_assessment',
-	'risk_assessments',
 	'risk_level',
 	'risk_origin',
 	'risk_stage',

@@ -2242,7 +2242,6 @@ export const listViewFields = {
 			is_assigned: IS_ASSIGNED_FILTER,
 			owner: OWNER_FILTER,
 			linked_models: APPLIED_CONTROL_LINKED_MODELS_FILTER,
-			risk_assessments: RISK_ASSESSMENT_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -3239,11 +3238,9 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			classification: CLASSIFICATION_FILTER,
-			status: {
-				...RISK_ASSESSMENT_STATUS_FILTER,
-				props: { ...RISK_ASSESSMENT_STATUS_FILTER.props, enableDoubleDash: false }
-			},
-			authors: AUTHOR_FILTER,
+			category: ORGANISATION_ISSUE_CATEGORY_FILTER,
+			origin: ORGANISATION_ISSUE_ORIGIN_FILTER,
+			status: ORGANISATION_ISSUE_STATUS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER,
 			filtering_labels: LABELS_FILTER
