@@ -534,6 +534,54 @@ class TestUserPrivilegeEscalationGuards:
         target.refresh_from_db()
         assert not target.user_groups.exists()
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_user_manager_creates_with_the_default_pat_setting_only(
+        self, escalation_env, default
+    ):
+        from global_settings.models import GlobalSettings
+
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {**(settings.value or {}), "default_can_use_pat": default}
+        settings.save()
+
+        def create(email, can_use_pat):
+            return escalation_env.manager_client.post(
+                reverse("users-list"),
+                {"email": email, "can_use_pat": can_use_pat},
+                format="json",
+            )
+
+        refused = create("pat.other@tests.com", not default)
+        assert refused.status_code == status.HTTP_403_FORBIDDEN
+        assert not User.objects.filter(email="pat.other@tests.com").exists()
+
+        accepted = create("pat.default@tests.com", default)
+        assert accepted.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.default@tests.com").can_use_pat is default
+
+    @pytest.mark.parametrize("default", [True, False])
+    def test_user_created_without_the_pat_flag_gets_the_default(
+        self, escalation_env, default
+    ):
+        from global_settings.models import GlobalSettings
+
+        settings, _ = GlobalSettings.objects.get_or_create(name="general")
+        settings.value = {**(settings.value or {}), "default_can_use_pat": default}
+        settings.save()
+
+        by_manager = escalation_env.manager_client.post(
+            reverse("users-list"), {"email": "pat.omitted@tests.com"}, format="json"
+        )
+        by_admin = escalation_env.admin_client.post(
+            reverse("users-list"), {"email": "pat.admin@tests.com"}, format="json"
+        )
+
+        assert by_manager.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.omitted@tests.com").can_use_pat is default
+        # one rule for everyone, so an import run by an administrator follows it too
+        assert by_admin.status_code == status.HTTP_201_CREATED
+        assert User.objects.get(email="pat.admin@tests.com").can_use_pat is default
+
     def test_user_manager_cannot_grant_groups_on_create(self, escalation_env):
         env = escalation_env
 
@@ -1591,6 +1639,194 @@ class TestBatchActionGuards:
         # same revocation as unticking the box on the user form
         assert not Token.objects.filter(user=users[0]).exists()
 
+    def test_admin_batch_turns_off_pat_and_revokes_them(self, escalation_env):
+        from datetime import timedelta
+
+        from knox.models import AuthToken
+
+        from iam.models import PersonalAccessToken
+
+        target = User.objects.create_user("batch.pat@tests.com", is_published=True)
+        token, _ = AuthToken.objects.create(user=target, expiry=timedelta(days=1))
+        PersonalAccessToken.objects.create(auth_token=token, name="pat")
+
+        off = escalation_env.admin_client.post(
+            reverse("users-batch-action"),
+            {
+                "action": "change_field",
+                "ids": [str(target.id)],
+                "field": "can_use_pat",
+                "value": "false",
+            },
+            format="json",
+        )
+
+        assert len(off.json()["succeeded"]) == 1
+        target.refresh_from_db()
+        assert target.can_use_pat is False
+        assert not AuthToken.objects.filter(user=target).exists()
+
+
+@pytest.fixture
+def tp_guard_env(escalation_env):
+    """A third-party user holding a respondent group on an enclave, plus a second
+    respondent group to repair with."""
+
+    def respondents(name):
+        enclave = Folder.objects.create(
+            content_type=Folder.ContentType.ENCLAVE,
+            name=name,
+            parent_folder=Folder.get_root_folder(),
+        )
+        return UserGroup.objects.create(name="BI-UG-TPR", folder=enclave, builtin=True)
+
+    user = User.objects.create_user(
+        "vendor@tests.com",
+        is_third_party=True,
+        keep_local_login=True,
+        is_published=True,
+    )
+    held = respondents("vendor workspace")
+    user.user_groups.add(held)
+    return SimpleNamespace(
+        user=user,
+        held=held,
+        other=respondents("other workspace"),
+        **vars(escalation_env),
+    )
+
+
+@pytest.mark.django_db
+class TestThirdPartyUserGuards:
+    """Even an administrator cannot give a third party internal rights."""
+
+    def _patch(self, env, data):
+        return env.admin_client.patch(
+            reverse("users-detail", args=[env.user.id]), data, format="json"
+        )
+
+    def test_custom_group_named_like_a_respondent_group_refused(self, tp_guard_env):
+        lookalike = UserGroup.objects.create(
+            name="BI-UG-TPR", folder=tp_guard_env.reader_group.folder
+        )
+        by_user = self._patch(
+            tp_guard_env,
+            {"user_groups": [str(tp_guard_env.held.id), str(lookalike.id)]},
+        )
+        by_group = tp_guard_env.admin_client.post(
+            reverse("user-groups-add-members", args=[lookalike.id]),
+            {"users": [str(tp_guard_env.user.id)]},
+            format="json",
+        )
+        assert by_user.status_code == status.HTTP_403_FORBIDDEN
+        assert by_group.status_code == status.HTTP_403_FORBIDDEN
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.held}
+
+    def test_third_party_status_cannot_be_changed(self, tp_guard_env):
+        env = tp_guard_env
+        internal = User.objects.create_user("insider@tests.com")
+        internal.user_groups.add(env.reader_group)
+
+        def patch(user, value):
+            return env.admin_client.patch(
+                reverse("users-detail", args=[user.id]),
+                {"is_third_party": value},
+                format="json",
+            )
+
+        assert patch(internal, True).status_code == status.HTTP_403_FORBIDDEN
+        assert patch(env.user, False).status_code == status.HTTP_403_FORBIDDEN
+        created = env.admin_client.post(
+            reverse("users-list"),
+            {"email": "new.vendor@tests.com", "is_third_party": True},
+            format="json",
+        )
+        assert created.status_code == status.HTTP_403_FORBIDDEN
+        # echoing the current value back stays valid
+        assert patch(internal, False).status_code == status.HTTP_200_OK
+        assert patch(env.user, True).status_code == status.HTTP_200_OK
+
+        internal.refresh_from_db()
+        env.user.refresh_from_db()
+        assert internal.is_third_party is False
+        assert env.user.is_third_party is True
+        assert not User.objects.filter(email="new.vendor@tests.com").exists()
+
+    def test_internal_group_refused(self, tp_guard_env):
+        response = self._patch(
+            tp_guard_env,
+            {
+                "user_groups": [
+                    str(tp_guard_env.held.id),
+                    str(tp_guard_env.reader_group.id),
+                ]
+            },
+        )
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.held}
+
+    def test_respondent_groups_can_be_added_and_removed(self, tp_guard_env):
+        response = self._patch(
+            tp_guard_env, {"user_groups": [str(tp_guard_env.other.id)]}
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert set(tp_guard_env.user.user_groups.all()) == {tp_guard_env.other}
+
+    def test_add_members_picker_offers_a_third_party_to_respondent_groups_only(
+        self, tp_guard_env
+    ):
+        def offered(group):
+            response = tp_guard_env.admin_client.get(
+                reverse("users-autocomplete"), {"exclude_user_groups": str(group.id)}
+            )
+            rows = (
+                response.data["results"]
+                if isinstance(response.data, dict)
+                else response.data
+            )
+            return tp_guard_env.user.email in [r["email"] for r in rows]
+
+        assert not offered(tp_guard_env.reader_group)
+        assert offered(tp_guard_env.other)
+
+    def test_add_members_refuses_a_third_party_in_an_internal_group(self, tp_guard_env):
+        def add_to(group):
+            return tp_guard_env.admin_client.post(
+                reverse("user-groups-add-members", args=[group.id]),
+                {"users": [str(tp_guard_env.user.id)]},
+                format="json",
+            )
+
+        assert (
+            add_to(tp_guard_env.reader_group).status_code == status.HTTP_403_FORBIDDEN
+        )
+        assert add_to(tp_guard_env.other).status_code == status.HTTP_200_OK
+        assert set(tp_guard_env.user.user_groups.all()) == {
+            tp_guard_env.held,
+            tp_guard_env.other,
+        }
+
+    def test_local_login_stays_a_choice(self, tp_guard_env):
+        # an SSO-only third party is a possible configuration
+        response = self._patch(tp_guard_env, {"keep_local_login": False})
+        assert response.status_code == status.HTTP_200_OK
+        tp_guard_env.user.refresh_from_db()
+        assert tp_guard_env.user.keep_local_login is False
+
+    def test_internal_user_is_unaffected(self, tp_guard_env):
+        target = User.objects.create_user(
+            "internal@tests.com", keep_local_login=True, is_published=True
+        )
+        response = tp_guard_env.admin_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {
+                "user_groups": [str(tp_guard_env.reader_group.id)],
+                "keep_local_login": False,
+            },
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+
 
 @pytest.mark.django_db
 class TestLastAdminWriteTimeRecheck:
@@ -1906,6 +2142,8 @@ class TestUserFullView:
         "has_mfa_enabled",
         "expiry_date",
         "keep_local_login",
+        "can_connect_apps",
+        "can_use_pat",
         "is_scim_managed",
         "is_jit_provisioned",
         "observation",

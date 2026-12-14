@@ -839,7 +839,8 @@ class TestVisibilityExpression:
 # ---------------------------------------------------------------------------
 # TestCelTrigger
 # ---------------------------------------------------------------------------
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
+@pytest.mark.usefixtures("autocommit_hooks")
 class TestCelTrigger:
     def test_trigger_fires_on_score_change(self, cel_setup):
         ra1 = cel_setup["ra1"]

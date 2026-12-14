@@ -138,6 +138,19 @@ class TestSCIMOwnershipInvariant:
         # DELETE-addressable
         assert client.delete(f"{USERS_URL}/{uid}").status_code == 204
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_created_user_gets_the_default_pat_setting(
+        self, enable_idp_groups, default
+    ):
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        resp = _scim_client().post(
+            USERS_URL, data={"userName": "pushed@tests.com"}, format="json"
+        )
+        assert resp.status_code == 201
+        assert User.objects.get(email="pushed@tests.com").can_use_pat is default
+
     def test_create_refuses_to_adopt_an_admin(self, enable_idp_groups):
         admin = User.objects.create_user("boss@tests.com")
         _admin_group().user_set.add(admin)

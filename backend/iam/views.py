@@ -141,7 +141,12 @@ class PersonalAccessTokenViewSet(views.APIView):
         return Response(data)
 
     def post(self, request, format=None):
-        if request.user.is_third_party:
+        # A service account signs in with its client credentials or a federated
+        # identity only: a personal access token would outlive a secret rotation.
+        if (
+            request.user.is_third_party
+            or ServiceAccount.objects.filter(user=request.user).exists()
+        ):
             return Response(
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -168,8 +173,19 @@ class PersonalAccessTokenViewSet(views.APIView):
                     {"error": "errorMaxPatAmountExceeded"},
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        instance, token = self.create_token(timedelta(days=int(expiry_days)))
-        pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
+        with transaction.atomic():
+            # the row lock orders this against a disable, whose revocation then sees the new token
+            if (
+                not User.objects.select_for_update()
+                .filter(pk=request.user.pk, can_use_pat=True)
+                .exists()
+            ):
+                return Response(
+                    {"error": "errorPatNotAllowed"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            instance, token = self.create_token(timedelta(days=int(expiry_days)))
+            pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
         return self.get_post_response(request, token, pat.name, pat.auth_token)
 
     def get(self, request, *args, **kwargs):
@@ -277,6 +293,7 @@ class CurrentUserView(views.APIView):
             "is_local": request.user.is_local,
             "is_sso": request.user.is_sso,
             "can_connect_apps": request.user.can_connect_apps,
+            "can_use_pat": request.user.can_use_pat,
             "accessible_domains": [str(f) for f in accessible_domains],
             "permission_sets": permission_sets,
             "domain_permissions": domain_permissions,

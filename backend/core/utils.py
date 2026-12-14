@@ -205,6 +205,7 @@ _CURRENCY_FORMAT = {
     "NOK": ("after", True),
     "DKK": ("after", True),
     "PLN": ("after", True),
+    "₴": ("after", True),
     "XPF": ("after", True),
 }
 
@@ -313,6 +314,14 @@ class UserGroupCodename(Enum):
 
     def __str__(self) -> str:
         return self.value
+
+
+def is_third_party_respondent_group(group) -> bool:
+    """The only kind of user group a third-party user may join. Builtin too: the
+    name alone can be given to a custom group."""
+    return (
+        group.builtin and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+    )
 
 
 # Translations for builtin role names, following the library localization pattern.
