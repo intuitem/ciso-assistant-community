@@ -3237,9 +3237,10 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			classification: CLASSIFICATION_FILTER,
-			category: ORGANISATION_ISSUE_CATEGORY_FILTER,
-			origin: ORGANISATION_ISSUE_ORIGIN_FILTER,
-			status: ORGANISATION_ISSUE_STATUS_FILTER,
+			status: RISK_ASSESSMENT_STATUS_FILTER,
+			authors: AUTHOR_FILTER,
+			due_date: dateFilter('due_date'),
+			eta: dateFilter('eta'),
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER,
 			filtering_labels: LABELS_FILTER

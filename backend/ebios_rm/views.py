@@ -10,6 +10,7 @@ from core.serializers import RiskMatrixReadSerializer
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
     GenericFilterSet,
+    NullableChoiceFilter,
     SmartOrderingFilter,
     actor_prefetch,
     check_folder_add_permission,
@@ -63,17 +64,29 @@ class BaseModelViewSet(AbstractBaseModelViewSet):
     serializers_module = "ebios_rm.serializers"
 
 
+class EbiosRMStudyFilterSet(GenericFilterSet):
+    status = NullableChoiceFilter(choices=EbiosRMStudy.Status.choices)
+
+    class Meta:
+        model = EbiosRMStudy
+        fields = [
+            "folder",
+            "assets",
+            "classification",
+            "filtering_labels",
+            "status",
+            "authors",
+            "due_date",
+            "eta",
+        ]
+
+
 class EbiosRMStudyViewSet(BaseModelViewSet):
     """
     API endpoint that allows ebios rm studies to be viewed or edited.
     """
 
-    filterset_fields = [
-        "folder",
-        "assets",
-        "classification",
-        "filtering_labels",
-    ]
+    filterset_class = EbiosRMStudyFilterSet
 
     model = EbiosRMStudy
 
