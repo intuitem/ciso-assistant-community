@@ -189,7 +189,7 @@ objects:
             description: "Un prestataire TIC tiers critique subit une panne ou une brèche, perturbant les services financiers et déclenchant les obligations de notification d'incident DORA."
           hu:
             name: "Harmadik fél IKT-szolgáltató működési zavara"
-            description: "Egy kritikus harmadik fél IKT-szolgáltatót leállás vagy behatolás ér, ami megzavarja a pénzügyi szolgáltatásokat, és a DORA alapján az IKT-vonatkozású események bejelentésére irányuló kötelezettségeket von maga után."
+            description: "Egy kritikus harmadik fél IKT-szolgáltatót leállás vagy behatolás ér, ami megzavarja a pénzügyi szolgáltatásokat, és a DORA alapján az IKT-vonatkozású incidensek bejelentésére irányuló kötelezettségeket von maga után."
       - type: risk_scenario
         name: "Ransomware on core financial system"
         description: "Ransomware encrypts the core banking or trading platform, halting financial operations."
@@ -334,7 +334,7 @@ objects:
               description: "Définissez vos critères de classification des incidents TIC et votre processus de signalement — DORA exige une notification initiale sous 4 heures pour les incidents majeurs"
             hu:
               title: "Az incidensek osztályozásának és bejelentésének kialakítása"
-              description: "Határozza meg az IKT-vonatkozású események osztályozási kritériumait és a bejelentési folyamatot – a DORA a jelentős IKT-vonatkozású eseményekről 4 órán belül kezdeti értesítést ír elő"
+              description: "Határozza meg az IKT-vonatkozású incidensek osztályozási kritériumait és a bejelentési folyamatot – a DORA a jelentős IKT-vonatkozású incidensekről 4 órán belül kezdeti értesítést ír elő"
         - key: resilience_testing
           title: "Plan resilience testing"
           description: "Define your digital operational resilience testing programme, including threat-led penetration testing (TLPT) if applicable"
