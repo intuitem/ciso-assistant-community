@@ -534,7 +534,6 @@
 				deleteForm={data.scenarioDeleteForm}
 				model={getModelInfo('risk-scenarios')}
 				URLModel="risk-scenarios"
-				search={false}
 				tableFilters={{}}
 				baseEndpoint="/risk-scenarios?risk_assessment={risk_assessment.id}"
 				extraParams={selectionListFilters(selection?.filters).toString()}
