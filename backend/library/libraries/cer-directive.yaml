@@ -14,7 +14,7 @@ description: Entity-facing obligations from Chapter III of Directive (EU) 2022/2
   paragraphs within the core articles, and competent-authority follow-up duties (15.3,
   15.4) are included as non-assessable context.
 copyright: European Union law
-version: 3
+version: 4
 publication_date: 2026-05-08
 provider: EU
 packager: intuitem
@@ -33,9 +33,25 @@ translations:
       \ permissifs (12.2.sp2, 13.1, 14.1, 14.2) ainsi que les devoirs de suivi de\
       \ l\u2019autorit\xE9 comp\xE9tente (15.3, 15.4) sont inclus \xE0 titre informatif\
       \ (non \xE9valuables)."
+  hu:
+    name: "CER-ir\xE1nyelv (a kritikus szervezetek rezilienci\xE1ja)"
+    description: "A kritikus szervezetek rezilienci\xE1j\xE1r\xF3l \xE9s a 2008/114/EK\
+      \ tan\xE1csi ir\xE1nyelv hat\xE1lyon k\xEDv\xFCl helyez\xE9s\xE9r\u0151l sz\xF3\
+      l\xF3, 2022. december 14-i (EU) 2022/2557 eur\xF3pai parlamenti \xE9s tan\xE1\
+      csi ir\xE1nyelv III. fejezet\xE9nek a szervezetekre vonatkoz\xF3 k\xF6telezetts\xE9\
+      gei. A 12\u201317. cikket fedi le. A f\u0151 hat\xF3k\xF6rt a kock\xE1zat\xE9\
+      rt\xE9kel\xE9s (12. cikk), a reziliencia-int\xE9zked\xE9sek (13. cikk) \xE9\
+      s az esem\xE9nyekre vonatkoz\xF3 \xE9rtes\xEDt\xE9s (15. cikk) alkotja; a 14.\
+      \ cikk (h\xE1tt\xE9rellen\u0151rz\xE9sek) is szerepel, de abb\xF3l csak az \xE9\
+      rdemi tartalmi k\xF6vetelm\xE9nyek \xE9rt\xE9kelhet\u0151k. A 16. cikk (szabv\xE1\
+      nyok) \xE9s a 17. cikk (k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151s\xE9g\u0171\
+      \ kritikus szervezetek), a f\u0151 cikkeken bel\xFCli keretjelleg\u0171 \xE9\
+      s lehet\u0151s\xE9get ad\xF3 bekezd\xE9sek, valamint az illet\xE9kes hat\xF3\
+      s\xE1g ut\xE1nk\xF6vet\xE9si feladatai (15.3, 15.4) nem \xE9rt\xE9kelhet\u0151\
+      , t\xE1j\xE9koztat\xF3 elemk\xE9nt szerepelnek."
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:cer-directive
+  frameworks:
+  - urn: urn:intuitem:risk:framework:cer-directive
     ref_id: CER-directive
     name: CER directive (Critical Entities Resilience)
     description: 'Entity-facing obligations from Chapter III of Directive (EU) 2022/2557
@@ -63,6 +79,23 @@ objects:
           \ 13.1, 14.1, 14.2) ainsi que les devoirs de suivi de l\u2019autorit\xE9\
           \ comp\xE9tente (15.3, 15.4) sont inclus \xE0 titre informatif (non \xE9\
           valuables)."
+      hu:
+        name: "CER-ir\xE1nyelv (a kritikus szervezetek rezilienci\xE1ja)"
+        description: "A kritikus szervezetek rezilienci\xE1j\xE1r\xF3l sz\xF3l\xF3\
+          \ (EU) 2022/2557 ir\xE1nyelv III. fejezet\xE9nek a szervezetekre vonatkoz\xF3\
+          \ k\xF6telezetts\xE9gei. F\u0151 hat\xF3k\xF6r: a kock\xE1zat\xE9rt\xE9\
+          kel\xE9s (12. cikk), a reziliencia-int\xE9zked\xE9sek (13. cikk) \xE9s az\
+          \ esem\xE9nyekre vonatkoz\xF3 \xE9rtes\xEDt\xE9s (15. cikk); a 14. cikk\
+          \ (h\xE1tt\xE9rellen\u0151rz\xE9sek) is szerepel, de abb\xF3l csak az \xE9\
+          rdemi tartalmi k\xF6vetelm\xE9nyek (14.3) \xE9rt\xE9kelhet\u0151k. A 16.\
+          \ cikk (szabv\xE1nyok) \xE9s a 17. cikk (k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151\
+          s\xE9g\u0171 kritikus szervezetek), a keretjelleg\u0171 \xE9s lehet\u0151\
+          s\xE9get ad\xF3 bekezd\xE9sek (12.2.sp2, 13.1, 14.1, 14.2), valamint az\
+          \ illet\xE9kes hat\xF3s\xE1g ut\xE1nk\xF6vet\xE9si feladatai (15.3, 15.4)\
+          \ nem \xE9rt\xE9kelhet\u0151, t\xE1j\xE9koztat\xF3 elemk\xE9nt szerepelnek.\
+          \ Az I., II., IV. \xE9s V. fejezetb\u0151l ered\u0151, tag\xE1llami szint\u0171\
+          \ feladatok nem tartoznak a hat\xF3k\xF6rbe, \xE9s itt nincsenek lek\xE9\
+          pezve."
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:cer-directive:art12
       assessable: false
@@ -73,6 +106,10 @@ objects:
         fr:
           name: Article 12
           description: "\xC9valuation des risques par les entit\xE9s critiques"
+        hu:
+          name: 12. cikk
+          description: "A kritikus szervezetek \xE1ltali kock\xE1zat\xE9rt\xE9kel\xE9\
+            s"
     - urn: urn:intuitem:risk:req_node:cer-directive:12.1
       assessable: true
       depth: 2
@@ -98,6 +135,19 @@ objects:
             \ les risques pertinents qui pourraient perturber la fourniture de leur\
             \ services essentiels (ci-apr\xE8s d\xE9nomm\xE9e \xAB\xE9valuation des\
             \ risques d\u2019entit\xE9 critique\xBB)."
+        hu:
+          description: "A 6. cikk (3) bekezd\xE9se m\xE1sodik albekezd\xE9s\xE9ben\
+            \ meghat\xE1rozott hat\xE1rid\u0151t\u0151l elt\xE9rve, a tag\xE1llamok\
+            \ biztos\xEDtj\xE1k, hogy a kritikus szervezetek \u2013 a 6. cikk (3)\
+            \ bekezd\xE9s\xE9ben eml\xEDtett \xE9rtes\xEDt\xE9s k\xE9zhezv\xE9tel\xE9\
+            t\u0151l sz\xE1m\xEDtott kilenc h\xF3napon bel\xFCl, \xE9s azt k\xF6vet\u0151\
+            en sz\xFCks\xE9g eset\xE9n, de legal\xE1bb n\xE9gy\xE9vente \u2013 a tag\xE1\
+            llami kock\xE1zat\xE9rt\xE9kel\xE9sek \xE9s m\xE1s relev\xE1ns inform\xE1\
+            ci\xF3forr\xE1sok alapj\xE1n kock\xE1zat\xE9rt\xE9kel\xE9st v\xE9gezzenek\
+            \ valamennyi olyan relev\xE1ns kock\xE1zat \xE9rt\xE9kel\xE9se \xE9rdek\xE9\
+            ben, amely zavart okozhat az alapvet\u0151 szolg\xE1ltat\xE1saik ny\xFA\
+            jt\xE1s\xE1ban (a tov\xE1bbiakban: kritikus szervezet \xE1ltali kock\xE1\
+            zat\xE9rt\xE9kel\xE9s)."
     - urn: urn:intuitem:risk:req_node:cer-directive:12.2
       assessable: true
       depth: 2
@@ -129,6 +179,23 @@ objects:
             \ d\xE9pend des services essentiels fournis par d\u2019autres entit\xE9\
             s de ces autres secteurs, y compris s\u2019il y a lieu, dans les \xC9\
             tats membres voisins et les pays tiers."
+        hu:
+          description: "A kritikus szervezet \xE1ltali kock\xE1zat\xE9rt\xE9kel\xE9\
+            seknek ki kell terjedni\xFCk valamennyi olyan relev\xE1ns term\xE9szeti\
+            \ \xE9s ember okozta kock\xE1zatokra, amelyek esem\xE9nyhez vezethetnek,\
+            \ bele\xE9rtve a t\xF6bb \xE1gazatot \xE9rint\u0151 vagy a hat\xE1rokon\
+            \ \xE1tny\xFAl\xF3 jelleg\u0171 kock\xE1zatokat, baleseteket, term\xE9\
+            szeti katasztr\xF3f\xE1kat, n\xE9peg\xE9szs\xE9g\xFCgyi sz\xFCks\xE9ghelyzeteket\
+            \ \xE9s hibrid fenyeget\xE9seket, valamint egy\xE9b ellens\xE9ges fenyeget\xE9\
+            seket, k\xF6zt\xFCk az (EU) 2017/541 ir\xE1nyelvben foglaltak szerinti\
+            \ terrorista b\u0171ncselekm\xE9nyeket. A kritikus szervezet \xE1ltali\
+            \ kock\xE1zat\xE9rt\xE9kel\xE9sben figyelembe kell venni, hogy a mell\xE9\
+            kletben meghat\xE1rozott m\xE1s \xE1gazatok milyen m\xE9rt\xE9kben f\xFC\
+            ggenek a kritikus szervezet \xE1ltal ny\xFAjtott alapvet\u0151 szolg\xE1\
+            ltat\xE1st\xF3l, \xE9s hogy az eml\xEDtett kritikus szervezet milyen m\xE9\
+            rt\xE9kben f\xFCgg az ilyen m\xE1s \xE1gazatokban m\u0171k\xF6d\u0151\
+            \ m\xE1s szervezetek \xE1ltal ny\xFAjtott alapvet\u0151 szolg\xE1ltat\xE1\
+            sokt\xF3l."
     - urn: urn:intuitem:risk:req_node:cer-directive:12.2.sp2
       assessable: false
       depth: 3
@@ -157,6 +224,20 @@ objects:
             \ et le degr\xE9 de d\xE9pendance vis\xE9s au premier alin\xE9a du pr\xE9\
             sent paragraphe respecte, en tout ou en partie, les obligations pr\xE9\
             vues par le pr\xE9sent article."
+        hu:
+          description: "Amennyiben egy kritikus szervezet \u2013 a saj\xE1t kritikus\
+            \ szervezet \xE1ltali kock\xE1zat\xE9rt\xE9kel\xE9se sz\xE1m\xE1ra relev\xE1\
+            ns egy\xE9b jogi aktusokban meg\xE1llap\xEDtott k\xF6telezetts\xE9gek\
+            \ alapj\xE1n \u2013 egy\xE9b kock\xE1zat\xE9rt\xE9kel\xE9seket v\xE9gzett,\
+            \ vagy dokumentumokat k\xE9sz\xEDtett, az eml\xEDtett \xE9rt\xE9kel\xE9\
+            seket \xE9s dokumentumokat felhaszn\xE1lhatja az e cikkben meghat\xE1\
+            rozott k\xF6vetelm\xE9nyeknek val\xF3 megfelel\xE9shez. Az illet\xE9kes\
+            \ hat\xF3s\xE1g \u2013 fel\xFCgyeleti funkci\xF3inak gyakorl\xE1sa sor\xE1\
+            n \u2013 kijelentheti, hogy egy kritikus szervezet \xE1ltal v\xE9gzett\
+            \ olyan kock\xE1zat\xE9rt\xE9kel\xE9s, amely kit\xE9r az e bekezd\xE9\
+            s els\u0151 albekezd\xE9s\xE9ben eml\xEDtett kock\xE1zatokra \xE9s f\xFC\
+            gg\u0151s\xE9gi m\xE9rt\xE9kre, r\xE9szben vagy eg\xE9szben megfelel az\
+            \ e cikk szerinti k\xF6telezetts\xE9geknek."
     - urn: urn:intuitem:risk:req_node:cer-directive:art13
       assessable: false
       depth: 1
@@ -166,6 +247,9 @@ objects:
         fr:
           name: Article 13
           description: "Mesures de r\xE9silience des entit\xE9s critiques"
+        hu:
+          name: 13. cikk
+          description: "A kritikus szervezetek reziliencia-int\xE9zked\xE9sei"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1
       assessable: false
       depth: 2
@@ -186,6 +270,15 @@ objects:
             \ risques d\u2019\xC9tat membre et les r\xE9sultats de l\u2019\xE9valuation\
             \ des risques d\u2019entit\xE9 critique, y compris des mesures n\xE9cessaires\
             \ pour:"
+        hu:
+          description: "A tag\xE1llamok biztos\xEDtj\xE1k, hogy a kritikus szervezetek\
+            \ \u2013 a tag\xE1llami kock\xE1zat\xE9rt\xE9kel\xE9sr\u0151l a tag\xE1\
+            llamok \xE1ltal szolg\xE1ltatott relev\xE1ns inform\xE1ci\xF3k \xE9s a\
+            \ kritikus szervezet \xE1ltali kock\xE1zat\xE9rt\xE9kel\xE9s eredm\xE9\
+            nyei alapj\xE1n \u2013 megfelel\u0151 \xE9s ar\xE1nyos technikai, biztons\xE1\
+            gi \xE9s szervezeti int\xE9zked\xE9seket hozzanak rezilienci\xE1juk biztos\xED\
+            t\xE1sa \xE9rdek\xE9ben, bele\xE9rtve a k\xF6vetkez\u0151kh\xF6z sz\xFC\
+            ks\xE9ges int\xE9zked\xE9seket:"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.a
       assessable: true
       depth: 3
@@ -198,6 +291,11 @@ objects:
           description: "pr\xE9venir la survenance d\u2019incidents, en tenant d\xFB\
             ment compte de mesures de r\xE9duction des risques de catastrophe et d\u2019\
             adaptation au changement climatique;"
+        hu:
+          description: "az esem\xE9nyek bek\xF6vetkez\xE9s\xE9nek megel\u0151z\xE9\
+            se, kell\u0151 figyelemmel a katasztr\xF3fakock\xE1zatok cs\xF6kkent\xE9\
+            s\xE9t \xE9s az \xE9ghajlatv\xE1ltoz\xE1shoz val\xF3 alkalmazkod\xE1st\
+            \ c\xE9lz\xF3 int\xE9zked\xE9sekre;"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.b
       assessable: true
       depth: 3
@@ -213,6 +311,12 @@ objects:
             \ par exemple, des cl\xF4tures, des barri\xE8res, des outils et proc\xE9\
             dures de surveillance des enceintes, et des \xE9quipements de d\xE9tection\
             \ et de contr\xF4le des acc\xE8s;"
+        hu:
+          description: "a helyis\xE9geik \xE9s ter\xFCleteik, valamint kritikus infrastrukt\xFA\
+            r\xE1juk megfelel\u0151 fizikai v\xE9delm\xE9nek biztos\xEDt\xE1sa, kell\u0151\
+            \ figyelemmel p\xE9ld\xE1ul a k\xF6vetkez\u0151kre: ker\xEDt\xE9sek, akad\xE1\
+            lyok, perim\xE9terfigyel\u0151 eszk\xF6z\xF6k \xE9s rutinok, \xE9rz\xE9\
+            kel\u0151 berendez\xE9sek \xE9s bel\xE9p\xE9si ellen\u0151rz\xE9sek;"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.c
       assessable: true
       depth: 3
@@ -227,6 +331,12 @@ objects:
             \ et les att\xE9nuer, en prenant d\xFBment en consid\xE9ration la mise\
             \ en \u0153uvre de proc\xE9dures et protocoles de gestion des risques\
             \ et des crises et de proc\xE9dures d\u2019alerte;"
+        hu:
+          description: "az esem\xE9nyek k\xF6vetkezm\xE9nyeire val\xF3 reag\xE1l\xE1\
+            s, az azoknak val\xF3 ellen\xE1ll\xE1s \xE9s azok enyh\xEDt\xE9se, kell\u0151\
+            \ figyelemmel a kock\xE1zat- \xE9s v\xE1ls\xE1gkezel\xE9si elj\xE1r\xE1\
+            sok \xE9s protokollok, valamint riaszt\xE1si rutinok v\xE9grehajt\xE1\
+            s\xE1ra;"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.d
       assessable: true
       depth: 3
@@ -241,6 +351,12 @@ objects:
             ration des mesures assurant la continuit\xE9 des activit\xE9s et la d\xE9\
             termination d\u2019autres cha\xEEnes d\u2019approvisionnement, afin de\
             \ reprendre la fourniture du service essentiel;"
+        hu:
+          description: "az esem\xE9nyekb\u0151l t\xF6rt\xE9n\u0151 helyre\xE1ll\xE1\
+            s, kell\u0151 figyelemmel az \xFCzletmenet-folytonoss\xE1gi int\xE9zked\xE9\
+            sekre \xE9s az alternat\xEDv ell\xE1t\xE1si l\xE1ncok azonos\xEDt\xE1\
+            s\xE1ra az alapvet\u0151 szolg\xE1ltat\xE1s ny\xFAjt\xE1s\xE1nak \xFA\
+            jraind\xEDt\xE1sa \xE9rdek\xE9ben;"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.e
       assessable: true
       depth: 3
@@ -265,6 +381,18 @@ objects:
             \ tenues de faire l\u2019objet de telles v\xE9rifications des ant\xE9\
             c\xE9dents et la d\xE9finition d\u2019exigences et de qualifications appropri\xE9\
             es en mati\xE8re de formation;"
+        hu:
+          description: "hat\xE9kony munkav\xE1llal\xF3i biztons\xE1gir\xE1ny\xEDt\xE1\
+            s garant\xE1l\xE1sa, kell\u0151 figyelemmel olyan int\xE9zked\xE9sekre,\
+            \ mint a kritikus funkci\xF3kat ell\xE1t\xF3 szem\xE9lyzet kateg\xF3ri\xE1\
+            inak meghat\xE1roz\xE1sa, a helyis\xE9gekhez \xE9s ter\xFCletekhez, kritikus\
+            \ infrastrukt\xFAr\xE1hoz \xE9s az \xE9rz\xE9keny inform\xE1ci\xF3khoz\
+            \ val\xF3 hozz\xE1f\xE9r\xE9si jogok meg\xE1llap\xEDt\xE1sa, a 14. cikkel\
+            \ \xF6sszhangban h\xE1tt\xE9rellen\u0151rz\xE9sekre vonatkoz\xF3 elj\xE1\
+            r\xE1sok kialak\xEDt\xE1sa \xE9s azon szem\xE9lyek kateg\xF3ri\xE1inak\
+            \ megjel\xF6l\xE9se, akik k\xF6telesek magukat ilyen h\xE1tt\xE9rellen\u0151\
+            rz\xE9seknek al\xE1vetni, tov\xE1bb\xE1 megfelel\u0151 k\xE9pz\xE9si k\xF6\
+            vetelm\xE9nyek \xE9s k\xE9pes\xEDt\xE9sek meg\xE1llap\xEDt\xE1sa;"
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.f
       assessable: true
       depth: 3
@@ -278,6 +406,11 @@ objects:
           description: "sensibiliser le personnel concern\xE9 aux mesures vis\xE9\
             es aux points a) \xE0 e), en tenant d\xFBment compte des s\xE9ances de\
             \ formation, du mat\xE9riel d\u2019information et des exercices."
+        hu:
+          description: "az \xE9rintett szem\xE9lyzet figyelm\xE9nek felh\xEDv\xE1\
+            sa az a)\u2013e) pontban eml\xEDtett int\xE9zked\xE9sekre, kell\u0151\
+            \ figyelemmel a k\xE9pz\xE9sekre, t\xE1j\xE9koztat\xF3 anyagokra \xE9\
+            s gyakorlatokra."
     - urn: urn:intuitem:risk:req_node:cer-directive:13.1.sp2
       assessable: true
       depth: 3
@@ -293,6 +426,12 @@ objects:
             \ veillent \xE0 ce que les entit\xE9s critiques tiennent compte du personnel\
             \ des prestataires de services ext\xE9rieurs lorsqu\u2019ils d\xE9finissent\
             \ les cat\xE9gories de personnel qui exerce des fonctions critiques."
+        hu:
+          description: "Az els\u0151 albekezd\xE9s e) pontj\xE1nak alkalmaz\xE1s\xE1\
+            ban a tag\xE1llamok biztos\xEDtj\xE1k, hogy a kritikus funkci\xF3kat ell\xE1\
+            t\xF3 szem\xE9lyzet kateg\xF3ri\xE1inak meghat\xE1roz\xE1sakor a kritikus\
+            \ szervezetek figyelembe vegy\xE9k a k\xFCls\u0151 szolg\xE1ltat\xF3k\
+            \ szem\xE9lyzet\xE9t."
     - urn: urn:intuitem:risk:req_node:cer-directive:13.2
       assessable: true
       depth: 2
@@ -326,6 +465,24 @@ objects:
             \ mesures techniques, les mesures de s\xE9curit\xE9 et les mesures organisationnelles\
             \ vis\xE9es au paragraphe 1 respectent, en tout ou en partie, les obligations\
             \ pr\xE9vues par le pr\xE9sent article."
+        hu:
+          description: "A tag\xE1llamok biztos\xEDtj\xE1k, hogy a kritikus szervezetek\
+            \ az (1) bekezd\xE9s alapj\xE1n megtett int\xE9zked\xE9seket le\xEDr\xF3\
+            \ reziliencia-tervvel vagy azzal egyen\xE9rt\xE9k\u0171 dokumentummal\
+            \ vagy dokumentumokkal rendelkezzenek, \xE9s alkalmazz\xE1k azt vagy azokat.\
+            \ Amennyiben a kritikus szervezetek az (1) bekezd\xE9sben eml\xEDtett\
+            \ int\xE9zked\xE9sek szempontj\xE1b\xF3l relev\xE1ns egy\xE9b jogi aktusokban\
+            \ meg\xE1llap\xEDtott k\xF6telezetts\xE9gek alapj\xE1n k\xE9sz\xEDtettek\
+            \ dokumentumokat vagy hoztak int\xE9zked\xE9seket, az eml\xEDtett dokumentumokat\
+            \ \xE9s int\xE9zked\xE9seket felhaszn\xE1lhatj\xE1k az e cikkben meghat\xE1\
+            rozott k\xF6vetelm\xE9nyeknek val\xF3 megfelel\xE9shez. Az illet\xE9kes\
+            \ hat\xF3s\xE1g \u2013 fel\xFCgyeleti funkci\xF3inak gyakorl\xE1sa sor\xE1\
+            n \u2013 kijelentheti, hogy egy kritikus szervezet \xE1ltal hozott olyan\
+            \ megl\xE9v\u0151 reziliencia-fokoz\xE1si int\xE9zked\xE9sek, amelyek\
+            \ megfelel\u0151 \xE9s ar\xE1nyos m\xF3don kit\xE9rnek az (1) bekezd\xE9\
+            sben eml\xEDtett technikai, biztons\xE1gi \xE9s szervezeti int\xE9zked\xE9\
+            sekre, r\xE9szben vagy eg\xE9szben megfelel az e cikk szerinti k\xF6telezetts\xE9\
+            geknek."
     - urn: urn:intuitem:risk:req_node:cer-directive:13.3
       assessable: true
       depth: 2
@@ -340,6 +497,11 @@ objects:
             \ critique d\xE9signe un agent de liaison ou une personne ayant une fonction\
             \ \xE9quivalente en tant que point de contact avec les autorit\xE9s comp\xE9\
             tentes."
+        hu:
+          description: "A tag\xE1llamok biztos\xEDtj\xE1k, hogy minden egyes kritikus\
+            \ szervezet kijel\xF6lj\xF6n egy \xF6sszek\xF6t\u0151 tisztvisel\u0151\
+            t vagy egy ezzel egyen\xE9rt\xE9k\u0171 szem\xE9lyt kapcsolattart\xF3\
+            \ pontk\xE9nt az illet\xE9kes hat\xF3s\xE1gok fel\xE9."
     - urn: urn:intuitem:risk:req_node:cer-directive:art14
       assessable: false
       depth: 1
@@ -349,6 +511,9 @@ objects:
         fr:
           name: Article 14
           description: "V\xE9rification des ant\xE9c\xE9dents"
+        hu:
+          name: 14. cikk
+          description: "H\xE1tt\xE9rellen\u0151rz\xE9sek"
     - urn: urn:intuitem:risk:req_node:cer-directive:14.1
       assessable: false
       depth: 2
@@ -382,6 +547,21 @@ objects:
             \ critique, y compris en lien avec sa s\xE9curit\xE9;\nc) dont le recrutement\
             \ est envisag\xE9 \xE0 des postes r\xE9pondant aux crit\xE8res \xE9nonc\xE9\
             s au point a) ou b)."
+        hu:
+          description: "A tag\xE1llamok pontosan meghat\xE1rozz\xE1k azon felt\xE9\
+            teleket, amelyek mellett egy kritikus szervezet sz\xE1m\xE1ra megengedett,\
+            \ hogy \u2013 kell\u0151en indokolt esetekben \xE9s a tag\xE1llami kock\xE1\
+            zat\xE9rt\xE9kel\xE9s figyelembev\xE9tel\xE9vel \u2013 k\xE9relmet ny\xFA\
+            jtson be azon szem\xE9lyek h\xE1tt\xE9rellen\u0151rz\xE9s\xE9re vonatkoz\xF3\
+            an,\na) akik \xE9rz\xE9keny szerepet t\xF6ltenek be a kritikus szervezetben\
+            \ vagy a sz\xE1m\xE1ra, k\xFCl\xF6n\xF6sen a kritikus szervezet rezilienci\xE1\
+            j\xE1val kapcsolatban;\nb) akik enged\xE9llyel rendelkeznek arra, hogy\
+            \ \u2013 k\xF6zvetlen\xFCl vagy t\xE1volr\xF3l \u2013 hozz\xE1f\xE9rjenek\
+            \ a kritikus szervezet helyis\xE9geihez \xE9s ter\xFCleteihez, illetve\
+            \ inform\xE1ci\xF3s vagy kontrollrendszereihez, t\xF6bbek k\xF6z\xF6tt\
+            \ a kritikus szervezet biztons\xE1g\xE1val \xF6sszef\xFCgg\xE9sben;\n\
+            c) akiknek a felv\xE9tel\xE9t m\xE9rlegelik olyan \xE1ll\xE1shelyekre,\
+            \ amelyekre az a) vagy b) pontban meghat\xE1rozott krit\xE9riumok vonatkoznak."
     - urn: urn:intuitem:risk:req_node:cer-directive:14.2
       assessable: false
       depth: 2
@@ -406,6 +586,18 @@ objects:
             \ Elles sont effectu\xE9es dans le seul but d\u2019\xE9valuer un risque\
             \ potentiel pour la s\xE9curit\xE9 de l\u2019entit\xE9 critique concern\xE9\
             e."
+        hu:
+          description: "Az e cikk (1) bekezd\xE9s\xE9ben eml\xEDtett k\xE9relmeket\
+            \ \xE9szszer\u0171 id\u0151n bel\xFCl \xE9rt\xE9kelni kell, \xE9s azokat\
+            \ a nemzeti joggal \xE9s elj\xE1r\xE1sokkal, valamint a relev\xE1ns \xE9\
+            s alkalmazand\xF3 uni\xF3s joggal, t\xF6bbek k\xF6z\xF6tt az (EU) 2016/679\
+            \ rendelettel \xE9s az (EU) 2016/680 eur\xF3pai parlamenti \xE9s tan\xE1\
+            csi ir\xE1nyelvvel \xF6sszhangban kell feldolgozni. A h\xE1tt\xE9rellen\u0151\
+            rz\xE9seknek ar\xE1nyosnak kell lenni\xFCk, \xE9s szigor\xFAan a sz\xFC\
+            ks\xE9ges m\xE9rt\xE9kre kell korl\xE1toz\xF3dniuk. Azokat kiz\xE1r\xF3\
+            lag az \xE9rintett kritikus szervezetet \xE9rint\u0151 potenci\xE1lis\
+            \ biztons\xE1gi kock\xE1zat \xE9rt\xE9kel\xE9se c\xE9lj\xE1b\xF3l kell\
+            \ elv\xE9gezni."
     - urn: urn:intuitem:risk:req_node:cer-directive:14.3
       assessable: true
       depth: 2
@@ -447,6 +639,28 @@ objects:
             pondent aux demandes d\u2019informations dans un d\xE9lai de dix jours\
             \ ouvrables \xE0 compter de la date de r\xE9ception de la demande conform\xE9\
             ment \xE0 l\u2019article 8, paragraphe 1, de la d\xE9cision-cadre 2009/315/JAI."
+        hu:
+          description: "Az (1) bekezd\xE9sben eml\xEDtett h\xE1tt\xE9rellen\u0151\
+            rz\xE9snek ki kell terjednie legal\xE1bb a k\xF6vetkez\u0151kre:\na) a\
+            \ h\xE1tt\xE9rellen\u0151rz\xE9snek al\xE1vetett szem\xE9ly szem\xE9lyazonoss\xE1\
+            g\xE1nak meger\u0151s\xEDt\xE9se;\nb) az eml\xEDtett szem\xE9ly b\u0171\
+            n\xFCgyi nyilv\xE1ntart\xE1sban fellelhet\u0151 adatainak ellen\u0151\
+            rz\xE9se olyan b\u0171ncselekm\xE9nyek vonatkoz\xE1s\xE1ban, amelyek egy\
+            \ konkr\xE9t \xE1ll\xE1shely szempontj\xE1b\xF3l relev\xE1nsak voln\xE1\
+            nak.\nA h\xE1tt\xE9rellen\u0151rz\xE9sek v\xE9gz\xE9sekor a tag\xE1llamok\
+            \ a 2009/315/IB kerethat\xE1rozatban \xE9s \u2013 adott esetben \xE9s\
+            \ amennyiben alkalmazand\xF3 \u2013 az (EU) 2019/816 rendeletben meghat\xE1\
+            rozott elj\xE1r\xE1soknak megfelel\u0151en az Eur\xF3pai B\u0171n\xFC\
+            gyi Nyilv\xE1ntart\xE1si Inform\xE1ci\xF3s Rendszert veszik ig\xE9nybe\
+            \ abb\xF3l a c\xE9lb\xF3l, hogy m\xE1s tag\xE1llamok \xE1ltal fenntartott\
+            \ b\u0171n\xFCgyi nyilv\xE1ntart\xE1sokb\xF3l szerezzenek be inform\xE1\
+            ci\xF3kat. A 2009/315/IB kerethat\xE1rozat 3. cikk\xE9nek (1) bekezd\xE9\
+            s\xE9ben \xE9s az (EU) 2019/816 rendelet 3. cikk\xE9nek 5. pontj\xE1ban\
+            \ eml\xEDtett k\xF6zponti hat\xF3s\xE1gok a megkeres\xE9snek a 2009/315/IB\
+            \ kerethat\xE1rozat 8. cikk\xE9nek (1) bekezd\xE9s\xE9vel \xF6sszhangban\
+            \ t\xF6rt\xE9n\u0151 k\xE9zhezv\xE9tel\xE9t\u0151l sz\xE1m\xEDtott 10\
+            \ munkanapon bel\xFCl v\xE1laszolnak az ilyen inform\xE1ci\xF3k\xE9r\xE9\
+            sekre."
     - urn: urn:intuitem:risk:req_node:cer-directive:art15
       assessable: false
       depth: 1
@@ -456,6 +670,9 @@ objects:
         fr:
           name: Article 15
           description: "Notification d\u2019incidents"
+        hu:
+          name: 15. cikk
+          description: "Az esem\xE9nyekre vonatkoz\xF3 \xE9rtes\xEDt\xE9s"
     - urn: urn:intuitem:risk:req_node:cer-directive:15.1
       assessable: true
       depth: 2
@@ -502,6 +719,28 @@ objects:
             \ dans six \xC9tats membres ou plus, les autorit\xE9s comp\xE9tentes des\
             \ \xC9tats membres affect\xE9s par l\u2019incident notifient ledit incident\
             \ \xE0 la Commission."
+        hu:
+          description: "A tag\xE1llamok biztos\xEDtj\xE1k, hogy a kritikus szervezetek\
+            \ indokolatlan k\xE9sedelem n\xE9lk\xFCl \xE9rtes\xEDts\xE9k az illet\xE9\
+            kes hat\xF3s\xE1gokat azon esem\xE9nyekr\u0151l, amelyek jelent\u0151\
+            s zavart okoznak vagy okozhatnak az alapvet\u0151 szolg\xE1ltat\xE1sok\
+            \ ny\xFAjt\xE1s\xE1ban. A tag\xE1llamok biztos\xEDtj\xE1k \u2013 kiv\xE9\
+            ve, ha ezt operat\xEDv okokb\xF3l nem tudj\xE1k megtenni \u2013, hogy\
+            \ a kritikus szervezet 24 \xF3r\xE1n bel\xFCl beny\xFAjtsa a kezdeti \xE9\
+            rtes\xEDt\xE9st azt k\xF6vet\u0151en, hogy tudom\xE1st szerzett valamely\
+            \ esem\xE9nyr\u0151l, majd ezt legfeljebb egy h\xF3nappal k\xE9s\u0151\
+            bb adott esetben r\xE9szletes jelent\xE9snek kell k\xF6vetnie. A zavar\
+            \ jelent\u0151s\xE9g\xE9nek meghat\xE1roz\xE1sa \xE9rdek\xE9ben k\xFC\
+            l\xF6n\xF6sen a k\xF6vetkez\u0151 param\xE9tereket kell figyelembe venni:\n\
+            a) a zavar \xE1ltal \xE9rintett felhaszn\xE1l\xF3k sz\xE1ma \xE9s ar\xE1\
+            nya;\nb) a zavar id\u0151tartama;\nc) a zavar \xE1ltal \xE9rintett f\xF6\
+            ldrajzi ter\xFClet, figyelembe v\xE9ve azt is, hogy f\xF6ldrajzilag elszigetelt\
+            \ ter\xFCletr\u0151l van-e sz\xF3.\nAmennyiben valamely esem\xE9ny hat\
+            \ vagy t\xF6bb tag\xE1llamban jelent\u0151s hat\xE1st gyakorol vagy gyakorolhat\
+            \ az alapvet\u0151 szolg\xE1ltat\xE1sok ny\xFAjt\xE1s\xE1nak folytonoss\xE1\
+            g\xE1ra, a zavar \xE1ltal \xE9rintett tag\xE1llamok illet\xE9kes hat\xF3\
+            s\xE1gainak \xE9rtes\xEDteni\xFCk kell a Bizotts\xE1got az eml\xEDtett\
+            \ esem\xE9nyr\u0151l."
     - urn: urn:intuitem:risk:req_node:cer-directive:15.2
       assessable: true
       depth: 2
@@ -523,6 +762,16 @@ objects:
             \ transfronti\xE8re de l\u2019incident. Ces notifications n\u2019ont pas\
             \ pour effet de soumettre les entit\xE9s critiques \xE0 une responsabilit\xE9\
             \ accrue."
+        hu:
+          description: "Az (1) bekezd\xE9s els\u0151 albekezd\xE9s\xE9ben eml\xED\
+            tett \xE9rtes\xEDt\xE9seknek tartalmazniuk kell minden olyan rendelkez\xE9\
+            sre \xE1ll\xF3 inform\xE1ci\xF3t, amely sz\xFCks\xE9ges ahhoz, hogy az\
+            \ illet\xE9kes hat\xF3s\xE1g meg\xE9rthesse az esem\xE9ny jelleg\xE9t,\
+            \ ok\xE1t \xE9s lehets\xE9ges k\xF6vetkezm\xE9nyeit, bele\xE9rtve minden\
+            \ olyan rendelkez\xE9sre \xE1ll\xF3 inform\xE1ci\xF3t, amely az esem\xE9\
+            ny esetleges hat\xE1rokon \xE1tny\xFAl\xF3 hat\xE1sainak meghat\xE1roz\xE1\
+            s\xE1hoz sz\xFCks\xE9ges. Az ilyen \xE9rtes\xEDt\xE9sek nem r\xF3hatnak\
+            \ t\xF6bbletfelel\u0151ss\xE9get a kritikus szervezetekre."
     - urn: urn:intuitem:risk:req_node:cer-directive:15.3
       assessable: false
       depth: 2
@@ -553,6 +802,21 @@ objects:
             \ en respecter la confidentialit\xE9 et \xE0 pr\xE9server la s\xE9curit\xE9\
             \ et les int\xE9r\xEAts commerciaux de l\u2019entit\xE9 critique concern\xE9\
             e."
+        hu:
+          description: "A kritikus szervezet \xE1ltal az (1) bekezd\xE9sben eml\xED\
+            tett \xE9rtes\xEDt\xE9sben ny\xFAjtott inform\xE1ci\xF3k alapj\xE1n a\
+            \ relev\xE1ns illet\xE9kes hat\xF3s\xE1g az egyed\xFCli kapcsolattart\xF3\
+            \ ponton kereszt\xFCl t\xE1j\xE9koztatja a t\xF6bbi \xE9rintett tag\xE1\
+            llam egyed\xFCli kapcsolattart\xF3 pontj\xE1t, amennyiben az jelent\u0151\
+            s hat\xE1st gyakorol vagy gyakorolhat a kritikus szervezetekre \xE9s az\
+            \ alapvet\u0151 szolg\xE1ltat\xE1sok egy vagy t\xF6bb m\xE1s tag\xE1llam\
+            \ sz\xE1m\xE1ra vagy tag\xE1llamban val\xF3 ny\xFAjt\xE1s\xE1nak folytonoss\xE1\
+            g\xE1ra. Az els\u0151 albekezd\xE9s alapj\xE1n inform\xE1ci\xF3kat k\xFC\
+            ld\u0151 \xE9s fogad\xF3 egyed\xFCli kapcsolattart\xF3 pontok \u2013 az\
+            \ uni\xF3s vagy a nemzeti joggal \xF6sszhangban \u2013 olyan m\xF3don\
+            \ kezelik az eml\xEDtett inform\xE1ci\xF3kat, amely tiszteletben tartja\
+            \ azok bizalmas jelleg\xE9t, valamint v\xE9di az \xE9rintett kritikus\
+            \ szervezet biztons\xE1gi \xE9s kereskedelmi \xE9rdekeit."
     - urn: urn:intuitem:risk:req_node:cer-directive:15.4
       assessable: false
       depth: 2
@@ -574,6 +838,16 @@ objects:
             \ en question. Les \xC9tats membres informent le public lorsqu\u2019ils\
             \ estiment qu\u2019il serait dans l\u2019int\xE9r\xEAt g\xE9n\xE9ral de\
             \ le faire."
+        hu:
+          description: "Az (1) bekezd\xE9sben eml\xEDtett \xE9rtes\xEDt\xE9st k\xF6\
+            vet\u0151en az \xE9rintett illet\xE9kes hat\xF3s\xE1g a lehet\u0151 leghamarabb\
+            \ biztos\xEDtja az \xE9rintett kritikus szervezet sz\xE1m\xE1ra a relev\xE1\
+            ns ut\xE1nk\xF6vet\xE9si inform\xE1ci\xF3kat, ide\xE9rtve az olyan inform\xE1\
+            ci\xF3kat, amelyek t\xE1mogathatj\xE1k az eml\xEDtett kritikus szervezetnek\
+            \ a sz\xF3ban forg\xF3 esem\xE9nyre val\xF3 hat\xE9kony reag\xE1l\xE1\
+            s\xE1t. A tag\xE1llamok t\xE1j\xE9koztatj\xE1k a nyilv\xE1noss\xE1got,\
+            \ amennyiben \xFAgy \xEDt\xE9lik meg, hogy ez a k\xF6z\xE9rdeket szolg\xE1\
+            ln\xE1."
     - urn: urn:intuitem:risk:req_node:cer-directive:art16
       assessable: false
       depth: 1
@@ -583,6 +857,9 @@ objects:
         fr:
           name: Article 16
           description: Normes
+        hu:
+          name: 16. cikk
+          description: "Szabv\xE1nyok"
     - urn: urn:intuitem:risk:req_node:cer-directive:16.1
       assessable: false
       depth: 2
@@ -602,6 +879,15 @@ objects:
             \ \xE0 des normes et des sp\xE9cifications techniques europ\xE9ennes et\
             \ internationales pertinentes pour les mesures de s\xE9curit\xE9 et les\
             \ mesures de r\xE9silience applicables aux entit\xE9s critiques."
+        hu:
+          description: "Ezen ir\xE1nyelv konvergens v\xE9grehajt\xE1s\xE1nak el\u0151\
+            mozd\xEDt\xE1sa \xE9rdek\xE9ben a tag\xE1llamok \u2013 amennyiben az hasznos,\
+            \ \xE9s an\xE9lk\xFCl, hogy el\u0151\xEDrn\xE1k vagy el\u0151nyben r\xE9\
+            szes\xEDten\xE9k egy konkr\xE9t technol\xF3gia-t\xEDpus alkalmaz\xE1s\xE1\
+            t \u2013 \xF6szt\xF6nzik a kritikus szervezetekre alkalmazand\xF3 biztons\xE1\
+            gi \xE9s reziliencia-int\xE9zked\xE9sek szempontj\xE1b\xF3l relev\xE1\
+            ns, eur\xF3pai \xE9s nemzetk\xF6zi szabv\xE1nyok \xE9s m\u0171szaki el\u0151\
+            \xEDr\xE1sok alkalmaz\xE1s\xE1t."
     - urn: urn:intuitem:risk:req_node:cer-directive:art17
       assessable: false
       depth: 1
@@ -612,6 +898,10 @@ objects:
           name: Article 17
           description: "Recensement des entit\xE9s critiques d\u2019importance europ\xE9\
             enne particuli\xE8re"
+        hu:
+          name: 17. cikk
+          description: "A k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151s\xE9g\u0171 kritikus\
+            \ szervezetek azonos\xEDt\xE1sa"
     - urn: urn:intuitem:risk:req_node:cer-directive:17.1
       assessable: false
       depth: 2
@@ -635,6 +925,14 @@ objects:
             \ essentiels ou des services essentiels similaires \xE0 ou dans six \xC9\
             tats membres ou plus; et\nc) elle a fait l\u2019objet d\u2019une notification\
             \ conform\xE9ment au paragraphe 3 du pr\xE9sent article."
+        hu:
+          description: "Egy szervezet k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151s\xE9\
+            g\u0171 kritikus szervezetnek min\u0151s\xFCl, amennyiben:\na) a 6. cikk\
+            \ (1) bekezd\xE9se \xE9rtelm\xE9ben kritikus szervezetk\xE9nt azonos\xED\
+            tott\xE1k;\nb) hat vagy t\xF6bb tag\xE1llamban vagy tag\xE1llam sz\xE1\
+            m\xE1ra azonos vagy hasonl\xF3 alapvet\u0151 szolg\xE1ltat\xE1sokat ny\xFA\
+            jt;\nc) e cikk (3) bekezd\xE9s\xE9nek \xE9rtelm\xE9ben \xE9rtes\xEDtett\xE9\
+            k."
     - urn: urn:intuitem:risk:req_node:cer-directive:17.2
       assessable: false
       depth: 2
@@ -663,6 +961,20 @@ objects:
             \ sans retard injustifi\xE9, l\u2019identit\xE9 de ces entit\xE9s critiques\
             \ et les informations qu\u2019elles fournissent au titre du pr\xE9sent\
             \ paragraphe."
+        hu:
+          description: "A tag\xE1llamok biztos\xEDtj\xE1k, hogy a 6. cikk (3) bekezd\xE9\
+            s\xE9ben eml\xEDtett \xE9rtes\xEDt\xE9st k\xF6vet\u0151en a kritikus szervezet\
+            \ t\xE1j\xE9koztassa az illet\xE9kes hat\xF3s\xE1g\xE1t, amennyiben hat\
+            \ vagy t\xF6bb tag\xE1llam sz\xE1m\xE1ra vagy tag\xE1llamban ny\xFAjt\
+            \ alapvet\u0151 szolg\xE1ltat\xE1sokat. Ilyen esetben a tag\xE1llamok\
+            \ biztos\xEDtj\xE1k, hogy a kritikus szervezet t\xE1j\xE9koztassa az illet\xE9\
+            kes hat\xF3s\xE1g\xE1t azon alapvet\u0151 szolg\xE1ltat\xE1sokr\xF3l,\
+            \ amelyeket az eml\xEDtett tag\xE1llamok sz\xE1m\xE1ra vagy tag\xE1llamokban\
+            \ ny\xFAjt, valamint azon tag\xE1llamokr\xF3l, amelyek sz\xE1m\xE1ra vagy\
+            \ amelyekben ny\xFAjt ilyen alapvet\u0151 szolg\xE1ltat\xE1sokat. A tag\xE1\
+            llamok indokolatlan k\xE9sedelem n\xE9lk\xFCl \xE9rtes\xEDtik a Bizotts\xE1\
+            got az ilyen kritikus szervezetek identit\xE1s\xE1r\xF3l \xE9s azon inform\xE1\
+            ci\xF3kr\xF3l, amelyeket e bekezd\xE9s alapj\xE1n ny\xFAjtanak."
     - urn: urn:intuitem:risk:req_node:cer-directive:17.3
       assessable: false
       depth: 2
@@ -694,6 +1006,23 @@ objects:
             \ d\u2019importance europ\xE9enne particuli\xE8re, l\u2019autorit\xE9\
             \ comp\xE9tente transmet ladite notification \xE0 ladite entit\xE9 critique\
             \ sans retard injustifi\xE9."
+        hu:
+          description: "Amennyiben a Bizotts\xE1g az e cikk (2) bekezd\xE9s\xE9ben\
+            \ eml\xEDtett konzult\xE1ci\xF3k alapj\xE1n meg\xE1llap\xEDtja, hogy az\
+            \ \xE9rintett kritikus szervezet hat vagy t\xF6bb tag\xE1llam sz\xE1m\xE1\
+            ra vagy tag\xE1llamban ny\xFAjt alapvet\u0151 szolg\xE1ltat\xE1sokat,\
+            \ a Bizotts\xE1g \xE9rtes\xEDti a kritikus szervezetet annak illet\xE9\
+            kes hat\xF3s\xE1g\xE1n kereszt\xFCl, hogy k\xFCl\xF6n\xF6s eur\xF3pai\
+            \ jelent\u0151s\xE9g\u0171 kritikus szervezetnek min\u0151s\xFCl, tov\xE1\
+            bb\xE1 t\xE1j\xE9koztatja az eml\xEDtett kritikus szervezetet az e fejezet\
+            \ szerinti k\xF6telezetts\xE9geir\u0151l \xE9s arr\xF3l az id\u0151pontr\xF3\
+            l, amelyt\u0151l kezdve az eml\xEDtett k\xF6telezetts\xE9gek alkalmazand\xF3\
+            k r\xE1. Mihelyt a Bizotts\xE1g t\xE1j\xE9koztatja az illet\xE9kes hat\xF3\
+            s\xE1got azon d\xF6nt\xE9s\xE9r\u0151l, hogy egy kritikus szervezetet\
+            \ k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151s\xE9g\u0171 kritikus szervezetnek\
+            \ min\u0151s\xEDt, az illet\xE9kes hat\xF3s\xE1g indokolatlan k\xE9sedelem\
+            \ n\xE9lk\xFCl tov\xE1bb\xEDtja az eml\xEDtett \xE9rtes\xEDt\xE9st az\
+            \ eml\xEDtett kritikus szervezetnek."
     - urn: urn:intuitem:risk:req_node:cer-directive:17.4
       assessable: false
       depth: 2
@@ -708,3 +1037,7 @@ objects:
             \ critique d\u2019importance europ\xE9enne particuli\xE8re concern\xE9\
             e \xE0 compter de la date de r\xE9ception de la notification vis\xE9e\
             \ au paragraphe 3 du pr\xE9sent article."
+        hu:
+          description: "E fejezetet az \xE9rintett k\xFCl\xF6n\xF6s eur\xF3pai jelent\u0151\
+            s\xE9g\u0171 kritikus szervezetre az e cikk (3) bekezd\xE9s\xE9ben eml\xED\
+            tett \xE9rtes\xEDt\xE9s k\xE9zhezv\xE9tel\xE9nek napj\xE1t\xF3l kell alkalmazni."
