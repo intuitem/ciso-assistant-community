@@ -363,6 +363,13 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         )
         validated_data["settings"].setdefault("advanced", {})
 
+        # The discovery path is appended to a base URL as is, while a full
+        # discovery URL is used unchanged. Done on the merged settings so that a
+        # save omitting server_url also fixes an already stored value.
+        server_url = validated_data["settings"].get("server_url")
+        if server_url and "/.well-known/" not in server_url:
+            validated_data["settings"]["server_url"] = server_url.rstrip("/")
+
         # The value dict is replaced wholesale below, so an omitted flag must
         # fall back to the stored state (like secret and jit_provisioning_
         # enabled already do): otherwise a payload that simply leaves out
