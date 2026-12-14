@@ -617,6 +617,58 @@ class TestAiFencingThroughItems:
 
 
 @pytest.mark.django_db
+class TestAiFencingPostedResults:
+    def published(self, results):
+        workflow = Workflow.objects.create(
+            name="Fencing results", folder=Folder.get_root_folder()
+        )
+        version = WorkflowVersion.objects.create(
+            workflow=workflow, run_as=publisher_user()
+        )
+        start = node("trigger", trigger_config={"type": "manual"})
+        classify = node(
+            "action",
+            ref="classify",
+            action_config={
+                "type": "ai_extract",
+                "prompt": "Classify",
+                "schema": {
+                    "type": "object",
+                    "properties": {"results": {"type": "array"}},
+                },
+            },
+        )
+        post = node(
+            "action",
+            ref="post",
+            action_config={
+                "type": "post_results",
+                "posture_assessment": str(uuid.uuid4()),
+                "asset": str(uuid.uuid4()),
+                "results": results,
+            },
+        )
+        end = node("end")
+        save_graph(
+            version,
+            {
+                "nodes": [start, classify, post, end],
+                "edges": [edge(start, classify), edge(classify, post), edge(post, end)],
+                "variables": [],
+            },
+        )
+        return {error["code"] for error in validate_graph(version)}
+
+    def test_ai_output_cannot_be_posted_as_results(self):
+        codes = self.published("{{nodes.classify.results}}")
+        assert "action_update_ai_value_on_fenced_field" in codes
+
+    def test_literal_results_still_post(self):
+        codes = self.published('[{"ref_id": "1.1", "result": "pass"}]')
+        assert "action_update_ai_value_on_fenced_field" not in codes
+
+
+@pytest.mark.django_db
 class TestAiConfigValidation:
     def graph_codes(self, config, output_mapping=None):
         version = ai_flow(config, output_mapping=output_mapping)

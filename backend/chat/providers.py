@@ -892,6 +892,7 @@ def get_chat_settings() -> dict:
 
 _cached_embedder: Embedder | None = None
 _cached_llm: "LLM | None" = None
+_cached_settings: dict | None = None
 
 
 def clear_provider_cache():
@@ -902,9 +903,20 @@ def clear_provider_cache():
     logger.info("provider_cache_cleared")
 
 
+def _drop_cache_if_settings_changed():
+    """The save only clears the cache of the process that handled it; the worker and
+    other web processes notice the change here, at the cost of one settings read."""
+    global _cached_settings
+    settings = get_chat_settings()
+    if settings != _cached_settings:
+        clear_provider_cache()
+        _cached_settings = settings
+
+
 def get_embedder() -> Embedder:
     """Get the configured embedder, cached after first init."""
     global _cached_embedder
+    _drop_cache_if_settings_changed()
     if _cached_embedder is not None:
         return _cached_embedder
     settings = get_chat_settings()
@@ -930,6 +942,7 @@ def get_embedder() -> Embedder:
 def get_llm() -> LLM:
     """Get the configured LLM, cached after first successful init."""
     global _cached_llm
+    _drop_cache_if_settings_changed()
     if _cached_llm is not None:
         return _cached_llm
 

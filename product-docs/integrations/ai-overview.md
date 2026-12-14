@@ -34,7 +34,7 @@ Features with "assistant" or "suggestion" in their name are not all AI. [Control
 | Route | What has to happen |
 | --- | --- |
 | Built-in assistant | The backend and worker are started with `ENABLE_CHAT=True` (on SaaS, on request to support), an administrator turns on the **Chat mode** feature flag, then fills in the **Chat / AI assistant** settings. See [Setting up the AI assistant](ai-assistant-setup.md) |
-| Workflow AI steps | Use the model saved under **Chat / AI assistant**, and run whenever a published workflow contains one. They do not check `ENABLE_CHAT` or **Chat mode**, so turning the assistant off does not stop them: unpublish or edit those workflows too. Without model settings, an AI step fails rather than falling back to anything else |
+| Workflow AI steps | Use the model saved under **Chat / AI assistant**, and run whenever a published workflow contains one. They do not check `ENABLE_CHAT` or **Chat mode**, so turning the assistant off does not stop them: unpublish or edit those workflows too. With nothing saved there, the defaults apply: Ollama at `http://localhost:11434` with the `mistral` model. The step fails only if no such server answers, so do not count on empty settings to stop it |
 | MCP | An administrator turns on **AI app connections (MCP)**, and each user needs **Can connect AI apps (MCP)** in their profile. See [MCP setup guide](mcp.md) |
 | Changes made through MCP | Off unless an administrator also turns on **AI apps may change data (MCP)**. Until then, connected apps can only read |
 
@@ -45,11 +45,11 @@ Without `ENABLE_CHAT`, the **Chat mode** flag does not even appear in the settin
 **With the built-in assistant**, a question travels like this:
 
 1. The backend turns the question into a vector. By default it uses the embedding model that runs inside it, whose files are part of the container image, so this step needs no network access.
-2. It looks up matching passages in Qdrant, the vector database that you run next to the backend. Only objects the user is allowed to see are returned.
+2. It looks up matching passages in Qdrant, the vector database at the address set by `QDRANT_URL`: the one shipped next to the backend, unless you point it elsewhere. Only objects the user is allowed to see are returned.
 3. It sends the question, those passages and the conversation so far to the model you configured.
 4. The answer is streamed back, and the conversation is stored in your CISO Assistant database.
 
-Step 3 is the only one where data leaves the platform, and it goes to the model you chose. A model served on your own network keeps everything in-house. A hosted provider receives the prompts and the retrieved passages, under its own terms: [Hosted AI providers](ai-providers.md) compares the options. If you set **Embedding backend** to Ollama, step 1 calls your Ollama server instead, and so does indexing: the text of your objects, frameworks and uploaded documents is sent there to be turned into vectors. Run that server on your own network to keep this in-house.
+With the default setup, step 3 is the only one where data leaves the platform, and it goes to the model you chose. A model served on your own network keeps everything in-house. A hosted provider receives the prompts and the retrieved passages, under its own terms: [Hosted AI providers](ai-providers.md) compares the options. If you set **Embedding backend** to Ollama, step 1 calls your Ollama server instead, and so does indexing: the text of your objects, frameworks and uploaded documents is sent there to be turned into vectors. Run that server on your own network to keep this in-house. Qdrant, for its part, stores the text of everything indexed alongside its vectors, so an external Qdrant holds a copy of that text.
 
 **With MCP**, the AI app calls the CISO Assistant API with the connecting user's token. It sees what that user can see, no more, and every change it makes is recorded in the audit log under that user. What the app does with what it reads is governed by its vendor's terms, not by CISO Assistant.
 
@@ -63,7 +63,7 @@ Step 3 is the only one where data leaves the platform, and it goes to the model 
 ## Checklist for a security review
 
 * Is `ENABLE_CHAT` set on the backend and worker? If not, the built-in assistant does not exist on this instance.
-* Is **Chat mode** on, which model is configured under **Chat / AI assistant**, and is **Embedding backend** set to Ollama? Those are the only places data is sent to.
+* Is **Chat mode** on, which model is configured under **Chat / AI assistant**, is **Embedding backend** set to Ollama, and where does `QDRANT_URL` point? Those are the only places data is sent to.
 * Is the model on your network, or with a provider whose terms you have reviewed?
 * Are **AI app connections (MCP)** and **AI apps may change data (MCP)** on, and which users have **Can connect AI apps (MCP)**?
 * Which AI apps are your users allowed to connect, under your own AI policy?

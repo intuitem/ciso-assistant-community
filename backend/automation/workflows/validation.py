@@ -700,6 +700,19 @@ def _validate_ai_value_fencing(node, ai_refs, ai_variables):
     the answer through a variable first does not evade this."""
     config = node.action_config or {}
     action_type = config.get("type")
+    if action_type == "post_results":
+        # Each row carries a result (pass, fail...): the same fixed-value decision.
+        return [
+            (
+                "action_update_ai_value_on_fenced_field",
+                f"Results only accept a fixed set of values, so they cannot be "
+                f"set from '{{{{{source}}}}}', which carries an AI answer — "
+                f"branch on it and write the results on each branch instead",
+            )
+            for source in sorted(
+                _ai_sources_in(config.get("results"), ai_refs, ai_variables)
+            )
+        ]
     if action_type == "update_object":
         entry = UPDATABLE_MODELS.get(config.get("model"))
         fields, fenced = (
