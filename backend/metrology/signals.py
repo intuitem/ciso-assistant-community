@@ -101,6 +101,21 @@ def remember_sample_timestamp(sender, instance, **kwargs):
 
 @receiver(post_save, sender=CustomMetricSample)
 @receiver(post_delete, sender=CustomMetricSample)
+def sample_settles_status(sender, instance, raw=False, **kwargs):
+    """An entered value added, changed or removed settles the metric's
+    active/stale status now. A formula's own samples are left to the
+    periodic check: a recomputation writes many at once."""
+    if raw or instance.source == CustomMetricSample.Source.DERIVED:
+        return
+    if instance.metric_instance_id in _deleting():
+        return
+    metric = MetricInstance.objects.filter(id=instance.metric_instance_id).first()
+    if metric is not None:
+        metric.refresh_stale_status()
+
+
+@receiver(post_save, sender=CustomMetricSample)
+@receiver(post_delete, sender=CustomMetricSample)
 def sample_changed(sender, instance, **kwargs):
     if instance.metric_instance_id in _deleting():
         return

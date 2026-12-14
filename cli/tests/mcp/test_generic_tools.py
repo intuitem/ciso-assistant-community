@@ -29,6 +29,7 @@ class TestListObjectsTypes:
             ("reference_controls", "reference-controls"),
             ("terminologies", "terminologies"),
             ("representatives", "representatives"),
+            ("metric_instances", "metrology/metric-instances"),
         ],
     )
     def test_registered(self, object_type, path):

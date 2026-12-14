@@ -1194,7 +1194,8 @@ class TestMarksDuringAndAroundRuns:
         assert "pick the one" in fi.last_computation_error
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
+@pytest.mark.usefixtures("autocommit_hooks")
 class TestDeletingASubDomain:
     def test_the_readers_above_are_marked_whole(self, frozen):
         """A site closes: its domain goes with the input instance and every
