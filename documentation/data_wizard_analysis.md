@@ -173,6 +173,7 @@ The Data Wizard defines the following `ModelType` enum for supported imports:
 | `description` | No | |
 | `domain` | No | Folder lookup |
 | `ref_id` | No | Reference ID |
+| `filtering_labels` | No | Pipe- or comma-separated label names (created if missing) |
 
 **Missing Fields from Model:**
 | Field | Type | Priority |

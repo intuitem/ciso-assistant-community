@@ -2,6 +2,8 @@
 	import { sampleMoment } from '#lib/utils/derived-metrics.js';
 	import { escapeHtml, roundScore } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
+	import { formatDate } from '#lib/utils/datetime.js';
+	import { getLocale } from '#paraglide/runtime.js';
 
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
@@ -198,7 +200,7 @@
 	// whose series differ wildly in magnitude wants small multiples instead: one panel
 	// per key on its own scale, which is the one form that survives a 16x spread.
 	const breakdownCategories = $derived(
-		chartData.map(([date]) => new Date(date).toLocaleDateString())
+		chartData.map(([date]) => formatDate(new Date(date), false, getLocale()))
 	);
 
 	// Prepare stacked bar/area data for breakdown time series — series color via the semantic resolver
@@ -308,7 +310,7 @@
 		const baseTooltip = {
 			trigger: 'axis',
 			formatter: function (params: any) {
-				const date = new Date(params[0].value[0]).toLocaleString();
+				const date = formatDate(new Date(params[0].value[0]), true, getLocale());
 				// Rendered as HTML by ECharts: level names and units are typed
 				// text (a formula's results, a definition's levels), escaped.
 				return `${escapeHtml(date)}<br/>${params[0].marker}${escapeHtml(describeValue(params[0].value[1]))}`;
@@ -320,7 +322,7 @@
 			axisLabel: {
 				hideOverlap: true,
 				formatter: function (value: number) {
-					return new Date(value).toLocaleDateString();
+					return formatDate(new Date(value), false, getLocale());
 				},
 				rotate: 45
 			}
@@ -564,7 +566,7 @@
 					},
 					xAxis: {
 						type: 'category',
-						data: chartData.map((d) => new Date(d[0]).toLocaleDateString()),
+						data: chartData.map((d) => formatDate(new Date(d[0]), false, getLocale())),
 						axisLabel: { rotate: 45 }
 					},
 					yAxis: targetYAxis,
@@ -841,7 +843,7 @@
 				{#each [...chartData].reverse().slice(0, 20) as [timestamp, value]}
 					<tr class="hover:bg-surface-50-950">
 						<td class="px-3 py-2 text-surface-600-400">
-							{new Date(timestamp).toLocaleString()}
+							{formatDate(new Date(timestamp), true, getLocale())}
 						</td>
 						<td class="px-3 py-2 text-right font-medium">
 							{formatValue(value)}

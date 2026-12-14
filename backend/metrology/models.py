@@ -1,6 +1,8 @@
 import json
 import math
 import structlog
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
@@ -332,7 +334,13 @@ class MetricInstance(
         # model's own (latest period or moment first), so first() is the
         # current value.
         if "_latest_sample" not in self.__dict__:
-            self.__dict__["_latest_sample"] = self.samples.first()
+            # `latest_samples`: a sliced prefetch of the latest one (the export)
+            latest = self.__dict__.get("latest_samples")
+            self.__dict__["_latest_sample"] = (
+                (latest[0] if latest else None)
+                if latest is not None
+                else self.samples.first()
+            )
         return self.__dict__["_latest_sample"]
 
     def last_refresh(self):
@@ -359,6 +367,20 @@ class MetricInstance(
             return self.metric_definition.unit
         return None
 
+    def refresh_stale_status(self):
+        """Active or stale as of now, when its values change, instead of at
+        the next periodic check. Written only over a stored active or stale
+        status: a metric deprecated or put back to draft meanwhile keeps it."""
+        self.__dict__.pop("_latest_sample", None)
+        if self.get_latest_sample() is None:
+            stale = bool(self.collection_frequency)
+        else:
+            stale = self.is_stale()
+        status = self.Status.STALE if stale else self.Status.ACTIVE
+        MetricInstance.objects.filter(
+            pk=self.pk, status__in=[self.Status.ACTIVE, self.Status.STALE]
+        ).exclude(status=status).update(status=status, updated_at=timezone.now())
+
     def is_stale(self):
         # Strict thresholds suitable for alerting: collection_frequency + grace period.
         if not self.collection_frequency:
@@ -368,8 +390,21 @@ class MetricInstance(
         if not latest_sample:
             return self.status == self.Status.ACTIVE
 
+        # A value for a period is as fresh as its period's end, whichever day
+        # inside the period it was dated: last month's value typed today is
+        # the latest there can be.
+        reference = latest_sample.timestamp
+        if latest_sample.period_start:
+            from metrology.series import period_start, shift_period
+
+            frequency = self.collection_frequency
+            period_end = shift_period(
+                period_start(latest_sample.period_start, frequency), frequency
+            )
+            reference = max(reference, period_end)
+
         now = timezone.now()
-        time_since_last_sample = now - latest_sample.timestamp
+        time_since_last_sample = now - reference
 
         threshold = STALENESS_THRESHOLDS.get(self.collection_frequency)
         if threshold:
@@ -718,6 +753,12 @@ class CustomMetricSample(AbstractBaseModel, FolderMixin):
         return result
 
 
+# Set inside BuiltinMetricSample.deferred_snapshots(): snapshot requests collected per object.
+_deferred_snapshots: ContextVar[dict | None] = ContextVar(
+    "deferred_builtin_snapshots", default=None
+)
+
+
 class BuiltinMetricSample(AbstractBaseModel):
     content_type = models.ForeignKey(
         ContentType,
@@ -766,8 +807,34 @@ class BuiltinMetricSample(AbstractBaseModel):
         return f"{self.content_type.model} {self.object_id} - {self.date}"
 
     @classmethod
+    @contextmanager
+    def deferred_snapshots(cls):
+        """Bulk edits: compute each object's snapshot once on exit instead of on every save."""
+        pending: dict = {}
+        token = _deferred_snapshots.set(pending)
+        try:
+            yield
+        finally:
+            _deferred_snapshots.reset(token)
+            for obj in pending.values():
+                # one failing folder must not stop the others nor mask the original error
+                try:
+                    cls.update_or_create_snapshot(obj)
+                except Exception as e:
+                    logger.warning(
+                        "deferred builtin metric snapshot failed",
+                        object_id=obj.pk,
+                        error=e,
+                    )
+
+    @classmethod
     def update_or_create_snapshot(cls, obj, date=None, precomputed_metrics=None):
-        # Returns (sample, created). Pass precomputed_metrics to skip compute_metrics().
+        # Returns (sample, created), or (None, False) when deferred. Pass
+        # precomputed_metrics to skip compute_metrics().
+        pending = _deferred_snapshots.get()
+        if pending is not None and date is None and precomputed_metrics is None:
+            pending[(type(obj), obj.pk)] = obj
+            return None, False
         if date is None:
             date = timezone.now().date()
 

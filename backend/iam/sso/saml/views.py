@@ -28,7 +28,7 @@ from allauth.socialaccount.internal.flows.login import (
     pre_social_login,
     record_authentication,
 )
-from allauth.socialaccount.models import SocialLogin
+from allauth.socialaccount.models import SocialAccount, SocialLogin
 from allauth.socialaccount.providers.saml.provider import SAMLProvider
 from allauth.socialaccount.providers.saml.views import (
     AuthProcess,
@@ -42,6 +42,8 @@ from allauth.socialaccount.providers.saml.views import (
     render_authentication_error,
 )
 from allauth.utils import ValidationError
+from onelogin.saml2.constants import OneLogin_Saml2_Constants
+
 
 # === Application-specific imports ===
 from core.permissions import IsGlobalAdmin  # ou une permission plus adaptée
@@ -56,6 +58,7 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import ff_is_enabled
 
 DEFAULT_SAML_ATTRIBUTE_MAPPING_EMAIL = SAMLProvider.default_attribute_mapping["email"]
+NAMEID_EMAIL_ADDRESS = OneLogin_Saml2_Constants.NAMEID_EMAIL_ADDRESS
 
 logger = structlog.get_logger(__name__)
 
@@ -204,7 +207,25 @@ class FinishACSView(SAMLViewMixin, View):
             jit_provisioning_active = sso_settings.jit_provisioning_enabled and (
                 ff_is_enabled("jit_provisioning")
             )
-            user = User.objects.filter(email__iexact=auth.get_nameid()).first()
+            # A NameID is an email only when its format says so. Other formats
+            # can carry any IdP identifier, so they count only on opt-in.
+            nameid_format = auth.get_nameid_format()
+            nameid_is_email = nameid_format == NAMEID_EMAIL_ADDRESS or bool(
+                provider.app.settings.get("advanced", {}).get(
+                    "trust_name_id_as_email", False
+                )
+            )
+            if not nameid_is_email:
+                logger.debug(
+                    "SAML: NameID not used as email, its format is not emailAddress "
+                    "and 'trust NameID as email' is off",
+                    nameid_format=nameid_format,
+                )
+            user = (
+                User.objects.filter(email__iexact=auth.get_nameid()).first()
+                if nameid_is_email
+                else None
+            )
             if not user and emails:
                 logger.info(
                     "User not found by NameID, trying email lookup",
@@ -232,6 +253,10 @@ class FinishACSView(SAMLViewMixin, View):
             user.first_name = idp_first_names[0] if idp_first_names else user.first_name
             user.last_name = idp_last_names[0] if idp_last_names else user.last_name
             user.save()
+            if user.is_third_party and not jit_provisioning_active:
+                # no sync without JIT, but a third party never keeps IdP groups
+                # (see sync_user_idp_groups)
+                user.idp_groups.clear()
             if jit_provisioning_active:
                 group_claims_string = attribute_mapping.get("groups", [])
                 group_claims = [
@@ -242,6 +267,22 @@ class FinishACSView(SAMLViewMixin, View):
                     group_names = [g for xs in group_values for g in xs]
                     sync_user_idp_groups(user, group_names)
             token = generate_token(user)
+            # Read before pre_social_login, which may move the link to the user.
+            linked_user_id = (
+                SocialAccount.objects.filter(
+                    provider=login.account.provider, uid=login.account.uid
+                )
+                .values_list("user_id", flat=True)
+                .first()
+            )
+            if linked_user_id and linked_user_id != user.pk:
+                # Stale link, e.g. from the former NameID matching. The token
+                # follows the resolved user, whatever the link says.
+                logger.warning(
+                    "SAML: NameID was linked to another user than the one resolved",
+                    linked_user_id=str(linked_user_id),
+                    user_id=str(user.pk),
+                )
             pre_social_login(request, login)
             if request.user.is_authenticated:
                 get_account_adapter(request).logout(request)

@@ -2,8 +2,18 @@
 
 import json
 import re
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from .client import fetch_all_results, make_get_request
+
+NumberOrText = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: str(v) if isinstance(v, int) and not isinstance(v, bool) else v
+    ),
+]
 
 
 # the canonical form only: an ID lands in a URL path, so nothing else may pass
@@ -490,6 +500,90 @@ def resolve_vulnerability_id(vulnerability_name_or_id: str) -> str:
     return str(vulnerabilities[0]["id"])
 
 
+# Public advisory identifiers, whose case carries no meaning: CVE-2021-44228,
+# EUVD-2025-12345, GHSA-jfh8-c2jp-5v3q. Matched in full, never by prefix alone,
+# so a custom reference such as CVE-INTERNAL-A still needs an exact match.
+PUBLIC_ADVISORY_IDS = {
+    "CVE": re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE),
+    "EUVD": re.compile(r"EUVD-\d{4}-\d+", re.IGNORECASE),
+    "GHSA": re.compile(r"GHSA(-[23456789cfghjmpqrvwx]{4}){3}", re.IGNORECASE),
+}
+
+
+def public_advisory_source(ref) -> str | None:
+    """The source of a full public advisory identifier (CVE, EUVD, GHSA), or
+    None for any other reference."""
+    if not isinstance(ref, str):
+        return None
+    for source, pattern in PUBLIC_ADVISORY_IDS.items():
+        if pattern.fullmatch(ref.strip()):
+            return source
+    return None
+
+
+def canonical_advisory_ref(ref):
+    """A public identifier in its usual case (CVE-/EUVD- upper case, GHSA-
+    body lower case); any other reference is returned unchanged."""
+    source = public_advisory_source(ref)
+    if source is None:
+        return ref
+    ref = ref.strip()
+    if source == "GHSA":
+        return "GHSA" + ref[4:].lower()
+    return ref.upper()
+
+
+def resolve_security_advisory_id(advisory_ref_or_id: str) -> str:
+    """Resolve a security advisory UUID, ref_id (e.g. CVE-2021-44228) or name.
+
+    The advisory API has no name/ref_id filter, so the lookup goes through
+    `search` and keeps only exact matches: ref_id first, then name. Case is
+    ignored only for a full public identifier (see PUBLIC_ADVISORY_IDS), whose case
+    carries no meaning; any other reference must match exactly, so that a
+    case-only variant never resolves to another advisory.
+    """
+    if _is_uuid(advisory_ref_or_id):
+        return advisory_ref_or_id
+
+    ref = str(advisory_ref_or_id or "").strip()
+    if not ref:
+        raise ValueError("Security advisory reference is empty")
+
+    # No item cap: a truncated list could hide a duplicate and make an
+    # ambiguous reference look unique.
+    advisories, error = fetch_all_results(
+        "/security-advisories/", params={"search": ref}, max_items=None
+    )
+
+    if error:
+        raise ValueError(f"Security advisory '{ref}' API error: {error}")
+
+    def exact(key):
+        return lambda a: str(a.get(key) or "") == ref
+
+    def ref_id_ignoring_case(a):
+        return str(a.get("ref_id") or "").casefold() == ref.casefold()
+
+    rules = [exact("ref_id"), exact("name")]
+    if public_advisory_source(ref):
+        rules.append(ref_id_ignoring_case)
+
+    for rule in rules:
+        matches = [a for a in advisories or [] if rule(a)]
+        if len(matches) == 1:
+            return str(matches[0]["id"])
+        if len(matches) > 1:
+            labels = [
+                f"{a.get('ref_id') or a.get('name')} ({a.get('id')})"
+                for a in matches[:5]
+            ]
+            raise ValueError(
+                f"Ambiguous security advisory '{ref}', found {len(matches)}: {labels}"
+            )
+
+    raise ValueError(f"Security advisory '{ref}' not found")
+
+
 def resolve_evidence_id(evidence_name_or_id: str) -> str:
     """Helper function to resolve evidence name to UUID
     If already a UUID, returns it. If a name, looks it up via API.
@@ -599,6 +693,29 @@ def resolve_incident_id(incident_name_or_id: str) -> str:
     if len(matches) > 1:
         raise ValueError(
             f"Ambiguous incident name '{incident_name_or_id}', found {len(matches)}"
+        )
+    return matches[0]["id"]
+
+
+def resolve_metric_instance_id(metric_name_or_id: str) -> str:
+    """Resolve a metric instance name or UUID to its UUID (search, then exact name match)."""
+    if _is_uuid(metric_name_or_id):
+        return metric_name_or_id
+
+    results, error = fetch_all_results(
+        "/metrology/metric-instances/",
+        params={"search": metric_name_or_id},
+        max_items=None,
+    )
+    if error:
+        raise ValueError(f"Metric '{metric_name_or_id}' API error: {error}")
+
+    matches = [r for r in results if r.get("name") == metric_name_or_id]
+    if not matches:
+        raise ValueError(f"Metric '{metric_name_or_id}' not found")
+    if len(matches) > 1:
+        raise ValueError(
+            f"Ambiguous metric name '{metric_name_or_id}', found {len(matches)}"
         )
     return matches[0]["id"]
 
