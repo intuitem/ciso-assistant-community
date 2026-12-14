@@ -2,8 +2,7 @@
 
 ## 1.1.1
 
-**Breaking: re-enter your Personal Access Token.** The credential field that holds the token is renamed from `patKey` to `patToken`, to follow the n8n community node rules (`@n8n/community-nodes/credential-unnecessary-password` expects a masked field to have a secret-sounding name). n8n stores credential values by field name, so after upgrading, open each **CISO Assistant API** credential, paste the token again and save. Until you do, the node's requests are rejected as unauthenticated. The API URL and Skip TLS Verification settings are kept.
-
+- The credential's token field is renamed from `patKey` to `patToken`, to follow the n8n community node rules (`@n8n/community-nodes/credential-unnecessary-password` expects a masked field to have a secret-sounding name). Credentials saved with an earlier version keep working: their token is still read from the old field until you enter one in the new field.
 - Node and credential icons declared for both light and dark themes.
 - Codex `nodeVersion` set to 2.0, to match the node version.
 

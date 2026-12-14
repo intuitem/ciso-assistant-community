@@ -28,6 +28,17 @@ export class CisoAssistantApi implements ICredentialType {
       description:
         "Personal Access Token created from your CISO Assistant user profile",
     },
+    // Token of credentials saved before 1.1.1; declared so n8n keeps and redacts it.
+    // eslint-disable-next-line @n8n/community-nodes/credential-unnecessary-password -- holds a Personal Access Token
+    {
+      displayName: "Personal Access Token (Legacy)",
+      name: "patKey",
+      type: "hidden",
+      typeOptions: {
+        password: true,
+      },
+      default: "",
+    },
     {
       displayName: "API URL",
       name: "baseUrl",
@@ -50,7 +61,7 @@ export class CisoAssistantApi implements ICredentialType {
     type: "generic",
     properties: {
       headers: {
-        Authorization: "=Token {{$credentials.patToken}}",
+        Authorization: "=Token {{$credentials.patToken || $credentials.patKey}}",
       },
     },
   };
