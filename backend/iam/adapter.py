@@ -358,6 +358,10 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
         if jit_provisioning_active:
             self._sync_groups(sso_settings, extra, user)
+        elif user.is_third_party:
+            # no sync without JIT, but a third party never keeps IdP groups
+            # (see sync_user_idp_groups)
+            user.idp_groups.clear()
 
     def _sync_groups(self, sso_settings, extra, user):
         from .utils import sync_user_idp_groups

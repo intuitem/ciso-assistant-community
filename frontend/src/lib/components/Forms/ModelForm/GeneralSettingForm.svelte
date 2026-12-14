@@ -903,6 +903,12 @@
 					label={m.enforceMfa()}
 					helpText={m.enforceMfaHelpText()}
 				/>
+				<Checkbox
+					{form}
+					field="default_can_use_pat"
+					label={m.defaultCanUsePat()}
+					helpText={m.defaultCanUsePatHelpText()}
+				/>
 			</div>
 		</Accordion.ItemContent>
 	</Accordion.Item>
