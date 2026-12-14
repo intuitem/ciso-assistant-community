@@ -253,6 +253,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'closing_date',
 	'commission_date',
 	'created_at',
+	'date_joined',
 	'detected_at',
 	'discovered_on',
 	'due_date',

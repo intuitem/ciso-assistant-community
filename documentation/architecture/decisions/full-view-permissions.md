@@ -19,7 +19,7 @@ We will use one convention for views that only some viewers may get in full: `vi
 
 First application beyond compliance assessments: `view_user_full`, listed in the role editor as **View full user record**.
 
-- `USER_FULL_VIEW_FIELDS` lists the fields it gates: `is_superuser`, `has_mfa_enabled`, `expiry_date`, `keep_local_login`, `is_scim_managed`, `is_jit_provisioned` and `observation`. The edit form (`/api/users/<id>/object/`) also gates `is_local` and the raw `user_groups` membership.
+- `USER_FULL_VIEW_FIELDS` lists the fields it gates: `is_superuser`, `has_mfa_enabled`, `expiry_date`, `keep_local_login`, `can_connect_apps`, `can_use_pat`, `is_scim_managed`, `is_jit_provisioned` and `observation`. The edit form (`/api/users/<id>/object/`) also gates `is_local` and the raw `user_groups` membership.
 - `has_full_user_view(request, user)` is the only gate. It is true for the user themself, and for holders of `view_user_full` or `change_user` on the user's folder.
 - Every path that serves a user's data applies it:
   - user list and detail;
