@@ -244,6 +244,23 @@ class TestSAMLJitProvisioning:
         assert user.last_name == "User"
         assert list(user.user_groups.all()) == [group]
 
+    @pytest.mark.parametrize("default", [True, False])
+    def test_jit_user_gets_the_default_pat_setting(self, default):
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _make_sso_settings(jit_provisioning_enabled=True)
+        _set_feature_flag("jit_provisioning", True)
+        auth = _make_mock_auth(
+            nameid="unmatched-nameid",
+            attributes={EMAIL_URI: ["new.saml.user@example.com"]},
+        )
+
+        _call_finish_acs(auth)
+
+        user = User.objects.get(email="new.saml.user@example.com")
+        assert user.can_use_pat is default
+
     def test_jit_creation_syncs_idp_groups_with_sso_source(self):
         _make_sso_settings(jit_provisioning_enabled=True)
         _set_feature_flag("jit_provisioning", True)

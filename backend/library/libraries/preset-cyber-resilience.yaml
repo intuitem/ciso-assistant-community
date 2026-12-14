@@ -3,13 +3,16 @@ locale: fr
 ref_id: preset-cyber-resilience
 name: "Programme de cyber-résilience"
 description: "Programme complet de cyber-résilience basé sur le guide ANSSI de maturité en gestion de crise et la norme ISO 22301. Couvre l'analyse d'impact métier (BIA), les actifs critiques, la gestion de crise et la continuité d'activité."
-version: 1
+version: 2
 provider: intuitem
 packager: intuitem
 translations:
   en:
     name: "Cyber Resilience Programme"
     description: "Comprehensive cyber resilience programme based on the ANSSI crisis management maturity guide and ISO 22301. Covers business impact analysis (BIA), critical assets, crisis management, and business continuity."
+  hu:
+    name: "Kiberreziliencia-program"
+    description: "Átfogó kiberreziliencia-program az ANSSI válságkezelési érettségi útmutatója és az ISO 22301 alapján. Lefedi az üzleti hatáselemzést (BIA), a kritikus eszközöket, a válságkezelést és az üzletmenet-folytonosságot."
 
 dependencies:
   - urn:intuitem:risk:library:anssi-maturite-gestion-crise-1.0.2
@@ -44,6 +47,8 @@ objects:
         translations:
           en:
             name: "Resilience Risk Assessment"
+          hu:
+            name: "Reziliencia-kockázatértékelés"
       - type: compliance_assessment
         name: "Maturité gestion de crise ANSSI"
         framework: urn:intuitem:risk:library:anssi-maturite-gestion-crise-1.0.2
@@ -52,6 +57,8 @@ objects:
         translations:
           en:
             name: "ANSSI Crisis Management Maturity"
+          hu:
+            name: "ANSSI válságkezelési érettség"
       - type: compliance_assessment
         name: "Continuité d'activité ISO 22301"
         framework: urn:intuitem:risk:library:iso22301-2019
@@ -59,6 +66,8 @@ objects:
         translations:
           en:
             name: "Business Continuity ISO 22301"
+          hu:
+            name: "ISO 22301 szerinti üzletmenet-folytonosság"
 
       - type: business_impact_analysis
         name: "Analyse d'impact métier (BIA)"
@@ -69,6 +78,9 @@ objects:
           en:
             name: "Business Impact Analysis (BIA)"
             description: "Business impact analysis to assess the consequences of critical process unavailability and define recovery objectives (MTD/RPO)."
+          hu:
+            name: "Üzleti hatáselemzés (BIA)"
+            description: "Üzleti hatáselemzés a kritikus folyamatok kiesése következményeinek felmérésére és a helyreállítási célok (MTD/RPO) meghatározására."
 
       # --- Assets (critical for resilience) ---
       - type: asset
@@ -80,6 +92,9 @@ objects:
           en:
             name: "Network infrastructure"
             description: "Core network infrastructure including routers, switches, firewalls, and internet connections — essential for communications continuity."
+          hu:
+            name: "Hálózati infrastruktúra"
+            description: "Központi hálózati infrastruktúra, beleértve az útválasztókat, a kapcsolókat, a tűzfalakat és az internetkapcsolatokat – nélkülözhetetlen a kommunikáció folytonosságához."
       - type: asset
         name: "Système d'information métier"
         description: "Applications métier principales (ERP, CRM, SI métier) et leurs bases de données, nécessaires au fonctionnement de l'activité."
@@ -89,6 +104,9 @@ objects:
           en:
             name: "Business information system"
             description: "Primary business applications (ERP, CRM, business IS) and their databases, required for business operations."
+          hu:
+            name: "Üzleti információs rendszer"
+            description: "Az üzleti működéshez szükséges fő üzleti alkalmazások (ERP, CRM, üzleti információs rendszerek) és adatbázisaik."
       - type: asset
         name: "Messagerie et outils collaboratifs"
         description: "Services de messagerie électronique, visioconférence et partage de documents — canaux de communication critiques en situation de crise."
@@ -98,6 +116,9 @@ objects:
           en:
             name: "Email and collaboration tools"
             description: "Email services, video conferencing, and document sharing — critical communication channels during a crisis."
+          hu:
+            name: "E-mail- és együttműködési eszközök"
+            description: "E-mail-szolgáltatások, videokonferencia és dokumentummegosztás – válság idején kritikus kommunikációs csatornák."
       - type: asset
         name: "Systèmes de sauvegarde et de reprise"
         description: "Infrastructure de sauvegarde, sites de reprise après sinistre et systèmes de basculement."
@@ -107,6 +128,9 @@ objects:
           en:
             name: "Backup and recovery systems"
             description: "Backup infrastructure, disaster recovery sites, and failover systems."
+          hu:
+            name: "Biztonsági mentési és helyreállítási rendszerek"
+            description: "Biztonsági mentési infrastruktúra, katasztrófa-helyreállítási helyszínek és feladatátvételi rendszerek."
       - type: asset
         name: "Données métier critiques"
         description: "Données essentielles à la continuité d'activité : données clients, données financières, données contractuelles et données de production."
@@ -116,6 +140,9 @@ objects:
           en:
             name: "Critical business data"
             description: "Data essential to business continuity: customer data, financial data, contractual data, and production data."
+          hu:
+            name: "Kritikus üzleti adatok"
+            description: "Az üzletmenet-folytonossághoz nélkülözhetetlen adatok: ügyféladatok, pénzügyi adatok, szerződéses adatok és termelési adatok."
       - type: asset
         name: "Locaux et infrastructures physiques"
         description: "Bâtiments, salles serveurs, alimentations électriques et systèmes de climatisation nécessaires au fonctionnement des systèmes d'information."
@@ -125,6 +152,9 @@ objects:
           en:
             name: "Premises and physical infrastructure"
             description: "Buildings, server rooms, power supplies, and cooling systems required for information system operations."
+          hu:
+            name: "Telephelyek és fizikai infrastruktúra"
+            description: "Az információs rendszerek működéséhez szükséges épületek, szerverhelyiségek, áramellátás és hűtési rendszerek."
 
       # --- Risk scenarios (resilience-focused) ---
       - type: risk_scenario
@@ -137,6 +167,9 @@ objects:
           en:
             name: "Ransomware attack paralysing operations"
             description: "Ransomware encrypts business systems and backups, causing prolonged operational shutdown and requiring business continuity plan activation."
+          hu:
+            name: "A működést megbénító zsarolóvírus-támadás"
+            description: "Zsarolóvírus titkosítja az üzleti rendszereket és a biztonsági mentéseket, ami a működés tartós leállását okozza, és az üzletmenet-folytonossági terv aktiválását teszi szükségessé."
       - type: risk_scenario
         name: "Perte du site principal (sinistre physique)"
         description: "Un incendie, une inondation ou un autre sinistre physique rend les locaux principaux et les équipements inaccessibles."
@@ -147,6 +180,9 @@ objects:
           en:
             name: "Loss of primary site (physical disaster)"
             description: "A fire, flood, or other physical disaster makes the primary premises and equipment inaccessible."
+          hu:
+            name: "Az elsődleges telephely elvesztése (fizikai katasztrófa)"
+            description: "Tűz, árvíz vagy más fizikai katasztrófa miatt az elsődleges telephely és a berendezések elérhetetlenné válnak."
       - type: risk_scenario
         name: "Perte des communications et de la collaboration"
         description: "La messagerie électronique et les outils de collaboration sont indisponibles, empêchant la coordination de la réponse de crise."
@@ -157,6 +193,9 @@ objects:
           en:
             name: "Loss of communications and collaboration"
             description: "Email and collaboration tools are unavailable, preventing crisis response coordination."
+          hu:
+            name: "A kommunikáció és az együttműködés kiesése"
+            description: "Az e-mail- és együttműködési eszközök elérhetetlenek, ami megakadályozza a válságkezelés összehangolását."
       - type: risk_scenario
         name: "Défaillance des sauvegardes lors de la reprise"
         description: "Les sauvegardes sont corrompues, incomplètes ou trop anciennes pour permettre une reprise dans les délais acceptables."
@@ -167,6 +206,9 @@ objects:
           en:
             name: "Backup failure during recovery"
             description: "Backups are corrupted, incomplete, or too old to allow recovery within acceptable timeframes."
+          hu:
+            name: "Biztonsági mentési hiba a helyreállítás során"
+            description: "A biztonsági mentések sérültek, hiányosak vagy túl régiek ahhoz, hogy elfogadható időn belül lehetővé tegyék a helyreállítást."
       - type: risk_scenario
         name: "Fuite de données pendant la gestion de crise"
         description: "Pendant la gestion d'une crise, des données sensibles sont exposées en raison de procédures d'urgence contournant les contrôles de sécurité habituels."
@@ -177,6 +219,9 @@ objects:
           en:
             name: "Data leak during crisis management"
             description: "During crisis management, sensitive data is exposed because emergency procedures bypass normal security controls."
+          hu:
+            name: "Adatszivárgás a válságkezelés során"
+            description: "A válságkezelés során érzékeny adatok válnak illetéktelenül hozzáférhetővé, mert a vészhelyzeti eljárások megkerülik a szokásos biztonsági kontrollokat."
 
     journey:
       steps:
@@ -188,6 +233,9 @@ objects:
             en:
               title: "Identify critical assets"
               description: "Map the systems, applications, data, and physical infrastructure essential to your business continuity"
+            hu:
+              title: "A kritikus eszközök azonosítása"
+              description: "Térképezze fel az üzletmenet-folytonossága szempontjából nélkülözhetetlen rendszereket, alkalmazásokat, adatokat és fizikai infrastruktúrát"
         - key: bia
           title: "Réaliser l'analyse d'impact métier (BIA)"
           description: "Évaluez l'impact de l'indisponibilité de chaque processus métier — définissez les DMIA (durée maximale d'interruption admissible) et PDMA (perte de données maximale admissible)"
@@ -197,6 +245,9 @@ objects:
             en:
               title: "Conduct business impact analysis (BIA)"
               description: "Assess the impact of unavailability for each business process — define MTD (maximum tolerable downtime) and RPO (recovery point objective)"
+            hu:
+              title: "Üzleti hatáselemzés (BIA) elvégzése"
+              description: "Értékelje minden üzleti folyamatnál a kiesés hatását – határozza meg az MTD-t (maximálisan tolerálható kiesési idő) és az RPO-t (helyreállítási pontcél)"
         - key: iso22301
           title: "Évaluer la conformité ISO 22301"
           description: "Parcourez les exigences ISO 22301 pour structurer votre système de management de la continuité d'activité"
@@ -206,6 +257,9 @@ objects:
             en:
               title: "Assess ISO 22301 compliance"
               description: "Go through ISO 22301 requirements to structure your business continuity management system"
+            hu:
+              title: "Az ISO 22301-megfelelőség értékelése"
+              description: "Haladjon végig az ISO 22301 követelményein, hogy felépítse üzletmenet-folytonossági irányítási rendszerét"
         - key: anssi_crisis
           title: "Évaluer la maturité en gestion de crise"
           description: "Parcourez le référentiel ANSSI de maturité en gestion de crise cyber et évaluez votre niveau de préparation actuel"
@@ -215,6 +269,9 @@ objects:
             en:
               title: "Assess crisis management maturity"
               description: "Go through the ANSSI cyber crisis management maturity framework and assess your current readiness level"
+            hu:
+              title: "A válságkezelési érettség értékelése"
+              description: "Haladjon végig az ANSSI kiberválság-kezelési érettségi keretrendszerén, és értékelje jelenlegi felkészültségi szintjét"
         - key: risk_assessment
           title: "Mener une analyse de risque"
           description: "Examinez les scénarios de risque liés à la résilience, évaluez la vraisemblance et l'impact sur la continuité d'activité"
@@ -224,6 +281,9 @@ objects:
             en:
               title: "Conduct a risk assessment"
               description: "Review the resilience-related risk scenarios, assess likelihood and impact on business continuity"
+            hu:
+              title: "Kockázatértékelés elvégzése"
+              description: "Tekintse át a rezilienciával kapcsolatos kockázati forgatókönyveket, és értékelje a valószínűséget és az üzletmenet-folytonosságra gyakorolt hatást"
         - key: controls
           title: "Implémenter et suivre les mesures de sécurité"
           description: "Examinez les mesures suggérées, assignez des responsables — concentrez-vous sur les plans de continuité, les procédures de crise et les capacités de reprise"
@@ -232,6 +292,9 @@ objects:
             en:
               title: "Implement and track security controls"
               description: "Review the suggested controls, assign owners — focus on continuity plans, crisis procedures, and recovery capabilities"
+            hu:
+              title: "Biztonsági kontrollok bevezetése és nyomon követése"
+              description: "Tekintse át a javasolt kontrollokat, jelölje ki a felelősöket – összpontosítson a folytonossági tervekre, a válságkezelési eljárásokra és a helyreállítási képességekre"
         - key: exercise
           title: "Planifier et conduire des exercices de crise"
           description: "Organisez des exercices de crise réguliers pour tester vos plans, former vos équipes et identifier les axes d'amélioration"
@@ -240,6 +303,9 @@ objects:
             en:
               title: "Plan and conduct crisis exercises"
               description: "Organise regular crisis exercises to test your plans, train your teams, and identify improvement areas"
+            hu:
+              title: "Válsággyakorlatok tervezése és lebonyolítása"
+              description: "Szervezzen rendszeres válsággyakorlatokat, hogy tesztelje a terveit, felkészítse a csapatait, és azonosítsa a fejlesztendő területeket"
         - key: evidences
           title: "Rassembler les preuves et documents"
           description: "Collectez et attachez toutes les preuves nécessaires — plans de continuité, procédures de crise, comptes-rendus d'exercices, contrats de reprise, rapports de tests"
@@ -248,3 +314,6 @@ objects:
             en:
               title: "Gather evidence and documents"
               description: "Collect and attach all required evidence — continuity plans, crisis procedures, exercise reports, recovery contracts, test results"
+            hu:
+              title: "Bizonyítékok és dokumentumok gyűjtése"
+              description: "Gyűjtse össze és csatolja az összes szükséges bizonyítékot – folytonossági terveket, válságkezelési eljárásokat, gyakorlatokról készült jelentéseket, helyreállítási szerződéseket, teszteredményeket"

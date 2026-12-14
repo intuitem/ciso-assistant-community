@@ -8,10 +8,22 @@ description: One of the objectives of Regulation (EU) 2022/2554 on digital opera
   introduces consistent requirements for FEs on management, classification and reporting
   of ICT-related incidents.
 copyright: EUROPEAN COMMISSION
-version: 1
+version: 2
 publication_date: 2024-06-13
 provider: EUROPEAN COMMISSION
 packager: intuitem
+translations:
+  hu:
+    name: "RTS az IKT-vonatkoz\xE1s\xFA esem\xE9nyek oszt\xE1lyoz\xE1s\xE1ra vonatkoz\xF3\
+      \ krit\xE9riumokr\xF3l"
+    description: "A p\xE9nz\xFCgyi \xE1gazat digit\xE1lis m\u0171k\xF6d\xE9si rezilienci\xE1\
+      j\xE1r\xF3l sz\xF3l\xF3 (EU) 2022/2554 rendelet (DORA) egyik c\xE9lja, hogy\
+      \ harmoniz\xE1lja \xE9s \xE9szszer\u0171s\xEDtse az Uni\xF3ban m\u0171k\xF6\
+      d\u0151 p\xE9nz\xFCgyi szervezetekre vonatkoz\xF3, IKT-vonatkoz\xE1s\xFA esem\xE9\
+      nyekkel kapcsolatos bejelent\xE9si rendszert. Ennek \xE9rdek\xE9ben a DORA egys\xE9\
+      ges k\xF6vetelm\xE9nyeket vezet be a p\xE9nz\xFCgyi szervezetek sz\xE1m\xE1\
+      ra az IKT-vonatkoz\xE1s\xFA esem\xE9nyek kezel\xE9s\xE9re, oszt\xE1lyoz\xE1\
+      s\xE1ra \xE9s bejelent\xE9s\xE9re vonatkoz\xF3an."
 objects:
   framework:
     urn: urn:intuitem:risk:framework:rts-dora-ict-related-incidents
@@ -22,18 +34,36 @@ objects:
       ICT-related incident reporting regime for financial entities (FEs) in the EU.
       To that end, DORA introduces consistent requirements for FEs on management,
       classification and reporting of ICT-related incidents.
+    translations:
+      hu:
+        name: "RTS az IKT-vonatkoz\xE1s\xFA esem\xE9nyek oszt\xE1lyoz\xE1s\xE1ra vonatkoz\xF3\
+          \ krit\xE9riumokr\xF3l"
+        description: "A p\xE9nz\xFCgyi \xE1gazat digit\xE1lis m\u0171k\xF6d\xE9si\
+          \ rezilienci\xE1j\xE1r\xF3l sz\xF3l\xF3 (EU) 2022/2554 rendelet (DORA) egyik\
+          \ c\xE9lja, hogy harmoniz\xE1lja \xE9s \xE9szszer\u0171s\xEDtse az Uni\xF3\
+          ban m\u0171k\xF6d\u0151 p\xE9nz\xFCgyi szervezetekre vonatkoz\xF3, IKT-vonatkoz\xE1\
+          s\xFA esem\xE9nyekkel kapcsolatos bejelent\xE9si rendszert. Ennek \xE9rdek\xE9\
+          ben a DORA egys\xE9ges k\xF6vetelm\xE9nyeket vezet be a p\xE9nz\xFCgyi szervezetek\
+          \ sz\xE1m\xE1ra az IKT-vonatkoz\xE1s\xFA esem\xE9nyek kezel\xE9s\xE9re,\
+          \ oszt\xE1lyoz\xE1s\xE1ra \xE9s bejelent\xE9s\xE9re vonatkoz\xF3an."
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       assessable: false
       depth: 1
       ref_id: Chapter I
       description: Classification criteria
+      translations:
+        hu:
+          description: "OSZT\xC1LYOZ\xC1SI KRIT\xC9RIUMOK"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-1
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 1
       description: Clients, financial counterparts and transactions
+      translations:
+        hu:
+          description: "\xDCgyfelek, p\xE9nz\xFCgyi partnerek \xE9s \xFCgyletek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:1.1
       assessable: true
       depth: 3
@@ -47,6 +77,19 @@ objects:
         number shall also include third parties explicitly covered by the contractual
         agreement between the financial entity and the client as beneficiaries of
         the affected service.
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek\
+            \ a) pontj\xE1ban eml\xEDtett, az esem\xE9ny \xE1ltal \xE9rintett \xFC\
+            gyfelek sz\xE1ma az \xF6sszes olyan \xE9rintett \u2013 term\xE9szetes\
+            \ vagy jogi szem\xE9ly \u2013 \xFCgyf\xE9l sz\xE1m\xE1t t\xFCkr\xF6zi,\
+            \ aki vagy amely nem tudja vagy tudta ig\xE9nybe venni a p\xE9nz\xFCgyi\
+            \ szervezet \xE1ltal ny\xFAjtott szolg\xE1ltat\xE1st az esem\xE9ny sor\xE1\
+            n, illetve akit vagy amelyet az esem\xE9ny h\xE1tr\xE1nyosan \xE9rintett.\
+            \ Ez a sz\xE1m mag\xE1ban foglalja azokat a harmadik feleket is, amelyekre\
+            \ a p\xE9nz\xFCgyi szervezet \xE9s az \xFCgyf\xE9l mint az \xE9rintett\
+            \ szolg\xE1ltat\xE1s kedvezm\xE9nyezettje k\xF6z\xF6tti szerz\u0151d\xE9\
+            ses meg\xE1llapod\xE1s kifejezetten vonatkozik."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:1.2
       assessable: true
       depth: 3
@@ -56,6 +99,13 @@ objects:
         referred to in Article 18(1), point (a), of Regulation (EU) 2022/2554 shall
         reflect the number of all affected financial counterparts that have concluded
         a contractual arrangement with the financial entity.
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek\
+            \ a) pontj\xE1ban eml\xEDtett, az esem\xE9ny \xE1ltal \xE9rintett p\xE9\
+            nz\xFCgyi partnerek sz\xE1ma azon \xE9rintett p\xE9nz\xFCgyi partnerek\
+            \ sz\xE1m\xE1t t\xFCkr\xF6zi, amelyek szerz\u0151d\xE9ses meg\xE1llapod\xE1\
+            st k\xF6t\xF6ttek a p\xE9nz\xFCgyi szervezettel."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:1.3
       assessable: true
       depth: 3
@@ -69,6 +119,16 @@ objects:
         a client or a financial counterpart will affect the implementation of the
         business objectives of the financial entity, as well as the potential impact
         of the incident on market efficiency.'
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek\
+            \ a) pontj\xE1ban eml\xEDtett, az esem\xE9ny \xE1ltal \xE9rintett \xFC\
+            gyfelek \xE9s p\xE9nz\xFCgyi partnerek relevanci\xE1j\xE1val kapcsolatban\
+            \ a p\xE9nz\xFCgyi szervezet figyelembe veszi, hogy az \xFCgyf\xE9lre\
+            \ vagy p\xE9nz\xFCgyi partnerre gyakorolt hat\xE1s milyen m\xE9rt\xE9\
+            kben befoly\xE1solja a p\xE9nz\xFCgyi szervezet \xFCzleti c\xE9lkit\u0171\
+            z\xE9seinek megval\xF3s\xEDt\xE1s\xE1t, valamint az esem\xE9ny piaci hat\xE9\
+            konys\xE1gra gyakorolt lehets\xE9ges hat\xE1s\xE1t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:1.4
       assessable: true
       depth: 3
@@ -79,6 +139,14 @@ objects:
         2022/2554, the financial entity shall take into account all affected transactions
         involving a monetary amount where at least one part of the transaction is
         carried out in the Union.
+      translations:
+        hu:
+          description: "Az esem\xE9ny \xE1ltal \xE9rintett \xFCgyleteknek az (EU)\
+            \ 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek a) pontj\xE1ban\
+            \ eml\xEDtett \xF6sszege vagy sz\xE1ma tekintet\xE9ben a p\xE9nz\xFCgyi\
+            \ szervezet figyelembe veszi az \xF6sszes olyan \xE9rintett \xFCgyletet,\
+            \ amely p\xE9nz\xF6sszeget \xE9rint, amennyiben az \xFCgylet legal\xE1\
+            bb egy r\xE9sz\xE9t az Uni\xF3ban hajtj\xE1k v\xE9gre."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:1.5
       assessable: true
       depth: 3
@@ -88,12 +156,23 @@ objects:
         or the actual number or amount of transactions affected cannot be determined,
         the financial entity shall estimate those numbers or amounts based on available
         data from comparable reference periods.
+      translations:
+        hu:
+          description: "Amennyiben az \xE9rintett \xFCgyfelek vagy p\xE9nz\xFCgyi\
+            \ partnerek t\xE9nyleges sz\xE1ma vagy az \xE9rintett \xFCgyletek t\xE9\
+            nyleges sz\xE1ma vagy \xF6sszege nem hat\xE1rozhat\xF3 meg, a p\xE9nz\xFC\
+            gyi szervezet ezeket a sz\xE1mokat vagy \xF6sszegeket az \xF6sszehasonl\xED\
+            that\xF3 referencia-id\u0151szakokb\xF3l sz\xE1rmaz\xF3, rendelkez\xE9\
+            sre \xE1ll\xF3 adatok alapj\xE1n megbecs\xFCli."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-2
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 2
       description: Reputational impact
+      translations:
+        hu:
+          description: "A h\xEDrnevet \xE9rint\u0151 hat\xE1s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1
       assessable: true
       depth: 3
@@ -103,12 +182,23 @@ objects:
         incident as referred to in Article 18(1), point (a), of Regulation (EU) 2022/2554,
         financial entities shall consider that a reputational impact has occurred
         where at least one of the following criteria is met:'
+      translations:
+        hu:
+          description: "Az esem\xE9nynek az (EU) 2022/2554 rendelet 18. cikke (1)\
+            \ bekezd\xE9s\xE9nek a) pontj\xE1ban eml\xEDtett, a h\xEDrnevet \xE9rint\u0151\
+            \ hat\xE1s\xE1nak meghat\xE1roz\xE1sa c\xE9lj\xE1b\xF3l a p\xE9nz\xFC\
+            gyi szervezetek akkor tekintik \xFAgy, hogy az esem\xE9ny a h\xEDrnevet\
+            \ \xE9rint\u0151 hat\xE1ssal j\xE1r, ha az al\xE1bbi krit\xE9riumok k\xF6\
+            z\xFCl legal\xE1bb egy teljes\xFCl:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1.a
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1
       ref_id: 2.1.a
       description: the incident has been reflected in the media;
+      translations:
+        hu:
+          description: "az esem\xE9ny megjelent a sajt\xF3ban;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1.b
       assessable: true
       depth: 4
@@ -117,6 +207,12 @@ objects:
       description: the incident has resulted in repetitive complaints from different
         clients or financial counterparts on client-facing services or critical business
         relationships;
+      translations:
+        hu:
+          description: "az esem\xE9ny k\xFCl\xF6nb\xF6z\u0151 \xFCgyfelekt\u0151l\
+            \ vagy p\xE9nz\xFCgyi partnerekt\u0151l ism\xE9tl\u0151d\u0151 panaszokat\
+            \ eredm\xE9nyezett az \xFCgyfeleknek ny\xFAjtott szem\xE9lyes szolg\xE1\
+            ltat\xE1sok vagy a kritikus \xFCzleti kapcsolatok vonatkoz\xE1s\xE1ban;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1.c
       assessable: true
       depth: 4
@@ -124,6 +220,11 @@ objects:
       ref_id: 2.1.c
       description: the financial entity will not be able to or is likely not to be
         able to meet regulatory requirements as a result of the incident;
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet az esem\xE9ny k\xF6vetkezt\xE9\
+            ben nem lesz k\xE9pes vagy val\xF3sz\xEDn\u0171s\xEDthet\u0151en nem lesz\
+            \ k\xE9pes teljes\xEDteni a szab\xE1lyoz\xE1si k\xF6vetelm\xE9nyeket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.1.d
       assessable: true
       depth: 4
@@ -131,6 +232,12 @@ objects:
       ref_id: 2.1.d
       description: the financial entity will or is likely to lose clients or financial
         counterparts with a material impact on its business as a result of the incident.
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet az esem\xE9ny k\xF6vetkezt\xE9\
+            ben elvesz\xEDti vagy val\xF3sz\xEDn\u0171leg elvesz\xEDti az \xFCzleti\
+            \ tev\xE9kenys\xE9g\xE9re jelent\u0151s hat\xE1st gyakorl\xF3 \xFCgyfeleit\
+            \ vagy p\xE9nz\xFCgyi partnereit."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:2.2
       assessable: true
       depth: 3
@@ -140,12 +247,22 @@ objects:
         entities shall take into account the level of visibility that the incident
         has gained or is likely to gain in relation to each criterion listed in paragraph
         1.
+      translations:
+        hu:
+          description: "Az esem\xE9ny h\xEDrnevet \xE9rint\u0151 hat\xE1s\xE1nak \xE9\
+            rt\xE9kel\xE9sekor a p\xE9nz\xFCgyi szervezetek figyelembe veszik az esem\xE9\
+            ny l\xE1that\xF3s\xE1g\xE1nak szintj\xE9t, amelyet az esem\xE9ny az (1)\
+            \ bekezd\xE9sben felsorolt minden egyes krit\xE9rium tekintet\xE9ben el\xE9\
+            rt vagy v\xE1rhat\xF3an el fog \xE9rni."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-3
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 3
       description: Duration and service downtime
+      translations:
+        hu:
+          description: "Id\u0151tartam \xE9s le\xE1ll\xE1si id\u0151"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:3.1
       assessable: true
       depth: 3
@@ -154,6 +271,12 @@ objects:
       description: Financial entities shall measure the duration of an incident as
         referred to in Article 18(1), point (b), of Regulation (EU) 2022/2554, from
         the moment the incident occurs until the moment when it is resolved.
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek az esem\xE9nynek az (EU) 2022/2554\
+            \ rendelet 18. cikke (1) bekezd\xE9s\xE9nek b) pontj\xE1ban eml\xEDtett\
+            \ id\u0151tartam\xE1t az esem\xE9ny bek\xF6vetkez\xE9s\xE9nek pillanat\xE1\
+            t\xF3l a megold\xE1s id\u0151pontj\xE1ig m\xE9rik."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node18
       assessable: true
       depth: 3
@@ -164,6 +287,16 @@ objects:
         incident occurred prior to its detection, they shall measure the duration
         from the moment the incident is recorded in network or system logs or other
         data sources.
+      translations:
+        hu:
+          description: "Amennyiben a p\xE9nz\xFCgyi szervezetek nem tudj\xE1k meghat\xE1\
+            rozni az esem\xE9ny bek\xF6vetkez\xE9s\xE9nek id\u0151pontj\xE1t, az esem\xE9\
+            ny \xE9szlel\xE9s\xE9t\u0151l sz\xE1m\xEDtva m\xE9rik annak id\u0151tartam\xE1\
+            t. Amennyiben a p\xE9nz\xFCgyi szervezetek tudom\xE1st szereznek arr\xF3\
+            l, hogy az esem\xE9ny az \xE9szlel\xE9st megel\u0151z\u0151en k\xF6vetkezett\
+            \ be, az esem\xE9ny h\xE1l\xF3zati vagy rendszernapl\xF3kban vagy m\xE1\
+            s adatforr\xE1sokban val\xF3 r\xF6gz\xEDt\xE9s\xE9t\u0151l sz\xE1m\xED\
+            tva m\xE9rik az id\u0151tartamot."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node19
       assessable: true
       depth: 3
@@ -171,6 +304,12 @@ objects:
       description: Where financial entities do not yet know when the incident will
         be resolved or are unable to verify records in logs or other data sources,
         they shall apply estimates.
+      translations:
+        hu:
+          description: "Amennyiben a p\xE9nz\xFCgyi szervezetek m\xE9g nem tudj\xE1\
+            k, hogy az esem\xE9ny mikor lesz megoldva, vagy nem tudj\xE1k ellen\u0151\
+            rizni a napl\xF3kban vagy m\xE1s adatforr\xE1sokban szerepl\u0151 bejegyz\xE9\
+            seket, becsl\xE9seket alkalmaznak."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:3.2
       assessable: true
       depth: 3
@@ -188,6 +327,22 @@ objects:
         of the
 
         incident to the moment when that delayed service is fully provided.'
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek az esem\xE9nynek az (EU) 2022/2554\
+            \ rendelet 18. cikke (1) bekezd\xE9s\xE9nek b) pontj\xE1ban eml\xEDtett\
+            \ le\xE1ll\xE1si idej\xE9t att\xF3l a pillanatt\xF3l kezdve m\xE9rik,\
+            \ hogy a szolg\xE1ltat\xE1s teljesen vagy r\xE9szben nem \xE9rhet\u0151\
+            \ el az \xFCgyfelek, a p\xE9nz\xFCgyi partnerek vagy m\xE1s bels\u0151\
+            \ vagy k\xFCls\u0151 felhaszn\xE1l\xF3k sz\xE1m\xE1ra, addig a pillanatig,\
+            \ amikor a rendszeres tev\xE9kenys\xE9geket vagy m\u0171veleteket vissza\xE1\
+            ll\xEDtott\xE1k az esem\xE9nyt megel\u0151z\u0151en biztos\xEDtott szolg\xE1\
+            ltat\xE1si szintre. Amennyiben a le\xE1ll\xE1si id\u0151 a rendszeres\
+            \ tev\xE9kenys\xE9gek vagy m\u0171veletek vissza\xE1ll\xEDt\xE1s\xE1t\
+            \ k\xF6vet\u0151en k\xE9slelteti a szolg\xE1ltat\xE1sny\xFAjt\xE1st, a\
+            \ le\xE1ll\xE1si id\u0151t az esem\xE9ny kezdet\xE9t\u0151l addig a pillanatig\
+            \ kell m\xE9rni, amikor a k\xE9sleltet\xE9st szenvedett szolg\xE1ltat\xE1\
+            s ism\xE9t teljesk\xF6r\u0171en ny\xFAjthat\xF3."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node21
       assessable: true
       depth: 3
@@ -195,12 +350,21 @@ objects:
       description: Where financial entities are unable to determine the moment when
         the service downtime started, they shall measure the service downtime from
         the moment it was detected.
+      translations:
+        hu:
+          description: "Amennyiben a p\xE9nz\xFCgyi szervezetek nem tudj\xE1k meghat\xE1\
+            rozni a le\xE1ll\xE1s kezdet\xE9nek id\u0151pontj\xE1t, a le\xE1ll\xE1\
+            s \xE9szlel\xE9s\xE9t\u0151l sz\xE1m\xEDtva m\xE9rik annak id\u0151tartam\xE1\
+            t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-4
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 4
       description: Geographical spread
+      translations:
+        hu:
+          description: "F\xF6ldrajzi kiterjed\xE9s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node23
       assessable: true
       depth: 3
@@ -210,12 +374,25 @@ objects:
         (c), of Regulation (EU) 2022/2554, financial entities shall assess whether
         the incident has or had an impact in other Member States, and in particular
         the significance of the impact in relation to any of the following:'
+      translations:
+        hu:
+          description: "Az esem\xE9ny \xE1ltal \xE9rintett ter\xFCletek f\xF6ldrajzi\
+            \ kiterjed\xE9s\xE9nek az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9\
+            s\xE9nek c) pontj\xE1ban eml\xEDtett meghat\xE1roz\xE1sa c\xE9lj\xE1b\xF3\
+            l a p\xE9nz\xFCgyi szervezetek \xE9rt\xE9kelik, hogy az esem\xE9ny hat\xE1\
+            ssal van vagy volt-e m\xE1s tag\xE1llamokban \xE9s k\xFCl\xF6n\xF6sen\
+            \ a hat\xE1s jelent\u0151s\xE9g\xE9t az al\xE1bbiak b\xE1rmelyike tekintet\xE9\
+            ben:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:4.a
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node23
       ref_id: 4.a
       description: clients and financial counterparts in other Member States;
+      translations:
+        hu:
+          description: "\xFCgyfelek \xE9s p\xE9nz\xFCgyi partnerek m\xE1s tag\xE1\
+            llamokban;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:4.b
       assessable: true
       depth: 4
@@ -223,6 +400,10 @@ objects:
       ref_id: 4.b
       description: branches or other financial entities within the group carrying
         out activities in other Member States;
+      translations:
+        hu:
+          description: "a csoporton bel\xFCli, m\xE1s tag\xE1llamokban tev\xE9kenys\xE9\
+            get folytat\xF3 fi\xF3ktelepek vagy egy\xE9b p\xE9nz\xFCgyi szervezetek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:4.c
       assessable: true
       depth: 4
@@ -231,12 +412,22 @@ objects:
       description: financial market infrastructures or third-party providers, which
         may affect financial entities in other Member States to which they provide
         services, to the extent such information is available.
+      translations:
+        hu:
+          description: "p\xE9nz\xFCgyi piaci infrastrukt\xFAr\xE1k vagy harmadik f\xE9\
+            l szolg\xE1ltat\xF3k, amelyek hat\xE1ssal lehetnek olyan m\xE1s tag\xE1\
+            llamokban l\xE9v\u0151 p\xE9nz\xFCgyi szervezetekre, amelyeknek szolg\xE1\
+            ltat\xE1sokat ny\xFAjtanak, amennyiben ilyen inform\xE1ci\xF3k rendelkez\xE9\
+            sre \xE1llnak."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-5
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 5
       description: Data losses
+      translations:
+        hu:
+          description: "Adatveszt\xE9sek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node28
       assessable: true
       depth: 3
@@ -244,6 +435,12 @@ objects:
       description: 'For the purpose of determining the data losses that the incident
         entails as referred to in Article 18(1), point (d), of Regulation (EU) 2022/2554,
         financial entities shall take into account the following:'
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek\
+            \ d) pontj\xE1ban eml\xEDtett, az esem\xE9ny \xE1ltal okozott adatvesztes\xE9\
+            gek meghat\xE1roz\xE1sa c\xE9lj\xE1b\xF3l a p\xE9nz\xFCgyi szervezetek\
+            \ figyelembe veszik a k\xF6vetkez\u0151ket:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:5.a
       assessable: true
       depth: 4
@@ -252,6 +449,12 @@ objects:
       description: in relation to the availability of data, whether the incident has
         rendered the data on demand by the financial entity, its clients or its counterparts
         temporarily or permanently inaccessible or unusable;
+      translations:
+        hu:
+          description: "az adatok rendelkez\xE9sre \xE1ll\xE1s\xE1val kapcsolatban\
+            \ azt, hogy az esem\xE9ny ideiglenesen vagy tart\xF3san hozz\xE1f\xE9\
+            rhetetlenn\xE9 vagy haszn\xE1lhatatlann\xE1 tette-e a p\xE9nz\xFCgyi szervezet,\
+            \ annak \xFCgyfelei vagy partnerei \xE1ltal ig\xE9nyelt adatokat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:5.b
       assessable: true
       depth: 4
@@ -259,6 +462,10 @@ objects:
       ref_id: 5.b
       description: in relation to the authenticity of data, whether the incident has
         compromised the trustworthiness of the source of data;
+      translations:
+        hu:
+          description: "az adatok hiteless\xE9g\xE9vel kapcsolatban azt, hogy az esem\xE9\
+            ny vesz\xE9lyeztette-e az adatforr\xE1s megb\xEDzhat\xF3s\xE1g\xE1t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:5.c
       assessable: true
       depth: 4
@@ -267,6 +474,11 @@ objects:
       description: in relation to the integrity of data, whether the incident has
         resulted in non-authorised modification of data that has rendered it inaccurate
         or incomplete;
+      translations:
+        hu:
+          description: "az adatok integrit\xE1s\xE1val kapcsolatban azt, hogy az esem\xE9\
+            ny az adatok enged\xE9ly n\xE9lk\xFCli m\xF3dos\xEDt\xE1s\xE1t eredm\xE9\
+            nyezte-e, ami pontatlann\xE1 vagy hi\xE1nyoss\xE1 tette azokat;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:5.d
       assessable: true
       depth: 4
@@ -275,12 +487,21 @@ objects:
       description: in relation to the confidentiality of data, whether the incident
         has resulted in data having been accessed by or disclosed to an unauthorised
         party or system.
+      translations:
+        hu:
+          description: "az adatok bizalmas jelleg\xE9t illet\u0151en azt, hogy az\
+            \ esem\xE9ny eredm\xE9nyek\xE9nt hozz\xE1f\xE9rhetett-e az adatokhoz illet\xE9\
+            ktelen f\xE9l vagy rendszer, vagy k\xF6z\xF6lt\xE9k-e azokat illet\xE9\
+            ktelen f\xE9llel vagy rendszerrel."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-6
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 6
       description: Criticality of services affected
+      translations:
+        hu:
+          description: "Az \xE9rintett szolg\xE1ltat\xE1sok kritikuss\xE1ga"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node34
       assessable: true
       depth: 3
@@ -288,6 +509,12 @@ objects:
       description: 'For the purpose of determining the criticality of the services
         affected as referred to in Article 18(1), point (e), of Regulation (EU) 2022/2554,
         financial entities shall assess whether the incident:'
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek\
+            \ e) pontj\xE1ban eml\xEDtett, \xE9rintett szolg\xE1ltat\xE1sok kritikuss\xE1\
+            g\xE1nak meghat\xE1roz\xE1sa c\xE9lj\xE1b\xF3l a p\xE9nz\xFCgyi szervezetek\
+            \ \xE9rt\xE9kelik, hogy az esem\xE9ny:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:6.a
       assessable: true
       depth: 4
@@ -295,6 +522,11 @@ objects:
       ref_id: 6.a
       description: affects or has affected ICT services or network and information
         systems that support critical or important functions of the financial entity;
+      translations:
+        hu:
+          description: "\xE9rinti vagy \xE9rintette-e a p\xE9nz\xFCgyi szervezet kritikus\
+            \ vagy fontos funkci\xF3it t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1sokat,\
+            \ vagy h\xE1l\xF3zati \xE9s inform\xE1ci\xF3s rendszereket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:6.b
       assessable: true
       depth: 4
@@ -303,6 +535,12 @@ objects:
       description: ' affects or has affected financial services provided by the financial
         entity that require authorisation, registration or that are supervised by
         competent authorities;'
+      translations:
+        hu:
+          description: "\xE9rint vagy \xE9rintett-e a p\xE9nz\xFCgyi szervezet \xE1\
+            ltal ny\xFAjtott olyan p\xE9nz\xFCgyi szolg\xE1ltat\xE1sokat, amelyek\
+            \ enged\xE9lyhez vagy nyilv\xE1ntart\xE1sba v\xE9telhez k\xF6t\xF6ttek,\
+            \ vagy amelyek az illet\xE9kes hat\xF3s\xE1gok fel\xFCgyelete al\xE1 tartoznak;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:6.c
       assessable: true
       depth: 4
@@ -310,12 +548,20 @@ objects:
       ref_id: 6.c
       description: constitutes or has constituted a successful, malicious and unauthorised
         access to the network and information systems of the financial entity.
+      translations:
+        hu:
+          description: "sikeres, rosszindulat\xFA \xE9s illet\xE9ktelen hozz\xE1f\xE9\
+            r\xE9st eredm\xE9nyez vagy eredm\xE9nyezett-e a p\xE9nz\xFCgyi szervezet\
+            \ h\xE1l\xF3zati \xE9s inform\xE1ci\xF3s rendszereihez."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-7
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-i
       ref_id: Article 7
       description: Economic impact
+      translations:
+        hu:
+          description: "Gazdas\xE1gi hat\xE1s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       assessable: true
       depth: 3
@@ -326,6 +572,15 @@ objects:
         financial entities shall, without accounting for financial recoveries, take
         into account the following types of direct and indirect costs and losses which
         they have incurred as a result of the incident:'
+      translations:
+        hu:
+          description: "Az esem\xE9nynek az (EU) 2022/2554 rendelet 18. cikke (1)\
+            \ bekezd\xE9s\xE9nek f) pontj\xE1ban eml\xEDtett gazdas\xE1gi hat\xE1\
+            sa meghat\xE1roz\xE1sa c\xE9lj\xE1b\xF3l a p\xE9nz\xFCgyi szervezetek\
+            \ figyelembe veszik \u2013 a megt\xE9r\xFCl\xE9sek besz\xE1m\xEDt\xE1\
+            sa n\xE9lk\xFCl \u2013 az esem\xE9ny k\xF6vetkezt\xE9ben felmer\xFClt\
+            \ k\xF6zvetlen \xE9s k\xF6zvetett k\xF6lts\xE9gek \xE9s vesztes\xE9gek\
+            \ k\xF6vetkez\u0151 t\xEDpusait:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.a
       assessable: true
       depth: 4
@@ -333,12 +588,21 @@ objects:
       ref_id: 7.1.a
       description: expropriated funds or financial assets for which they are liable,
         including assets lost to theft;
+      translations:
+        hu:
+          description: "kisaj\xE1t\xEDtott p\xE9nzeszk\xF6z\xF6k vagy p\xE9nz\xFC\
+            gyi eszk\xF6z\xF6k, amelyek\xE9rt felel\u0151ss\xE9ggel tartoznak, bele\xE9\
+            rtve az eltulajdon\xEDtott eszk\xF6z\xF6ket is;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.b
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       ref_id: 7.1.b
       description: costs for replacement or relocation of software, hardware or infrastructure;
+      translations:
+        hu:
+          description: "szoftver, hardver vagy infrastrukt\xFAra cser\xE9j\xE9vel,\
+            \ vagy \xE1thelyez\xE9s\xE9vel kapcsolatos k\xF6lts\xE9gek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.c
       assessable: true
       depth: 4
@@ -347,30 +611,52 @@ objects:
       description: staff costs, including costs associated with replacement or relocation
         of staff, recruitment of extra staff, remuneration of overtime and recovery
         of lost or impaired skills;
+      translations:
+        hu:
+          description: "szem\xE9lyzeti k\xF6lts\xE9gek, bele\xE9rtve a szem\xE9lyzet\
+            \ lev\xE1lt\xE1s\xE1val vagy \xE1thelyez\xE9s\xE9vel, a tov\xE1bbi szem\xE9\
+            lyzet felv\xE9tel\xE9vel, a t\xFAl\xF3ra d\xEDjaz\xE1s\xE1val \xE9s az\
+            \ elvesz\xEDtett vagy k\xE1rt szenvedett k\xE9szs\xE9gek helyre\xE1ll\xED\
+            t\xE1s\xE1val kapcsolatos k\xF6lts\xE9geket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.d
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       ref_id: 7.1.d
       description: fees due to non-compliance with contractual obligations;
+      translations:
+        hu:
+          description: "a szerz\u0151d\xE9ses k\xF6telezetts\xE9gek be nem tart\xE1\
+            s\xE1b\xF3l ered\u0151 d\xEDjak;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.e
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       ref_id: 7.1.e
       description: costs for redress and compensation to customers;
+      translations:
+        hu:
+          description: "az \xFCgyfeleknek ny\xFAjtott jogorvoslat \xE9s k\xE1rt\xE9\
+            r\xEDt\xE9s k\xF6lts\xE9gei;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.f
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       ref_id: 7.1.f
       description: losses due to forgone revenues;
+      translations:
+        hu:
+          description: "elmaradt bev\xE9telekb\u0151l ered\u0151 vesztes\xE9gek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.g
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1
       ref_id: 7.1.g
       description: costs associated with internal and external communication;
+      translations:
+        hu:
+          description: "a bels\u0151 \xE9s k\xFCls\u0151 kommunik\xE1ci\xF3val kapcsolatos\
+            \ k\xF6lts\xE9gek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.1.h
       assessable: true
       depth: 4
@@ -378,6 +664,12 @@ objects:
       ref_id: 7.1.h
       description: advisory costs, including costs associated with legal counselling,
         forensic services and remediation services.
+      translations:
+        hu:
+          description: "tan\xE1csad\xE1si k\xF6lts\xE9gek, bele\xE9rtve a jogi tan\xE1\
+            csad\xE1ssal, az igazs\xE1g\xFCgyi szak\xE9rt\u0151i szolg\xE1ltat\xE1\
+            sokkal \xE9s a korrekci\xF3s szolg\xE1ltat\xE1sokkal kapcsolatos k\xF6\
+            lts\xE9geket."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.2
       assessable: true
       depth: 3
@@ -386,6 +678,12 @@ objects:
       description: 'Costs and losses referred to in paragraph 1 shall not include
         costs that are necessary for the day-to-day operation of the business, in
         particular the following:'
+      translations:
+        hu:
+          description: "Az (1) bekezd\xE9sben eml\xEDtett k\xF6lts\xE9gek \xE9s vesztes\xE9\
+            gek nem foglalj\xE1k magukban az \xFCzleti tev\xE9kenys\xE9g napi m\u0171\
+            k\xF6d\xE9s\xE9hez sz\xFCks\xE9ges k\xF6lts\xE9geket, k\xFCl\xF6n\xF6\
+            sen a k\xF6vetkez\u0151ket:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.2.a
       assessable: true
       depth: 4
@@ -393,6 +691,12 @@ objects:
       ref_id: 7.2.a
       description: costs for general maintenance of infrastructure, equipment, hardware
         and software, and costs for keeping skills of staff up to date;
+      translations:
+        hu:
+          description: "az infrastrukt\xFAra, a berendez\xE9sek, a hardverek \xE9\
+            s a szoftverek \xE1ltal\xE1nos karbantart\xE1s\xE1nak k\xF6lts\xE9gei,\
+            \ valamint a szem\xE9lyzet k\xE9szs\xE9geinek naprak\xE9szen tart\xE1\
+            s\xE1val kapcsolatos k\xF6lts\xE9gek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.2.b
       assessable: true
       depth: 4
@@ -400,12 +704,22 @@ objects:
       ref_id: 7.2.b
       description: internal or external costs to enhance the business after the incident,
         including upgrades, improvements and risk assessment initiatives;
+      translations:
+        hu:
+          description: "a biztons\xE1gi esem\xE9ny bek\xF6vetkez\xE9s\xE9t k\xF6vet\u0151\
+            en az \xFCzleti tev\xE9kenys\xE9g meger\u0151s\xEDt\xE9s\xE9re ir\xE1\
+            nyul\xF3 bels\u0151 vagy k\xFCls\u0151 kiad\xE1sok, bele\xE9rtve a fejleszt\xE9\
+            seket, a jav\xEDt\xE1sokat \xE9s a kock\xE1zat\xE9rt\xE9kel\xE9si kezdem\xE9\
+            nyez\xE9seket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.2.c
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.2
       ref_id: 7.2.c
       description: insurance premiums.
+      translations:
+        hu:
+          description: "biztos\xEDt\xE1si d\xEDjak."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.3
       assessable: true
       depth: 3
@@ -415,6 +729,14 @@ objects:
         based on data available at the time of reporting. Where the actual amounts
         of costs and losses cannot be determined, financial entities shall estimate
         those amounts.
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek az adatszolg\xE1ltat\xE1s id\u0151\
+            pontj\xE1ban rendelkez\xE9sre \xE1ll\xF3 adatok alapj\xE1n sz\xE1m\xED\
+            tj\xE1k ki a k\xF6lts\xE9gek \xE9s vesztes\xE9gek \xF6sszeg\xE9t. Amennyiben\
+            \ a k\xF6lts\xE9gek \xE9s vesztes\xE9gek t\xE9nyleges \xF6sszege nem hat\xE1\
+            rozhat\xF3 meg, a p\xE9nz\xFCgyi szervezetek megbecs\xFClik ezeket az\
+            \ \xF6sszegeket."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:7.4
       assessable: true
       depth: 3
@@ -422,17 +744,29 @@ objects:
       ref_id: '7.4'
       description: When assessing the economic impact of the incident, financial entities
         shall sum up the costs and losses referred to in paragraph 1.
+      translations:
+        hu:
+          description: "Az esem\xE9ny gazdas\xE1gi hat\xE1s\xE1nak \xE9rt\xE9kel\xE9\
+            sekor a p\xE9nz\xFCgyi szervezetek \xF6sszes\xEDtik az (1) bekezd\xE9\
+            sben eml\xEDtett k\xF6lts\xE9geket \xE9s vesztes\xE9geket."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-ii
       assessable: false
       depth: 1
       ref_id: Chapter II
       description: Major incidents and materiality thresholds
+      translations:
+        hu:
+          description: "JELENT\u0150S ESEM\xC9NYEK \xC9S L\xC9NYEGESS\xC9GI K\xDC\
+            SZ\xD6B\xC9RT\xC9KEK"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-8
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-ii
       ref_id: Article 8
       description: Major incidents
+      translations:
+        hu:
+          description: "Jelent\u0151s esem\xE9nyek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.1
       assessable: true
       depth: 3
@@ -442,6 +776,13 @@ objects:
         of Article 19(1) of Regulation (EU) 2022/2554 where it has affected critical
         services as referred to in Article 6 and where either of the following conditions
         is fulfilled:'
+      translations:
+        hu:
+          description: "Egy esem\xE9ny akkor min\u0151s\xFCl az (EU) 2022/2554 rendelet\
+            \ 19. cikke (1) bekezd\xE9s\xE9nek alkalmaz\xE1s\xE1ban jelent\u0151s\
+            \ esem\xE9nynek, ha \xE9rintette a 6. cikkben eml\xEDtett kritikus szolg\xE1\
+            ltat\xE1sokat, \xE9s ha az al\xE1bbi felt\xE9telek b\xE1rmelyike teljes\xFC\
+            l:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.1.a
       assessable: true
       depth: 4
@@ -449,6 +790,10 @@ objects:
       ref_id: 8.1.a
       description: the materiality threshold referred to in Article 9(5), point (b),
         is met;
+      translations:
+        hu:
+          description: "a 9. cikk (5) bekezd\xE9s\xE9nek b) pontj\xE1ban eml\xEDtett\
+            \ l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9ket el\xE9rik;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.1.b
       assessable: true
       depth: 4
@@ -456,6 +801,11 @@ objects:
       ref_id: 8.1.b
       description: two or more of the other materiality thresholds referred to in
         Articles 9(1) to (6) are met.
+      translations:
+        hu:
+          description: "a 9. cikk (1)\u2013(6) bekezd\xE9s\xE9ben eml\xEDtett egy\xE9\
+            b l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9kek k\xF6z\xFCl kett\u0151\
+            t vagy t\xF6bbet el\xE9rnek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.2
       assessable: true
       depth: 3
@@ -464,12 +814,21 @@ objects:
       description: 'Recurring incidents that individually are not considered a major
         incident in accordance with paragraph 1 shall be considered as one major incident
         where they meet all of the following conditions:'
+      translations:
+        hu:
+          description: "Azokat az ism\xE9tl\u0151d\u0151 esem\xE9nyeket, amelyek egyenk\xE9\
+            nt nem min\u0151s\xFClnek az (1) bekezd\xE9s szerinti jelent\u0151s esem\xE9\
+            nynek, egyetlen jelent\u0151s esem\xE9nynek kell tekinteni, amennyiben\
+            \ megfelelnek az al\xE1bbi felt\xE9telek mindegyik\xE9nek:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.2.a
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.2
       ref_id: 8.2.a
       description: they have occurred at least twice within 6 months;
+      translations:
+        hu:
+          description: "6 h\xF3napon bel\xFCl legal\xE1bb k\xE9tszer el\u0151fordultak;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.2.b
       assessable: true
       depth: 4
@@ -477,6 +836,11 @@ objects:
       ref_id: 8.2.b
       description: they have the same apparent root cause as referred to in Article
         20(b) of Regulation (EU) 2022/2554;
+      translations:
+        hu:
+          description: "az (EU) 2022/2554 rendelet 20. cikk\xE9nek els\u0151 albekezd\xE9\
+            s\xE9nek b) pontj\xE1ban eml\xEDtett nyilv\xE1nval\xF3 kiv\xE1lt\xF3 okuk\
+            \ azonos;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:8.2.c
       assessable: true
       depth: 4
@@ -484,24 +848,42 @@ objects:
       ref_id: 8.2.c
       description: they collectively fulfil the criteria for being considered a major
         incident set out in paragraph 1.
+      translations:
+        hu:
+          description: "egy\xFCttesen teljes\xEDtik az (1) bekezd\xE9sben meghat\xE1\
+            rozott azon krit\xE9riumokat, amelyek alapj\xE1n jelent\u0151s esem\xE9\
+            nynek min\u0151s\xFClnek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node63
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-8
       description: Financial entities shall assess the existence of recurring incidents
         on a monthly basis.
+      translations:
+        hu:
+          description: "A p\xE9nz\xFCgyi szervezetek havonta \xE9rt\xE9kelik az ism\xE9\
+            tl\u0151d\u0151 esem\xE9nyek el\u0151fordul\xE1s\xE1t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node64
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-8
       description: This paragraph does not apply to microenterprises and to financial
         entities listed in Article 16(1) of Regulation (EU) 2022/2554.
+      translations:
+        hu:
+          description: "Ez a bekezd\xE9s nem alkalmazand\xF3 a mikrov\xE1llalkoz\xE1\
+            sokra \xE9s az (EU) 2022/2554 rendelet 16. cikk\xE9nek (1) bekezd\xE9\
+            s\xE9ben felsorolt p\xE9nz\xFCgyi szervezetekre."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-9
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-ii
       ref_id: Article 9
       description: Materiality thresholds for determining major incidents
+      translations:
+        hu:
+          description: "A jelent\u0151s esem\xE9nyek meghat\xE1roz\xE1s\xE1hoz sz\xFC\
+            ks\xE9ges l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9kek"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1
       assessable: true
       depth: 3
@@ -510,6 +892,12 @@ objects:
       description: "The materiality threshold for the criterion \u2018clients, financial\
         \ counterparts and transactions\u2019 is met where any of the following conditions\
         \ are fulfilled:"
+      translations:
+        hu:
+          description: "Az \u201E\xFCgyfelek, p\xE9nz\xFCgyi partnerek \xE9s \xFC\
+            gyletek\u201D krit\xE9rium l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9k\xE9\
+            t akkor \xE9rik el, ha az al\xE1bbi felt\xE9telek b\xE1rmelyike teljes\xFC\
+            l:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.a
       assessable: true
       depth: 4
@@ -517,6 +905,11 @@ objects:
       ref_id: 9.1.a
       description: the number of affected clients is higher than 10 % of all clients
         using the affected service;
+      translations:
+        hu:
+          description: "az \xE9rintett \xFCgyfelek sz\xE1ma meghaladja az \xE9rintett\
+            \ szolg\xE1ltat\xE1st ig\xE9nybe vev\u0151 \xF6sszes \xFCgyf\xE9l 10 %-\xE1\
+            t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.b
       assessable: true
       depth: 4
@@ -524,6 +917,10 @@ objects:
       ref_id: 9.1.b
       description: the number of affected clients using the affected service is higher
         than 100 000;
+      translations:
+        hu:
+          description: "az \xE9rintett szolg\xE1ltat\xE1st ig\xE9nybe vev\u0151 \xE9\
+            rintett \xFCgyfelek sz\xE1ma meghaladja a 100 000-et;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.c
       assessable: true
       depth: 4
@@ -532,6 +929,12 @@ objects:
       description: the number of affected financial counterparts is higher than 30
         % of all financial counterparts carrying out activities related to the provision
         of the affected service;
+      translations:
+        hu:
+          description: "az \xE9rintett p\xE9nz\xFCgyi partnerek sz\xE1ma meghaladja\
+            \ az \xE9rintett szolg\xE1ltat\xE1s ny\xFAjt\xE1s\xE1hoz kapcsol\xF3d\xF3\
+            \ tev\xE9kenys\xE9geket v\xE9gz\u0151 \xF6sszes p\xE9nz\xFCgyi partner\
+            \ 30 %-\xE1t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.d
       assessable: true
       depth: 4
@@ -540,6 +943,12 @@ objects:
       description: the number of affected transactions is higher than 10 % of the
         daily average number of transactions carried out by the financial entity related
         to the affected service;
+      translations:
+        hu:
+          description: "az \xE9rintett \xFCgyletek sz\xE1ma meghaladja a p\xE9nz\xFC\
+            gyi szervezet \xE1ltal az \xE9rintett szolg\xE1ltat\xE1ssal kapcsolatban\
+            \ v\xE9grehajtott \xFCgyletek napi \xE1tlagos sz\xE1m\xE1nak 10 %-\xE1\
+            t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.e
       assessable: true
       depth: 4
@@ -548,6 +957,12 @@ objects:
       description: the amount of affected transactions is higher than 10 % of the
         daily average value of transactions carried out by the financial entity related
         to the affected service;
+      translations:
+        hu:
+          description: "az \xE9rintett \xFCgyletek sz\xE1ma meghaladja a p\xE9nz\xFC\
+            gyi szervezet \xE1ltal az \xE9rintett szolg\xE1ltat\xE1ssal kapcsolatban\
+            \ v\xE9grehajtott \xFCgyletek napi \xE1tlagos \xE9rt\xE9k\xE9nek 10 %-\xE1\
+            t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.1.f
       assessable: true
       depth: 4
@@ -555,6 +970,11 @@ objects:
       ref_id: 9.1.f
       description: clients or financial counterparts which have been identified as
         relevant in accordance with Article 1(3) have been affected.
+      translations:
+        hu:
+          description: "az 1. cikk (3) bekezd\xE9s\xE9vel \xF6sszhangban relev\xE1\
+            nsnak min\u0151s\xEDtett \xFCgyfelek vagy p\xE9nz\xFCgyi partnerek \xE9\
+            rintettek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node73
       assessable: true
       depth: 3
@@ -563,6 +983,14 @@ objects:
         or the actual number or amount of transactions affected cannot be determined,
         the financial entity shall estimate those numbers or amounts based on available
         data from comparable reference periods.
+      translations:
+        hu:
+          description: "Amennyiben az \xE9rintett \xFCgyfelek vagy p\xE9nz\xFCgyi\
+            \ partnerek t\xE9nyleges sz\xE1ma vagy az \xE9rintett \xFCgyletek t\xE9\
+            nyleges sz\xE1ma vagy \xF6sszege nem hat\xE1rozhat\xF3 meg, a p\xE9nz\xFC\
+            gyi szervezet ezeket a sz\xE1mokat vagy \xF6sszegeket az \xF6sszehasonl\xED\
+            that\xF3 referencia-id\u0151szakokb\xF3l sz\xE1rmaz\xF3, rendelkez\xE9\
+            sre \xE1ll\xF3 adatok alapj\xE1n megbecs\xFCli."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.2
       assessable: true
       depth: 3
@@ -571,6 +999,12 @@ objects:
       description: "The materiality threshold for the criterion \u2018reputational\
         \ impact\u2019 is met where any of the conditions set out in Article 2, points\
         \ (a) to (d), are fulfilled."
+      translations:
+        hu:
+          description: "\u201EA h\xEDrnevet \xE9rint\u0151 hat\xE1s\u201D krit\xE9\
+            rium l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9k\xE9t akkor \xE9rik el,\
+            \ ha a 2. cikk a)\u2013d) pontj\xE1ban meghat\xE1rozott felt\xE9telek\
+            \ b\xE1rmelyike teljes\xFCl."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.3
       assessable: true
       depth: 3
@@ -579,12 +1013,21 @@ objects:
       description: "The materiality threshold for the criterion \u2018duration and\
         \ service downtime\u2019 is met where any of the following conditions are\
         \ fulfilled:"
+      translations:
+        hu:
+          description: "Az \u201E\xFCgyfelek, p\xE9nz\xFCgyi partnerek \xE9s \xFC\
+            gyletek\u201D krit\xE9rium l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9k\xE9\
+            t akkor \xE9rik el, ha az al\xE1bbi felt\xE9telek b\xE1rmelyike teljes\xFC\
+            l:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.3.a
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.3
       ref_id: 9.3.a
       description: the duration of the incident is longer than 24 hours;
+      translations:
+        hu:
+          description: "az esem\xE9ny id\u0151tartama meghaladja a 24 \xF3r\xE1t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.3.b
       assessable: true
       depth: 4
@@ -592,6 +1035,11 @@ objects:
       ref_id: 9.3.b
       description: the service downtime is longer than 2 hours for ICT services that
         support critical or important functions.
+      translations:
+        hu:
+          description: "a le\xE1ll\xE1si id\u0151 meghaladja a 2 \xF3r\xE1t a kritikus\
+            \ vagy fontos funkci\xF3kat t\xE1mogat\xF3 IKT-szolg\xE1ltat\xE1sok eset\xE9\
+            ben."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.4
       assessable: true
       depth: 3
@@ -600,6 +1048,12 @@ objects:
       description: "The materiality threshold for the criterion \u2018geographical\
         \ spread\u2019 is met where the incident has an impact in two or more Member\
         \ States in accordance with Article 4."
+      translations:
+        hu:
+          description: "A \u201Ef\xF6ldrajzi kiterjed\xE9s\u201D krit\xE9rium l\xE9\
+            nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9k\xE9t akkor \xE9rik el, ha az esem\xE9\
+            ny a 4. cikkel \xF6sszhangban k\xE9t vagy t\xF6bb tag\xE1llamban fejt\
+            \ ki hat\xE1st."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.5
       assessable: true
       depth: 3
@@ -607,6 +1061,11 @@ objects:
       ref_id: '9.5'
       description: "The materiality threshold for the criterion \u2018data losses\u2019\
         \ is met where any of the following conditions are fulfilled:"
+      translations:
+        hu:
+          description: "Az \u201Eadatveszt\xE9s\u201D krit\xE9rium l\xE9nyegess\xE9\
+            gi k\xFCsz\xF6b\xE9rt\xE9k\xE9t akkor \xE9rik el, ha az al\xE1bbi felt\xE9\
+            telek b\xE1rmelyike teljes\xFCl:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.5.a
       assessable: true
       depth: 4
@@ -616,6 +1075,14 @@ objects:
         integrity or confidentiality of data has or will have an adverse impact on
         the implementation of the business objectives of the financial entity or on
         its ability to meet regulatory requirements;
+      translations:
+        hu:
+          description: "az 5. cikkben eml\xEDtett, az adatok rendelkez\xE9sre \xE1\
+            ll\xE1s\xE1ra, hiteless\xE9g\xE9re, integrit\xE1s\xE1ra vagy bizalmas\
+            \ jelleg\xE9re gyakorolt hat\xE1s h\xE1tr\xE1nyosan \xE9rinti vagy fogja\
+            \ \xE9rinteni a p\xE9nz\xFCgyi szervezet \xFCzleti c\xE9lkit\u0171z\xE9\
+            seinek megval\xF3s\xEDt\xE1s\xE1t vagy a szab\xE1lyoz\xE1si k\xF6vetelm\xE9\
+            nyeknek val\xF3 megfelel\xE9sre val\xF3 k\xE9pess\xE9g\xE9t;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.5.b
       assessable: true
       depth: 4
@@ -624,6 +1091,12 @@ objects:
       description: any successful, malicious and unauthorised access not covered by
         point (a) occurs to network and information systems, where such access may
         result in data losses.
+      translations:
+        hu:
+          description: "az a) pont hat\xE1lya al\xE1 nem tartoz\xF3 sikeres, rosszindulat\xFA\
+            \ \xE9s illet\xE9ktelen hozz\xE1f\xE9r\xE9s t\xF6rt\xE9nik olyan h\xE1\
+            l\xF3zati \xE9s inform\xE1ci\xF3s rendszerekhez, ahol ez a hozz\xE1f\xE9\
+            r\xE9s adatveszt\xE9shez vezethet."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:9.6
       assessable: true
       depth: 3
@@ -632,17 +1105,31 @@ objects:
       description: "The materiality threshold for the criterion \u2018economic impact\u2019\
         \ is met where the costs and losses incurred by the financial entity due to\
         \ the incident have exceeded or are likely to exceed 100 000 euro."
+      translations:
+        hu:
+          description: "A \u201Egazdas\xE1gi hat\xE1s\u201D krit\xE9rium\xE1nak l\xE9\
+            nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9k\xE9t akkor \xE9rik el, ha a p\xE9\
+            nz\xFCgyi szervezetn\xE9l az esem\xE9ny k\xF6vetkezt\xE9ben felmer\xFC\
+            lt k\xF6lts\xE9gek \xE9s vesztes\xE9gek meghaladt\xE1k vagy val\xF3sz\xED\
+            n\u0171leg meghaladj\xE1k a 100 000 EUR-t."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-iii
       assessable: false
       depth: 1
       ref_id: Chapter III
       description: Significant Cyber threats
+      translations:
+        hu:
+          description: "JELENT\u0150S KIBERFENYEGET\xC9SEK"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-10
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-iii
       ref_id: Article 10
       description: High materiality thresholds for determining significant cyber threats
+      translations:
+        hu:
+          description: "Magas l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9kek a jelent\u0151\
+            s kiberfenyeget\xE9sek meghat\xE1roz\xE1s\xE1hoz"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node85
       assessable: true
       depth: 3
@@ -650,6 +1137,11 @@ objects:
       description: 'For the purposes of Article 18(2) of Regulation (EU) 2022/2554,
         a cyber threat shall be considered significant where all of the following
         conditions are fulfilled:'
+      translations:
+        hu:
+          description: "Az (EU) 2022/2554 rendelet 18. cikke (2) bekezd\xE9s\xE9nek\
+            \ alkalmaz\xE1s\xE1ban a kiberfenyeget\xE9s akkor min\u0151s\xFCl jelent\u0151\
+            snek, ha az al\xE1bbi felt\xE9telek mindegyike teljes\xFCl:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.a
       assessable: true
       depth: 4
@@ -659,6 +1151,14 @@ objects:
         critical or important functions of the financial entity, or could affect other
         financial entities, third party providers, clients or financial counterparts,
         based on information available to the financial entity;
+      translations:
+        hu:
+          description: "a kiberfenyeget\xE9s, ha bek\xF6vetkezik, a p\xE9nz\xFCgyi\
+            \ szervezet rendelkez\xE9s\xE9re \xE1ll\xF3 inform\xE1ci\xF3k alapj\xE1\
+            n \xE9rintheti vagy \xE9rinthette volna a p\xE9nz\xFCgyi szervezet kritikus\
+            \ vagy fontos funkci\xF3it, vagy \xE9rinthet m\xE1s p\xE9nz\xFCgyi szervezeteket,\
+            \ harmadik f\xE9l szolg\xE1ltat\xF3kat, \xFCgyfeleket vagy p\xE9nz\xFC\
+            gyi partnereket;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.b
       assessable: true
       depth: 4
@@ -667,6 +1167,11 @@ objects:
       description: 'the cyber threat has a high probability of materialisation at
         the financial entity or at other financial entities, taking into account at
         least the following elements:'
+      translations:
+        hu:
+          description: "a kiberfenyeget\xE9s nagy val\xF3sz\xEDn\u0171s\xE9ggel bek\xF6\
+            vetkezik a p\xE9nz\xFCgyi szervezetn\xE9l vagy m\xE1s p\xE9nz\xFCgyi szervezetekn\xE9\
+            l, figyelembe v\xE9ve legal\xE1bb a k\xF6vetkez\u0151 elemeket:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.b.i
       assessable: true
       depth: 5
@@ -675,6 +1180,12 @@ objects:
       description: applicable risks related to the cyber threat referred to in point
         (a), including potential vulnerabilities of the systems of the financial entity
         that can be exploited;
+      translations:
+        hu:
+          description: "az a) pontban eml\xEDtett kiberfenyeget\xE9ssel kapcsolatos\
+            \ alkalmazand\xF3 kock\xE1zatok, bele\xE9rtve a p\xE9nz\xFCgyi szervezet\
+            \ rendszereinek potenci\xE1lisan kiakn\xE1zhat\xF3 sebezhet\u0151s\xE9\
+            geit is;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.b.ii
       assessable: true
       depth: 5
@@ -682,6 +1193,10 @@ objects:
       ref_id: 10.b.ii
       description: the capabilities and intent of threat actors to the extent known
         by the financial entity;
+      translations:
+        hu:
+          description: "a fenyeget\u0151 szerepl\u0151k k\xE9pess\xE9gei \xE9s sz\xE1\
+            nd\xE9ka, amennyiben azok a p\xE9nz\xFCgyi szervezet sz\xE1m\xE1ra ismertek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.b.iii
       assessable: true
       depth: 5
@@ -690,12 +1205,22 @@ objects:
       description: the persistence of the threat and any accrued knowledge about incidents
         that have impacted the financial entity or its third-party provider, clients
         or financial counterparts;
+      translations:
+        hu:
+          description: "a fenyeget\xE9s tart\xF3ss\xE1ga \xE9s a p\xE9nz\xFCgyi szervezetet\
+            \ vagy annak harmadik f\xE9l szolg\xE1ltat\xF3j\xE1t, \xFCgyfeleit vagy\
+            \ p\xE9nz\xFCgyi partnereit \xE9rint\u0151 biztons\xE1gi esem\xE9nyekkel\
+            \ kapcsolatban szerzett ismeretek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node85
       ref_id: 10.c
       description: 'the cyber threat could, if materialised, meet any of the following:'
+      translations:
+        hu:
+          description: "a kiberfenyeget\xE9s \u2013 bek\xF6vetkez\xE9se eset\xE9n\
+            \ \u2013 az al\xE1bbiak b\xE1rmelyik\xE9nek megfelelhet:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c.i
       assessable: true
       depth: 5
@@ -704,18 +1229,32 @@ objects:
       description: the criterion regarding criticality of services set out in Article
         18(1), point (e), of Regulation (EU) 2022/2554, as specified in Article 6
         of this Regulation;
+      translations:
+        hu:
+          description: "a szolg\xE1ltat\xE1sok kritikuss\xE1g\xE1ra vonatkoz\xF3,\
+            \ az (EU) 2022/2554 rendelet 18. cikke (1) bekezd\xE9s\xE9nek e) pontj\xE1\
+            ban meghat\xE1rozott krit\xE9rium, az e rendelet 6. cikk\xE9ben meghat\xE1\
+            rozottak szerint;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c.ii
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c
       ref_id: 10.c.ii
       description: the materiality threshold set out in Article 9(1);
+      translations:
+        hu:
+          description: "a 9. cikk (1) bekezd\xE9s\xE9ben meghat\xE1rozott l\xE9nyegess\xE9\
+            gi k\xFCsz\xF6b\xE9rt\xE9k;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c.iii
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:10.c
       ref_id: 10.c.iii
       description: the materiality threshold set out in Article 9(4).
+      translations:
+        hu:
+          description: "a 9. cikk (4) bekezd\xE9s\xE9ben meghat\xE1rozott l\xE9nyegess\xE9\
+            gi k\xFCsz\xF6b\xE9rt\xE9k."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node95
       assessable: true
       depth: 3
@@ -724,12 +1263,25 @@ objects:
         the financial entity concludes that the materiality thresholds set out in
         Article 9(2), (3), (5) and (6) could be met, those thresholds may also be
         considered.
+      translations:
+        hu:
+          description: "Amennyiben a kiberfenyeget\xE9s t\xEDpus\xE1t\xF3l \xE9s a\
+            \ rendelkez\xE9sre \xE1ll\xF3 inform\xE1ci\xF3kt\xF3l f\xFCgg\u0151en\
+            \ a p\xE9nz\xFCgyi szervezet arra a k\xF6vetkeztet\xE9sre jut, hogy a\
+            \ 9. cikk (2), (3), (5) \xE9s (6) bekezd\xE9s\xE9ben meghat\xE1rozott\
+            \ l\xE9nyegess\xE9gi k\xFCsz\xF6b\xE9rt\xE9keket el\xE9rhetik, ezeket\
+            \ a k\xFCsz\xF6b\xE9rt\xE9keket is figyelembe lehet venni."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-iv
       assessable: false
       depth: 1
       ref_id: Chapter IV
       description: Relevance of major incidents to competent authorities in other
         Member States and details of reports to be shared with other competent authorities
+      translations:
+        hu:
+          description: "A JELENT\u0150S ESEM\xC9NYEK RELEVANCI\xC1JA M\xC1S TAG\xC1\
+            LLAMOK ILLET\xC9KES HAT\xD3S\xC1GAI SZ\xC1M\xC1RA \xC9S A M\xC1S ILLET\xC9\
+            KES HAT\xD3S\xC1GOKKAL MEGOSZTAND\xD3 BEJELENT\xC9SEK R\xC9SZLETEI"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-11
       assessable: false
       depth: 2
@@ -737,6 +1289,10 @@ objects:
       ref_id: Article 11
       description: Relevance of major incidents to competent authorities in other
         Member States
+      translations:
+        hu:
+          description: "A jelent\u0151s esem\xE9nyek relevanci\xE1ja m\xE1s tag\xE1\
+            llamok illet\xE9kes hat\xF3s\xE1gai sz\xE1m\xE1ra"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node98
       assessable: false
       depth: 3
@@ -746,12 +1302,24 @@ objects:
         (EU) 2022/2554 shall be based on whether the incident has a root cause originating
         from another Member State or whether the incident has or has had a significant
         impact in another Member State in relation to any of the following:'
+      translations:
+        hu:
+          description: "Annak \xE9rt\xE9kel\xE9se, hogy a jelent\u0151s esem\xE9ny\
+            \ relev\xE1ns-e m\xE1s tag\xE1llamok illet\xE9kes hat\xF3s\xE1gai sz\xE1\
+            m\xE1ra az (EU) 2022/2554 rendelet 19. cikk\xE9nek (7) bekezd\xE9s\xE9\
+            ben eml\xEDtettek szerint, azon alapul, hogy az esem\xE9nynek van-e egy\
+            \ m\xE1sik tag\xE1llamb\xF3l sz\xE1rmaz\xF3 kiv\xE1lt\xF3 oka, vagy hogy\
+            \ az esem\xE9ny jelent\u0151s hat\xE1st gyakorol vagy gyakorolt-e egy\
+            \ m\xE1sik tag\xE1llamban az al\xE1bbiak b\xE1rmelyik\xE9vel kapcsolatban:"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:11.a
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node98
       ref_id: 11.a
       description: clients or financial counterparts;
+      translations:
+        hu:
+          description: "\xFCgyfelek vagy p\xE9nz\xFCgyi partnerek;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:11.b
       assessable: false
       depth: 4
@@ -759,6 +1327,10 @@ objects:
       ref_id: 11.b
       description: a branch of the financial entity or another financial entity within
         the group;
+      translations:
+        hu:
+          description: "a p\xE9nz\xFCgyi szervezet fi\xF3ktelepe vagy a csoporton\
+            \ bel\xFCli m\xE1s p\xE9nz\xFCgyi szervezet;"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:11.c
       assessable: false
       depth: 4
@@ -766,12 +1338,21 @@ objects:
       ref_id: 11.c
       description: a financial market infrastructure or a third-party provider which
         may affect financial entities to which they provide services.
+      translations:
+        hu:
+          description: "olyan p\xE9nz\xFCgyi piaci infrastrukt\xFAra vagy harmadik\
+            \ f\xE9l szolg\xE1ltat\xF3, amely \xE9rintheti azokat a p\xE9nz\xFCgyi\
+            \ szervezeteket, amelyeknek szolg\xE1ltat\xE1sokat ny\xFAjt."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-12
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-iv
       ref_id: Article 12
       description: Details of major incidents to be shared with other competent authorities
+      translations:
+        hu:
+          description: "A m\xE1s illet\xE9kes hat\xF3s\xE1gokkal megosztand\xF3 jelent\u0151\
+            s esem\xE9nyek r\xE9szletei"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node103
       assessable: false
       depth: 3
@@ -784,20 +1365,45 @@ objects:
         of information, without any anonymisation, as the notifications and reports
         of major incidents received from financial entities in accordance with Article
         19(4) of Regulation (EU) 2022/2554.
+      translations:
+        hu:
+          description: "Az illet\xE9kes hat\xF3s\xE1gok \xE1ltal az (EU) 2022/2554\
+            \ rendelet 19. cikk\xE9nek (6) bekezd\xE9s\xE9vel \xF6sszhangban a jelent\u0151\
+            s esem\xE9nyek r\xE9szleteivel kapcsolatban m\xE1s illet\xE9kes hat\xF3\
+            s\xE1goknak beny\xFAjtand\xF3 inform\xE1ci\xF3k, valamint az EBH, az ESMA\
+            \ vagy az EIOPA \xE9s az EKB \xE1ltal m\xE1s tag\xE1llamok \xE9rintett\
+            \ illet\xE9kes hat\xF3s\xE1gainak az eml\xEDtett rendelet 19. cikk\xE9\
+            nek (7) bekezd\xE9s\xE9vel \xF6sszhangban beny\xFAjtand\xF3 \xE9rtes\xED\
+            t\xE9sek \u2013 anonimiz\xE1l\xE1s n\xE9lk\xFCl \u2013 ugyanolyan szint\u0171\
+            \ inform\xE1ci\xF3kat tartalmaznak, mint a p\xE9nz\xFCgyi szervezetekt\u0151\
+            l az (EU) 2022/2554 rendelet 19. cikk\xE9nek (4) bekezd\xE9s\xE9vel \xF6\
+            sszhangban kapott, jelent\u0151s esem\xE9nyekre vonatkoz\xF3 bejelent\xE9\
+            sek \xE9s \xE9rtes\xEDt\xE9sek."
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-v
       assessable: false
       depth: 1
       ref_id: Chapter V
       description: final provisions
+      translations:
+        hu:
+          description: "Z\xC1R\xD3 RENDELKEZ\xC9SEK"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-13
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:chapter-v
       ref_id: Article 13
       description: Entry into force
+      translations:
+        hu:
+          description: "Hat\xE1lybal\xE9p\xE9s"
     - urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:node106
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:rts-dora-ict-related-incidents:article-13
       description: This Regulation shall enter into force on the twentieth day following
         that of its publication in the Official Journal of the European Union
+      translations:
+        hu:
+          description: "Ez a rendelet az Eur\xF3pai Uni\xF3 Hivatalos Lapj\xE1ban\
+            \ val\xF3 kihirdet\xE9s\xE9t k\xF6vet\u0151 huszadik napon l\xE9p hat\xE1\
+            lyba."

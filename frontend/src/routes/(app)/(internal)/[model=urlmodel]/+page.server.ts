@@ -21,12 +21,20 @@ import { setFlash } from 'sveltekit-flash-message/server';
 import { m } from '#paraglide/messages.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
 
-export const load: PageServerLoad = async ({ params, fetch, url }) => {
+export const load: PageServerLoad = async ({ params, fetch, url, locals }) => {
 	const schema = z.object({ id: z.string().uuid() });
 	const deleteForm = await superValidate(zod(schema));
 	const URLModel = params.model!;
 	const createSchema = modelSchema(params.model!);
-	const createForm = await superValidate(zod(createSchema));
+	// The PAT checkbox of a new user starts from the organisation default.
+	const createForm =
+		params.model === 'users'
+			? await superValidate(
+					{ can_use_pat: (await locals.getSettings())?.default_can_use_pat !== false },
+					zod(createSchema),
+					{ errors: false }
+				)
+			: await superValidate(zod(createSchema));
 	const model: ModelInfo = getModelInfo(params.model!);
 	const selectFields = urlParamModelSelectFields(params.model);
 

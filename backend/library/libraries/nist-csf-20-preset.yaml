@@ -3,13 +3,16 @@ locale: en
 ref_id: preset-nist-csf-2.0-journey
 name: "NIST CSF 2.0 \u2014 Full Organisational Journey"
 description: "End-to-end cybersecurity programme journey aligned to the NIST Cybersecurity Framework 2.0. Covers all six Functions (Govern, Identify, Protect, Detect, Respond, Recover) with structured risk assessment, asset inventory, compliance assessment, policy creation, and control implementation \u2014 from initial scoping through to continuous improvement."
-version: 1
+version: 2
 provider: Paul Flatt
 packager: Paul Flatt
 translations:
   fr:
     name: "NIST CSF 2.0 \u2014 Parcours organisationnel complet"
     description: "Parcours de programme de cybers\u00e9curit\u00e9 de bout en bout align\u00e9 sur le NIST Cybersecurity Framework 2.0. Couvre les six fonctions avec \u00e9valuation des risques structur\u00e9e, inventaire des actifs, \u00e9valuation de conformit\u00e9, cr\u00e9ation de politiques et mise en \u0153uvre des contr\u00f4les."
+  hu:
+    name: "NIST CSF 2.0 – teljes szervezeti útiterv"
+    description: "A NIST Cybersecurity Framework 2.0-hoz igazodó, teljes körű kiberbiztonsági programot végigvezető útiterv. Mind a hat funkciót lefedi – Irányítás (Govern), Azonosítás (Identify), Védelem (Protect), Észlelés (Detect), Reagálás (Respond), Helyreállítás (Recover) – strukturált kockázatértékeléssel, eszköznyilvántartással, megfelelőségi audittal, szabályzatkészítéssel és a kontrollok bevezetésével, a kezdeti hatókör-meghatározástól a folyamatos fejlesztésig."
 
 dependencies:
   - urn:intuitem:risk:library:nist-csf-2.0-journey
@@ -55,6 +58,9 @@ objects:
           fr:
             name: "Obligations réglementaires et légales"
             description: "Lois, réglementations et obligations contractuelles imposant des exigences de cybersécurité à l'organisation."
+          hu:
+            name: "Szabályozási és jogi megfelelési kötelezettségek"
+            description: "Az alkalmazandó jogszabályok, előírások és szerződéses kötelezettségek, amelyek kiberbiztonsági követelményeket támasztanak a szervezettel szemben (pl. Privacy Act, NZISM, ágazati előírások, szerződéses SLA-k)."
 
       - type: organisation_issue
         name: "Evolving cyber threat landscape"
@@ -66,6 +72,9 @@ objects:
           fr:
             name: "Paysage des cybermenaces en évolution"
             description: "Environnement de menaces externes incluant les rançongiciels, acteurs étatiques, hameçonnage, attaques de la chaîne d'approvisionnement et menaces émergentes pertinentes pour le secteur."
+          hu:
+            name: "Változó kiberfenyegetési környezet"
+            description: "A külső fenyegetési környezet, ideértve a zsarolóvírus-csoportokat, az államilag támogatott szereplőket, az adathalász kampányokat, az ellátási láncot érintő támadásokat és a szervezet ágazata és földrajzi elhelyezkedése szempontjából releváns új fenyegetéseket."
 
       - type: organisation_issue
         name: "Third-party and supply chain dependencies"
@@ -77,6 +86,9 @@ objects:
           fr:
             name: "Dépendances tierces et chaîne d'approvisionnement"
             description: "Dépendance envers des fournisseurs, prestataires de services managés, plateformes cloud et partenaires qui introduisent des risques cybersécurité."
+          hu:
+            name: "Harmadik felektől és az ellátási lánctól való függőségek"
+            description: "Függés a beszállítóktól, a menedzselt szolgáltatóktól, a felhőplatformoktól és az ellátási lánc partnereitől, amelyek a nekik adott bizalmi hozzáférés, a közös rendszerek és az adatfeldolgozási kapcsolatok révén kiberbiztonsági kockázatot jelentenek."
 
       - type: organisation_issue
         name: "Current cybersecurity maturity and capability gaps"
@@ -88,6 +100,9 @@ objects:
           fr:
             name: "Maturit\u00e9 cybers\u00e9curit\u00e9 actuelle et lacunes de capacit\u00e9"
             description: "\u00c9valuation interne des pratiques de s\u00e9curit\u00e9 existantes, des outils, comp\u00e9tences et maturit\u00e9 des processus qui influencent les priorit\u00e9s du programme CSF."
+          hu:
+            name: "Jelenlegi kiberbiztonsági érettség és képességbeli hiányosságok"
+            description: "A szervezet meglévő biztonsági gyakorlatának, eszköztárának, készségeinek és folyamatérettségének belső értékelése, amelyek befolyásolják a CSF-program prioritásait és a bevezetés sorrendjét."
 
       - type: organisation_issue
         name: "Technology and cloud adoption changes"
@@ -99,6 +114,9 @@ objects:
           fr:
             name: "Changements d\u2019adoption technologique et cloud"
             description: "Adoption interne de nouvelles technologies incluant les services cloud, plateformes SaaS, outils IA et infrastructure de travail \u00e0 distance qui \u00e9largissent la surface d\u2019attaque."
+          hu:
+            name: "Új technológiák és felhőszolgáltatások bevezetése"
+            description: "Új technológiák – köztük felhőszolgáltatások, SaaS-platformok, MI-eszközök és távmunka-infrastruktúra – belső bevezetése, amely növeli a támadási felületet, és frissített biztonsági kontrollokat tesz szükségessé."
 
       - type: organisation_issue
         name: "Workforce security awareness and culture"
@@ -110,6 +128,9 @@ objects:
           fr:
             name: "Sensibilisation et culture s\u00e9curit\u00e9 du personnel"
             description: "Niveau de sensibilisation \u00e0 la s\u00e9curit\u00e9, de culture du risque et de comportement s\u00e9curitaire parmi le personnel et les prestataires."
+          hu:
+            name: "A munkatársak biztonságtudatossága és biztonsági kultúrája"
+            description: "A munkavállalók és a szerződéses munkatársak biztonságtudatosságának, kockázati kultúrájának és biztonsági magatartásának szintje. Az alacsony tudatosság növeli az adathalászattal és a pszichológiai manipulációval (social engineering) szembeni kitettséget, valamint a szabályzatok megsértésének kockázatát."
 
       # --- Organisation objectives (GV.RM - Risk Management Strategy) ---
       - type: organisation_objective
@@ -120,6 +141,9 @@ objects:
           fr:
             name: "\u00c9tablir et maintenir un cadre de gouvernance cybers\u00e9curit\u00e9"
             description: "D\u00e9finir et op\u00e9rationnaliser les r\u00f4les, responsabilit\u00e9s, politiques et app\u00e9tit au risque cybers\u00e9curit\u00e9 avec une responsabilit\u00e9 ex\u00e9cutive document\u00e9e."
+          hu:
+            name: "Kiberbiztonsági irányítási keretrendszer kialakítása és fenntartása"
+            description: "A kiberbiztonsági szerepkörök, felelősségek, szabályzatok és a kockázatvállalási hajlandóság meghatározása és a gyakorlatba ültetése a teljes szervezetben, a felső vezetés dokumentált elszámoltathatóságával."
 
       - type: organisation_objective
         name: "Achieve and maintain acceptable cybersecurity risk levels"
@@ -129,6 +153,9 @@ objects:
           fr:
             name: "Atteindre et maintenir des niveaux de risque cybers\u00e9curit\u00e9 acceptables"
             description: "S\u2019assurer que tous les risques cybers\u00e9curit\u00e9 identifi\u00e9s sont \u00e9valu\u00e9s et trait\u00e9s dans les limites de l\u2019app\u00e9tit au risque, avec une acceptation formelle par les propri\u00e9taires de risques."
+          hu:
+            name: "Elfogadható kiberbiztonsági kockázati szintek elérése és fenntartása"
+            description: "Annak biztosítása, hogy minden azonosított kiberbiztonsági kockázatot értékeljenek, és a szervezet kockázatvállalási hajlandóságának megfelelő szintre csökkentsenek, a maradványkockázatokat pedig a kockázatgazdák formálisan elfogadják."
 
       - type: organisation_objective
         name: "Improve detection and response capabilities"
@@ -138,6 +165,9 @@ objects:
           fr:
             name: "Am\u00e9liorer les capacit\u00e9s de d\u00e9tection et de r\u00e9ponse"
             description: "R\u00e9duire le temps moyen de d\u00e9tection et de r\u00e9ponse aux incidents cybers\u00e9curit\u00e9 gr\u00e2ce \u00e0 une surveillance, des alertes et des processus de r\u00e9ponse am\u00e9lior\u00e9s."
+          hu:
+            name: "Az észlelési és reagálási képességek fejlesztése"
+            description: "A kiberbiztonsági incidensek átlagos észlelési idejének (MTTD) és átlagos reagálási idejének (MTTR) csökkentése a megfigyelési, riasztási és incidenskezelési folyamatok fejlesztésével."
 
       - type: organisation_objective
         name: "Ensure resilient recovery from cyber incidents"
@@ -147,6 +177,9 @@ objects:
           fr:
             name: "Assurer une reprise r\u00e9siliente apr\u00e8s les incidents cyber"
             description: "Maintenir des capacit\u00e9s de sauvegarde et de reprise test\u00e9es r\u00e9pondant aux objectifs RTO et RPO d\u00e9finis, permettant la restauration des op\u00e9rations critiques apr\u00e8s un incident majeur."
+          hu:
+            name: "A kiberincidensekből való megbízható helyreállítás biztosítása"
+            description: "Tesztelt biztonsági mentési és helyreállítási képességek fenntartása, amelyek teljesítik a meghatározott RTO- és RPO-célértékeket, így a szervezet egy jelentős kiberincidens után is vissza tudja állítani kritikus működését."
 
       - type: organisation_objective
         name: "Build and sustain a security-aware workforce"
@@ -156,6 +189,9 @@ objects:
           fr:
             name: "D\u00e9velopper et maintenir un personnel sensibilis\u00e9 \u00e0 la s\u00e9curit\u00e9"
             description: "\u00c9tablir un programme de sensibilisation \u00e0 la s\u00e9curit\u00e9 pour que tout le personnel comprenne ses responsabilit\u00e9s cybers\u00e9curit\u00e9 et adopte des comportements s\u00e9curitaires au quotidien."
+          hu:
+            name: "Biztonságtudatos munkatársi kör kialakítása és fenntartása"
+            description: "Biztonságtudatossági program kialakítása, hogy minden munkatárs ismerje kiberbiztonsági felelősségét, felismerje a gyakori fenyegetéseket, és napi munkájában biztonságos magatartást tanúsítson."
 
       # --- Entities ---
       - type: entity
@@ -165,6 +201,9 @@ objects:
           fr:
             name: "Conseil d\u2019administration et direction g\u00e9n\u00e9rale"
             description: "D\u00e9cideurs seniors responsables de la d\u00e9finition de l\u2019app\u00e9tit au risque, de l\u2019approbation des politiques et de la surveillance du programme cybers\u00e9curit\u00e9."
+          hu:
+            name: "Igazgatóság és felső vezetés"
+            description: "A kiberbiztonsági kockázatvállalási hajlandóság meghatározásáért, a szabályzatok jóváhagyásáért és a szervezet kiberbiztonsági programjának felügyeletéért felelős vezető döntéshozók. Kapcsolódó CSF-azonosítók: GV.RR-01, GV.OC-02."
 
       - type: entity
         name: "Regulators and Government Agencies"
@@ -173,6 +212,9 @@ objects:
           fr:
             name: "R\u00e9gulateurs et agences gouvernementales"
             description: "Organismes de r\u00e9glementation, agences gouvernementales et organisations nationales de cybers\u00e9curit\u00e9 imposant des obligations de conformit\u00e9 et des exigences de notification d\u2019incidents."
+          hu:
+            name: "Szabályozó hatóságok és kormányzati szervek"
+            description: "Szabályozó testületek, kormányzati szervek és nemzeti kiberbiztonsági szervezetek (pl. CERT NZ, ACSC, ágazati szabályozó hatóságok), amelyek megfelelési kötelezettségeket és incidensbejelentési követelményeket írnak elő. Kapcsolódó CSF-azonosítók: GV.OC-03, RS.CO-02."
 
       - type: entity
         name: "Customers and End Users"
@@ -181,6 +223,9 @@ objects:
           fr:
             name: "Clients et utilisateurs finaux"
             description: "Individus et organisations utilisant les produits ou services de l\u2019organisation avec des attentes concernant la confidentialit\u00e9, l\u2019int\u00e9grit\u00e9 et la disponibilit\u00e9 de leurs donn\u00e9es."
+          hu:
+            name: "Ügyfelek és végfelhasználók"
+            description: "A szervezet termékeit vagy szolgáltatásait használó magánszemélyek és szervezetek, akiknek elvárásaik vannak adataik bizalmasságával, integritásával és rendelkezésre állásával kapcsolatban. Kapcsolódó CSF-azonosítók: GV.OC-02, GV.OC-04."
 
       - type: entity
         name: "Managed Service Providers and Key Vendors"
@@ -189,6 +234,9 @@ objects:
           fr:
             name: "Prestataires de services manag\u00e9s et fournisseurs cl\u00e9s"
             description: "Organisations tierces fournissant des services IT, de s\u00e9curit\u00e9 ou cloud manag\u00e9s ayant un acc\u00e8s privil\u00e9gi\u00e9 ou traitant des donn\u00e9es au nom de l\u2019organisation."
+          hu:
+            name: "Menedzselt szolgáltatók és kulcsfontosságú beszállítók"
+            description: "Menedzselt informatikai, biztonsági vagy felhőszolgáltatásokat nyújtó harmadik felek, amelyek privilegizált hozzáféréssel rendelkeznek, vagy a szervezet nevében adatokat kezelnek. Kapcsolódó CSF-azonosítók: GV.SC-01, GV.SC-07, GV.OC-05."
 
       - type: entity
         name: "Cyber Insurers and Legal Counsel"
@@ -197,6 +245,9 @@ objects:
           fr:
             name: "Assureurs cyber et conseil juridique"
             description: "Prestataires d\u2019assurance cyber et conseillers juridiques engag\u00e9s lors d\u2019incidents significatifs, influençant les d\u00e9cisions de transfert de risque et les exigences de notification d\u2019incidents."
+          hu:
+            name: "Kiberbiztosítók és jogi tanácsadók"
+            description: "Kiberbiztosítók és jogi tanácsadók, akiket jelentős incidensek esetén bevonnak, akik befolyásolják a kockázatáthárítási döntéseket, és követelményeket támasztanak a szervezet biztonsági helyzetével és az incidensek bejelentésével kapcsolatban. Kapcsolódó CSF-azonosítók: GV.RM-04, RS.CO-02."
 
       - type: entity
         name: "Employees and Contractors"
@@ -205,6 +256,9 @@ objects:
           fr:
             name: "Employ\u00e9s et prestataires"
             description: "Personnel interne incluant les employ\u00e9s permanents, prestataires et personnel temporaire utilisant les syst\u00e8mes de l\u2019organisation et soumis aux politiques cybers\u00e9curit\u00e9 et aux obligations de formation."
+          hu:
+            name: "Munkavállalók és szerződéses munkatársak"
+            description: "A belső munkaerő, beleértve az állandó munkavállalókat, a szerződéses és az ideiglenes munkatársakat, akik a szervezet rendszereit használják, és akikre a kiberbiztonsági szabályzatok, a tudatossági képzés és az elfogadható használat szabályai vonatkoznak. Kapcsolódó CSF-azonosítók: GV.RR-04, PR.AT-01."
 
       - type: entity
         name: "Industry and Threat Intelligence Partners"
@@ -213,6 +267,9 @@ objects:
           fr:
             name: "Partenaires sectoriels et de renseignement sur les menaces"
             description: "Centres de partage et d\u2019analyse d\u2019informations (ISAC), pairs sectoriels et fournisseurs de renseignement sur les menaces partageant des donn\u00e9es pour am\u00e9liorer la d\u00e9fense collective."
+          hu:
+            name: "Iparági és fenyegetési információs partnerek"
+            description: "Információmegosztó és -elemző központok (ISAC-ok), ágazati partnerek és fenyegetési információkat szolgáltatók, amelyek kiberfenyegetési adatokat és incidensinformációkat osztanak meg a közös védekezés erősítése érdekében. Kapcsolódó CSF-azonosítók: ID.RA-02, GV.OC-02."
 
       # --- Findings assessments ---
       - type: findings_assessment
@@ -222,6 +279,8 @@ objects:
         translations:
           fr:
             name: "Constats d\u2019\u00e9valuation des vuln\u00e9rabilit\u00e9s et de tests d\u2019intrusion"
+          hu:
+            name: "Sérülékenységvizsgálat- és behatolásteszt-megállapítások"
 
       - type: findings_assessment
         name: "Detection and Response Capability Findings"
@@ -230,6 +289,8 @@ objects:
         translations:
           fr:
             name: "Constats sur les capacit\u00e9s de d\u00e9tection et de r\u00e9ponse"
+          hu:
+            name: "Az észlelési és reagálási képességekre vonatkozó megállapítások"
 
       - type: findings_assessment
         name: "Business Continuity and Recovery Findings"
@@ -238,6 +299,8 @@ objects:
         translations:
           fr:
             name: "Constats sur la continuit\u00e9 d\u2019activit\u00e9 et la reprise"
+          hu:
+            name: "Üzletmenet-folytonossági és helyreállítási megállapítások"
 
       # --- Risk assessment ---
       - type: risk_assessment
@@ -249,6 +312,9 @@ objects:
           fr:
             name: "NIST CSF 2.0 \u2014 \u00c9valuation des risques d\u2019entreprise"
             description: "\u00c9valuation des risques structur\u00e9e align\u00e9e sur les fonctions Gouverner et Identifier du NIST CSF 2.0."
+          hu:
+            name: "NIST CSF 2.0 – szervezeti szintű kockázatértékelés"
+            description: "A NIST CSF 2.0 Irányítás (Govern) és Azonosítás (Identify) funkciójához igazodó strukturált kockázatértékelés. Értékeli a valószínűséget és a hatást a szervezet fő eszközkategóriáiban és fenyegetési forgatókönyveiben."
 
       # --- Compliance assessment ---
       - type: compliance_assessment
@@ -261,6 +327,9 @@ objects:
           fr:
             name: "NIST CSF 2.0 \u2014 \u00c9valuation compl\u00e8te du cadre"
             description: "\u00c9valuation couvrant les six fonctions du CSF 2.0 et leurs cat\u00e9gories et sous-cat\u00e9gories associ\u00e9es."
+          hu:
+            name: "NIST CSF 2.0 – a teljes keretrendszer auditja"
+            description: "Értékelés a CSF 2.0 mind a hat funkciója és a hozzájuk tartozó kategóriák és alkategóriák mentén. Funkciónként érettségi kiindulópontot és hiányosságelemzést készít."
 
       # --- Assets ---
       - type: asset
@@ -272,6 +341,9 @@ objects:
           fr:
             name: "Infrastructure informatique"
             description: "Serveurs, \u00e9quipements r\u00e9seau, pare-feux, commutateurs et infrastructure cloud."
+          hu:
+            name: "Informatikai infrastruktúra"
+            description: "Az üzleti működést támogató szerverek, hálózati eszközök, tűzfalak, kapcsolók és felhőinfrastruktúra."
 
       - type: asset
         name: "Endpoints and User Devices"
@@ -282,6 +354,9 @@ objects:
           fr:
             name: "Postes de travail et appareils utilisateurs"
             description: "Ordinateurs portables, fixes, tablettes et smartphones utilis\u00e9s par les employ\u00e9s et prestataires."
+          hu:
+            name: "Végpontok és felhasználói eszközök"
+            description: "A munkavállalók és a szerződéses munkatársak által használt laptopok, asztali számítógépek, táblagépek és okostelefonok."
 
       - type: asset
         name: "Identity and Access Management Systems"
@@ -292,6 +367,9 @@ objects:
           fr:
             name: "Syst\u00e8mes de gestion des identit\u00e9s et des acc\u00e8s"
             description: "Services d\u2019annuaire, SSO, MFA et outils de gestion des acc\u00e8s privil\u00e9gi\u00e9s."
+          hu:
+            name: "Identitás- és hozzáférés-kezelési rendszerek"
+            description: "Címtárszolgáltatások, SSO-platformok, MFA-rendszerek és privilegizált hozzáférés-kezelési megoldások."
 
       - type: asset
         name: "Business Applications"
@@ -302,6 +380,9 @@ objects:
           fr:
             name: "Applications m\u00e9tier"
             description: "ERP, CRM, finance, RH et autres applications m\u00e9tier essentielles, sur site ou SaaS."
+          hu:
+            name: "Üzleti alkalmazások"
+            description: "ERP-, CRM-, pénzügyi, személyügyi és egyéb alapvető üzleti alkalmazások – akár helyben telepítve, akár SaaS-ként."
 
       - type: asset
         name: "Email and Collaboration Platforms"
@@ -312,6 +393,9 @@ objects:
           fr:
             name: "Messagerie et plateformes collaboratives"
             description: "Messagerie, fichiers partag\u00e9s et visioconf\u00e9rence (ex. Microsoft 365, Google Workspace)."
+          hu:
+            name: "E-mail- és együttműködési platformok"
+            description: "E-mail-szolgáltatások, üzenetküldő, fájlmegosztó és videokonferencia-platformok (pl. Microsoft 365, Google Workspace)."
 
       - type: asset
         name: "Sensitive and Regulated Data"
@@ -322,6 +406,9 @@ objects:
           fr:
             name: "Donn\u00e9es sensibles et r\u00e9glement\u00e9es"
             description: "Donn\u00e9es personnelles, financi\u00e8res, propri\u00e9t\u00e9 intellectuelle, donn\u00e9es r\u00e9glement\u00e9es et autres actifs informationnels critiques."
+          hu:
+            name: "Érzékeny és szabályozott adatok"
+            description: "Személyazonosításra alkalmas adatok (PII), pénzügyi nyilvántartások, szellemi tulajdon, szabályozott adatok és egyéb kritikus információs eszközök."
 
       - type: asset
         name: "Operational Technology and IoT"
@@ -332,6 +419,9 @@ objects:
           fr:
             name: "Technologies op\u00e9rationnelles et IoT"
             description: "Syst\u00e8mes de contr\u00f4le industriel, gestion technique du b\u00e2timent et objets connect\u00e9s le cas \u00e9ch\u00e9ant."
+          hu:
+            name: "Operatív technológia és IoT"
+            description: "Adott esetben ipari vezérlőrendszerek, épületfelügyeleti rendszerek és IoT-eszközök."
 
       - type: asset
         name: "Third-Party and Supply Chain Connections"
@@ -342,6 +432,9 @@ objects:
           fr:
             name: "Tiers et cha\u00eene d\u2019approvisionnement"
             description: "Int\u00e9grations fournisseurs, prestataires de services manag\u00e9s, connexions API et d\u00e9pendances de la cha\u00eene d\u2019approvisionnement."
+          hu:
+            name: "Harmadik felekkel és az ellátási lánccal való kapcsolatok"
+            description: "Beszállítói integrációk, menedzselt szolgáltatók, API-kapcsolatok és ellátási láncbeli függőségek."
 
       # --- Risk scenarios ---
       - type: risk_scenario
@@ -354,6 +447,9 @@ objects:
           fr:
             name: "Gouvernance cybers\u00e9curit\u00e9 insuffisante"
             description: "L\u2019absence de r\u00f4les, politiques ou responsabilit\u00e9s ex\u00e9cutives d\u00e9finis entra\u00eene des d\u00e9cisions de s\u00e9curit\u00e9 non coordonn\u00e9es."
+          hu:
+            name: "Nem megfelelő kiberbiztonsági irányítás és elszámoltathatóság"
+            description: "A meghatározott kiberbiztonsági szerepkörök, szabályzatok vagy a felső vezetés elszámoltathatóságának hiánya összehangolatlan biztonsági döntésekhez és kezeletlen szervezeti kockázatokhoz vezet."
 
       - type: risk_scenario
         name: "Unknown or unmanaged assets exploited"
@@ -365,6 +461,9 @@ objects:
           fr:
             name: "Actifs inconnus ou non g\u00e9r\u00e9s exploit\u00e9s"
             description: "Des attaquants ciblent le shadow IT, les appareils non g\u00e9r\u00e9s ou les syst\u00e8mes non document\u00e9s hors de la visibilit\u00e9 de l\u2019organisation."
+          hu:
+            name: "Ismeretlen vagy nem kezelt eszközök kihasználása"
+            description: "A támadók az árnyék-IT-t, a nem kezelt készülékeket vagy a dokumentálatlan rendszereket veszik célba, amelyek kívül esnek a szervezet rálátásán és frissítéskezelési folyamatain."
 
       - type: risk_scenario
         name: "Credential theft via phishing or social engineering"
@@ -376,6 +475,9 @@ objects:
           fr:
             name: "Vol d\u2019identifiants par hame\u00e7onnage ou ing\u00e9nierie sociale"
             description: "Un employ\u00e9 divulgue ses identifiants via un email d\u2019hame\u00e7onnage ou une attaque d\u2019ing\u00e9nierie sociale."
+          hu:
+            name: "Hitelesítő adatok ellopása adathalászattal vagy pszichológiai manipulációval"
+            description: "Egy munkavállalót adathalász e-maillel vagy pszichológiai manipulációs (social engineering) támadással rávesznek hitelesítő adatai kiadására, ami jogosulatlan hozzáférést biztosít az üzleti rendszerekhez."
 
       - type: risk_scenario
         name: "Exploitation of unpatched software or systems"
@@ -387,6 +489,9 @@ objects:
           fr:
             name: "Exploitation de logiciels ou syst\u00e8mes non mis \u00e0 jour"
             description: "Des attaquants exploitent des vuln\u00e9rabilit\u00e9s connues dans des syst\u00e8mes, applications ou \u00e9quipements r\u00e9seau non corrig\u00e9s."
+          hu:
+            name: "Nem frissített szoftverek vagy rendszerek kihasználása"
+            description: "A támadók a nem frissített operációs rendszerek, alkalmazások vagy hálózati eszközök nyilvánosan ismert sérülékenységeit kihasználva kezdeti hozzáférést vagy jogosultságkiterjesztést érnek el."
 
       - type: risk_scenario
         name: "Supply chain or third-party compromise"
@@ -398,6 +503,9 @@ objects:
           fr:
             name: "Compromission de la cha\u00eene d\u2019approvisionnement ou d\u2019un tiers"
             description: "Un fournisseur ou prestataire de confiance est compromis, offrant aux attaquants un acc\u00e8s aux syst\u00e8mes ou donn\u00e9es de l\u2019organisation."
+          hu:
+            name: "Az ellátási lánc vagy egy harmadik fél kompromittálása"
+            description: "Egy megbízható beszállító vagy menedzselt szolgáltató kompromittálódik, és ezzel a támadók megbízhatónak tekintett útvonalon jutnak be a szervezet rendszereibe vagy adataihoz."
 
       - type: risk_scenario
         name: "Undetected intrusion and lateral movement"
@@ -409,6 +517,9 @@ objects:
           fr:
             name: "Intrusion non d\u00e9tect\u00e9e et mouvement lat\u00e9ral"
             description: "Un attaquant maintient un acc\u00e8s persistant et se d\u00e9place lat\u00e9ralement sans d\u00e9clencher de d\u00e9tection, exfiltrant des donn\u00e9es."
+          hu:
+            name: "Észrevétlen behatolás és oldalirányú mozgás"
+            description: "Egy támadó tartós hozzáférést tart fenn, és hosszabb ideig észrevétlenül mozog oldalirányban a rendszerekben, miközben kiterjeszti jogosultságait és adatokat szivárogtat ki."
 
       - type: risk_scenario
         name: "Ransomware deployment and business disruption"
@@ -420,6 +531,9 @@ objects:
           fr:
             name: "D\u00e9ploiement de ran\u00e7ongiciel et perturbation de l\u2019activit\u00e9"
             description: "Un ran\u00e7ongiciel est d\u00e9ploy\u00e9 sur les postes et le stockage partag\u00e9, chiffrant les donn\u00e9es critiques et provoquant une perturbation op\u00e9rationnelle majeure."
+          hu:
+            name: "Zsarolóvírus telepítése és az üzleti működés megzavarása"
+            description: "A támadók zsarolóvírust telepítenek a végpontokra és a megosztott tárhelyekre, amely titkosítja a kritikus üzleti adatokat, és jelentős működési zavart, valamint esetleges adatvesztést okoz."
 
       - type: risk_scenario
         name: "Failure to recover from a significant cyber incident"
@@ -431,6 +545,9 @@ objects:
           fr:
             name: "Incapacit\u00e9 \u00e0 se remettre d\u2019un incident cyber majeur"
             description: "Des sauvegardes, proc\u00e9dures de reprise ou plans de continuit\u00e9 inad\u00e9quats entra\u00eenent une indisponibilit\u00e9 prolong\u00e9e et une perte permanente de donn\u00e9es."
+          hu:
+            name: "Sikertelen helyreállítás egy jelentős kiberincidens után"
+            description: "A nem megfelelő biztonsági mentés és helyreállítási eljárások, illetve a tesztelt üzletmenet-folytonossági tervek hiánya egy jelentős kiberincidens után hosszan tartó kiesést és végleges adatvesztést okoz."
 
       # --- Task templates ---
       - type: task_template
@@ -444,6 +561,9 @@ objects:
           fr:
             name: "Revue de gouvernance du programme CSF"
             description: "Revoir les performances du programme cybers\u00e9curit\u00e9 par rapport au profil cible, \u00e9valuer l\u2019efficacit\u00e9 des contr\u00f4les et mettre \u00e0 jour l\u2019app\u00e9tit au risque avec la direction."
+          hu:
+            name: "A CSF-program irányítási felülvizsgálata"
+            description: "Vizsgálja felül a kiberbiztonsági program teljesítményét a célprofilhoz képest, értékelje a kontrollok eredményességét, és a felső vezetéssel közösen frissítse a kockázatvállalási hajlandóságot és a célkitűzéseket. Kapcsolódó CSF-azonosítók: GV.OV-01, GV.OV-02, GV.OV-03."
 
       - type: task_template
         name: "Risk assessment review"
@@ -456,6 +576,9 @@ objects:
           fr:
             name: "Revue de l\u2019\u00e9valuation des risques"
             description: "Revoir et mettre \u00e0 jour l\u2019\u00e9valuation des risques cybers\u00e9curit\u00e9 pour tenir compte des \u00e9volutions des menaces, vuln\u00e9rabilit\u00e9s, actifs et contexte m\u00e9tier."
+          hu:
+            name: "A kockázatértékelés felülvizsgálata"
+            description: "Vizsgálja felül és frissítse a kiberbiztonsági kockázatértékelést, hogy az tükrözze a fenyegetések, a sérülékenységek, az eszközök és az üzleti környezet változásait. Kapcsolódó CSF-azonosítók: ID.RA-06, ID.IM-03."
 
       - type: task_template
         name: "Access rights review"
@@ -468,6 +591,9 @@ objects:
           fr:
             name: "Revue des droits d\u2019acc\u00e8s"
             description: "Passer en revue les droits d\u2019acc\u00e8s des utilisateurs sur tous les syst\u00e8mes critiques pour garantir le moindre privil\u00e8ge et la r\u00e9vocation en temps utile des acc\u00e8s inutiles."
+          hu:
+            name: "Hozzáférési jogosultságok felülvizsgálata"
+            description: "Vizsgálja felül a felhasználói hozzáférési jogosultságokat minden kritikus rendszerben, hogy érvényesüljön a legkisebb jogosultság elve, és a szükségtelen hozzáférések visszavonása időben megtörténjen. Kapcsolódó CSF-azonosító: PR.AA-05."
 
       - type: task_template
         name: "Security awareness training"
@@ -480,6 +606,9 @@ objects:
           fr:
             name: "Formation de sensibilisation \u00e0 la s\u00e9curit\u00e9"
             description: "Dispenser une formation de sensibilisation \u00e0 la cybers\u00e9curit\u00e9 \u00e0 tout le personnel, couvrant les menaces actuelles, les politiques, les simulations de phishing et les comportements attendus."
+          hu:
+            name: "Biztonságtudatossági képzés"
+            description: "Tartson kiberbiztonsági tudatossági képzést minden munkatársnak az aktuális fenyegetésekről, a szabályzatokról és az elvárt magatartásról, adathalász-szimulációkkal kiegészítve. Kapcsolódó CSF-azonosítók: PR.AT-01, PR.AT-02."
 
       - type: task_template
         name: "Vulnerability scan and patch review"
@@ -492,6 +621,9 @@ objects:
           fr:
             name: "Analyse de vuln\u00e9rabilit\u00e9s et revue des correctifs"
             description: "Ex\u00e9cuter des analyses de vuln\u00e9rabilit\u00e9s sur tous les syst\u00e8mes dans le p\u00e9rim\u00e8tre, examiner les r\u00e9sultats par rapport aux d\u00e9lais de correction et confirmer la rem\u00e9diation des vuln\u00e9rabilit\u00e9s critiques."
+          hu:
+            name: "Sérülékenységszkennelés és a frissítések felülvizsgálata"
+            description: "Futtasson sérülékenységszkennelést a hatókörbe tartozó összes rendszeren, vesse össze a megállapításokat a frissítési határidőkkel, és ellenőrizze, hogy a kritikus és magas súlyosságú sérülékenységek javítása a meghatározott SLA-határidőkön belül megtörténik. Kapcsolódó CSF-azonosítók: ID.RA-01, PR.PS-02."
 
       - type: task_template
         name: "Business continuity and recovery testing"
@@ -504,6 +636,9 @@ objects:
           fr:
             name: "Test de continuit\u00e9 d\u2019activit\u00e9 et de reprise"
             description: "Tester la restauration des sauvegardes, la continuit\u00e9 d\u2019activit\u00e9 et les plans de reprise apr\u00e8s sinistre pour v\u00e9rifier qu\u2019ils r\u00e9pondent aux objectifs RTO/RPO."
+          hu:
+            name: "Az üzletmenet-folytonosság és a helyreállítás tesztelése"
+            description: "Tesztelje a biztonsági mentések visszaállítását, valamint az üzletmenet-folytonossági és katasztrófa-helyreállítási terveket annak ellenőrzésére, hogy teljesítik-e az RTO/RPO-célértékeket, és kezelik-e az aktuális kiberincidens-forgatókönyveket. Kapcsolódó CSF-azonosítók: RC.RP, PR.DS-11."
 
       - type: task_template
         name: "Incident response tabletop exercise"
@@ -516,6 +651,9 @@ objects:
           fr:
             name: "Exercice sur table de r\u00e9ponse aux incidents"
             description: "R\u00e9aliser un exercice sur table simulant un incident cyber majeur (ex. ran\u00e7ongiciel, violation de donn\u00e9es) pour tester le plan de r\u00e9ponse aux incidents et les playbooks de reprise."
+          hu:
+            name: "Incidenskezelési asztali gyakorlat"
+            description: "Tartson egy jelentős kiberincidenst (pl. zsarolóvírus-támadást, adatszivárgást) szimuláló asztali gyakorlatot az incidenskezelési terv, a kommunikációs eljárások és a helyreállítási eljárásrendek (playbookok) tesztelésére. Kapcsolódó CSF-azonosítók: RS.MA, ID.IM-02."
 
       - type: task_template
         name: "Supply chain and third-party risk review"
@@ -528,6 +666,9 @@ objects:
           fr:
             name: "Revue des risques tiers et cha\u00eene d\u2019approvisionnement"
             description: "Revoir la posture s\u00e9curit\u00e9 des fournisseurs critiques, valider les obligations contractuelles et r\u00e9\u00e9valuer les niveaux de risque tiers."
+          hu:
+            name: "Az ellátási lánc és a harmadik felek kockázatainak felülvizsgálata"
+            description: "Vizsgálja felül a kritikus beszállítók biztonsági helyzetét, ellenőrizze a szerződéses biztonsági kötelezettségeket, és értékelje újra a harmadik felek kockázati besorolását. Kapcsolódó CSF-azonosítók: GV.SC-07, ID.RA-10."
 
     # --- Journey ---
     journey:
@@ -541,6 +682,9 @@ objects:
             fr:
               title: "\u00c9tablir le contexte organisationnel (GV.OC)"
               description: "Examinez et compl\u00e9tez les enjeux organisationnels pr\u00e9-cr\u00e9\u00e9s couvrant les facteurs internes et externes influençant votre programme cybers\u00e9curit\u00e9."
+            hu:
+              title: "A szervezet környezetének meghatározása (GV.OC)"
+              description: "Tekintse át és egészítse ki az előre létrehozott tényezőket, amelyek a kiberbiztonsági programot befolyásoló belső és külső körülményeket írják le – fenyegetési környezet, szabályozási kötelezettségek, technológiai változások és képességbeli hiányosságok."
 
         - key: objectives
           title: "Define cybersecurity objectives (GV.RM)"
@@ -550,6 +694,9 @@ objects:
             fr:
               title: "D\u00e9finir les objectifs cybers\u00e9curit\u00e9 (GV.RM)"
               description: "Examinez et affinez les objectifs cybers\u00e9curit\u00e9 pr\u00e9-cr\u00e9\u00e9s. D\u00e9finissez des cibles mesurables et assignez des responsables."
+            hu:
+              title: "A kiberbiztonsági célkitűzések meghatározása (GV.RM)"
+              description: "Tekintse át és pontosítsa az előre létrehozott kiberbiztonsági célkitűzéseket, amelyek az irányításra, a kockázatkezelésre, az észlelésre és reagálásra, a helyreállításra és a munkatársak tudatosságára terjednek ki. Határozzon meg mérhető célértékeket, és jelölje ki a felelősöket."
 
         - key: interested_parties
           title: "Identify interested parties (GV.OC-02)"
@@ -559,6 +706,9 @@ objects:
             fr:
               title: "Identifier les parties int\u00e9ress\u00e9es (GV.OC-02)"
               description: "Recensez les parties prenantes pertinentes pour votre programme cybers\u00e9curit\u00e9 et documentez leurs attentes et exigences en mati\u00e8re de s\u00e9curit\u00e9."
+            hu:
+              title: "Az érdekelt felek azonosítása (GV.OC-02)"
+              description: "Sorolja fel a kiberbiztonsági program szempontjából releváns érdekelt feleket (ügyfelek, hatóságok, beszállítók, igazgatóság, jogi tanácsadók), és dokumentálja biztonsági elvárásaikat és követelményeiket."
 
         - key: roles
           title: "Define roles and responsibilities (GV.RR)"
@@ -568,6 +718,9 @@ objects:
             fr:
               title: "D\u00e9finir les r\u00f4les et responsabilit\u00e9s (GV.RR)"
               description: "Attribuez les r\u00f4les cybers\u00e9curit\u00e9 et documentez les lignes de responsabilit\u00e9. Incluez les responsabilit\u00e9s cybers\u00e9curit\u00e9 dans les descriptions de poste."
+            hu:
+              title: "Szerepkörök és felelősségek meghatározása (GV.RR)"
+              description: "Ossza ki a kiberbiztonsági szerepköröket: CISO, kockázatgazdák, biztonsági üzemeltetés, incidenskezelési vezető és minden munkatárs. Dokumentálja az elszámoltathatósági láncokat, és vegye fel a kiberbiztonsági felelősségeket a munkaköri leírásokba."
 
         - key: governance_policies
           title: "Write and approve governance policies (GV.PO)"
@@ -577,6 +730,9 @@ objects:
             fr:
               title: "R\u00e9diger et approuver les politiques de gouvernance (GV.PO)"
               description: "Examinez les contr\u00f4les appliqu\u00e9s cr\u00e9\u00e9s automatiquement. Filtrez par fonction CSF \u2018Gouverner\u2019 pour vous concentrer sur les contr\u00f4les de gouvernance et de politique."
+            hu:
+              title: "Irányítási szabályzatok megírása és jóváhagyása (GV.PO)"
+              description: "Tekintse át a CSF 2.0 megfelelőségi auditból automatikusan létrehozott összes alkalmazott kontrollt. Szűrjön a „Govern” CSF-funkcióra, hogy az irányítási és szabályzati kontrollokra összpontosítson. Jelölje ki a felelősöket, adja meg a befejezési határidőket, és dokumentálja a vezetés jóváhagyását minden irányítási szabályzatnál és eljárásnál."
 
         - key: assets
           title: "Inventory and classify assets (ID.AM)"
@@ -586,6 +742,9 @@ objects:
             fr:
               title: "Inventorier et classifier les actifs (ID.AM)"
               description: "Examinez, compl\u00e9tez et classifiez l\u2019inventaire des actifs. Attribuez des niveaux de criticit\u00e9 m\u00e9tier pour informer la priorisation des risques."
+            hu:
+              title: "Az eszközök nyilvántartásba vétele és osztályozása (ID.AM)"
+              description: "Tekintse át, egészítse ki és osztályozza az előre létrehozott eszköznyilvántartást. Azonosítsa a hardvereket, a szoftvereket, az adatokat és a harmadik felektől való függőségeket. Rendeljen az eszközökhöz üzleti kritikussági besorolást a kockázatok rangsorolásának megalapozására."
 
         - key: risk_assessment
           title: "Conduct the enterprise risk assessment (ID.RA)"
@@ -596,6 +755,9 @@ objects:
             fr:
               title: "Mener l\u2019\u00e9valuation des risques d\u2019entreprise (ID.RA)"
               description: "Parcourez les sc\u00e9narios de risque pr\u00e9-cr\u00e9\u00e9s couvrant les six fonctions du CSF 2.0. Ajustez les niveaux de vraisemblance et d\u2019impact."
+            hu:
+              title: "A szervezeti szintű kockázatértékelés elvégzése (ID.RA)"
+              description: "Haladjon végig a CSF 2.0 mind a hat funkcióját lefedő, előre létrehozott kockázati forgatókönyveken. Igazítsa a valószínűség- és hatásértékeléseket a szervezet környezetéhez, vegyen fel ágazatspecifikus forgatókönyveket, és rögzítse a kockázatgazdákat."
 
         - key: csf_assessment
           title: "Assess current cybersecurity posture (all functions)"
@@ -606,6 +768,9 @@ objects:
             fr:
               title: "\u00c9valuer la posture cybers\u00e9curit\u00e9 actuelle (toutes fonctions)"
               description: "Compl\u00e9tez l\u2019\u00e9valuation de conformit\u00e9 NIST CSF 2.0 sur les six fonctions pour \u00e9tablir une analyse des \u00e9carts et une base de maturit\u00e9."
+            hu:
+              title: "A jelenlegi kiberbiztonsági helyzet felmérése (minden funkció)"
+              description: "Végezze el a NIST CSF 2.0 megfelelőségi auditot mind a hat funkcióra. Értékelje az egyes alkategóriákat a jelenlegi megvalósítási szint szerint, hogy elkészüljön a hiányosságelemzés és az érettségi kiindulópont."
 
         - key: target_profile
           title: "Define your target profile"
@@ -616,6 +781,9 @@ objects:
             fr:
               title: "D\u00e9finir votre profil cible"
               description: "En utilisant l\u2019analyse des \u00e9carts, d\u00e9finissez votre profil cible \u2014 le niveau d\u2019impl\u00e9mentation souhait\u00e9 pour chaque sous-cat\u00e9gorie. Priorisez les \u00e9carts en fonction de l\u2019\u00e9valuation des risques."
+            hu:
+              title: "A célprofil meghatározása"
+              description: "A megfelelőségi audit hiányosságelemzése alapján határozza meg a célprofilt – az egyes CSF-alkategóriákra kívánt megvalósítási szintet. Rangsorolja a hiányosságokat a kockázati megállapítások és az üzleti célok alapján."
 
         - key: controls
           title: "Implement and track security controls (PR, DE, RS, RC)"
@@ -625,6 +793,9 @@ objects:
             fr:
               title: "Impl\u00e9menter et suivre les mesures de s\u00e9curit\u00e9 (PR, DE, RS, RC)"
               description: "Examinez les contr\u00f4les cr\u00e9\u00e9s automatiquement, assignez des responsables, fixez des dates cibles et commencez par les contr\u00f4les prioritaires."
+            hu:
+              title: "Biztonsági kontrollok bevezetése és nyomon követése (PR, DE, RS, RC)"
+              description: "Tekintse át a CSF 2.0 referenciakontrolljaiból automatikusan létrehozott kontrollokat. Jelölje ki a felelősöket, adja meg a tervezett befejezési határidőket, és kezdje a legmagasabb prioritású kontrollok bevezetésével."
 
         - key: supply_chain
           title: "Assess third-party and supply chain risk (GV.SC)"
@@ -634,6 +805,9 @@ objects:
             fr:
               title: "\u00c9valuer les risques tiers et cha\u00eene d\u2019approvisionnement (GV.SC)"
               description: "Identifiez vos fournisseurs critiques et prestataires. Documentez les d\u00e9pendances et examinez les garanties de s\u00e9curit\u00e9 des fournisseurs."
+            hu:
+              title: "A harmadik felek és az ellátási lánc kockázatainak értékelése (GV.SC)"
+              description: "Azonosítsa és értékelje a kritikus beszállítókat, a menedzselt szolgáltatókat és a technológiai beszállítókat. Dokumentálja az ellátási láncbeli függőségeket, és tekintse át a beszállítók által adott biztonsági garanciákat."
 
         - key: detection_response
           title: "Validate detection and response capabilities (DE / RS)"
@@ -644,6 +818,9 @@ objects:
             fr:
               title: "Valider les capacit\u00e9s de d\u00e9tection et de r\u00e9ponse (DE / RS)"
               description: "Utilisez ce registre pour suivre les constats des revues de capacit\u00e9s de d\u00e9tection et de r\u00e9ponse \u2014 couverture des journaux, alertes, validation SIEM/MDR et tests du plan de r\u00e9ponse aux incidents."
+            hu:
+              title: "Az észlelési és reagálási képességek ellenőrzése (DE / RS)"
+              description: "Ebben a megállapításgyűjtőben kövesse nyomon az észlelési és reagálási képességek felülvizsgálatának megállapításait – naplózási lefedettség, riasztás, a SIEM/MDR ellenőrzése, az incidenskezelési terv tesztelése, eszkalációs útvonalak és az elszigetelési eljárásrendek (playbookok) teljessége. Jelölje ki a felelősöket, és kövesse nyomon a javítást."
 
         - key: recovery_bcdr
           title: "Validate recovery and business continuity (RC)"
@@ -654,6 +831,9 @@ objects:
             fr:
               title: "Valider la reprise et la continuit\u00e9 d\u2019activit\u00e9 (RC)"
               description: "Utilisez ce registre pour suivre les constats des tests de restauration des sauvegardes, des revues des plans BCDR et des exercices sur table. Documentez les r\u00e9sultats de validation RTO/RPO et les actions de rem\u00e9diation."
+            hu:
+              title: "A helyreállítás és az üzletmenet-folytonosság ellenőrzése (RC)"
+              description: "Ebben a megállapításgyűjtőben kövesse nyomon a biztonsági mentések visszaállítási tesztjeinek, az üzletmenet-folytonossági és katasztrófa-helyreállítási (BCDR) tervek felülvizsgálatának és az asztali gyakorlatoknak a megállapításait. Dokumentálja az RTO/RPO-ellenőrzés eredményeit, a feltárt hiányosságokat és a kiberincidensekből való megbízható helyreállításhoz szükséges javító intézkedéseket."
 
         - key: ongoing_tasks
           title: "Configure recurring programme tasks"
@@ -663,6 +843,9 @@ objects:
             fr:
               title: "Configurer les t\u00e2ches r\u00e9currentes du programme"
               description: "Examinez les mod\u00e8les de t\u00e2ches p\u00e9riodiques et ajustez les plannings selon votre organisation."
+            hu:
+              title: "A program ismétlődő feladatainak beállítása"
+              description: "Tekintse át az időszakos feladatsablonokat (irányítási felülvizsgálatok, a kockázatértékelés felülvizsgálatai, hozzáférés-felülvizsgálatok, sérülékenységszkennelések, tudatossági képzések, BCDR-tesztek, asztali gyakorlatok és beszállítói felülvizsgálatok), és igazítsa az ütemezésüket a szervezetéhez."
 
         - key: continuous_improvement
           title: "Establish continuous improvement and review cycle (GV.OC)"
@@ -673,3 +856,6 @@ objects:
             fr:
               title: "\u00c9tablir un cycle d\u2019am\u00e9lioration continue (GV.OC)"
               description: "Planifiez des r\u00e9visions p\u00e9riodiques de l\u2019\u00e9valuation des risques, des scores de conformit\u00e9 et de l\u2019efficacit\u00e9 des contr\u00f4les. Suivez les progr\u00e8s par rapport \u00e0 votre profil cible."
+            hu:
+              title: "A folyamatos fejlesztés és felülvizsgálat ciklusának kialakítása (GV.OC)"
+              description: "Ütemezze a kockázatértékelés, a megfelelőségi audit pontszámainak és a kontrollok eredményességének időszakos felülvizsgálatát. Kövesse nyomon az idő során a célprofilhoz viszonyított előrehaladást."

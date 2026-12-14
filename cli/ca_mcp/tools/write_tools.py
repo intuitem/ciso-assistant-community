@@ -1,6 +1,11 @@
 """Write/Create MCP tools for CISO Assistant"""
 
+import math
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from ..client import (
     make_post_request,
@@ -27,6 +32,7 @@ from ..resolvers import (
     resolve_threat_id,
     resolve_entity_id,
     resolve_incident_id,
+    resolve_metric_instance_id,
     resolve_task_template_id,
     resolve_in_folder_or_global,
     parse_duration,
@@ -2898,3 +2904,105 @@ async def create_timeline_entry(
             return f"Error creating timeline entry: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in create_timeline_entry: {str(e)}"
+
+
+def _sample_value(definition: dict, value: str):
+    """The sample payload for a value: {"result": n} for a quantitative metric,
+    {"choice_index": i} (1-based) for a qualitative one, chosen by name or
+    ref_id, else by position."""
+    if definition.get("category") == "qualitative":
+        choices = definition.get("choices_definition") or []
+        wanted = value.strip().casefold()
+        if not wanted:
+            raise ValueError("A qualitative metric needs one of its choices")
+        for index, choice in enumerate(choices, start=1):
+            names = {str(choice.get(k) or "").casefold() for k in ("name", "ref_id")}
+            if wanted in names - {""}:
+                return {"choice_index": index}
+        if wanted.isdigit() and 1 <= int(wanted) <= len(choices):
+            return {"choice_index": int(wanted)}
+        allowed = ", ".join(str(c.get("name") or c.get("ref_id")) for c in choices)
+        raise ValueError(f"'{value}' is not one of this metric's choices: {allowed}")
+    try:
+        return {"result": int(value)}
+    except ValueError:
+        pass
+    try:
+        number = float(value)
+    except ValueError:
+        number = math.nan
+    if not math.isfinite(number):
+        raise ValueError(f"'{value}' is not a number")
+    return {"result": int(number) if number.is_integer() else number}
+
+
+# A JSON number (int or float) arrives as text: _sample_value parses it.
+MetricValue = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: (
+            str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+        )
+    ),
+]
+
+
+async def record_metric_value(
+    metric_instance: str,
+    value: MetricValue,
+    timestamp: str = None,
+    period: str = None,
+) -> str:
+    """Record a value of a metric (a new sample of a metric instance)
+
+    A value recorded at the same second, or for the same period, as an existing
+    one replaces it. Metrics computed from a formula cannot be written.
+
+    Args:
+        metric_instance: Metric instance UUID or exact name (required)
+        value: A number for a quantitative metric; for a qualitative one, the
+            choice's name, ref_id or position (1 = first) (required)
+        timestamp: When the value was measured (ISO 8601 with timezone, e.g.
+            2026-01-01T10:00:00Z; defaults to now, must not be in the future)
+        period: Any moment inside the period the value answers for (ISO 8601),
+            e.g. 2026-03-01T00:00:00Z for March on a monthly metric. A second
+            value for that period replaces the first.
+    """
+    try:
+        instance_id = resolve_metric_instance_id(metric_instance)
+        res = make_get_request(f"/metrology/metric-instances/{instance_id}/")
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+        instance = res.json()
+        if instance.get("is_derived"):
+            return error_response(
+                "Computed metric",
+                f"'{instance.get('name')}' is computed from its formula.",
+                "Record values on the metrics its formula reads instead.",
+            )
+        payload = {
+            "metric_instance": instance_id,
+            "value": _sample_value(instance.get("metric_definition") or {}, value),
+            "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
+        }
+        if period:
+            payload["period_start"] = period
+
+        res = make_post_request("/metrology/custom-metric-samples/", payload)
+        if res.status_code != 201:
+            return http_error_response(res.status_code, res.text)
+        sample = res.json()
+        return success_response(
+            f"Recorded {sample.get('display_value', value)} for "
+            f"{instance.get('name')} at {sample.get('timestamp')} "
+            f"(sample ID: {sample.get('id')})",
+            "record_metric_value",
+            "Use list_objects(object_type='custom_metric_samples', "
+            f"filters={{'metric_instance': '{instance_id}'}}) to see its history.",
+        )
+    except ValueError as e:
+        return error_response(
+            "Invalid input", str(e), "Fix the input and retry.", retry_allowed=True
+        )
+    except Exception as e:
+        return f"Error in record_metric_value: {str(e)}"
