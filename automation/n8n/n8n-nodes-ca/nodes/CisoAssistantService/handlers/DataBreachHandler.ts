@@ -7,7 +7,7 @@ import { BaseResourceHandler } from "./BaseResourceHandler";
  */
 export class DataBreachHandler extends BaseResourceHandler {
   protected getEndpoint(): string {
-    return "data-breaches";
+    return "privacy/data-breaches";
   }
 
   public async execute(
@@ -20,8 +20,12 @@ export class DataBreachHandler extends BaseResourceHandler {
       switch (operation) {
         case "create":
           return await this.create();
+        case "getByName":
+          return await this.getByNameOp();
         case "list":
           return await this.list();
+        case "update":
+          return await this.update();
         default:
           throw new Error(`Unknown operation: ${operation}`);
       }
@@ -30,35 +34,54 @@ export class DataBreachHandler extends BaseResourceHandler {
     }
   }
 
-  private async create(): Promise<IDataObject> {
-    const dataBreachFolderId = this.getParameter<string>("dataBreachFolderId");
-    const dataBreachName = this.getParameter<string>("dataBreachName");
-    const dataBreachDescription = this.getParameter<string>(
-      "dataBreachDescription",
-      "",
-    );
-    const dataBreachSeverity = this.getParameter<number>(
-      "dataBreachSeverity",
-      -1,
-    );
-    const dataBreachStatus = this.getParameter<string>(
-      "dataBreachStatus",
-      "open",
-    );
+  /** Fields shared by create and update; "" means unset */
+  private commonFields(): IDataObject {
+    return {
+      description: this.getParameter<string>("dataBreachDescription", ""),
+      breach_type: this.getParameter<string>("dataBreachType", ""),
+      risk_level: this.getParameter<string>("dataBreachRiskLevel", ""),
+      status: this.getParameter<string>("dataBreachStatus", ""),
+      observation: this.getParameter<string>("dataBreachObservation", ""),
+    };
+  }
 
+  private async create(): Promise<IDataObject> {
     const body = this.buildBody(
       {
-        folder: dataBreachFolderId,
-        name: dataBreachName,
-        status: dataBreachStatus,
+        folder: this.getParameter<string>("folderId"),
+        name: this.getParameter<string>("dataBreachName"),
+        discovered_on: this.getParameter<string>("dataBreachDiscoveredOn"),
       },
       {
-        description: dataBreachDescription,
-        severity: dataBreachSeverity,
+        ...this.commonFields(),
+        affected_subjects_count: this.getParameter<number>(
+          "dataBreachAffectedSubjectsCount",
+          0,
+        ),
       },
     );
 
     return this.createResource(body);
+  }
+
+  private async update(): Promise<IDataObject> {
+    const count = this.getParameter<number>(
+      "dataBreachAffectedSubjectsCount",
+      0,
+    );
+    const body = this.buildUpdateBody({
+      ...this.commonFields(),
+      // shortcut: 0 (the default) means "no change", so a count can't be reset to 0 here
+      ...(count > 0 && { affected_subjects_count: count }),
+    });
+
+    return this.updateResource(this.getParameter<string>("dataBreachId"), body);
+  }
+
+  private async getByNameOp(): Promise<IDataObject> {
+    return this.getByName(this.getParameter<string>("dataBreachName"), {
+      folder: this.getParameter<string>("folderId"),
+    });
   }
 
   private async list(): Promise<IDataObject> {

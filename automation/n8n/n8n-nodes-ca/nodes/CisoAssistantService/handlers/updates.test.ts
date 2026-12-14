@@ -157,3 +157,76 @@ describe("object IDs", () => {
     expect(calls[0].url).toBe(`http://ca/api/assets/${uuid}/`);
   });
 });
+
+describe("privacy resources", () => {
+  const uuid = "11111111-2222-3333-4444-555555555555";
+  const ok = () => ({});
+
+  it("creates a data breach under /privacy with the required fields", async () => {
+    const calls = await run(
+      2,
+      {
+        resource: "dataBreach",
+        operation: "create",
+        folderId: "f-1",
+        dataBreachName: "Leak",
+        dataBreachDiscoveredOn: "2026-12-01T10:00:00Z",
+      },
+      ok,
+    );
+    expect(calls[0]).toMatchObject({
+      method: "POST",
+      url: "http://ca/api/privacy/data-breaches/",
+    });
+    expect(calls[0].body).toEqual({
+      folder: "f-1",
+      name: "Leak",
+      discovered_on: "2026-12-01T10:00:00Z",
+      affected_subjects_count: 0,
+    });
+  });
+
+  it("updates a data breach without resetting untouched fields", async () => {
+    const calls = await run(
+      2,
+      {
+        resource: "dataBreach",
+        operation: "update",
+        dataBreachId: uuid,
+        dataBreachStatus: "privacy_closed",
+      },
+      ok,
+    );
+    expect(calls[0]).toMatchObject({
+      method: "PATCH",
+      url: `http://ca/api/privacy/data-breaches/${uuid}/`,
+      body: { status: "privacy_closed" },
+    });
+    expect(Object.keys(calls[0].body as IDataObject)).toEqual(["status"]);
+  });
+
+  it("creates a right request with request_type", async () => {
+    const calls = await run(
+      2,
+      {
+        resource: "rightRequest",
+        operation: "create",
+        folderId: "f-1",
+        rightRequestName: "Access",
+        rightRequestRequestedOn: "2026-12-01",
+        rightRequestType: "access",
+      },
+      ok,
+    );
+    expect(calls[0]).toMatchObject({
+      method: "POST",
+      url: "http://ca/api/privacy/right-requests/",
+      body: {
+        folder: "f-1",
+        name: "Access",
+        requested_on: "2026-12-01",
+        request_type: "access",
+      },
+    });
+  });
+});

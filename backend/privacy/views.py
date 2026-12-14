@@ -336,6 +336,7 @@ def agg_countries(viewable_data_transfers, viewable_data_contractors):
 
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     model = Processing
+    search_fields = ["ref_id", "name", "description"]
     permission_overrides = {"import_pia": "add_quickformresponse"}
 
     filterset_fields = [

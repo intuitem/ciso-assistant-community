@@ -5,7 +5,7 @@
 	import { goto as _goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import TableRowActions from '#lib/components/TableRowActions/TableRowActions.svelte';
-	import { booleanDisplay } from '#lib/utils/boolean-display.js';
+	import { booleanDisplay, isBooleanIneffective } from '#lib/utils/boolean-display.js';
 	import { DATE_FIELDS_TO_FORMAT, ISO_8601_REGEX } from '#lib/utils/constants.js';
 	import {
 		CUSTOM_ACTIONS_COMPONENT,
@@ -1557,7 +1557,13 @@
 																{formatDateOrDateTime(value, getLocale())}
 															{:else if [true, false].includes(value)}
 																{@const bd = booleanDisplay(value, key, URLModel)}
-																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
+																<span class="ml-4"
+																	><i
+																		class="{bd.icon} {isBooleanIneffective(key, URLModel, row.meta)
+																			? 'text-gray-400 opacity-40'
+																			: bd.colorClass}"
+																	></i></span
+																>
 															{:else if value === 'YES' || value === 'NO'}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>

@@ -1,7 +1,7 @@
 import uuid
 
 from django.contrib.contenttypes.models import ContentType
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.db.models.functions import Coalesce
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -10,7 +10,8 @@ from rest_framework import status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.views import BaseModelViewSet, GenericFilterSet, LONG_CACHE_TTL
+from core.utils import escape_excel_formula
+from core.views import BaseModelViewSet, ExportMixin, GenericFilterSet, LONG_CACHE_TTL
 from iam.models import Folder, RoleAssignment
 from django.contrib.auth.models import Permission
 from metrology.models import (
@@ -376,12 +377,89 @@ class MetricInstanceFilter(GenericFilterSet):
         fields = METRIC_INSTANCE_FILTER_FIELDS
 
 
-class MetricInstanceViewSet(BaseModelViewSet):
+class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
     model = MetricInstance
     serializers_module = "metrology.serializers"
     filterset_class = MetricInstanceFilter
     filterset_fields = METRIC_INSTANCE_FILTER_FIELDS
     search_fields = ["name", "description", "ref_id"]
+
+    export_config = {
+        "fields": {
+            "internal_id": {"source": "id", "label": "internal_id"},
+            "ref_id": {"source": "ref_id", "label": "ref_id", "escape": True},
+            "name": {"source": "name", "label": "name", "escape": True},
+            "description": {
+                "source": "description",
+                "label": "description",
+                "escape": True,
+            },
+            "metric_definition": {
+                "source": "metric_definition.name",
+                "label": "metric_definition",
+                "escape": True,
+            },
+            "category": {
+                "source": "metric_definition.category",
+                "label": "category",
+            },
+            "unit": {"source": "unit.name", "label": "unit", "escape": True},
+            "folder": {"source": "folder.name", "label": "folder", "escape": True},
+            "status": {"source": "status", "label": "status"},
+            "collection_frequency": {
+                "source": "collection_frequency",
+                "label": "collection_frequency",
+            },
+            "current_value": {
+                "source": "current_value",
+                "label": "current_value",
+                "escape": True,
+            },
+            "raw_value": {"source": "raw_value", "label": "raw_value"},
+            "target_value": {"source": "target_value", "label": "target_value"},
+            "last_refresh": {
+                "source": "last_refresh",
+                "label": "last_refresh",
+                # Excel rejects timezone-aware datetimes.
+                "format": lambda d: d.isoformat() if d else "",
+            },
+            "owners": {
+                "source": "owner",
+                "label": "owners",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(str(o)) for o in qs.all()
+                ),
+            },
+            "applied_controls": {
+                "source": "applied_controls",
+                "label": "applied_controls",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(o.name) for o in qs.all()
+                ),
+            },
+            "filtering_labels": {
+                "source": "filtering_labels",
+                "label": "filtering_labels",
+                "format": lambda qs: ",".join(
+                    escape_excel_formula(o.label) for o in qs.all()
+                ),
+            },
+        },
+        "filename": "metric_instances_export",
+        "select_related": ["folder", "metric_definition__unit"],
+        "prefetch_related": [
+            "owner",
+            "applied_controls",
+            "filtering_labels",
+            # the latest value only: every column reads that one sample
+            Prefetch(
+                "samples",
+                queryset=CustomMetricSample.objects.all()[:1],
+                to_attr="latest_samples",
+            ),
+        ],
+        "wrap_columns": ["name", "description"],
+    }
 
     def get_queryset(self):
         # `samples` is prefetched so get_latest_sample() reads the cache instead of

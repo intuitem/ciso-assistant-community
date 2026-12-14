@@ -22,19 +22,31 @@ function pad(n: number): string {
 	return n.toString().padStart(2, '0');
 }
 
+const longDateFormats = new Map<string, Intl.DateTimeFormat>();
+
 // Build a long-form date with a fixed component order while still localizing the
 // month name (e.g. "mai" in French) — the order can't be forced through Intl
 // options, so we read the localized parts and reassemble them ourselves.
 function longDate(date: Date, locale: string, monthFirst: boolean): string {
-	const parts = new Intl.DateTimeFormat(locale, {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric'
-	}).formatToParts(date);
+	let format = longDateFormats.get(locale);
+	if (!format) {
+		format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+		longDateFormats.set(locale, format);
+	}
+	const parts = format.formatToParts(date);
 	const find = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
 	const day = find('day');
 	const month = find('month');
 	const year = find('year');
+	// zh/ja put the date units in literals after a numeric month and day.
+	if (/^\d+$/.test(month)) {
+		if (!monthFirst) return format.format(date);
+		const withUnit = (type: string) => {
+			const i = parts.findIndex((p) => p.type === type);
+			return parts[i].value + (parts[i + 1]?.type === 'literal' ? parts[i + 1].value.trim() : '');
+		};
+		return `${withUnit('month')}${withUnit('day')}, ${year}`;
+	}
 	return monthFirst ? `${month} ${day}, ${year}` : `${day} ${month} ${year}`;
 }
 

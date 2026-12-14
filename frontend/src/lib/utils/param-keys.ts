@@ -40,6 +40,7 @@ export const FIELD_KEYS = new Set([
 	'breach_type',
 	'builtin',
 	'can_connect_apps',
+	'can_use_pat',
 	'catalog',
 	'category',
 	'change_summary',

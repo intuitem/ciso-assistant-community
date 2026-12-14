@@ -1,5 +1,7 @@
 <script lang="ts">
-	import AppliedControlsAnalytics from '#lib/components/DataViz/AppliedControlsAnalytics.svelte';
+	import AppliedControlsAnalyticsDrillDown from '#lib/components/DataViz/AppliedControlsAnalyticsDrillDown.svelte';
+	import { page } from '$app/state';
+	import { actionPlanParams, withParams } from '#lib/utils/scenarioSelection.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { m } from '#paraglide/messages.js';
 	import type { PageData } from './$types';
@@ -9,14 +11,14 @@
 	}
 
 	let { data }: Props = $props();
+
+	const planPath = $derived(`/risk-assessments/${data.risk_assessment.id}/action-plan`);
+	const planQuery = $derived(actionPlanParams(page.url.searchParams));
 </script>
 
 <div class="p-4 space-y-4">
 	<div class="flex items-center gap-3">
-		<Anchor
-			href={`/risk-assessments/${data.risk_assessment.id}/action-plan`}
-			class="btn preset-outlined-surface-500"
-		>
+		<Anchor href={withParams(planPath, planQuery)} class="btn preset-outlined-surface-500">
 			<i class="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i>{m.actionPlan()}
 		</Anchor>
 		<div>
@@ -30,5 +32,5 @@
 		</div>
 	</div>
 
-	<AppliedControlsAnalytics analyticsData={data.analytics} />
+	<AppliedControlsAnalyticsDrillDown analyticsData={data.analytics} tableFilterPath={planPath} />
 </div>

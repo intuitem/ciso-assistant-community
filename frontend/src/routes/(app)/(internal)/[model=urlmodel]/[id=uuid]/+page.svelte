@@ -108,6 +108,17 @@
 	</div>
 {/if}
 
+{#if data.urlModel === 'users' && data.data?.is_third_party}
+	<!-- Same notice as on the edit page: the flag itself sits behind "view more". -->
+	<p
+		class="card preset-tonal-warning p-3 mb-2 text-sm flex gap-2"
+		data-testid="third-party-user-notice"
+	>
+		<i class="fa-solid fa-handshake mt-0.5"></i>
+		<span>{m.userIsThirdPartyNotice()}</span>
+	</p>
+{/if}
+
 {#if data.urlModel === 'stakeholders'}
 	<DetailView {data}>
 		{#snippet widgets()}
@@ -140,6 +151,11 @@
 			<VulnerabilitySummaryCard vulnerability={data.data} />
 		{/snippet}
 	</DetailView>
+{:else if data.urlModel === 'users' && data.data?.is_third_party}
+	<!-- A third party is never created by just-in-time provisioning nor made a
+	     superuser. IdP groups and SCIM status stay shown: SSO is a possible
+	     configuration, and leftovers from before the no-sync rule must be visible. -->
+	<DetailView {data} exclude={['is_jit_provisioned', 'is_superuser']} />
 {:else}
 	<DetailView {data} />
 {/if}

@@ -51,6 +51,7 @@ const CURRENCY_SYMBOLS = [
 	'NT$',
 	'฿',
 	'MYR',
+	'₴',
 	'XPF'
 ] as const;
 
@@ -545,6 +546,7 @@ export const UserEditSchema = z.object({
 	is_active: z.boolean().optional(),
 	keep_local_login: z.boolean().optional(),
 	can_connect_apps: z.boolean().optional(),
+	can_use_pat: z.boolean().optional(),
 	has_mfa_enabled: z.boolean().optional(),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
@@ -556,6 +558,7 @@ export const UserCreateSchema = z.object({
 	language: z.string().optional().default(''),
 	user_groups: z.array(z.string().uuid().optional()).optional(),
 	can_connect_apps: z.boolean().optional(),
+	can_use_pat: z.boolean().optional().default(true),
 	observation: z.string().optional().nullable(),
 	expiry_date: z
 		.union([z.literal('').transform(() => null), z.iso.date()])
@@ -754,6 +757,7 @@ export const GeneralSettingsSchema = z.object({
 	personal_folders: z.boolean().default(false).optional(),
 	allow_assignments_to_entities: z.boolean().default(false).optional(),
 	enforce_mfa: z.boolean().default(false).optional(),
+	default_can_use_pat: z.boolean().default(true).optional(),
 	default_language: z.string().default('en').optional(),
 	default_date_format: z.string().default('auto').optional(),
 	report_timezone: z.string().default('UTC').optional(),
@@ -936,6 +940,7 @@ export const SSOSettingsSchema = z.object({
 	name_id_encrypted: z.boolean().optional().nullable(),
 	reject_deprecated_algorithm: z.boolean().optional().nullable(),
 	reject_idp_initiated_sso: z.boolean().optional().nullable(),
+	trust_name_id_as_email: z.boolean().optional().default(false),
 	signature_algorithm: z.string().optional().nullable(),
 	want_assertion_encrypted: z.boolean().optional().nullable(),
 	want_assertion_signed: z.boolean().optional().nullable(),

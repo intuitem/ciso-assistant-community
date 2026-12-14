@@ -131,6 +131,10 @@ export const fields: INodeProperties[] = [
         value: "privacy_loss",
       },
       {
+        name: "No Change",
+        value: "",
+      },
+      {
         name: "Other",
         value: "privacy_other",
       },
@@ -143,8 +147,9 @@ export const fields: INodeProperties[] = [
         value: "privacy_unauthorized_disclosure",
       },
     ],
-    default: "privacy_other",
-    description: "Type of the data breach",
+    default: "",
+    description:
+      'Type of the data breach ("No Change" keeps the current value, or the default on create)',
   },
   {
     displayName: "Risk Level",
@@ -162,6 +167,10 @@ export const fields: INodeProperties[] = [
         value: "privacy_high_risk",
       },
       {
+        name: "No Change",
+        value: "",
+      },
+      {
         name: "No Risk",
         value: "privacy_no_risk",
       },
@@ -170,8 +179,9 @@ export const fields: INodeProperties[] = [
         value: "privacy_risk",
       },
     ],
-    default: "privacy_risk",
-    description: "Risk level of the breach",
+    default: "",
+    description:
+      'Risk level of the breach ("No Change" keeps the current value, or the default on create)',
   },
   {
     displayName: "Status",
@@ -201,12 +211,17 @@ export const fields: INodeProperties[] = [
         value: "privacy_discovered",
       },
       {
+        name: "No Change",
+        value: "",
+      },
+      {
         name: "Under Investigation",
         value: "privacy_under_investigation",
       },
     ],
-    default: "privacy_discovered",
-    description: "Status of the data breach",
+    default: "",
+    description:
+      'Status of the data breach ("No Change" keeps the current value, or the default on create)',
   },
   {
     displayName: "Description",

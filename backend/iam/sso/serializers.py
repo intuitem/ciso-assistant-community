@@ -216,6 +216,14 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         required=False,
         source="settings.advanced.authn_request_signed",
     )
+    trust_name_id_as_email = serializers.BooleanField(
+        required=False,
+        source="settings.advanced.trust_name_id_as_email",
+        help_text=(
+            "Match a NameID of any format against local accounts as an email. "
+            "A NameID of emailAddress format always is."
+        ),
+    )  # NOTE: Only used for SAML
     digest_algorithm = serializers.CharField(
         required=False,
         allow_blank=True,
