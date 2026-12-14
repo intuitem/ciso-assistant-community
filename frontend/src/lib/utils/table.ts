@@ -3239,7 +3239,10 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			classification: CLASSIFICATION_FILTER,
-			status: RISK_ASSESSMENT_STATUS_FILTER,
+			status: {
+				...RISK_ASSESSMENT_STATUS_FILTER,
+				props: { ...RISK_ASSESSMENT_STATUS_FILTER.props, enableDoubleDash: false }
+			},
 			authors: AUTHOR_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER,
