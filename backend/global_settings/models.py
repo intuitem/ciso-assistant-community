@@ -76,6 +76,7 @@ class GlobalSettings(AbstractBaseModel, FolderMixin):
         "builtin_metrics_retention_days": 730,  # 2 years default, minimum is 1
         "allow_assignments_to_entities": False,
         "enforce_mfa": False,
+        "default_can_use_pat": True,
         "default_language": "en",
         "default_date_format": "auto",
         "report_timezone": "UTC",

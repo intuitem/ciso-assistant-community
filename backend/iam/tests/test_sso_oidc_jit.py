@@ -108,6 +108,47 @@ class TestOIDCPreSSOMainBehavior:
         assert response is None
         sociallogin.connect.assert_called_once_with(request, user)
 
+    def test_third_party_account_can_sign_in(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+        request = RequestFactory().get("/")
+
+        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        assert response is None
+        sociallogin.connect.assert_called_once_with(request, user)
+
+    def test_third_party_account_loses_idp_groups_at_login_without_jit(self):
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        user.idp_groups.add(IdPGroup.objects.create(name="analysts"))
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "vendor@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert not user.idp_groups.exists()
+
+    def test_third_party_account_gets_no_idp_groups_with_jit_on(self):
+        _set_feature_flag("jit_provisioning", True)
+        _make_sso_settings(jit_provisioning_enabled=True)
+        user = User.objects.create_user(email="vendor@example.com", is_third_party=True)
+        sociallogin = FakeSocialLogin(
+            extra_data={
+                "email": "vendor@example.com",
+                "email_verified": True,
+                "groups": ["analysts"],
+            }
+        )
+        request = RequestFactory().get("/")
+
+        SocialAccountAdapter().pre_social_login(request, sociallogin)
+
+        sociallogin.connect.assert_called_once_with(request, user)
+        assert not user.idp_groups.exists()
+
     def test_unknown_email_without_sso_settings_returns_401(self):
         sociallogin = FakeSocialLogin(
             extra_data={"email": "ghost@example.com", "email_verified": True}
@@ -398,6 +439,21 @@ class TestOIDCPreSSOJitProvisioning:
         assert list(user.user_groups.all()) == [group]
         assert sociallogin.user == user
         sociallogin.connect.assert_called_once_with(request, user)
+
+    @pytest.mark.parametrize("default", [True, False])
+    def test_jit_user_gets_the_default_pat_setting(self, default):
+        general, _ = GlobalSettings.objects.get_or_create(name="general")
+        general.value = {**(general.value or {}), "default_can_use_pat": default}
+        general.save()
+        _make_sso_settings(jit_provisioning_enabled=True)
+        _set_feature_flag("jit_provisioning", True)
+        sociallogin = FakeSocialLogin(
+            extra_data={"email": "new.user@example.com", "email_verified": True}
+        )
+
+        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+
+        assert User.objects.get(email="new.user@example.com").can_use_pat is default
 
     def test_jit_creation_syncs_idp_groups_with_sso_source(self):
         _make_sso_settings(jit_provisioning_enabled=True)
