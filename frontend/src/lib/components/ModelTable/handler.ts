@@ -1,4 +1,5 @@
 import { getListViewFields, tableSourceMapper } from '#lib/utils/table.js';
+import { flattenCustomFields, type CustomFieldDef } from '#lib/utils/customFields.js';
 import type { urlModel } from '#lib/utils/types.js';
 import type { State } from '@vincjo/datatables/remote';
 import type { TableSource } from './types';
@@ -9,6 +10,8 @@ export interface LoadTableDataParams {
 	endpoint: string;
 	fields?: { head: string[]; body: string[] };
 	featureFlags?: Record<string, boolean>;
+	// Definitions of the listed model, to show choice labels instead of stored values.
+	customFields?: CustomFieldDef[];
 	onError?: (error: unknown) => void;
 }
 
@@ -18,6 +21,7 @@ export const loadTableData = async ({
 	endpoint,
 	fields,
 	featureFlags = {},
+	customFields = [],
 	onError
 }: LoadTableDataParams) => {
 	const url = new URL(endpoint, window.location.origin);
@@ -54,9 +58,7 @@ export const loadTableData = async ({
 	// Flatten custom field values to top-level `cf__<key>` so they map to opt-in columns.
 	const results = (response.results ?? []).map((row: Record<string, any>) => {
 		if (row.custom_fields && typeof row.custom_fields === 'object') {
-			const flat: Record<string, any> = {};
-			for (const [k, v] of Object.entries(row.custom_fields)) flat[`cf__${k}`] = v;
-			return { ...row, ...flat };
+			return { ...row, ...flattenCustomFields(row.custom_fields, customFields) };
 		}
 		return row;
 	});

@@ -2183,7 +2183,9 @@ class AppliedControlBulkReadSerializer(AppliedControlReadSerializer):
         return BaseModelSerializer.to_representation(self, instance)
 
 
-class AppliedControlListSerializer(CommitmentSerializerMixin, BaseModelSerializer):
+class AppliedControlListSerializer(
+    CommitmentSerializerMixin, CustomFieldsSerializerMixin, BaseModelSerializer
+):
     """
     Lightweight serializer for the applied controls list view.
 
@@ -2249,6 +2251,7 @@ class AppliedControlListSerializer(CommitmentSerializerMixin, BaseModelSerialize
             "findings",
             "is_assigned",
             "linked_models",
+            "custom_fields",
             "created_at",
             "updated_at",
         ]
