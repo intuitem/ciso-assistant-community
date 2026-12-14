@@ -317,13 +317,6 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         except SSOSettings.DoesNotExist:
             return False
 
-    def validate_server_url(self, value):
-        # the discovery path is appended to a base URL as is,
-        # while a full discovery URL is used unchanged
-        if not value or "/.well-known/" in value:
-            return value
-        return value.rstrip("/")
-
     def validate_default_user_groups(self, value):
         existing_ids = set(
             UserGroup.objects.filter(id__in=value).values_list("id", flat=True)
@@ -369,6 +362,13 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
             validated_data.get("settings") or {},
         )
         validated_data["settings"].setdefault("advanced", {})
+
+        # The discovery path is appended to a base URL as is, while a full
+        # discovery URL is used unchanged. Done on the merged settings so that a
+        # save omitting server_url also fixes an already stored value.
+        server_url = validated_data["settings"].get("server_url")
+        if server_url and "/.well-known/" not in server_url:
+            validated_data["settings"]["server_url"] = server_url.rstrip("/")
 
         # The value dict is replaced wholesale below, so an omitted flag must
         # fall back to the stored state (like secret and jit_provisioning_

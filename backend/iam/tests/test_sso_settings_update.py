@@ -80,31 +80,35 @@ def test_forcing_sso_keeps_auth_hash_of_already_unusable_passwords():
     assert not User.objects.get(pk=local_user.pk).has_usable_password()
 
 
+DISCOVERY_URL = "https://idp.example.com/.well-known/openid-configuration"
+
+
 @pytest.mark.django_db
-def test_server_url_trailing_slash_is_stripped():
+@pytest.mark.parametrize(
+    "stored, payload, expected",
+    [
+        (
+            "",
+            {"server_url": "https://idp.example.com/application/o/app/"},
+            "https://idp.example.com/application/o/app",
+        ),
+        (
+            "https://idp.example.com/application/o/app/",
+            {"force_sso": False},
+            "https://idp.example.com/application/o/app",
+        ),
+        ("", {"server_url": DISCOVERY_URL + "/"}, DISCOVERY_URL + "/"),
+        (DISCOVERY_URL + "/", {"force_sso": False}, DISCOVERY_URL + "/"),
+    ],
+)
+def test_server_url_trailing_slash_on_save(stored, payload, expected):
     GlobalSettings.objects.update_or_create(
         name=GlobalSettings.Names.SSO,
-        defaults={"value": {"settings": {"advanced": {}}}},
+        defaults={"value": {"settings": {"server_url": stored, "advanced": {}}}},
     )
-    serializer = SSOSettingsWriteSerializer(
-        SSOSettings.objects.get(),
-        data={"server_url": "https://idp.example.com/application/o/app/"},
-    )
+    serializer = SSOSettingsWriteSerializer(SSOSettings.objects.get(), data=payload)
     assert serializer.is_valid(), serializer.errors
     serializer.save()
 
     value = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO).value
-    assert (
-        value["settings"]["server_url"] == "https://idp.example.com/application/o/app"
-    )
-
-
-@pytest.mark.parametrize(
-    "url",
-    [
-        "https://idp.example.com/.well-known/openid-configuration",
-        "https://idp.example.com/.well-known/openid-configuration/",
-    ],
-)
-def test_full_discovery_url_is_left_unchanged(url):
-    assert SSOSettingsWriteSerializer().validate_server_url(url) == url
+    assert value["settings"]["server_url"] == expected
