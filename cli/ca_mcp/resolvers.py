@@ -2,8 +2,18 @@
 
 import json
 import re
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from .client import fetch_all_results, make_get_request
+
+NumberOrText = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: str(v) if isinstance(v, int) and not isinstance(v, bool) else v
+    ),
+]
 
 
 # the canonical form only: an ID lands in a URL path, so nothing else may pass
@@ -683,6 +693,29 @@ def resolve_incident_id(incident_name_or_id: str) -> str:
     if len(matches) > 1:
         raise ValueError(
             f"Ambiguous incident name '{incident_name_or_id}', found {len(matches)}"
+        )
+    return matches[0]["id"]
+
+
+def resolve_metric_instance_id(metric_name_or_id: str) -> str:
+    """Resolve a metric instance name or UUID to its UUID (search, then exact name match)."""
+    if _is_uuid(metric_name_or_id):
+        return metric_name_or_id
+
+    results, error = fetch_all_results(
+        "/metrology/metric-instances/",
+        params={"search": metric_name_or_id},
+        max_items=None,
+    )
+    if error:
+        raise ValueError(f"Metric '{metric_name_or_id}' API error: {error}")
+
+    matches = [r for r in results if r.get("name") == metric_name_or_id]
+    if not matches:
+        raise ValueError(f"Metric '{metric_name_or_id}' not found")
+    if len(matches) > 1:
+        raise ValueError(
+            f"Ambiguous metric name '{metric_name_or_id}', found {len(matches)}"
         )
     return matches[0]["id"]
 

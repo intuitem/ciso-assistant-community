@@ -408,7 +408,7 @@ async def create_entity(
     default_penetration: int = 0,
     default_maturity: int = 1,
     default_trust: int = 1,
-    relationship: list = None,
+    relationship: list[str] = None,
     address: str = None,
 ) -> str:
     """Create a third-party entity (vendor, supplier, partner)
@@ -616,7 +616,7 @@ async def create_solution(
     ref_id: str = "",
     reference_link: str = "",
     criticality: int = 0,
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Create a solution (product/service) from a third-party entity
 
@@ -692,7 +692,7 @@ async def create_contract(
     end_date: str = None,
     currency: str = "",
     annual_expense: float = None,
-    solutions: list = None,
+    solutions: list[str] = None,
 ) -> str:
     """Create a contract with a third-party entity
 
@@ -783,7 +783,7 @@ async def update_entity(
     default_penetration: int = None,
     default_maturity: int = None,
     default_trust: int = None,
-    relationship: list = None,
+    relationship: list[str] = None,
     address: str = None,
 ) -> str:
     """Update a third-party entity
@@ -1012,7 +1012,7 @@ async def update_solution(
     is_active: bool = None,
     reference_link: str = None,
     criticality: int = None,
-    assets: list = None,
+    assets: list[str] = None,
 ) -> str:
     """Update a solution (product/service)
 
@@ -1086,7 +1086,7 @@ async def update_contract(
     end_date: str = None,
     currency: str = None,
     annual_expense: float = None,
-    solutions: list = None,
+    solutions: list[str] = None,
 ) -> str:
     """Update a contract with a third-party entity
 

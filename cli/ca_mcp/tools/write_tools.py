@@ -1,6 +1,11 @@
 """Write/Create MCP tools for CISO Assistant"""
 
+import math
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated
+
+from pydantic import BeforeValidator
 
 from ..client import (
     make_post_request,
@@ -11,6 +16,7 @@ from ..client import (
     get_paginated_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_ebios_rm_study_id,
     resolve_folder_id,
     resolve_perimeter_id,
@@ -26,6 +32,7 @@ from ..resolvers import (
     resolve_threat_id,
     resolve_entity_id,
     resolve_incident_id,
+    resolve_metric_instance_id,
     resolve_task_template_id,
     resolve_in_folder_or_global,
     parse_duration,
@@ -267,8 +274,8 @@ async def create_team(
     folder_id: str = None,
     team_email: str = None,
     leader: str = None,
-    deputies: list = None,
-    members: list = None,
+    deputies: list[str] = None,
+    members: list[str] = None,
 ) -> str:
     """Create a team
 
@@ -357,8 +364,8 @@ async def create_asset(
     description: str = "",
     asset_type: str = "PR",
     folder_id: str = None,
-    owner: list = None,
-    parent_assets: list = None,
+    owner: list[str] = None,
+    parent_assets: list[str] = None,
     sec_confidentiality: int = None,
     sec_confidentiality_enabled: bool = None,
     sec_integrity: int = None,
@@ -373,9 +380,9 @@ async def create_asset(
     sec_privacy_enabled: bool = None,
     sec_safety: int = None,
     sec_safety_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     cap_confidentiality: int = None,
     cap_confidentiality_enabled: bool = None,
     cap_integrity: int = None,
@@ -390,9 +397,9 @@ async def create_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Create asset in folder
 
@@ -565,8 +572,8 @@ async def create_applied_control(
     category: str = "technical",
     status: str = None,
     reference_control: str = None,
-    assets: list = None,
-    owner: list = None,
+    assets: list[str] = None,
+    owner: list[str] = None,
     priority: int = None,
     ref_id: str = None,
     csf_function: str = None,
@@ -648,7 +655,7 @@ async def create_risk_assessment(
     status: str = "planned",
     folder_id: str = None,
     ebios_rm_study_id: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
     language: str = None,
 ) -> str:
     """Create risk assessment with risk matrix and perimeter
@@ -771,13 +778,13 @@ async def create_risk_scenario(
     folder_id: str = None,
     current_proba: int = None,
     current_impact: int = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
     threat_library: str = None,
-    applied_controls: list = None,
-    existing_applied_controls: list = None,
-    qualifications: list = None,
-    owner: list = None,
+    applied_controls: list[str] = None,
+    existing_applied_controls: list[str] = None,
+    qualifications: list[str] = None,
+    owner: list[str] = None,
     inherent_proba: int = None,
     inherent_impact: int = None,
     residual_proba: int = None,
@@ -1199,8 +1206,8 @@ async def create_quantitative_risk_scenario(
     status: str = "draft",
     priority: int = None,
     folder_id: str = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
     threat_library: str = None,
 ) -> str:
     """Create quantitative risk scenario in study
@@ -1290,8 +1297,8 @@ async def create_quantitative_risk_hypothesis(
     impact_ub: float = None,
     impact_distribution: str = "LOGNORMAL-CI90",
     folder_id: str = None,
-    existing_applied_controls: list = None,
-    added_applied_controls: list = None,
+    existing_applied_controls: list[str] = None,
+    added_applied_controls: list[str] = None,
 ) -> str:
     """Create quantitative risk hypothesis for scenario
 
@@ -1521,27 +1528,27 @@ async def create_task_template(
     description: str = None,
     status: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     task_date: str = None,
     is_recurrent: bool = None,
     ref_id: str = None,
     schedule_frequency: str = None,
     schedule_interval: int = None,
-    schedule_days_of_week: list = None,
-    schedule_weeks_of_month: list = None,
-    schedule_months_of_year: list = None,
+    schedule_days_of_week: list[int] = None,
+    schedule_weeks_of_month: list[int] = None,
+    schedule_months_of_year: list[int] = None,
     schedule_end_date: str = None,
     schedule_occurrences: int = None,
     schedule_overdue_behavior: str = None,
     enabled: bool = True,
     link: str = None,
-    assigned_to: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    applied_controls: list = None,
-    compliance_assessments: list = None,
-    risk_assessments: list = None,
-    findings_assessment: list = None,
+    assigned_to: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    applied_controls: list[str] = None,
+    compliance_assessments: list[str] = None,
+    risk_assessments: list[str] = None,
+    findings_assessment: list[str] = None,
 ) -> str:
     """Create task template
 
@@ -1672,19 +1679,19 @@ async def create_vulnerability(
     name: str,
     description: str = None,
     observation: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     ref_id: str = None,
     status: str = "--",
     severity: int = -1,
     folder_id: str = None,
-    filtering_labels: list = None,
-    applied_controls: list = None,
-    assets: list = None,
-    security_exceptions: list = None,
-    evidences: list = None,
-    incidents: list = None,
-    task_templates: list = None,
-    security_advisories: list = None,
+    filtering_labels: list[str] = None,
+    applied_controls: list[str] = None,
+    assets: list[str] = None,
+    security_exceptions: list[str] = None,
+    evidences: list[str] = None,
+    incidents: list[str] = None,
+    task_templates: list[str] = None,
+    security_advisories: list[str] = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1916,8 +1923,8 @@ async def create_security_advisory(
     name: str = None,
     description: str = None,
     source: str = None,
-    aliases: list = None,
-    references: list = None,
+    aliases: list[dict] = None,
+    references: list[dict] = None,
     published_date: str = None,
     cvss_base_score: float = None,
     cvss_vector: str = None,
@@ -1926,7 +1933,7 @@ async def create_security_advisory(
     is_actively_exploited: bool = None,
     exploited_date_added: str = None,
     folder_id: str = None,
-    filtering_labels: list = None,
+    filtering_labels: list[str] = None,
     enrich: bool = True,
 ) -> str:
     """Create a security advisory (CVE, EUVD, GHSA or other record)
@@ -2113,7 +2120,7 @@ async def create_finding(
     description: str = None,
     status: str = None,
     eta: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     ref_id: str = None,
 ) -> str:
     """Create a new finding in a findings assessment (binder)
@@ -2262,7 +2269,7 @@ async def create_evidence(
     description: str = None,
     folder_id: str = None,
     status: str = None,
-    findings_assessments: list = None,
+    findings_assessments: list[str] = None,
 ) -> str:
     """Create a new evidence with one attachment read from a local file
 
@@ -2356,7 +2363,7 @@ async def prepare_evidence_upload(
     description: str = None,
     folder_id: str = None,
     status: str = None,
-    findings_assessments: list = None,
+    findings_assessments: list[str] = None,
 ) -> str:
     """Get a single-use upload URL to attach a chat file to an evidence
 
@@ -2721,15 +2728,15 @@ async def create_incident(
     is_bcp_activated: bool = None,
     link: str = None,
     folder_id: str = None,
-    threats: list = None,
-    owners: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    entities: list = None,
-    applied_controls: list = None,
-    task_templates: list = None,
-    filtering_labels: list = None,
+    threats: list[str] = None,
+    owners: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    entities: list[str] = None,
+    applied_controls: list[str] = None,
+    task_templates: list[str] = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Create a new incident
 
@@ -2841,7 +2848,7 @@ async def create_timeline_entry(
     entry_type: str = None,
     timestamp: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
 ) -> str:
     """Add an entry to an incident's timeline (detection, mitigation or observation)
 
@@ -2897,3 +2904,105 @@ async def create_timeline_entry(
             return f"Error creating timeline entry: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in create_timeline_entry: {str(e)}"
+
+
+def _sample_value(definition: dict, value: str):
+    """The sample payload for a value: {"result": n} for a quantitative metric,
+    {"choice_index": i} (1-based) for a qualitative one, chosen by name or
+    ref_id, else by position."""
+    if definition.get("category") == "qualitative":
+        choices = definition.get("choices_definition") or []
+        wanted = value.strip().casefold()
+        if not wanted:
+            raise ValueError("A qualitative metric needs one of its choices")
+        for index, choice in enumerate(choices, start=1):
+            names = {str(choice.get(k) or "").casefold() for k in ("name", "ref_id")}
+            if wanted in names - {""}:
+                return {"choice_index": index}
+        if wanted.isdigit() and 1 <= int(wanted) <= len(choices):
+            return {"choice_index": int(wanted)}
+        allowed = ", ".join(str(c.get("name") or c.get("ref_id")) for c in choices)
+        raise ValueError(f"'{value}' is not one of this metric's choices: {allowed}")
+    try:
+        return {"result": int(value)}
+    except ValueError:
+        pass
+    try:
+        number = float(value)
+    except ValueError:
+        number = math.nan
+    if not math.isfinite(number):
+        raise ValueError(f"'{value}' is not a number")
+    return {"result": int(number) if number.is_integer() else number}
+
+
+# A JSON number (int or float) arrives as text: _sample_value parses it.
+MetricValue = Annotated[
+    str,
+    BeforeValidator(
+        lambda v: (
+            str(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+        )
+    ),
+]
+
+
+async def record_metric_value(
+    metric_instance: str,
+    value: MetricValue,
+    timestamp: str = None,
+    period: str = None,
+) -> str:
+    """Record a value of a metric (a new sample of a metric instance)
+
+    A value recorded at the same second, or for the same period, as an existing
+    one replaces it. Metrics computed from a formula cannot be written.
+
+    Args:
+        metric_instance: Metric instance UUID or exact name (required)
+        value: A number for a quantitative metric; for a qualitative one, the
+            choice's name, ref_id or position (1 = first) (required)
+        timestamp: When the value was measured (ISO 8601 with timezone, e.g.
+            2026-01-01T10:00:00Z; defaults to now, must not be in the future)
+        period: Any moment inside the period the value answers for (ISO 8601),
+            e.g. 2026-03-01T00:00:00Z for March on a monthly metric. A second
+            value for that period replaces the first.
+    """
+    try:
+        instance_id = resolve_metric_instance_id(metric_instance)
+        res = make_get_request(f"/metrology/metric-instances/{instance_id}/")
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+        instance = res.json()
+        if instance.get("is_derived"):
+            return error_response(
+                "Computed metric",
+                f"'{instance.get('name')}' is computed from its formula.",
+                "Record values on the metrics its formula reads instead.",
+            )
+        payload = {
+            "metric_instance": instance_id,
+            "value": _sample_value(instance.get("metric_definition") or {}, value),
+            "timestamp": timestamp or datetime.now(timezone.utc).isoformat(),
+        }
+        if period:
+            payload["period_start"] = period
+
+        res = make_post_request("/metrology/custom-metric-samples/", payload)
+        if res.status_code != 201:
+            return http_error_response(res.status_code, res.text)
+        sample = res.json()
+        return success_response(
+            f"Recorded {sample.get('display_value', value)} for "
+            f"{instance.get('name')} at {sample.get('timestamp')} "
+            f"(sample ID: {sample.get('id')})",
+            "record_metric_value",
+            "Use list_objects(object_type='custom_metric_samples', "
+            f"filters={{'metric_instance': '{instance_id}'}}) to see its history.",
+        )
+    except ValueError as e:
+        return error_response(
+            "Invalid input", str(e), "Fix the input and retry.", retry_allowed=True
+        )
+    except Exception as e:
+        return f"Error in record_metric_value: {str(e)}"

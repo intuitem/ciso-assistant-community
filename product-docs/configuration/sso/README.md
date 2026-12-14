@@ -71,6 +71,8 @@ Some accounts get **Keep local login** enabled by default when they are created:
 * **Superusers** created with `createsuperuser` (or at first boot), so the initial administrator is not locked out.
 * **Third-party users** (portal / TPRM accounts).
 
+A third-party user whose email exists at your identity provider can also sign in through SSO, and you can untick **Keep local login** to make that the only way in. Identity-provider groups are never applied to a third-party user, through SSO or SCIM: their access comes only from the questionnaires they are assigned to.
+
 Note that this is only a default on the flag, not a permanent exemption: a regular user promoted to superuser afterwards does not get it automatically, and unticking **Keep local login** on any of these accounts removes their local access like anyone else.
 
 SCIM-provisioned and auto-provisioned (JIT) users, by contrast, are SSO-only by design, regardless of the Force SSO Login setting. Their lifecycle is meant to be governed entirely by the identity provider, so they don't get a local password fallback unless you explicitly grant them **Keep local login**.

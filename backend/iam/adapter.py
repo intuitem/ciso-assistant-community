@@ -71,6 +71,18 @@ class AccountAdapter(DefaultAccountAdapter):
             )
         return super().reauthenticate(user, password)
 
+    def is_reauthentication_required(self, *, app, **kwargs):
+        from allauth.account.internal.flows.reauthentication import (
+            get_reauthentication_flows,
+        )
+        from allauth.core import context
+
+        user = context.request.user
+        if user.is_authenticated and not get_reauthentication_flows(user):
+            # SSO-only accounts have no way to reauthenticate here (allauth < 65.23 behavior)
+            return False
+        return super().is_reauthentication_required(app=app, **kwargs)
+
 
 class MFAAdapter(DefaultMFAAdapter):
     def is_mfa_enabled(self, user, types=None) -> bool:
@@ -346,6 +358,10 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
         if jit_provisioning_active:
             self._sync_groups(sso_settings, extra, user)
+        elif user.is_third_party:
+            # no sync without JIT, but a third party never keeps IdP groups
+            # (see sync_user_idp_groups)
+            user.idp_groups.clear()
 
     def _sync_groups(self, sso_settings, extra, user):
         from .utils import sync_user_idp_groups
