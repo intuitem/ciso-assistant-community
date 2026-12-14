@@ -299,7 +299,8 @@
 				</button>
 				<button
 					onclick={retryLastMessage}
-					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100"
+					disabled={isTyping || isStreaming}
+					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100 disabled:cursor-default disabled:hover:text-gray-300"
 					title={m.chatRetry()}
 				>
 					<i class="fa-solid fa-rotate-right text-[10px]"></i>
