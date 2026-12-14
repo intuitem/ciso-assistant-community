@@ -4203,7 +4203,7 @@ objects:
               r1: "A privilegizált fiókok leltára, a szolgáltatásfiókokat és a vészhelyzeti fiókokat is beleértve, megnevezett felelősökkel"
               r2: "Az auditált időszakban kiosztott privilegizált hozzáférések jóváhagyási jegyei"
               r3: "A privilegizált hozzáférések legutóbbi felülvizsgálata a felülvizsgálóval, a döntésekkel és a végrehajtott visszavonásokkal"
-              r4: "A rendszergazdai szerepkörök tagjainak aktuális exportja az identitásszolgáltatóból és a fő felhőbérlőből"
+              r4: "A rendszergazdai szerepkörök tagjainak élőben készített exportja az identitásszolgáltatóból és a fő felhőbérlőből"
               s1: {unit: "privilegizált fiók", population: "a rendszergazdai szerepkörök jelenlegi tagjai az identitásszolgáltatóban, a felhőben és az éles környezetben", method: "mindegyik nyomon követése egy jóváhagyásig és egy felülvizsgálati bejegyzésig; kilépők és megosztott bejelentkezések keresése"}
               p1: "Nincs egységes lista a privilegizált fiókokról; az auditra állítják össze újra"
               p2: "A globális rendszergazdai szerepkör a szükségesnél több személynél van, köztük korábbi szerződéses partnereknél"
