@@ -9,13 +9,16 @@ import type {
 export class CisoAssistantApi implements ICredentialType {
   name = "cisoAssistantApi";
   displayName = "CISO Assistant API";
-  icon: Icon = "file:../icons/cisoAssistant.svg";
+  icon: Icon = {
+    light: "file:../icons/cisoAssistant.svg",
+    dark: "file:../icons/cisoAssistant.svg",
+  };
   documentationUrl =
     "https://github.com/intuitem/ciso-assistant-community/tree/main/automation/n8n/n8n-nodes-ca#credentials";
   properties: INodeProperties[] = [
     {
       displayName: "Personal Access Token (PAT)",
-      name: "patKey",
+      name: "patToken",
       type: "string",
       typeOptions: {
         password: true,
@@ -47,7 +50,7 @@ export class CisoAssistantApi implements ICredentialType {
     type: "generic",
     properties: {
       headers: {
-        Authorization: "=Token {{$credentials.patKey}}",
+        Authorization: "=Token {{$credentials.patToken}}",
       },
     },
   };

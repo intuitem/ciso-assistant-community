@@ -26,6 +26,8 @@ Create a **CISO Assistant API** credential:
 
 The credential test calls `GET /build/` with the token.
 
+> **Upgrading from 1.1.0 or earlier:** version 1.1.1 renamed the token field to follow the n8n community node rules. Open your **CISO Assistant API** credential, paste the token again and save. See the [CHANGELOG](CHANGELOG.md).
+
 ## Resources
 
 - System (build info, users)
