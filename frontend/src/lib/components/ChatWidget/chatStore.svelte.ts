@@ -673,7 +673,9 @@ export function startRehearsal(start: RehearsalStart, text: string) {
 export function retryLastMessage() {
 	// Find the last user message
 	const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
-	if (!lastUserMsg || isTyping) return;
+	// Before anything is removed: a retry while an answer is still being read
+	// would drop the turn, and a widget query would not be sent again.
+	if (!lastUserMsg || getIsBusy()) return;
 
 	// Remove the user message and everything after it — sendMessage will re-add it
 	const lastUserIdx = messages.lastIndexOf(lastUserMsg);

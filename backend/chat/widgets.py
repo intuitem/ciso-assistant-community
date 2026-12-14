@@ -9,6 +9,8 @@ Payloads keep ordered data in lists (columns, rows, cells, series), never in
 dict keys: they are stored in a JSONField and PostgreSQL jsonb reorders keys.
 """
 
+from .memory import strip_framing_markers
+
 WIDGET_SOURCE = "widget"
 # context_refs marker: the widgets are the whole answer and the message content
 # is only a transcript of them, kept for the model's history
@@ -285,7 +287,9 @@ def platform_transcript(result: dict) -> str:
     )
     # A plain sentence, not a marker: small models copy the shape of earlier
     # answers, and a copied label would show up in a later text answer.
-    return (
+    # Names come from the database and this text is replayed to the model as
+    # its own turn: a name must not open or close a role block there.
+    return strip_framing_markers(
         f"Here are the {result.get('display_name', '')}{filter_desc}: "
         f"{result.get('total_count', 0)} in total.{listed}"
     )
