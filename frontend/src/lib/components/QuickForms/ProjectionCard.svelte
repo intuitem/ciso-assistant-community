@@ -26,7 +26,12 @@
 	let { rows, rules = [], note, nested = false }: Props = $props();
 
 	// Nothing resolved yet is the normal state of a form being filled, not an error.
-	const PENDING = new Set(['projectionPending', 'noTierResolved', 'valueMissing']);
+	const PENDING = new Set([
+		'projectionPending',
+		'noTierResolved',
+		'valueMissing',
+		'criteriaNotRated'
+	]);
 
 	const ruleLabel = (refId: string) =>
 		labelOf(

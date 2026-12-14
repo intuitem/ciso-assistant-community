@@ -6,8 +6,8 @@ description: 'A starter form to tier a vendor with the four EBIOS Risk Manager s
   it from a vendor with "Assess tier"; an accepted response writes the tier onto the vendor. It is an
   alternative to the "Vendor tiering" form: use one tiering method per organisation.'
 copyright: © intuitem. Criteria and rating scales after the EBIOS Risk Manager method, ANSSI.
-version: 3
-publication_date: '2026-10-08'
+version: 4
+publication_date: '2026-12-14'
 provider: intuitem
 packager: intuitem
 objects:
@@ -42,6 +42,12 @@ objects:
           - tier: standard
             min: 0.2
           - tier: low-impact
+    - target: entity.ebios_criteria
+      config:
+        dependency: dependency
+        penetration: penetration
+        maturity: maturity
+        trust: trust
     outcomes_definition:
     - ref_id: dependency
       label: Dependency
