@@ -667,6 +667,69 @@ class TestAiFencingPostedResults:
         codes = self.published('[{"ref_id": "1.1", "result": "pass"}]')
         assert "action_update_ai_value_on_fenced_field" not in codes
 
+    def looped(self, collect):
+        # classify runs once per item; the loop gathers what `collect` reads.
+        workflow = Workflow.objects.create(
+            name="Fencing collected results", folder=Folder.get_root_folder()
+        )
+        version = WorkflowVersion.objects.create(
+            workflow=workflow, run_as=publisher_user()
+        )
+        start = node("trigger", trigger_config={"type": "manual"})
+        gather = node(
+            "loop",
+            ref="gather",
+            loop_config={"collection": "{{items}}", "collect": collect},
+        )
+        classify = node(
+            "action",
+            ref="classify",
+            action_config={
+                "type": "ai_extract",
+                "prompt": "Classify {{item}}",
+                "schema": {
+                    "type": "object",
+                    "properties": {"result": {"type": "string"}},
+                },
+            },
+        )
+        post = node(
+            "action",
+            ref="post",
+            action_config={
+                "type": "post_results",
+                "posture_assessment": str(uuid.uuid4()),
+                "asset": str(uuid.uuid4()),
+                "results": "{{nodes.gather.results}}",
+            },
+        )
+        end = node("end")
+        save_graph(
+            version,
+            {
+                "nodes": [start, gather, classify, post, end],
+                "edges": [
+                    edge(start, gather),
+                    edge(gather, classify, source_port="each"),
+                    edge(classify, gather),
+                    edge(gather, post, source_port="done"),
+                    edge(post, end),
+                ],
+                "variables": [
+                    {"id": str(uuid.uuid4()), "key": "items", "type": "string"}
+                ],
+            },
+        )
+        return {error["code"] for error in validate_graph(version)}
+
+    def test_ai_output_collected_by_a_loop_cannot_be_posted(self):
+        codes = self.looped("{{nodes.classify}}")
+        assert "action_update_ai_value_on_fenced_field" in codes
+
+    def test_a_loop_collecting_plain_items_still_posts(self):
+        codes = self.looped("{{item}}")
+        assert "action_update_ai_value_on_fenced_field" not in codes
+
 
 @pytest.mark.django_db
 class TestAiConfigValidation:

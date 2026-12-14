@@ -592,12 +592,14 @@ def _ai_sources(nodes):
     otherwise walk an AI answer past the fencing check. Chains and a node list
     that is not in execution order both need a fixpoint rather than one pass.
 
-    A loop's `collect` is deliberately not followed: it yields the loop's
-    `results` list, and a list can never match a fenced field's value.
+    A loop's `collect` is followed too: it yields the loop's `results` list,
+    which can match no fenced field but can be posted as results.
     """
     refs, variables = set(), set()
-    setters = []
+    setters, loops = [], []
     for node in nodes:
+        if (node.loop_config or {}).get("collect"):
+            loops.append(node)
         action_type = (node.action_config or {}).get("type")
         if action_type in AI_ACTION_TYPES:
             if node.ref:
@@ -610,9 +612,19 @@ def _ai_sources(nodes):
             # instead of {{tokens}}, and a derived number is still a guess.
             setters.append((node, _compute_rows(node.action_config), referenced_paths))
 
-    changed = bool(setters)
+    changed = bool(setters or loops)
     while changed:
         changed = False
+        for node in loops:
+            output = f"{node.ref}.results"
+            if not node.ref or output in refs:
+                continue
+            if _ai_sources_in(node.loop_config["collect"], refs, variables):
+                refs.add(output)
+                changed = True
+                for alias, source in (node.output_mapping or {}).items():
+                    if str(source).split(".")[0] == "results":
+                        variables.add(str(alias))
         for node, rows, paths_of in setters:
             tainted = {
                 key
