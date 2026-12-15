@@ -7,7 +7,7 @@ description: How the Community and PRO editions differ, how contributor seats ar
 CISO Assistant ships in two editions:
 
 - **Community** — the open-source edition, free to use, with the platform's core GRC capabilities. Self-hosted only.
-- **PRO** — the commercial edition, built on top of Community, adding enterprise features (sub-domains, focus mode, advanced insights, custom roles, validation flows, and more) plus official support.
+- **PRO** — the commercial edition, built on top of Community, adding enterprise features (sub-domains, focus mode, advanced insights, custom roles, and more) plus official support.
 
 A full feature-by-feature comparison lives on the [Community vs PRO page on the intuitem website](https://intuitem.com/compare) — we keep the matrix there so it stays in sync with pricing and release cycles. This page is here to explain the **commercial concepts** that intersect with the platform itself: contributor seats and where PRO runs.
 
