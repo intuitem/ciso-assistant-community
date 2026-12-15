@@ -33,6 +33,7 @@ from tprm.models import (
     Entity,
     EntityAssessment,
     EntityScore,
+    EntityEbiosCriteriaChange,
     EntityTierChange,
     Representative,
     Solution,
@@ -41,7 +42,7 @@ from tprm.models import (
     Tier,
     TierSource,
 )
-from tprm.ebios_criteria_target import current_assessment
+from tprm.ebios_criteria import UNRATED, criteria_of, record_change
 from tprm.tiers import (
     Propagation,
     below_floor,
@@ -79,28 +80,34 @@ class EntityReadSerializer(BaseModelSerializer):
     tier = FieldsRelatedField(["id", "name", "rank", "hexcolor"])
     tier_response = FieldsRelatedField(["id", "ref_id"])
     tier_floor = serializers.SerializerMethodField()
-    ebios_criteria_assessment = serializers.SerializerMethodField()
+    ebios_criteria_last_change = serializers.SerializerMethodField()
 
-    def get_ebios_criteria_assessment(self, obj):
-        """The accepted response the EBIOS RM criteria come from, if unchanged since."""
+    def get_ebios_criteria_last_change(self, obj):
+        """The last recorded change of the EBIOS RM criteria; None if never rated."""
         if self.context.get("action") == "list":
             return None
-        application = current_assessment(obj)
-        if application is None:
+        change = obj.ebios_criteria_changes.select_related("response").first()
+        if change is None:
+            return None
+        if change.criteria != criteria_of(obj):
+            # Changed since by a path that keeps no history: origin unknown.
+            return {"set_at": None, "source": None, "response": None}
+        return {
+            "set_at": change.created_at,
+            "source": change.source,
+            "response": self._viewable_response(change),
+        }
+
+    def _viewable_response(self, change):
+        if change.response_id is None:
             return None
         user = getattr(self.context.get("request"), "user", None)
         if user is None:
             return None
         viewable = RoleAssignment.get_viewable_object_ids(user, QuickFormResponse)
-        if application.response_id not in set(viewable):
+        if change.response_id not in set(viewable):
             return None
-        return {
-            "set_at": application.created_at,
-            "response": {
-                "id": str(application.response_id),
-                "ref_id": application.response.ref_id,
-            },
-        }
+        return {"id": str(change.response_id), "ref_id": change.response.ref_id}
 
     def get_tier_floor(self, obj):
         """The tier the entity's solutions call for, when above its own."""
@@ -209,6 +216,8 @@ class EntityWriteSerializer(BaseModelSerializer):
         instance = super().create(validated_data)
         if tier is not None:
             set_entity_tier(instance, tier, user=self._user(), note=note)
+        if criteria_of(instance) != UNRATED:
+            record_change(instance, None, user=self._user())
         return instance
 
     def update(self, instance, validated_data):
@@ -216,7 +225,9 @@ class EntityWriteSerializer(BaseModelSerializer):
         apply_floor = validated_data.pop("apply_tier_floor", False)
         has_tier = "tier" in validated_data
         tier = validated_data.pop("tier", None)
+        previous = criteria_of(instance)
         instance = super().update(instance, validated_data)
+        record_change(instance, previous, user=self._user())
         if has_tier:
             set_entity_tier(instance, tier, user=self._user(), note=note)
         if (
@@ -1007,6 +1018,32 @@ class EntityTierChangeReadSerializer(BaseModelSerializer):
     class Meta:
         model = EntityTierChange
         exclude = []
+
+
+class EntityEbiosCriteriaChangeReadSerializer(BaseModelSerializer):
+    entity = FieldsRelatedField()
+    changed_by = FieldsRelatedField(["id", "email"])
+    folder = FieldsRelatedField(source="entity.folder")
+    response = FieldsRelatedField(["id", "ref_id"])
+    calculation = serializers.SerializerMethodField()
+    previous_calculation = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EntityEbiosCriteriaChange
+        exclude = []
+
+    @staticmethod
+    def _calculation(criteria):
+        if not criteria:
+            return ""
+        c = criteria
+        return f"({c['dependency']} × {c['penetration']}) ÷ ({c['maturity']} × {c['trust']})"
+
+    def get_calculation(self, obj):
+        return self._calculation(obj.criteria)
+
+    def get_previous_calculation(self, obj):
+        return self._calculation(obj.previous_criteria)
 
 
 class SolutionTierChangeReadSerializer(BaseModelSerializer):

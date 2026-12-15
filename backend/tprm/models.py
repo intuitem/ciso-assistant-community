@@ -982,6 +982,54 @@ class EntityTierChange(AbstractBaseModel):
         return f"{self.entity}: {self.previous_tier} → {self.tier}"
 
 
+class EntityEbiosCriteriaChange(AbstractBaseModel):
+    """One change of an entity's EBIOS RM criteria. Append-only."""
+
+    IAM_SCOPE_FIELD = "entity"
+
+    entity = models.ForeignKey(
+        Entity,
+        on_delete=models.CASCADE,
+        related_name="ebios_criteria_changes",
+        verbose_name=_("Entity"),
+    )
+    criteria = models.JSONField(default=dict, verbose_name=_("Criteria"))
+    previous_criteria = models.JSONField(
+        default=dict, blank=True, verbose_name=_("Previous criteria")
+    )
+    criticality = models.FloatField(verbose_name=_("Criticality"))
+    previous_criticality = models.FloatField(
+        null=True, blank=True, verbose_name=_("Previous criticality")
+    )
+    source = models.CharField(
+        max_length=20, choices=TierSource.choices, verbose_name=_("Source")
+    )
+    response = models.ForeignKey(
+        "core.QuickFormResponse",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Assessment"),
+    )
+    changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="entity_ebios_criteria_changes",
+        verbose_name=_("Changed by"),
+    )
+
+    class Meta:
+        verbose_name = _("Entity EBIOS RM criteria change")
+        verbose_name_plural = _("Entity EBIOS RM criteria changes")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.entity}: {self.previous_criticality} → {self.criticality}"
+
+
 class SolutionTierChange(AbstractBaseModel):
     IAM_SCOPE_FIELD = "solution"
 

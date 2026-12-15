@@ -123,6 +123,7 @@ READ_ONLY_PERMISSION_MODELS = (
     "commitment",
     "documentedit",
     "dpiarequirementchange",
+    "entityebioscriteriachange",
     "entitytierchange",
     "quickformpage",
     "responsibilityassignment",

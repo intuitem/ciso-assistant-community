@@ -2848,6 +2848,31 @@ export const listViewFields = {
 			source: TIER_SOURCE_FILTER
 		}
 	},
+	'entity-ebios-criteria-changes': {
+		head: [
+			'createdAt',
+			'criticality',
+			'previousCriticality',
+			'ebiosCalculation',
+			'previousEbiosCalculation',
+			'source',
+			'changedBy',
+			'entity'
+		],
+		body: [
+			'created_at',
+			'criticality',
+			'previous_criticality',
+			'calculation',
+			'previous_calculation',
+			'source',
+			'changed_by',
+			'entity'
+		],
+		filters: {
+			source: TIER_SOURCE_FILTER
+		}
+	},
 	'solution-tier-changes': {
 		head: ['createdAt', 'tier', 'previousTier', 'source', 'changedBy', 'note', 'solution'],
 		body: ['created_at', 'tier', 'previous_tier', 'source', 'changed_by', 'note', 'solution'],

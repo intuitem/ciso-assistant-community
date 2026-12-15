@@ -21,7 +21,7 @@ from core.quick_form_apply import on_accept_health, plan, project
 from core.utils import apply_answers_dict
 from iam.models import Folder, RoleAssignment, UserGroup
 from tprm.ebios_criteria_target import EntityEbiosCriteriaTarget
-from tprm.models import Entity
+from tprm.models import Entity, EntityEbiosCriteriaChange, TierSource
 from tprm.serializers import EntityReadSerializer
 
 FORM = "urn:test:risk:quick_form:ebios-criteria"
@@ -313,11 +313,19 @@ class TestOnAccept:
             format="json",
         )
         url = f"/api/entities/{setup['acme'].id}/"
-        source = client.get(url).json()["ebios_criteria_assessment"]
-        assert source["response"]["id"] == str(response.id)
+        last = client.get(url).json()["ebios_criteria_last_change"]
+        assert last["response"]["id"] == str(response.id)
+        assert last["source"] == TierSource.ASSESSMENT
 
+        # A write that keeps no history leaves the origin unknown.
         Entity.objects.filter(pk=setup["acme"].pk).update(default_trust=3)
-        assert client.get(url).json()["ebios_criteria_assessment"] is None
+        last = client.get(url).json()["ebios_criteria_last_change"]
+        assert last == {"set_at": None, "source": None, "response": None}
+
+    def test_a_vendor_never_rated_has_no_last_change(self, setup):
+        _, client = _admin()
+        url = f"/api/entities/{setup['acme'].id}/"
+        assert client.get(url).json()["ebios_criteria_last_change"] is None
 
     def test_a_reader_without_access_to_the_response_sees_no_source(
         self, setup, monkeypatch
@@ -334,9 +342,60 @@ class TestOnAccept:
             "get_viewable_object_ids",
             staticmethod(lambda user, model, folder=None: []),
         )
+        setup["acme"].refresh_from_db()
         request = SimpleNamespace(user=user)
         data = EntityReadSerializer(
             setup["acme"], context={"request": request, "action": "retrieve"}
         ).data
-        assert data["ebios_criteria_assessment"] is None
+        last = data["ebios_criteria_last_change"]
+        assert last["set_at"] is not None
+        assert last["response"] is None
         assert data["default_dependency"] == 4
+
+
+@pytest.mark.django_db
+class TestHistory:
+    def test_accepting_records_the_change(self, setup):
+        user, client = _admin()
+        response = _submitted(setup)
+        client.post(
+            f"/api/quick-form-responses/{response.id}/set-status/",
+            {"status": "closed", "resolution": "accepted"},
+            format="json",
+        )
+        (change,) = EntityEbiosCriteriaChange.objects.filter(entity=setup["acme"])
+        assert change.previous_criteria == {
+            "dependency": 1,
+            "penetration": 2,
+            "maturity": 3,
+            "trust": 1,
+        }
+        assert (change.previous_criticality, change.criticality) == (0.67, 1.33)
+        assert change.source == TierSource.ASSESSMENT
+        assert change.response == response
+        assert change.changed_by == user
+
+    def test_a_manual_edit_records_the_change(self, setup):
+        user, client = _admin()
+        url = f"/api/entities/{setup['acme'].id}/"
+        assert client.patch(url, {"default_trust": 2}, format="json").status_code == 200
+        (change,) = EntityEbiosCriteriaChange.objects.filter(entity=setup["acme"])
+        assert (change.previous_criticality, change.criticality) == (0.67, 0.33)
+        assert change.source == TierSource.MANUAL
+        assert change.changed_by == user
+
+    def test_an_edit_that_keeps_the_criteria_records_nothing(self, setup):
+        _, client = _admin()
+        url = f"/api/entities/{setup['acme'].id}/"
+        assert client.patch(url, {"description": "x"}, format="json").status_code == 200
+        assert not EntityEbiosCriteriaChange.objects.exists()
+
+    def test_the_history_is_served(self, setup):
+        _, client = _admin()
+        url = f"/api/entities/{setup['acme'].id}/"
+        client.patch(url, {"default_trust": 2}, format="json")
+        rows = client.get(
+            f"/api/entity-ebios-criteria-changes/?entity={setup['acme'].id}"
+        ).json()["results"]
+        assert [r["calculation"] for r in rows] == ["(1 × 2) ÷ (3 × 2)"]
+        assert rows[0]["previous_calculation"] == "(1 × 2) ÷ (3 × 1)"

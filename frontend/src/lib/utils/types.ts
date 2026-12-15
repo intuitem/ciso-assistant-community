@@ -96,6 +96,7 @@ export const URL_MODEL = [
 	'entity-scores',
 	'tiers',
 	'entity-tier-changes',
+	'entity-ebios-criteria-changes',
 	'solution-tier-changes',
 	'representatives',
 	'vulnerabilities',

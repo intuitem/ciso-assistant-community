@@ -56,6 +56,7 @@ from django.db.models import (
 from tprm.models import (
     Entity,
     EntityScore,
+    EntityEbiosCriteriaChange,
     EntityTierChange,
     Tier,
     TierSource,
@@ -2035,6 +2036,26 @@ class EntityTierChangeViewSet(BaseModelViewSet):
             .select_related(
                 "entity__folder", "tier", "previous_tier", "changed_by", "response"
             )
+        )
+
+    @action(detail=False, name="Get source choices")
+    def source(self, request):
+        return Response(dict(TierSource.choices))
+
+
+class EntityEbiosCriteriaChangeViewSet(BaseModelViewSet):
+    """History of EBIOS RM criteria changes. Written only by `record_change`."""
+
+    model = EntityEbiosCriteriaChange
+    http_method_names = ["get", "head", "options"]
+    filterset_fields = ["entity", "source", "changed_by"]
+    ordering = ["-created_at"]
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .select_related("entity__folder", "changed_by", "response")
         )
 
     @action(detail=False, name="Get source choices")

@@ -73,6 +73,8 @@ With the EBIOS RM form, the preview also shows the four ratings it writes into t
 
 The vendor's **Criticality** card then shows, under its tier, a **Rapid criticality assessment (EBIOS RM)** section: the criticality and the calculation (dependency × penetration) ÷ (maturity × trust) with each rating. The section appears only once the criteria are rated.
 
+Every change of the ratings, from an accepted form or an edit of the vendor, is kept in the vendor's **EBIOS RM criticality history** tab: date, previous and new criticality with their calculation, origin, author and response.
+
 Once accepted, the vendor's **Tier** card shows the tier, _Assessed on_ the date and a link to the response. Every change is kept in the vendor's **Tier history**, with who made it, when, and from which response.
 
 ## Force a tier by hand
