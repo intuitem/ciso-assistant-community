@@ -13445,12 +13445,23 @@ class EvidenceViewSet(BaseModelViewSet):
         # invalidate each other's URL.
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
-            latest_or_new_revision(evidence)
+            revision = latest_or_new_revision(evidence)
+            new_revision = str(data.get("new_revision")).lower() == "true"
+            if (
+                new_revision
+                and revision_in_use(revision)
+                and not RoleAssignment.is_access_allowed(
+                    user=request.user,
+                    perm=Permission.objects.get(codename="add_evidencerevision"),
+                    folder=evidence.folder,
+                )
+            ):
+                return Response(
+                    {"detail": "You do not have permission to add a revision."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             issued = issue_evidence_upload_url(
-                request.user,
-                evidence,
-                filename,
-                new_revision=str(data.get("new_revision")).lower() == "true",
+                request.user, evidence, filename, new_revision
             )
         return Response(issued)
 
@@ -13977,6 +13988,14 @@ def latest_or_new_revision(evidence):
     ).first() or EvidenceRevision.objects.create(evidence=evidence)
 
 
+def revision_in_use(revision) -> bool:
+    return bool(
+        revision.attachment
+        or revision.link
+        or revision.review_status != EvidenceRevision.ReviewStatus.PENDING
+    )
+
+
 class UploadAttachmentView(APIView):
     parser_classes = (FileUploadParser,)
     serializer_class = AttachmentUploadSerializer
@@ -14213,13 +14232,19 @@ class EvidenceTokenUploadView(APIView):
                 if evidence_upload_state(evidence) != claims["h"]:
                     return gone
                 revision = latest_or_new_revision(evidence)
-                if claims.get("n") and (revision.attachment or revision.link):
+                if claims.get("n") and revision_in_use(revision):
                     serializer = EvidenceRevisionWriteSerializer(
-                        data={"evidence": str(evidence.id), "attachment": upload},
+                        data={
+                            "evidence": str(evidence.id),
+                            "attachment": upload,
+                            "original_filename": claims["f"],
+                        },
                         context={"request": request},
                     )
                     serializer.is_valid(raise_exception=True)
                     serializer.save()
+                    # Keeps the token used even if the new revision is deleted.
+                    revision.save(update_fields=["updated_at"])
                 else:
                     refused = attach_file_to_revision(revision, upload, user)
                     if refused is not None:

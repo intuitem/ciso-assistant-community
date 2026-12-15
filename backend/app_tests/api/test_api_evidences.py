@@ -628,6 +628,41 @@ class TestEvidenceUploadUrl:
         evidence.refresh_from_db()
         assert evidence.status == "in_review"
 
+    def test_used_token_stays_used_after_the_revision_is_deleted(
+        self, authenticated_client
+    ):
+        evidence = self._evidence()
+        assert self._put(self._issue(authenticated_client, evidence)).status_code == 200
+        path = self._issue(authenticated_client, evidence, new_revision=True)
+        assert self._put(path).status_code == 200
+        self._latest(evidence).delete()
+        assert self._put(path).status_code == 410
+        assert evidence.revisions.count() == 1
+
+    def test_new_revision_keeps_a_reviewed_one_without_content(
+        self, authenticated_client
+    ):
+        from iam.models import User
+
+        evidence = self._evidence()
+        first = evidence.revisions.create(observation="Seen on site")
+        first.record_review(User.objects.get(email="admin@tests.com"), "approved")
+        path = self._issue(authenticated_client, evidence, new_revision=True)
+        assert self._put(path).status_code == 200
+        first.refresh_from_db()
+        assert first.review_status == "approved"
+        assert not first.attachment
+        assert self._latest(evidence).version == 2
+
+    def test_new_revision_keeps_the_original_filename(self, authenticated_client):
+        evidence = self._evidence()
+        assert self._put(self._issue(authenticated_client, evidence)).status_code == 200
+        path = self._issue(
+            authenticated_client, evidence, "Report.PDF", new_revision=True
+        )
+        assert self._put(path).status_code == 200
+        assert self._latest(evidence).original_filename == "Report.PDF"
+
     def test_new_revision_needs_add_permission(self, authenticated_client):
         from iam.models import RoleAssignment
 
@@ -642,6 +677,12 @@ class TestEvidenceUploadUrl:
                 perm.codename != "add_evidencerevision" and allowed(user, perm, folder)
             ),
         ):
+            refused = authenticated_client.post(
+                f"/api/evidences/{evidence.id}/upload-url/",
+                {"filename": "proof.pdf", "new_revision": True},
+                format="json",
+            )
+            assert refused.status_code == 403
             assert self._put(path).status_code == 403
         assert evidence.revisions.count() == 1
 
