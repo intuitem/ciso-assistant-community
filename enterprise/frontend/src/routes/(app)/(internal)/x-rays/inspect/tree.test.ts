@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { flattenTree, isDeletableLeaf, pruneDraft, type OrgTreeNode } from './tree';
+import {
+	applyDraftToTree,
+	filterShown,
+	flattenTree,
+	isDeletableLeaf,
+	pruneDraft,
+	type OrgTreeNode
+} from './tree';
 
 // root -> hidden -> x, root -> b
 const orgTree = (writable: string[]): OrgTreeNode => {
@@ -120,7 +127,27 @@ it('keeps perimeters and workspaces fixed, and a domain holding a hidden one und
 	for (const id of ['per', 'en']) {
 		expect(all.byId.get(id)).toMatchObject({ movable: false, canReceive: false });
 	}
-	const domainsOnly = flattenTree(tree, tree, { perimeters: false, enclaves: false });
+	const domainsOnly = filterShown(all, { perimeters: false, enclaves: false });
 	expect([...domainsOnly.byId.keys()]).toEqual(['root', 'a']);
-	expect(isDeletableLeaf(domainsOnly, 'a')).toBe(false);
+	expect(domainsOnly.byId.get('a')).toMatchObject({ childCount: 0, descendantCount: 0 });
+	expect(isDeletableLeaf(all, 'a')).toBe(false);
+});
+
+it('keeps showing a domain staged out of a workspace once workspaces are hidden', () => {
+	const node = (uuid: string, content_type: string, children: OrgTreeNode[] = []) => ({
+		uuid,
+		name: uuid,
+		content_type,
+		children
+	});
+	const org = node('root', 'GL', [node('en', 'EN', [node('x', 'DO')]), node('b', 'DO')]);
+	const live = flattenTree(org, org);
+	const stored = { moves: { x: 'b' }, baseline: { x: 'en' }, deletes: [] };
+	expect(pruneDraft(live, stored, () => true)).toEqual(stored);
+	const board = filterShown(applyDraftToTree(live, stored.moves), {
+		perimeters: true,
+		enclaves: false
+	});
+	expect([...board.byId.keys()]).toEqual(['root', 'b', 'x']);
+	expect(board.byId.get('x')?.parentId).toBe('b');
 });

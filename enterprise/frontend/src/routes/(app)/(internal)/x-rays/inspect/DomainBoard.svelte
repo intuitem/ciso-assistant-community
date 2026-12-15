@@ -40,6 +40,7 @@
 		loadShown,
 		saveShown,
 		applyDraftToTree,
+		filterShown,
 		isDeletableLeaf,
 		NODE_WIDTH,
 		NODE_HEIGHT,
@@ -76,7 +77,7 @@
 	const nodeTypes = { domain: DomainNodeComponent };
 
 	let shown = $state<Shown>(loadShown());
-	const liveTree = $derived<FlatTree>(flattenTree(movableTree, receivingTree, shown));
+	const liveTree = $derived<FlatTree>(flattenTree(movableTree, receivingTree));
 
 	function toggleShown(key: keyof Shown) {
 		shown = { ...shown, [key]: !shown[key] };
@@ -101,10 +102,11 @@
 	let draft = $state<Draft>(stored.moves);
 	let draftBaseline = $state<DraftBaseline>(stored.baseline);
 	let deleteDraft = $state<DeleteDraft>(stored.deletes ?? []);
-	const tree = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
+	const drafted = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
+	const tree = $derived<FlatTree>(filterShown(drafted, shown));
 	const pendingCount = $derived(Object.keys(draft).length + deleteDraft.length);
 
-	const canDelete = (folderId: string) => isDeletableLeaf(tree, folderId) && mayDelete(folderId);
+	const canDelete = (folderId: string) => isDeletableLeaf(drafted, folderId) && mayDelete(folderId);
 
 	// Nothing here the user may change: the board only shows the hierarchy.
 	const subDomains = $derived(
@@ -114,7 +116,11 @@
 	);
 	const canMove = $derived(subDomains.some((node) => node.movable));
 	const canAdd = $derived([...liveTree.byId.values()].some((node) => node.canReceive));
-	const readOnly = $derived(!canMove && !canAdd && !subDomains.some((node) => mayDelete(node.id)));
+	// The root cannot be moved, but it can be renamed.
+	const canRename = $derived([...liveTree.byId.values()].some((node) => node.movable));
+	const readOnly = $derived(
+		!canRename && !canAdd && !subDomains.some((node) => mayDelete(node.id))
+	);
 	let applying = $state(false);
 	let nodes = $state<Node[]>([]);
 	let edges = $state<Edge[]>([]);

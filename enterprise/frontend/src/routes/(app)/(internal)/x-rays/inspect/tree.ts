@@ -31,8 +31,6 @@ export interface DomainNode {
 	movable: boolean;
 	/** user holds add_folder here, so this node may become someone's parent */
 	canReceive: boolean;
-	/** has perimeters or third-party workspaces the board is not showing */
-	hasUnshown: boolean;
 }
 
 /** What the board draws besides the domains. */
@@ -59,12 +57,26 @@ function collectWritable(node: OrgTreeNode | null, into: Set<string>): Set<strin
 	return into;
 }
 
+/** Bottom-up: subtree sizes and content totals. The server sends direct counts only. */
+function sumSubtrees({ byId, childrenOf }: FlatTree): void {
+	for (const node of [...byId.values()].sort((a, b) => b.depth - a.depth)) {
+		let total = 0;
+		let content = node.contentCount;
+		for (const childId of childrenOf.get(node.id) ?? []) {
+			const child = byId.get(childId);
+			total += 1 + (child?.descendantCount ?? 0);
+			content += child?.subtreeContentCount ?? 0;
+		}
+		node.descendantCount = total;
+		node.subtreeContentCount = content;
+	}
+}
+
 /** Flatten org_tree into a lookup by id. The two trees are the same fetch with
  * `write_perm=change_folder` and `add_folder`: a move needs both. */
 export function flattenTree(
 	movableTree: OrgTreeNode | null,
-	receivingTree: OrgTreeNode | null,
-	shown: Shown = { perimeters: true, enclaves: true }
+	receivingTree: OrgTreeNode | null
 ): FlatTree {
 	const byId = new Map<string, DomainNode>();
 	const childrenOf = new Map<string, string[]>();
@@ -72,12 +84,7 @@ export function flattenTree(
 	const receivingIds = collectWritable(receivingTree, new Set());
 
 	const visit = (node: OrgTreeNode, parentId: string | null, depth: number) => {
-		const all = node.children ?? [];
-		const children = all.filter(
-			(c) =>
-				(shown.perimeters || c.content_type !== 'PERIMETER') &&
-				(shown.enclaves || c.content_type !== 'EN')
-		);
+		const children = node.children ?? [];
 		const contentType = node.content_type ?? 'DO';
 		const isDomain = contentType === 'DO' || contentType === 'GL';
 		const viewable = node.viewable !== false;
@@ -94,8 +101,7 @@ export function flattenTree(
 			viewable,
 			// The server treats a domain the user cannot view as missing.
 			movable: isDomain && viewable && movableIds.has(node.uuid),
-			canReceive: isDomain && viewable && receivingIds.has(node.uuid),
-			hasUnshown: children.length < all.length
+			canReceive: isDomain && viewable && receivingIds.has(node.uuid)
 		});
 		childrenOf.set(
 			node.uuid,
@@ -106,21 +112,29 @@ export function flattenTree(
 
 	if (movableTree) visit(movableTree, null, 0);
 
-	// Bottom-up: subtree sizes and content totals. The server sends direct counts only.
-	const sorted = [...byId.values()].sort((a, b) => b.depth - a.depth);
-	for (const node of sorted) {
-		let total = 0;
-		let content = node.contentCount;
-		for (const childId of childrenOf.get(node.id) ?? []) {
-			const child = byId.get(childId);
-			total += 1 + (child?.descendantCount ?? 0);
-			content += child?.subtreeContentCount ?? 0;
-		}
-		node.descendantCount = total;
-		node.subtreeContentCount = content;
-	}
+	const tree: FlatTree = { byId, childrenOf, rootId: movableTree?.uuid ?? null };
+	sumSubtrees(tree);
+	return tree;
+}
 
-	return { byId, childrenOf, rootId: movableTree?.uuid ?? null };
+/** What the board draws of a tree. Only for display: staged moves and deletions are
+ * worked out on the complete one. */
+export function filterShown(tree: FlatTree, shown: Shown): FlatTree {
+	if (shown.perimeters && shown.enclaves) return tree;
+	const filtered: FlatTree = { byId: new Map(), childrenOf: new Map(), rootId: tree.rootId };
+	const isShown = (id: string) => {
+		const type = tree.byId.get(id)?.contentType;
+		return (shown.perimeters || type !== 'PERIMETER') && (shown.enclaves || type !== 'EN');
+	};
+	const visit = (id: string) => {
+		const children = (tree.childrenOf.get(id) ?? []).filter(isShown);
+		filtered.byId.set(id, { ...tree.byId.get(id)!, childCount: children.length });
+		filtered.childrenOf.set(id, children);
+		children.forEach(visit);
+	};
+	if (tree.rootId) visit(tree.rootId);
+	sumSubtrees(filtered);
+	return filtered;
 }
 
 export const NODE_WIDTH = 210;
@@ -467,17 +481,7 @@ export function applyDraftToTree(tree: FlatTree, moves: Draft): FlatTree {
 			for (const child of childrenOf.get(id) ?? []) stack.push([child, depth + 1]);
 		}
 	}
-	for (const node of [...byId.values()].sort((a, b) => b.depth - a.depth)) {
-		let total = 0;
-		let content = node.contentCount;
-		for (const childId of childrenOf.get(node.id) ?? []) {
-			const child = byId.get(childId);
-			total += 1 + (child?.descendantCount ?? 0);
-			content += child?.subtreeContentCount ?? 0;
-		}
-		node.descendantCount = total;
-		node.subtreeContentCount = content;
-	}
+	sumSubtrees(drafted);
 
 	return drafted;
 }
@@ -491,6 +495,6 @@ export function isDeletableLeaf(tree: FlatTree, id: string): boolean {
 	const node = tree.byId.get(id);
 	if (!node || node.parentId === null) return false;
 	if (node.contentType !== 'DO' || !node.viewable) return false;
-	if (node.hasUnshown || (tree.childrenOf.get(id) ?? []).length > 0) return false;
+	if ((tree.childrenOf.get(id) ?? []).length > 0) return false;
 	return node.contentCount === 0;
 }
