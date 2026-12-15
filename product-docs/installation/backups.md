@@ -18,7 +18,7 @@ On-premises, backups are your responsibility. CISO Assistant holds your GRC reco
 | Attachments | `db/attachments/` (or your S3 / Azure Blob bucket) | Evidence files, documents and other uploads. The database only stores their paths. |
 | Configuration | `docker-compose.yml`, `.env`, Helm `values.yaml`, `Caddyfile` | Needed to redeploy the same stack. |
 | Secrets | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `db/idp_oidc_private_key.pem` (if used), SSO and mailer credentials | Store them in your secrets manager, apart from the data backups. |
-| Version | The image tag you run (for example `v3.x.y`) | A restore requires the exact same CISO Assistant version. |
+| Version | The image tag you run (for example `v3.x.y`) | Restore with the same version, then upgrade if needed. |
 
 `db/huey.db` (task queue) and `db/caddy/` (TLS certificates) can be regenerated, but backing up the whole `db/` folder is the simplest option.
 
@@ -41,7 +41,7 @@ Back up at the storage level: the database with its native tooling, and the atta
 
 #### Docker Compose with SQLite
 
-The safest way is a short stop:
+Run these commands from the folder that holds `docker-compose.yml`, as root (Caddy writes `db/caddy/` as root). The safest way is a short stop:
 
 ```bash
 docker compose stop backend huey
@@ -51,7 +51,7 @@ docker compose start backend huey
 
 In a scheduled job, make the job fail when `tar` fails, even though the services restart.
 
-Without downtime, take a consistent SQLite copy from the host, then archive the attachments:
+Without downtime, take a consistent SQLite copy from the host (requires the `sqlite3` client), then archive the attachments:
 
 ```bash
 mkdir -p backup
@@ -69,10 +69,15 @@ Do not `cp` the SQLite file while the stack is running. You may get a corrupted 
 
 To restore, stop the stack, then:
 
-* from a `db/` archive: extract it in place of the `db/` folder;
-* from the online copy: copy `ciso-assistant.sqlite3` to `db/ciso-assistant.sqlite3`, and extract the attachments archive so its content lands in `db/attachments/`.
+* from a `db/` archive: move the current `db/` folder aside, then extract the archive;
+* from the online copy: move `db/attachments/` aside, copy `ciso-assistant.sqlite3` to `db/ciso-assistant.sqlite3`, delete `db/ciso-assistant.sqlite3-wal` and `db/ciso-assistant.sqlite3-shm` if present, then extract the attachments archive.
 
-Set the ownership back (`1001:1001` by default), then start the stack with the same image tag.
+```bash
+mv db db.old && tar xzf ciso-assistant-2026-12-15.tar.gz       # from a db/ archive
+mv db/attachments db/attachments.old && tar xzf backup/attachments-2026-12-15.tar.gz   # online copy attachments
+```
+
+Extract as root to keep the original ownership (`1001:1001` for the backend files by default), then start the stack with the same image tag.
 
 #### PostgreSQL and object storage
 
@@ -86,10 +91,16 @@ When the database runs on PostgreSQL:
 pg_dump -h <DB_HOST> -U <POSTGRES_USER> -Fc <POSTGRES_NAME> > ciso-assistant-$(date +%F).dump
 ```
 
+To restore, stop the backend and Huey, restore the dump, then start them with the same image tag:
+
+```bash
+pg_restore -h <DB_HOST> -U <POSTGRES_USER> -d <POSTGRES_NAME> --clean --if-exists ciso-assistant-2026-12-15.dump
+```
+
 #### Kubernetes (Helm)
 
 {% hint style="warning" %}
-The chart defaults to SQLite without persistence: data is lost when the pod restarts and there is nothing to back up. For production, use PostgreSQL (`backend.config.databaseType: externalPgsql`) or enable `backend.persistence.sqlite`.
+The chart defaults to SQLite without persistence: data is lost when the pod restarts and there is nothing to back up. For production, use PostgreSQL (`backend.config.databaseType: pgsql` or `externalPgsql`) or enable `backend.persistence.sqlite.enabled`.
 {% endhint %}
 
 * Back up the PostgreSQL database as described above.
