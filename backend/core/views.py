@@ -609,7 +609,7 @@ def export_documentation_and_maturity(audit, ra):
     ]
 
 
-def create_xlsx_response(entries, filename, wrap_columns=None):
+def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None):
     """
     DRY helper to create XLSX response with consistent formatting.
 
@@ -617,6 +617,7 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
         entries: List of dictionaries with data
         filename: Output filename
         wrap_columns: List of column names to wrap text (default: ["name", "description"])
+        extra_sheets: Optional {sheet title: entries} appended after the main sheet
 
     Returns:
         HttpResponse with XLSX file
@@ -624,32 +625,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
     if wrap_columns is None:
         wrap_columns = ["name", "description"]
 
-    entries = [
-        {k: sanitize_xlsx_value(v) for k, v in entry.items()} for entry in entries
-    ]
-    df = pd.DataFrame(entries)
     buffer = io.BytesIO()
 
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        df.to_excel(writer, index=False)
-        worksheet = writer.sheets["Sheet1"]
+        for sheet_name, sheet_entries in {
+            "Sheet1": entries,
+            **(extra_sheets or {}),
+        }.items():
+            df = pd.DataFrame(
+                [
+                    {k: sanitize_xlsx_value(v) for k, v in entry.items()}
+                    for entry in sheet_entries
+                ]
+            )
+            df.to_excel(writer, index=False, sheet_name=sheet_name)
+            worksheet = writer.sheets[sheet_name]
 
-        wrap_indices = [
-            df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-        ]
+            wrap_indices = [
+                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
+            ]
 
-        for col_idx in wrap_indices:
-            for row_idx in range(2, len(df) + 2):
-                cell = worksheet.cell(row=row_idx, column=col_idx)
-                cell.alignment = Alignment(wrap_text=True)
+            for col_idx in wrap_indices:
+                for row_idx in range(2, len(df) + 2):
+                    cell = worksheet.cell(row=row_idx, column=col_idx)
+                    cell.alignment = Alignment(wrap_text=True)
 
-        for idx, col in enumerate(df.columns):
-            column_width = 20
-            if col in wrap_columns:
-                column_width = 40
-            worksheet.column_dimensions[
-                worksheet.cell(row=1, column=idx + 1).column_letter
-            ].width = column_width
+            for idx, col in enumerate(df.columns):
+                column_width = 20
+                if col in wrap_columns:
+                    column_width = 40
+                worksheet.column_dimensions[
+                    worksheet.cell(row=1, column=idx + 1).column_letter
+                ].width = column_width
 
     buffer.seek(0)
     response = HttpResponse(
@@ -13351,6 +13358,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    # The summary's "expired evidences": also those the nightly job has not marked yet.
+    expired = df.BooleanFilter(method="filter_expired")
+
+    def filter_expired(self, queryset, name, value):
+        if value is None:
+            return queryset
+        expired = expired_evidences(queryset)
+        return expired if value else queryset.exclude(pk__in=expired.values("pk"))
+
     compliance_assessment = df.UUIDFilter(method="filter_compliance_assessment")
 
     def filter_compliance_assessment(self, queryset, name, value):
@@ -17314,7 +17330,11 @@ class ComplianceAssessmentViewSet(
                 if uid in {str(i) for i in viewable_ra_ids}
             ]
 
-        risk_assessment_names = []
+        risk_assessment_names = list(
+            RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
+                "name", flat=True
+            )
+        )
         if risk_assessment_ids and ac_ids:
             risk_scenarios = (
                 RiskScenario.objects.filter(
@@ -17352,12 +17372,6 @@ class ComplianceAssessmentViewSet(
                 for ac in rs.existing_applied_controls.all():
                     if ac.id in ac_ids:
                         ac_to_risk_scenarios[str(ac.id)].append(rs_data)
-
-            risk_assessment_names = list(
-                RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
-                    "name", flat=True
-                )
-            )
 
         tree = enrich_tree_for_soa(tree, ra_lookup, ac_to_risk_scenarios)
 
@@ -17441,13 +17455,63 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
-        if request.query_params.get("export") == "xlsx":
+        export_format = request.query_params.get("export")
+        if export_format in ("xlsx", "csv", "md"):
             lang = request.user.preferences.get("lang") or "en"
-            rows = soa_rows(tree, lang)
+            include_controls = request.query_params.get("include_controls") != "false"
+            rows = soa_rows(tree, lang, include_controls)
+            # Same second table as the page. CSV holds one table, so it has rows only.
+            sections = {}
+            if include_controls and additional_controls:
+                sections[soa_labels(lang)["additional"]] = soa_additional_rows(
+                    additional_controls, lang
+                )
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+            if export_format == "md":
+                response = HttpResponse(
+                    soa_markdown(
+                        rows,
+                        f"Statement of Applicability: {compliance_assessment.name}",
+                        {
+                            "Framework": _framework.name,
+                            "Implementation groups": ", ".join(
+                                sorted(effective_groups or [])
+                            ),
+                            "Risk assessments": ", ".join(risk_assessment_names),
+                        },
+                        sections,
+                    ),
+                    content_type="text/markdown; charset=utf-8",
+                )
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.md"'
+                )
+                return response
+
+            # user-editable text: a leading = + - @ must not become a formula
+            def escaped(table):
+                return [
+                    {k: escape_excel_formula(v) for k, v in r.items()} for r in table
+                ]
+
+            rows = escaped(rows)
+            if export_format == "csv":
+                response = HttpResponse(content_type="text/csv; charset=utf-8")
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.csv"'
+                )
+                response.write("\ufeff")  # BOM: Excel needs it to detect UTF-8
+                writer = csv.DictWriter(
+                    response, fieldnames=soa_columns(lang, include_controls)
+                )
+                writer.writeheader()
+                writer.writerows(rows)
+                return response
             return create_xlsx_response(
                 rows,
-                f"soa_{slugify(compliance_assessment.name) or 'audit'}.xlsx",
+                f"{filename}.xlsx",
                 wrap_columns=list(rows[0])[1:] if rows else [],
+                extra_sheets={k: escaped(v) for k, v in sections.items()},
             )
 
         return Response(

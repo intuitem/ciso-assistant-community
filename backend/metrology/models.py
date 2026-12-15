@@ -388,7 +388,7 @@ class MetricInstance(
 
         latest_sample = self.get_latest_sample()
         if not latest_sample:
-            return self.status == self.Status.ACTIVE
+            return self.status in (self.Status.ACTIVE, self.Status.STALE)
 
         # A value for a period is as fresh as its period's end, whichever day
         # inside the period it was dated: last month's value typed today is
@@ -1015,6 +1015,7 @@ class BuiltinMetricSample(AbstractBaseModel):
             INACTIVE_ASSESSMENT,
             _compute_progress_by_assessment,
             exclude_inactive_parent,
+            expired_evidences,
             filter_top_risk_levels,
             overdue_task_templates,
         )
@@ -1065,9 +1066,9 @@ class BuiltinMetricSample(AbstractBaseModel):
             )
             .exclude(status__in=FINDING_CLOSED_STATUSES)
             .count(),
-            "evidence_expired": scope(Evidence.objects.all())
-            .filter(status="expired")
-            .count(),
+            "evidence_expired": expired_evidences(
+                scope(Evidence.objects.all())
+            ).count(),
         }
 
     @classmethod

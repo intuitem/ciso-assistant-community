@@ -30,6 +30,8 @@
 		focusMode
 	} from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
+	import { getLocale } from '#paraglide/runtime.js';
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { page } from '$app/state';
 	import type { LayoutData } from './$types';
 	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
@@ -144,7 +146,8 @@
 	const licenseStatus: Record<string, any> = data.licenseStatus;
 
 	const licenseAboutToExpire =
-		licenseStatus?.status === 'active' && licenseStatus?.days_left <= licenseExpirationNotifyDays;
+		licenseStatus?.status === 'active' &&
+		(licenseStatus?.in_grace_period || licenseStatus?.days_left <= licenseExpirationNotifyDays);
 	import type { PageData, ActionData } from './$types';
 	import { getStartedTrigger } from '#lib/utils/stores.js';
 
@@ -206,7 +209,11 @@
 				</aside>
 			{:else if licenseAboutToExpire}
 				<aside class="preset-tonal-warning text-center w-full items-center py-2">
-					{#if licenseStatus.days_left === 0}
+					{#if licenseStatus.in_grace_period}
+						{m.licenseGracePeriodMessage({
+							date: formatDateOrDateTime(licenseStatus.grace_period_end, getLocale()) ?? ''
+						})}
+					{:else if licenseStatus.days_left === 0}
 						{m.licenseExpiresToday()}
 					{:else if licenseStatus.days_left === 1}
 						{m.licenseExpiresTomorrow()}

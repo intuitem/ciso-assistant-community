@@ -25,7 +25,6 @@ from .models import *
 from .utils import (
     build_answers_dict,
     camel_case,
-    escape_excel_formula,
     is_field_visible_to,
     get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
@@ -663,22 +662,18 @@ def annotate_tree_with_coverage(tree: dict[str, dict], compliance_assessment) ->
     return tree
 
 
+# Same wording as the SoA page (frontend/messages/*.json)
 _SOA_LABELS = {
     "en": {
-        "ref_id": "Ref",
-        "name": "Control",
+        "ref_id": "Reference",
+        "name": "Reference control",
         "applicable": "Applicable",
         "justification": "Justification",
-        "result": "Compliance result",
-        "controls": "Applied controls (status)",
-        "risks": "Linked risk scenarios",
+        "controls": "Implementation",
+        "coverage": "Risk coverage",
+        "additional": "Additional Controls",
         True: "Yes",
         False: "No",
-        "compliant": "Compliant",
-        "partially_compliant": "Partially compliant",
-        "non_compliant": "Non-compliant",
-        "not_applicable": "Not applicable",
-        "not_assessed": "Not assessed",
         # applied control statuses
         "to_do": "To do",
         "in_progress": "In progress",
@@ -686,23 +681,17 @@ _SOA_LABELS = {
         "active": "Active",
         "degraded": "Degraded",
         "deprecated": "Deprecated",
-        "--": "Undefined",
     },
     "fr": {
         "ref_id": "Réf.",
-        "name": "Mesure",
+        "name": "Mesure de référence",
         "applicable": "Applicable",
         "justification": "Justification",
-        "result": "Résultat de conformité",
-        "controls": "Mesures appliquées (statut)",
-        "risks": "Scénarios de risque liés",
+        "controls": "Implémentation",
+        "coverage": "Couverture des risques",
+        "additional": "Mesures additionnelles",
         True: "Oui",
         False: "Non",
-        "compliant": "Conforme",
-        "partially_compliant": "Partiellement conforme",
-        "non_compliant": "Non conforme",
-        "not_applicable": "Non applicable",
-        "not_assessed": "Non évalué",
         # applied control statuses
         "to_do": "À faire",
         "in_progress": "En cours",
@@ -710,23 +699,17 @@ _SOA_LABELS = {
         "active": "Actif",
         "degraded": "Dégradé",
         "deprecated": "Obsolète",
-        "--": "Non défini",
     },
     "nl": {
-        "ref_id": "Ref.",
-        "name": "Maatregel",
-        "applicable": "Toepasselijk",
+        "ref_id": "Ref",
+        "name": "Referentiebeheersmaatregel",
+        "applicable": "Van toepassing",
         "justification": "Rechtvaardiging",
-        "result": "Conformiteitsresultaat",
-        "controls": "Toegepaste maatregelen (status)",
-        "risks": "Gekoppelde risicoscenario's",
+        "controls": "Implementatie",
+        "coverage": "Risicodekking",
+        "additional": "Aanvullende beheersmaatregelen",
         True: "Ja",
         False: "Nee",
-        "compliant": "Conform",
-        "partially_compliant": "Gedeeltelijk conform",
-        "non_compliant": "Niet conform",
-        "not_applicable": "Niet van toepassing",
-        "not_assessed": "Niet beoordeeld",
         # applied control statuses
         "to_do": "Te doen",
         "in_progress": "In uitvoering",
@@ -734,23 +717,17 @@ _SOA_LABELS = {
         "active": "Actief",
         "degraded": "Verminderd",
         "deprecated": "Verouderd",
-        "--": "Niet bepaald",
     },
     "de": {
-        "ref_id": "Ref.",
-        "name": "Maßnahme",
+        "ref_id": "Referenz",
+        "name": "Referenzmaßnahme",
         "applicable": "Anwendbar",
-        "justification": "Begründung",
-        "result": "Konformitätsergebnis",
-        "controls": "Umgesetzte Maßnahmen (Status)",
-        "risks": "Verknüpfte Risikoszenarien",
+        "justification": "Begründung / Rechtfertigung",
+        "controls": "Umsetzung",
+        "coverage": "Risikoabdeckung",
+        "additional": "Zusätzliche Maßnahmen",
         True: "Ja",
         False: "Nein",
-        "compliant": "Konform",
-        "partially_compliant": "Teilweise konform",
-        "non_compliant": "Nicht konform",
-        "not_applicable": "Nicht anwendbar",
-        "not_assessed": "Nicht bewertet",
         # applied control statuses
         "to_do": "Zu erledigen",
         "in_progress": "In Bearbeitung",
@@ -758,23 +735,17 @@ _SOA_LABELS = {
         "active": "Aktiv",
         "degraded": "Beeinträchtigt",
         "deprecated": "Veraltet",
-        "--": "Nicht definiert",
     },
     "hu": {
-        "ref_id": "Hiv.",
-        "name": "Kontroll",
+        "ref_id": "Hivatkozás",
+        "name": "Referenciakontroll",
         "applicable": "Alkalmazható",
         "justification": "Indoklás",
-        "result": "Megfelelőségi eredmény",
-        "controls": "Alkalmazott kontrollok (állapot)",
-        "risks": "Kapcsolt kockázati forgatókönyvek",
+        "controls": "Megvalósítás",
+        "coverage": "Kockázati lefedettség",
+        "additional": "További kontrollok",
         True: "Igen",
         False: "Nem",
-        "compliant": "Megfelel",
-        "partially_compliant": "Részben megfelel",
-        "non_compliant": "Nem felel meg",
-        "not_applicable": "Nem alkalmazható",
-        "not_assessed": "Nem értékelt",
         # applied control statuses
         "to_do": "Teendő",
         "in_progress": "Folyamatban",
@@ -782,49 +753,111 @@ _SOA_LABELS = {
         "active": "Aktív",
         "degraded": "Leromlott",
         "deprecated": "Elavult",
-        "--": "Nincs meghatározva",
     },
 }
 
 
-def soa_rows(tree: dict, lang: str = "en") -> list[dict]:
+def soa_labels(lang: str | None) -> dict:
+    return _SOA_LABELS.get((lang or "en").split("-")[0], _SOA_LABELS["en"])
+
+
+def soa_columns(lang: str | None, include_controls: bool = True) -> list[str]:
+    """Headers of `soa_rows`, known even when there is no row."""
+    labels = soa_labels(lang)
+    keys = ["ref_id", "name", "applicable", "justification"]
+    return [labels[k] for k in keys + (["controls"] if include_controls else [])]
+
+
+def _soa_title(item: dict) -> str:
+    return "\n".join(filter(None, [item.get("name"), item.get("description")]))
+
+
+def _soa_control(control: dict, labels: dict) -> str:
+    title = " ".join(filter(None, [control.get("ref_id"), control["name"]]))
+    status = labels.get(control.get("status"))
+    return f"{title} ({status})" if status else title
+
+
+def soa_rows(tree: dict, lang: str = "en", include_controls: bool = True) -> list[dict]:
     """Flatten an `enrich_tree_for_soa` tree into one row per assessable requirement,
-    in tree order, with headers in `lang` (falls back to English)."""
-    labels = _SOA_LABELS.get((lang or "en").split("-")[0], _SOA_LABELS["en"])
+    in tree order, with the columns of the SoA page (SoaTreeSection.svelte) and headers
+    in `lang` (falls back to English).
+    Values are raw: escape them with `escape_excel_formula` for spreadsheet formats."""
+    labels = soa_labels(lang)
     rows = []
 
     def walk(node):
         if node.get("assessable") and node.get("ra_id"):
+            applicable = not (
+                node.get("result") == "not_applicable" or node.get("selected") is False
+            )
             row = {
                 labels["ref_id"]: node.get("ref_id") or "",
-                labels["name"]: node.get("name") or node.get("description") or "",
-                # Same rule as the SoA page (SoaTreeSection.svelte)
-                labels["applicable"]: labels.get(
-                    False
-                    if node.get("result") == "not_applicable"
-                    else node.get("selected"),
-                    "",
-                ),
+                labels["name"]: _soa_title(node),
+                labels["applicable"]: labels[applicable],
                 labels["justification"]: node.get("observation") or "",
-                labels["result"]: labels.get(
-                    node.get("result"), node.get("result") or ""
-                ),
-                labels["controls"]: "\n".join(
-                    f"{c['ref_id'] + ' ' if c['ref_id'] else ''}{c['name']} ({labels.get(c['status'], c['status'])})"
-                    for c in node.get("applied_controls") or []
-                ),
-                labels["risks"]: "\n".join(
-                    rs["name"] for rs in node.get("risk_scenarios") or []
-                ),
             }
-            # user-editable text: a leading = + - @ must not become a formula
-            rows.append({k: escape_excel_formula(v) for k, v in row.items()})
+            if include_controls:
+                row[labels["controls"]] = "\n".join(
+                    _soa_control(c, labels) for c in node.get("applied_controls") or []
+                )
+            rows.append(row)
         for child in node.get("children", {}).values():
             walk(child)
 
     for node in tree.values():
         walk(node)
     return rows
+
+
+def soa_additional_rows(controls: list[dict], lang: str = "en") -> list[dict]:
+    """The "Additional controls" table of the SoA page, one row per control."""
+    labels = soa_labels(lang)
+    return [
+        {
+            labels["ref_id"]: (c["reference_control"] or {}).get("ref_id") or "",
+            labels["name"]: _soa_title(c["reference_control"] or {}),
+            labels["justification"]: c["observation"],
+            labels["coverage"]: len(c["risk_scenarios"]),
+            labels["controls"]: _soa_control(c, labels),
+        }
+        for c in controls
+    ]
+
+
+def soa_markdown(
+    rows: list[dict],
+    title: str,
+    metadata: dict[str, str],
+    sections: dict[str, list[dict]] | None = None,
+) -> str:
+    """Render `soa_rows` output as a Markdown document: a title, a metadata list
+    and a GFM table (pipes escaped, line breaks as <br>), then one titled table per
+    non-empty section."""
+
+    def cell(value) -> str:
+        return "<br>".join(
+            str(value).replace("\\", "\\\\").replace("|", "\\|").splitlines()
+        )
+
+    def table(rows: list[dict]) -> list[str]:
+        if not rows:
+            return []
+        headers = list(rows[0])
+        return [
+            "",
+            "| " + " | ".join(headers) + " |",
+            "|" + "---|" * len(headers),
+            *("| " + " | ".join(cell(r[h]) for h in headers) + " |" for r in rows),
+        ]
+
+    lines = [f"# {title}", ""]
+    lines += [f"- **{k}**: {v}" for k, v in metadata.items() if v]
+    lines += table(rows)
+    for heading, section_rows in (sections or {}).items():
+        if section_rows:
+            lines += ["", f"## {heading}", *table(section_rows)]
+    return "\n".join(lines) + "\n"
 
 
 def enrich_tree_for_soa(
@@ -1703,6 +1736,7 @@ def get_metrics(user: User, folder_id):
         "assignments__actor__in",
     )
     from core.utils import get_respondent_scoped_folder_ids
+    from metrology.models import MetricInstance
     from privacy.models import RightRequest
     from tprm.models import Contract, EntityAssessment
 
@@ -1770,7 +1804,7 @@ def get_metrics(user: User, folder_id):
                 status__in=["in_progress", "in_review", "done"]
             ).count(),
             "evidences": viewable_evidences.count(),
-            "expired_evidences": viewable_evidences.filter(status="expired").count(),
+            "expired_evidences": expired_evidences(viewable_evidences).count(),
             "expiring_evidences": viewable_evidences.filter(
                 expiry_date__gte=today, expiry_date__lte=soon
             )
@@ -1837,6 +1871,11 @@ def get_metrics(user: User, folder_id):
             "right_requests_due": viewable_items(RightRequest, folder_id)
             .filter(due_date__lte=today + timedelta(days=7))
             .exclude(status="done")
+            .count(),
+        },
+        "metrology": {
+            "stale_metrics": viewable_items(MetricInstance, folder_id)
+            .filter(status=MetricInstance.Status.STALE)
             .count(),
         },
         "csf_functions": csf_functions(user, folder_id),
@@ -1927,6 +1966,11 @@ def get_summary_trends(user: User):
             if value is not None:
                 series[key].append([day.isoformat(), value])
     return series
+
+
+def expired_evidences(evidences):
+    """Marked expired, or past their expiry date before the nightly job marks them."""
+    return evidences.filter(Q(status="expired") | Q(expiry_date__lt=date.today()))
 
 
 def overdue_task_templates(templates):
