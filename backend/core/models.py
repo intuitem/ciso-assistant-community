@@ -4547,8 +4547,13 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
 
     @property
     def safe_display_str(self):
-        fallback_ref = ":".join(self.urn.split(":")[5:])
-        return self.display_short if self.display_short else fallback_ref
+        if self.display_short:
+            return self.display_short
+        description = self.get_description_translated
+        description = description.strip() if isinstance(description, str) else ""
+        if description:
+            return description if len(description) <= 80 else f"{description[:79]}…"
+        return ":".join(self.urn.split(":")[5:])
 
     @property
     def get_typical_evidence_translated(self) -> str:
