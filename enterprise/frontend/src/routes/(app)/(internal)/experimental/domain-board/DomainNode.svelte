@@ -13,8 +13,11 @@
 			subtreeContentCount: number;
 			deletable: boolean;
 			stagedForDelete: boolean;
+			viewable: boolean;
 			movable: boolean;
 			canReceive: boolean;
+			/** may go to the top level: not there yet, and the user may add domains there */
+			canDetach: boolean;
 			isRoot: boolean;
 			staged: boolean;
 			orientation: 'horizontal' | 'vertical';
@@ -178,7 +181,9 @@
 				></i>
 			{/if}
 			{#if locked && !data.isRoot}
-				<i class="fa-solid fa-lock text-[8px] text-surface-400" title="You can't move this domain"
+				<i
+					class="fa-solid fa-lock text-[8px] text-surface-400"
+					title={data.viewable ? "You can't move this domain" : "You can't view this domain"}
 				></i>
 			{/if}
 		</div>
@@ -226,7 +231,7 @@
 					<i class="fa-solid fa-plus text-[8px]"></i>
 				</button>
 			{/if}
-			{#if !locked}
+			{#if data.canDetach}
 				<button
 					type="button"
 					aria-label="Move to top level"
@@ -270,7 +275,7 @@
 					<i class="fa-solid fa-trash text-[8px]"></i>
 				</button>
 			{/if}
-			{#if !data.isRoot}
+			{#if !data.isRoot && data.viewable}
 				<a
 					href="/folders/{id}"
 					target="_blank"
@@ -290,11 +295,15 @@
 	<Handle
 		type="target"
 		position={targetSide}
-		class="!h-3 !w-3 !border-2 !border-surface-600 !bg-surface-50-950"
+		isConnectable={!locked}
+		class="!h-3 !w-3 !border-2 !border-surface-600 !bg-surface-50-950 {locked ? '!opacity-0' : ''}"
 	/>
 	<Handle
 		type="source"
 		position={sourceSide}
-		class="!h-3 !w-3 !border-2 !border-surface-600 !bg-surface-50-950"
+		isConnectable={data.canReceive}
+		class="!h-3 !w-3 !border-2 !border-surface-600 !bg-surface-50-950 {data.canReceive
+			? ''
+			: '!opacity-0'}"
 	/>
 </div>

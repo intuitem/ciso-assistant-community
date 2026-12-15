@@ -25,6 +25,8 @@ export interface DomainNode {
 	contentCount: number;
 	/** objects held by this domain and everything under it */
 	subtreeContentCount: number;
+	/** false for a domain only drawn to connect the ones the user can view */
+	viewable: boolean;
 	/** user holds change_folder here, so this node may be moved */
 	movable: boolean;
 	/** user holds add_folder here, so this node may become someone's parent */
@@ -62,6 +64,7 @@ export function flattenTree(
 
 	const visit = (node: OrgTreeNode, parentId: string | null, depth: number) => {
 		const children = node.children ?? [];
+		const viewable = node.viewable !== false;
 		byId.set(node.uuid, {
 			id: node.uuid,
 			name: node.name,
@@ -72,8 +75,10 @@ export function flattenTree(
 			descendantCount: 0,
 			contentCount: node.content_count ?? 0,
 			subtreeContentCount: 0,
-			movable: movableIds.has(node.uuid),
-			canReceive: receivingIds.has(node.uuid)
+			viewable,
+			// The server treats a domain the user cannot view as missing.
+			movable: viewable && movableIds.has(node.uuid),
+			canReceive: viewable && receivingIds.has(node.uuid)
 		});
 		childrenOf.set(
 			node.uuid,
@@ -290,14 +295,15 @@ export interface StoredDraft {
 	deletes: string[];
 }
 
-const DRAFT_KEY = 'domainBoard:draft';
+// Per user: on a shared browser, the next one must not inherit the proposal.
+const draftKey = (userId: string) => `domainBoard:draft:${userId}`;
 
 /** A draft is a list of moves, never a tree snapshot: a snapshot would clobber or
  * conflict with concurrent changes to branches the draft never touched. */
-export function loadDraft(): StoredDraft {
+export function loadDraft(userId: string): StoredDraft {
 	if (!browser) return { moves: {}, baseline: {}, deletes: [] };
 	try {
-		const raw = localStorage.getItem(DRAFT_KEY);
+		const raw = localStorage.getItem(draftKey(userId));
 		if (!raw) return { moves: {}, baseline: {}, deletes: [] };
 		const parsed = JSON.parse(raw);
 		return {
@@ -310,22 +316,37 @@ export function loadDraft(): StoredDraft {
 	}
 }
 
-export function saveDraft(draft: StoredDraft): void {
+export function saveDraft(userId: string, draft: StoredDraft): void {
 	if (!browser) return;
 	try {
-		localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+		localStorage.setItem(draftKey(userId), JSON.stringify(draft));
 	} catch {
 		// ignore quota errors
 	}
 }
 
-export function clearDraft(): void {
+export function clearDraft(userId: string): void {
 	if (!browser) return;
 	try {
-		localStorage.removeItem(DRAFT_KEY);
+		localStorage.removeItem(draftKey(userId));
 	} catch {
 		// ignore
 	}
+}
+
+/** What still holds of a stored draft: the tree or the user's rights may have changed
+ * since, and the server refuses the whole batch for one stale entry. */
+export function pruneDraft(tree: FlatTree, draft: StoredDraft): StoredDraft {
+	const moves: Draft = {};
+	const baseline: DraftBaseline = {};
+	for (const [id, target] of Object.entries(draft.moves)) {
+		const node = tree.byId.get(id);
+		if (!node?.movable || !tree.byId.get(target)?.canReceive) continue;
+		if (node.parentId !== draft.baseline[id]) continue;
+		moves[id] = target;
+		baseline[id] = node.parentId;
+	}
+	return { moves, baseline, deletes: draft.deletes.filter((id) => tree.byId.get(id)?.viewable) };
 }
 
 /** Overlay staged moves so a proposal renders through the same path as reality.
@@ -411,11 +432,11 @@ export function applyDraftToTree(tree: FlatTree, moves: Draft): FlatTree {
 export type DeleteDraft = string[];
 
 /** Read from the DRAFTED tree on purpose: staging children out makes a domain
- * deletable. Only decides the affordance; the server re-checks at apply time. */
+ * deletable. Says nothing of the user's right to delete it. */
 export function isDeletableLeaf(tree: FlatTree, id: string): boolean {
 	const node = tree.byId.get(id);
 	if (!node || node.parentId === null) return false;
-	if (node.contentType !== 'DO' || !node.movable) return false;
+	if (node.contentType !== 'DO' || !node.viewable) return false;
 	if ((tree.childrenOf.get(id) ?? []).length > 0) return false;
 	return node.contentCount === 0;
 }

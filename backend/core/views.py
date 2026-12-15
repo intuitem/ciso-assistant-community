@@ -5746,9 +5746,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             duplicate_risk_assessment.save()
             return Response(
                 {
-                    "results": RiskAssessmentReadSerializer(
-                        duplicate_risk_assessment
-                    ).data
+                    "results": self._mask_related_objects(
+                        RiskAssessmentReadSerializer(duplicate_risk_assessment)
+                    )
                 }
             )
 
@@ -7600,8 +7600,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                     }
                 )
         color_cycle = cycle(COLORS_PALETTE)
-        for domain in Folder.objects.all():
-            colorMap[domain.name] = next(color_cycle)
+        # Only the domains of the controls shown.
+        for domain in sorted({entry["domain"] for entry in entries}):
+            colorMap[domain] = next(color_cycle)
         return Response({"entries": entries, "colorMap": colorMap})
 
     @action(
@@ -7661,7 +7662,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             duplicate_applied_control.save()
 
         return Response(
-            {"results": AppliedControlReadSerializer(duplicate_applied_control).data}
+            {
+                "results": self._mask_related_objects(
+                    AppliedControlReadSerializer(duplicate_applied_control)
+                )
+            }
         )
 
     @action(detail=False, methods=["get"])
@@ -10800,6 +10805,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             if folder is None:
                 conflicts.append({"folder": folder_id, "reason": "folderGone"})
                 continue
+            if folder.content_type == Folder.ContentType.ROOT:
+                conflicts.append({"folder": folder_id, "reason": "cannotMoveRoot"})
+                continue
             if target is None:
                 conflicts.append({"folder": folder_id, "reason": "targetGone"})
                 continue
@@ -10899,10 +10907,58 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
+        # The auto-provisioned groups go with the folder, and with them the access of
+        # whoever is in them.
+        if (
+            UserGroup.objects.filter(folder=folder)
+            .filter(Q(user__isnull=False) | Q(idp_groups__isnull=False))
+            .exists()
+        ):
+            return "hasMembers"
         return None
+
+    def _authorize_reorganisation(self, planned, planned_deletes):
+        """Check every right on the tree as it stands, before anything moves.
+
+        Rights are inherited through the tree, so checking a folder once part of the
+        plan is applied would answer for a position the user was never granted.
+        """
+        serializer = self.get_serializer_class(action="partial_update")(
+            context=self.get_serializer_context()
+        )
+        for folder, target, _ in planned:
+            serializer._check_object_perm(folder, "change")
+            serializer._check_object_perm(folder, "add", folder=target)
+        for folder in planned_deletes:
+            serializer._check_object_perm(folder, "delete")
+
+    @staticmethod
+    def _parents_first(planned):
+        """Order the moves by depth in the final tree.
+
+        Each folder then lands under a chain already in its final place, so a valid
+        arrangement (swapping a parent and its child) never goes through a cycle.
+        """
+        parents = dict(Folder.objects.values_list("id", "parent_folder_id"))
+        parents.update({folder.id: target.id for folder, target, _ in planned})
+
+        def depth(folder_id):
+            hops = 0
+            while (folder_id := parents.get(folder_id)) is not None:
+                hops += 1
+                if hops > len(parents):
+                    raise DRFValidationError(
+                        {"parent_folder": ["errorFolderGraphMustNotContainCycles"]}
+                    )
+            return hops
+
+        return sorted(planned, key=lambda move: depth(move[0].id))
 
     def _apply_reorganisation(self, planned, planned_deletes):
         with transaction.atomic():
+            # First, as in Folder.save(): the shape checked below must be the one the
+            # moves are applied to, and the same lock order rules out a deadlock.
+            Folder._lock_folder_tree()
             # The plan was built outside this transaction, so re-read every row it
             # touches under lock: a concurrent move or delete may have invalidated it,
             # and the stale instances would write back their whole pre-read state.
@@ -10949,20 +11005,18 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             planned = [(fresh[f.id], fresh[t.id], e) for f, t, e in planned]
             planned_deletes = [fresh[f.id] for f in planned_deletes]
 
-            # Park every mover at the root first: a valid final arrangement can pass
-            # through an intermediate cycle (swapping two subtrees). Bare save, since
-            # going via the serializer would demand add permission on the root.
-            root = Folder.get_root_folder()
-            for folder, _, _ in planned:
-                folder.parent_folder = root
-                folder.save()
+            self._authorize_reorganisation(planned, planned_deletes)
 
-            for folder, target, _ in planned:
+            # Without the request the serializer skips its permission checks, done
+            # above; it still applies the edition's nesting policy.
+            context = self.get_serializer_context()
+            context.pop("request")
+            for folder, target, _ in self._parents_first(planned):
                 serializer = self.get_serializer_class(action="partial_update")(
                     folder,
                     data={"parent_folder": str(target.id)},
                     partial=True,
-                    context=self.get_serializer_context(),
+                    context=context,
                 )
                 serializer.is_valid(raise_exception=True)
                 serializer.save()
@@ -18389,7 +18443,10 @@ class ComplianceAssessmentViewSet(
                 )
             )
         return Response(
-            AppliedControlReadSerializer(chain.from_iterable(controls), many=True).data,
+            self._mask_related_objects(
+                AppliedControlReadSerializer(chain.from_iterable(controls), many=True),
+                model=AppliedControl,
+            ),
             status=status.HTTP_200_OK,
         )
 
@@ -19387,7 +19444,9 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
             selected_reference_control_ids=selected_reference_control_ids,
         )
         return Response(
-            AppliedControlReadSerializer(controls, many=True).data,
+            self._mask_related_objects(
+                AppliedControlReadSerializer(controls, many=True), model=AppliedControl
+            ),
             status=status.HTTP_200_OK,
         )
 

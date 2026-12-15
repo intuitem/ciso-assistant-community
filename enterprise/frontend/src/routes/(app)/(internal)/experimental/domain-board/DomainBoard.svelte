@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setContext, tick, untrack } from 'svelte';
 	import { refreshAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		SvelteFlow,
 		useSvelteFlow,
@@ -31,6 +32,7 @@
 		loadInstructionsOpen,
 		saveInstructionsOpen,
 		loadDraft,
+		pruneDraft,
 		saveDraft,
 		clearDraft,
 		applyDraftToTree,
@@ -53,6 +55,7 @@
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import ApplyConfirmModal from './ApplyConfirmModal.svelte';
 	import { resolvedTheme } from '#lib/utils/theme.js';
+	import { canPerformAction } from '#lib/utils/access-control.js';
 
 	interface Props {
 		movableTree: OrgTreeNode | null;
@@ -71,12 +74,32 @@
 
 	// Everything downstream reads `tree`, so the overlay gives proposals the same
 	// layout, drop zones and cycle checks as reality — no second code path.
-	const stored = loadDraft();
+	const userId = page.data.user.id;
+	const stored = pruneDraft(
+		untrack(() => liveTree),
+		loadDraft(userId)
+	);
 	let draft = $state<Draft>(stored.moves);
 	let draftBaseline = $state<DraftBaseline>(stored.baseline);
 	let deleteDraft = $state<DeleteDraft>(stored.deletes ?? []);
 	const tree = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
 	const pendingCount = $derived(Object.keys(draft).length + deleteDraft.length);
+
+	const mayDelete = (folderId: string) =>
+		canPerformAction({
+			user: page.data.user,
+			action: 'delete',
+			model: 'folder',
+			domain: folderId
+		});
+	const canDelete = (folderId: string) => isDeletableLeaf(tree, folderId) && mayDelete(folderId);
+
+	// Nothing here the user may change: the board only shows the hierarchy.
+	const readOnly = $derived(
+		![...liveTree.byId.values()].some(
+			(node) => node.canReceive || (node.parentId !== null && (node.movable || mayDelete(node.id)))
+		)
+	);
 	let applying = $state(false);
 	let nodes = $state<Node[]>([]);
 	let edges = $state<Edge[]>([]);
@@ -151,10 +174,16 @@
 					collapsed: collapsed.has(node.id),
 					contentCount: node.contentCount,
 					subtreeContentCount: node.subtreeContentCount,
-					deletable: isDeletableLeaf(tree, node.id),
+					deletable: canDelete(node.id),
 					stagedForDelete: deleteDraft.includes(node.id),
+					viewable: node.viewable,
 					movable: node.movable,
 					canReceive: node.canReceive,
+					canDetach:
+						node.movable &&
+						node.parentId !== tree.rootId &&
+						!!tree.rootId &&
+						!!tree.byId.get(tree.rootId)?.canReceive,
 					isRoot: node.parentId === null,
 					staged: draft[node.id] !== undefined,
 					orientation
@@ -308,7 +337,7 @@
 	}
 
 	function persistDraft() {
-		saveDraft({ moves: draft, baseline: draftBaseline, deletes: deleteDraft });
+		saveDraft(userId, { moves: draft, baseline: draftBaseline, deletes: deleteDraft });
 	}
 
 	/** Only offered for an empty leaf of the DRAFTED tree, so emptying a domain by
@@ -317,7 +346,7 @@
 		if (busy) return;
 		const node = tree.byId.get(folderId);
 		if (!node) return;
-		if (!isDeletableLeaf(tree, folderId)) {
+		if (!canDelete(folderId)) {
 			toastStore.trigger({
 				message: `"${node.name}" still holds something. Only an empty domain with no sub-domains can be deleted here.`,
 				background: 'preset-tonal-warning'
@@ -354,7 +383,7 @@
 				draft = {};
 				draftBaseline = {};
 				deleteDraft = [];
-				clearDraft();
+				clearDraft(userId);
 			}
 		});
 	}
@@ -373,6 +402,15 @@
 			return `${child?.name ?? childId}${carried}:  ${from} → ${target?.name ?? parentId}`;
 		});
 	}
+
+	const CONFLICT_REASONS: Record<string, string> = {
+		folderGone: 'no longer there',
+		targetGone: 'its new parent is no longer there',
+		movedElsewhere: 'moved by someone else',
+		hasSubDomains: 'still has sub-domains',
+		notEmpty: 'still holds objects',
+		hasMembers: 'its user groups still have members'
+	};
 
 	async function postReorganize(moves: unknown[], deletes: string[]) {
 		const res = await fetch('/experimental/domain-board/reorganize', {
@@ -405,10 +443,13 @@
 			// Staleness, or a staged delete no longer targeting an empty leaf. Nothing
 			// was applied either way, so the draft is still good.
 			const detail = (body.conflicts ?? [])
-				.map((c: any) => `${c.name ?? c.folder} (${c.reason})`)
+				.map((c: any) => {
+					const name = c.name ?? liveTree.byId.get(c.folder)?.name ?? c.folder;
+					return `${name} (${CONFLICT_REASONS[c.reason] ?? c.reason})`;
+				})
 				.join(', ');
 			toastStore.trigger({
-				message: `Nothing applied — the tree changed since you drafted: ${detail}. Reload to see it as it stands.`,
+				message: `Nothing applied: ${detail}. Reload the page to see the tree as it stands.`,
 				background: 'preset-tonal-warning',
 				timeout: 14000
 			});
@@ -427,7 +468,7 @@
 		draft = {};
 		draftBaseline = {};
 		deleteDraft = [];
-		clearDraft();
+		clearDraft(userId);
 		const parts = [];
 		if (body.applied) parts.push(`${body.applied} move${body.applied === 1 ? '' : 's'}`);
 		if (body.deleted) parts.push(`${body.deleted} deletion${body.deleted === 1 ? '' : 's'}`);
@@ -671,6 +712,11 @@
 			<div
 				class="flex items-center gap-1 rounded-base border border-surface-300-700 bg-surface-100-900 p-1 shadow-sm"
 			>
+				{#if readOnly}
+					<span class="px-2 text-xs text-surface-600-400" data-testid="domain-board-read-only">
+						<i class="fa-solid fa-eye mr-1"></i>Read-only
+					</span>
+				{/if}
 				{#if pendingCount > 0}
 					<button
 						type="button"
@@ -745,43 +791,49 @@
 							Convention: arrow <span class="font-mono">A → B</span> means
 							<em>B is a sub-domain of A</em>.
 						</div>
-						<div
-							class="mb-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
-						>
-							<i class="fa-solid fa-flask mr-1"></i>Moves are staged, not saved. Rearrange freely,
-							then <span class="font-semibold">Apply</span> to write them in one go. The draft survives
-							a reload.
-						</div>
-						<div class="mt-1 mb-0.5 font-semibold text-surface-700-300">Move a domain</div>
-						<ul class="list-inside list-disc space-y-0.5">
-							<li>
-								Drag it onto another domain — or into the empty space just {childrenLie}, where its
-								sub-domains sit
-							</li>
-							<li>Click the ↰ icon to send it back up to the top level</li>
-						</ul>
-						<div class="mt-1.5 mb-0.5 font-semibold text-surface-700-300">Add a domain</div>
-						<ul class="list-inside list-disc space-y-0.5">
-							<li>Drag the handle on a domain's {sourceEdge} edge onto empty canvas</li>
-							<li>
-								Or hover it and click the <span class="font-semibold">＋</span> badge
-							</li>
-						</ul>
+						{#if !readOnly}
+							<div
+								class="mb-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
+							>
+								<i class="fa-solid fa-flask mr-1"></i>Moves are staged, not saved. Rearrange freely,
+								then <span class="font-semibold">Apply</span> to write them in one go. The draft survives
+								a reload.
+							</div>
+							<div class="mt-1 mb-0.5 font-semibold text-surface-700-300">Move a domain</div>
+							<ul class="list-inside list-disc space-y-0.5">
+								<li>
+									Drag it onto another domain — or into the empty space just {childrenLie}, where
+									its sub-domains sit
+								</li>
+								<li>Click the ↰ icon to send it back up to the top level</li>
+							</ul>
+							<div class="mt-1.5 mb-0.5 font-semibold text-surface-700-300">Add a domain</div>
+							<ul class="list-inside list-disc space-y-0.5">
+								<li>Drag the handle on a domain's {sourceEdge} edge onto empty canvas</li>
+								<li>
+									Or hover it and click the <span class="font-semibold">＋</span> badge
+								</li>
+							</ul>
+						{/if}
 						<div class="mt-1.5 mb-0.5 font-semibold text-surface-700-300">Get around</div>
 						<ul class="list-inside list-disc space-y-0.5">
 							<li>
 								Click the <span class="font-mono">−</span>/<span class="font-mono">+</span> count to fold
 								or unfold a branch
 							</li>
-							<li>Double-click a name to rename it (renames save immediately)</li>
-							<li>Layout follows the hierarchy — a drag that isn't a move snaps back</li>
+							{#if !readOnly}
+								<li>Double-click a name to rename it (renames save immediately)</li>
+								<li>Layout follows the hierarchy — a drag that isn't a move snaps back</li>
+							{/if}
 						</ul>
-						<div
-							class="mt-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
-						>
-							<i class="fa-solid fa-triangle-exclamation mr-1"></i>Moving a domain changes who can
-							see its contents — role assignments follow the tree.
-						</div>
+						{#if !readOnly}
+							<div
+								class="mt-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
+							>
+								<i class="fa-solid fa-triangle-exclamation mr-1"></i>Moving a domain changes who can
+								see its contents — role assignments follow the tree.
+							</div>
+						{/if}
 					</div>
 				{/if}
 			</div>

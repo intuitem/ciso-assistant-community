@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { flattenTree, isDeletableLeaf, pruneDraft, type OrgTreeNode } from './tree';
+
+// root -> hidden -> x, root -> b
+const orgTree = (writable: string[]): OrgTreeNode => {
+	const node = (uuid: string, name: string, extra: Partial<OrgTreeNode> = {}): OrgTreeNode => ({
+		uuid,
+		name,
+		content_type: 'DO',
+		viewable: true,
+		writable: writable.includes(uuid),
+		...extra
+	});
+	return node('root', 'Global', {
+		content_type: 'GL',
+		children: [
+			node('hidden', 'Hidden', { viewable: false, children: [node('x', 'X')] }),
+			node('b', 'B', { content_count: 0 })
+		]
+	});
+};
+
+describe('flattenTree', () => {
+	it('offers nothing on a domain the user cannot view', () => {
+		const all = orgTree(['root', 'hidden', 'x', 'b']);
+		const { byId } = flattenTree(all, all);
+		expect(byId.get('hidden')).toMatchObject({
+			name: 'Hidden',
+			viewable: false,
+			movable: false,
+			canReceive: false
+		});
+		expect(byId.get('x')).toMatchObject({ name: 'X', movable: true, canReceive: true });
+	});
+
+	it('leaves a reader with nothing to change', () => {
+		const { byId } = flattenTree(orgTree([]), orgTree([]));
+		expect([...byId.values()].some((n) => n.movable || n.canReceive)).toBe(false);
+	});
+});
+
+describe('pruneDraft', () => {
+	const all = orgTree(['root', 'hidden', 'x', 'b']);
+	const tree = flattenTree(all, all);
+	const draft = (moves: Record<string, string>, baseline: Record<string, string | null>) => ({
+		moves,
+		baseline,
+		deletes: []
+	});
+
+	it('keeps a move that still holds', () => {
+		const kept = draft({ x: 'b' }, { x: 'hidden' });
+		expect(pruneDraft(tree, kept)).toEqual(kept);
+	});
+
+	it('drops a move whose domain was moved by someone else since', () => {
+		expect(pruneDraft(tree, draft({ x: 'b' }, { x: 'root' })).moves).toEqual({});
+	});
+
+	it('drops a move the user may no longer make', () => {
+		const readOnly = flattenTree(orgTree([]), orgTree([]));
+		expect(pruneDraft(readOnly, draft({ x: 'b' }, { x: 'hidden' })).moves).toEqual({});
+	});
+
+	it('drops deletions of domains that are gone', () => {
+		expect(pruneDraft(tree, { moves: {}, baseline: {}, deletes: ['b', 'gone'] }).deletes).toEqual([
+			'b'
+		]);
+	});
+});
+
+it('never offers to delete a domain the user cannot view', () => {
+	const tree = flattenTree(orgTree([]), orgTree([]));
+	tree.childrenOf.set('hidden', []);
+	expect(isDeletableLeaf(tree, 'hidden')).toBe(false);
+	expect(isDeletableLeaf(tree, 'b')).toBe(true);
+});
