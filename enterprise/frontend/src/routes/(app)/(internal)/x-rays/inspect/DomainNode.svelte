@@ -7,7 +7,7 @@
 		id: string;
 		data: {
 			label: string;
-			contentType: 'GL' | 'DO' | 'EN' | 'PE';
+			contentType: 'GL' | 'DO' | 'EN' | 'PE' | 'PERIMETER';
 			childCount: number;
 			descendantCount: number;
 			collapsed: boolean;
@@ -67,6 +67,12 @@
 			badge: 'bg-primary-50-950 text-primary-700-300 border-primary-200-800'
 		},
 		PE: {
+			label: m.PERSONAL,
+			accent: 'bg-surface-400',
+			border: 'border-surface-300',
+			badge: 'bg-surface-100-900 text-surface-700-300 border-surface-200-800'
+		},
+		PERIMETER: {
 			label: m.perimeter,
 			accent: 'bg-teal-500',
 			border: 'border-teal-500',
@@ -74,9 +80,9 @@
 		},
 		EN: {
 			label: m.enclave,
-			accent: 'bg-surface-400',
-			border: 'border-surface-300',
-			badge: 'bg-surface-100-900 text-surface-700-300 border-surface-200-800'
+			accent: 'bg-fuchsia-500',
+			border: 'border-dashed border-fuchsia-500',
+			badge: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/30'
 		}
 	};
 	const type = $derived(TYPES[data.isRoot ? 'GL' : data.contentType] ?? TYPES.DO);
@@ -298,7 +304,7 @@
 			{/if}
 			{#if !data.isRoot && data.viewable}
 				<a
-					href="/{data.contentType === 'PE' ? 'perimeters' : 'folders'}/{id}"
+					href="/{data.contentType === 'PERIMETER' ? 'perimeters' : 'folders'}/{id}"
 					target="_blank"
 					rel="noopener"
 					aria-label={m.openFile()}

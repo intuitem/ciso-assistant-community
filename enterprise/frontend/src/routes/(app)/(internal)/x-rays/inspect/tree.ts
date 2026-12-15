@@ -3,7 +3,7 @@ import { browser } from '$app/env';
 export interface OrgTreeNode {
 	name: string;
 	uuid: string;
-	// RAW code ('GL'|'DO'|'EN'), or 'PE' for a perimeter. FolderReadSerializer returns a TRANSLATED label
+	// RAW code ('GL'|'DO'|'EN'|'PE' for a personal folder), or 'PERIMETER'. FolderReadSerializer returns a TRANSLATED label
 	// instead, so never source this from the list endpoint.
 	content_type?: string;
 	viewable?: boolean;
@@ -75,7 +75,8 @@ export function flattenTree(
 		const all = node.children ?? [];
 		const children = all.filter(
 			(c) =>
-				(shown.perimeters || c.content_type !== 'PE') && (shown.enclaves || c.content_type !== 'EN')
+				(shown.perimeters || c.content_type !== 'PERIMETER') &&
+				(shown.enclaves || c.content_type !== 'EN')
 		);
 		const contentType = node.content_type ?? 'DO';
 		const isDomain = contentType === 'DO' || contentType === 'GL';
@@ -148,7 +149,7 @@ function axes(orientation: Orientation) {
 }
 
 function sortedChildren(tree: FlatTree, id: string): string[] {
-	const isPerimeter = (child: string) => Number(tree.byId.get(child)?.contentType === 'PE');
+	const isPerimeter = (child: string) => Number(tree.byId.get(child)?.contentType === 'PERIMETER');
 	return [...(tree.childrenOf.get(id) ?? [])].sort(
 		(a, b) =>
 			isPerimeter(a) - isPerimeter(b) ||

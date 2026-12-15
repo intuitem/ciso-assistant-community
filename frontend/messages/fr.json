@@ -2546,6 +2546,7 @@
 	"selectAudit": "Sélectionner un audit",
 	"errorAssetGraphMustNotContainCycles": "Le graphe des actifs ne doit pas contenir de boucles.",
 	"errorFolderGraphMustNotContainCycles": "Le graphe des domaines ne doit pas contenir de boucles.",
+	"domainCannotBeInEnclave": "Un domaine ne peut pas être placé dans un espace tiers.",
 	"subDomainsRequirePro": "Les sous-domaines sont disponibles dans l'édition PRO. Les domaines sont ici créés au premier niveau.",
 	"documentVersion": "Version du document",
 	"relationsGraph": "Graphe des relations",

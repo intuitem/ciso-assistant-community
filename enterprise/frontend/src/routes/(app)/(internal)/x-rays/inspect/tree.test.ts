@@ -110,7 +110,7 @@ it('keeps perimeters and workspaces fixed, and a domain holding a hidden one und
 				name: 'A',
 				content_type: 'DO',
 				children: [
-					{ uuid: 'per', name: 'per', content_type: 'PE' },
+					{ uuid: 'per', name: 'per', content_type: 'PERIMETER' },
 					{ uuid: 'en', name: 'en', content_type: 'EN' }
 				]
 			}

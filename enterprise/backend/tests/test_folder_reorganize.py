@@ -179,6 +179,32 @@ class TestReorganizeRights:
         assert _parent_id(enclave) == tree["a"].id
         assert _parent_id(tree["q"]) == tree["root"].id
 
+    def test_no_domain_goes_under_an_enclave(self, tree, admin_client):
+        enclave = Folder.objects.create(
+            name="E",
+            parent_folder=tree["a"],
+            content_type=Folder.ContentType.ENCLAVE,
+        )
+        for response in (
+            admin_client.patch(
+                f"/api/folders/{tree['x'].id}/", {"parent_folder": str(enclave.id)}
+            ),
+            admin_client.post(
+                "/api/folders/", {"name": "new", "parent_folder": str(enclave.id)}
+            ),
+        ):
+            assert response.status_code == 400
+            assert response.json() == {"parent_folder": ["domainCannotBeInEnclave"]}
+        # One already there stays editable, and can be moved out.
+        Folder.objects.filter(pk=tree["x"].pk).update(parent_folder=enclave)
+        for parent in (enclave, tree["a"]):
+            response = admin_client.patch(
+                f"/api/folders/{tree['x'].id}/",
+                {"name": "renamed", "parent_folder": str(parent.id)},
+            )
+            assert response.status_code == 200, response.content
+            assert _parent_id(tree["x"]) == parent.id
+
     def test_a_domain_whose_groups_have_members_is_not_empty(self, tree, admin_client):
         """Its groups would go with it, and its members' access with them."""
         _client(tree["b"])
@@ -222,7 +248,7 @@ class TestOtherDomains:
                 (node,) = node["children"]
             return [(c["content_type"], c["uuid"]) for c in node.get("children") or []]
 
-        assert listed() == [("PE", str(perimeter.id))]
+        assert listed() == [("PERIMETER", str(perimeter.id))]
         Role.objects.get(name="BI-RL-AUD").permissions.remove(
             *Role.objects.get(name="BI-RL-AUD").permissions.filter(
                 codename="view_perimeter"
