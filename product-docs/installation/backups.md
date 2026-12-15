@@ -37,61 +37,60 @@ A database backup without its attachments gives evidence records with broken fil
 
 ### Backup methods
 
-Pick the method that matches your deployment. They can be combined.
+Back up at the storage level: the database with its native tooling, and the attachments as files. Pick the method that matches your deployment.
 
-#### Option 1: `clica` full backup (recommended)
-
-The `clica` CLI shipped under [`cli/`](https://github.com/intuitem/ciso-assistant-community/tree/main/cli) exports the database **and** all attachments through the API, with SHA-256 checks. It works the same on SQLite and PostgreSQL, and on any deployment method.
-
-```bash
-uv run clica.py backup-full --dest-dir ./backups/$(date +%F)
-```
-
-It requires a Personal Access Token with the backup permission, set in `.clica.env`. Schedule it with cron or a CI job, then copy the output folder offsite.
-
-To restore, on an instance running the same version:
-
-```bash
-uv run clica.py restore-full --src-dir ./backups/2026-12-15
-```
-
-See `cli/README.md` for setup details.
-
-#### Option 2: back up the `db/` folder (Docker Compose with SQLite)
+#### Docker Compose with SQLite
 
 The safest way is a short stop:
 
 ```bash
 docker compose stop backend huey
-tar czf ciso-assistant-$(date +%F).tar.gz db/
+tar czf ciso-assistant-$(date +%F).tar.gz db/ || echo "ERROR: backup archive failed" >&2
 docker compose start backend huey
 ```
+
+In a scheduled job, make the job fail when `tar` fails, even though the services restart.
 
 Without downtime, take a consistent SQLite copy from the host, then archive the attachments:
 
 ```bash
+mkdir -p backup
 sqlite3 db/ciso-assistant.sqlite3 ".backup 'backup/ciso-assistant.sqlite3'"
 tar czf backup/attachments-$(date +%F).tar.gz db/attachments/
 ```
+
+{% hint style="warning" %}
+The database and the attachments are copied at two different moments. A file deleted in between can be missing from the archive. For a fully consistent copy without downtime, use a filesystem or VM snapshot that covers the whole `db/` folder.
+{% endhint %}
 
 {% hint style="danger" %}
 Do not `cp` the SQLite file while the stack is running. You may get a corrupted or incomplete copy.
 {% endhint %}
 
-To restore, stop the stack, put the `db/` folder back in place with the right ownership (`1001:1001` by default), and start the stack with the same image tag.
+To restore, stop the stack, then:
 
-#### Option 3: PostgreSQL and object storage
+* from a `db/` archive: extract it in place of the `db/` folder;
+* from the online copy: copy `ciso-assistant.sqlite3` to `db/ciso-assistant.sqlite3`, and extract the attachments archive so its content lands in `db/attachments/`.
+
+Set the ownership back (`1001:1001` by default), then start the stack with the same image tag.
+
+#### PostgreSQL and object storage
 
 When the database runs on PostgreSQL:
 
 * Use `pg_dump` for logical backups, or your platform's native tooling (managed PostgreSQL snapshots, point-in-time recovery, pgBackRest, Barman).
 * Back up the attachments separately: the `db/attachments/` volume, or the S3 / Azure Blob bucket with versioning and a lifecycle policy enabled.
+* Run both at the same time, ideally in a low-activity window. Bucket versioning lets you recover a file deleted between the two copies.
 
 ```bash
 pg_dump -h <DB_HOST> -U <POSTGRES_USER> -Fc <POSTGRES_NAME> > ciso-assistant-$(date +%F).dump
 ```
 
-#### Option 4: Kubernetes (Helm)
+#### Kubernetes (Helm)
+
+{% hint style="warning" %}
+The chart defaults to SQLite without persistence: data is lost when the pod restarts and there is nothing to back up. For production, use PostgreSQL (`backend.config.databaseType: externalPgsql`) or enable `backend.persistence.sqlite`.
+{% endhint %}
 
 * Back up the PostgreSQL database as described above.
 * Snapshot the backend persistent volumes (local storage and, if enabled, SQLite), for example with Velero or your CSI snapshot class.
@@ -99,7 +98,11 @@ pg_dump -h <DB_HOST> -U <POSTGRES_USER> -Fc <POSTGRES_NAME> > ciso-assistant-$(d
 
 #### Manual export from the UI
 
-**Extra > Backup & restore > Export database** downloads a `.bak` file. It is handy for a one-off export, but it does **not** include attachments and cannot be scheduled. Do not rely on it as your only backup.
+**Extra > Backup & restore > Export database** downloads a `.bak` file. It is handy for a one-off export or a database engine migration, but it is not a backup:
+
+* it does not include attachments;
+* it excludes the audit log, SSO settings and API tokens;
+* it cannot be scheduled.
 
 ### Before an upgrade
 
@@ -126,6 +129,5 @@ The reference documents are the [Service Level Objectives](https://intuitem.com/
 
 You can still keep your own copies, for example for reversibility or internal policy:
 
-* **Extra > Backup & restore > Export database** for a database export (without attachments).
-* `clica backup-full` with a Personal Access Token for a full export including attachments, if API access is available on your instance.
+* **Extra > Backup & restore > Export database** for a database export (without attachments, audit log or SSO settings).
 * [Domain export/import](../features/domain-export-import.md) to export a single domain.
