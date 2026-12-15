@@ -2725,6 +2725,8 @@ def get_folder_content(
             content.append(
                 {
                     "name": p["name"],
+                    "uuid": p["id"],
+                    "content_type": "PERIMETER",  # "PE" is a personal folder
                     "symbol": "circle",
                     "symbolSize": 10,
                     "itemStyle": {"color": "#222436"},
