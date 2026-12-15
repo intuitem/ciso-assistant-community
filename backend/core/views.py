@@ -13514,13 +13514,22 @@ class EvidenceViewSet(BaseModelViewSet):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        # A value that is not a boolean is refused, not read as "replace".
+        try:
+            new_revision = serializers.BooleanField().to_internal_value(
+                data.get("new_revision", False)
+            )
+        except serializers.ValidationError:
+            return Response(
+                {"new_revision": "Must be a boolean."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # A revision always exists once a token is issued (see evidence_upload_state).
         # Locked, so parallel requests do not each create a first revision and
         # invalidate each other's URL.
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
             revision = latest_or_new_revision(evidence)
-            new_revision = str(data.get("new_revision")).lower() == "true"
             if (
                 new_revision
                 and revision_in_use(revision)
@@ -14120,17 +14129,19 @@ EVIDENCE_UPLOAD_MAX_AGE = 15 * 60
 
 def evidence_upload_state(evidence) -> str:
     """Fingerprint of the evidence's revisions, carried by the upload token, which
-    is accepted only while the fingerprint still matches. Built from every
-    revision's id and `updated_at`.
+    is accepted only while the fingerprint still matches. Built from the
+    evidence's `updated_at` and every revision's id and `updated_at`.
 
-    Single use: an upload saves an existing revision (the issuer makes sure one
-    exists), moving its `updated_at` forward. Nothing brings that revision back
-    to its earlier `updated_at`, and deleting it removes its id, so a used token
-    never matches again. A change that is undone before any upload (a revision
-    created then deleted) can bring the fingerprint back, which only lets the
-    still-unused token be used once, as issued."""
+    Single use: an upload either saves an existing revision (the issuer makes
+    sure one exists), moving its `updated_at` forward, or adds a revision, which
+    saves the evidence and moves its `updated_at` forward. Nothing brings either
+    back to its earlier value, and deleting a revision removes its id, so a used
+    token never matches again. Editing the evidence also voids an unused token.
+    A revision created then deleted before any upload can bring the fingerprint
+    back, which only lets the still-unused token be used once, as issued."""
     rows = evidence.revisions.order_by("id").values_list("id", "updated_at")
-    raw = ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
+    raw = evidence.updated_at.isoformat() + "|"
+    raw += ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -14316,9 +14327,9 @@ class EvidenceTokenUploadView(APIView):
                         context={"request": request},
                     )
                     serializer.is_valid(raise_exception=True)
+                    # Saves the evidence too, which keeps the token used even
+                    # if the new revision is deleted.
                     serializer.save()
-                    # Keeps the token used even if the new revision is deleted.
-                    revision.save(update_fields=["updated_at"])
                 else:
                     refused = attach_file_to_revision(revision, upload, user)
                     if refused is not None:

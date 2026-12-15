@@ -609,6 +609,7 @@ class TestEvidenceUploadUrl:
         assert first.version == 1
         user = User.objects.get(email="admin@tests.com")
         first.record_review(user, "approved")
+        approved_at = first.updated_at
 
         path = self._issue(
             authenticated_client, evidence, "second.pdf", new_revision=True
@@ -620,6 +621,7 @@ class TestEvidenceUploadUrl:
         first.refresh_from_db()
         assert first.attachment.read() == b"%PDF-1.4 token upload"
         assert first.review_status == "approved"
+        assert first.updated_at == approved_at
         second = self._latest(evidence)
         assert second.version == 2
         assert second.attachment.read() == b"%PDF-1.4 second"
@@ -864,6 +866,19 @@ class TestEvidenceUploadUrl:
             f"/api/evidences/{evidence.id}/upload-url/", {}, format="json"
         )
         assert response.status_code == 400
+
+    @pytest.mark.parametrize("value", ["maybe", 2, None, ["true"]])
+    def test_issuing_refuses_a_malformed_new_revision(
+        self, authenticated_client, value
+    ):
+        evidence = self._evidence()
+        response = authenticated_client.post(
+            f"/api/evidences/{evidence.id}/upload-url/",
+            {"filename": "proof.pdf", "new_revision": value},
+            format="json",
+        )
+        assert response.status_code == 400
+        assert "new_revision" in response.json()
 
     def test_issuing_keeps_only_the_base_name(self, authenticated_client):
         evidence = self._evidence()
