@@ -5013,6 +5013,7 @@
 	"licenseExpiresToday": "Vaša licencia vyprší dnes.",
 	"licenseExpiresTomorrow": "Vaša licencia vyprší zajtra.",
 	"licenseExpiresInDays": "Vaša licencia vyprší o {days_left} dní.",
+	"licenseGracePeriodMessage": "Platnosť vašej licencie vypršala. Operácie zápisu zostávajú dostupné do {date}, potom bude aplikácia len na čítanie. Ak ju chcete obnoviť, kontaktujte svojho správcu.",
 	"fullAudit": "Úplný audit",
 	"start": "Spustiť",
 	"startQuestionnaire": "Spustiť dotazník",

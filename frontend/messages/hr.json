@@ -975,6 +975,7 @@
 	"licenseExpiresToday": "Vaša licenca istječe danas.",
 	"licenseExpiresTomorrow": "Vaša licenca istječe sutra.",
 	"licenseExpiresInDays": "Vaša licenca istječe za {days_left} dana.",
+	"licenseGracePeriodMessage": "Vaša licenca je istekla. Operacije pisanja ostaju dostupne do {date}, nakon čega aplikacija postaje samo za čitanje. Kontaktirajte svog administratora radi obnove.",
 	"proof": "Dokaz",
 	"privacy": "Privatnost",
 	"safety": "Sigurnost",

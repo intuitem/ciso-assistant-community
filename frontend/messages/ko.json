@@ -1296,6 +1296,7 @@
 	"licenseExpiresToday": "라이선스가 오늘 만료됩니다.",
 	"licenseExpiresTomorrow": "라이선스가 내일 만료됩니다.",
 	"licenseExpiresInDays": "라이선스가 {days_left}일 후에 만료됩니다.",
+	"licenseGracePeriodMessage": "라이선스가 만료되었습니다. 쓰기 작업은 {date}까지 계속 사용할 수 있으며, 그 이후에는 애플리케이션이 읽기 전용으로 전환됩니다. 갱신하려면 관리자에게 문의하세요.",
 	"proof": "증거",
 	"privacy": "개인정보 보호",
 	"safety": "안전",

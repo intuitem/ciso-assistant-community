@@ -975,6 +975,7 @@
 	"licenseExpiresToday": "Lisansınızın süresi bugün doluyor.",
 	"licenseExpiresTomorrow": "Lisansınızın süresi yarın doluyor.",
 	"licenseExpiresInDays": "Lisansınızın süresi {days_left} gün içinde doluyor.",
+	"licenseGracePeriodMessage": "Lisansınızın süresi doldu. Yazma işlemleri {date} tarihine kadar kullanılabilir, sonrasında uygulama salt okunur olacaktır. Lütfen yenilemek için yöneticinize başvurun.",
 	"proof": "Kanıt",
 	"privacy": "Gizlilik",
 	"safety": "Güvenlik",

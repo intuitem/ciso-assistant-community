@@ -13,6 +13,7 @@
 	"licenseExpiresToday": "Licența dvs. expiră astăzi.",
 	"licenseExpiresTomorrow": "Licența dvs. expiră mâine.",
 	"licenseExpiresInDays": "Licența dvs. expiră în {days_left} zile.",
+	"licenseGracePeriodMessage": "Licența dvs. a expirat. Operațiunile de scriere rămân disponibile până la {date}, după care aplicația va fi doar pentru citire. Vă rugăm să contactați administratorul pentru a o reînnoi.",
 	"mapToFramework": "Mapează către un cadru",
 	"mapToFrameworkDescription": "Creează un audit nou într-un alt cadru, mapat din acesta.",
 	"mapFromAudit": "Mapează dintr-un audit",
