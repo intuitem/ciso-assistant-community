@@ -356,7 +356,10 @@ class TestPrepareEvidenceUpload:
             )
         assert post.sent == [
             ("/evidences/", {"name": "Audit", "folder": UUID_F}),
-            (f"/evidences/{UUID_A}/upload-url/", {"filename": "audit.pdf"}),
+            (
+                f"/evidences/{UUID_A}/upload-url/",
+                {"filename": "audit.pdf", "new_revision": True},
+            ),
         ]
         assert f"(ID: {UUID_A})" in out
         assert ISSUED["expires_at"] in out
@@ -398,10 +401,30 @@ class TestPrepareEvidenceUpload:
                 )
             )
         assert post.sent == [
-            (f"/evidences/{UUID_B}/upload-url/", {"filename": "new.pdf"})
+            (
+                f"/evidences/{UUID_B}/upload-url/",
+                {"filename": "new.pdf", "new_revision": True},
+            )
         ]
         assert f"Evidence ID: {UUID_B}" in out
         assert UPLOAD_URL in out
+
+    def test_existing_file_can_be_replaced_in_place(self):
+        post = self._post(_response(200, ISSUED))
+        p1, p2, p3, p4 = self._patches(post)
+        with (
+            p1,
+            p2,
+            p3,
+            p4,
+            patch("ca_mcp.resolvers.resolve_evidence_id", return_value=UUID_B),
+        ):
+            run(
+                write_tools.prepare_evidence_upload(
+                    filename="new.pdf", evidence_id=UUID_B, new_revision=False
+                )
+            )
+        assert post.sent[0][1] == {"filename": "new.pdf", "new_revision": False}
 
     def test_existing_evidence_without_change_permission(self):
         post = self._post(_response(403, text="denied"))
@@ -471,7 +494,7 @@ class TestPrepareEvidenceUpload:
             )
             run(write_tools.prepare_evidence_upload(filename="/mnt/data/x.pdf"))
         assert post.sent[0][1]["name"] == "x.pdf"
-        assert post.sent[1][1] == {"filename": "x.pdf"}
+        assert post.sent[1][1] == {"filename": "x.pdf", "new_revision": True}
 
 
 def test_prepare_evidence_upload_needs_create_and_update():

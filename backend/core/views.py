@@ -13401,7 +13401,9 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(methods=["post"], detail=True, url_path="upload-url")
     def upload_url(self, request, pk=None):
         """Issue a single-use upload URL (15 min) for this evidence, bound to the
-        caller and to `filename`: POST the raw file bytes to it, no credential."""
+        caller and to `filename`: POST the raw file bytes to it, no credential.
+        With `new_revision`, the file is added as a new revision instead of
+        replacing the one on the latest revision."""
         evidence = self.get_object()
         if not RoleAssignment.is_object_accessible(
             request.user, "change", Evidence, evidence.id
@@ -13435,7 +13437,12 @@ class EvidenceViewSet(BaseModelViewSet):
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
             latest_or_new_revision(evidence)
-            issued = issue_evidence_upload_url(request.user, evidence, filename)
+            issued = issue_evidence_upload_url(
+                request.user,
+                evidence,
+                filename,
+                new_revision=str(data.get("new_revision")).lower() == "true",
+            )
         return Response(issued)
 
     # --- Bulk / directory upload (experimental) -----------------------------
@@ -14035,7 +14042,7 @@ def clean_upload_filename(filename) -> str | None:
     return name
 
 
-def issue_evidence_upload_url(user, evidence, filename) -> dict:
+def issue_evidence_upload_url(user, evidence, filename, new_revision=False) -> dict:
     from django.core import signing
 
     token = signing.dumps(
@@ -14044,6 +14051,7 @@ def issue_evidence_upload_url(user, evidence, filename) -> dict:
             "e": str(evidence.id),
             "f": filename,
             "h": evidence_upload_state(evidence),
+            "n": new_revision,
         },
         salt=EVIDENCE_UPLOAD_SALT,
     )
@@ -14196,10 +14204,18 @@ class EvidenceTokenUploadView(APIView):
                 if evidence_upload_state(evidence) != claims["h"]:
                     return gone
                 revision = latest_or_new_revision(evidence)
-                refused = attach_file_to_revision(revision, upload, user)
-                if refused is not None:
-                    transaction.set_rollback(True)
-                    return refused
+                if claims.get("n") and (revision.attachment or revision.link):
+                    serializer = EvidenceRevisionWriteSerializer(
+                        data={"evidence": str(evidence.id), "attachment": upload},
+                        context={"request": request},
+                    )
+                    serializer.is_valid(raise_exception=True)
+                    serializer.save()
+                else:
+                    refused = attach_file_to_revision(revision, upload, user)
+                    if refused is not None:
+                        transaction.set_rollback(True)
+                        return refused
         finally:
             # Deletes the temporary file; storage holds its own copy by now.
             upload.close()

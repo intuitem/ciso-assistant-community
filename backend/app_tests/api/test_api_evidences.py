@@ -1,4 +1,5 @@
 from os import path
+from unittest.mock import patch
 import pytest
 from rest_framework.test import APIClient
 from core.models import AppliedControl
@@ -522,10 +523,10 @@ class TestEvidenceUploadUrl:
     def _evidence(self, name="Token evidence"):
         return Evidence.objects.create(name=name, folder=Folder.get_root_folder())
 
-    def _issue(self, authenticated_client, evidence, filename="proof.pdf"):
+    def _issue(self, authenticated_client, evidence, filename="proof.pdf", **extra):
         response = authenticated_client.post(
             f"/api/evidences/{evidence.id}/upload-url/",
-            {"filename": filename},
+            {"filename": filename, **extra},
             format="json",
         )
         assert response.status_code == 200, response.content
@@ -596,6 +597,53 @@ class TestEvidenceUploadUrl:
         revision = self._latest(evidence)
         assert revision.attachment.read() == b"%PDF-1.4 second"
         assert revision.original_filename == "second.pdf"
+        assert evidence.revisions.count() == 1
+
+    def test_new_revision_keeps_the_approved_one(self, authenticated_client):
+        from iam.models import User
+
+        evidence = self._evidence()
+        path = self._issue(authenticated_client, evidence, new_revision=True)
+        assert self._put(path).status_code == 200
+        first = evidence.revisions.get()
+        assert first.version == 1
+        user = User.objects.get(email="admin@tests.com")
+        first.record_review(user, "approved")
+
+        path = self._issue(
+            authenticated_client, evidence, "second.pdf", new_revision=True
+        )
+        assert evidence.revisions.count() == 1
+        assert self._put(path, b"%PDF-1.4 second").status_code == 200
+        assert self._put(path, b"%PDF-1.4 replay").status_code == 410
+
+        first.refresh_from_db()
+        assert first.attachment.read() == b"%PDF-1.4 token upload"
+        assert first.review_status == "approved"
+        second = self._latest(evidence)
+        assert second.version == 2
+        assert second.attachment.read() == b"%PDF-1.4 second"
+        assert second.original_filename == "second.pdf"
+        assert second.uploaded_by == user
+        evidence.refresh_from_db()
+        assert evidence.status == "in_review"
+
+    def test_new_revision_needs_add_permission(self, authenticated_client):
+        from iam.models import RoleAssignment
+
+        evidence = self._evidence()
+        assert self._put(self._issue(authenticated_client, evidence)).status_code == 200
+        path = self._issue(authenticated_client, evidence, new_revision=True)
+        allowed = RoleAssignment.is_access_allowed
+        with patch.object(
+            RoleAssignment,
+            "is_access_allowed",
+            side_effect=lambda user, perm, folder: (
+                perm.codename != "add_evidencerevision" and allowed(user, perm, folder)
+            ),
+        ):
+            assert self._put(path).status_code == 403
+        assert evidence.revisions.count() == 1
 
     def test_expired_token_is_gone(self, authenticated_client):
         import time
