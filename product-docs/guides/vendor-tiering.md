@@ -71,6 +71,8 @@ If the vendor's current tier was set by a different tiering form, the preview sa
 
 With the EBIOS RM form, the preview also shows the four ratings it writes into the vendor's **Rapid criticality assessment (EBIOS RM)**. They cannot be overridden: send the response back to change an answer.
 
+The vendor's **Criticality** card then shows, under its tier, a **Rapid criticality assessment (EBIOS RM)** section: the criticality and the calculation (dependency × penetration) ÷ (maturity × trust) with each rating. The section appears only once the criteria are rated.
+
 Once accepted, the vendor's **Tier** card shows the tier, _Assessed on_ the date and a link to the response. Every change is kept in the vendor's **Tier history**, with who made it, when, and from which response.
 
 ## Force a tier by hand

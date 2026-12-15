@@ -7677,6 +7677,7 @@
 	"tierHighestWins": "Quand plusieurs s'appliquent, le niveau le plus élevé l'emporte.",
 	"tierValue": "Score à l'origine du niveau",
 	"tierAssessment": "Évaluation",
+	"assess": "Évaluer",
 	"assessTier": "Évaluer le niveau",
 	"noTierFormPublished": "Aucun formulaire n'évalue encore le niveau.",
 	"setOneUp": "En configurer un",

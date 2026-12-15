@@ -42,6 +42,31 @@ def _display(values: dict) -> str:
     )
 
 
+def current_assessment(entity):
+    """The accepted response the entity's criteria still come from, or None."""
+    from django.contrib.contenttypes.models import ContentType
+
+    from core.models import QuickFormApplication
+
+    application = (
+        QuickFormApplication.objects.filter(
+            target=EntityEbiosCriteriaTarget.key,
+            subject_content_type=ContentType.objects.get_for_model(entity),
+            subject_object_id=entity.pk,
+        )
+        .select_related("response")
+        .first()
+    )
+    if application is None:
+        return None
+    written = application.new_value or {}
+    if any(
+        getattr(entity, CRITERIA[name][0]) != level for name, level in written.items()
+    ):
+        return None
+    return application
+
+
 def _number_rules(quick_form) -> set[str]:
     return {
         rule["ref_id"]

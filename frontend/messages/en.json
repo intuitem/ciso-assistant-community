@@ -7681,6 +7681,7 @@
 	"tierHighestWins": "When several apply, the highest tier wins.",
 	"tierValue": "Score that set the tier",
 	"tierAssessment": "Assessment",
+	"assess": "Assess",
 	"assessTier": "Assess tier",
 	"noTierFormPublished": "No form assesses tiers yet.",
 	"setOneUp": "Set one up",

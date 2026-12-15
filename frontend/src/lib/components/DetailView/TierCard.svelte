@@ -2,6 +2,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { gotoOrLoad } from '#lib/utils/breadcrumbs.js';
 	import { page } from '$app/state';
+	import EbiosCriticality from '#lib/components/DetailView/EbiosCriticality.svelte';
 	import TierBadge from '#lib/components/ModelTable/field/TierBadge.svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { canPerformActionOnObject, hasPermissionAnywhere } from '#lib/utils/access-control.js';
@@ -18,6 +19,7 @@
 	let { object, urlModel }: Props = $props();
 
 	const model = $derived(urlModel === 'entities' ? 'entity' : 'solution');
+	const isEntity = $derived(model === 'entity');
 
 	const toastStore = getToastStore();
 
@@ -139,7 +141,11 @@
 >
 	<div class="flex items-center justify-between">
 		<h3 class="font-semibold text-surface-950-50">
-			<i class="fa-solid fa-layer-group mr-2"></i>{m.tier()}
+			{#if isEntity}
+				<i class="fa-solid fa-gauge-high mr-2"></i>{m.criticality()}
+			{:else}
+				<i class="fa-solid fa-layer-group mr-2"></i>{m.tier()}
+			{/if}
 		</h3>
 		{#if !editing}
 			<div class="flex flex-wrap justify-end gap-2">
@@ -152,7 +158,7 @@
 						aria-expanded={assessments.length > 1 ? choosing : undefined}
 						data-testid="assess-tier-button"
 					>
-						<i class="fa-solid fa-clipboard-check mr-1"></i>{m.assessTier()}
+						<i class="fa-solid fa-clipboard-check mr-1"></i>{isEntity ? m.assess() : m.assessTier()}
 						{#if assessments.length > 1}<i class="fa-solid fa-caret-down ml-1"></i>{/if}
 					</button>
 				{/if}
@@ -216,20 +222,32 @@
 				data-testid="save-tier-button">{m.save()}</button
 			>
 		</div>
-	{:else if object.tier}
-		<div class="flex flex-wrap items-center gap-3">
-			<TierBadge cell={object.tier} />
-			<span class="text-sm text-surface-600-400">
-				{tierOrigin(object)}
-				{#if object.tier_response?.id}
-					· <a class="anchor" href={`/quick-form-responses/${object.tier_response.id}`}
-						>{object.tier_response.ref_id ?? m.tierAssessment()}</a
-					>
-				{/if}
-			</span>
-		</div>
 	{:else}
-		<p class="text-sm text-surface-600-400">{m.noTierYet()}</p>
+		<div class="flex flex-col gap-2">
+			{#if isEntity}
+				<span class="text-xs font-semibold uppercase tracking-wider text-surface-500"
+					>{m.tier()}</span
+				>
+			{/if}
+			<div class="flex flex-wrap items-center gap-3">
+				{#if object.tier}
+					<TierBadge cell={object.tier} />
+					<span class="text-sm text-surface-600-400">
+						{tierOrigin(object)}
+						{#if object.tier_response?.id}
+							· <a class="anchor" href={`/quick-form-responses/${object.tier_response.id}`}
+								>{object.tier_response.ref_id ?? m.tierAssessment()}</a
+							>
+						{/if}
+					</span>
+				{:else}
+					<p class="text-sm text-surface-600-400">{m.noTierYet()}</p>
+				{/if}
+			</div>
+		</div>
+		{#if isEntity}
+			<EbiosCriticality {object} />
+		{/if}
 	{/if}
 
 	{#if !editing && object.tier_floor}

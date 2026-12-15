@@ -289,3 +289,18 @@ class TestOnAccept:
         assert application.target == "entity.ebios_criteria"
         assert application.new_value == {"dependency": 4, "trust": 2}
         assert application.previous_value["dependency"] == 1
+
+    def test_the_vendor_shows_where_its_criteria_come_from(self, setup):
+        _, client = _admin()
+        response = _submitted(setup)
+        client.post(
+            f"/api/quick-form-responses/{response.id}/set-status/",
+            {"status": "closed", "resolution": "accepted"},
+            format="json",
+        )
+        url = f"/api/entities/{setup['acme'].id}/"
+        source = client.get(url).json()["ebios_criteria_assessment"]
+        assert source["response"]["id"] == str(response.id)
+
+        Entity.objects.filter(pk=setup["acme"].pk).update(default_trust=3)
+        assert client.get(url).json()["ebios_criteria_assessment"] is None
