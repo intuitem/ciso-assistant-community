@@ -54,7 +54,7 @@ def validate_graph(version):
     edges = list(version.edges.all())
     nodes_by_id = {node.id: node for node in nodes}
     existing_secrets = _existing_secret_names(version, nodes)
-    ai_sources = _ai_sources(nodes)
+    ai_refs, ai_variables, ai_item_nodes = _ai_sources(nodes, edges)
     # Which branches carry a wire (a branch with a condition but no wire is a
     # defined-but-unrouted case).
     wired_branch_ids = {
@@ -179,7 +179,11 @@ def validate_graph(version):
                     )
             for code, message in _validate_action_config(node):
                 errors.append(_error(code, message, node=node))
-            for code, message in _validate_ai_value_fencing(node, *ai_sources):
+            # Inside a loop over an AI list, `item` is that list's row.
+            item = {"item"} if node.id in ai_item_nodes else set()
+            for code, message in _validate_ai_value_fencing(
+                node, ai_refs, ai_variables | item
+            ):
                 errors.append(_error(code, message, node=node))
         for key in sorted(RESERVED_VARIABLE_KEYS & set(node.output_mapping or {})):
             errors.append(
@@ -584,20 +588,62 @@ def _compute_paths(node):
     return paths
 
 
-def _ai_sources(nodes):
-    """AI node refs, and every variable that can carry their answer.
+def _loop_bodies(nodes, edges):
+    """Each loop node's body: the node ids reachable from its 'each' port
+    before coming back to it."""
+    outgoing = {}
+    for edge in edges:
+        outgoing.setdefault(edge.source_node_id, []).append(edge.target_node_id)
+    bodies = {}
+    for loop in nodes:
+        if loop.type != WorkflowNode.Type.LOOP:
+            continue
+        body = set()
+        stack = [
+            e.target_node_id
+            for e in edges
+            if e.source_node_id == loop.id and e.source_port == "each"
+        ]
+        while stack:
+            current = stack.pop()
+            if current == loop.id or current in body:
+                continue
+            body.add(current)
+            stack.extend(outgoing.get(current, []))
+        bodies[loop.id] = body
+    return bodies
+
+
+def _ai_sources(nodes, edges):
+    """AI node refs, every variable that can carry their answer, and the nodes
+    whose `item` is a row of an AI answer.
 
     Directly: a variable an AI node's own output_mapping writes. Indirectly: a
     variable a set_variables step assigns from one, which is how a graph would
     otherwise walk an AI answer past the fencing check. Chains and a node list
     that is not in execution order both need a fixpoint rather than one pass.
 
-    A loop's `collect` is deliberately not followed: it yields the loop's
-    `results` list, and a list can never match a fenced field's value.
+    A loop's `collect` is followed too: it yields the loop's `results` list,
+    which can match no fenced field but can be posted as results. So is its
+    collection: over an AI list, `item` in its body carries the answer.
     """
     refs, variables = set(), set()
-    setters = []
+    bodies = _loop_bodies(nodes, edges)
+    # `item` belongs to the innermost loop around a node; nested bodies are
+    # subsets, so that is the smallest body holding it.
+    innermost = {}
+    for loop_id, body in sorted(bodies.items(), key=lambda pair: -len(pair[1])):
+        for node_id in body:
+            innermost[node_id] = loop_id
+    ai_loops = set()
+
+    def scope(node_id):
+        return variables | {"item"} if innermost.get(node_id) in ai_loops else variables
+
+    setters, loops = [], []
     for node in nodes:
+        if (node.loop_config or {}).get("collect"):
+            loops.append(node)
         action_type = (node.action_config or {}).get("type")
         if action_type in AI_ACTION_TYPES:
             if node.ref:
@@ -610,14 +656,34 @@ def _ai_sources(nodes):
             # instead of {{tokens}}, and a derived number is still a guess.
             setters.append((node, _compute_rows(node.action_config), referenced_paths))
 
-    changed = bool(setters)
+    changed = bool(setters or loops or bodies)
     while changed:
         changed = False
+        for node in nodes:
+            collection = (node.loop_config or {}).get("collection")
+            if (
+                node.id in bodies
+                and node.id not in ai_loops
+                and _ai_sources_in(collection, refs, scope(node.id))
+            ):
+                ai_loops.add(node.id)
+                changed = True
+        for node in loops:
+            output = f"{node.ref}.results"
+            if not node.ref or output in refs:
+                continue
+            own_item = {"item"} if node.id in ai_loops else set()
+            if _ai_sources_in(node.loop_config["collect"], refs, variables | own_item):
+                refs.add(output)
+                changed = True
+                for alias, source in (node.output_mapping or {}).items():
+                    if str(source).split(".")[0] == "results":
+                        variables.add(str(alias))
         for node, rows, paths_of in setters:
             tainted = {
                 key
                 for key, value in rows
-                if _ai_sources_among(paths_of(value), refs, variables)
+                if _ai_sources_among(paths_of(value), refs, scope(node.id))
             }
             if not tainted:
                 continue
@@ -638,7 +704,10 @@ def _ai_sources(nodes):
                 if str(source) in tainted and str(alias) not in variables:
                     variables.add(str(alias))
                     changed = True
-    return refs, variables
+    item_nodes = {
+        node_id for node_id, loop_id in innermost.items() if loop_id in ai_loops
+    }
+    return refs, variables, item_nodes
 
 
 def _set_variables_rows(node):
@@ -700,6 +769,19 @@ def _validate_ai_value_fencing(node, ai_refs, ai_variables):
     the answer through a variable first does not evade this."""
     config = node.action_config or {}
     action_type = config.get("type")
+    if action_type == "post_results":
+        # Each row carries a result (pass, fail...): the same fixed-value decision.
+        return [
+            (
+                "action_update_ai_value_on_fenced_field",
+                f"Results only accept a fixed set of values, so they cannot be "
+                f"set from '{{{{{source}}}}}', which carries an AI answer — "
+                f"branch on it and write the results on each branch instead",
+            )
+            for source in sorted(
+                _ai_sources_in(config.get("results"), ai_refs, ai_variables)
+            )
+        ]
     if action_type == "update_object":
         entry = UPDATABLE_MODELS.get(config.get("model"))
         fields, fenced = (
@@ -721,11 +803,16 @@ def _validate_ai_value_fencing(node, ai_refs, ai_variables):
     items_from_ai = action_type == "upsert_objects" and _ai_sources_in(
         config.get("items"), ai_refs, ai_variables
     )
+    # upsert_objects renders `fields` with its own row as `item`, shadowing any
+    # outer loop's: that row is AI only when `items` is.
+    field_variables = (
+        ai_variables - {"item"} if action_type == "upsert_objects" else ai_variables
+    )
     errors = []
     for key, value in sorted((config.get("fields") or {}).items()):
         if key not in fields or fenced(key) is None:
             continue
-        sources = _ai_sources_in(value, ai_refs, ai_variables)
+        sources = _ai_sources_in(value, ai_refs, field_variables)
         if items_from_ai:
             sources |= {
                 path for path in _template_paths(value) if path.split(".")[0] == "item"

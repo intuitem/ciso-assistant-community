@@ -7466,10 +7466,6 @@ class IncidentWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError(
                 {"resolved_at": "Resolution date cannot be before occurrence date."}
             )
-        if resolved_at and reported_at and resolved_at < reported_at:
-            raise serializers.ValidationError(
-                {"resolved_at": "Resolution date cannot be before reported date."}
-            )
 
         # NIS2 deadlines are clocked from awareness (reported_at)
         aware = (

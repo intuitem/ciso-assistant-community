@@ -2282,6 +2282,7 @@ export const listViewFields = {
 			eta: dateFilter('eta'),
 			expiry_date: dateFilter('expiry_date'),
 			start_date: dateFilter('start_date'),
+			linked_models: APPLIED_CONTROL_LINKED_MODELS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -3340,6 +3341,7 @@ export const listViewFields = {
 	'operational-scenarios': {
 		head: [
 			'is_selected',
+			'refId',
 			'strategicScenario',
 			'attackPath',
 			'operatingModes',
@@ -3348,6 +3350,7 @@ export const listViewFields = {
 		],
 		body: [
 			'is_selected',
+			'ref_id',
 			'strategic_scenario',
 			'attack_path',
 			'operating_modes',
