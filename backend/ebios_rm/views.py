@@ -67,7 +67,7 @@ class BaseModelViewSet(AbstractBaseModelViewSet):
 class EbiosRMStudyFilterSet(GenericFilterSet):
     status = NullableChoiceFilter(choices=EbiosRMStudy.Status.choices)
 
-    class Meta:
+    class Meta(GenericFilterSet.Meta):
         model = EbiosRMStudy
         fields = [
             "folder",
