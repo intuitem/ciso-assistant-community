@@ -2232,6 +2232,8 @@
 	"briefingControlsWithoutStatusHint": "حیثیت مقرر کریں تاکہ ان کی پیش رفت دیکھی جا سکے",
 	"briefingDegradedControls": "کمزور ہونے والے کنٹرول",
 	"briefingDegradedControlsHint": "فعال تھے، اب حسبِ منشا کام نہیں کر رہے",
+	"briefingStaleMetrics": "اپ ڈیٹ طلب پیمانے",
+	"briefingStaleMetricsHint": "جمع کرنے کی تعدد کے اندر کوئی نئی قدر نہیں",
 	"briefingAssessedPct": "{pct}٪ جانچا گیا",
 	"briefingHighRisks": "زیادہ خطرات",
 	"briefingHighRisksHint": "اپنے میٹرکس کی بالائی سطحوں پر منظرنامے، کل {count} میں سے",

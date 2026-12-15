@@ -2249,6 +2249,8 @@
 	"briefingControlsWithoutStatusHint": "Ange en status så att framstegen kan följas",
 	"briefingDegradedControls": "Försämrade kontroller",
 	"briefingDegradedControlsHint": "Var aktiva, fungerar inte längre som avsett",
+	"briefingStaleMetrics": "Mätvärden att uppdatera",
+	"briefingStaleMetricsHint": "Inget nytt värde inom insamlingsfrekvensen",
 	"briefingAssessedPct": "{pct} % bedömt",
 	"briefingHighRisks": "Höga risker",
 	"briefingHighRisksHint": "Scenarier på de översta nivåerna i sin egen matris, av {count}",

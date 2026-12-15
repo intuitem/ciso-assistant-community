@@ -5812,6 +5812,8 @@
 	"briefingControlsWithoutStatusHint": "Nastavte stav, aby bolo možné sledovať ich postup",
 	"briefingDegradedControls": "Zhoršené opatrenia",
 	"briefingDegradedControlsHint": "Boli aktívne, už nefungujú podľa zámeru",
+	"briefingStaleMetrics": "Metriky na aktualizáciu",
+	"briefingStaleMetricsHint": "Žiadna nová hodnota v rámci frekvencie zberu",
 	"briefingAssessedPct": "Posúdené na {pct} %",
 	"briefingHighRisks": "Vysoké riziká",
 	"briefingHighRisksHint": "Scenáre na najvyšších úrovniach vlastnej matice, z celkom {count}",

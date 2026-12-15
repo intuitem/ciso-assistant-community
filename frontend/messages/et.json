@@ -4971,6 +4971,8 @@
 	"briefingControlsWithoutStatusHint": "Määra olek, et nende edenemist jälgida",
 	"briefingDegradedControls": "Halvenenud kontrollmeetmed",
 	"briefingDegradedControlsHint": "Olid aktiivsed, ei toimi enam ettenähtud viisil",
+	"briefingStaleMetrics": "Uuendamist vajavad mõõdikud",
+	"briefingStaleMetricsHint": "Kogumissageduse jooksul pole uut väärtust",
 	"briefingAssessedPct": "{pct}% hinnatud",
 	"briefingHighRisks": "Kõrged riskid",
 	"briefingHighRisksHint": "Stsenaariumid oma maatriksi kõrgeimatel tasemetel, kokku {count}-st",

@@ -7,6 +7,7 @@ import pytest
 from django.utils import timezone
 
 from metrology.models import CustomMetricSample, MetricInstance
+from metrology.tasks import _update_stale_status
 from metrology.tests.test_entered_samples import make_domain, make_instance
 
 
@@ -115,3 +116,11 @@ class TestOtherChangesSettleStatus:
         )
         CustomMetricSample.record(loaded, timezone.now(), value={"result": 1})
         assert status_of(loaded) == MetricInstance.Status.DEPRECATED
+
+
+@pytest.mark.django_db
+def test_a_metric_without_values_stays_stale_across_checks():
+    instance = monthly(MetricInstance.Status.ACTIVE)
+    for _ in range(2):
+        _update_stale_status([MetricInstance.Frequency.MONTHLY])
+        assert status_of(instance) == MetricInstance.Status.STALE

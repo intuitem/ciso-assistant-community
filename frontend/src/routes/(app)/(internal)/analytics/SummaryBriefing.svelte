@@ -135,8 +135,15 @@
 					count: metrics.compliance?.expired_evidences,
 					label: m.sumpageExpiredEvidences(),
 					hint: m.briefingExpiredEvidencesHint(),
-					href: '/evidences/?status=expired',
+					href: '/evidences/?expired=true',
 					trend: 'evidence_expired'
+				},
+				featureflags.metrology !== false && {
+					tier: 'late',
+					count: metrics.metrology?.stale_metrics,
+					label: m.briefingStaleMetrics(),
+					hint: m.briefingStaleMetricsHint(),
+					href: '/metric-instances?status=stale'
 				},
 				{
 					tier: 'soon',

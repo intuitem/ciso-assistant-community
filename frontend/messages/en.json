@@ -8150,6 +8150,8 @@
 	"briefingControlsWithoutStatusHint": "Set a status so their progress can be tracked",
 	"briefingDegradedControls": "Degraded controls",
 	"briefingDegradedControlsHint": "Were active, no longer performing as intended",
+	"briefingStaleMetrics": "Stale metrics",
+	"briefingStaleMetricsHint": "No new value within their collection frequency",
 	"briefingAssessedPct": "{pct}% assessed",
 	"briefingHighRisks": "High risks",
 	"briefingHighRisksHint": "Scenarios at the top levels of their own matrix, out of {count}",

@@ -2569,6 +2569,10 @@ export const listViewFields = {
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
 			expiry_date: dateFilter('expiry_date'),
+			expired: {
+				component: AutocompleteSelect,
+				props: { label: 'expired', options: YES_NO_OPTIONS, multiple: false }
+			},
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}

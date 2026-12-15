@@ -8140,6 +8140,8 @@
 	"briefingControlsWithoutStatusHint": "Adjon meg állapotot, hogy követhető legyen az előrehaladásuk",
 	"briefingDegradedControls": "Leromlott kontrollok",
 	"briefingDegradedControlsHint": "Aktívak voltak, de már nem az elvárt módon működnek",
+	"briefingStaleMetrics": "Frissítendő mérőszámok",
+	"briefingStaleMetricsHint": "Nincs új érték a gyűjtési gyakoriságon belül",
 	"briefingAssessedPct": "{pct}% értékelve",
 	"briefingHighRisks": "Magas kockázatok",
 	"briefingHighRisksHint": "A saját mátrixuk legfelső szintjein lévő forgatókönyvek a(z) {count} közül",

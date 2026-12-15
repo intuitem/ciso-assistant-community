@@ -6995,6 +6995,8 @@
 	"briefingControlsWithoutStatusHint": "Ustaw status, aby można było śledzić ich postęp",
 	"briefingDegradedControls": "Osłabione środki",
 	"briefingDegradedControlsHint": "Były aktywne, już nie działają zgodnie z założeniami",
+	"briefingStaleMetrics": "Metryki do aktualizacji",
+	"briefingStaleMetricsHint": "Brak nowej wartości w ramach częstotliwości zbierania",
 	"briefingAssessedPct": "Oceniono {pct}%",
 	"briefingHighRisks": "Wysokie ryzyka",
 	"briefingHighRisksHint": "Scenariusze na najwyższych poziomach własnej macierzy, z {count}",

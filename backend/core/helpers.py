@@ -1736,6 +1736,7 @@ def get_metrics(user: User, folder_id):
         "assignments__actor__in",
     )
     from core.utils import get_respondent_scoped_folder_ids
+    from metrology.models import MetricInstance
     from privacy.models import RightRequest
     from tprm.models import Contract, EntityAssessment
 
@@ -1803,7 +1804,7 @@ def get_metrics(user: User, folder_id):
                 status__in=["in_progress", "in_review", "done"]
             ).count(),
             "evidences": viewable_evidences.count(),
-            "expired_evidences": viewable_evidences.filter(status="expired").count(),
+            "expired_evidences": expired_evidences(viewable_evidences).count(),
             "expiring_evidences": viewable_evidences.filter(
                 expiry_date__gte=today, expiry_date__lte=soon
             )
@@ -1870,6 +1871,11 @@ def get_metrics(user: User, folder_id):
             "right_requests_due": viewable_items(RightRequest, folder_id)
             .filter(due_date__lte=today + timedelta(days=7))
             .exclude(status="done")
+            .count(),
+        },
+        "metrology": {
+            "stale_metrics": viewable_items(MetricInstance, folder_id)
+            .filter(status=MetricInstance.Status.STALE)
             .count(),
         },
         "csf_functions": csf_functions(user, folder_id),
@@ -1960,6 +1966,11 @@ def get_summary_trends(user: User):
             if value is not None:
                 series[key].append([day.isoformat(), value])
     return series
+
+
+def expired_evidences(evidences):
+    """Marked expired, or past their expiry date before the nightly job marks them."""
+    return evidences.filter(Q(status="expired") | Q(expiry_date__lt=date.today()))
 
 
 def overdue_task_templates(templates):
