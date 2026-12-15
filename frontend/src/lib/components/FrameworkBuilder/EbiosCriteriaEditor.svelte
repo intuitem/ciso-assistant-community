@@ -61,7 +61,7 @@
 		/>
 		{m.onAcceptSetEntityEbiosCriteria()}
 	</label>
-	{#if !entry && subjectModel === 'solution'}
+	{#if (entry && !forVendors) || (!entry && subjectModel === 'solution')}
 		<p class="pl-6 text-xs text-surface-500">{m.onAcceptEbiosCriteriaNeedsVendor()}</p>
 	{/if}
 
@@ -70,8 +70,9 @@
 			{#each CRITERIA as criterion (criterion.key)}
 				{@const current = config[criterion.key] ?? ''}
 				<div class="flex flex-wrap items-center gap-2 text-sm">
-					<span class="w-28">{criterion.label()}</span>
+					<label class="w-28" for={`ebios-criterion-${criterion.key}`}>{criterion.label()}</label>
 					<select
+						id={`ebios-criterion-${criterion.key}`}
 						class="select text-sm w-56"
 						value={current}
 						onchange={(e) => pick(criterion.key, e.currentTarget.value)}

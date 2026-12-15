@@ -120,7 +120,7 @@ What to change depends on how far your method departs from the shipped one.
    - The questions, choices and level descriptions, on the pages below.
    - The rules that compute the value, under **Outcome rules**.
    - The bands and knock-outs, under **On accept**.
-   - The number rule each EBIOS RM rating comes from, under **On accept** > **Set the vendor's EBIOS RM ratings**. Pick **Not written** to leave a rating as it is.
+   - The number rule each EBIOS RM rating comes from, under **On accept** > **Set the vendor's EBIOS RM ratings**. Pick **Not written** to leave a rating as it is. To write no rating at all, untick the option.
 
 <figure><img src="../.gitbook/assets/tiering-builder-on-accept.png" alt="The On accept section: Assign the vendor's criticality tier, From rules, Threat level with four bands from Critical at 2.5 to Low impact for everything below"><figcaption><p>On accept: the tier bands on the threat level</p></figcaption></figure>
 

@@ -1475,6 +1475,8 @@ def evaluate_quick_form_document(quick_form: dict, answers: dict | None = None) 
             # Previews carry no uploads; treat a file question as still to answer.
             return False
         value = answers.get(entry["urn"])
+        if q_type == "object_reference":
+            return bool(value)
         return value is not None and value != ""
 
     def weight_of(entry):

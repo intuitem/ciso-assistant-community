@@ -7658,7 +7658,7 @@
 	"onAcceptSectionHelpText": "Ce qu'une réponse acceptée enregistre sur l'objet qu'elle concerne. Le formulaire doit avoir une question sujet.",
 	"onAcceptSetEntityTier": "Attribuer le niveau de criticité du fournisseur",
 	"onAcceptSetEntityEbiosCriteria": "Renseigner les critères EBIOS RM du fournisseur",
-	"onAcceptEbiosCriteriaNeedsVendor": "Seul un fournisseur peut recevoir des critères EBIOS RM.",
+	"onAcceptEbiosCriteriaNeedsVendor": "Seul un fournisseur peut recevoir des critères EBIOS RM : choisissez une question fournisseur comme sujet, ou décochez cette écriture.",
 	"onAcceptEbiosCriterionNotWritten": "Non renseigné",
 	"onAcceptEbiosCriteriaNoNumberRule": "Ajoutez d'abord une règle nombre au formulaire.",
 	"onAcceptEbiosCriteriaHelpText": "Chaque critère prend la valeur d'une règle nombre, un entier dans sa plage. Une règle sans valeur laisse le critère inchangé.",
