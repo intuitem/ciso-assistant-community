@@ -31,10 +31,11 @@ The database stores the paths of the attachments, not the files: back up both at
 Back up the whole `db/` folder, as root, with the backend and Huey stopped:
 
 ```bash
-docker compose stop backend huey
-tar czf ciso-assistant-$(date +%F).tar.gz db/
+docker compose stop backend huey && tar czf ciso-assistant-$(date +%F).tar.gz db/
 docker compose start backend huey
 ```
+
+The archive is only created if the services stopped. If attachments are stored in S3 or Azure Blob, back up the bucket at the same time.
 
 Without downtime, use a filesystem or VM snapshot of `db/`. A plain copy of the SQLite file while the stack is running can be inconsistent.
 
@@ -46,7 +47,7 @@ Back up the database with `pg_dump` or your platform tooling, and the attachment
 
 ### Kubernetes (Helm)
 
-By default, the chart uses SQLite without persistence: the database lives in the pod and is lost when the pod restarts. With PostgreSQL (`backend.config.databaseType: pgsql` or `externalPgsql`) or `backend.persistence.sqlite.enabled`, back up the database and snapshot the backend volumes.
+By default, the chart uses SQLite without persistence: the database lives in the pod and is lost when the pod restarts. With PostgreSQL (`backend.config.databaseType: pgsql` or `externalPgsql`) or `backend.persistence.sqlite.enabled`, back up the database and snapshot the backend volumes. Enabling SQLite persistence starts from an empty database: the existing file is not copied to the volume.
 
 ### Export from the UI
 
