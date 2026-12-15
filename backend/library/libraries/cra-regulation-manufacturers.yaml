@@ -6,7 +6,8 @@ ref_id: CRA-regulation-manufacturers
 name: Cyber Resilience Act - Obligations of manufacturers (CRA)
 description: 'Articles 13 and 14 of REGULATION (EU) 2024/2847 OF THE EUROPEAN PARLIAMENT
   AND OF THE COUNCIL of 23 October 2024 on horizontal cybersecurity requirements for
-  products with digital elements (Cyber Resilience Act)
+  products with digital elements (Cyber Resilience Act). Article 14 applies from 11
+  September 2026, Article 13 from 11 December 2027 (Article 71).
 
   https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng'
 copyright: European Union law
@@ -21,7 +22,9 @@ objects:
     name: Cyber Resilience Act - Obligations of manufacturers (CRA)
     description: 'Articles 13 and 14 of REGULATION (EU) 2024/2847 OF THE EUROPEAN
       PARLIAMENT AND OF THE COUNCIL of 23 October 2024 on horizontal cybersecurity
-      requirements for products with digital elements (Cyber Resilience Act)
+      requirements for products with digital elements (Cyber Resilience Act). Article
+      14 applies from 11 September 2026, Article 13 from 11 December 2027 (Article
+      71).
 
       https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng'
     requirement_nodes:
@@ -369,7 +372,7 @@ objects:
         (1), of Annex I. Those implementing acts shall be adopted in accordance with
         the examination procedure referred to in Article 62(2).
     - urn: urn:intuitem:risk:req_node:cra-regulation-manufacturers:13.25
-      assessable: false
+      assessable: true
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:cra-regulation-manufacturers:13
       ref_id: '13.25'
@@ -533,7 +536,7 @@ objects:
         of malicious code in a product with digital elements or in the network and
         information systems of a user of the product with digital elements.
     - urn: urn:intuitem:risk:req_node:cra-regulation-manufacturers:14.6
-      assessable: false
+      assessable: true
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:cra-regulation-manufacturers:14
       ref_id: '14.6'
