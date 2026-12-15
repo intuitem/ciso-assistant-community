@@ -17367,12 +17367,47 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
-        if request.query_params.get("export") == "xlsx":
+        export_format = request.query_params.get("export")
+        if export_format in ("xlsx", "csv", "md"):
             lang = request.user.preferences.get("lang") or "en"
-            rows = soa_rows(tree, lang)
+            include_controls = request.query_params.get("include_controls") != "false"
+            rows = soa_rows(tree, lang, include_controls)
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+            if export_format == "md":
+                response = HttpResponse(
+                    soa_markdown(
+                        rows,
+                        f"Statement of Applicability: {compliance_assessment.name}",
+                        {
+                            "Framework": _framework.name,
+                            "Perimeter": str(compliance_assessment.perimeter or ""),
+                            "Implementation groups": ", ".join(
+                                sorted(effective_groups or [])
+                            ),
+                            "Risk assessments": ", ".join(risk_assessment_names),
+                        },
+                    ),
+                    content_type="text/markdown; charset=utf-8",
+                )
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.md"'
+                )
+                return response
+            # user-editable text: a leading = + - @ must not become a formula
+            rows = [{k: escape_excel_formula(v) for k, v in r.items()} for r in rows]
+            if export_format == "csv":
+                response = HttpResponse(content_type="text/csv; charset=utf-8")
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.csv"'
+                )
+                if rows:
+                    writer = csv.DictWriter(response, fieldnames=list(rows[0]))
+                    writer.writeheader()
+                    writer.writerows(rows)
+                return response
             return create_xlsx_response(
                 rows,
-                f"soa_{slugify(compliance_assessment.name) or 'audit'}.xlsx",
+                f"{filename}.xlsx",
                 wrap_columns=list(rows[0])[1:] if rows else [],
             )
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import SoaTreeSection from './SoaTreeSection.svelte';
 	import type { PageData } from './$types';
@@ -15,7 +16,38 @@
 	const metadata = $derived(data.soaData.metadata || {});
 	const treeEntries = $derived(Object.entries(tree));
 	const additionalControls = $derived(data.soaData.additional_controls || []);
+
+	// Anything the Justification column would show: text, or the "missing" warning on N/A rows
+	function hasJustification(nodes: Record<string, any>): boolean {
+		return Object.values(nodes).some(
+			(n) =>
+				(n.assessable &&
+					n.ra_id &&
+					(n.observation || n.selected === false || n.result === 'not_applicable')) ||
+				hasJustification(n.children || {})
+		);
+	}
+	// Print-only: an all-empty Justification column shrinks instead of wasting a quarter of the page
+	const narrowJustification = $derived(!hasJustification(tree));
+	const narrowAcJustification = $derived(
+		!additionalControls.some((ac: Record<string, any>) => ac.observation)
+	);
 	const returnUrl = $derived(page.url.pathname + page.url.search);
+	// Tracked per param by SvelteKit: toggling it does not refetch the SoA.
+	const includeControls = $derived(page.url.searchParams.get('include_controls') !== 'false');
+
+	function toggleControls() {
+		const url = new URL(page.url);
+		if (includeControls) url.searchParams.set('include_controls', 'false');
+		else url.searchParams.delete('include_controls');
+		goto(url, { replace: true, reset: false });
+	}
+
+	function exportHref(format: string) {
+		const params = new URLSearchParams(page.url.search);
+		params.set('format', format);
+		return `/reports/soa/results/export?${params}`;
+	}
 
 	function getStatusBadge(status: string): { label: string; classes: string } {
 		switch (status) {
@@ -79,7 +111,7 @@
 	}
 </script>
 
-<div class="space-y-6">
+<div class="space-y-6 soa-report">
 	<!-- Header -->
 	<div class="flex items-start justify-between print:mb-2">
 		<div class="flex items-center gap-3">
@@ -132,7 +164,17 @@
 				</div>
 			</div>
 		</div>
-		<div class="flex gap-2 no-print">
+		<div class="flex flex-wrap items-center justify-end gap-2 no-print">
+			<label class="flex items-center gap-2 mr-2 text-sm text-surface-700-300 cursor-pointer">
+				<input
+					type="checkbox"
+					class="checkbox"
+					checked={includeControls}
+					onchange={toggleControls}
+					data-testid="soa-include-controls"
+				/>
+				{m.appliedControls()}
+			</label>
 			<button
 				onclick={exportPDF}
 				class="no-print flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-surface-50-950 border border-surface-300-700 text-surface-700-300 hover:bg-surface-50-950 transition-colors shadow-sm"
@@ -140,15 +182,17 @@
 				<i class="fas fa-file-pdf"></i>
 				PDF
 			</button>
-			<a
-				href={`/reports/soa/results/xlsx${page.url.search}`}
-				class="no-print flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-surface-50-950 border border-surface-300-700 text-surface-700-300 hover:bg-surface-50-950 transition-colors shadow-sm"
-				data-testid="soa-export-xlsx"
-				download
-			>
-				<i class="fas fa-file-excel"></i>
-				XLSX
-			</a>
+			{#each [{ format: 'xlsx', icon: 'fa-file-excel', label: 'XLSX' }, { format: 'csv', icon: 'fa-file-csv', label: 'CSV' }, { format: 'md', icon: 'fa-file-lines', label: 'Markdown' }] as exp}
+				<a
+					href={exportHref(exp.format)}
+					class="no-print flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-surface-50-950 border border-surface-300-700 text-surface-700-300 hover:bg-surface-50-950 transition-colors shadow-sm"
+					data-testid="soa-export-{exp.format}"
+					download
+				>
+					<i class="fas {exp.icon}"></i>
+					{exp.label}
+				</a>
+			{/each}
 		</div>
 	</div>
 
@@ -157,13 +201,16 @@
 		class="bg-surface-50-950 card border border-surface-200-800 overflow-hidden print:border-none print:shadow-none"
 	>
 		<div class="overflow-x-auto">
-			<table class="w-full table-fixed border-collapse">
+			<table
+				class="w-full table-fixed border-collapse"
+				class:soa-narrow-justification={narrowJustification}
+			>
 				<colgroup>
 					<col class="w-[8%]" /><!-- Ref -->
-					<col class="w-[22%]" /><!-- Requirement -->
-					<col class="w-[7%]" /><!-- Applicable -->
-					<col class="w-[25%]" /><!-- Observation -->
-					<col class="w-[38%]" /><!-- Implementation -->
+					<col class={includeControls ? 'w-[22%]' : 'w-[37%]'} /><!-- Requirement -->
+					<col class="w-[9%]" /><!-- Applicable -->
+					<col class={includeControls ? 'w-[25%]' : 'w-[46%]'} /><!-- Observation -->
+					{#if includeControls}<col class="w-[36%]" />{/if}<!-- Implementation -->
 				</colgroup>
 				<thead class="sticky top-0 z-10 print:static">
 					<tr class="bg-surface-200-800 text-surface-900-100 border-b-2 border-surface-300-700">
@@ -179,14 +226,16 @@
 						<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
 							{m.justification()}
 						</th>
-						<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
-							{m.implementation()}
-						</th>
+						{#if includeControls}
+							<th class="px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider">
+								{m.implementation()}
+							</th>
+						{/if}
 					</tr>
 				</thead>
 				<tbody>
 					{#each treeEntries as [nodeId, node], i}
-						<SoaTreeSection {nodeId} {node} depth={0} index={i} />
+						<SoaTreeSection {nodeId} {node} depth={0} index={i} {includeControls} />
 					{/each}
 				</tbody>
 			</table>
@@ -194,7 +243,7 @@
 	</div>
 
 	<!-- Additional Controls from Risk Treatment -->
-	{#if additionalControls.length > 0}
+	{#if includeControls && additionalControls.length > 0}
 		<div
 			class="bg-surface-50-950 card border border-surface-200-800 overflow-hidden print:break-before-page print:border-none print:shadow-none"
 		>
@@ -203,10 +252,15 @@
 					<i class="fas fa-shield-halved text-red-600"></i>
 					<h2 class="text-lg font-semibold text-surface-900-100">{m.additionalControls()}</h2>
 				</div>
-				<p class="text-xs text-surface-600-400 mt-1 ml-7">{m.riskTreatmentControlsDescription()}</p>
+				<p class="text-xs text-surface-600-400 mt-1 ml-7 print:ml-0">
+					{m.riskTreatmentControlsDescription()}
+				</p>
 			</div>
 			<div class="overflow-x-auto">
-				<table class="w-full table-fixed border-collapse">
+				<table
+					class="w-full table-fixed border-collapse"
+					class:soa-narrow-ac-justification={narrowAcJustification}
+				>
 					<colgroup>
 						<col class="w-[8%]" /><!-- Ref -->
 						<col class="w-[22%]" /><!-- Reference Control -->
@@ -239,9 +293,10 @@
 						{#each additionalControls as ac, i}
 							{@const statusBadge = getStatusBadge(ac.status)}
 							<tr
-								class="border-b border-surface-200-800 transition-colors {i % 2 === 0
-									? 'bg-surface-50-950'
-									: 'bg-surface-50-950'}"
+								class="border-b border-surface-200-800 transition-colors print:break-inside-avoid {i %
+								2
+									? 'soa-odd'
+									: ''}"
 							>
 								<!-- Ref -->
 								<td class="px-3 py-2 text-xs font-mono text-surface-600-400 align-top">
@@ -315,14 +370,15 @@
 			display: none !important;
 		}
 
-		:global(body) {
-			print-color-adjust: exact;
-			-webkit-print-color-adjust: exact;
-		}
-
+		/* Defining a margin box also suppresses the browser's own URL/date header and footer */
 		@page {
-			size: A3 landscape;
-			margin: 1.5cm 1cm;
+			size: A4 landscape;
+			margin: 1.2cm 1cm 1.5cm;
+			@bottom-right {
+				content: counter(page) ' / ' counter(pages);
+				font-size: 8pt;
+				color: #555;
+			}
 		}
 
 		:global(main) {
@@ -331,12 +387,79 @@
 			max-width: none !important;
 		}
 
-		table {
-			font-size: 9pt;
+		/* Paper output: no fills, no shadows, no icons, ink-only text */
+		:global(.soa-report),
+		:global(.soa-report *) {
+			background: transparent !important;
+			box-shadow: none !important;
+			color: #000 !important;
 		}
-
-		th {
-			font-size: 8pt;
+		:global(.soa-report i.fas) {
+			display: none !important;
+		}
+		:global(.soa-report .rounded),
+		:global(.soa-report .rounded-md) {
+			border: none !important;
+			padding: 0 !important;
+		}
+		:global(.soa-report tr) {
+			border-color: #ccc !important;
+		}
+		/* Scroll wrappers make Chrome push whole blocks to the next page (cells keep their clipping) */
+		:global(.soa-report div.overflow-x-auto),
+		:global(.soa-report div.overflow-hidden) {
+			overflow: visible !important;
+		}
+		/* Long ref_ids (PROC.BCP_EXERCISE) wrap inside their column */
+		:global(.soa-report td.font-mono) {
+			white-space: normal !important;
+			overflow-wrap: anywhere;
+		}
+		/* The ref_id already carries the depth; the on-screen indent would split it */
+		:global(.soa-report td.font-mono > span) {
+			padding-left: 0 !important;
+		}
+		:global(.soa-report [class*='border-red']) {
+			border-color: #ccc !important;
+		}
+		/* Empty Justification column: keep its header, give the width to the content */
+		:global(.soa-narrow-justification col:nth-child(4)),
+		:global(.soa-narrow-ac-justification col:nth-child(3)) {
+			width: 11% !important;
+		}
+		:global(.soa-narrow-justification col:nth-child(2)),
+		:global(.soa-narrow-ac-justification col:nth-child(2)) {
+			width: 28% !important;
+		}
+		:global(.soa-narrow-justification col:nth-child(5)) {
+			width: 43% !important;
+		}
+		/* Without the Implementation column, Requirement takes the rest */
+		:global(.soa-narrow-justification col:nth-child(2):nth-last-child(3)) {
+			width: 72% !important;
+		}
+		:global(.soa-narrow-ac-justification col:nth-child(5)) {
+			width: 43% !important;
+		}
+		/* Zebra rows: the one fill kept on paper */
+		:global(.soa-report tr.soa-odd) {
+			background: #f3f4f6 !important;
+			print-color-adjust: exact;
+			-webkit-print-color-adjust: exact;
+		}
+		:global(.soa-report th),
+		:global(.soa-report td) {
+			padding: 3px 6px !important;
+			font-size: 8pt !important;
+			line-height: 1.3 !important;
+			letter-spacing: 0 !important;
+		}
+		:global(.soa-report td .flex-col) {
+			gap: 2px !important;
+		}
+		:global(.soa-report td .text-xs),
+		:global(.soa-report td .text-\[10px\]) {
+			font-size: 7pt !important;
 		}
 	}
 </style>

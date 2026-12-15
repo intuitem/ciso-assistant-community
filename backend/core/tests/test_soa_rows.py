@@ -1,4 +1,4 @@
-from core.helpers import soa_rows
+from core.helpers import soa_markdown, soa_rows
 
 
 def test_soa_rows_flattens_assessable_nodes_in_order_and_localizes():
@@ -51,3 +51,15 @@ def test_soa_rows_flattens_assessable_nodes_in_order_and_localizes():
     hu = soa_rows(tree, "hu")[0]
     assert hu["Megfelelőségi eredmény"] == "Részben megfelel"
     assert hu["Alkalmazott kontrollok (állapot)"] == "POL-1 ISP (Aktív)"
+
+    no_controls = soa_rows(tree, "en", include_controls=False)[0]
+    assert "Applied controls (status)" not in no_controls
+    assert no_controls["Linked risk scenarios"] == "Ransomware"
+
+
+def test_soa_markdown_escapes_cells():
+    rows = [{"Ref": "A.1", "Justification": "a | b\nc"}]
+    md = soa_markdown(rows, "SoA: X", {"Framework": "ISO", "Perimeter": ""})
+    assert md.startswith("# SoA: X\n\n- **Framework**: ISO\n")
+    assert "Perimeter" not in md
+    assert "| Ref | Justification |\n|---|---|\n| A.1 | a \\| b<br>c |\n" in md

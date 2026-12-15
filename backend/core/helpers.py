@@ -25,7 +25,6 @@ from .models import *
 from .utils import (
     build_answers_dict,
     camel_case,
-    escape_excel_formula,
     is_field_visible_to,
     get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
@@ -787,9 +786,10 @@ _SOA_LABELS = {
 }
 
 
-def soa_rows(tree: dict, lang: str = "en") -> list[dict]:
+def soa_rows(tree: dict, lang: str = "en", include_controls: bool = True) -> list[dict]:
     """Flatten an `enrich_tree_for_soa` tree into one row per assessable requirement,
-    in tree order, with headers in `lang` (falls back to English)."""
+    in tree order, with headers in `lang` (falls back to English).
+    Values are raw: escape them with `escape_excel_formula` for spreadsheet formats."""
     labels = _SOA_LABELS.get((lang or "en").split("-")[0], _SOA_LABELS["en"])
     rows = []
 
@@ -809,22 +809,42 @@ def soa_rows(tree: dict, lang: str = "en") -> list[dict]:
                 labels["result"]: labels.get(
                     node.get("result"), node.get("result") or ""
                 ),
-                labels["controls"]: "\n".join(
+            }
+            if include_controls:
+                row[labels["controls"]] = "\n".join(
                     f"{c['ref_id'] + ' ' if c['ref_id'] else ''}{c['name']} ({labels.get(c['status'], c['status'])})"
                     for c in node.get("applied_controls") or []
-                ),
-                labels["risks"]: "\n".join(
-                    rs["name"] for rs in node.get("risk_scenarios") or []
-                ),
-            }
-            # user-editable text: a leading = + - @ must not become a formula
-            rows.append({k: escape_excel_formula(v) for k, v in row.items()})
+                )
+            row[labels["risks"]] = "\n".join(
+                rs["name"] for rs in node.get("risk_scenarios") or []
+            )
+            rows.append(row)
         for child in node.get("children", {}).values():
             walk(child)
 
     for node in tree.values():
         walk(node)
     return rows
+
+
+def soa_markdown(rows: list[dict], title: str, metadata: dict[str, str]) -> str:
+    """Render `soa_rows` output as a Markdown document: a title, a metadata list
+    and one GFM table (pipes escaped, line breaks as <br>)."""
+
+    def cell(value) -> str:
+        return str(value or "").replace("|", "\\|").replace("\n", "<br>")
+
+    lines = [f"# {title}", ""]
+    lines += [f"- **{k}**: {v}" for k, v in metadata.items() if v]
+    if rows:
+        headers = list(rows[0])
+        lines += [
+            "",
+            "| " + " | ".join(headers) + " |",
+            "|" + "---|" * len(headers),
+        ]
+        lines += ["| " + " | ".join(cell(r[h]) for h in headers) + " |" for r in rows]
+    return "\n".join(lines) + "\n"
 
 
 def enrich_tree_for_soa(
