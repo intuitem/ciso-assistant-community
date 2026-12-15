@@ -5,11 +5,12 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
     paths:
       - "backend/**"
       - "enterprise/backend/**"
       - ".github/workflows/backend-migrations-check.yaml"
+      - ".github/scripts/db_state.py"
   workflow_dispatch:
 
 # Cancel older in-progress runs for the same PR or the same ref (branch)
@@ -103,3 +104,69 @@ jobs:
         run: |
           uv run --project ../enterprise/backend python manage.py makemigrations --check --dry-run --verbosity=3 --settings="$SETTINGS_MODULE"
           if [ $? -ne 0 ]; then echo "::error Migrations were not made, please run the makemigrations command." && exit 1; fi
+
+  # bootstrap_schema (fresh installs) must build the same database as a full migration replay
+  fresh-schema-check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { edition: community, db: sqlite }
+          - { edition: community, db: postgres }
+          - { edition: enterprise, db: sqlite }
+          - { edition: enterprise, db: postgres }
+    env:
+      DJANGO_DEBUG: "True"
+      DJANGO_SECRET_KEY: ci-only
+      CISO_ASSISTANT_URL: http://localhost:4173
+      DB_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      LICENSE_SEATS: 999
+      SETTINGS_MODULE: ${{ matrix.edition == 'enterprise' && 'enterprise_core.settings' || 'ciso_assistant.settings' }}
+      UV_PROJECT: ${{ matrix.edition == 'enterprise' && '../enterprise/backend' || '.' }}
+    services:
+      postgres:
+        image: ghcr.io/intuitem/ciso-assistant-community/mirror/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: replay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv and set up python
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Install backend requirements
+        working-directory: ${{ env.backend-directory }}
+        run: uv sync --locked --project "$UV_PROJECT"
+      - name: Build one database by replay and one by bootstrap_schema, then compare
+        working-directory: ${{ env.backend-directory }}
+        env:
+          DB: ${{ matrix.db }}
+        run: |
+          set -e
+          export DJANGO_SETTINGS_MODULE="$SETTINGS_MODULE"
+          if [ "$DB" = postgres ]; then
+            PGPASSWORD=postgres createdb -h localhost -U postgres boot
+            replay() { POSTGRES_NAME=replay "$@"; }
+            boot() { POSTGRES_NAME=boot "$@"; }
+          else
+            replay() { SQLITE_FILE=/tmp/replay.sqlite3 "$@"; }
+            boot() { SQLITE_FILE=/tmp/boot.sqlite3 "$@"; }
+          fi
+          py() { uv run --project "$UV_PROJECT" python "$@"; }
+          replay py manage.py migrate -v0
+          boot py manage.py bootstrap_schema
+          boot py manage.py migrate -v0
+          replay py ../.github/scripts/db_state.py dump /tmp/replay.json
+          boot py ../.github/scripts/db_state.py dump /tmp/boot.json
+          py ../.github/scripts/db_state.py diff /tmp/replay.json /tmp/boot.json

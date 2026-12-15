@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.base_models import AbstractBaseModel
 from core.utils import sha256
-from iam.signals import LOGIN_FAILED_ACTION
+from iam.signals import EXPORT_ACTION, LOGIN_FAILED_ACTION
 from iam.models import FolderMixin
 
 from enum import IntEnum
@@ -97,6 +97,7 @@ class LogEntryAction(IntEnum):
     DELETE = 2
     ACCESS = 3
     LOGIN_FAILED = LOGIN_FAILED_ACTION
+    EXPORT = EXPORT_ACTION
 
     def to_string(self):
         LOG_ENTRY_ACTION_TRANSLATIONS: dict[LogEntryAction, str] = {
@@ -105,6 +106,7 @@ class LogEntryAction(IntEnum):
             LogEntryAction.DELETE: "delete",
             LogEntryAction.ACCESS: "access",
             LogEntryAction.LOGIN_FAILED: "loginFailed",
+            LogEntryAction.EXPORT: "export",
         }
         UNKNOWN_ACTION_TRANSLATION = "unknown"
         return LOG_ENTRY_ACTION_TRANSLATIONS.get(self, UNKNOWN_ACTION_TRANSLATION)

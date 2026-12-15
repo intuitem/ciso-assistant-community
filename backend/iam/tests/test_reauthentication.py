@@ -94,3 +94,37 @@ def test_scim_account_keeping_local_login_keeps_its_password_when_deactivated(us
 
     user.refresh_from_db()
     assert user.check_password(PASSWORD)
+
+
+def test_sso_account_without_password_or_mfa_can_set_up_mfa(user):
+    from allauth.account.internal.flows.reauthentication import (
+        is_reauthentication_required,
+    )
+
+    user.set_unusable_password()
+    user.save()
+    request = RequestFactory().get("/")
+    request.user = user
+    request.session = SessionStore()
+    request.session["account_authentication_methods"] = [
+        {"method": "socialaccount", "at": 0}
+    ]
+    request.session["account_authentication_methods_user"] = str(user.pk)
+    with context.request_context(request):
+        assert is_reauthentication_required(request, app="allauth.mfa") is False
+
+
+def test_password_account_must_reauthenticate_to_set_up_mfa(user):
+    from allauth.account.internal.flows.reauthentication import (
+        is_reauthentication_required,
+    )
+
+    request = RequestFactory().get("/")
+    request.user = user
+    request.session = SessionStore()
+    request.session["account_authentication_methods"] = [
+        {"method": "password", "at": 0}
+    ]
+    request.session["account_authentication_methods_user"] = str(user.pk)
+    with context.request_context(request):
+        assert is_reauthentication_required(request, app="allauth.mfa") is True

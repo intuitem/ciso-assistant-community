@@ -1,0 +1,782 @@
+urn: urn:intuitem:risk:library:mapping-iso27001-2022-and-iso27017-2026
+locale: en
+ref_id: mapping-iso27001-2022-and-iso27017-2026
+name: ISO/IEC 27001:2022 <-> ISO/IEC 27017:2026
+description: 'Mapping between ISO/IEC 27001:2022 Annex A and ISO/IEC 27017:2026 by control
+  number. Matching controls overlap without containment: each ISO/IEC 27017:2026 control applies
+  its ISO/IEC 27002 counterpart to a narrower scope (cloud services), so a result carries
+  over as partial at most.'
+copyright: intuitem
+version: 1
+publication_date: '2026-12-01'
+provider: intuitem
+packager: intuitem
+dependencies:
+- urn:intuitem:risk:library:iso27001-2022
+- urn:intuitem:risk:library:iso27017-2026
+objects:
+  requirement_mapping_sets:
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-iso27001-2022-and-iso27017-2026
+    ref_id: mapping-iso27001-2022-and-iso27017-2026
+    name: ISO/IEC 27001:2022 -> ISO/IEC 27017:2026
+    description: 'Mapping from ISO/IEC 27001:2022 Annex A to ISO/IEC 27017:2026 by control
+      number. Matching controls overlap without containment: each ISO/IEC 27017:2026 control
+      applies its ISO/IEC 27002 counterpart to a narrower scope (cloud services), so a result
+      carries over as partial at most.'
+    source_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    target_framework_urn: urn:intuitem:risk:framework:iso27017-2026
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.15
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.16
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.17
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.18
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.19
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.20
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.21
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.22
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.23
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.24
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.25
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.26
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.27
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.28
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.29
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.30
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.31
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.32
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.33
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.33
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.34
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.35
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.35
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.36
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.36
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.37
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.37
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.15
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.16
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.17
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.18
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.19
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.20
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.21
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.22
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.23
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.24
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.25
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.26
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.27
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.28
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.29
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.30
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.31
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.32
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.33
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.33
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.34
+      relationship: intersect
+      rationale: syntactic
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-iso27001-2022-and-iso27017-2026-revert
+    ref_id: mapping-iso27001-2022-and-iso27017-2026-revert
+    name: ISO/IEC 27017:2026 -> ISO/IEC 27001:2022
+    description: 'Mapping from ISO/IEC 27017:2026 to ISO/IEC 27001:2022 Annex A by control
+      number. Matching controls overlap without containment: each ISO/IEC 27017:2026 control
+      applies its ISO/IEC 27002 counterpart to a narrower scope (cloud services), so a result
+      carries over as partial at most.'
+    source_framework_urn: urn:intuitem:risk:framework:iso27017-2026
+    target_framework_urn: urn:intuitem:risk:framework:iso27001-2022
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.15
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.16
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.17
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.18
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.19
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.21
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.22
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.23
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.24
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.25
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.26
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.27
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.28
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.29
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.30
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.31
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.32
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.33
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.33
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.34
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.35
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.35
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.36
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.36
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:5.37
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.37
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:6.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.6.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:7.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.7.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.1
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.1
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.2
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.2
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.3
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.3
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.4
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.4
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.5
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.5
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.6
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.6
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.7
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.7
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.8
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.8
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.9
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.9
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.10
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.10
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.11
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.11
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.12
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.12
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.13
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.13
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.14
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.14
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.15
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.15
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.16
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.16
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.17
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.17
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.18
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.18
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.19
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.19
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.20
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.20
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.21
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.21
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.22
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.22
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.23
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.23
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.24
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.24
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.25
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.25
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.26
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.26
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.27
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.27
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.28
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.28
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.29
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.29
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.30
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.30
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.31
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.31
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.32
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.32
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.33
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.33
+      relationship: intersect
+      rationale: syntactic
+    - source_requirement_urn: urn:intuitem:risk:req_node:iso27017-2026:8.34
+      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.34
+      relationship: intersect
+      rationale: syntactic

@@ -1,0 +1,1042 @@
+urn: urn:intuitem:risk:library:iso27017-2026
+locale: en
+ref_id: iso27017-2026
+name: "ISO 27017-2026 \u2014 Information security controls based on ISO/IEC 27002 for cloud\
+  \ services outline"
+description: "Outline of ISO/IEC 27017:2026 \u2014 cloud-specific guidance for cloud service\
+  \ customers (CSCs) and cloud service providers (CSPs) on the ISO/IEC 27002:2022 controls\
+  \ (clauses 5 to 8), plus four cloud-only controls marked CLD (5.38, 5.39, 8.35, 8.36).\n\
+  Clause numbers and titles follow the official table of contents. Control descriptions are\
+  \ unofficial intuitem summaries written from public sources, not ISO text.\nYou can purchase\
+  \ the standard for full details."
+copyright: ISO - You can purchase the standard for full details.
+version: 1
+publication_date: '2026-12-01'
+provider: ISO
+packager: intuitem
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:iso27017-2026
+    ref_id: iso27017-2026
+    name: "ISO 27017-2026 \u2014 Information security controls based on ISO/IEC 27002 for\
+      \ cloud services outline"
+    description: "Outline of ISO/IEC 27017:2026 \u2014 cloud-specific guidance for cloud service\
+      \ customers (CSCs) and cloud service providers (CSPs) on the ISO/IEC 27002:2022 controls\
+      \ (clauses 5 to 8), plus four cloud-only controls marked CLD (5.38, 5.39, 8.35, 8.36).\n\
+      Clause numbers and titles follow the official table of contents. Control descriptions\
+      \ are unofficial intuitem summaries written from public sources, not ISO text.\nYou\
+      \ can purchase the standard for full details."
+    min_score: 0
+    max_score: 5
+    scores_definition:
+    - score: 0
+      name: Incomplete
+      description: Ad hoc and unknown
+    - score: 1
+      name: Initial
+      description: Unpredictable and reactive
+    - score: 2
+      name: Managed
+      description: Managed on the project level
+    - score: 3
+      name: Defined
+      description: Proactive, rather than reactive
+    - score: 4
+      name: Quantitatively managed
+      description: Measured and controlled
+    - score: 5
+      name: Optimizing
+      description: Stable and flexible
+    implementation_groups_definition:
+    - ref_id: iso27002
+      name: ISO/IEC 27002 controls
+      description: Cloud-specific guidance on the ISO/IEC 27002:2022 controls
+    - ref_id: cld
+      name: Cloud-specific controls (CLD)
+      description: Additional controls specific to cloud services
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      assessable: false
+      depth: 1
+      ref_id: '5'
+      name: Cloud service specific guidance related to organizational controls
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.1'
+      name: Policies for information security
+      description: Extend security policies to cover the use of cloud services (customer)
+        and their provision (provider), including multi-tenancy and provider access to customer
+        data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.2'
+      name: Information security roles and responsibilities
+      description: Document how security roles are split between cloud customer and provider,
+        and name contacts on both sides.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.3'
+      name: Segregation of duties
+      description: Separate administrative duties in cloud consoles and provider operations
+        so no single person controls critical cloud functions end to end.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.4'
+      name: Management responsibilities
+      description: Management makes sure staff and contractors apply cloud security policies,
+        including for cloud services adopted outside IT.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.5'
+      name: Contact with authorities
+      description: Know which authorities and jurisdictions apply to the locations where the
+        cloud service stores and processes data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.6'
+      name: Contact with special interest groups
+      description: Follow cloud security communities and provider advisories to keep up with
+        cloud-specific threats and practices.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.7'
+      name: Threat intelligence
+      description: Collect intelligence on threats to cloud platforms; the provider shares
+        threat information relevant to its customers.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.8'
+      name: Information security in project management
+      description: Address cloud security requirements, including shared responsibilities,
+        in projects that adopt or change cloud services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.9'
+      name: Inventory of information and other associated assets
+      description: Inventory the cloud services in use and the assets held in them; the provider
+        separates customer data from its own assets.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.10'
+      name: Acceptable use of information and other associated assets
+      description: Define acceptable use of cloud services and of the information they hold,
+        including how the provider may handle customer content.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.11'
+      name: Return of assets
+      description: Plan the return or transfer of customer data and other assets when the
+        cloud agreement ends, within an agreed timeframe.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.12'
+      name: Classification of information
+      description: Classify information placed in the cloud; the provider offers features
+        that help customers apply their classification scheme.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.13'
+      name: Labelling of information
+      description: Use labelling or tagging features to mark cloud-hosted information and
+        resources according to the classification scheme.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.14'
+      name: Information transfer
+      description: Protect information moving to, from and between cloud services, for example
+        with encryption in transit.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.15
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.15'
+      name: Access control
+      description: Define access control rules for cloud services and their management interfaces;
+        the provider offers configurable access controls.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.16
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.16'
+      name: Identity management
+      description: Manage the identities of cloud service users, including federation with
+        the customer's identity provider and timely removal.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.17
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.17'
+      name: Authentication information
+      description: Protect credentials, keys and secrets for cloud accounts and APIs; the
+        provider documents how authentication information is issued.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.18
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.18'
+      name: Access rights
+      description: Grant, review and revoke cloud access rights, including privileged and
+        API access, with the provider's user management functions.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.19
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.19'
+      name: Information security in supplier relationships
+      description: Treat the cloud provider as a supplier and assess its security; the provider
+        does the same for the cloud services it relies on.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.20
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.20'
+      name: Addressing information security within supplier agreements
+      description: Set out in the agreement the security responsibilities, service levels,
+        data locations and incident handling of customer and provider.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.21
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.21'
+      name: Managing information security in the ICT supply chain
+      description: Manage risks from the provider's supply chain, including subcontractors
+        and other cloud services the service depends on.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.22
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.22'
+      name: Monitoring, review and change management of supplier services
+      description: Monitor the provider's security commitments; the provider notifies customers
+        of changes that may affect them.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.23
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.23'
+      name: Information security for use of cloud services
+      description: Define how cloud services are acquired, used, managed and exited in line
+        with security requirements.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.24
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.24'
+      name: Information security incident management planning and preparation
+      description: Agree how incident handling is split between customer and provider, with
+        defined contacts, channels and timelines.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.25
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.25'
+      name: Assessment and decision on information security events
+      description: Define which security events the provider reports to customers and how
+        customers report events to the provider.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.26
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.26'
+      name: Response to information security incidents
+      description: Coordinate incident response across customer and provider, including the
+        information each side shares.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.27
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.27'
+      name: Learning from information security incidents
+      description: Share lessons learned from incidents between provider and customers where
+        they affect the service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.28
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.28'
+      name: Collection of evidence
+      description: Agree how digital evidence is collected in the cloud, given multi-tenancy
+        and the provider's control of the infrastructure.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.29
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.29'
+      name: Information security during disruption
+      description: Keep cloud-hosted information protected during disruptions, including failover
+        to other regions or services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.30
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.30'
+      name: ICT readiness for business continuity
+      description: Plan and test the continuity of cloud services, using provider resilience
+        features and service level commitments.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.31
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.31'
+      name: Legal, statutory, regulatory and contractual requirements
+      description: Identify the legal, regulatory and contractual requirements of every jurisdiction
+        where cloud data is stored or processed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.32
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.32'
+      name: Intellectual property rights
+      description: Respect licensing terms when deploying software in the cloud; the provider
+        explains how it handles intellectual property complaints.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.33
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.33'
+      name: Protection of records
+      description: Protect records held in cloud services; the provider tells customers how
+        it protects and retains records it keeps for them.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.34
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.34'
+      name: Privacy and protection of PII
+      description: Meet privacy obligations when PII is processed in the cloud; ISO/IEC 27018
+        covers public cloud PII processors.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.35
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.35'
+      name: Independent review of information security
+      description: Obtain independent evidence of the provider's security, such as certifications
+        or audit reports, where customers cannot audit directly.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.36
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.36'
+      name: Compliance with policies, rules and standards for information security
+      description: Check that cloud configurations and usage comply with the organization's
+        security policies and standards.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.37
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.37'
+      name: Documented operating procedures
+      description: Document procedures for cloud operations; the provider documents the critical
+        operations its customers depend on.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.38
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.38'
+      name: Shared roles and responsibilities within a cloud computing environment
+      description: Define and allocate information security roles and responsibilities between
+        customer and provider for each cloud service used.
+      implementation_groups:
+      - cld
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:5.39
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:5
+      ref_id: '5.39'
+      name: Agreement on the roles and responsibilities of the cloud service partner
+      description: Agree the security roles and responsibilities of cloud service partners,
+        such as integrators, brokers or auditors, involved in the service.
+      implementation_groups:
+      - cld
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      assessable: false
+      depth: 1
+      ref_id: '6'
+      name: Cloud service specific guidance related to people controls
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.1'
+      name: Screening
+      description: Screen staff who administer cloud services or can access customer data;
+        the provider informs customers of its screening practices.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.2'
+      name: Terms and conditions of employment
+      description: Include cloud-specific security duties, such as the handling of customer
+        data, in terms of employment.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.3'
+      name: Information security awareness, education and training
+      description: Train staff on cloud-specific risks, shared responsibilities and the secure
+        use of cloud services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.4'
+      name: Disciplinary process
+      description: Apply the disciplinary process to breaches of cloud security rules, including
+        misuse of customer data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.5'
+      name: Responsibilities after termination or change of employment
+      description: Revoke cloud access, including console accounts and API keys, promptly
+        when people change roles or leave.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.6'
+      name: Confidentiality or non-disclosure agreements
+      description: Cover cloud-hosted information and customer data in confidentiality or
+        non-disclosure agreements.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.7'
+      name: Remote working
+      description: Secure remote access to cloud services and their management interfaces.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:6.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:6
+      ref_id: '6.8'
+      name: Information security event reporting
+      description: Give staff and customers channels to report security events affecting cloud
+        services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      assessable: false
+      depth: 1
+      ref_id: '7'
+      name: Cloud service specific guidance related to physical controls
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.1'
+      name: Physical security perimeters
+      description: The provider defines physical security perimeters around the data centres
+        hosting the service; customers rely on provider evidence.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.2'
+      name: Physical entry
+      description: Control and record physical entry to cloud data centres by provider staff
+        and visitors.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.3'
+      name: Securing offices, rooms and facilities
+      description: Secure the provider facilities where cloud infrastructure and operations
+        staff are located.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.4'
+      name: Physical security monitoring
+      description: Monitor cloud data centres continuously for unauthorized physical access.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.5'
+      name: Protecting against physical and environmental threats
+      description: Protect cloud data centres against natural and environmental threats, for
+        example through site selection and spreading across regions.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.6'
+      name: Working in secure areas
+      description: Apply working rules in the data centre areas that host cloud infrastructure.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.7'
+      name: Clear desk and clear screen
+      description: Apply clear desk and clear screen rules to staff who administer cloud services
+        or handle customer data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.8'
+      name: Equipment siting and protection
+      description: Site and protect cloud infrastructure equipment to reduce environmental
+        and unauthorized access risks.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.9'
+      name: Security of assets off-premises
+      description: Protect devices and data used off-site, including those used to administer
+        cloud services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.10'
+      name: Storage media
+      description: Manage storage media in the cloud infrastructure, including secure handling
+        when media leave the data centre.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.11'
+      name: Supporting utilities
+      description: Provide resilient power, cooling and other utilities to cloud data centres.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.12'
+      name: Cabling security
+      description: Protect power and network cabling in cloud data centres against interception
+        and damage.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.13'
+      name: Equipment maintenance
+      description: Maintain cloud infrastructure equipment without exposing customer data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:7.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:7
+      ref_id: '7.14'
+      name: Secure disposal or re-use of equipment
+      description: Wipe or destroy storage that held customer data before reuse or disposal;
+        the provider informs customers of its practices.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      assessable: false
+      depth: 1
+      ref_id: '8'
+      name: Cloud service specific guidance related to technological controls
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.1'
+      name: User endpoint devices
+      description: Secure the endpoint devices used to access cloud services and their management
+        interfaces.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.2'
+      name: Privileged access rights
+      description: Restrict and strongly authenticate privileged access to cloud administration,
+        for customer administrators and provider staff.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.3'
+      name: Information access restriction
+      description: Restrict access to cloud-hosted information with the provider's access
+        controls; the provider limits its own access to customer data.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.4
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.4'
+      name: Access to source code
+      description: Protect source code, infrastructure-as-code and deployment templates for
+        cloud services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.5'
+      name: Secure authentication
+      description: Use strong authentication, such as multi-factor authentication, for access
+        to cloud services, especially administrative access.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.6'
+      name: Capacity management
+      description: Monitor the capacity of cloud resources; the provider manages capacity
+        so that tenants do not run short.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.7'
+      name: Protection against malware
+      description: Protect cloud workloads and stored data against malware, combining customer
+        and provider measures.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.8'
+      name: Management of technical vulnerabilities
+      description: Manage vulnerabilities in the layers each party controls; the provider
+        informs customers of vulnerabilities affecting the service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.9'
+      name: Configuration management
+      description: Keep cloud resources securely configured and detect drift, such as unintended
+        public exposure or disabled logging.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.10'
+      name: Information deletion
+      description: Delete customer data when no longer needed or at the end of the contract;
+        the provider describes how deletion works.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.11'
+      name: Data masking
+      description: Mask or pseudonymize sensitive data in cloud environments where the full
+        data is not needed.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.12
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.12'
+      name: Data leakage prevention
+      description: Prevent data leakage from cloud services, for example through misconfigured
+        storage or uncontrolled sharing.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.13'
+      name: Information backup
+      description: Back up cloud-hosted data and test restores; agree which party performs
+        backups and what they cover.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.14'
+      name: Redundancy of information processing facilities
+      description: Use redundancy across zones or regions to meet the availability requirements
+        of cloud services.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.15
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.15'
+      name: Logging
+      description: Log activity in cloud services; the provider offers logging features to
+        customers and logs its own operations.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.16
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.16'
+      name: Monitoring activities
+      description: Monitor cloud services and their use for anomalous activity (see Annex
+        B on monitoring of cloud services).
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.17
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.17'
+      name: Clock synchronization
+      description: Synchronize clocks across cloud components; the provider tells customers
+        which time source it uses.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.18
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.18'
+      name: Use of privileged utility programs
+      description: Restrict utility programs that can bypass cloud security controls, such
+        as hypervisor or administrative tools.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.19
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.19'
+      name: Installation of software on operational systems
+      description: Control software installed on cloud workloads, using trusted images and
+        approved packages.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.20
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.20'
+      name: Network security
+      description: Secure cloud networks, including virtual networks, security groups and
+        links to on-premises networks.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.21
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.21'
+      name: Security of network services
+      description: Define security requirements for cloud network services such as gateways,
+        VPNs, load balancers and DNS.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.22
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.22'
+      name: Segregation of networks
+      description: Segregate cloud networks between tenants and between a customer's own environments.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.23
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.23'
+      name: Web filtering
+      description: Filter access to external websites from cloud workloads and cloud service
+        users.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.24
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.24'
+      name: Use of cryptography
+      description: Encrypt cloud data at rest and in transit, and manage keys with clear ownership
+        between customer and provider.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.25
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.25'
+      name: Secure development life cycle
+      description: Apply a secure development life cycle to cloud services and to applications
+        built on them.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.26
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.26'
+      name: Application security requirements
+      description: Define security requirements for cloud applications, including tenant isolation
+        and API security.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.27
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.27'
+      name: Secure system architecture and engineering principles
+      description: Design cloud architectures securely, applying least privilege, defence
+        in depth and tenant isolation.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.28
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.28'
+      name: Secure coding
+      description: Code securely, including infrastructure-as-code and integrations with provider
+        APIs.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.29
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.29'
+      name: Security testing in development and acceptance
+      description: Test cloud services and deployments for security before release; agree
+        the rules for customers testing the provider's service.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.30
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.30'
+      name: Outsourced development
+      description: Control the security of development outsourced for, or performed on, cloud
+        platforms.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.31
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.31'
+      name: Separation of development, test and production environments
+      description: Separate development, test and production cloud environments, for example
+        with distinct accounts or subscriptions.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.32
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.32'
+      name: Change management
+      description: Manage changes to cloud services; the provider informs customers of changes
+        that may affect their security.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.33
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.33'
+      name: Test information
+      description: Protect test data in cloud environments and avoid using production customer
+        data for testing.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.34
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.34'
+      name: Protection of information systems during audit and testing
+      description: Plan audits and technical tests so they do not disrupt the cloud service
+        or other tenants.
+      implementation_groups:
+      - iso27002
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.35
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.35'
+      name: Segregation in virtual computing environments
+      description: Isolate the virtual environments of different customers, including compute,
+        storage and networks, in a shared cloud.
+      implementation_groups:
+      - cld
+    - urn: urn:intuitem:risk:req_node:iso27017-2026:8.36
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:iso27017-2026:8
+      ref_id: '8.36'
+      name: Detection and prevention of unauthorized use of cloud services
+      description: Detect and prevent the use of cloud services the organization has not approved
+        (shadow IT).
+      implementation_groups:
+      - cld

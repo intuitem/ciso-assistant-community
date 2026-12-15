@@ -2282,6 +2282,7 @@ export const listViewFields = {
 			eta: dateFilter('eta'),
 			expiry_date: dateFilter('expiry_date'),
 			start_date: dateFilter('start_date'),
+			linked_models: APPLIED_CONTROL_LINKED_MODELS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -2387,6 +2388,7 @@ export const listViewFields = {
 			'expiryDate',
 			'keep_local_login',
 			'canConnectApps',
+			'canUsePat',
 			'is_third_party',
 			'hasMfaEnabled'
 		],
@@ -2400,6 +2402,7 @@ export const listViewFields = {
 			'expiry_date',
 			'keep_local_login',
 			'can_connect_apps',
+			'can_use_pat',
 			'is_third_party',
 			'has_mfa_enabled'
 		],
@@ -3338,6 +3341,7 @@ export const listViewFields = {
 	'operational-scenarios': {
 		head: [
 			'is_selected',
+			'refId',
 			'strategicScenario',
 			'attackPath',
 			'operatingModes',
@@ -3346,6 +3350,7 @@ export const listViewFields = {
 		],
 		body: [
 			'is_selected',
+			'ref_id',
 			'strategic_scenario',
 			'attack_path',
 			'operating_modes',
@@ -4319,8 +4324,9 @@ export const quickFilterPresets: Partial<
 };
 
 export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
-	// Only the MCP flag: UserWriteSerializer keeps it admin-only, and turning it
-	// off revokes the users' app connections (iam/models.py _revoke_lost_app_access).
+	// Only the MCP and PAT flags: UserWriteSerializer keeps them admin-only, and
+	// turning one off revokes the users' app connections or personal access tokens
+	// (iam/models.py _revoke_lost_app_access).
 	users: [
 		{
 			type: 'change_field',
@@ -4338,6 +4344,23 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			value: 'false',
 			adminOnly: true,
 			confirmMessage: 'blockAppConnectionsConfirm'
+		},
+		{
+			type: 'change_field',
+			label: 'allowPersonalAccessTokens',
+			icon: 'fa-solid fa-key',
+			field: 'can_use_pat',
+			value: 'true',
+			adminOnly: true
+		},
+		{
+			type: 'change_field',
+			label: 'blockPersonalAccessTokens',
+			icon: 'fa-solid fa-ban',
+			field: 'can_use_pat',
+			value: 'false',
+			adminOnly: true,
+			confirmMessage: 'blockPersonalAccessTokensConfirm'
 		}
 	],
 	// The whole vocabulary: read stops the reminder, delete removes the message (§4).

@@ -17,6 +17,7 @@ export interface User {
 	/** Role names — `User.get_roles()` serialises `roleassignment__role__name`, not objects. */
 	roles: string[];
 	is_third_party: boolean;
+	can_use_pat?: boolean;
 	is_auditee: boolean;
 	is_admin: boolean;
 	is_local: boolean;

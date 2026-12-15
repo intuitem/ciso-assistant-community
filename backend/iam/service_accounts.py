@@ -111,13 +111,16 @@ def provision_service_account(
             mailing=False,
             initial_group=None,
             first_name=name,
+            # client credentials or a federated identity only: a personal
+            # access token would outlive a secret rotation
+            can_use_pat=False,
         )
         client = Client(
             id=client_id,
             name=name,
             type=Client.Type.CONFIDENTIAL,
             grant_types=Client.GrantType.CLIENT_CREDENTIALS,
-            scopes="",
+            scopes="openid",
             response_types="",
             owner=user,
         )
@@ -201,6 +204,9 @@ def provision_federated_service_account(
                 mailing=False,
                 initial_group=None,
                 first_name=name,
+                # client credentials or a federated identity only: a personal
+                # access token would outlive a secret rotation
+                can_use_pat=False,
             )
             if role is None:
                 role = Role.objects.create(name=f"SA-{user.pk}", folder=root_folder)

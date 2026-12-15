@@ -150,14 +150,14 @@
 					<HiddenInput
 						{form}
 						field="provider_id"
-						label={m.providerID()}
+						label={m.providerId()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['provider_id']}
 					/>
 					<TextField
 						{form}
 						field="client_id"
-						label={m.clientID()}
+						label={m.clientId()}
 						helpText={m.clientIDHelpText()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['client_id']}
@@ -189,7 +189,7 @@
 					<TextField
 						{form}
 						field="server_url"
-						label={m.serverURL()}
+						label={m.serverUrl()}
 						helpText={m.oidcConfiguration()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['server_url']}
@@ -451,6 +451,13 @@
 						{form}
 						field="reject_idp_initiated_sso"
 						label={m.rejectIdPInitiatedSSO()}
+						disabled={!data.is_enabled}
+					/>
+					<Checkbox
+						{form}
+						field="trust_name_id_as_email"
+						label={m.samlTrustNameIdAsEmail()}
+						helpText={m.samlTrustNameIdAsEmailHelpText()}
 						disabled={!data.is_enabled}
 					/>
 					<TextField

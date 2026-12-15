@@ -159,23 +159,26 @@ def fetch_bytes(endpoint, max_bytes):
         return res.status_code, bytes(data)
 
 
-def make_post_request(endpoint, payload):
+def make_post_request(endpoint, payload, language: str | None = None):
     """
     Make a POST request to the API
 
     Args:
         endpoint: API endpoint (e.g., "/folders/")
         payload: JSON payload
+        language: Language code sent as Accept-Language. Without it, the backend
+            answers in the user's preferred language.
 
     Returns:
         Response object
     """
+    language_headers = {"Accept-Language": language} if language else {}
     if _transport:
-        return _transport("POST", endpoint, json=payload)
+        return _transport("POST", endpoint, json=payload, headers=language_headers)
     url = f"{API_URL}{endpoint}"
     return requests.post(
         url,
-        headers=get_json_headers(),
+        headers={**get_json_headers(), **language_headers},
         json=payload,
         verify=VERIFY_CERTIFICATE,
         timeout=HTTP_TIMEOUT,

@@ -1005,7 +1005,7 @@ class TestCreateRiskScenario:
 
 
 class TestCreateRiskAssessment:
-    def _call(self, **kwargs):
+    def _post(self, **kwargs) -> Mock:
         post = Mock(return_value=_response(201, {"id": UUID_RA, "name": "RA"}))
         with (
             patch.object(write_tools, "make_post_request", post),
@@ -1019,7 +1019,10 @@ class TestCreateRiskAssessment:
                     name="RA", risk_matrix_id=UUID_MX, perimeter_id=UUID_PE, **kwargs
                 )
             )
-        return post.call_args.args[1]
+        return post
+
+    def _call(self, **kwargs) -> dict:
+        return self._post(**kwargs).call_args.args[1]
 
     def test_int_tolerance(self):
         assert self._call(risk_tolerance=2)["risk_tolerance"] == 2
@@ -1029,6 +1032,31 @@ class TestCreateRiskAssessment:
 
     def test_no_tolerance_not_sent(self):
         assert "risk_tolerance" not in self._call()
+
+    def test_language_is_requested(self) -> None:
+        assert self._post(language="fr").call_args.kwargs == {"language": "fr"}
+
+    def test_no_language_is_requested_by_default(self) -> None:
+        assert self._post().call_args.kwargs == {"language": None}
+
+
+class TestSyncRiskAssessmentFromEbiosRm:
+    def _post(self, **kwargs) -> Mock:
+        post = Mock(return_value=_response(200, {"updated": 1}))
+        with (
+            patch.object(write_tools, "make_post_request", post),
+            patch.object(
+                write_tools, "resolve_risk_assessment_id", return_value=UUID_RA
+            ),
+        ):
+            run(write_tools.sync_risk_assessment_from_ebios_rm(UUID_RA, **kwargs))
+        return post
+
+    def test_language_is_requested(self) -> None:
+        assert self._post(language="fr").call_args.kwargs == {"language": "fr"}
+
+    def test_no_language_is_requested_by_default(self) -> None:
+        assert self._post().call_args.kwargs == {"language": None}
 
 
 class TestCreateTaskTemplate:
@@ -1440,3 +1468,65 @@ class TestRegistration:
         assert "get_teams" in names
         assert "get_documents" in names
         assert "get_task_nodes" in names
+
+
+# partial and not-found results must start with "Error" so the server flags them
+
+
+def test_create_document_content_failure_is_flagged():
+    post = Mock(
+        return_value=_response(
+            201, {"id": UUID_A, "name": "Doc", "current_revision": UUID_D}
+        )
+    )
+    patch_req = Mock(return_value=_response(500, text="boom"))
+    with (
+        patch.object(write_tools, "make_post_request", post),
+        patch.object(write_tools, "make_patch_request", patch_req),
+        patch.object(write_tools, "GLOBAL_FOLDER_ID", None),
+    ):
+        result = run(write_tools.create_document(name="Doc", content="x"))
+    assert result.startswith("Error")
+    assert UUID_A in result
+
+
+def test_update_document_content_failure_is_flagged():
+    with (
+        patch.object(
+            update_tools,
+            "make_patch_request",
+            side_effect=[
+                _response(200, {"id": UUID_A, "name": "Doc"}),
+                _response(500, text="boom"),
+            ],
+        ),
+        patch.object(update_tools, "resolve_managed_document_id", return_value=UUID_A),
+        patch.object(
+            update_tools,
+            "_get_latest_revision",
+            return_value=({"id": UUID_D, "version_number": 2}, None),
+        ),
+    ):
+        result = run(
+            update_tools.update_document(document_id="Doc", name="Doc", content="x")
+        )
+    assert result.startswith("Error")
+    assert "Updated document" in result
+
+
+def test_update_document_revision_lookup_failure_is_flagged():
+    with (
+        patch.object(
+            update_tools,
+            "make_patch_request",
+            return_value=_response(200, {"id": UUID_A, "name": "Doc"}),
+        ),
+        patch.object(update_tools, "resolve_managed_document_id", return_value=UUID_A),
+        patch.object(
+            update_tools, "_get_latest_revision", return_value=(None, "no revisions")
+        ),
+    ):
+        result = run(
+            update_tools.update_document(document_id="Doc", name="Doc", content="x")
+        )
+    assert result.startswith("Error")

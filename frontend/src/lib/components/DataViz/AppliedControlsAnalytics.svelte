@@ -1,44 +1,16 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
-	import { safeTranslate } from '#lib/utils/i18n.js';
 	import DonutChart from '#lib/components/Chart/DonutChart.svelte';
 	import BarChart from '#lib/components/Chart/BarChart.svelte';
 	import SimpleCard from './SimpleCard.svelte';
-
-	interface Bucket {
-		key?: string;
-		count: number;
-		total: number;
-		total_display: string;
-	}
-
-	interface AnalyticsData {
-		count: number;
-		count_with_cost: number;
-		total_annual_cost: number;
-		total_annual_cost_display: string;
-		currency: string;
-		by_status: (Bucket & { status: string })[];
-		by_priority: (Bucket & { priority: string })[];
-		by_category: (Bucket & { category: string })[];
-		by_csf_function: (Bucket & { csf_function: string })[];
-		eta_buckets: { key: string; count: number; total: number; total_display: string }[];
-		top_owners: {
-			key: string;
-			label: string;
-			count: number;
-			total: number;
-			total_display: string;
-			status_breakdown: { key: string; status: string; count: number }[];
-		}[];
-		top_folders: {
-			key: string;
-			label: string;
-			count: number;
-			total: number;
-			total_display: string;
-		}[];
-	}
+	import {
+		ETA_LABELS,
+		ETA_PARAMS,
+		UNSET_FILTER_VALUE,
+		UNSET_KEY,
+		translateFirst,
+		type AnalyticsData
+	} from './appliedControlsAnalytics';
 
 	interface Props {
 		// Provide either pre-loaded analytics data (server-loaded) ...
@@ -46,9 +18,18 @@
 		// ... or a URL to fetch from client-side (e.g. inline on action-plan pages).
 		analyticsEndpoint?: string;
 		showBudget?: boolean;
+		// Called with query params to set (null clears) when a chart item is clicked.
+		onDrill?: (params: Record<string, string | null>) => void;
+		ownerBreakdown?: 'status' | 'priority';
 	}
 
-	let { analyticsData = null, analyticsEndpoint, showBudget = true }: Props = $props();
+	let {
+		analyticsData = null,
+		analyticsEndpoint,
+		showBudget = true,
+		onDrill,
+		ownerBreakdown = $bindable('status')
+	}: Props = $props();
 
 	// Owners the caller may not see are merged server-side into one anonymous bucket.
 	const RESTRICTED_KEY = '_restricted';
@@ -102,7 +83,13 @@
 		'#6b7280',
 		'#a3a3a3'
 	];
-	const priorityColors = ['#dc2626', '#ea580c', '#eab308', '#22c55e', '#94a3b8'];
+	const priorityColorMap: Record<string, string> = {
+		'1': '#dc2626',
+		'2': '#ea580c',
+		'3': '#eab308',
+		'4': '#22c55e',
+		_unset: '#94a3b8'
+	};
 	const categoryColors = [
 		'#6366f1',
 		'#0ea5e9',
@@ -127,14 +114,6 @@
 	};
 	const csfFallbackColor = '#505372';
 
-	const etaLabelMap: Record<string, () => string> = {
-		overdue: () => m.overdue(),
-		due_30d: () => m.dueIn30Days(),
-		due_90d: () => m.dueIn90Days(),
-		later: () => m.laterDue(),
-		no_eta: () => m.noEtaSet()
-	};
-
 	const etaColors: Record<string, string> = {
 		overdue: '#dc2626',
 		due_30d: '#f97316',
@@ -147,27 +126,38 @@
 		buckets: T[],
 		labelField: keyof T
 	) {
-		return buckets.map((b) => {
-			// Try the raw enum key first (e.g. "in_progress" → "inProgress"), then the
-			// display label (e.g. "In progress"). safeTranslate falls back to its input
-			// when nothing matches, so we treat that as "no translation found".
-			const rawLabel = String(b[labelField] ?? '');
-			const key = b.key ?? '';
-			let name = rawLabel || key;
-			for (const candidate of [key, rawLabel]) {
-				if (!candidate) continue;
-				const translated = safeTranslate(candidate);
-				if (translated && translated !== candidate) {
-					name = translated;
-					break;
-				}
-			}
-			return { name, value: b.count };
-		});
+		// Raw enum key first (e.g. "in_progress"), then the display label (e.g. "In progress").
+		return buckets.map((b) => ({
+			name: translateFirst(b.key, String(b[labelField] ?? '')),
+			value: b.count,
+			key: b.key ?? ''
+		}));
+	}
+
+	// Nullable choice filters select unset values with "--"; status has no such option.
+	function drillChoice(param: string, key: string | undefined, nullable = true) {
+		if (!onDrill || !key) return;
+		if (key === UNSET_KEY && !nullable) return;
+		onDrill({ [param]: key === UNSET_KEY ? UNSET_FILTER_VALUE : key });
+	}
+
+	function drillOwner(ownerKey: string, extra: Record<string, string | null> = {}) {
+		if (!onDrill || ownerKey === RESTRICTED_KEY) return;
+		onDrill({ owner: ownerKey, ...extra });
+	}
+
+	function drillEta(index: number) {
+		const bucket = etaBars.buckets[index];
+		if (!onDrill || !bucket?.filter) return;
+		onDrill({ ...Object.fromEntries(ETA_PARAMS.map((p) => [p, null])), ...bucket.filter });
 	}
 
 	let statusValues = $derived(data ? toDonutValues(data.by_status, 'status') : []);
 	let priorityValues = $derived(data ? toDonutValues(data.by_priority, 'priority') : []);
+	let priorityColors = $derived(
+		data ? data.by_priority.map((b) => priorityColorMap[b.key ?? ''] ?? '#94a3b8') : []
+	);
+	let hasOwnerPriority = $derived(!!data?.top_owners.some((o) => o.priority_breakdown));
 	let categoryValues = $derived(data ? toDonutValues(data.by_category, 'category') : []);
 	let csfValues = $derived(data ? toDonutValues(data.by_csf_function, 'csf_function') : []);
 
@@ -196,20 +186,9 @@
 		return map;
 	});
 
-	function translateStatus(key: string, fallback: string) {
-		if (key) {
-			const translated = safeTranslate(key);
-			if (translated && translated !== key) return translated;
-		}
-		if (fallback) {
-			const translated = safeTranslate(fallback);
-			if (translated && translated !== fallback) return translated;
-		}
-		return fallback || key;
-	}
-
 	let etaBars = $derived.by(() => {
-		if (!data?.eta_buckets) return { labels: [] as string[], values: [] as number[] };
+		const buckets: AnalyticsData['eta_buckets'] = [];
+		if (!data?.eta_buckets) return { labels: [] as string[], values: [] as number[], buckets };
 		const ordered = ['overdue', 'due_30d', 'due_90d', 'later', 'no_eta'];
 		const map = new Map(data.eta_buckets.map((b) => [b.key, b]));
 		const labels: string[] = [];
@@ -217,11 +196,33 @@
 		for (const k of ordered) {
 			const b = map.get(k);
 			if (!b) continue;
-			labels.push(etaLabelMap[k]?.() ?? k);
+			labels.push(ETA_LABELS[k]?.() ?? k);
 			values.push(b.count);
+			buckets.push(b);
 		}
-		return { labels, values };
+		return { labels, values, buckets };
 	});
+
+	function ownerSegments(row: AnalyticsData['top_owners'][number]) {
+		if (ownerBreakdown === 'priority') {
+			return (row.priority_breakdown ?? []).map((seg) => ({
+				key: seg.key,
+				param: 'priority',
+				value: seg.key === UNSET_KEY ? UNSET_FILTER_VALUE : seg.key,
+				count: seg.count,
+				color: priorityColorMap[seg.key] ?? '#94a3b8',
+				label: translateFirst(seg.priority)
+			}));
+		}
+		return row.status_breakdown.map((seg) => ({
+			key: seg.key,
+			param: 'status',
+			value: seg.key === UNSET_KEY ? null : seg.key,
+			count: seg.count,
+			color: statusColorByKey[seg.key] ?? '#94a3b8',
+			label: translateFirst(seg.key, seg.status)
+		}));
+	}
 
 	let hasAnyData = $derived(!!data && data.count > 0);
 </script>
@@ -274,6 +275,7 @@
 						labels={etaBars.labels}
 						values={etaBars.values}
 						horizontal={true}
+						onItemClick={onDrill ? (_, index) => drillEta(index) : undefined}
 					/>
 				</div>
 			</div>
@@ -290,6 +292,7 @@
 							values={statusValues}
 							colors={statusColors}
 							showPercentage={true}
+							onItemClick={onDrill ? (item) => drillChoice('status', item?.key, false) : undefined}
 						/>
 					</div>
 				</div>
@@ -303,6 +306,7 @@
 							values={priorityValues}
 							colors={priorityColors}
 							showPercentage={true}
+							onItemClick={onDrill ? (item) => drillChoice('priority', item?.key) : undefined}
 						/>
 					</div>
 				</div>
@@ -316,6 +320,7 @@
 							values={categoryValues}
 							colors={categoryColors}
 							showPercentage={true}
+							onItemClick={onDrill ? (item) => drillChoice('category', item?.key) : undefined}
 						/>
 					</div>
 				</div>
@@ -331,6 +336,7 @@
 							values={csfValues}
 							colors={csfColorsOrdered}
 							showPercentage={true}
+							onItemClick={onDrill ? (item) => drillChoice('csf_function', item?.key) : undefined}
 						/>
 					</div>
 				</div>
@@ -341,23 +347,54 @@
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 			{#if data.top_owners.length > 0}
 				<div class="bg-surface-50-950 rounded-lg shadow-sm p-4">
-					<h3 class="text-lg font-semibold text-surface-900-100 mb-2">{m.topOwners()}</h3>
-					<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-surface-600-400 mb-3">
-						{#each data.by_status as s (s.key ?? s.status)}
-							<div class="flex items-center gap-1.5">
-								<span
-									class="inline-block h-2.5 w-2.5 rounded-sm"
-									style="background-color: {statusColorByKey[s.key ?? ''] ?? '#94a3b8'};"
-								></span>
-								<span>{translateStatus(s.key ?? '', s.status)}</span>
+					<div class="flex items-center justify-between gap-2 mb-2">
+						<h3 class="text-lg font-semibold text-surface-900-100">{m.topOwners()}</h3>
+						{#if hasOwnerPriority}
+							<div class="flex rounded-md border border-surface-200-800 text-xs overflow-hidden">
+								{#each [{ value: 'status', label: m.status() }, { value: 'priority', label: m.priority() }] as opt (opt.value)}
+									<button
+										type="button"
+										class="px-2 py-1 {ownerBreakdown === opt.value
+											? 'preset-filled-primary-500'
+											: 'hover:bg-surface-100-900'}"
+										aria-pressed={ownerBreakdown === opt.value}
+										onclick={() => (ownerBreakdown = opt.value as 'status' | 'priority')}
+										data-testid="owner-breakdown-{opt.value}">{opt.label}</button
+									>
+								{/each}
 							</div>
-						{/each}
+						{/if}
+					</div>
+					<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-surface-600-400 mb-3">
+						{#if ownerBreakdown === 'priority'}
+							{#each data.by_priority as p (p.key ?? p.priority)}
+								<div class="flex items-center gap-1.5">
+									<span
+										class="inline-block h-2.5 w-2.5 rounded-sm"
+										style="background-color: {priorityColorMap[p.key ?? ''] ?? '#94a3b8'};"
+									></span>
+									<span>{translateFirst(p.priority)}</span>
+								</div>
+							{/each}
+						{:else}
+							{#each data.by_status as s (s.key ?? s.status)}
+								<div class="flex items-center gap-1.5">
+									<span
+										class="inline-block h-2.5 w-2.5 rounded-sm"
+										style="background-color: {statusColorByKey[s.key ?? ''] ?? '#94a3b8'};"
+									></span>
+									<span>{translateFirst(s.key, s.status)}</span>
+								</div>
+							{/each}
+						{/if}
 					</div>
 					<table class="w-full text-sm">
 						<thead>
 							<tr class="text-left text-xs text-surface-600-400 border-b">
 								<th class="py-1">{m.owner()}</th>
-								<th class="py-1">{m.controlsByStatus()}</th>
+								<th class="py-1">
+									{ownerBreakdown === 'priority' ? m.controlsByPriority() : m.controlsByStatus()}
+								</th>
 								<th class="py-1 text-right">{m.count()}</th>
 								{#if showBudget && data.count_with_cost > 0}
 									<th class="py-1 text-right">{m.cost()}</th>
@@ -366,24 +403,44 @@
 						</thead>
 						<tbody>
 							{#each data.top_owners as row (row.key)}
+								{@const ownerDrillable = !!onDrill && row.key !== RESTRICTED_KEY}
 								<tr class="border-b last:border-b-0">
-									<td class="py-1.5">{row.label}</td>
+									<td class="py-1.5">
+										{#if ownerDrillable}
+											<button
+												type="button"
+												class="text-left hover:underline"
+												onclick={() => drillOwner(row.key)}>{row.label}</button
+											>
+										{:else}
+											{row.label}
+										{/if}
+									</td>
 									<td class="py-1.5 w-1/3">
 										<div class="flex h-2 w-full rounded bg-surface-100-900">
-											{#each row.status_breakdown as seg (seg.key)}
+											{#each ownerSegments(row) as seg (seg.key)}
 												{@const pct = (seg.count / row.count) * 100}
-												{@const color = statusColorByKey[seg.key] ?? '#94a3b8'}
-												{@const label = translateStatus(seg.key, seg.status)}
-												<div
-													class="relative h-full group first:rounded-l last:rounded-r"
-													style="width: {pct}%; background-color: {color};"
+												{@const segDrillable = ownerDrillable && seg.value !== null}
+												<svelte:element
+													this={segDrillable ? 'button' : 'div'}
+													type={segDrillable ? 'button' : undefined}
+													aria-label={segDrillable
+														? `${row.label}, ${seg.label}: ${seg.count}`
+														: undefined}
+													class="relative block h-full group first:rounded-l last:rounded-r {segDrillable
+														? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-primary-500'
+														: ''}"
+													style="width: {pct}%; background-color: {seg.color};"
+													onclick={segDrillable
+														? () => drillOwner(row.key, { [seg.param]: seg.value })
+														: undefined}
 												>
-													<div
-														class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs whitespace-nowrap bg-gray-900 text-white rounded opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-10 shadow"
+													<span
+														class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs whitespace-nowrap bg-gray-900 text-white rounded opacity-0 pointer-events-none group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity z-10 shadow"
 													>
-														{label}: {seg.count}
-													</div>
-												</div>
+														{seg.label}: {seg.count}
+													</span>
+												</svelte:element>
 											{/each}
 										</div>
 									</td>
@@ -415,7 +472,17 @@
 						<tbody>
 							{#each data.top_folders as row (row.key)}
 								<tr class="border-b last:border-b-0">
-									<td class="py-1.5">{row.label}</td>
+									<td class="py-1.5">
+										{#if onDrill}
+											<button
+												type="button"
+												class="text-left hover:underline"
+												onclick={() => onDrill({ folder: row.key })}>{row.label}</button
+											>
+										{:else}
+											{row.label}
+										{/if}
+									</td>
 									<td class="py-1.5 text-right tabular-nums">{row.count}</td>
 									{#if showBudget && data.count_with_cost > 0}
 										<td class="py-1.5 text-right tabular-nums text-surface-600-400">

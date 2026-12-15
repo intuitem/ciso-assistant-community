@@ -19,13 +19,17 @@ from core.serializer_fields import (
     PathField,
 )
 from core.constants import LEGACY_TTP_LIBRARIES
-from core.utils import get_global_currency, time_state
+from core.utils import (
+    get_global_currency,
+    is_third_party_respondent_group,
+    time_state,
+)
 from ebios_rm.models import EbiosRMStudy, Stakeholder
 from tprm.models import Contract, Solution
 from threat_modeling.models import ThreatModel
 from pmbok.models import GenericCollection
 from doc_management.models import DocumentContainer
-from global_settings.utils import ff_is_enabled
+from global_settings.utils import default_can_use_pat, ff_is_enabled
 
 from core.commitment import COMMITMENT_LIST_FIELDS, CommitmentSerializerMixin
 from core.scenario_selection import LINK_ALL, linked_scenarios_q
@@ -960,6 +964,8 @@ class RiskAssessmentImportExportSerializer(BaseModelSerializer):
             "status",
             "observation",
             "risk_matrix",
+            "risk_tolerance",
+            "is_locked",
             "ebios_rm_study",
             "created_at",
             "updated_at",
@@ -1478,6 +1484,16 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "reference_link",
             "security_objectives",
             "disaster_recovery_objectives",
+            "security_capabilities",
+            "recovery_capabilities",
+            "business_value",
+            "is_business_function",
+            "observation",
+            "ref_id",
+            "dora_licenced_activity",
+            "dora_criticality_assessment",
+            "dora_criticality_justification",
+            "dora_discontinuing_impact",
             "parent_assets",
             "asset_class",
             "lifecycle_stage",
@@ -1827,6 +1843,9 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
     risk_origin = serializers.SlugRelatedField(
         slug_field="name", read_only=True, many=False
     )
+    antecedent_scenarios = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
 
     class Meta:
         model = RiskScenario
@@ -1842,6 +1861,10 @@ class RiskScenarioImportExportSerializer(BaseModelSerializer):
             "assets",
             "existing_applied_controls",
             "applied_controls",
+            "antecedent_scenarios",
+            "existing_controls",
+            "inherent_proba",
+            "inherent_impact",
             "current_proba",
             "current_impact",
             "residual_proba",
@@ -2088,7 +2111,9 @@ class AppliedControlReadSerializer(AppliedControlWriteSerializer):
         return time_state(obj.eta.isoformat())
 
     def get_currency(self, obj):
-        return (obj.cost or {}).get("currency") or get_global_currency()
+        # Legacy rows can hold a non-dict cost (a string from an old import).
+        cost = obj.cost if isinstance(obj.cost, dict) else {}
+        return cost.get("currency") or get_global_currency()
 
     def get_annual_cost_display(self, obj):
         annual_cost = obj.annual_cost
@@ -2486,6 +2511,7 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     objectives = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = AppliedControl
@@ -2508,8 +2534,11 @@ class AppliedControlImportExportSerializer(BaseModelSerializer):
             "effort",
             "control_impact",
             "cost",
+            "progress_field",
+            "observation",
             "evidences",
             "objectives",
+            "assets",
         ]
 
 
@@ -2592,6 +2621,8 @@ USER_FULL_VIEW_FIELDS = (
     "has_mfa_enabled",
     "expiry_date",
     "keep_local_login",
+    "can_connect_apps",
+    "can_use_pat",
     "is_scim_managed",
     "is_jit_provisioned",
     "observation",
@@ -2672,6 +2703,7 @@ class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
             "idp_groups",
             "keep_local_login",
             "can_connect_apps",
+            "can_use_pat",
             "is_third_party",
             "observation",
             "has_mfa_enabled",
@@ -2711,6 +2743,11 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
     # so it must never be writable through the API, whoever the requester is.
     # validate() rejects attempted changes instead of letting DRF drop them.
     is_superuser = serializers.BooleanField(read_only=True)
+    # Set once, when a representative's account is created (tprm): an account
+    # never changes sides. Turning an internal user into a third party would
+    # carry its internal groups along; the reverse would lift the limits a
+    # third party is held to. Rejected in validate(), like is_superuser.
+    is_third_party = serializers.BooleanField(read_only=True)
     # Lives in `preferences`, not a column, so it is declared rather than derived.
     language = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
@@ -2727,6 +2764,7 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
             "user_groups",
             "keep_local_login",
             "can_connect_apps",
+            "can_use_pat",
             "is_third_party",
             "is_local",
             "observation",
@@ -2782,6 +2820,19 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         if requested != current:
             self._deny("superuser", {"is_superuser": ["cannotChangeSuperuserStatus"]})
 
+    def _enforce_third_party_immutable(self) -> None:
+        # Same reasoning as _enforce_superuser_immutable: fail loudly, and let
+        # the current value be echoed back.
+        requested = self.initial_data.get("is_third_party")
+        if requested is None:
+            return
+        requested = serializers.BooleanField().run_validation(requested)
+        current = bool(self.instance.is_third_party) if self.instance else False
+        if requested != current:
+            self._deny(
+                "third_party", {"is_third_party": ["cannotChangeThirdPartyStatus"]}
+            )
+
     def _enforce_group_membership_rights(self, attrs: dict) -> None:
         """Group membership grants the roles the group carries, so changing it
         requires change_usergroup on each affected group's folder — change_user
@@ -2825,6 +2876,37 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
                 self._deny(
                     "group_membership",
                     {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
+                )
+
+    def _enforce_third_party_rules(self, attrs: dict) -> None:
+        """A third party holds rights only through the respondent groups of the
+        workspaces it answers in. Hence, for everyone, admins included, it can
+        be added to third-party respondent groups only (removals stay free, and
+        so does re-adding one to repair a lost access).
+        Runs after _enforce_group_membership_rights, which folds the memberships
+        the requester cannot see back into attrs."""
+        # is_third_party is read-only here, so a user created through this
+        # serializer is never one
+        if not (self.instance and self.instance.is_third_party):
+            return
+        if "user_groups" in attrs:
+            current_ids = (
+                set(
+                    UserGroup.objects.filter(user=self.instance).values_list(
+                        "pk", flat=True
+                    )
+                )
+                if self.instance
+                else set()
+            )
+            if any(
+                group.pk not in current_ids
+                and not is_third_party_respondent_group(group)
+                for group in attrs["user_groups"] or []
+            ):
+                self._deny(
+                    "third_party_groups",
+                    {"user_groups": ["thirdPartyUserGroupsLimitedToRespondent"]},
                 )
 
     def _enforce_last_admin_group(self, attrs: dict) -> None:
@@ -3091,14 +3173,29 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
         self._enforce_superuser_immutable()
+        self._enforce_third_party_immutable()
         self._enforce_scim_managed_fields(attrs)
         self._enforce_group_membership_rights(attrs)
+        self._enforce_third_party_rules(attrs)
         self._enforce_last_admin_group(attrs)
         self._enforce_last_active_admin(attrs)
         self._enforce_lifecycle_field_rights(attrs)
         self._enforce_email_change_rights(attrs)
         self._enforce_connect_apps_rights(attrs)
+        self._enforce_pat_rights(attrs)
         return attrs
+
+    def _enforce_pat_rights(self, attrs: dict) -> None:
+        request = self.context.get("request")
+        is_admin = request is None or request.user.is_admin()
+        if "can_use_pat" not in attrs:
+            # left out on create: UserManager applies the organisation default
+            return
+        # On create, the form starts from the organisation default: sending it
+        # back is not a decision, departing from it is.
+        current = self.instance.can_use_pat if self.instance else default_can_use_pat()
+        if attrs["can_use_pat"] != current and not is_admin:
+            self._deny("use_pat", {"can_use_pat": ["usePatRequiresAdmin"]})
 
     def _enforce_connect_apps_rights(self, attrs: dict) -> None:
         """Who may connect AI apps is an admin decision, like who keeps a local
@@ -3213,8 +3310,9 @@ def build_autocomplete_serializer(model_cls, extra_fields=()):
         except FieldDoesNotExist:
             return False
 
+    # urn: library objects are referenced by it where an id is not portable.
     label_fields = [
-        f for f in ("ref_id", "name") if f not in extra_fields and _has_field(f)
+        f for f in ("ref_id", "name", "urn") if f not in extra_fields and _has_field(f)
     ]
     if (
         "name" not in label_fields
@@ -3227,6 +3325,9 @@ def build_autocomplete_serializer(model_cls, extra_fields=()):
     has_path = "path" not in extra_fields and hasattr(model_cls, "get_folder_full_path")
 
     class _AutocompleteSerializer(BaseModelSerializer):
+        # Library objects label in the user's language, as their list serializers do.
+        if "name" in label_fields and hasattr(model_cls, "get_name_translated"):
+            name = serializers.CharField(source="get_name_translated", read_only=True)
         if has_folder:
             folder = FieldsRelatedField()
         if has_path:
@@ -3961,6 +4062,7 @@ class EvidenceImportExportSerializer(BaseModelSerializer):
         model = Evidence
         fields = [
             "folder",
+            "ref_id",
             "name",
             "description",
             "created_at",
@@ -5017,6 +5119,7 @@ class ComplianceAssessmentWriteSerializer(
 class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
     framework = serializers.SlugRelatedField(slug_field="urn", read_only=True)
     evidences = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
+    assets = HashSlugRelatedField(slug_field="pk", many=True, read_only=True)
 
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     perimeter = HashSlugRelatedField(slug_field="pk", read_only=True)
@@ -5051,7 +5154,9 @@ class ComplianceAssessmentImportExportSerializer(BaseModelSerializer):
             "target_score",
             "anchor_na_to_target",
             "field_visibility",
+            "is_locked",
             "evidences",
+            "assets",
             "created_at",
             "updated_at",
         ]
@@ -5719,11 +5824,11 @@ class AnswerWriteSerializer(BaseModelSerializer):
             )
 
         if response:
-            # Quick form branch: the question must sit on a page of the
-            # response's form, and the response must still be in progress.
-            if question and (
-                question.page_id is None
-                or question.page.quick_form_id != response.quick_form_id
+            # Quick form branch: the question must be one the response shows
+            # (see get_questions), and the response must still be in progress.
+            if (
+                question
+                and not response.get_questions().filter(pk=question.pk).exists()
             ):
                 raise serializers.ValidationError(
                     {
@@ -6222,6 +6327,11 @@ class FindingsAssessmentImportExportSerializer(BaseModelSerializer):
             "eta",
             "due_date",
             "reported_at",
+            "start_date",
+            "objectives",
+            "budget",
+            "expenses",
+            "reference_link",
             "observation",
             "category",
             "is_locked",
@@ -6257,6 +6367,7 @@ class FindingImportExportSerializer(BaseModelSerializer):
             "status",
             "priority",
             "observation",
+            "recommendation",
             "eta",
             "due_date",
             "folder",
@@ -6304,6 +6415,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
     requirement_assessments = HashSlugRelatedField(
         slug_field="pk", read_only=True, many=True
     )
+    evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
 
     class Meta:
         model = SecurityException
@@ -6322,6 +6434,7 @@ class SecurityExceptionImportExportSerializer(BaseModelSerializer):
             "vulnerabilities",
             "risk_scenarios",
             "requirement_assessments",
+            "evidences",
             "created_at",
             "updated_at",
         ]
@@ -6333,6 +6446,10 @@ class IncidentImportExportSerializer(BaseModelSerializer):
     assets = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     entities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
     vulnerabilities = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    applied_controls = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    qualifications = serializers.SlugRelatedField(
+        slug_field="name", read_only=True, many=True
+    )
 
     class Meta:
         model = Incident
@@ -6362,6 +6479,8 @@ class IncidentImportExportSerializer(BaseModelSerializer):
             "assets",
             "entities",
             "vulnerabilities",
+            "applied_controls",
+            "qualifications",
             "created_at",
             "updated_at",
         ]
@@ -7347,10 +7466,6 @@ class IncidentWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError(
                 {"resolved_at": "Resolution date cannot be before occurrence date."}
             )
-        if resolved_at and reported_at and resolved_at < reported_at:
-            raise serializers.ValidationError(
-                {"resolved_at": "Resolution date cannot be before reported date."}
-            )
 
         # NIS2 deadlines are clocked from awareness (reported_at)
         aware = (
@@ -7831,9 +7946,8 @@ class TerminologyReadSerializer(BaseModelSerializer):
 
 
 class TerminologyWriteSerializer(BaseModelSerializer):
-    # Built-in terminologies are seeded at startup; users may only toggle their
-    # visibility, not rename or otherwise modify them.
-    BUILTIN_EDITABLE_FIELDS = {"is_visible"}
+    # Built-in terminologies are seeded at startup: not renamable, but restylable.
+    BUILTIN_EDITABLE_FIELDS = {"is_visible", "hexcolor", "order"}
     builtin = serializers.BooleanField(read_only=True)
 
     def validate_field_path(self, value):
@@ -7853,6 +7967,12 @@ class TerminologyWriteSerializer(BaseModelSerializer):
                 "This term is in use and cannot move to another field."
             )
         return value
+
+    def update(self, instance, validated_data):
+        new_path = validated_data.get("field_path")
+        if new_path and new_path != instance.field_path:
+            validated_data["order"] = Terminology.next_order(new_path)
+        return super().update(instance, validated_data)
 
     class Meta:
         model = Terminology
@@ -8574,18 +8694,7 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
         return answers[obj.status]
 
     def get_progress(self, obj):
-        """Cheap list-view progress: answered vs seeded questions, ignoring
-        page visibility and depends_on. The `content` endpoint carries the
-        exact figures."""
-        total = Question.objects.filter(page__quick_form_id=obj.quick_form_id).count()
-        answered = (
-            obj.answers.filter(
-                ~Answer.empty_value_q() | Q(selected_choices__isnull=False)
-            )
-            .distinct()
-            .count()
-        )
-        return {"answered_count": answered, "total_count": total}
+        return obj.list_progress()
 
     class Meta:
         model = QuickFormResponse
@@ -8659,10 +8768,7 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
         from core.utils import apply_answers_dict
 
         questions_by_urn = {
-            q.urn: q
-            for q in Question.objects.filter(
-                page__quick_form_id=instance.quick_form_id
-            ).prefetch_related("choices")
+            q.urn: q for q in instance.get_questions().prefetch_related("choices")
         }
         apply_answers_dict(
             "response",
