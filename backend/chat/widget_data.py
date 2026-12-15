@@ -54,6 +54,17 @@ _CHOICE_KEYS = (
     "severity",
     "risk_level",
 )
+# The choice filters the query resolves: a value may belong to another of them
+# than the one it came under ("category: active" is a status).
+_RESOLVED_KEYS = (
+    "status",
+    "treatment",
+    "result",
+    "priority",
+    "category",
+    "effort",
+    "severity",
+)
 _RELATION_KEYS = ("has_related", "has_no_related")
 _DATE_FILTERS = ("overdue", "due_this_month", "expiring_this_month", "created_recently")
 MAX_QUERY_SIZE = 2000
@@ -102,12 +113,34 @@ def widget_data(query, arguments: dict, scope, parsed_context=None) -> dict:
 
 
 def replayable_query(query, arguments: dict, parsed_context=None) -> dict:
-    """The call's own arguments, for the UI to run it again narrowed or paged."""
+    """The call's arguments, for the UI to run it again narrowed or paged.
+
+    Choice filters are given as they were applied, under the field they filter:
+    a bar replaces the argument of its own field, and a status filter left
+    under "category" would be lost on a click on a category bar.
+    """
+    from .orm_query import _has_field
+
     replay = {
         key: arguments[key]
         for key in QUERY_KEYS
-        if arguments.get(key) not in (None, "", [], {})
+        if key not in _RESOLVED_KEYS and arguments.get(key) not in (None, "", [], {})
     }
+    for argument, field, values, given in query.choices:
+        if field in _RESOLVED_KEYS:
+            if field in replay:
+                # two arguments on one field were both applied: what passes both
+                values = [value for value in replay[field] if value in values]
+                if not values:
+                    return {}
+            replay[field] = list(values)
+        elif argument in replay or _has_field(query.model_class, argument):
+            # A field no argument is named after (a control's CSF function, an
+            # entity's tier) can only travel under the argument it came in, and
+            # a bar of that argument's own field would replace it: no query.
+            return {}
+        else:
+            replay[argument] = list(given)
     if parsed_context and any(
         f.startswith("scoped to current") for f in query.filters_applied
     ):
@@ -396,6 +429,10 @@ def due_timeline(query, arguments: dict, scope, parsed_context=None) -> dict | N
     overdue = _build_date_filter("overdue", model_class) if by_overdue_filter else None
     if by_overdue_filter and not overdue:
         return None
+    # A vulnerability is overdue on its SLA due date, whatever its ETA: late
+    # and upcoming read on the ETA would contradict the rows of the answer.
+    if overdue and overdue.get("field") != date_field:
+        return None
 
     undated = _filtered_query(
         {k: v for k, v in arguments.items() if k != "date_filter"},
@@ -438,10 +475,8 @@ def due_timeline(query, arguments: dict, scope, parsed_context=None) -> dict | N
         "date_field": date_field,
         "today": today.isoformat(),
         "end": end.isoformat(),
-        # whether the query's "overdue" filter lists exactly the late ones: it
-        # has to read the date of the axis. A vulnerability is overdue on its
-        # SLA due date, whatever its ETA.
-        "overdue_drill": bool(overdue) and overdue.get("field") == date_field,
+        # whether the query's "overdue" filter lists exactly the late ones
+        "overdue_drill": bool(overdue),
         # the most recently missed dates, oldest first
         "overdue": {
             "count": late_count,

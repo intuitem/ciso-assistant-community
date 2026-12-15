@@ -782,44 +782,87 @@ def test_nothing_due_and_nothing_late_is_explained_by_the_model(authenticated_cl
 
 
 @pytest.mark.django_db
-def test_late_figure_is_no_link_when_overdue_reads_another_date(authenticated_client):
-    """A vulnerability is overdue on its SLA due date, whatever its ETA."""
+@pytest.mark.parametrize("date_filter", ["overdue", "due_this_month"])
+def test_no_timeline_when_overdue_reads_another_date_than_the_axis(
+    authenticated_client, date_filter
+):
+    """A vulnerability is overdue on its SLA due date, whatever its ETA: late and
+    upcoming counted on the ETA would contradict the rows of the same answer."""
     from datetime import date, timedelta
 
     from core.models import Vulnerability
 
     root = Folder.get_root_folder()
     today = date.today()
-    Vulnerability.objects.create(
-        name="late fix",
-        folder=root,
-        eta=today - timedelta(days=5),
-        due_date=today - timedelta(days=5),
-    )
-    # past its SLA, with a fix still planned: overdue, yet not late on the axis
-    Vulnerability.objects.create(
-        name="planned fix", folder=root, eta=today, due_date=today - timedelta(days=2)
-    )
+    past_sla = today - timedelta(days=5)
+    for name, eta in (
+        ("past eta", today - timedelta(days=2)),
+        ("coming eta", today),
+        ("no eta", None),
+    ):
+        Vulnerability.objects.create(name=name, folder=root, eta=eta, due_date=past_sla)
     call = {
         "name": "query_objects",
         "arguments": {
             "model": "vulnerability",
             "action": "list",
-            "date_filter": "due_this_month",
+            "date_filter": date_filter,
         },
     }
-    session_id, events = ask(authenticated_client, FakeLLM(call), "Fixes due?")
+    _, events = ask(authenticated_client, FakeLLM(call), "Fixes?")
 
-    timeline = next(w for w in widgets_of(events) if w["kind"] == "timeline")
-    assert timeline["overdue"]["count"] == 1
-    # the "overdue" filter would list both: the figure must not link to it
-    _, overdue_events = ask_widget(
-        authenticated_client,
-        "Overdue",
-        {"model": "vulnerability", "date_filter": "overdue"},
-    )
-    assert widgets_of(overdue_events)[-1]["total_count"] == 2
-    assert timeline["overdue_drill"] is False
+    widgets = widgets_of(events)
+    assert "timeline" not in [w["kind"] for w in widgets]
+    table = next(w for w in widgets if w["kind"] == "object_table")
+    assert table["total_count"] == (3 if date_filter == "overdue" else 1)
+
+
+@pytest.mark.django_db
+def test_breakdown_counts_each_object_once_under_a_relation_filter(
+    authenticated_client,
+):
+    """A filter through a many-to-many joins one row per related object."""
+    from core.models import AppliedControl, Asset, Evidence
+
+    root = Folder.get_root_folder()
+    for i in range(2):
+        control = AppliedControl.objects.create(
+            name=f"control {i}", folder=root, status="active"
+        )
+        for j in range(3):
+            control.evidences.add(
+                Evidence.objects.create(name=f"evidence {i}{j}", folder=root)
+            )
+    AppliedControl.objects.create(name="bare control", folder=root, status="active")
+    call = {
+        "name": "query_objects",
+        "arguments": {
+            "model": "applied_control",
+            "action": "summary",
+            "has_related": ["evidences"],
+        },
+    }
+    _, events = ask(authenticated_client, FakeLLM(call), "Controls with evidence?")
+
+    breakdown = next(w for w in widgets_of(events) if w["kind"] == "breakdown")
+    assert breakdown["total_count"] == 2
+    status = next(s for s in breakdown["series"] if s["field"] == "status")
+    assert [(i["label"], i["count"]) for i in status["items"]] == [("Active", 2)]
+
+    # a search that reaches an asset through each of its parents
+    child = Asset.objects.create(name="billing database", folder=root)
+    for name in ("payments platform one", "payments platform two"):
+        child.parent_assets.add(Asset.objects.create(name=name, folder=root))
+    call = {
+        "name": "query_objects",
+        "arguments": {"model": "asset", "action": "summary", "search": "platform"},
+    }
+    _, events = ask(authenticated_client, FakeLLM(call), "Platform assets?")
+
+    breakdown = next(w for w in widgets_of(events) if w["kind"] == "breakdown")
+    assert breakdown["total_count"] == 3
+    for series in breakdown["series"]:
+        assert sum(item["count"] for item in series["items"]) == 3, series["field"]
 
 
 class FailingLLM(FakeLLM):
@@ -846,3 +889,44 @@ def test_widgets_shown_before_a_model_failure_survive_a_reload(authenticated_cli
     message = ChatMessage.objects.get(session_id=session_id, role="assistant")
     stored = [ref for ref in message.context_refs if ref["source"] == "widget"]
     assert [ref["kind"] for ref in stored] == ["object_table", "object_table"]
+
+
+@pytest.mark.django_db
+def test_a_bar_keeps_a_filter_the_model_put_under_another_name(authenticated_client):
+    """`category: "active"` filters on the status: the widget's query has to say
+    so, or a click on a category bar replaces it and lists every status."""
+    from core.models import AppliedControl
+
+    root = Folder.get_root_folder()
+    for i, status in enumerate(["active"] * 3 + ["to_do"] * 2):
+        AppliedControl.objects.create(
+            name=f"control {i}", folder=root, status=status, category="policy"
+        )
+    call = {
+        "name": "query_objects",
+        "arguments": {
+            "model": "applied_control",
+            "action": "summary",
+            "category": "active",
+        },
+    }
+    _, events = ask(authenticated_client, FakeLLM(call), "Active controls?")
+
+    breakdown = next(w for w in widgets_of(events) if w["kind"] == "breakdown")
+    assert breakdown["total_count"] == 3
+    # the filters as applied, under the name of the field they filter
+    assert breakdown["query"] == {"model": "applied_control", "status": ["active"]}
+    category = next(s for s in breakdown["series"] if s["field"] == "category")
+    (bar,) = category["items"]
+    assert (bar["label"], bar["count"]) == ("policy", 3)
+
+    _, events = ask_widget(
+        authenticated_client, "Policy", {**breakdown["query"], **bar["filter"]}
+    )
+    table = next(w for w in widgets_of(events) if w["kind"] == "object_table")
+    assert table["total_count"] == 3
+    assert table["query"] == {
+        "model": "applied_control",
+        "status": ["active"],
+        "category": ["policy"],
+    }

@@ -380,13 +380,83 @@ def test_timeline_links_both_groups():
     assert timeline(query_result([])) is None
 
 
+def replay(arguments: dict, *choices, model="Incident") -> dict:
+    """replayable_query for a query that applied these choice filters, each
+    (argument, field filtered, stored values, the argument's values)."""
+    from django.apps import apps
+
+    from chat.orm_query import _Query
+
+    query = _Query(None, apps.get_model("core", model), "", "", "", [], choices)
+    return replayable_query(query, arguments)
+
+
 def test_a_query_the_endpoint_would_refuse_is_not_carried():
-    carried = {"model": "incident", "status": "new", "priority": [1, 2]}
-    assert replayable_query(None, {**carried, "action": "list"}) == carried
+    carried = {"model": "incident", "status": ["new"], "priority": [1, 2]}
+    assert (
+        replay(
+            {
+                "model": "incident",
+                "status": "new",
+                "priority": [1, 2],
+                "action": "list",
+            },
+            ("status", "status", ["new"], ["new"]),
+            ("priority", "priority", [1, 2], [1, 2]),
+        )
+        == carried
+    )
     # tolerated by the query, refused on a click: the widget is then not clickable
-    assert replayable_query(None, {"model": "incident", "has_related": "x"}) == {}
+    assert replay({"model": "incident", "has_related": "x"}) == {}
     assert widget_query_error({"model": "incident", "page": 2}) is None
     assert widget_query_error({"model": "incident", "page": True}) is not None
+
+
+def test_choice_filters_are_carried_under_the_field_they_filter():
+    """A bar replaces the argument of its own field: a filter left under another
+    argument's name would be lost on that click."""
+    control = {"model": "applied_control"}
+    # "category: active" filtered on the status
+    assert replay(
+        {**control, "category": "active"},
+        ("category", "status", ["active"], ["active"]),
+        model="AppliedControl",
+    ) == {**control, "status": ["active"]}
+    # two arguments applied to one field: what passes both, or no query at all
+    both = (
+        ("status", "status", ["active", "to_do"], ["active", "to_do"]),
+        ("category", "status", ["active"], ["active"]),
+    )
+    assert replay(
+        {**control, "status": ["active", "to_do"], "category": "active"},
+        *both,
+        model="AppliedControl",
+    ) == {**control, "status": ["active"]}
+    assert (
+        replay(
+            {**control, "status": "to_do", "category": "active"},
+            ("status", "status", ["to_do"], ["to_do"]),
+            both[1],
+            model="AppliedControl",
+        )
+        == {}
+    )
+    # A CSF function has no argument of its own. Under "category", a category
+    # bar would replace it: the widget carries no query.
+    assert (
+        replay(
+            {**control, "category": "govern"},
+            ("category", "csf_function", ["govern"], ["govern"]),
+            model="AppliedControl",
+        )
+        == {}
+    )
+    # An asset has no category: its type stays under the argument it came in
+    assert replay(
+        {"model": "asset", "category": "primary"},
+        ("category", "type", ["PR"], ["primary"]),
+        model="Asset",
+    ) == {"model": "asset", "category": ["primary"]}
 
 
 def test_framework_coverage_is_the_widget_of_a_library_answer():

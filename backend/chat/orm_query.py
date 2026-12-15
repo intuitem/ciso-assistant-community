@@ -42,6 +42,9 @@ class _Query(NamedTuple):
     display_name: str
     url_slug: str
     filters_applied: list[str]
+    # choice filters as applied: (argument they came under, field they filter,
+    # stored values, the argument's values that resolved to them)
+    choices: tuple = ()
 
 
 def _filtered_query(arguments: dict, scope, parsed_context=None):
@@ -71,6 +74,7 @@ def _filtered_query(arguments: dict, scope, parsed_context=None):
         qs = qs.filter(requirement__assessable=True)
 
     filters_applied = []
+    choices: list[tuple] = []
 
     # Auto-scope to parent object when page context is available
     if parsed_context and parsed_context.object_id:
@@ -128,6 +132,7 @@ def _filtered_query(arguments: dict, scope, parsed_context=None):
         # field's ("category: primary" is an asset's type); never drop a filter
         # silently, which would answer with the unfiltered set
         matched: dict[str, list] = {}
+        given: dict[str, list] = {}
         for candidate in _as_list(raw):
             resolved = (
                 (field, _resolve_choice_value(model_class, field, candidate))
@@ -142,6 +147,7 @@ def _filtered_query(arguments: dict, scope, parsed_context=None):
                 values = matched.setdefault(resolved[0], [])
                 if resolved[1] not in values:
                     values.append(resolved[1])
+                    given.setdefault(resolved[0], []).append(candidate)
         if not matched:
             return _unresolved_filter_result(
                 model_class,
@@ -158,6 +164,7 @@ def _filtered_query(arguments: dict, scope, parsed_context=None):
             qs = qs.filter(**{f"{name}__in": values})
             labels = [_choice_label(model_class, name, v) for v in values]
             filters_applied.append(f"{name} = {' or '.join(labels)}")
+            choices.append((field, name, values, given[name]))
 
     # Negation: "not active" excludes rather than listing every other status
     excluded = arguments.get("exclude_status")
@@ -364,7 +371,15 @@ def _filtered_query(arguments: dict, scope, parsed_context=None):
                 qs = matched
                 filters_applied.append(f"search = '{search}'")
 
-    return _Query(qs, model_class, model_name, display_name, url_slug, filters_applied)
+    return _Query(
+        qs,
+        model_class,
+        model_name,
+        display_name,
+        url_slug,
+        filters_applied,
+        tuple(choices),
+    )
 
 
 def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | None:
@@ -403,7 +418,7 @@ def execute_tool_query(arguments: dict, scope, parsed_context=None) -> dict | No
 
 def _paged_result(query: _Query, arguments: dict, scope) -> dict:
     """Count, summarise or list a filtered query, one page at a time."""
-    qs, model_class, model_name, display_name, url_slug, filters_applied = query
+    qs, model_class, model_name, display_name, url_slug, filters_applied, _ = query
     action = arguments.get("action", "list")
 
     total_count = qs.count()
@@ -1130,6 +1145,9 @@ def _build_summary(
     qs, model_class, model_name, display_name, url_slug, filters_applied, total_count
 ) -> dict:
     """Build a summary/breakdown of the queryset."""
+    # A filter through a relation joins one row per related object, and
+    # distinct() does not reach a GROUP BY count: count each object once.
+    qs = model_class.objects.filter(pk__in=qs.order_by().values("pk"))
     summary = {}
     # (summary title, field it breaks down), in display order
     fields: list[tuple[str, str]] = []
