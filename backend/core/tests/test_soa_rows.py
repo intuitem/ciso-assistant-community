@@ -1,4 +1,4 @@
-from core.helpers import soa_additional_rows, soa_markdown, soa_rows
+from core.helpers import soa_additional_rows, soa_columns, soa_markdown, soa_rows
 
 
 def test_soa_rows_flattens_assessable_nodes_in_order_and_localizes():
@@ -59,6 +59,8 @@ def test_soa_rows_flattens_assessable_nodes_in_order_and_localizes():
 
     no_controls = soa_rows(tree, "en", include_controls=False)[0]
     assert "Implementation" not in no_controls
+    assert list(rows[0]) == soa_columns("fr")
+    assert list(no_controls) == soa_columns("en", include_controls=False)
 
 
 def test_soa_additional_rows():
@@ -87,6 +89,7 @@ def test_soa_markdown_escapes_cells():
     assert md.startswith("# SoA: X\n\n- **Framework**: ISO\n")
     assert "Perimeter" not in md
     assert "| Ref | Justification |\n|---|---|\n| A.1 | a \\| b<br>c |\n" in md
+    assert r"| a\\\|b |" in soa_markdown([{"N": r"a\|b"}], "X", {})
     assert "##" not in soa_markdown(rows, "X", {}, {"Extra": []})
     assert "\n\n## Extra\n\n| N |\n|---|\n| 0 |\n" in soa_markdown(
         rows, "X", {}, {"Extra": [{"N": 0}]}

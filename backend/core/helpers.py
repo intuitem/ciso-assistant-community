@@ -761,6 +761,13 @@ def soa_labels(lang: str | None) -> dict:
     return _SOA_LABELS.get((lang or "en").split("-")[0], _SOA_LABELS["en"])
 
 
+def soa_columns(lang: str | None, include_controls: bool = True) -> list[str]:
+    """Headers of `soa_rows`, known even when there is no row."""
+    labels = soa_labels(lang)
+    keys = ["ref_id", "name", "applicable", "justification"]
+    return [labels[k] for k in keys + (["controls"] if include_controls else [])]
+
+
 def _soa_title(item: dict) -> str:
     return "\n".join(filter(None, [item.get("name"), item.get("description")]))
 
@@ -829,7 +836,9 @@ def soa_markdown(
     non-empty section."""
 
     def cell(value) -> str:
-        return "<br>".join(str(value).replace("|", "\\|").splitlines())
+        return "<br>".join(
+            str(value).replace("\\", "\\\\").replace("|", "\\|").splitlines()
+        )
 
     def table(rows: list[dict]) -> list[str]:
         if not rows:

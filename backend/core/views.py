@@ -17247,7 +17247,11 @@ class ComplianceAssessmentViewSet(
                 if uid in {str(i) for i in viewable_ra_ids}
             ]
 
-        risk_assessment_names = []
+        risk_assessment_names = list(
+            RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
+                "name", flat=True
+            )
+        )
         if risk_assessment_ids and ac_ids:
             risk_scenarios = (
                 RiskScenario.objects.filter(
@@ -17285,12 +17289,6 @@ class ComplianceAssessmentViewSet(
                 for ac in rs.existing_applied_controls.all():
                     if ac.id in ac_ids:
                         ac_to_risk_scenarios[str(ac.id)].append(rs_data)
-
-            risk_assessment_names = list(
-                RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
-                    "name", flat=True
-                )
-            )
 
         tree = enrich_tree_for_soa(tree, ra_lookup, ac_to_risk_scenarios)
 
@@ -17419,10 +17417,12 @@ class ComplianceAssessmentViewSet(
                 response["Content-Disposition"] = (
                     f'attachment; filename="{filename}.csv"'
                 )
-                if rows:
-                    writer = csv.DictWriter(response, fieldnames=list(rows[0]))
-                    writer.writeheader()
-                    writer.writerows(rows)
+                response.write("\ufeff")  # BOM: Excel needs it to detect UTF-8
+                writer = csv.DictWriter(
+                    response, fieldnames=soa_columns(lang, include_controls)
+                )
+                writer.writeheader()
+                writer.writerows(rows)
                 return response
             return create_xlsx_response(
                 rows,
