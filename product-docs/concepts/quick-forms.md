@@ -167,7 +167,7 @@ A page of such a form can also show what the subject already records, read-only:
 Three things follow:
 
 - **It starts from the object.** **Assess tier** on a vendor, or **Run DPIA screening** and **Start DPIA** on a processing, opens a request with the object filled in and locked. No publication or portal is needed.
-- **The reviewer sees the write before deciding.** The request shows **On accept, this will write** and the value. The reviewer can override it, with a justification. If the vendor's tier came from another form, the request warns that accepting replaces it.
+- **The reviewer sees the write before deciding.** The request shows **On accept, this will write** and the value. The reviewer can override it, with a justification, except a vendor's EBIOS RM ratings: send the request back to change those. If the vendor's tier came from another form, the request warns that accepting replaces it.
 - **No review when there is nothing to grant.** When the submitter could make the change themselves and every scored question is answered, submitting applies the result at once and closes the request as accepted. A publication can require a review anyway, with **Always require review**.
 
 When the result cannot be written — no subject, a tier missing from the scale, a permission missing, an object the form no longer applies to — nothing is written and the request goes to review with the reason.

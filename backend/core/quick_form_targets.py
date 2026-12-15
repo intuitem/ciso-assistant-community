@@ -35,6 +35,8 @@ class Target:
     permission: str = ""
     #: i18n key of the target's name.
     label: str = ""
+    #: Previews nothing until every required question is answered.
+    needs_required_answers: bool = False
 
     def validate_config(self, config: dict, quick_form) -> list[str]:
         """Errors that make the config unusable with this form."""

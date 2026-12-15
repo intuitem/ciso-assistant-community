@@ -89,6 +89,7 @@ class EntityEbiosCriteriaTarget(Target):
     subject_model = "tprm.Entity"
     permission = "change_entity"
     label = "ebiosRmDefaults"
+    needs_required_answers = True
 
     def validate_config(self, config, quick_form) -> list[str]:
         if not isinstance(config, dict) or not config:
@@ -98,7 +99,7 @@ class EntityEbiosCriteriaTarget(Target):
             errors.append("criterionUnknown")
         numeric = _number_rules(quick_form)
         for name in set(config) & set(CRITERIA):
-            if config[name] not in numeric:
+            if not isinstance(config[name], str) or config[name] not in numeric:
                 errors.append("criterionRuleNotNumeric")
         return sorted(set(errors), key=errors.index)
 

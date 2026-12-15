@@ -85,6 +85,7 @@ def fill_preview(quick_form: dict, answers) -> dict:
             evaluation["computed_values"],
             evaluation["computed_outcome"],
             ready=scored_complete,
+            answered=not evaluation["missing_required"],
             score=evaluation["score"],
         ),
     }

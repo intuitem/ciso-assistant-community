@@ -17,7 +17,7 @@ from core.models import (
     StoredLibrary,
     User,
 )
-from core.quick_form_apply import on_accept_health, plan
+from core.quick_form_apply import on_accept_health, plan, project
 from core.utils import apply_answers_dict
 from iam.models import Folder, UserGroup
 from tprm.ebios_criteria_target import EntityEbiosCriteriaTarget
@@ -158,6 +158,19 @@ class TestResolve:
         assert proposal.reason == "criteriaSetupInvalid"
 
 
+class TestProjection:
+    entries = [{"target": "entity.ebios_criteria", "config": CONFIG}]
+    values = {"dependency": 3.0, "penetration": 2.0, "maturity": 2.0, "trust": 1.0}
+
+    def test_waits_for_the_required_answers(self):
+        (row,) = project(self.entries, self.values, {}, answered=False)
+        assert row["reason"] == "projectionPending"
+
+    def test_shows_the_ratings_once_answered(self):
+        (row,) = project(self.entries, self.values, {}, answered=True)
+        assert row["ok"]
+
+
 class TestConfig:
     target = EntityEbiosCriteriaTarget()
     form = SimpleNamespace(
@@ -179,7 +192,7 @@ class TestConfig:
         errors = self.target.validate_config({"impact": "dependency"}, self.form)
         assert errors == ["criterionUnknown"]
 
-    @pytest.mark.parametrize("rule", ["risky", "missing"])
+    @pytest.mark.parametrize("rule", ["risky", "missing", [], {"a": 1}, None])
     def test_criterion_names_a_number_rule(self, rule):
         errors = self.target.validate_config({"trust": rule}, self.form)
         assert errors == ["criterionRuleNotNumeric"]
