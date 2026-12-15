@@ -2,6 +2,8 @@
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import ExportModal from '#lib/components/Modals/ExportModal.svelte';
+	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import SoaTreeSection from './SoaTreeSection.svelte';
 	import type { PageData } from './$types';
@@ -11,6 +13,8 @@
 	}
 
 	let { data }: Props = $props();
+
+	const modalStore = getModalStore();
 
 	const tree = $derived(data.soaData.tree || {});
 	const metadata = $derived(data.soaData.metadata || {});
@@ -37,7 +41,7 @@
 	const includeControls = $derived(page.url.searchParams.get('include_controls') !== 'false');
 
 	function toggleControls() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (includeControls) url.searchParams.set('include_controls', 'false');
 		else url.searchParams.delete('include_controls');
 		goto(url, { replace: true, reset: false });
@@ -109,6 +113,49 @@
 			window.print();
 		}, 100);
 	}
+
+	function modalExport() {
+		const options = [
+			{
+				titleKey: 'exportSoaPrintable',
+				descriptionKey: 'exportSoaPrintableDesc',
+				format: 'PDF',
+				onclick: exportPDF,
+				testId: 'export-option-pdf'
+			},
+			{
+				titleKey: 'exportTableXlsx',
+				descriptionKey: 'exportTableXlsxDesc',
+				format: 'XLSX',
+				href: exportHref('xlsx'),
+				testId: 'export-option-xlsx'
+			},
+			{
+				titleKey: 'exportTableCsv',
+				descriptionKey: 'exportSoaCsvDesc',
+				format: 'CSV',
+				href: exportHref('csv'),
+				testId: 'export-option-csv'
+			},
+			{
+				titleKey: 'exportSoaMarkdown',
+				descriptionKey: 'exportSoaMarkdownDesc',
+				format: 'MD',
+				href: exportHref('md'),
+				testId: 'export-option-md'
+			}
+		];
+		modalStore.trigger({
+			type: 'component',
+			component: {
+				ref: ExportModal,
+				props: {
+					title: m.exportOptionsTitle(),
+					groups: [{ titleKey: 'statementOfApplicability', options }]
+				}
+			}
+		});
+	}
 </script>
 
 <div class="space-y-6 soa-report">
@@ -175,24 +222,9 @@
 				/>
 				{m.appliedControls()}
 			</label>
-			<button
-				onclick={exportPDF}
-				class="no-print flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-surface-50-950 border border-surface-300-700 text-surface-700-300 hover:bg-surface-50-950 transition-colors shadow-sm"
-			>
-				<i class="fas fa-file-pdf"></i>
-				PDF
+			<button type="button" class="btn btn-quiet" onclick={modalExport} data-testid="export-button">
+				<i class="fa-solid fa-download mr-2 text-sky-500"></i>{m.exportButton()}
 			</button>
-			{#each [{ format: 'xlsx', icon: 'fa-file-excel', label: 'XLSX' }, { format: 'csv', icon: 'fa-file-csv', label: 'CSV' }, { format: 'md', icon: 'fa-file-lines', label: 'Markdown' }] as exp}
-				<a
-					href={exportHref(exp.format)}
-					class="no-print flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-surface-50-950 border border-surface-300-700 text-surface-700-300 hover:bg-surface-50-950 transition-colors shadow-sm"
-					data-testid="soa-export-{exp.format}"
-					download
-				>
-					<i class="fas {exp.icon}"></i>
-					{exp.label}
-				</a>
-			{/each}
 		</div>
 	</div>
 
@@ -366,7 +398,8 @@
 		:global(#shell-header),
 		:global(#page-header),
 		:global(.app-bar),
-		:global(.app-rail) {
+		:global(.app-rail),
+		:global(.modal-backdrop) {
 			display: none !important;
 		}
 
@@ -385,6 +418,13 @@
 			padding: 0 !important;
 			margin: 0 !important;
 			max-width: none !important;
+		}
+
+		/* The app shell's own fill, printed when the dialog's "Background graphics" is ticked */
+		:global(html),
+		:global(body),
+		:global(:has(.soa-report)) {
+			background: none !important;
 		}
 
 		/* Paper output: no fills, no shadows, no icons, ink-only text */
