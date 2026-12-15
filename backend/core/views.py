@@ -15976,7 +15976,25 @@ class ComplianceAssessmentViewSet(
                 )
                 return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
         else:
-            pdf = render_pdf(template, payload, images=images)
+            try:
+                pdf = render_pdf(template, payload, images=images)
+            except Exception as e:
+                # A Branding logo Typst cannot render (e.g. an unsupported SVG)
+                # must not break the export, which never touched the logo before
+                # this feature. Retry without it; re-raise any other failure.
+                if not payload.get("logo"):
+                    raise
+                logger.warning(
+                    "Audit report render failed; retrying without the Branding logo",
+                    error=e,
+                )
+                images = {
+                    name: data
+                    for name, data in images.items()
+                    if name != payload["logo"]
+                }
+                payload = {**payload, "logo": ""}
+                pdf = render_pdf(template, payload, images=images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
         safe_name = slugify(audit.name) or "audit"

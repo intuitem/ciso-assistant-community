@@ -51,6 +51,11 @@ TYPST_AUDIT_VARIABLES = [
         "description": "Chart image filenames available to `image()` (compliance_donut.png, completion_bar.png, ...)",
     },
     {
+        "name": "logo",
+        "type": "string",
+        "description": 'Filename of the organisation logo from Branding for `image(d.logo)`; empty string when none is set, so guard with `if d.logo != ""`',
+    },
+    {
         "name": "commitments",
         "type": "list",
         "description": "Commitments linked to the requirements, when the profile includes them",

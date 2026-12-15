@@ -2121,6 +2121,30 @@ def _implementation_only(entry):
     return kept
 
 
+def _branding_logo() -> tuple[str, bytes] | None:
+    """The Branding logo as ``(filename, bytes)`` for Typst's image inputs, or
+    ``None`` when no logo is configured or the branding app is absent (community
+    edition). The filename keeps the uploaded extension so Typst infers the format.
+    """
+    try:
+        from enterprise_core.models import ClientSettings
+    except Exception:
+        return None
+    cs = ClientSettings.objects.first()
+    if cs is None or not cs.logo:
+        return None
+    try:
+        cs.logo.open("rb")
+        data = cs.logo.read()
+    except Exception:
+        return None
+    if not data:
+        return None
+    name = cs.logo.name
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else "png"
+    return f"logo.{ext}", data
+
+
 def audit_context_for_typst(
     context,
     audit,
@@ -2231,4 +2255,13 @@ def audit_context_for_typst(
     payload["profile"] = profile
     payload["sections"] = list(spec["sections"])
     payload["charts"] = sorted(images)
+    # Reuse the Branding logo (see Settings > Branding) so report templates can
+    # draw it without re-uploading it; empty string when none is configured.
+    logo = _branding_logo()
+    if logo is not None:
+        filename, logo_bytes = logo
+        images[filename] = logo_bytes
+        payload["logo"] = filename
+    else:
+        payload["logo"] = ""
     return payload, images

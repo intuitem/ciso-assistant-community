@@ -917,3 +917,82 @@ def test_shipped_templates_pass_the_upload_check(override_key, template):
 def test_upload_check_refuses_a_broken_template():
     with pytest.raises(subprocess.CalledProcessError):
         check_typst_override("audit_attestation", b"#data.missing.key")
+
+
+# --- Branding logo in Typst reports (CA-1967) ---
+
+
+@pytest.mark.django_db
+def test_branding_logo_is_injected_into_report_inputs(audit, monkeypatch):
+    import core.generators as gen
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.webp", b"LOGOBYTES"))
+    # Works for a chart profile (full) and a chartless one (attestation): the
+    # logo must survive the chart-clearing step.
+    for profile in ("full", "attestation"):
+        payload, images = audit_context_for_typst(
+            _context(audit), audit, "auditor", "en", profile
+        )
+        assert payload["logo"] == "logo.webp"
+        assert images.get("logo.webp") == b"LOGOBYTES"
+
+
+@pytest.mark.django_db
+def test_no_branding_logo_leaves_the_field_empty(audit, monkeypatch):
+    import core.generators as gen
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: None)
+    payload, images = audit_context_for_typst(
+        _context(audit), audit, "auditor", "en", "full"
+    )
+    assert payload["logo"] == ""
+    assert not any(name.startswith("logo.") for name in images)
+
+
+def test_a_guarded_logo_template_passes_the_upload_check():
+    # `d.logo` is exposed to report templates; a guarded draw compiles against the
+    # sample (where no logo is set), so authors can add the logo safely.
+    source = (
+        b'#let d = json(bytes(sys.inputs.data))\n#if d.logo != "" [ #image(d.logo) ]\n'
+    )
+    check_typst_override("audit_posture", source)
+
+
+@pytest.mark.django_db
+def test_report_renders_with_a_branding_logo(audit, monkeypatch):
+    import core.generators as gen
+    from core.generators import _BLANK_PNG
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", _BLANK_PNG))
+    pdf, payload = _render(audit, "auditor")
+    assert pdf[:5] == b"%PDF-"
+    assert payload["logo"] == "logo.png"
+
+
+@pytest.mark.django_db
+def test_export_falls_back_when_the_logo_cannot_be_rendered(
+    admin_client, audit, monkeypatch
+):
+    import core.generators as gen
+
+    # A logo Typst cannot decode must not break the export (it rendered fine
+    # before the logo feature); the default path retries without the logo.
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", b"not-an-image"))
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == 200
+    assert response.content[:5] == b"%PDF-"
+
+
+@pytest.mark.django_db
+def test_report_renders_with_an_svg_logo(audit, monkeypatch):
+    import core.generators as gen
+
+    svg = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'
+        b'<rect width="10" height="10" fill="#000"/></svg>'
+    )
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.svg", svg))
+    pdf, payload = _render(audit, "auditor")
+    assert pdf[:5] == b"%PDF-"
+    assert payload["logo"] == "logo.svg"

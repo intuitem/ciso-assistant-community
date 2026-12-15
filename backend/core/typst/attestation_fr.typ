@@ -75,6 +75,10 @@
   // Ragged: justified metadata hyphenates addresses.
   #set par(justify: false)
   #align(center + horizon)[
+    #if d.logo != "" [
+      #image(d.logo, height: 1.6cm)
+      #v(1.2em)
+    ]
     #text(26pt, weight: "bold", fill: accent)[#d.audit.name]
     #v(0.4em)
     #text(14pt, fill: muted)[#d.audit.framework.name]
