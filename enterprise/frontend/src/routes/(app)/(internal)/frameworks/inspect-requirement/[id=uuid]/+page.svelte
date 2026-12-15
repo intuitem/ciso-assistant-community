@@ -205,22 +205,27 @@
 													background-color: {complianceResultColorMap[requirementAssessment.result] + '10'};"
 											>
 												<div class="flex flex-row space-x-2">
-													<span
-														class="badge h-fit whitespace-nowrap w-fit"
-														style={getBadgeStyle(
-															complianceStatusColorMap[requirementAssessment.status]
-														)}
-													>
-														{safeTranslate(requirementAssessment.status)}
-													</span>
-													<span
-														class="badge h-fit whitespace-nowrap w-fit"
-														style={getBadgeStyle(
-															complianceResultColorMap[requirementAssessment.result]
-														)}
-													>
-														{safeTranslate(requirementAssessment.result)}
-													</span>
+													<!-- absent when the audit's field visibility hides them -->
+													{#if requirementAssessment.status}
+														<span
+															class="badge h-fit whitespace-nowrap w-fit"
+															style={getBadgeStyle(
+																complianceStatusColorMap[requirementAssessment.status]
+															)}
+														>
+															{safeTranslate(requirementAssessment.status)}
+														</span>
+													{/if}
+													{#if requirementAssessment.result}
+														<span
+															class="badge h-fit whitespace-nowrap w-fit"
+															style={getBadgeStyle(
+																complianceResultColorMap[requirementAssessment.result]
+															)}
+														>
+															{safeTranslate(requirementAssessment.result)}
+														</span>
+													{/if}
 												</div>
 
 												{#if requirementAssessment.is_scored}
