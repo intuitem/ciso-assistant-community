@@ -6,6 +6,7 @@ and a local ONNX embedding model as fallback.
 
 from typing import Protocol, Iterator
 import json
+import threading
 import structlog
 
 from chat.embedding_models import INFERENCE_LOCK, OnnxEmbedder
@@ -845,9 +846,19 @@ class StubLLM:
 
 def get_chat_settings() -> dict:
     """Load chat/LLM settings from global_settings."""
+    try:
+        return _read_chat_settings()
+    except Exception as e:
+        logger.warning("chat_settings_load_failed", error=e)
+    return _read_chat_settings(default_only=True)
+
+
+def _read_chat_settings(default_only: bool = False) -> dict:
+    """get_chat_settings, except that a failed read raises instead of returning
+    the defaults, so the provider cache can tell the two apart."""
     from global_settings.models import GlobalSettings
 
-    try:
+    if not default_only:
         gs = GlobalSettings.objects.filter(name="general").first()
         if gs and isinstance(gs.value, dict):
             return {
@@ -873,8 +884,6 @@ def get_chat_settings() -> dict:
                 ),
                 "chat_temperature": gs.value.get("chat_temperature", 0),
             }
-    except Exception as e:
-        logger.warning("chat_settings_load_failed", error=e)
     return {
         "llm_provider": "ollama",
         "ollama_base_url": "http://localhost:11434",
@@ -892,6 +901,8 @@ def get_chat_settings() -> dict:
 
 _cached_embedder: Embedder | None = None
 _cached_llm: "LLM | None" = None
+_cached_settings: dict | None = None
+_cache_lock = threading.Lock()
 
 
 def clear_provider_cache():
@@ -902,12 +913,43 @@ def clear_provider_cache():
     logger.info("provider_cache_cleared")
 
 
+def _current_settings() -> dict:
+    """The settings to build a provider from, dropping the cached providers when
+    they changed: the save only clears the cache of the process that handled it,
+    so the worker and other web processes notice the change here."""
+    global _cached_settings
+    try:
+        settings = _read_chat_settings()
+    except Exception as e:
+        # A failed read is not a change: keep the working providers.
+        logger.warning("chat_settings_load_failed", error=e)
+        with _cache_lock:
+            # Cold start: cache what is built from the defaults, so an outage does
+            # not rebuild the providers on every call.
+            if _cached_settings is None:
+                _cached_settings = _read_chat_settings(default_only=True)
+            return _cached_settings
+    with _cache_lock:
+        if settings != _cached_settings:
+            clear_provider_cache()
+            _cached_settings = settings
+        return _cached_settings
+
+
+def _publish(name: str, provider, settings: dict):
+    """Cache a provider built from `settings`, unless the settings changed while it
+    was being built: a slow init must not overwrite the newer provider."""
+    with _cache_lock:
+        if settings is _cached_settings:
+            globals()[name] = provider
+    return provider
+
+
 def get_embedder() -> Embedder:
     """Get the configured embedder, cached after first init."""
-    global _cached_embedder
+    settings = _current_settings()
     if _cached_embedder is not None:
         return _cached_embedder
-    settings = get_chat_settings()
 
     if settings["embedding_backend"] == "ollama":
         try:
@@ -916,24 +958,21 @@ def get_embedder() -> Embedder:
                 base_url=settings["ollama_base_url"],
             )
             _ = embedder.dimensions  # Test connection
-            _cached_embedder = embedder
-            return embedder
+            return _publish("_cached_embedder", embedder, settings)
         except Exception as e:
             logger.warning(
                 "Ollama embedder failed (%s), falling back to the local embedder", e
             )
 
-    _cached_embedder = LocalEmbedder()
-    return _cached_embedder
+    return _publish("_cached_embedder", LocalEmbedder(), settings)
 
 
 def get_llm() -> LLM:
     """Get the configured LLM, cached after first successful init."""
-    global _cached_llm
+    settings = _current_settings()
     if _cached_llm is not None:
         return _cached_llm
 
-    settings = get_chat_settings()
     provider = settings.get("llm_provider", "ollama")
 
     if provider == "openai_compatible":
@@ -951,7 +990,7 @@ def get_llm() -> LLM:
                 headers=health_headers,
             )
             if resp.status_code == 200:
-                _cached_llm = OpenAICompatibleLLM(
+                llm = OpenAICompatibleLLM(
                     model=settings.get("openai_model", ""),
                     base_url=base_url,
                     system_prompt=settings["chat_system_prompt"],
@@ -966,7 +1005,7 @@ def get_llm() -> LLM:
                     model=settings.get("openai_model", ""),
                     has_api_key=bool(api_key),
                 )
-                return _cached_llm
+                return _publish("_cached_llm", llm, settings)
             else:
                 logger.warning(
                     "openai_compatible_health_check_failed",
@@ -991,7 +1030,7 @@ def get_llm() -> LLM:
 
         resp = httpx.get(f"{settings['ollama_base_url']}/api/tags", timeout=5)
         if resp.status_code == 200:
-            _cached_llm = OllamaLLM(
+            llm = OllamaLLM(
                 model=settings["ollama_model"],
                 base_url=settings["ollama_base_url"],
                 system_prompt=settings["chat_system_prompt"],
@@ -1004,7 +1043,7 @@ def get_llm() -> LLM:
                 base_url=settings["ollama_base_url"],
                 model=settings["ollama_model"],
             )
-            return _cached_llm
+            return _publish("_cached_llm", llm, settings)
     except Exception as e:
         logger.warning("ollama_connection_failed", error=e)
 
