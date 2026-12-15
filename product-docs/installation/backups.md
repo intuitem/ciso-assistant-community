@@ -51,7 +51,7 @@ By default, the chart uses SQLite without persistence: the database lives in the
 
 ### Export from the UI
 
-**Extra > Backup & restore > Export database** downloads the database as a `.bak` file, which can be restored on an instance running the same version. It does not include attachments, the audit log, SSO settings or API tokens.
+**Extra > Backup & restore > Export database** downloads the database as a `.bak` file, which can be restored on an instance running the same version. It does not include attachments, the audit log or API tokens.
 
 ## SaaS
 
