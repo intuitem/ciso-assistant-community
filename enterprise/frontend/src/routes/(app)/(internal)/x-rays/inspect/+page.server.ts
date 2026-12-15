@@ -2,22 +2,22 @@ import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getModelInfo } from '#lib/utils/crud.js';
 import { modelSchema } from '#lib/utils/schemas.js';
 import { defaultWriteFormAction } from '#lib/utils/actions.js';
+import { m } from '#paraglide/messages.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import type { Actions, PageServerLoad } from './$types';
 import type { OrgTreeNode } from './tree';
 
-// Enclaves are third-party visitor spaces, not org structure.
 async function fetchOrgTree(
 	fetch: typeof globalThis.fetch,
 	writePerm: string,
-	withCounts: boolean
+	full: boolean
 ): Promise<OrgTreeNode | null> {
 	const params = new URLSearchParams({
-		include_perimeters: 'false',
-		include_enclaves: 'false',
+		include_perimeters: String(full),
+		include_enclaves: String(full),
 		// Decides whether a domain is an empty leaf, the only thing deletable here.
-		with_counts: String(withCounts),
+		with_counts: String(full),
 		write_perm: writePerm
 	});
 	try {
@@ -39,6 +39,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const createForm = await superValidate({}, zod(modelSchema('folders')), { errors: false });
 
 	return {
+		title: m.inspect(),
 		movableTree,
 		receivingTree,
 		folderModel: {

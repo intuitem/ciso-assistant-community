@@ -2681,6 +2681,8 @@ def get_folder_content(
             content.append(
                 {
                     "name": p["name"],
+                    "uuid": p["id"],
+                    "content_type": "PE",
                     "symbol": "circle",
                     "symbolSize": 10,
                     "itemStyle": {"color": "#222436"},

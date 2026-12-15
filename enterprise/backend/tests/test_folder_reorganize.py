@@ -9,7 +9,7 @@ from auditlog.models import LogEntry
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
-from core.models import AppliedControl
+from core.models import AppliedControl, Perimeter
 from iam.models import Folder, Role, RoleAssignment, User
 
 ENDPOINT = "/api/folders/reorganize/"
@@ -162,6 +162,23 @@ class TestReorganizeRights:
         assert response.status_code == 409
         assert response.json()["conflicts"][0]["reason"] == "cannotMoveRoot"
 
+    def test_enclaves_stay_where_they_are(self, tree, admin_client):
+        enclave = Folder.objects.create(
+            name="E",
+            parent_folder=tree["a"],
+            content_type=Folder.ContentType.ENCLAVE,
+        )
+        for plan in (
+            {"moves": [(enclave, tree["q"])]},
+            {"moves": [(tree["q"], enclave)]},
+            {"deletes": [enclave]},
+        ):
+            response = _post(admin_client, **plan)
+            assert response.status_code == 409
+            assert response.json()["conflicts"][0]["reason"] == "onlyDomains"
+        assert _parent_id(enclave) == tree["a"].id
+        assert _parent_id(tree["q"]) == tree["root"].id
+
     def test_a_domain_whose_groups_have_members_is_not_empty(self, tree, admin_client):
         """Its groups would go with it, and its members' access with them."""
         _client(tree["b"])
@@ -194,6 +211,24 @@ class TestOtherDomains:
             ("A", False),
         ]
         assert "content_count" not in p and "content_count" not in a
+
+    def test_tree_lists_only_viewable_perimeters(self, tree):
+        perimeter = Perimeter.objects.create(name="per", folder=tree["x"])
+        client = _client(tree["x"], role="BI-RL-AUD")
+
+        def listed():
+            node = client.get("/api/folders/org_tree/").json()
+            for _ in "pax":
+                (node,) = node["children"]
+            return [(c["content_type"], c["uuid"]) for c in node.get("children") or []]
+
+        assert listed() == [("PE", str(perimeter.id))]
+        Role.objects.get(name="BI-RL-AUD").permissions.remove(
+            *Role.objects.get(name="BI-RL-AUD").permissions.filter(
+                codename="view_perimeter"
+            )
+        )
+        assert listed() == []
 
     def test_timeline_names_only_the_domains_of_its_controls(self, tree):
         AppliedControl.objects.create(name="c", folder=tree["x"], eta="2030-01-01")

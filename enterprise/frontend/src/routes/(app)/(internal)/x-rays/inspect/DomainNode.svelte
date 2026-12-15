@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { Handle, Position } from '@xyflow/svelte';
 	import { getContext, tick } from 'svelte';
+	import { m } from '#paraglide/messages.js';
 
 	interface Props {
 		id: string;
 		data: {
 			label: string;
+			contentType: 'GL' | 'DO' | 'EN' | 'PE';
 			childCount: number;
 			descendantCount: number;
 			collapsed: boolean;
@@ -51,7 +53,34 @@
 	const targetSide = $derived(horizontal ? Position.Left : Position.Top);
 	const sourceSide = $derived(horizontal ? Position.Right : Position.Bottom);
 
-	const accentClass = $derived(data.isRoot ? 'bg-secondary-400' : 'bg-primary-400');
+	const TYPES = {
+		GL: {
+			label: m.GLOBAL,
+			accent: 'bg-secondary-400',
+			border: 'border-secondary-300',
+			badge: 'bg-secondary-50-950 text-secondary-700-300 border-secondary-200-800'
+		},
+		DO: {
+			label: m.domain,
+			accent: 'bg-primary-400',
+			border: 'border-primary-300',
+			badge: 'bg-primary-50-950 text-primary-700-300 border-primary-200-800'
+		},
+		PE: {
+			label: m.perimeter,
+			accent: 'bg-teal-500',
+			border: 'border-teal-500',
+			badge: 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30'
+		},
+		EN: {
+			label: m.enclave,
+			accent: 'bg-surface-400',
+			border: 'border-surface-300',
+			badge: 'bg-surface-100-900 text-surface-700-300 border-surface-200-800'
+		}
+	};
+	const type = $derived(TYPES[data.isRoot ? 'GL' : data.contentType] ?? TYPES.DO);
+	const isDomain = $derived(data.isRoot || data.contentType === 'DO');
 	const borderClass = $derived(
 		data.stagedForDelete
 			? 'border-error-500'
@@ -59,9 +88,7 @@
 				? 'border-success-500'
 				: data.staged
 					? 'border-warning-500'
-					: data.isRoot
-						? 'border-secondary-300'
-						: 'border-primary-300'
+					: type.border
 	);
 
 	let hovered = $state(false);
@@ -124,28 +151,21 @@
 	onmouseenter={() => (hovered = true)}
 	onmouseleave={() => (hovered = false)}
 >
-	<div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-base {accentClass}"></div>
+	<div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-base {type.accent}"></div>
 
 	<div class="ml-1 flex h-full flex-col justify-center">
 		<div class="flex items-center gap-1.5">
 			<span
-				class="inline-block rounded border px-1 py-0.5 text-[9px] font-semibold tracking-wide uppercase"
-				class:bg-secondary-50-950={data.isRoot}
-				class:text-secondary-700-300={data.isRoot}
-				class:border-secondary-200-800={data.isRoot}
-				class:bg-primary-50-950={!data.isRoot}
-				class:text-primary-700-300={!data.isRoot}
-				class:border-primary-200-800={!data.isRoot}
+				class="inline-block rounded border px-1 py-0.5 text-[9px] font-semibold tracking-wide uppercase {type.badge}"
 			>
-				{data.isRoot ? 'Global' : 'Domain'}
+				{type.label()}
 			</span>
 			{#if data.childCount > 0}
 				<button
 					type="button"
 					class="nodrag nopan cursor-pointer rounded px-1 font-mono text-[9px] text-surface-500 hover:bg-surface-200-800"
-					title={data.collapsed
-						? `Expand — ${data.descendantCount} domain(s) hidden below`
-						: `Collapse — hides ${data.descendantCount} domain(s)`}
+					title={data.collapsed ? m.expand() : m.collapse()}
+					aria-label={data.collapsed ? m.expand() : m.collapse()}
 					onclick={(e) => {
 						e.stopPropagation();
 						board?.toggleCollapse(id);
@@ -160,9 +180,10 @@
 			{#if data.subtreeContentCount > 0}
 				<span
 					class="font-mono text-[9px] text-surface-500"
-					title={data.contentCount === data.subtreeContentCount
-						? `${data.contentCount} object(s) in this domain`
-						: `${data.contentCount} here, ${data.subtreeContentCount} including sub-domains`}
+					title={m.domainBoardObjectCount({
+						own: data.contentCount,
+						total: data.subtreeContentCount
+					})}
 				>
 					<i class="fa-solid fa-box-archive text-[8px]"></i>
 					{data.subtreeContentCount}
@@ -171,19 +192,19 @@
 			{#if data.stagedForDelete}
 				<i
 					class="fa-solid fa-trash text-[8px] text-error-600"
-					title="Staged for deletion — not applied yet"
+					title={m.domainBoardDeletionPending()}
 				></i>
 			{/if}
 			{#if data.staged}
 				<i
 					class="fa-solid fa-arrow-right-arrow-left text-[8px] text-warning-600-400"
-					title="Staged move — not saved yet"
+					title={m.domainBoardMovePending()}
 				></i>
 			{/if}
-			{#if locked && !data.isRoot}
+			{#if locked && !data.isRoot && isDomain}
 				<i
 					class="fa-solid fa-lock text-[8px] text-surface-400"
-					title={data.viewable ? "You can't move this domain" : "You can't view this domain"}
+					title={data.viewable ? m.domainBoardLockedMove() : m.domainBoardLockedView()}
 				></i>
 			{/if}
 		</div>
@@ -204,7 +225,7 @@
 			<div
 				role="button"
 				tabindex="0"
-				title={data.movable ? 'Double-click to rename' : data.label}
+				title={data.movable ? m.domainBoardHelpRename() : data.label}
 				class="mt-1 truncate text-[12px] leading-tight font-semibold text-surface-900-100"
 				class:cursor-text={data.movable}
 				ondblclick={startEdit}
@@ -219,8 +240,8 @@
 			{#if data.canReceive}
 				<button
 					type="button"
-					aria-label="Create sub-domain"
-					title="Create a sub-domain here"
+					aria-label={m.domainBoardAddSubDomain()}
+					title={m.domainBoardAddSubDomain()}
 					class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-primary-500 text-[8px] text-white shadow hover:bg-primary-600"
 					onclick={(e) => {
 						e.stopPropagation();
@@ -234,8 +255,8 @@
 			{#if data.canDetach}
 				<button
 					type="button"
-					aria-label="Move to top level"
-					title="Move to top level (directly under Global)"
+					aria-label={m.domainBoardMoveToTop()}
+					title={m.domainBoardMoveToTop()}
 					class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-surface-200-800 text-[8px] text-surface-700-300 shadow hover:bg-surface-300-700"
 					onclick={(e) => {
 						e.stopPropagation();
@@ -249,8 +270,8 @@
 			{#if data.stagedForDelete}
 				<button
 					type="button"
-					aria-label="Keep this domain"
-					title="Cancel the staged deletion"
+					aria-label={m.domainBoardCancelDeletion()}
+					title={m.domainBoardCancelDeletion()}
 					class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-surface-200-800 text-[8px] text-surface-700-300 shadow hover:bg-surface-300-700"
 					onclick={(e) => {
 						e.stopPropagation();
@@ -263,8 +284,8 @@
 			{:else if data.deletable}
 				<button
 					type="button"
-					aria-label="Delete this domain"
-					title="Stage this empty domain for deletion"
+					aria-label={m.domainBoardMarkForDeletion()}
+					title={m.domainBoardMarkForDeletion()}
 					class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-error-500 text-[8px] text-white shadow hover:bg-error-600"
 					onclick={(e) => {
 						e.stopPropagation();
@@ -277,11 +298,11 @@
 			{/if}
 			{#if !data.isRoot && data.viewable}
 				<a
-					href="/folders/{id}"
+					href="/{data.contentType === 'PE' ? 'perimeters' : 'folders'}/{id}"
 					target="_blank"
 					rel="noopener"
-					aria-label="Open domain in new tab"
-					title="Open domain in new tab"
+					aria-label={m.openFile()}
+					title={m.openFile()}
 					class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-surface-200-800 text-[8px] text-surface-700-300 shadow hover:bg-surface-300-700"
 					onclick={(e) => e.stopPropagation()}
 					onmousedown={(e) => e.stopPropagation()}

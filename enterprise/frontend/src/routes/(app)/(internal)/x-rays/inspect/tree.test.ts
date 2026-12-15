@@ -75,3 +75,29 @@ it('never offers to delete a domain the user cannot view', () => {
 	expect(isDeletableLeaf(tree, 'hidden')).toBe(false);
 	expect(isDeletableLeaf(tree, 'b')).toBe(true);
 });
+
+it('keeps perimeters and workspaces fixed, and a domain holding a hidden one undeletable', () => {
+	const tree: OrgTreeNode = {
+		uuid: 'root',
+		name: 'Global',
+		content_type: 'GL',
+		children: [
+			{
+				uuid: 'a',
+				name: 'A',
+				content_type: 'DO',
+				children: [
+					{ uuid: 'per', name: 'per', content_type: 'PE' },
+					{ uuid: 'en', name: 'en', content_type: 'EN' }
+				]
+			}
+		]
+	};
+	const all = flattenTree(tree, tree);
+	for (const id of ['per', 'en']) {
+		expect(all.byId.get(id)).toMatchObject({ movable: false, canReceive: false });
+	}
+	const domainsOnly = flattenTree(tree, tree, { perimeters: false, enclaves: false });
+	expect([...domainsOnly.byId.keys()]).toEqual(['root', 'a']);
+	expect(isDeletableLeaf(domainsOnly, 'a')).toBe(false);
+});

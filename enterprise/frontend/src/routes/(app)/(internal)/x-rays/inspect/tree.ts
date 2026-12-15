@@ -3,7 +3,7 @@ import { browser } from '$app/env';
 export interface OrgTreeNode {
 	name: string;
 	uuid: string;
-	// RAW code ('GL'|'DO'|'EN'|'PE'). FolderReadSerializer returns a TRANSLATED label
+	// RAW code ('GL'|'DO'|'EN'), or 'PE' for a perimeter. FolderReadSerializer returns a TRANSLATED label
 	// instead, so never source this from the list endpoint.
 	content_type?: string;
 	viewable?: boolean;
@@ -31,6 +31,14 @@ export interface DomainNode {
 	movable: boolean;
 	/** user holds add_folder here, so this node may become someone's parent */
 	canReceive: boolean;
+	/** has perimeters or third-party workspaces the board is not showing */
+	hasUnshown: boolean;
+}
+
+/** What the board draws besides the domains. */
+export interface Shown {
+	perimeters: boolean;
+	enclaves: boolean;
 }
 
 export interface XY {
@@ -55,7 +63,8 @@ function collectWritable(node: OrgTreeNode | null, into: Set<string>): Set<strin
  * `write_perm=change_folder` and `add_folder`: a move needs both. */
 export function flattenTree(
 	movableTree: OrgTreeNode | null,
-	receivingTree: OrgTreeNode | null
+	receivingTree: OrgTreeNode | null,
+	shown: Shown = { perimeters: true, enclaves: true }
 ): FlatTree {
 	const byId = new Map<string, DomainNode>();
 	const childrenOf = new Map<string, string[]>();
@@ -63,12 +72,18 @@ export function flattenTree(
 	const receivingIds = collectWritable(receivingTree, new Set());
 
 	const visit = (node: OrgTreeNode, parentId: string | null, depth: number) => {
-		const children = node.children ?? [];
+		const all = node.children ?? [];
+		const children = all.filter(
+			(c) =>
+				(shown.perimeters || c.content_type !== 'PE') && (shown.enclaves || c.content_type !== 'EN')
+		);
+		const contentType = node.content_type ?? 'DO';
+		const isDomain = contentType === 'DO' || contentType === 'GL';
 		const viewable = node.viewable !== false;
 		byId.set(node.uuid, {
 			id: node.uuid,
 			name: node.name,
-			contentType: node.content_type ?? 'DO',
+			contentType,
 			parentId,
 			depth,
 			childCount: children.length,
@@ -77,8 +92,9 @@ export function flattenTree(
 			subtreeContentCount: 0,
 			viewable,
 			// The server treats a domain the user cannot view as missing.
-			movable: viewable && movableIds.has(node.uuid),
-			canReceive: viewable && receivingIds.has(node.uuid)
+			movable: isDomain && viewable && movableIds.has(node.uuid),
+			canReceive: isDomain && viewable && receivingIds.has(node.uuid),
+			hasUnshown: children.length < all.length
 		});
 		childrenOf.set(
 			node.uuid,
@@ -132,8 +148,11 @@ function axes(orientation: Orientation) {
 }
 
 function sortedChildren(tree: FlatTree, id: string): string[] {
-	return [...(tree.childrenOf.get(id) ?? [])].sort((a, b) =>
-		(tree.byId.get(a)?.name ?? '').localeCompare(tree.byId.get(b)?.name ?? '')
+	const isPerimeter = (child: string) => Number(tree.byId.get(child)?.contentType === 'PE');
+	return [...(tree.childrenOf.get(id) ?? [])].sort(
+		(a, b) =>
+			isPerimeter(a) - isPerimeter(b) ||
+			(tree.byId.get(a)?.name ?? '').localeCompare(tree.byId.get(b)?.name ?? '')
 	);
 }
 
@@ -279,6 +298,28 @@ export function saveOrientation(orientation: Orientation): void {
 	if (!browser) return;
 	try {
 		localStorage.setItem(ORIENTATION_KEY, orientation);
+	} catch {
+		// ignore quota errors
+	}
+}
+
+const SHOWN_KEY = 'domainBoard:shown';
+
+/** Starts as the plain tree did: perimeters, but no third-party workspaces. */
+export function loadShown(): Shown {
+	const shown = { perimeters: true, enclaves: false };
+	if (!browser) return shown;
+	try {
+		return { ...shown, ...JSON.parse(localStorage.getItem(SHOWN_KEY) ?? '{}') };
+	} catch {
+		return shown;
+	}
+}
+
+export function saveShown(shown: Shown): void {
+	if (!browser) return;
+	try {
+		localStorage.setItem(SHOWN_KEY, JSON.stringify(shown));
 	} catch {
 		// ignore quota errors
 	}
@@ -437,6 +478,6 @@ export function isDeletableLeaf(tree: FlatTree, id: string): boolean {
 	const node = tree.byId.get(id);
 	if (!node || node.parentId === null) return false;
 	if (node.contentType !== 'DO' || !node.viewable) return false;
-	if ((tree.childrenOf.get(id) ?? []).length > 0) return false;
+	if (node.hasUnshown || (tree.childrenOf.get(id) ?? []).length > 0) return false;
 	return node.contentCount === 0;
 }

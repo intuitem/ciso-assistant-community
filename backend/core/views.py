@@ -10811,6 +10811,13 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             if target is None:
                 conflicts.append({"folder": folder_id, "reason": "targetGone"})
                 continue
+            # Enclaves are third-party spaces: no domain goes under one.
+            if folder.content_type != Folder.ContentType.DOMAIN or (
+                target.content_type
+                not in (Folder.ContentType.DOMAIN, Folder.ContentType.ROOT)
+            ):
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
+                continue
 
             expected = move.get("from_parent")
             current = str(folder.parent_folder_id) if folder.parent_folder_id else None
@@ -10843,6 +10850,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 continue
             if folder.content_type == Folder.ContentType.ROOT:
                 conflicts.append({"folder": folder_id, "reason": "cannotDeleteRoot"})
+                continue
+            if folder.content_type != Folder.ContentType.DOMAIN:
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
                 continue
             if folder_id in seen:
                 conflicts.append({"folder": folder_id, "reason": "movedAndDeleted"})
@@ -11071,6 +11081,14 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         children_by_parent, parent_of, perimeters_by_folder = build_folder_indexes(
             include_perimeters=include_perimeters
         )
+        if include_perimeters:
+            viewable_perimeters = set(
+                RoleAssignment.get_viewable_object_ids(request.user, Perimeter)
+            )
+            perimeters_by_folder = {
+                folder_id: [p for p in perimeters if p["id"] in viewable_perimeters]
+                for folder_id, perimeters in perimeters_by_folder.items()
+            }
 
         # Opt-in: one grouped query per curated content model.
         with_counts = request.query_params.get("with_counts", "").lower() in [
