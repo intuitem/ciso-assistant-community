@@ -83,6 +83,7 @@
   * [Shared cache and login rate limiting](installation/shared-cache.md)
   * [Reaching services on a private network](installation/private-network-requests.md)
 * Maintenance
+  * [Backup recommendations](installation/backups.md)
   * [Updating your local instance](installation/updating.md)
   * [Special cases](installation/special-cases.md)
   * [Migrate between different databases](installation/migrate-database.md)
