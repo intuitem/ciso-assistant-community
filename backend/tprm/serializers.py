@@ -13,6 +13,7 @@ from rest_framework.exceptions import PermissionDenied
 from core.models import (
     Answer,
     ComplianceAssessment,
+    QuickFormResponse,
     Framework,
     RequirementAssessment,
     RequirementAssignment,
@@ -86,6 +87,12 @@ class EntityReadSerializer(BaseModelSerializer):
             return None
         application = current_assessment(obj)
         if application is None:
+            return None
+        user = getattr(self.context.get("request"), "user", None)
+        if user is None:
+            return None
+        viewable = RoleAssignment.get_viewable_object_ids(user, QuickFormResponse)
+        if application.response_id not in set(viewable):
             return None
         return {
             "set_at": application.created_at,

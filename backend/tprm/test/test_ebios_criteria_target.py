@@ -19,9 +19,10 @@ from core.models import (
 )
 from core.quick_form_apply import on_accept_health, plan, project
 from core.utils import apply_answers_dict
-from iam.models import Folder, UserGroup
+from iam.models import Folder, RoleAssignment, UserGroup
 from tprm.ebios_criteria_target import EntityEbiosCriteriaTarget
 from tprm.models import Entity
+from tprm.serializers import EntityReadSerializer
 
 FORM = "urn:test:risk:quick_form:ebios-criteria"
 PAGE = "urn:test:risk:qf_page:ebios-criteria:p"
@@ -317,3 +318,25 @@ class TestOnAccept:
 
         Entity.objects.filter(pk=setup["acme"].pk).update(default_trust=3)
         assert client.get(url).json()["ebios_criteria_assessment"] is None
+
+    def test_a_reader_without_access_to_the_response_sees_no_source(
+        self, setup, monkeypatch
+    ):
+        user, client = _admin()
+        response = _submitted(setup)
+        client.post(
+            f"/api/quick-form-responses/{response.id}/set-status/",
+            {"status": "closed", "resolution": "accepted"},
+            format="json",
+        )
+        monkeypatch.setattr(
+            RoleAssignment,
+            "get_viewable_object_ids",
+            staticmethod(lambda user, model, folder=None: []),
+        )
+        request = SimpleNamespace(user=user)
+        data = EntityReadSerializer(
+            setup["acme"], context={"request": request, "action": "retrieve"}
+        ).data
+        assert data["ebios_criteria_assessment"] is None
+        assert data["default_dependency"] == 4
