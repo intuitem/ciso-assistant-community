@@ -50,23 +50,46 @@ describe('pruneDraft', () => {
 
 	it('keeps a move that still holds', () => {
 		const kept = draft({ x: 'b' }, { x: 'hidden' });
-		expect(pruneDraft(tree, kept)).toEqual(kept);
+		expect(pruneDraft(tree, kept, () => true)).toEqual(kept);
 	});
 
 	it('drops a move whose domain was moved by someone else since', () => {
-		expect(pruneDraft(tree, draft({ x: 'b' }, { x: 'root' })).moves).toEqual({});
+		expect(pruneDraft(tree, draft({ x: 'b' }, { x: 'root' }), () => true).moves).toEqual({});
 	});
 
 	it('drops a move the user may no longer make', () => {
 		const readOnly = flattenTree(orgTree([]), orgTree([]));
-		expect(pruneDraft(readOnly, draft({ x: 'b' }, { x: 'hidden' })).moves).toEqual({});
+		expect(pruneDraft(readOnly, draft({ x: 'b' }, { x: 'hidden' }), () => true).moves).toEqual({});
 	});
 
 	it('drops deletions of domains that are gone', () => {
-		expect(pruneDraft(tree, { moves: {}, baseline: {}, deletes: ['b', 'gone'] }).deletes).toEqual([
-			'b'
-		]);
+		expect(
+			pruneDraft(tree, { moves: {}, baseline: {}, deletes: ['b', 'gone'] }, () => true).deletes
+		).toEqual(['b']);
 	});
+});
+
+it('drops what only held together with a move that no longer does', () => {
+	// root -> a -> x, root -> b; x may not be moved any more
+	const node = (uuid: string, children: OrgTreeNode[] = []): OrgTreeNode => ({
+		uuid,
+		name: uuid,
+		content_type: uuid === 'root' ? 'GL' : 'DO',
+		writable: uuid !== 'x',
+		children
+	});
+	const live = node('root', [node('a', [node('x')]), node('b')]);
+	const receiving = JSON.parse(JSON.stringify(live));
+	receiving.children[0].children[0].writable = true;
+	const tree = flattenTree(live, receiving);
+	const stale = { moves: { x: 'b' }, baseline: { x: 'a' } };
+
+	// Deleting `a` needed x out of it.
+	expect(pruneDraft(tree, { ...stale, deletes: ['a', 'b'] }, () => true).deletes).toEqual(['b']);
+	expect(pruneDraft(tree, { ...stale, deletes: ['b'] }, () => false).deletes).toEqual([]);
+	// So did placing `a` under x: alone, it is a cycle.
+	const cyclic = { moves: { x: 'b', a: 'x' }, baseline: { x: 'a', a: 'root' }, deletes: [] };
+	expect(pruneDraft(tree, cyclic, () => true).moves).toEqual({});
 });
 
 it('never offers to delete a domain the user cannot view', () => {

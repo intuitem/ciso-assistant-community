@@ -86,16 +86,6 @@
 	// Everything downstream reads `tree`, so the overlay gives proposals the same
 	// layout, drop zones and cycle checks as reality — no second code path.
 	const userId = page.data.user.id;
-	const stored = pruneDraft(
-		untrack(() => liveTree),
-		loadDraft(userId)
-	);
-	let draft = $state<Draft>(stored.moves);
-	let draftBaseline = $state<DraftBaseline>(stored.baseline);
-	let deleteDraft = $state<DeleteDraft>(stored.deletes ?? []);
-	const tree = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
-	const pendingCount = $derived(Object.keys(draft).length + deleteDraft.length);
-
 	const mayDelete = (folderId: string) =>
 		canPerformAction({
 			user: page.data.user,
@@ -103,18 +93,28 @@
 			model: 'folder',
 			domain: folderId
 		});
+	const stored = pruneDraft(
+		untrack(() => liveTree),
+		loadDraft(userId),
+		mayDelete
+	);
+	let draft = $state<Draft>(stored.moves);
+	let draftBaseline = $state<DraftBaseline>(stored.baseline);
+	let deleteDraft = $state<DeleteDraft>(stored.deletes ?? []);
+	const tree = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
+	const pendingCount = $derived(Object.keys(draft).length + deleteDraft.length);
+
 	const canDelete = (folderId: string) => isDeletableLeaf(tree, folderId) && mayDelete(folderId);
 
 	// Nothing here the user may change: the board only shows the hierarchy.
-	const readOnly = $derived(
-		![...liveTree.byId.values()].some(
-			(node) =>
-				node.canReceive ||
-				(node.contentType === 'DO' &&
-					node.parentId !== null &&
-					(node.movable || mayDelete(node.id)))
+	const subDomains = $derived(
+		[...liveTree.byId.values()].filter(
+			(node) => node.contentType === 'DO' && node.parentId !== null
 		)
 	);
+	const canMove = $derived(subDomains.some((node) => node.movable));
+	const canAdd = $derived([...liveTree.byId.values()].some((node) => node.canReceive));
+	const readOnly = $derived(!canMove && !canAdd && !subDomains.some((node) => mayDelete(node.id)));
 	let applying = $state(false);
 	let nodes = $state<Node[]>([]);
 	let edges = $state<Edge[]>([]);
@@ -194,6 +194,7 @@
 					canReceive: node.canReceive,
 					canDetach:
 						node.movable &&
+						node.parentId !== null &&
 						node.parentId !== tree.rootId &&
 						!!tree.rootId &&
 						!!tree.byId.get(tree.rootId)?.canReceive,
@@ -779,10 +780,12 @@
 						<ul class="list-inside list-disc space-y-0.5">
 							<li>{m.domainBoardHelpArrow()}</li>
 							<li>{m.domainBoardHelpFold()}</li>
-							{#if !readOnly}
+							{#if canMove}
 								<li>{m.domainBoardHelpMove()}</li>
-								<li>{m.domainBoardHelpAdd()}</li>
 								<li>{m.domainBoardHelpRename()}</li>
+							{/if}
+							{#if canAdd}
+								<li>{m.domainBoardHelpAdd()}</li>
 							{/if}
 						</ul>
 						{#if !readOnly}

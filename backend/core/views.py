@@ -10938,6 +10938,8 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         )
         for folder, target, _ in planned:
             serializer._check_object_perm(folder, "change")
+            # The target was visible before the lock; it may not be any more.
+            serializer._check_object_perm(folder, "view", folder=target)
             serializer._check_object_perm(folder, "add", folder=target)
         for folder in planned_deletes:
             serializer._check_object_perm(folder, "delete")
@@ -18461,7 +18463,7 @@ class ComplianceAssessmentViewSet(
                 )
             )
         return Response(
-            self._mask_related_objects(
+            BaseModelViewSet(request=request)._mask_related_objects(
                 AppliedControlReadSerializer(chain.from_iterable(controls), many=True),
                 model=AppliedControl,
             ),
@@ -19462,7 +19464,7 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
             selected_reference_control_ids=selected_reference_control_ids,
         )
         return Response(
-            self._mask_related_objects(
+            BaseModelViewSet(request=request)._mask_related_objects(
                 AppliedControlReadSerializer(controls, many=True), model=AppliedControl
             ),
             status=status.HTTP_200_OK,

@@ -377,7 +377,11 @@ export function clearDraft(userId: string): void {
 
 /** What still holds of a stored draft: the tree or the user's rights may have changed
  * since, and the server refuses the whole batch for one stale entry. */
-export function pruneDraft(tree: FlatTree, draft: StoredDraft): StoredDraft {
+export function pruneDraft(
+	tree: FlatTree,
+	draft: StoredDraft,
+	mayDelete: (id: string) => boolean
+): StoredDraft {
 	const moves: Draft = {};
 	const baseline: DraftBaseline = {};
 	for (const [id, target] of Object.entries(draft.moves)) {
@@ -387,7 +391,15 @@ export function pruneDraft(tree: FlatTree, draft: StoredDraft): StoredDraft {
 		moves[id] = target;
 		baseline[id] = node.parentId;
 	}
-	return { moves, baseline, deletes: draft.deletes.filter((id) => tree.byId.get(id)?.viewable) };
+	// A move may only have held together with one dropped above.
+	const drafted = applyDraftToTree(tree, moves);
+	for (const [id, target] of Object.entries(moves)) {
+		if (drafted.byId.get(id)?.parentId === target) continue;
+		delete moves[id];
+		delete baseline[id];
+	}
+	const deletes = draft.deletes.filter((id) => isDeletableLeaf(drafted, id) && mayDelete(id));
+	return { moves, baseline, deletes };
 }
 
 /** Overlay staged moves so a proposal renders through the same path as reality.
