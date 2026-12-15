@@ -26,12 +26,14 @@ export class SideBar {
 		// Get default feature flags (empty object uses all defaults)
 		const sideBarVisibleItems = getSidebarVisibleItems({});
 
-		// Filter nav items based on sideBarVisibleItems, same logic as SideBarNavigation.svelte
+		// Filter nav items based on sideBarVisibleItems/isEnterprise, same logic as SideBarNavigation.svelte.
 		const filteredNavData = navData.items
 			.filter((category) => sideBarVisibleItems[category.name] !== false) // Filter categories
 			.map((category) => ({
 				...category,
-				items: category.items.filter((item) => sideBarVisibleItems[item.name] !== false) // Filter items
+				items: category.items.filter(
+					(item) => !item.isEnterprise && sideBarVisibleItems[item.name] !== false
+				)
 			}))
 			.filter((category) => category.items.length > 0); // Remove empty categories
 
