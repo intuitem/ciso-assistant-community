@@ -6243,6 +6243,8 @@
 	"briefingControlsWithoutStatusHint": "Stel een status in zodat de voortgang gevolgd kan worden",
 	"briefingDegradedControls": "Verslechterde beheersmaatregelen",
 	"briefingDegradedControlsHint": "Waren actief, werken niet meer zoals bedoeld",
+	"briefingStaleMetrics": "Bij te werken metrieken",
+	"briefingStaleMetricsHint": "Geen nieuwe waarde binnen hun verzamelfrequentie",
 	"briefingAssessedPct": "{pct}% beoordeeld",
 	"briefingHighRisks": "Hoge risico's",
 	"briefingHighRisksHint": "Scenario's op de hoogste niveaus van hun eigen matrix, van {count}",

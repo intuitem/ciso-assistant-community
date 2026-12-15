@@ -3975,6 +3975,8 @@
 	"briefingControlsWithoutStatusHint": "设置状态以便跟踪其进展",
 	"briefingDegradedControls": "退化的控制措施",
 	"briefingDegradedControlsHint": "曾经有效，现已无法按预期运行",
+	"briefingStaleMetrics": "待更新指标",
+	"briefingStaleMetricsHint": "在收集频率内没有新值",
 	"briefingAssessedPct": "已评估 {pct}%",
 	"briefingHighRisks": "高风险",
 	"briefingHighRisksHint": "位于其自身矩阵最高等级的场景，共 {count} 个",

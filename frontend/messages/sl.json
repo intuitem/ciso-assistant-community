@@ -5716,6 +5716,8 @@
 	"briefingControlsWithoutStatusHint": "Nastavite status, da bo mogoče spremljati napredek",
 	"briefingDegradedControls": "Oslabljeni ukrepi",
 	"briefingDegradedControlsHint": "Bili so aktivni, ne delujejo več, kot je predvideno",
+	"briefingStaleMetrics": "Metrike za posodobitev",
+	"briefingStaleMetricsHint": "Ni nove vrednosti v okviru pogostosti zbiranja",
 	"briefingAssessedPct": "Ocenjeno {pct} %",
 	"briefingHighRisks": "Visoka tveganja",
 	"briefingHighRisksHint": "Scenariji na najvišjih ravneh lastne matrike, od {count}",
