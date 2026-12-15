@@ -6641,6 +6641,8 @@
 	"briefingControlsWithoutStatusHint": "حدّد حالة لتتبع تقدمها",
 	"briefingDegradedControls": "ضوابط متدهورة",
 	"briefingDegradedControlsHint": "كانت نشطة ولم تعد تعمل كما ينبغي",
+	"briefingStaleMetrics": "مقاييس بحاجة إلى تحديث",
+	"briefingStaleMetricsHint": "لا توجد قيمة جديدة ضمن تكرار الجمع",
 	"briefingAssessedPct": "تم تقييم {pct}٪",
 	"briefingHighRisks": "المخاطر العالية",
 	"briefingHighRisksHint": "سيناريوهات في أعلى مستويات مصفوفتها، من أصل {count}",

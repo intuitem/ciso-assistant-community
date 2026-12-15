@@ -4445,6 +4445,8 @@
 	"briefingControlsWithoutStatusHint": "진행 상황을 추적할 수 있도록 상태를 설정하세요",
 	"briefingDegradedControls": "저하된 통제",
 	"briefingDegradedControlsHint": "활성 상태였으나 더 이상 의도대로 작동하지 않음",
+	"briefingStaleMetrics": "업데이트할 지표",
+	"briefingStaleMetricsHint": "수집 주기 내에 새 값이 없음",
 	"briefingAssessedPct": "{pct}% 평가됨",
 	"briefingHighRisks": "높은 위험",
 	"briefingHighRisksHint": "자체 매트릭스의 최상위 수준에 있는 시나리오, 전체 {count}개 중",

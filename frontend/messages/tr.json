@@ -7683,6 +7683,8 @@
 	"briefingControlsWithoutStatusHint": "İlerlemelerinin izlenebilmesi için bir durum belirleyin",
 	"briefingDegradedControls": "Bozulmuş kontroller",
 	"briefingDegradedControlsHint": "Etkindi, artık amaçlandığı gibi çalışmıyor",
+	"briefingStaleMetrics": "Güncellenmesi gereken metrikler",
+	"briefingStaleMetricsHint": "Toplama sıklığı içinde yeni değer yok",
 	"briefingAssessedPct": "%{pct} değerlendirildi",
 	"briefingHighRisks": "Yüksek riskler",
 	"briefingHighRisksHint": "Kendi matrislerinin en üst seviyelerindeki senaryolar, toplam {count}",

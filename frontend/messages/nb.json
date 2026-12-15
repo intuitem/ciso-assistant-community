@@ -5432,6 +5432,8 @@
 	"briefingControlsWithoutStatusHint": "Angi en status slik at fremdriften kan følges",
 	"briefingDegradedControls": "Svekkede tiltak",
 	"briefingDegradedControlsHint": "Var aktive, fungerer ikke lenger som tiltenkt",
+	"briefingStaleMetrics": "Målinger som må oppdateres",
+	"briefingStaleMetricsHint": "Ingen ny verdi innenfor innsamlingsfrekvensen",
 	"briefingAssessedPct": "{pct} % vurdert",
 	"briefingHighRisks": "Høye risikoer",
 	"briefingHighRisksHint": "Scenarioer på de øverste nivåene i sin egen matrise, av {count}",

@@ -7757,6 +7757,8 @@
 	"briefingControlsWithoutStatusHint": "Status setzen, damit der Fortschritt verfolgt werden kann",
 	"briefingDegradedControls": "Beeinträchtigte Maßnahmen",
 	"briefingDegradedControlsHint": "Waren aktiv, wirken nicht mehr wie vorgesehen",
+	"briefingStaleMetrics": "Zu aktualisierende Metriken",
+	"briefingStaleMetricsHint": "Kein neuer Wert innerhalb ihrer Erfassungsfrequenz",
 	"briefingAssessedPct": "{pct} % bewertet",
 	"briefingHighRisks": "Hohe Risiken",
 	"briefingHighRisksHint": "Szenarien auf den obersten Stufen ihrer eigenen Matrix, von {count}",

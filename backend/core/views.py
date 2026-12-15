@@ -13277,6 +13277,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    # The summary's "expired evidences": also those the nightly job has not marked yet.
+    expired = df.BooleanFilter(method="filter_expired")
+
+    def filter_expired(self, queryset, name, value):
+        if value is None:
+            return queryset
+        expired = expired_evidences(queryset)
+        return expired if value else queryset.exclude(pk__in=expired.values("pk"))
+
     compliance_assessment = df.UUIDFilter(method="filter_compliance_assessment")
 
     def filter_compliance_assessment(self, queryset, name, value):

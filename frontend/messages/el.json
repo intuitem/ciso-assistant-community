@@ -2809,6 +2809,8 @@
 	"briefingControlsWithoutStatusHint": "Ορίστε κατάσταση ώστε να παρακολουθείται η πρόοδός τους",
 	"briefingDegradedControls": "Υποβαθμισμένοι έλεγχοι",
 	"briefingDegradedControlsHint": "Ήταν ενεργοί, δεν λειτουργούν πλέον όπως προβλέπεται",
+	"briefingStaleMetrics": "Μετρικές προς ενημέρωση",
+	"briefingStaleMetricsHint": "Καμία νέα τιμή εντός της συχνότητας συλλογής",
 	"briefingAssessedPct": "Αξιολογήθηκε {pct}%",
 	"briefingHighRisks": "Υψηλοί κίνδυνοι",
 	"briefingHighRisksHint": "Σενάρια στα ανώτατα επίπεδα του πίνακά τους, από {count}",

@@ -2253,6 +2253,8 @@
 	"briefingControlsWithoutStatusHint": "Setează o stare pentru a le putea urmări progresul",
 	"briefingDegradedControls": "Controale degradate",
 	"briefingDegradedControlsHint": "Erau active, nu mai funcționează conform intenției",
+	"briefingStaleMetrics": "Metrici de actualizat",
+	"briefingStaleMetricsHint": "Nicio valoare nouă în frecvența de colectare",
 	"briefingAssessedPct": "{pct}% evaluat",
 	"briefingHighRisks": "Riscuri ridicate",
 	"briefingHighRisksHint": "Scenarii la nivelurile cele mai înalte ale propriei matrice, din {count}",

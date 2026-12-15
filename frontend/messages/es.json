@@ -3992,6 +3992,8 @@
 	"briefingControlsWithoutStatusHint": "Asigna un estado para poder seguir su avance",
 	"briefingDegradedControls": "Controles degradados",
 	"briefingDegradedControlsHint": "Estaban activos y ya no funcionan como se esperaba",
+	"briefingStaleMetrics": "Métricas por actualizar",
+	"briefingStaleMetricsHint": "Sin nuevo valor dentro de su frecuencia de recopilación",
 	"briefingAssessedPct": "{pct} % evaluado",
 	"briefingHighRisks": "Riesgos altos",
 	"briefingHighRisksHint": "Escenarios en los niveles superiores de su propia matriz, de {count}",

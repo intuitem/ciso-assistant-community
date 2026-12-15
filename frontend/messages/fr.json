@@ -8144,6 +8144,8 @@
 	"briefingControlsWithoutStatusHint": "Renseignez un statut pour suivre leur avancement",
 	"briefingDegradedControls": "Mesures dégradées",
 	"briefingDegradedControlsHint": "Actives auparavant, elles ne remplissent plus leur rôle",
+	"briefingStaleMetrics": "Métriques à actualiser",
+	"briefingStaleMetricsHint": "Aucune nouvelle valeur dans leur fréquence de collecte",
 	"briefingAssessedPct": "{pct} % évalué",
 	"briefingHighRisks": "Risques élevés",
 	"briefingHighRisksHint": "Scénarios aux niveaux les plus hauts de leur propre matrice, sur {count}",

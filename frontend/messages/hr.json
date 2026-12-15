@@ -4293,6 +4293,8 @@
 	"briefingControlsWithoutStatusHint": "Postavite status kako bi se mogao pratiti njihov napredak",
 	"briefingDegradedControls": "Oslabljene kontrole",
 	"briefingDegradedControlsHint": "Bile su aktivne, više ne djeluju kako je predviđeno",
+	"briefingStaleMetrics": "Metrike za ažuriranje",
+	"briefingStaleMetricsHint": "Nema nove vrijednosti unutar učestalosti prikupljanja",
 	"briefingAssessedPct": "Procijenjeno {pct} %",
 	"briefingHighRisks": "Visoki rizici",
 	"briefingHighRisksHint": "Scenariji na najvišim razinama vlastite matrice, od ukupno {count}",

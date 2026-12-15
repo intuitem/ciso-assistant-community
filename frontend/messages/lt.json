@@ -4739,6 +4739,8 @@
 	"briefingControlsWithoutStatusHint": "Nustatykite būseną, kad būtų galima sekti jų pažangą",
 	"briefingDegradedControls": "Pablogėjusios kontrolės",
 	"briefingDegradedControlsHint": "Buvo aktyvios, nebeveikia kaip numatyta",
+	"briefingStaleMetrics": "Atnaujintini rodikliai",
+	"briefingStaleMetricsHint": "Per rinkimo dažnį nėra naujos reikšmės",
 	"briefingAssessedPct": "Įvertinta {pct} %",
 	"briefingHighRisks": "Didelės rizikos",
 	"briefingHighRisksHint": "Scenarijai aukščiausiuose savo matricos lygiuose, iš {count}",
