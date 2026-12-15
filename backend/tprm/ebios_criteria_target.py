@@ -106,15 +106,17 @@ class EntityEbiosCriteriaTarget(Target):
         from tprm.ebios_criteria import criteria_of, record_change
         from tprm.models import TierSource
 
-        previous = criteria_of(subject)
+        locked = type(subject).objects.select_for_update().get(pk=subject.pk)
+        previous = criteria_of(locked)
         fields = []
         for name, level in proposal.value.items():
             field = CRITERIA[name][0]
+            setattr(locked, field, level)
             setattr(subject, field, level)
             fields.append(field)
-        subject.save(update_fields=[*fields, "updated_at"])
+        locked.save(update_fields=[*fields, "updated_at"])
         record_change(
-            subject,
+            locked,
             previous,
             source=TierSource.ASSESSMENT,
             user=user,

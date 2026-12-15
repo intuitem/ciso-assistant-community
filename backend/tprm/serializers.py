@@ -209,6 +209,7 @@ class EntityWriteSerializer(BaseModelSerializer):
                 raise serializers.ValidationError(_("This tier is hidden"))
         return value
 
+    @transaction.atomic
     def create(self, validated_data):
         tier = validated_data.pop("tier", None)
         note = validated_data.pop("tier_note", "")
@@ -220,12 +221,13 @@ class EntityWriteSerializer(BaseModelSerializer):
             record_change(instance, None, user=self._user())
         return instance
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         note = validated_data.pop("tier_note", "")
         apply_floor = validated_data.pop("apply_tier_floor", False)
         has_tier = "tier" in validated_data
         tier = validated_data.pop("tier", None)
-        previous = criteria_of(instance)
+        previous = criteria_of(Entity.objects.select_for_update().get(pk=instance.pk))
         instance = super().update(instance, validated_data)
         record_change(instance, previous, user=self._user())
         if has_tier:

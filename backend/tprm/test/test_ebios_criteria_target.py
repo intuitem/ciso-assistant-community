@@ -20,6 +20,7 @@ from core.models import (
 from core.quick_form_apply import on_accept_health, plan, project
 from core.utils import apply_answers_dict
 from iam.models import Folder, RoleAssignment, UserGroup
+from tprm.ebios_criteria import criteria_of, criticality, record_change
 from tprm.ebios_criteria_target import EntityEbiosCriteriaTarget
 from tprm.models import Entity, EntityEbiosCriteriaChange, TierSource
 from tprm.serializers import EntityReadSerializer
@@ -399,3 +400,22 @@ class TestHistory:
         ).json()["results"]
         assert [r["calculation"] for r in rows] == ["(1 × 2) ÷ (3 × 2)"]
         assert rows[0]["previous_calculation"] == "(1 × 2) ÷ (3 × 1)"
+
+    def test_the_score_rounds_half_up_like_the_vendor_list(self):
+        assert criticality(
+            {"dependency": 1, "penetration": 1, "maturity": 2, "trust": 4}
+        ) == pytest.approx(0.13)
+
+    def test_a_first_assessment_at_the_defaults_counts_as_rated(self, setup):
+        acme = setup["acme"]
+        Entity.objects.filter(pk=acme.pk).update(
+            default_dependency=0,
+            default_penetration=0,
+            default_maturity=1,
+            default_trust=1,
+        )
+        acme.refresh_from_db()
+        record_change(acme, criteria_of(acme), source=TierSource.ASSESSMENT)
+        assert acme.ebios_criteria_changes.count() == 1
+        record_change(acme, criteria_of(acme), source=TierSource.ASSESSMENT)
+        assert acme.ebios_criteria_changes.count() == 1

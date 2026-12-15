@@ -2049,6 +2049,7 @@ class EntityEbiosCriteriaChangeViewSet(BaseModelViewSet):
     model = EntityEbiosCriteriaChange
     http_method_names = ["get", "head", "options"]
     filterset_fields = ["entity", "source", "changed_by"]
+    search_fields = ["entity__name", "response__ref_id", "changed_by__email"]
     ordering = ["-created_at"]
 
     def get_queryset(self):

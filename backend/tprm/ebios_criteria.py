@@ -1,5 +1,7 @@
 """An entity's EBIOS RM criteria, their criticality and their history."""
 
+import math
+
 from tprm.models import Entity, EntityEbiosCriteriaChange, TierSource
 
 FIELDS = {
@@ -21,7 +23,13 @@ def criticality(criteria: dict[str, int]) -> float:
     divisor = criteria["maturity"] * criteria["trust"]
     if not divisor:
         return 0.0
-    return round(criteria["dependency"] * criteria["penetration"] / divisor, 2)
+    # Half up, as the database rounds the entity list's value.
+    return (
+        math.floor(
+            criteria["dependency"] * criteria["penetration"] * 100 / divisor + 0.5
+        )
+        / 100
+    )
 
 
 def record_change(
@@ -32,9 +40,12 @@ def record_change(
     user=None,
     response=None,
 ) -> EntityEbiosCriteriaChange | None:
-    """Appends a history row when the criteria differ from `previous`."""
+    """Appends a history row when the criteria differ from `previous`, or on
+    the first assessment even when it keeps the defaults."""
     current = criteria_of(entity)
-    if current == previous:
+    if current == previous and not (
+        source == TierSource.ASSESSMENT and not entity.ebios_criteria_changes.exists()
+    ):
         return None
     return EntityEbiosCriteriaChange.objects.create(
         entity=entity,
