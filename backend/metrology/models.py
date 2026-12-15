@@ -388,7 +388,7 @@ class MetricInstance(
 
         latest_sample = self.get_latest_sample()
         if not latest_sample:
-            return self.status == self.Status.ACTIVE
+            return self.status in (self.Status.ACTIVE, self.Status.STALE)
 
         # A value for a period is as fresh as its period's end, whichever day
         # inside the period it was dated: last month's value typed today is
