@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 		error(400, 'Missing compliance_assessment parameter');
 	}
 	const format = url.searchParams.get('format') ?? 'xlsx';
-	if (!(format in CONTENT_TYPES)) {
+	if (!Object.hasOwn(CONTENT_TYPES, format)) {
 		error(400, 'Unsupported export format');
 	}
 	const params = new URLSearchParams({ export: format });

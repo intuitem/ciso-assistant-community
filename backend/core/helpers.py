@@ -829,7 +829,7 @@ def soa_markdown(
     non-empty section."""
 
     def cell(value) -> str:
-        return str(value).replace("|", "\\|").replace("\n", "<br>")
+        return "<br>".join(str(value).replace("|", "\\|").splitlines())
 
     def table(rows: list[dict]) -> list[str]:
         if not rows:

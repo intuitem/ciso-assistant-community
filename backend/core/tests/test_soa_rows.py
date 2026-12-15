@@ -82,7 +82,7 @@ def test_soa_additional_rows():
 
 
 def test_soa_markdown_escapes_cells():
-    rows = [{"Ref": "A.1", "Justification": "a | b\nc"}]
+    rows = [{"Ref": "A.1", "Justification": "a | b\r\nc"}]
     md = soa_markdown(rows, "SoA: X", {"Framework": "ISO", "Perimeter": ""})
     assert md.startswith("# SoA: X\n\n- **Framework**: ISO\n")
     assert "Perimeter" not in md
