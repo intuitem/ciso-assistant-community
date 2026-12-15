@@ -17,7 +17,7 @@ description: >-
 | Configuration | `docker-compose.yml`, `.env`, Helm `values.yaml`, `Caddyfile` |
 | Secrets | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `db/idp_oidc_private_key.pem` (if used) |
 
-The database stores the paths of the attachments, not the files: back up both at the same time. Note the image tag you run, to restore with the same version.
+The database stores the paths of the attachments, not the files: back up both at the same time. Note the image tag you run, to restore with the same version (do not use the `latest` docker image tag to keep your version stable).
 
 ### Recommendations
 
