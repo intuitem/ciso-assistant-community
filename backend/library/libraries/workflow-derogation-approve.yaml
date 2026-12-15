@@ -8,7 +8,7 @@ description: >
   only when its answers said no compensating control is in place — the outcome
   suggests, the reviewer commits, the workflow executes.
 copyright: © intuitem
-version: 3
+version: 4
 publication_date: 2026-09-09
 provider: intuitem
 packager: intuitem
@@ -19,6 +19,10 @@ translations:
       Ausgearbeitetes Beispiel für eine beaufsichtigte Aktion: Ein Prüfer führt die Schrittfolge für einen bereits gelesenen Antrag aus. Sie startet nicht selbstständig. Die Aktion wird bei einem Antrag nur angeboten, wenn aus dessen Antworten hervorgeht, dass keine kompensierende Maßnahme vorhanden ist. Das Ergebnis schlägt die Aktion vor, der Prüfer bestätigt sie und der Workflow führt sie aus.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Eltérés – jóváhagyás és a kompenzáló kontroll csatolása
+    description: |-
+      Kidolgozott példa egy felügyelt műveletre: olyan lépéssor, amelyet egy felülvizsgáló egy általa elolvasott kérelmen futtat le, nem pedig valami, ami magától indul. A rendszer csak akkor kínálja fel egy kérelemnél, ha a kérelem válaszai szerint nincs bevezetett kompenzáló kontroll – az eredmény javasol, a felülvizsgáló dönt, a munkafolyamat végrehajt.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-derogation-approve:workflow:derogation-approve
