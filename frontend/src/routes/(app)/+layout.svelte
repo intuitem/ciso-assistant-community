@@ -25,6 +25,8 @@
 	import { page } from '$app/state';
 	import { refreshAll } from '$app/navigation';
 	import { m } from '#paraglide/messages.js';
+	import { getLocale } from '#paraglide/runtime.js';
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	import type { LayoutData, ActionData } from './$types';
@@ -140,7 +142,8 @@
 	const licenseStatus: Record<string, any> = $derived(data.licenseStatus);
 	const licenseAboutToExpire = $derived(
 		licenseStatus?.status === 'active' &&
-			licenseStatus?.days_left <= data.LICENSE_EXPIRATION_NOTIFY_DAYS
+			(licenseStatus?.in_grace_period ||
+				licenseStatus?.days_left <= data.LICENSE_EXPIRATION_NOTIFY_DAYS)
 	);
 
 	// Initialize external link interceptor
@@ -209,7 +212,11 @@
 					</aside>
 				{:else if licenseAboutToExpire}
 					<aside class="preset-tonal-warning text-center w-full items-center py-2">
-						{#if licenseStatus.days_left === 0}
+						{#if licenseStatus.in_grace_period}
+							{m.licenseGracePeriodMessage({
+								date: formatDateOrDateTime(licenseStatus.grace_period_end, getLocale()) ?? ''
+							})}
+						{:else if licenseStatus.days_left === 0}
 							{m.licenseExpiresToday()}
 						{:else if licenseStatus.days_left === 1}
 							{m.licenseExpiresTomorrow()}

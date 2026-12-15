@@ -903,6 +903,7 @@
 	"licenseExpiresToday": "La tua licenza scade oggi.",
 	"licenseExpiresTomorrow": "La tua licenza scade domani.",
 	"licenseExpiresInDays": "La tua licenza scade tra {days_left} giorni.",
+	"licenseGracePeriodMessage": "La tua licenza è scaduta. Le operazioni di scrittura restano disponibili fino al {date}, dopodiché l'applicazione sarà in sola lettura. Contatta l'amministratore per il rinnovo.",
 	"proof": "Evidenza",
 	"privacy": "Privacy",
 	"safety": "Sicurezza",

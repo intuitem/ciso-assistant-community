@@ -1815,6 +1815,7 @@
 	"licenseExpiresToday": "A sua licença expira hoje.",
 	"licenseExpiresTomorrow": "A sua licença expira amanhã.",
 	"licenseExpiresInDays": "A sua licença expira em {days_left} dias.",
+	"licenseGracePeriodMessage": "A sua licença expirou. As operações de gravação continuam disponíveis até {date}; depois disso, a aplicação ficará apenas para leitura. Entre em contato com seu administrador para renová-la.",
 	"proof": "Prova",
 	"privacy": "Privacidade",
 	"safety": "Segurança",

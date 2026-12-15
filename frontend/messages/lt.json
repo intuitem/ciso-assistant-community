@@ -1421,6 +1421,7 @@
 	"licenseExpiresToday": "Jūsų licencija baigia galioti šiandien.",
 	"licenseExpiresTomorrow": "Jūsų licencija baigia galioti rytoj.",
 	"licenseExpiresInDays": "Jūsų licencija baigia galioti po {days_left} dienų.",
+	"licenseGracePeriodMessage": "Jūsų licencija baigė galioti. Rašymo operacijos lieka prieinamos iki {date}, vėliau programa veiks tik skaitymo režimu. Norėdami ją atnaujinti, susisiekite su administratoriumi.",
 	"proof": "Įrodymas",
 	"privacy": "Privatumas",
 	"safety": "Saugumas",

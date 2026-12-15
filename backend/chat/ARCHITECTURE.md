@@ -660,8 +660,31 @@ Events streamed from `POST /sessions/{id}/message`:
 | `token` | `{"content": "..."}` | LLM response text chunk |
 | `thinking` | `{"content": "..."}` | LLM reasoning (collapsible in UI) |
 | `pending_action` | `{"action_type": "create\|attach", ...}` | Confirmation card for user |
+| `widget` | `{"kind": "stat" \| "breakdown" \| "object_table" \| "risk_matrix" \| "audit_card" \| "timeline" \| "framework_coverage" \| "empty", ...}` | Platform-built rendering of a query result (see `widgets.py`); also stored in `context_refs` with `source: "widget"` |
 | `done` | `{"context_refs": [...]}` | End of stream with citations |
 | `error` | `{"message": "..."}` | Error message |
+
+A single `query_objects` result that yields widgets is answered by the platform alone: the stream is `widget` events then `done`, with no `token` and no generation call. The stored message content is then a one-line transcript for the model's history, and `context_refs` carries `{"source": "platform_answer"}` so clients render the widgets instead of that text. `multi_query` answers keep the model's comment below their widgets.
+
+Widgets by source (`widgets.py` shapes them, `widget_data.py` reads what a page of objects cannot carry):
+
+| Kind | Built for | Content |
+|------|-----------|---------|
+| `stat` | a count query | the number |
+| `breakdown` | a count or summary | counts per value of the model's key fields; each bar carries the `filter` that selects it |
+| `object_table` | listed objects | one page of rows, with links |
+| `risk_matrix` | risk scenarios (list or summary) | the scenarios on their matrix, per rating scope; one widget per matrix, two at most |
+| `audit_card` | at most 8 audits, or a query on all requirements of the audit of the page | progress, result split and score per audit |
+| `timeline` | a query with `date_filter` overdue or due/expiring this month | late and upcoming dates of the same query without its date filter, on the date the filter reads (expiry date for "expiring", ETA otherwise); `overdue_drill` says whether the "overdue" filter lists exactly the late ones |
+| `framework_coverage` | `search_library` comparing or mapping two frameworks | assessable requirements of each that map to the other; the model still writes its comment |
+| `empty` | a widget query that matches nothing | what was asked, and that nothing matches |
+
+Widget queries: every query widget carries `query`, the arguments of the call it came from (plus `_parent` when the call was scoped to the object of the page). A client sends them back as `widget_query` in the message body, merged with a bar's `filter` or a `page`, next to a `content` that names the click. The backend then runs `query_objects` with those arguments under the caller's read permissions and answers with widgets, without any model call. Only the keys a widget carries are accepted (`widget_data.QUERY_KEYS`, `_parent`, `page`), each with the type it has in a widget (`widget_data.widget_query_error`); a query that does not pass is not put on a widget either.
+
+- The user message of a click stores its query in `context_refs` (`{"source": "widget_query", "query": {...}}`), so a reopened session retries the query and not its label.
+- A `page` answers with the table alone: the cards of the first answer (matrix, audit card, timeline, breakdown) are not sent again. The same holds for a page above 1 asked in words.
+- A risk-level bar sets `risk_level_exact`: its label selects the levels displayed under it, where a level named by the user is matched loosely across matrices.
+- Rows are listed in creation order (`created_at`, then `id`), so two pages never share a row.
 
 ---
 
