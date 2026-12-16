@@ -52,6 +52,23 @@ export function hasSharedChoiceKeys(defs: CustomFieldDef[]): boolean {
 	return [...choiceDefsByKey(defs).values()].some((group) => group.length > 1);
 }
 
+/** A folder of the `org_tree` endpoint, with its sub-folders nested inside. */
+export interface FolderTreeNode {
+	uuid: string;
+	children?: FolderTreeNode[];
+}
+
+/** Map every folder of an `org_tree` response to its parent's id (`null` for the root). */
+export function folderParentsFromTree(tree: FolderTreeNode | null): Map<string, string | null> {
+	const parents = new Map<string, string | null>();
+	const visit = (node: FolderTreeNode, parentId: string | null) => {
+		parents.set(node.uuid, parentId);
+		for (const child of node.children ?? []) visit(child, node.uuid);
+	};
+	if (tree?.uuid) visit(tree, null);
+	return parents;
+}
+
 /**
  * Give each definition sharing its key with another one the ids of the folders it applies to
  * (its own folder and everything below), so a row can be matched to its own definition.

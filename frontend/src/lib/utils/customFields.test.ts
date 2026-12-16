@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	customFieldFlattener,
+	folderParentsFromTree,
 	hasSharedChoiceKeys,
 	scopeSharedChoiceDefs,
 	type CustomFieldDef
@@ -143,5 +144,24 @@ describe('scopeSharedChoiceDefs', () => {
 			def({ id: 'b', folder: { id: 'B' } })
 		];
 		expect(scopeSharedChoiceDefs(defs, parents)[0].scope_folder_ids).toEqual([]);
+	});
+});
+
+describe('folderParentsFromTree', () => {
+	it('maps each folder of the tree to its parent', () => {
+		const tree = {
+			uuid: 'root',
+			children: [{ uuid: 'A', children: [{ uuid: 'A1' }] }, { uuid: 'B' }]
+		};
+		expect([...folderParentsFromTree(tree)]).toEqual([
+			['root', null],
+			['A', 'root'],
+			['A1', 'A'],
+			['B', 'root']
+		]);
+	});
+
+	it('is empty when the tree could not be loaded', () => {
+		expect(folderParentsFromTree(null).size).toBe(0);
 	});
 });
