@@ -2364,6 +2364,7 @@ async def prepare_evidence_upload(
     folder_id: str = None,
     status: str = None,
     findings_assessments: list[str] = None,
+    new_revision: bool = True,
 ) -> str:
     """Get a single-use upload URL to attach a chat file to an evidence
 
@@ -2385,8 +2386,8 @@ async def prepare_evidence_upload(
     Args:
         filename: Name to store the file under, with its extension (e.g.
             "audit-report.pdf"). The server checks the file type and size
-        evidence_id: Existing evidence ID/name to attach the file to (a new
-            file replaces its current one); the other fields are then ignored
+        evidence_id: Existing evidence ID/name to attach the file to; the
+            fields describing a new evidence are then ignored
         name: Evidence name for a new evidence (defaults to the file name)
         description: Description of a new evidence
         folder_id: Folder ID/name of a new evidence (defaults to the folder of
@@ -2396,6 +2397,9 @@ async def prepare_evidence_upload(
         findings_assessments: List of findings assessment IDs/names a new
             evidence is attached to; without folder_id they must share one
             folder
+        new_revision: With evidence_id, add the file as a new revision and keep
+            the earlier ones (default). False overwrites the latest revision's
+            file, which is permanently deleted: only on the user's request
     """
     try:
         filename = str(filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
@@ -2421,7 +2425,8 @@ async def prepare_evidence_upload(
             created_name = evidence.get("name")
 
         res = make_post_request(
-            f"/evidences/{evidence_id}/upload-url/", {"filename": filename}
+            f"/evidences/{evidence_id}/upload-url/",
+            {"filename": filename, "new_revision": new_revision},
         )
         if res.status_code != 200:
             note = _rollback_note(evidence_id) if created is not None else ""

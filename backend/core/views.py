@@ -13484,7 +13484,9 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(methods=["post"], detail=True, url_path="upload-url")
     def upload_url(self, request, pk=None):
         """Issue a single-use upload URL (15 min) for this evidence, bound to the
-        caller and to `filename`: POST the raw file bytes to it, no credential."""
+        caller and to `filename`: POST the raw file bytes to it, no credential.
+        With `new_revision`, the file is added as a new revision instead of
+        replacing the one on the latest revision."""
         evidence = self.get_object()
         if not RoleAssignment.is_object_accessible(
             request.user, "change", Evidence, evidence.id
@@ -13512,13 +13514,38 @@ class EvidenceViewSet(BaseModelViewSet):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        # A value that is not a boolean is refused, not read as "replace".
+        try:
+            new_revision = serializers.BooleanField().to_internal_value(
+                data.get("new_revision", False)
+            )
+        except serializers.ValidationError:
+            return Response(
+                {"new_revision": "Must be a boolean."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # A revision always exists once a token is issued (see evidence_upload_state).
         # Locked, so parallel requests do not each create a first revision and
         # invalidate each other's URL.
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
-            latest_or_new_revision(evidence)
-            issued = issue_evidence_upload_url(request.user, evidence, filename)
+            revision = latest_or_new_revision(evidence)
+            if (
+                new_revision
+                and revision_in_use(revision)
+                and not RoleAssignment.is_access_allowed(
+                    user=request.user,
+                    perm=Permission.objects.get(codename="add_evidencerevision"),
+                    folder=evidence.folder,
+                )
+            ):
+                return Response(
+                    {"detail": "You do not have permission to add a revision."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            issued = issue_evidence_upload_url(
+                request.user, evidence, filename, new_revision
+            )
         return Response(issued)
 
     # --- Bulk / directory upload (experimental) -----------------------------
@@ -14044,6 +14071,14 @@ def latest_or_new_revision(evidence):
     ).first() or EvidenceRevision.objects.create(evidence=evidence)
 
 
+def revision_in_use(revision) -> bool:
+    return bool(
+        revision.attachment
+        or revision.link
+        or revision.review_status != EvidenceRevision.ReviewStatus.PENDING
+    )
+
+
 class UploadAttachmentView(APIView):
     parser_classes = (FileUploadParser,)
     serializer_class = AttachmentUploadSerializer
@@ -14094,17 +14129,19 @@ EVIDENCE_UPLOAD_MAX_AGE = 15 * 60
 
 def evidence_upload_state(evidence) -> str:
     """Fingerprint of the evidence's revisions, carried by the upload token, which
-    is accepted only while the fingerprint still matches. Built from every
-    revision's id and `updated_at`.
+    is accepted only while the fingerprint still matches. Built from the
+    evidence's `updated_at` and every revision's id and `updated_at`.
 
-    Single use: an upload saves an existing revision (the issuer makes sure one
-    exists), moving its `updated_at` forward. Nothing brings that revision back
-    to its earlier `updated_at`, and deleting it removes its id, so a used token
-    never matches again. A change that is undone before any upload (a revision
-    created then deleted) can bring the fingerprint back, which only lets the
-    still-unused token be used once, as issued."""
+    Single use: an upload either saves an existing revision (the issuer makes
+    sure one exists), moving its `updated_at` forward, or adds a revision, which
+    saves the evidence and moves its `updated_at` forward. Nothing brings either
+    back to its earlier value, and deleting a revision removes its id, so a used
+    token never matches again. Editing the evidence also voids an unused token.
+    A revision created then deleted before any upload can bring the fingerprint
+    back, which only lets the still-unused token be used once, as issued."""
     rows = evidence.revisions.order_by("id").values_list("id", "updated_at")
-    raw = ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
+    raw = evidence.updated_at.isoformat() + "|"
+    raw += ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -14118,7 +14155,7 @@ def clean_upload_filename(filename) -> str | None:
     return name
 
 
-def issue_evidence_upload_url(user, evidence, filename) -> dict:
+def issue_evidence_upload_url(user, evidence, filename, new_revision=False) -> dict:
     from django.core import signing
 
     token = signing.dumps(
@@ -14127,6 +14164,7 @@ def issue_evidence_upload_url(user, evidence, filename) -> dict:
             "e": str(evidence.id),
             "f": filename,
             "h": evidence_upload_state(evidence),
+            "n": new_revision,
         },
         salt=EVIDENCE_UPLOAD_SALT,
     )
@@ -14279,10 +14317,24 @@ class EvidenceTokenUploadView(APIView):
                 if evidence_upload_state(evidence) != claims["h"]:
                     return gone
                 revision = latest_or_new_revision(evidence)
-                refused = attach_file_to_revision(revision, upload, user)
-                if refused is not None:
-                    transaction.set_rollback(True)
-                    return refused
+                if claims.get("n") and revision_in_use(revision):
+                    serializer = EvidenceRevisionWriteSerializer(
+                        data={
+                            "evidence": str(evidence.id),
+                            "attachment": upload,
+                            "original_filename": claims["f"],
+                        },
+                        context={"request": request},
+                    )
+                    serializer.is_valid(raise_exception=True)
+                    # Saves the evidence too, which keeps the token used even
+                    # if the new revision is deleted.
+                    serializer.save()
+                else:
+                    refused = attach_file_to_revision(revision, upload, user)
+                    if refused is not None:
+                        transaction.set_rollback(True)
+                        return refused
         finally:
             # Deletes the temporary file; storage holds its own copy by now.
             upload.close()
