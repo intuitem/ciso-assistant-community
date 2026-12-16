@@ -729,6 +729,33 @@ def _resolve_threats(value: Any, lookup: ThreatLookup) -> SideObjects:
     return resolved
 
 
+def _terminology_index(terms) -> dict[str, UUID]:
+    # Exports write the display label, so match the internal name or any translation.
+    index: dict[str, UUID] = {}
+    for term in terms:
+        names = {str(term)}
+        for value in (term.translations or {}).values():
+            names.add(value.get("name") if isinstance(value, dict) else value)
+        for name in names:
+            if isinstance(name, str) and name.strip():
+                index.setdefault(name.strip().lower(), term.id)
+    index.update({term.name.strip().lower(): term.id for term in terms})
+    return index
+
+
+def _resolve_qualifications(value: Any, index: Mapping[str, UUID]) -> SideObjects:
+    """Link visible qualifications by name or translation; never creates one."""
+    resolved = SideObjects()
+    for token in _split_multi_separator(value):
+        key = token.lower()
+        term_id = index.get(key) or index.get(key.replace(" ", "_"))
+        if term_id is None:
+            resolved.failed.append(token)
+        elif term_id not in resolved.ids:
+            resolved.ids.append(term_id)
+    return resolved
+
+
 def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUID]:
     """Owners: user emails or team names separated like any actor list, each
     actor kept once."""
@@ -2472,6 +2499,7 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
             "applied_controls": ["applied_controls", "additional_controls"],
             "assets": ["assets", "asset"],
             "threats": ["threats", "threat"],
+            "qualifications": ["qualifications", "risk_categories"],
             "filtering_labels": ["filtering_labels", "labels", "label"],
         }
     )
@@ -2483,6 +2511,14 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
         "residual_impact",
         "residual_proba",
     )
+
+    @cached_property
+    def qualification_index(self) -> dict[str, UUID]:
+        return _terminology_index(
+            Terminology.objects.filter(
+                field_path=Terminology.FieldPath.QUALIFICATIONS, is_visible=True
+            )
+        )
 
     def create_context(self) -> tuple[Optional[RiskAssessmentContext], Optional[Error]]:
         try:
@@ -2613,6 +2649,10 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
         threats = _resolve_threats(
             record.get("threats") or record.get("threat"), context.threats
         )
+        qualifications = _resolve_qualifications(
+            record.get("qualifications") or record.get("risk_categories"),
+            self.qualification_index,
+        )
         self._record_side_effects("assets_created", assets)
         self._record_side_effects("applied_controls_created", existing_controls)
         self._record_side_effects("applied_controls_created", additional_controls)
@@ -2635,9 +2675,11 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
             ),
         }
         # Only set when something resolved, so that on update a cell of
-        # unknown or ambiguous threats warns instead of wiping the links.
+        # unknown or ambiguous values warns instead of wiping the links.
         if threats.ids:
             scenario_data["threats"] = threats.ids
+        if qualifications.ids:
+            scenario_data["qualifications"] = qualifications.ids
 
         # A level is only written when its cell holds a matrix label or the
         # explicit "--" (unrated). Blank cells and unknown labels leave the
@@ -2676,6 +2718,10 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
             messages.append(
                 "Ambiguous threats, several match in the same domain: "
                 f"{', '.join(threats.ambiguous)}"
+            )
+        if qualifications.failed:
+            messages.append(
+                f"Unknown qualifications: {', '.join(qualifications.failed)}"
             )
         if messages:
             return scenario_data, Error(
@@ -3701,20 +3747,11 @@ class ProcessingRecordConsumer(RecordConsumer):
 
     @cached_property
     def nature_index(self) -> dict[str, UUID]:
-        # Exports write the display label, so match the internal name or any translation.
-        terms = Terminology.objects.filter(
-            field_path=Terminology.FieldPath.PROCESSING_NATURE
+        return _terminology_index(
+            Terminology.objects.filter(
+                field_path=Terminology.FieldPath.PROCESSING_NATURE
+            )
         )
-        index: dict[str, UUID] = {}
-        for term in terms:
-            names = {str(term)}
-            for value in (term.translations or {}).values():
-                names.add(value.get("name") if isinstance(value, dict) else value)
-            for name in names:
-                if isinstance(name, str) and name.strip():
-                    index.setdefault(name.strip().lower(), term.id)
-        index.update({term.name.strip().lower(): term.id for term in terms})
-        return index
 
     def create_context(self):
         return None, None

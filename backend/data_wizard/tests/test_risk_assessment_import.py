@@ -6,12 +6,21 @@ matrix by level position, whether or not the levels carry an "id".
 from unittest.mock import MagicMock
 
 import pytest
+from django.conf import settings
+from django.utils.translation import override
 
-from core.models import Perimeter, RiskAssessment, RiskMatrix, RiskScenario
+from core.models import (
+    Perimeter,
+    RiskAssessment,
+    RiskMatrix,
+    RiskScenario,
+    Terminology,
+)
 from data_wizard.views import (
     BaseContext,
     ConflictMode,
     RiskAssessmentRecordConsumer,
+    _terminology_index,
     build_matrix_mappings,
 )
 
@@ -208,3 +217,87 @@ class TestRiskScenarioLevels:
 
         assert result.warnings == []
         assert RiskScenario.objects.get(ref_id="R01a").current_proba == 2
+
+
+class TestRiskScenarioQualifications:
+    @pytest.fixture(autouse=True)
+    def qualifications(self, db):
+        Terminology.create_default_qualifications()
+        Terminology.objects.create(
+            name="supply_chain",
+            field_path=Terminology.FieldPath.QUALIFICATIONS,
+            is_visible=True,
+            translations={"fr": {"name": "Approvisionnement"}},
+        )
+        Terminology.objects.filter(
+            name="trust", field_path=Terminology.FieldPath.QUALIFICATIONS
+        ).update(is_visible=False)
+
+    def _import(self, admin_user, risk_assessment, **cells):
+        result = _consumer(admin_user, risk_assessment).process_records(
+            [{"ref_id": "R01", "name": "Phishing", **cells}]
+        )
+        scenario = RiskScenario.objects.get(ref_id="R01")
+        return result, set(scenario.qualifications.values_list("name", flat=True))
+
+    @pytest.mark.parametrize("column", ["qualifications", "risk_categories"])
+    def test_names_and_translations_resolve(self, admin_user, risk_assessment, column):
+        result, names = self._import(
+            admin_user,
+            risk_assessment,
+            **{
+                column: "Confidentiality|approvisionnement, "
+                "Missions and organizational services"
+            },
+        )
+        assert result.warnings == []
+        assert names == {
+            "confidentiality",
+            "supply_chain",
+            "missions_and_organizational_services",
+        }
+
+    def test_builtin_labels_resolve_in_any_language(self, admin_user, risk_assessment):
+        result, names = self._import(
+            admin_user,
+            risk_assessment,
+            qualifications="Confidentialité\nVerfügbarkeit\n"
+            "Missions et service de l'organisation",
+        )
+        assert result.warnings == []
+        assert names == {
+            "confidentiality",
+            "availability",
+            "missions_and_organizational_services",
+        }
+
+    def test_every_builtin_label_resolves_to_its_own_term(self):
+        index = _terminology_index(
+            Terminology.objects.filter(field_path=Terminology.FieldPath.QUALIFICATIONS)
+        )
+        for term in Terminology.objects.filter(
+            field_path=Terminology.FieldPath.QUALIFICATIONS, builtin=True
+        ):
+            for language, _ in settings.LANGUAGES:
+                with override(language):
+                    assert index[str(term).lower()] == term.id
+
+    def test_update_replaces_but_unknown_or_blank_keeps(
+        self, admin_user, risk_assessment
+    ):
+        self._import(admin_user, risk_assessment, qualifications="integrity")
+
+        _, names = self._import(admin_user, risk_assessment, qualifications="")
+        assert names == {"integrity"}
+
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="nope, trust"
+        )
+        assert "nope, trust" in result.warnings[0].error
+        assert names == {"integrity"}
+
+        result, names = self._import(
+            admin_user, risk_assessment, risk_categories="legal, nope"
+        )
+        assert "nope" in result.warnings[0].error
+        assert names == {"legal"}
