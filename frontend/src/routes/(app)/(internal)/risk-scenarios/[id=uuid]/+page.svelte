@@ -590,7 +590,6 @@
 			URLModel="applied-controls"
 			baseEndpoint="/applied-controls?risk_scenarios_e={page.params.id}"
 			fields={SCENARIO_CONTROL_FIELDS}
-			columnSelector={true}
 			columnStateKey="risk-scenario-existing-controls"
 		/>
 	</div>
@@ -612,7 +611,6 @@
 			URLModel="applied-controls"
 			baseEndpoint="/applied-controls?risk_scenarios={page.params.id}"
 			fields={SCENARIO_CONTROL_FIELDS}
-			columnSelector={true}
 			columnStateKey="risk-scenario-extra-controls"
 			extraFilters={extraControlsFilters}
 			fieldComponents={{ eta: LateEtaCell }}
