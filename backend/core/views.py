@@ -12485,6 +12485,18 @@ class FrameworkViewSet(BaseModelViewSet):
             RoleAssignment.get_viewable_object_ids(request.user, Actor)
         )
 
+        total_map, assessed_map = (
+            ComplianceAssessmentViewSet.get_requirement_counts([ca.id for ca in cas])
+            if cas
+            else ({}, {})
+        )
+
+        def progress_of(ca) -> int | None:
+            total = total_map.get(ca.id)
+            if total is None:
+                return None
+            return int(assessed_map[ca.id] / total * 100) if total else 0
+
         # Per-CA summary used by the frontend "detected assessments" drawer.
         # Includes every visible CA, counted or not, so users can see what
         # the live-status filter excluded. Only counted CAs carry scores.
@@ -12499,7 +12511,7 @@ class FrameworkViewSet(BaseModelViewSet):
                 "folder_path_ids": [str(f.id) for f in folder_chain_for(ca.folder)],
                 "eta": ca.eta,
                 "due_date": ca.due_date,
-                "progress": ca.progress,
+                "progress": progress_of(ca),
                 "labels": [
                     {"id": str(label.id), "name": label.label}
                     for label in ca.filtering_labels.all()

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { pageTitle, frameworkReportFiltersOpen as filtersOpen } from '#lib/utils/stores.js';
 	import { breadcrumbs } from '#lib/utils/breadcrumbs.js';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -295,7 +295,6 @@
 	// Server-side filters live in the URL; null or 'all' drops the param.
 	function setParams(params: Record<string, string | null>) {
 		const url = new URL(page.url.href);
-		if (perLevelRequested) url.searchParams.set('per_level', '1');
 		for (const [key, value] of Object.entries(params)) {
 			if (value && value !== 'all') url.searchParams.set(key, value);
 			else url.searchParams.delete(key);
@@ -878,7 +877,7 @@
 	}
 
 	// Per-level breakdown: a requirement counts at the first of its groups, in framework order.
-	let perLevelRequested = $state(page.url.searchParams.get('per_level') === '1');
+	let perLevelRequested = $derived(page.url.searchParams.get('per_level') === '1');
 	let perLevelAvailable = $derived(igDefs.length >= 2 && showCompliance);
 	let igRank = $derived(new Map(igDefs.map((d, i) => [igKey(d), i])));
 	let introLevelByUrn = $derived.by(() => {
@@ -896,8 +895,8 @@
 	});
 	let levelColumns = $derived.by(() => {
 		if (!perLevelRequested || !perLevelAvailable) return [];
-		const present = new Set(filteredRows.map((r) => introLevelByUrn.get(r.requirement_urn)));
-		return igDefs.filter((d) => present.has(igKey(d)));
+		const maxRank = igFilter === 'all' ? Infinity : (igRank.get(igFilter) ?? Infinity);
+		return igDefs.filter((d) => (igRank.get(igKey(d)) ?? Infinity) <= maxRank);
 	});
 	type LevelValue = { pct: number | null; count: number };
 	function levelValues(rs: ReportRow[]): LevelValue[] {
@@ -908,11 +907,10 @@
 		});
 	}
 	function setPerLevel(on: boolean) {
-		perLevelRequested = on;
 		const url = new URL(page.url.href);
 		if (on) url.searchParams.set('per_level', '1');
 		else url.searchParams.delete('per_level');
-		replaceState(url, page.state);
+		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
 	}
 
 	let overallDist = $derived(distribution(filteredRows));
@@ -1379,7 +1377,7 @@
 {#snippet levelCellsOf(rs: ReportRow[], cls: string)}
 	{#each levelValues(rs) as v, i (igKey(levelColumns[i]))}
 		<td class={cls}>
-			{#if v.count > 0}{v.pct === null ? '—' : `${v.pct.toFixed(0)}%`}{/if}
+			{v.count === 0 || v.pct === null ? '—' : `${v.pct.toFixed(0)}%`}
 		</td>
 	{/each}
 {/snippet}
@@ -2865,7 +2863,8 @@
 								<a
 									class="anchor"
 									href="/compliance-assessments/{a.ca.id}"
-									onclick={(e) => e.stopPropagation()}>{a.ca.name}</a
+									onclick={(e) => e.stopPropagation()}
+									onkeydown={(e) => e.stopPropagation()}>{a.ca.name}</a
 								>
 								<div class="text-xs text-surface-600-400">{a.ca.folder_path_str}</div>
 							</td>
