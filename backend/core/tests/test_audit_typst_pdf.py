@@ -1081,3 +1081,39 @@ def test_custom_override_with_an_unreadable_file_returns_400(admin_client, audit
     response = admin_client.get(url)
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert response.json() == {"error": "customWordTemplateFailed"}
+
+
+def test_oversized_raster_logo_is_downscaled_for_typst():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _LOGO_MAX_PX, _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGBA", (2000, 1200)).save(buf, format="PNG")
+    data, ext = _fit_logo_for_typst(buf.getvalue(), "png")
+    assert ext == "png"
+    with Image.open(BytesIO(data)) as img:
+        assert max(img.size) <= _LOGO_MAX_PX
+
+
+def test_small_logo_and_svg_pass_through_unchanged():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGB", (10, 10)).save(buf, format="PNG")
+    small = buf.getvalue()
+    assert _fit_logo_for_typst(small, "png") == (small, "png")
+    svg = b"<svg xmlns='http://www.w3.org/2000/svg'/>"
+    assert _fit_logo_for_typst(svg, "svg") == (svg, "svg")
+
+
+def test_unprocessable_logo_is_dropped():
+    from core.generators import _fit_logo_for_typst
+
+    assert _fit_logo_for_typst(b"not-an-image", "png") is None

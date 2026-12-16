@@ -2127,6 +2127,33 @@ def _implementation_only(entry):
     return kept
 
 
+# A cover logo needs only a few hundred pixels; cap it so Typst never rasterises a
+# huge bitmap (a 4K logo can cost gigabytes of RAM).
+_LOGO_MAX_PX = 1024
+
+
+def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
+    """Downscale an oversized raster logo (to PNG) so Typst renders a bounded
+    bitmap; SVG and small images pass through, and ``None`` drops an unusable one."""
+    if ext == "svg":
+        return data, ext
+    from io import BytesIO
+
+    from PIL import Image
+
+    try:
+        with Image.open(BytesIO(data)) as img:
+            if max(img.size) <= _LOGO_MAX_PX:
+                return data, ext
+            img = img.convert("RGBA")
+            img.thumbnail((_LOGO_MAX_PX, _LOGO_MAX_PX))
+            buffer = BytesIO()
+            img.save(buffer, format="PNG")
+            return buffer.getvalue(), "png"
+    except Exception:
+        return None
+
+
 def _branding_logo() -> tuple[str, bytes] | None:
     """The Branding logo as ``(filename, bytes)`` for Typst's image inputs, or
     ``None`` when no logo is configured or the branding app is absent (community
@@ -2159,6 +2186,10 @@ def _branding_logo() -> tuple[str, bytes] | None:
     }.get(cs.logo_mime_type or "")
     name = cs.logo.name
     ext = mime_ext or (name.rsplit(".", 1)[-1].lower() if "." in name else "png")
+    fitted = _fit_logo_for_typst(data, ext)
+    if fitted is None:
+        return None
+    data, ext = fitted
     return f"logo.{ext}", data
 
 
