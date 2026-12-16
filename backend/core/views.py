@@ -16116,9 +16116,9 @@ class ComplianceAssessmentViewSet(
             or customs.order_by("language").first()
         )
         if custom:
-            with custom.file.open("rb") as f:
-                source = f.read()
             try:
+                with custom.file.open("rb") as f:
+                    source = f.read()
                 pdf = _render_report_pdf_with_logo_fallback(
                     template, payload, images, source=source
                 )

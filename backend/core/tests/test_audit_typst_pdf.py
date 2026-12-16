@@ -1058,3 +1058,26 @@ def test_logo_fallback_retries_once_without_the_logo(monkeypatch):
     )
     assert out == b"%PDF-"
     assert calls == ["logo.png", ""]  # tried with the logo, then retried without
+
+
+def test_upload_check_rejects_a_typo_in_the_logo_branch():
+    # The logo branch runs only when a logo is set; the upload check compiles the
+    # sample both ways, so a typo there is caught at upload, not on a later export.
+    source = (
+        b"#let d = json(bytes(sys.inputs.data))\n"
+        b'#if d.logo != "" [ #image(d.logo, hieght: 1.6cm) ]\n'
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        check_typst_override("audit_posture", source)
+
+
+@pytest.mark.django_db
+def test_custom_override_with_an_unreadable_file_returns_400(admin_client, audit):
+    override = _override(
+        "audit_posture", "#let d = json(bytes(sys.inputs.data))\nhello\n"
+    )
+    override.file.storage.delete(override.file.name)  # file gone from storage
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "customWordTemplateFailed"}

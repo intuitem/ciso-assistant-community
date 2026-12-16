@@ -14,7 +14,9 @@ def test_returns_none_when_no_logo_is_configured(app_config):
 
 
 @pytest.mark.django_db
-def test_returns_filename_and_bytes_keeping_the_uploaded_extension(app_config):
+def test_filename_extension_comes_from_the_content_type_not_the_name(app_config):
+    # PNG bytes uploaded under a .webp name: Typst must get ".png" (from the
+    # sniffed content type), not ".webp" (the file name it would fail to decode).
     ClientSettings.objects.all().delete()
     cs = ClientSettings.objects.create()
     cs.logo = SimpleUploadedFile("brand.webp", _BLANK_PNG, content_type="image/webp")
@@ -23,5 +25,5 @@ def test_returns_filename_and_bytes_keeping_the_uploaded_extension(app_config):
     result = _branding_logo()
     assert result is not None
     filename, data = result
-    assert filename == "logo.webp"
+    assert filename == "logo.png"
     assert data == _BLANK_PNG

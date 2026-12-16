@@ -1942,8 +1942,14 @@ def check_typst_override(override_key, source):
         if REPORT_PROFILES[profile]["override_key"] != override_key:
             continue
         sample = json.loads((TYPST_SAMPLE_DIR / f"{profile}_{role}.json").read_text())
-        images = dict.fromkeys(sample["images"], _BLANK_PNG)
-        render_pdf("", sample["payload"], images=images, source=source)
+        base_images = dict.fromkeys(sample["images"], _BLANK_PNG)
+        # Compile with and without a logo: the samples carry logo="", so a custom
+        # template's `image(d.logo)` branch is only exercised when one is set.
+        for logo in ("", "logo.png"):
+            images = {**base_images, logo: _BLANK_PNG} if logo else dict(base_images)
+            render_pdf(
+                "", {**sample["payload"], "logo": logo}, images=images, source=source
+            )
 
 
 # Template chrome, keyed the way `frontend/messages/*.json` keys it so this can be
@@ -2124,7 +2130,8 @@ def _implementation_only(entry):
 def _branding_logo() -> tuple[str, bytes] | None:
     """The Branding logo as ``(filename, bytes)`` for Typst's image inputs, or
     ``None`` when no logo is configured or the branding app is absent (community
-    edition). The filename keeps the uploaded extension so Typst infers the format.
+    edition). The filename carries the extension of the sniffed content type so
+    Typst picks the right decoder even when the upload name disagrees with the bytes.
     """
     try:
         from enterprise_core.models import ClientSettings
@@ -2140,8 +2147,18 @@ def _branding_logo() -> tuple[str, bytes] | None:
         return None
     if not data:
         return None
+    # Typst infers the image format from the extension, and the Branding upload
+    # accepts a file whose name disagrees with its bytes (e.g. a PNG named .webp),
+    # so derive the extension from the sniffed content type, not the file name.
+    mime_ext = {
+        "image/png": "png",
+        "image/jpeg": "jpg",
+        "image/gif": "gif",
+        "image/webp": "webp",
+        "image/svg+xml": "svg",
+    }.get(cs.logo_mime_type or "")
     name = cs.logo.name
-    ext = name.rsplit(".", 1)[-1].lower() if "." in name else "png"
+    ext = mime_ext or (name.rsplit(".", 1)[-1].lower() if "." in name else "png")
     return f"logo.{ext}", data
 
 
