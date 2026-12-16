@@ -9854,16 +9854,39 @@ class ActorViewSet(BaseModelViewSet):
         return queryset.order_by("type_rank", "display_name")
 
 
+class TeamFilter(GenericFilterSet):
+    user_groups = df.ModelMultipleChoiceFilter(
+        queryset=UserGroup.objects.all(), method="filter_readable_groups"
+    )
+    filter_readable_groups = UserFilter.filter_readable_groups
+
+    class Meta:
+        model = Team
+        fields = ["name", "folder", "user_groups"]
+
+
 class TeamViewSet(BaseModelViewSet):
     model = Team
-    filterset_fields = ["name", "folder"]
+    filterset_class = TeamFilter
 
     def get_queryset(self):
+        viewable_user_group_ids = RoleAssignment.get_viewable_object_ids(
+            self.request.user, UserGroup
+        )
         return (
             super()
             .get_queryset()
             .select_related("folder", "leader")
-            .prefetch_related("members", "deputies")
+            .prefetch_related(
+                "members",
+                "deputies",
+                Prefetch(
+                    "user_groups",
+                    queryset=UserGroup.objects.filter(
+                        id__in=viewable_user_group_ids
+                    ).select_related("folder"),
+                ),
+            )
         )
 
 
@@ -24703,6 +24726,7 @@ def entitled_quick_form_publications(user):
         QuickFormPublication.objects.filter(enabled=True)
         .filter(
             Q(audience_groups__in=user.user_groups.all())
+            | Q(audience_groups__in=Team.inherited_user_groups(user))
             | Q(audience_groups__isnull=True)
         )
         .select_related("quick_form", "folder", "submission_folder")

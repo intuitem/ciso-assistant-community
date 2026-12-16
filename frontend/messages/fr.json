@@ -8878,5 +8878,8 @@
 	"domainBoardApplyTitle": "Appliquer les modifications ({count})",
 	"domainBoardCarried": "Objets déplacés avec les domaines : {count}",
 	"domainBoardAccessWarning": "Cela change qui a accès. Les rôles détenus sur les nouveaux domaines parents s'appliqueront aux domaines déplacés, et les accès hérités des anciens parents seront perdus. Toutes les modifications sont appliquées ensemble et ne peuvent pas être annulées automatiquement.",
-	"domainBoardDeleteWarning": "Les domaines supprimés ne peuvent pas être récupérés. Le serveur vérifie à nouveau qu'ils sont vides avant de les supprimer."
+	"domainBoardDeleteWarning": "Les domaines supprimés ne peuvent pas être récupérés. Le serveur vérifie à nouveau qu'ils sont vides avant de les supprimer.",
+	"teamUserGroupsHelpText": "Toutes les personnes de l'équipe (responsable, adjoints et membres) reçoivent les rôles de ces groupes d'utilisateurs. Le groupe administrateur ne peut pas être assigné à une équipe.",
+	"administratorGroupCannotBeAssignedToTeam": "Le groupe administrateur ne peut pas être assigné à une équipe. Ajoutez-y les administrateurs directement.",
+	"teamHasUserGroupsYouCannotManage": "Cette équipe a des groupes d'utilisateurs que vous n'êtes pas autorisé à gérer."
 }

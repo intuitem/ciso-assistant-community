@@ -1317,7 +1317,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'leader', urlModel: 'users' },
 			{ field: 'deputies', urlModel: 'users' },
-			{ field: 'members', urlModel: 'users' }
+			{ field: 'members', urlModel: 'users' },
+			{ field: 'user_groups', urlModel: 'user-groups' }
 		]
 	},
 	'user-groups': {
@@ -1350,7 +1351,8 @@ export const URL_MODEL_MAP: ModelMap = {
 						successMessage: 'membersRemoved'
 					}
 				]
-			}
+			},
+			{ field: 'user_groups', urlModel: 'teams', disableCreate: true, disableDelete: true }
 		],
 		filters: []
 	},

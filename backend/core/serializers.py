@@ -2578,6 +2578,8 @@ class ActorReadSerializer(BaseModelSerializer):
 
 
 class TeamWriteSerializer(BaseModelSerializer):
+    PEOPLE_FIELDS = ("leader", "deputies", "members")
+
     class Meta:
         model = Team
         fields = [
@@ -2589,7 +2591,130 @@ class TeamWriteSerializer(BaseModelSerializer):
             "leader",
             "deputies",
             "members",
+            "user_groups",
         ]
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        request = self.context.get("request")
+        if request is None:
+            return attrs
+
+        current = (
+            set(UserGroup.objects.filter(teams=self.instance).select_related("folder"))
+            if self.instance
+            else set()
+        )
+        assigned = current
+        if "user_groups" in attrs:
+            assigned = self._submitted_user_groups(attrs, current, request.user)
+            if not self._may_manage(request.user, current ^ assigned):
+                self._deny(
+                    "team_group_assignment",
+                    {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
+                )
+        changed_people = self._changed_people(attrs)
+        if assigned and changed_people and not self._may_manage(request.user, assigned):
+            self._deny(
+                "team_membership",
+                {
+                    field: ["teamHasUserGroupsYouCannotManage"]
+                    for field in changed_people
+                },
+            )
+        return attrs
+
+    def delete(self, instance):
+        request = self.context.get("request")
+        assigned = set(
+            UserGroup.objects.filter(teams=instance).select_related("folder")
+        )
+        if request is not None and not self._may_manage(request.user, assigned):
+            self._deny("team_delete", {"error": "teamHasUserGroupsYouCannotManage"})
+        super().delete(instance)
+
+    def to_representation(self, instance):
+        # After a write the viewset's filtered prefetch is gone, so the answer
+        # would otherwise list groups the requester cannot see.
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None and data.get("user_groups"):
+            viewable_ids = {
+                str(pk)
+                for pk in RoleAssignment.get_viewable_object_ids(
+                    request.user, UserGroup
+                )
+            }
+            data["user_groups"] = [
+                group_id
+                for group_id in data["user_groups"]
+                if str(group_id) in viewable_ids
+            ]
+        return data
+
+    def _submitted_user_groups(self, attrs, current, requester) -> set[UserGroup]:
+        submitted = set(attrs["user_groups"] or [])
+        if any(
+            group not in current
+            and group.builtin
+            and group.name == Team.UNASSIGNABLE_USER_GROUP
+            for group in submitted
+        ):
+            self._deny(
+                "team_unassignable_group",
+                {"user_groups": ["administratorGroupCannotBeAssignedToTeam"]},
+            )
+        if current:
+            # Groups the requester cannot see are absent from a full PUT echo;
+            # keep them rather than reading the omission as a removal.
+            viewable_ids = {
+                str(pk)
+                for pk in RoleAssignment.get_viewable_object_ids(requester, UserGroup)
+            }
+            submitted |= {g for g in current if str(g.id) not in viewable_ids}
+            attrs["user_groups"] = list(submitted)
+        return submitted
+
+    def _changed_people(self, attrs) -> list[str]:
+        if self.instance is None:
+            return [field for field in self.PEOPLE_FIELDS if attrs.get(field)]
+        changed = []
+        if "leader" in attrs:
+            leader = attrs["leader"]
+            if (leader.pk if leader else None) != self.instance.leader_id:
+                changed.append("leader")
+        for field in ("deputies", "members"):
+            if field in attrs:
+                submitted = {user.pk for user in attrs[field] or []}
+                current = set(
+                    getattr(self.instance, field).values_list("pk", flat=True)
+                )
+                if submitted != current:
+                    changed.append(field)
+        return changed
+
+    @staticmethod
+    def _may_manage(requester: User, groups: set[UserGroup]) -> bool:
+        if not groups:
+            return True
+        perm = UserWriteSerializer._change_usergroup_perm()
+        return all(
+            RoleAssignment.is_access_allowed(user=requester, perm=perm, folder=g.folder)
+            for g in groups
+        )
+
+    def _deny(self, guard: str, errors: dict) -> None:
+        """Log the denied team operation as a security event, then raise it."""
+        request = self.context.get("request")
+        requester = getattr(request, "user", None) if request else None
+        logger.warning(
+            "denied privileged team operation",
+            guard=guard,
+            errors=errors,
+            requester=getattr(requester, "email", None),
+            target=str(self.instance) if self.instance else None,
+        )
+        raise PermissionDenied(errors)
 
 
 class TeamReadSerializer(BaseModelSerializer):
@@ -2597,6 +2722,7 @@ class TeamReadSerializer(BaseModelSerializer):
     leader = FieldsRelatedField()
     deputies = FieldsRelatedField(many=True)
     members = FieldsRelatedField(many=True)
+    user_groups = FieldsRelatedField(many=True)
 
     class Meta:
         model = Team
@@ -2609,6 +2735,7 @@ class TeamReadSerializer(BaseModelSerializer):
             "leader",
             "deputies",
             "members",
+            "user_groups",
         ]
 
 
@@ -3513,6 +3640,7 @@ class FolderWriteSerializer(BaseModelSerializer):
             if auto_groups_exist and (
                 User.objects.filter(user_groups__in=auto_groups).exists()
                 or auto_groups.filter(idp_groups__isnull=False).exists()
+                or auto_groups.filter(teams__isnull=False).exists()
             ):
                 raise serializers.ValidationError(
                     {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}

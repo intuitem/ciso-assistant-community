@@ -88,3 +88,7 @@ On the group's **Users** tab, tick the members to remove, then click **Remove fr
 {% hint style="info" %}
 Two safeguards apply: the last member of the *Global - Administrator* group can never be removed, and domain managers cannot remove themselves from a domain administrator group — another administrator has to do it.
 {% endhint %}
+
+#### Assigning a group to a team
+
+A user group can also be assigned to a team: everyone in the team then gets the group's role while they are in it. The group's **Teams** tab lists the teams it is assigned to. See [Assigning user groups to a team](teams.md#assigning-user-groups-to-a-team).

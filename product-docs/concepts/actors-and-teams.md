@@ -62,6 +62,8 @@ These two are easy to confuse:
 
 You join a team for collaboration. You're placed in a user group for access. Both can carry users; they answer different questions.
 
+The two can be linked: user groups can be assigned to a team, so that everyone in the team gets their roles for as long as they stay in it. See [Assigning user groups to a team](../configuration/organization/teams.md#assigning-user-groups-to-a-team).
+
 ## How actors are used across the platform
 
 - **Applied controls** are assigned to one or more actors.

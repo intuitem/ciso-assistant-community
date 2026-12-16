@@ -1,9 +1,11 @@
 from django.conf import settings
+from django.db import transaction
 from global_settings.models import GlobalSettings
 from rest_framework import serializers
 from core.serializers import (
     BaseModelSerializer,
     FolderWriteSerializer as CommunityFolderWriteSerializer,
+    TeamWriteSerializer as CommunityTeamWriteSerializer,
     UserWriteSerializer as CommunityUserWriteSerializer,
 )
 from core.serializer_fields import FieldsRelatedField
@@ -113,6 +115,36 @@ class UserWriteSerializer(CommunityUserWriteSerializer, EditorPermissionMixin):
     def partial_update(self, instance, validated_data):
         self._update_user_groups(instance, validated_data)
         return super().partial_update(instance, validated_data)
+
+
+class TeamWriteSerializer(CommunityTeamWriteSerializer):
+    def create(self, validated_data):
+        create = super().create
+        return self._within_seats(lambda: create(validated_data))
+
+    def update(self, instance, validated_data):
+        update = super().update
+        return self._within_seats(lambda: update(instance, validated_data))
+
+    @staticmethod
+    def _within_seats(write):
+        seats = settings.LICENSE_SEATS
+        if not seat_limit_reachable(seats):
+            return write()
+        with transaction.atomic():
+            editors_before = get_editors().count()
+            team = write()
+            editors_after = get_editors().count()
+            if editors_after > editors_before and editors_after > seats:
+                logger.error(
+                    "License seats exceeded, cannot give editor rights through a team's user groups",
+                    team=team,
+                    seats=seats,
+                )
+                raise serializers.ValidationError(
+                    {"user_groups": "errorLicenseSeatsExceeded"}
+                )
+        return team
 
 
 class ClientSettingsWriteSerializer(BaseModelSerializer):
