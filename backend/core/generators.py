@@ -2134,8 +2134,8 @@ def _branding_logo() -> tuple[str, bytes] | None:
     if cs is None or not cs.logo:
         return None
     try:
-        cs.logo.open("rb")
-        data = cs.logo.read()
+        with cs.logo.open("rb") as fh:
+            data = fh.read()
     except Exception:
         return None
     if not data:

@@ -1318,6 +1318,22 @@ def task_node_read_queryset(queryset):
     )
 
 
+def _render_report_pdf_with_logo_fallback(template, payload, images, source=None):
+    """Render a Typst report, retrying once without the Branding logo if one was
+    set and the first attempt fails; unrelated failures propagate."""
+    try:
+        return render_pdf(template, payload, images=images, source=source)
+    except Exception as e:
+        # Don't retry a timeout: it would just double a slow template's compile time.
+        if isinstance(e, subprocess.TimeoutExpired) or not payload.get("logo"):
+            raise
+        images = {
+            name: data for name, data in images.items() if name != payload["logo"]
+        }
+        payload = {**payload, "logo": ""}
+        return render_pdf(template, payload, images=images, source=source)
+
+
 def check_folder_add_permission(user, folder, *models):
     """Raise PermissionDenied unless *user* may create each of *models* in *folder*.
 
@@ -16100,9 +16116,12 @@ class ComplianceAssessmentViewSet(
             or customs.order_by("language").first()
         )
         if custom:
+            with custom.file.open("rb") as f:
+                source = f.read()
             try:
-                with custom.file.open("rb") as f:
-                    pdf = render_pdf(template, payload, images=images, source=f.read())
+                pdf = _render_report_pdf_with_logo_fallback(
+                    template, payload, images, source=source
+                )
             except Exception as e:
                 logger.warning(
                     "Custom Typst template failed",
@@ -16118,25 +16137,7 @@ class ComplianceAssessmentViewSet(
                 )
                 return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
         else:
-            try:
-                pdf = render_pdf(template, payload, images=images)
-            except Exception as e:
-                # A Branding logo Typst cannot render (e.g. an unsupported SVG)
-                # must not break the export, which never touched the logo before
-                # this feature. Retry without it; re-raise any other failure.
-                if not payload.get("logo"):
-                    raise
-                logger.warning(
-                    "Audit report render failed; retrying without the Branding logo",
-                    error=e,
-                )
-                images = {
-                    name: data
-                    for name, data in images.items()
-                    if name != payload["logo"]
-                }
-                payload = {**payload, "logo": ""}
-                pdf = render_pdf(template, payload, images=images)
+            pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
         safe_name = slugify(audit.name) or "audit"

@@ -935,6 +935,7 @@ def test_branding_logo_is_injected_into_report_inputs(audit, monkeypatch):
         )
         assert payload["logo"] == "logo.webp"
         assert images.get("logo.webp") == b"LOGOBYTES"
+        assert "logo.webp" not in payload["charts"]
 
 
 @pytest.mark.django_db
@@ -996,3 +997,64 @@ def test_report_renders_with_an_svg_logo(audit, monkeypatch):
     pdf, payload = _render(audit, "auditor")
     assert pdf[:5] == b"%PDF-"
     assert payload["logo"] == "logo.svg"
+
+
+@pytest.mark.django_db
+def test_custom_override_falls_back_when_the_logo_cannot_be_rendered(
+    admin_client, audit, monkeypatch
+):
+    import core.generators as gen
+
+    # A guarded custom template + an undecodable logo must retry without the logo
+    # (not return 400), like the built-in path does.
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", b"not-an-image"))
+    _override(
+        "audit_posture",
+        "#let d = json(bytes(sys.inputs.data))\n"
+        '#if d.logo != "" [ #image(d.logo) ]\n'
+        "custom-logo-override\n",
+    )
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == 200
+    assert response.content[:5] == b"%PDF-"
+    assert (
+        "custom-logo-override"
+        in PdfReader(BytesIO(response.content)).pages[0].extract_text()
+    )
+
+
+def test_logo_fallback_does_not_retry_on_timeout(monkeypatch):
+    from core import views
+
+    calls = []
+
+    def fake(template, payload, images=None, source=None):
+        calls.append(payload.get("logo"))
+        raise subprocess.TimeoutExpired(cmd="typst", timeout=60)
+
+    monkeypatch.setattr(views, "render_pdf", fake)
+    with pytest.raises(subprocess.TimeoutExpired):
+        views._render_report_pdf_with_logo_fallback(
+            "t", {"logo": "logo.png"}, {"logo.png": b"x"}
+        )
+    assert calls == ["logo.png"]  # a timeout is not retried
+
+
+def test_logo_fallback_retries_once_without_the_logo(monkeypatch):
+    from core import views
+
+    calls = []
+
+    def fake(template, payload, images=None, source=None):
+        calls.append(payload.get("logo"))
+        if payload.get("logo"):
+            raise ValueError("undecodable logo")
+        return b"%PDF-"
+
+    monkeypatch.setattr(views, "render_pdf", fake)
+    out = views._render_report_pdf_with_logo_fallback(
+        "t", {"logo": "logo.png"}, {"logo.png": b"x"}
+    )
+    assert out == b"%PDF-"
+    assert calls == ["logo.png", ""]  # tried with the logo, then retried without

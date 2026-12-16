@@ -76,7 +76,7 @@
   #set par(justify: false)
   #align(center + horizon)[
     #if d.logo != "" [
-      #image(d.logo, height: 1.6cm)
+      #image(d.logo, width: 6cm, height: 1.6cm, fit: "contain")
       #v(1.2em)
     ]
     #text(26pt, weight: "bold", fill: accent)[#d.audit.name]
