@@ -898,6 +898,10 @@
 		const maxRank = igFilter === 'all' ? Infinity : (igRank.get(igFilter) ?? Infinity);
 		return igDefs.filter((d) => (igRank.get(igKey(d)) ?? Infinity) <= maxRank);
 	});
+	// The distribution bar gives way first when per-level columns widen the tables.
+	let distributionClass = $derived(
+		levelColumns.length ? 'hidden 2xl:table-cell' : 'hidden lg:table-cell'
+	);
 	type LevelValue = { pct: number | null; count: number };
 	function levelValues(rs: ReportRow[]): LevelValue[] {
 		return levelColumns.map((d) => {
@@ -905,6 +909,10 @@
 			const inLevel = rs.filter((r) => introLevelByUrn.get(r.requirement_urn) === key);
 			return { pct: compliancePct(distribution(inLevel)), count: inLevel.length };
 		});
+	}
+	function levelGroupClass(i: number): string {
+		const edges = `${i === 0 ? 'border-l' : ''} ${i === levelColumns.length - 1 ? 'border-r' : ''}`;
+		return `bg-surface-100-900/60 border-surface-200-800 ${edges}`;
 	}
 	function setPerLevel(on: boolean) {
 		const url = new URL(page.url.href);
@@ -1367,16 +1375,19 @@
 {/snippet}
 
 {#snippet levelHeaders(cls: string)}
-	{#each levelColumns as level (igKey(level))}
-		<th class={cls} title={m.perLevelComplianceTooltip()}>
-			<span class="line-clamp-2">{level.name}</span>
+	{#each levelColumns as level, i (igKey(level))}
+		<th
+			class="{cls} min-w-24 font-medium text-surface-600-400 {levelGroupClass(i)}"
+			title={m.perLevelComplianceTooltip()}
+		>
+			{level.name}
 		</th>
 	{/each}
 {/snippet}
 
 {#snippet levelCellsOf(rs: ReportRow[], cls: string)}
 	{#each levelValues(rs) as v, i (igKey(levelColumns[i]))}
-		<td class={cls}>
+		<td class="{cls} text-surface-600-400 {levelGroupClass(i)}">
 			{v.count === 0 || v.pct === null ? '—' : `${v.pct.toFixed(0)}%`}
 		</td>
 	{/each}
@@ -2094,7 +2105,7 @@
 	{/snippet}
 
 	{#snippet verdictCell(met: number, evaluated: number)}
-		<div class="flex items-center gap-2 justify-end">
+		<div class="flex items-center gap-2 justify-center">
 			<div
 				class="w-16 h-2 rounded overflow-hidden border bg-surface-100-900"
 				role="img"
@@ -2142,26 +2153,29 @@
 			</div>
 
 			{#if outcomeView === 'summary'}
-				<ul class="space-y-2">
+				<ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
 					{#each outcomeRollup as o (o.def.ref_id)}
-						<li
-							class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] gap-1 md:gap-4 items-center"
-						>
-							<span class="text-sm">{o.label}</span>
+						<li class="rounded-md border border-surface-200-800 p-3 flex flex-col gap-1.5">
+							<span class="text-sm font-medium line-clamp-2" title={o.label}>{o.label}</span>
 							{#if o.numeric}
-								<span class="text-sm font-mono text-right">
-									{o.mean === null ? '—' : roundScore(o.mean)}
+								<div class="flex items-baseline gap-2 flex-wrap">
+									<span class="text-lg font-semibold font-mono"
+										>{o.mean === null ? '—' : roundScore(o.mean)}</span
+									>
 									<span class="text-xs text-surface-600-400"
-										>({m.averageOverAudits({ count: o.evaluated })})</span
+										>{m.averageOverAudits({ count: o.evaluated })}</span
 									>
 									{#if o.failed}
 										{@render failedBadge(o.failed)}
 									{/if}
-								</span>
+								</div>
 							{:else}
-								<div class="flex items-center gap-2">
+								<div class="flex items-center gap-3">
+									<span class="text-lg font-semibold font-mono whitespace-nowrap">
+										{o.met}&nbsp;/&nbsp;{o.evaluated}
+									</span>
 									<div
-										class="flex-1 h-3 rounded overflow-hidden border bg-surface-100-900"
+										class="w-24 h-2 rounded overflow-hidden bg-surface-200-800"
 										role="img"
 										aria-label={m.outcomeMetCount({ met: o.met, total: o.evaluated })}
 									>
@@ -2170,7 +2184,6 @@
 											style="width:{o.evaluated ? (o.met / o.evaluated) * 100 : 0}%"
 										></div>
 									</div>
-									<span class="text-xs font-mono w-16 text-right">{o.met} / {o.evaluated}</span>
 									{#if o.failed}
 										{@render failedBadge(o.failed)}
 									{/if}
@@ -2184,15 +2197,15 @@
 					<table class="w-full text-sm">
 						<thead class="text-xs text-surface-600-400">
 							<tr>
-								<th class="px-2 py-1 text-left font-medium">
+								<th class="px-2 py-1 text-left font-medium min-w-56 max-w-md">
 									{outcomeView === 'audit' ? m.assessment() : m.domain()}
 								</th>
 								{#if outcomeView === 'domain'}
 									<th class="px-2 py-1 text-center font-medium">{m.complianceAssessments()}</th>
 								{/if}
 								{#each outcomeRollup as o (o.def.ref_id)}
-									<th class="px-2 py-1 text-right font-medium max-w-48" title={o.label}>
-										<span class="line-clamp-2">{o.label}</span>
+									<th class="px-3 py-1 text-center font-medium min-w-28 max-w-52" title={o.label}>
+										<span class="line-clamp-3">{o.label}</span>
 									</th>
 								{/each}
 							</tr>
@@ -2201,13 +2214,13 @@
 							{#if outcomeView === 'audit'}
 								{#each outcomeAudits as ca (ca.id)}
 									<tr class="border-t">
-										<td class="px-2 py-1.5">
+										<td class="px-2 py-1.5 max-w-md">
 											<a class="anchor" href="/compliance-assessments/{ca.id}">{ca.name}</a>
 											<div class="text-xs text-surface-600-400">{ca.folder_path_str}</div>
 										</td>
 										{#each outcomeRollup as o (o.def.ref_id)}
 											{@const r = outcomeOf(ca, o.def)}
-											<td class="px-2 py-1.5 text-right">
+											<td class="px-3 py-1.5 text-center">
 												{#if !r}
 													<span class="text-surface-500">—</span>
 												{:else if r.error}
@@ -2236,18 +2249,17 @@
 										<td class="px-2 py-1.5 font-mono text-xs">{d.key}</td>
 										<td class="px-2 py-1.5 text-center">{d.audits.length}</td>
 										{#each d.cells as c, i}
-											<td class="px-2 py-1.5">
+											<td class="px-3 py-1.5 text-center">
 												{#if c.evaluated === 0}
-													<span class="block text-right text-surface-500">—</span>
+													<span class="text-surface-500">—</span>
 												{:else if outcomeRollup[i].numeric}
-													<span class="block text-right font-mono"
-														>{c.mean === null ? '—' : roundScore(c.mean)}</span
+													<span class="font-mono">{c.mean === null ? '—' : roundScore(c.mean)}</span
 													>
 												{:else}
 													{@render verdictCell(c.met, c.evaluated)}
 												{/if}
 												{#if c.failed}
-													<div class="text-right">{@render failedBadge(c.failed)}</div>
+													<div>{@render failedBadge(c.failed)}</div>
 												{/if}
 											</td>
 										{/each}
@@ -2463,8 +2475,8 @@
 				{m.noRequirementAssessmentsInScope()}
 			</div>
 		{:else if view === 'requirement'}
-			<table class="w-full text-sm">
-				<thead class="bg-surface-50-950 text-left">
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
 					<tr>
 						<th class="px-3 py-2 w-32 whitespace-nowrap">
 							<input
@@ -2479,15 +2491,18 @@
 							/>
 							{m.refLabel()}
 						</th>
-						<th class="px-3 py-2">{m.sectionOrRequirement()}</th>
+						<th class="px-3 py-2 min-w-56">{m.sectionOrRequirement()}</th>
 						<th class="px-3 py-2 w-24 text-center">{m.coverage()}</th>
 						{#if showCompliance}
-							<th class="px-3 py-2 w-[24%]">{m.resultDistribution()}</th>
-							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
-								>{m.compliancePercentage()}</th
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
 							>
 						{/if}
-						{@render levelHeaders('px-3 py-2 w-24 text-right')}
+						{@render levelHeaders('px-3 py-2 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2523,9 +2538,9 @@
 									{section.ref}
 								</td>
 								<td class="px-3 py-2 w-full max-w-0">
-									<div class="flex items-baseline gap-2 min-w-0">
-										<span class="truncate" title={section.name}>{section.name}</span>
-										<span class="shrink-0 text-xs text-surface-600-400 font-normal"
+									<div class="min-w-0">
+										<span class="line-clamp-2" title={section.name}>{section.name}</span>
+										<span class="block text-xs text-surface-600-400 font-normal"
 											>({section.requirement_count}
 											{m.reqsAbbr()}{#if section.row_count !== section.requirement_count}
 												· {section.row_count} {m.rowsLabel()}{/if})</span
@@ -2534,7 +2549,7 @@
 								</td>
 								<td class="px-3 py-2 text-center">{section.ca_count}</td>
 								{#if showCompliance}
-									<td class="px-3 py-2">
+									<td class="{distributionClass} px-3 py-2">
 										{#if section.row_count > 0}
 											<div class="flex h-5 w-full rounded overflow-hidden border">
 												{#each RESULT_ORDER as r}
@@ -2554,7 +2569,7 @@
 											<span class="text-xs text-surface-500">{m.noRowsInScope()}</span>
 										{/if}
 									</td>
-									<td class="px-3 py-2 text-right font-mono"
+									<td class="px-3 py-2 text-right font-mono font-semibold"
 										>{sectionCompliance === null ? '—' : `${sectionCompliance.toFixed(0)}%`}</td
 									>
 								{/if}
@@ -2596,7 +2611,7 @@
 									</td>
 									<td class="px-3 py-2 text-center">{req.ca_count}</td>
 									{#if showCompliance}
-										<td class="px-3 py-2">
+										<td class="{distributionClass} px-3 py-2">
 											<div class="flex h-4 w-full rounded overflow-hidden border">
 												{#each RESULT_ORDER as r}
 													{@const w =
@@ -2612,7 +2627,7 @@
 												{/each}
 											</div>
 										</td>
-										<td class="px-3 py-2 text-right font-mono"
+										<td class="px-3 py-2 text-right font-mono font-semibold"
 											>{reqCompliance === null ? '—' : `${reqCompliance.toFixed(0)}%`}</td
 										>
 									{/if}
@@ -2778,19 +2793,22 @@
 				</tbody>
 			</table>
 		{:else if view === 'domain'}
-			<table class="w-full text-sm">
-				<thead class="bg-surface-50-950 text-left">
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
 					<tr>
-						<th class="px-3 py-2">{m.domain()} ({m.depthLabel()} {domainDepth})</th>
+						<th class="px-3 py-2 min-w-48">{m.domain()} ({m.depthLabel()} {domainDepth})</th>
 						<th class="px-3 py-2 w-32 text-center">{m.complianceAssessments()}</th>
 						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
 						{#if showCompliance}
-							<th class="px-3 py-2 w-[24%]">{m.resultDistribution()}</th>
-							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
-								>{m.compliancePercentage()}</th
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
 							>
 						{/if}
-						{@render levelHeaders('px-3 py-2 w-24 text-right')}
+						{@render levelHeaders('px-3 py-2 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2808,7 +2826,7 @@
 							<td class="px-3 py-2 text-center">{d.ca_count}</td>
 							<td class="px-3 py-2 text-center">{d.row_count}</td>
 							{#if showCompliance}
-								<td class="px-3 py-2">
+								<td class="{distributionClass} px-3 py-2">
 									<div class="flex h-4 w-full rounded overflow-hidden border">
 										{#each RESULT_ORDER as r}
 											{@const w =
@@ -2822,7 +2840,7 @@
 										{/each}
 									</div>
 								</td>
-								<td class="px-3 py-2 text-right font-mono"
+								<td class="px-3 py-2 text-right font-mono font-semibold"
 									>{dCompliance === null ? '—' : `${dCompliance.toFixed(0)}%`}</td
 								>
 							{/if}
@@ -2833,20 +2851,23 @@
 				</tbody>
 			</table>
 		{:else if view === 'audit'}
-			<table class="w-full text-sm">
-				<thead class="bg-surface-50-950 text-left">
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
 					<tr>
-						<th class="px-3 py-2">{m.assessment()}</th>
+						<th class="px-3 py-2 min-w-48">{m.assessment()}</th>
 						<th class="px-3 py-2 w-28">{m.status()}</th>
 						<th class="px-3 py-2 w-24 text-right">{m.progress()}</th>
 						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
 						{#if showCompliance}
-							<th class="px-3 py-2 w-[20%]">{m.resultDistribution()}</th>
-							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
-								>{m.compliancePercentage()}</th
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
 							>
 						{/if}
-						{@render levelHeaders('px-3 py-2 w-24 text-right')}
+						{@render levelHeaders('px-3 py-2 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2876,22 +2897,22 @@
 							>
 							<td class="px-3 py-2 text-center">{a.row_count}</td>
 							{#if showCompliance}
-								<td class="px-3 py-2">
+								<td class="{distributionClass} px-3 py-2">
 									{#if a.ca.result_visible}
 										{@render complianceBar(a.dist, 'h-4')}
 									{:else}
 										<span class="text-surface-500">—</span>
 									{/if}
 								</td>
-								<td class="px-3 py-2 text-right font-mono"
+								<td class="px-3 py-2 text-right font-mono font-semibold"
 									>{a.compliance === null ? '—' : `${a.compliance.toFixed(0)}%`}</td
 								>
 							{/if}
 							{#if a.ca.result_visible}
 								{@render levelCellsOf(a.rows, 'px-3 py-2 text-right font-mono')}
 							{:else}
-								{#each levelColumns as level (igKey(level))}
-									<td class="px-3 py-2 text-right text-surface-500">—</td>
+								{#each levelColumns as level, i (igKey(level))}
+									<td class="px-3 py-2 text-right text-surface-500 {levelGroupClass(i)}">—</td>
 								{/each}
 							{/if}
 							{@render scoreCells(a.scores, 'px-3 py-2 text-right font-mono')}
