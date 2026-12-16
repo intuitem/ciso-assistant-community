@@ -910,7 +910,7 @@
 		const url = new URL(page.url.href);
 		if (on) url.searchParams.set('per_level', '1');
 		else url.searchParams.delete('per_level');
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		goto(url, { replaceState: true, reset: false });
 	}
 
 	let overallDist = $derived(distribution(filteredRows));
