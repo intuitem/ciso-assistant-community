@@ -29,6 +29,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -158,6 +159,7 @@ VIRTUAL_TEMPLATES: dict[ModelType, dict[str, list[str]]] = {
             "applied_controls",
             "answers",
             "assessable",
+            "perimeter",
         ]
     },
 }
@@ -347,11 +349,19 @@ class SourceSheet:
 
 def read_source(file: io.BytesIO) -> list[SourceSheet]:
     if is_excel_file(file):
-        sheets = pd.read_excel(file, sheet_name=None, header=None, dtype=object)
+        sheets = pd.read_excel(
+            file,
+            sheet_name=None,
+            header=None,
+            dtype=object,
+            keep_default_na=False,
+            na_values=[""],
+        )
         return [SourceSheet(str(name), df) for name, df in sheets.items()]
     # Every line as cells, header included: a title line above the table is
     # found like on a sheet, and "007" or "1.10" stay text.
     text = file.read().decode("utf-8-sig", errors="replace")
+    text = ILLEGAL_CHARACTERS_RE.sub("", text)
     try:
         sep = csv.Sniffer().sniff(text[:8192], delimiters=",;\t|").delimiter
     except csv.Error:
@@ -362,16 +372,13 @@ def read_source(file: io.BytesIO) -> list[SourceSheet]:
 
 
 def detect_header_row(raw: pd.DataFrame) -> int:
-    """The row among the first ones holding the most text cells; title banners
-    above a table hold one or two."""
-    best, best_count = 0, 0
-    for index in range(min(HEADER_SCAN_ROWS, len(raw))):
-        count = sum(
-            isinstance(v, str) and v.strip() != "" for v in raw.iloc[index].tolist()
-        )
-        if count > best_count:
-            best, best_count = index, count
-    return best
+    """The first row holding about as many text cells as the fullest one; title
+    banners above a table hold one or two, data rows may have an unnamed column."""
+    counts = [
+        sum(isinstance(v, str) and v.strip() != "" for v in raw.iloc[index].tolist())
+        for index in range(min(HEADER_SCAN_ROWS, len(raw)))
+    ]
+    return next((i for i, n in enumerate(counts) if n >= 0.9 * max(counts)), 0)
 
 
 # ─── Files recognised whole ──────────────────────────────────────────────────
@@ -1247,6 +1254,25 @@ def _task_occurrences(summary: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return summary.drop(columns=dropped, errors="ignore"), occurrences
 
 
+LABELLED_SCORE = re.compile(r"\s*(\d+)\s*[-–—:]\s*[^\W\d].*", re.DOTALL)
+
+
+def _read_scores(frame: pd.DataFrame) -> pd.DataFrame:
+    """Scores spelled with their level ("4 - Managed"), N/A as a result."""
+    for column in {"score", "implementation_score", "documentation_score"} & set(frame):
+        frame[column] = frame[column].map(
+            lambda v: int(m[1]) if (m := LABELLED_SCORE.fullmatch(str(v))) else v
+        )
+        not_applicable = frame[column].map(normalize).isin(["n_a", "na"])
+        frame.loc[not_applicable, column] = None
+        if column != "documentation_score" and not_applicable.any():
+            if "compliance_result" not in frame:
+                frame["compliance_result"] = None
+            blank = frame["compliance_result"].isna()
+            frame.loc[not_applicable & blank, "compliance_result"] = "not_applicable"
+    return frame
+
+
 def _merge_occurrences(history: pd.DataFrame, generated: pd.DataFrame) -> pd.DataFrame:
     """The file's history plus generated occurrences on dates it does not have."""
     merged = pd.concat([history, generated], ignore_index=True)
@@ -1285,6 +1311,8 @@ def build_workbook(sources: list[SourceSheet], step: ImportStep) -> io.BytesIO:
         for target in _template_headers(step.model_type):
             if target in frames:
                 frame = pd.concat(frames[target], ignore_index=True)
+                if step.model_type == ModelType.COMPLIANCE_ASSESSMENT:
+                    frame = _read_scores(frame)
                 if step.model_type == ModelType.TASK_TEMPLATE:
                     frame, occurrences = _task_occurrences(frame)
                 frame.to_excel(writer, sheet_name=target, index=False)
@@ -1345,6 +1373,7 @@ def run_steps(
                     framework_id=options.get("framework_id") or None,
                     matrix_id=options.get("matrix_id") or None,
                     target_id=options.get("target_id") or None,
+                    campaign_id=options.get("campaign_id") or None,
                     on_conflict=options.get("on_conflict") or ConflictMode.STOP,
                     container_name=options.get("container_name") or None,
                 ),

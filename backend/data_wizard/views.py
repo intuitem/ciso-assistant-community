@@ -4,6 +4,7 @@ import importlib
 import io
 import logging
 import math
+import os
 import structlog
 import re
 from abc import ABC, abstractmethod
@@ -4725,6 +4726,7 @@ class ImportOptions:
     framework_id: Optional[str] = None
     matrix_id: Optional[str] = None
     target_id: Optional[str] = None
+    campaign_id: Optional[str] = None
     on_conflict: str = ConflictMode.STOP
     # Name of the container a single-container import creates (an audit, a
     # risk assessment...); None falls back to the X-Name header, then a timestamp.
@@ -5074,6 +5076,7 @@ class LoadFileView(APIView):
                                 on_conflict,
                                 target_id,
                                 container_name,
+                                options.campaign_id,
                             )
 
         except Exception as e:
@@ -5100,6 +5103,7 @@ class LoadFileView(APIView):
         on_conflict=ConflictMode.STOP,
         target_id=None,
         container_name=None,
+        campaign_id=None,
     ):
         # Dispatch to appropriate handler
         match model_type:
@@ -5113,6 +5117,7 @@ class LoadFileView(APIView):
                     on_conflict,
                     target_id,
                     container_name,
+                    campaign_id,
                 )
             case _:
                 return {
@@ -5131,9 +5136,13 @@ class LoadFileView(APIView):
         on_conflict=ConflictMode.STOP,
         target_id=None,
         container_name=None,
+        campaign_id=None,
     ):
         results = {"successful": 0, "failed": 0, "errors": []}
         try:
+            if campaign_id is not None:
+                return self._reconcile_campaign(request, records, campaign_id, results)
+
             if target_id is not None:
                 # Reconcile into an existing audit (and its already generated
                 # requirement assessments); the framework is fixed by that audit.
@@ -5643,6 +5652,62 @@ class LoadFileView(APIView):
         else:
             result.add_updated()
 
+    def _reconcile_campaign(self, request, records, campaign_id, results):
+        """Update each campaign audit from the rows naming its perimeter."""
+        audits = defaultdict(list)
+        for audit in ComplianceAssessment.objects.filter(
+            campaign_id=campaign_id,
+            perimeter__isnull=False,
+            id__in=RoleAssignment.get_changeable_object_ids(
+                request.user, ComplianceAssessment
+            ),
+        ).select_related("perimeter"):
+            audits[audit.perimeter.name.strip().lower()].append(audit)
+
+        rows = defaultdict(list)
+        for record in records:
+            rows[str(record.get("perimeter") or "").strip()].append(record)
+
+        for name, group in rows.items():
+            matches = audits.get(name.lower(), [])
+            if len(matches) != 1:
+                found = "Several audits" if matches else "No audit"
+                results["failed"] += len(group)
+                results["errors"].append(
+                    {
+                        "record": {"perimeter": name},
+                        "error": f"{found} in this campaign for perimeter '{name}' ({len(group)} rows)",
+                    }
+                )
+                continue
+            self._reconcile_compliance_requirements(
+                request, group, matches[0], matches[0].framework_id, results
+            )
+        results.pop("compliance_assessment", None)
+        return results
+
+    @staticmethod
+    def _strip_shared_suffix(records, framework_id) -> str:
+        """Drop what a file adds to all its codes ("Q01-2026" for "Q01"), only
+        when none of them is a code of the framework."""
+        refs = {str(r["ref_id"]) for r in records if r.get("ref_id")}
+        known = set(
+            RequirementNode.objects.filter(
+                framework__id=framework_id, ref_id__isnull=False
+            ).values_list("ref_id", flat=True)
+        )
+        if len(refs) < 2 or refs & known:
+            return ""
+        shared = os.path.commonprefix([r[::-1] for r in refs])[::-1]
+        for separator in re.finditer(r"[-_. ]", shared):
+            suffix = shared[separator.start() :]
+            if {r.removesuffix(suffix) for r in refs} & known:
+                for record in records:
+                    if record.get("ref_id"):
+                        record["ref_id"] = str(record["ref_id"]).removesuffix(suffix)
+                return suffix
+        return ""
+
     def _reconcile_compliance_requirements(
         self, request, records, compliance_assessment, framework_id, results
     ):
@@ -5654,7 +5719,13 @@ class LoadFileView(APIView):
         results.setdefault("warnings", [])
         # So the client can link to the audit it imported into.
         results["compliance_assessment"] = str(compliance_assessment.id)
+        if suffix := self._strip_shared_suffix(records, framework_id):
+            warning = {"warning": f"'{suffix}' was removed from the codes of every row"}
+            if warning not in results["warnings"]:
+                results["warnings"].append(warning)
         controls_created: list[str] = []
+        filled = set()
+        repeated = 0
         for record in records:
             ref_id = record.get("ref_id")
             urn = record.get("urn")
@@ -5813,6 +5884,8 @@ class LoadFileView(APIView):
                                     update_fields=["field_visibility"]
                                 )
                             results["successful"] += 1
+                            repeated += ReqNode.id in filled
+                            filled.add(ReqNode.id)
                         else:
                             results["failed"] += 1
                             results["errors"].append(
@@ -5840,8 +5913,15 @@ class LoadFileView(APIView):
                 controls_created.extend(row_controls)
 
         if controls_created:
-            results.setdefault("details", {})["applied_controls_created"] = len(
-                controls_created
+            details = results.setdefault("details", {})
+            details["applied_controls_created"] = details.get(
+                "applied_controls_created", 0
+            ) + len(controls_created)
+        if repeated:
+            results["warnings"].append(
+                {
+                    "warning": f"{repeated} rows replaced an earlier row for the same requirement"
+                }
             )
         logger.info(
             f"Compliance Assessment import complete. Success: {results['successful']}, Failed: {results['failed']}"

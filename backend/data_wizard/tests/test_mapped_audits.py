@@ -12,8 +12,10 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 from core.models import (
     AppliedControl,
+    Campaign,
     ComplianceAssessment,
     Framework,
+    Perimeter,
     RequirementAssessment,
     RequirementNode,
 )
@@ -365,3 +367,113 @@ class TestScoreColumns:
         audit.refresh_from_db()
         assert audit.show_documentation_score
         assert _scores(audit)["A.5.1"] == (None, 4, False)
+
+
+ANSWERS_CSV = """entity|code|level|comment
+Paris|A.5.1-2026|4 - Managed|In place\x0b since May
+Paris|A.5.2-2026|N/A|N/A
+Lyon|A.5.1-2026|2 - Repeatable|Partly
+Lyon|A.9.9-2026|3 - Defined|Unknown code
+Nice|A.5.1-2026|5 - Optimised|Not in the campaign
+"""
+
+
+@pytest.mark.django_db
+class TestCampaignAnswers:
+    def _run(self, client, folder, columns=None, csv=ANSWERS_CSV, **options):
+        columns = columns or {
+            "entity": "perimeter",
+            "code": "ref_id",
+            "level": "score",
+            "comment": "observations",
+        }
+        step = {
+            "model_type": "ComplianceAssessment",
+            "options": options,
+            "sheets": [
+                {
+                    "source": "CSV",
+                    "target": "Requirements",
+                    "header_row": 1,
+                    "columns": columns,
+                }
+            ],
+        }
+        resp = client.post(
+            IMPORT_URL,
+            {
+                "file": SimpleUploadedFile("answers.csv", csv.encode()),
+                "mapping": json.dumps({"steps": [step]}),
+                "options": json.dumps({"folder_id": str(folder.id)}),
+            },
+            format="multipart",
+        )
+        assert resp.status_code == 200, resp.json()
+        return resp.json()["steps"][0]["results"]
+
+    def test_header_row_is_found_above_rows_with_an_unnamed_column(self, db):
+        from data_wizard.mapping import detect_header_row, read_source
+
+        (source,) = read_source(
+            io.BytesIO(("|".join("abcdefghijkl") + "\n" + "|".join("x" * 13)).encode())
+        )
+        assert detect_header_row(source.raw) == 0
+
+    def test_rows_go_to_the_audit_of_their_perimeter(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        campaign = Campaign.objects.create(name="2026", folder=domain_folder)
+        audits = {}
+        for name in ("Paris", "Lyon"):
+            perimeter = Perimeter.objects.create(name=name, folder=domain_folder)
+            audits[name] = ComplianceAssessment.objects.create(
+                name=name,
+                framework=framework,
+                folder=domain_folder,
+                perimeter=perimeter,
+                campaign=campaign,
+            )
+            audits[name].create_requirement_assessments()
+
+        results = self._run(api_client, domain_folder, campaign_id=str(campaign.id))
+
+        def row(audit, ref_id):
+            return RequirementAssessment.objects.get(
+                compliance_assessment=audits[audit], requirement__ref_id=ref_id
+            )
+
+        assert (results["successful"], results["failed"]) == (3, 2)
+        assert row("Paris", "A.5.1").score == 4
+        assert row("Paris", "A.5.1").observation == "In place since May"
+        assert row("Paris", "A.5.2").result == "not_applicable"
+        assert not row("Paris", "A.5.2").is_scored
+        assert row("Lyon", "A.5.1").score == 2
+        assert "Nice" in json.dumps(results["errors"])
+        assert len(results["warnings"]) == 1
+        assert "-2026" in results["warnings"][0]["warning"]
+
+    def test_repeated_requirements_are_reported(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        results = self._run(
+            api_client,
+            domain_folder,
+            columns={"code": "ref_id", "level": "score"},
+            framework_id=str(framework.id),
+            container_name="All in one",
+        )
+        assert "2 rows replaced" in json.dumps(results["warnings"])
+
+    def test_codes_are_left_alone_when_some_are_known(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        results = self._run(
+            api_client,
+            domain_folder,
+            csv="code|level\nA.5.1|1\nA.5.1.1|2\n",
+            columns={"code": "ref_id", "level": "score"},
+            framework_id=str(framework.id),
+            container_name="Sub-items",
+        )
+        assert (results["successful"], results["failed"]) == (1, 1)
+        assert results["warnings"] == []

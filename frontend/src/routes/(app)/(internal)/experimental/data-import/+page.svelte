@@ -23,6 +23,7 @@
 	const API = '/experimental/data-import/api';
 	// A value the user chose to send unchanged, as opposed to one not reviewed yet ('').
 	const KEEP = '__keep__';
+	const CAMPAIGN = 'campaign:';
 	// Parents first, so a later step can link to records an earlier one created.
 	const STEP_ORDER = [
 		'Folder',
@@ -495,9 +496,11 @@
 				model_type: plan.modelType,
 				sheets: [],
 				...(plan.modelType === 'ComplianceAssessment' && {
-					options: auditTargetId
-						? { target_id: auditTargetId }
-						: { framework_id: auditFrameworkId, container_name: auditName.trim() }
+					options: auditTargetId.startsWith(CAMPAIGN)
+						? { campaign_id: auditTargetId.slice(CAMPAIGN.length) }
+						: auditTargetId
+							? { target_id: auditTargetId }
+							: { framework_id: auditFrameworkId, container_name: auditName.trim() }
 				})
 			});
 			const defaults = Object.fromEntries(
@@ -1498,6 +1501,15 @@
 							{#each data.audits as audit (audit.id)}
 								<option value={audit.id}>{m.dataImportUpdateAudit({ name: audit.name })}</option>
 							{/each}
+							{#if data.campaigns.length}
+								<optgroup label={m.campaigns()}>
+									{#each data.campaigns as campaign (campaign.id)}
+										<option value={CAMPAIGN + campaign.id}
+											>{m.dataImportUpdateAudit({ name: campaign.name })}</option
+										>
+									{/each}
+								</optgroup>
+							{/if}
 						</select>
 					</label>
 					{#if !auditTargetId}
