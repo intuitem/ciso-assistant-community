@@ -9362,6 +9362,8 @@ class LoadFileView(APIView):
                 "ref_id": study_data.get("ref_id", "")[:100],
                 "version": (study_data.get("version", "") or "")[:100],
                 "folder": str(folder.id),
+                # Egerie rates the scenarios; computed methods need operating modes.
+                "quotation_method": EbiosRMStudy.QuotationMethod.MANUAL,
             }
             if risk_matrix:
                 study_payload["risk_matrix"] = str(risk_matrix.id)
