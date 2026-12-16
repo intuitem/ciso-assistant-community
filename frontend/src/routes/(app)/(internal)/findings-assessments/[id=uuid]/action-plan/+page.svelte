@@ -243,7 +243,6 @@
 					orderBy={{ identifier: 'task_date', direction: 'desc' }}
 					tags={false}
 					baseEndpoint="/task-templates?findings_assessments={page.params.id}"
-					columnSelector={true}
 					columnStateKey="task-templates:findings-action-plan"
 					fields={taskTemplatesColumns}
 				/>
