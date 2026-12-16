@@ -1,5 +1,6 @@
 import pytest
 from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from core.models import Evidence, EvidenceRevision
@@ -33,6 +34,22 @@ class TestEvidenceAttachmentField:
             reverse("evidences-detail", args=[evidence.id])
         )
         assert response.status_code == 200, response.json()
+        assert response.json()["attachment"] == self.FILE_NAME
+
+    def test_create_response_returns_the_file_name(
+        self, authenticated_client, settings, tmp_path
+    ):
+        settings.MEDIA_ROOT = str(tmp_path)
+        response = authenticated_client.post(
+            reverse("evidences-list"),
+            {
+                "name": "Uploaded report",
+                "folder": str(Folder.get_root_folder().id),
+                "attachment": SimpleUploadedFile(self.FILE_NAME, b"%PDF-1.4 test"),
+            },
+            format="multipart",
+        )
+        assert response.status_code == 201, response.json()
         assert response.json()["attachment"] == self.FILE_NAME
 
     def test_write_response_returns_the_file_name(
