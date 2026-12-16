@@ -1259,17 +1259,22 @@ LABELLED_SCORE = re.compile(r"\s*(\d+)\s*[-–—:]\s*[^\W\d].*", re.DOTALL)
 
 def _read_scores(frame: pd.DataFrame) -> pd.DataFrame:
     """Scores spelled with their level ("4 - Managed"), N/A as a result."""
+    unscored = pd.Series(False, index=frame.index)
     for column in {"score", "implementation_score", "documentation_score"} & set(frame):
         frame[column] = frame[column].map(
             lambda v: int(m[1]) if (m := LABELLED_SCORE.fullmatch(str(v))) else v
         )
         not_applicable = frame[column].map(normalize).isin(["n_a", "na"])
         frame.loc[not_applicable, column] = None
-        if column != "documentation_score" and not_applicable.any():
-            if "compliance_result" not in frame:
-                frame["compliance_result"] = None
-            blank = frame["compliance_result"].isna()
-            frame.loc[not_applicable & blank, "compliance_result"] = "not_applicable"
+        if column != "documentation_score":
+            unscored |= not_applicable
+    for column in {"score", "implementation_score"} & set(frame):
+        unscored &= frame[column].isin([None, ""]) | frame[column].isna()
+    if unscored.any():
+        if "compliance_result" not in frame:
+            frame["compliance_result"] = None
+        blank = frame["compliance_result"].isna()
+        frame.loc[unscored & blank, "compliance_result"] = "not_applicable"
     return frame
 
 

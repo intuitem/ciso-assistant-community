@@ -4926,6 +4926,13 @@ class LoadFileView(APIView):
                         df = normalize_datetime_columns(
                             read_excel_sheet(record_file)
                         ).fillna("")
+                        if options.campaign_id and "perimeter" in df:
+                            df["perimeter"] = pd.read_excel(
+                                record_file,
+                                usecols=["perimeter"],
+                                dtype=str,
+                                keep_default_na=False,
+                            )["perimeter"]
                     else:
                         file_type = RecordFileType.CSV
                         # Detects the delimiter: our table exports use ';'.
@@ -5666,10 +5673,11 @@ class LoadFileView(APIView):
 
         rows = defaultdict(list)
         for record in records:
-            rows[str(record.get("perimeter") or "").strip()].append(record)
+            rows[str(record.get("perimeter") or "").strip().lower()].append(record)
 
-        for name, group in rows.items():
-            matches = audits.get(name.lower(), [])
+        for key, group in rows.items():
+            name = str(group[0].get("perimeter") or "").strip()
+            matches = audits.get(key, [])
             if len(matches) != 1:
                 found = "Several audits" if matches else "No audit"
                 results["failed"] += len(group)
@@ -5691,20 +5699,18 @@ class LoadFileView(APIView):
         """Drop what a file adds to all its codes ("Q01-2026" for "Q01"), only
         when none of them is a code of the framework."""
         refs = {str(r["ref_id"]) for r in records if r.get("ref_id")}
-        known = set(
-            RequirementNode.objects.filter(
-                framework__id=framework_id, ref_id__isnull=False
-            ).values_list("ref_id", flat=True)
-        )
+        nodes = RequirementNode.objects.filter(framework__id=framework_id)
+        known = set(nodes.values_list("ref_id", flat=True))
         if len(refs) < 2 or refs & known:
             return ""
+        urns = set(nodes.values_list("urn", flat=True))
+        unmatched = [r for r in records if r.get("ref_id") and r.get("urn") not in urns]
         shared = os.path.commonprefix([r[::-1] for r in refs])[::-1]
         for separator in re.finditer(r"[-_. ]", shared):
             suffix = shared[separator.start() :]
-            if {r.removesuffix(suffix) for r in refs} & known:
-                for record in records:
-                    if record.get("ref_id"):
-                        record["ref_id"] = str(record["ref_id"]).removesuffix(suffix)
+            if {str(r["ref_id"]).removesuffix(suffix) for r in unmatched} & known:
+                for record in unmatched:
+                    record["ref_id"] = str(record["ref_id"]).removesuffix(suffix)
                 return suffix
         return ""
 
@@ -5720,7 +5726,7 @@ class LoadFileView(APIView):
         # So the client can link to the audit it imported into.
         results["compliance_assessment"] = str(compliance_assessment.id)
         if suffix := self._strip_shared_suffix(records, framework_id):
-            warning = {"warning": f"'{suffix}' was removed from the codes of every row"}
+            warning = {"warning": f"'{suffix}' was removed from the codes"}
             if warning not in results["warnings"]:
                 results["warnings"].append(warning)
         controls_created: list[str] = []

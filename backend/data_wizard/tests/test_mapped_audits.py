@@ -404,12 +404,26 @@ class TestCampaignAnswers:
             {
                 "file": SimpleUploadedFile("answers.csv", csv.encode()),
                 "mapping": json.dumps({"steps": [step]}),
-                "options": json.dumps({"folder_id": str(folder.id)}),
+                "options": json.dumps({"folder_id": str(folder.id)} if folder else {}),
             },
             format="multipart",
         )
         assert resp.status_code == 200, resp.json()
         return resp.json()["steps"][0]["results"]
+
+    def _campaign(self, folder, framework, *perimeters):
+        campaign = Campaign.objects.create(name="2026", folder=folder)
+        audits = {}
+        for name in perimeters:
+            audits[name] = ComplianceAssessment.objects.create(
+                name=name,
+                framework=framework,
+                folder=folder,
+                perimeter=Perimeter.objects.create(name=name, folder=folder),
+                campaign=campaign,
+            )
+            audits[name].create_requirement_assessments()
+        return campaign, audits
 
     def test_header_row_is_found_above_rows_with_an_unnamed_column(self, db):
         from data_wizard.mapping import detect_header_row, read_source
@@ -422,20 +436,9 @@ class TestCampaignAnswers:
     def test_rows_go_to_the_audit_of_their_perimeter(
         self, api_client, domain_folder, framework, all_accessible
     ):
-        campaign = Campaign.objects.create(name="2026", folder=domain_folder)
-        audits = {}
-        for name in ("Paris", "Lyon"):
-            perimeter = Perimeter.objects.create(name=name, folder=domain_folder)
-            audits[name] = ComplianceAssessment.objects.create(
-                name=name,
-                framework=framework,
-                folder=domain_folder,
-                perimeter=perimeter,
-                campaign=campaign,
-            )
-            audits[name].create_requirement_assessments()
+        campaign, audits = self._campaign(domain_folder, framework, "Paris", "Lyon")
 
-        results = self._run(api_client, domain_folder, campaign_id=str(campaign.id))
+        results = self._run(api_client, None, campaign_id=str(campaign.id))
 
         def row(audit, ref_id):
             return RequirementAssessment.objects.get(
@@ -477,3 +480,86 @@ class TestCampaignAnswers:
         )
         assert (results["successful"], results["failed"]) == (1, 1)
         assert results["warnings"] == []
+
+    def test_perimeter_spelling_keeps_the_file_order(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        campaign, audits = self._campaign(domain_folder, framework, "Paris")
+        results = self._run(
+            api_client,
+            None,
+            csv="entity|code|level|comment\n"
+            "Paris|A.5.1|1|first\nparis|A.5.1|2|second\nParis|A.5.1|3|third\n",
+            campaign_id=str(campaign.id),
+        )
+        ra = audits["Paris"].requirement_assessments.get(requirement__ref_id="A.5.1")
+        assert (ra.score, ra.observation) == (3, "third")
+        assert "2 rows replaced" in json.dumps(results["warnings"])
+
+    def test_perimeter_named_na(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        campaign, audits = self._campaign(domain_folder, framework, "NA")
+        results = self._run(
+            api_client,
+            None,
+            csv="entity|code|level|comment\nNA|A.5.1|4|N/A\n",
+            campaign_id=str(campaign.id),
+        )
+        assert (results["successful"], results["failed"]) == (1, 0)
+        ra = audits["NA"].requirement_assessments.get(requirement__ref_id="A.5.1")
+        assert ra.score == 4
+        assert not ra.observation
+
+    def test_valid_urn_wins_over_a_shortened_code(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        self._run(
+            api_client,
+            domain_folder,
+            csv="code|urn|level\n"
+            "A.5.1-2026|urn:test:iso27001:req:a.5.3|2\nA.5.2-2026||3\n",
+            columns={"code": "ref_id", "urn": "urn", "level": "score"},
+            framework_id=str(framework.id),
+            container_name="URN",
+        )
+        scores = _scores(ComplianceAssessment.objects.get(name="URN"))
+        assert scores["A.5.1"][0] is None
+        assert scores["A.5.2"][0] == 3
+        assert scores["A.5.3"][0] == 2
+
+    @pytest.mark.parametrize(
+        "score, implementation, expected",
+        [
+            ("N/A", "4", (4, "not_assessed")),
+            ("4", "N/A", (4, "not_assessed")),
+            ("N/A", "", (None, "not_applicable")),
+            ("N/A", "N/A", (None, "not_applicable")),
+        ],
+    )
+    def test_na_only_counts_without_another_score(
+        self,
+        api_client,
+        domain_folder,
+        framework,
+        all_accessible,
+        score,
+        implementation,
+        expected,
+    ):
+        self._run(
+            api_client,
+            domain_folder,
+            csv=f"code|score|impl\nA.5.1|{score}|{implementation}\n",
+            columns={
+                "code": "ref_id",
+                "score": "score",
+                "impl": "implementation_score",
+            },
+            framework_id=str(framework.id),
+            container_name="Scores",
+        )
+        ra = RequirementAssessment.objects.get(
+            compliance_assessment__name="Scores", requirement__ref_id="A.5.1"
+        )
+        assert (ra.score, ra.result) == expected

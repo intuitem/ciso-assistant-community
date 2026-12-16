@@ -805,6 +805,7 @@
 				included.some(
 					(p) =>
 						!UNSCOPED.includes(p.modelType) &&
+						!(p.modelType === 'ComplianceAssessment' && auditTargetId.startsWith(CAMPAIGN)) &&
 						!Object.values(p.columns).some((key) => key === 'domain' || key === 'folder')
 				))
 	);
