@@ -10,10 +10,16 @@ description: 'When actors are added to a requirement assignment on an audit of a
   representatives that have an account. Third-party accounts are skipped: they answer through their
   entity''s workspace. Nobody is ever removed from the group.'
 copyright: © intuitem
-version: 1
+version: 2
 publication_date: 2026-10-14
 provider: intuitem
 packager: intuitem
+translations:
+  hu:
+    name: Hozzárendelt szereplők felvétele a válaszadók közé
+    description: |-
+      Amikor egy kiválasztott keretrendszerre épülő audit egyik követelmény-hozzárendeléséhez szereplőket adnak, a hozzárendelés szereplői mögött álló minden személyt felvesz az audit tartományának Válaszadó csoportjába.
+      A framework_urns változóba írja be az érintett keretrendszerek URN-jeit, vesszővel elválasztva. Ha üresen marad, a munkafolyamat nem tesz semmit. A szereplő a felhasználót, a csapat vezetőjét, helyetteseit és tagjait, illetve a szervezet fiókkal rendelkező képviselőit jelenti. A harmadik felek fiókjait kihagyja: ők a saját szervezetük munkaterületén keresztül válaszolnak. A csoportból soha senkit nem távolít el.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-compliance-assignment-respondents:workflow:assignment-respondents

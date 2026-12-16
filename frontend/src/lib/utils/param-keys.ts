@@ -332,6 +332,7 @@ export const FILTER_KEYS = new Set([
 	'entity',
 	'eta',
 	'expiration_date',
+	'expired',
 	'expiry_date',
 	'feared_events',
 	'field_path',

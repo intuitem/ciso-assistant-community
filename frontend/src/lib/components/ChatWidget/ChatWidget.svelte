@@ -8,6 +8,7 @@
 	import { formatDate } from '#lib/utils/datetime.js';
 	import type { ChatMessage } from './types';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import WidgetRenderer from './widgets/WidgetRenderer.svelte';
 	import {
 		getView,
 		getMessages,
@@ -227,6 +228,9 @@
 					<MarkdownRenderer content={message.content} />
 				</div>
 			{/if}
+			{#each message.widgets ?? [] as widget}
+				<WidgetRenderer {widget} />
+			{/each}
 			{#if message.pendingAction}
 				{@render pendingActionCard(message)}
 			{/if}
@@ -295,7 +299,8 @@
 				</button>
 				<button
 					onclick={retryLastMessage}
-					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100"
+					disabled={isTyping || isStreaming}
+					class="text-gray-300 opacity-0 transition-opacity hover:text-surface-600-400 group-hover:opacity-100 disabled:cursor-default disabled:hover:text-gray-300"
 					title={m.chatRetry()}
 				>
 					<i class="fa-solid fa-rotate-right text-[10px]"></i>
