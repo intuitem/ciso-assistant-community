@@ -215,6 +215,7 @@ from core.serializers import (
     ComplianceAssessmentReadSerializer,
     attestation_ready,
     full_user_view_folder_ids,
+    team_user_groups_by_user,
 )
 from core.utils import (
     DEFAULT_VISIBILITY,
@@ -9859,6 +9860,26 @@ class TeamFilter(GenericFilterSet):
         queryset=UserGroup.objects.all(), method="filter_readable_groups"
     )
     filter_readable_groups = UserFilter.filter_readable_groups
+    exclude_user_groups = df.UUIDFilter(method="filter_exclude_user_groups")
+    editable = df.BooleanFilter(method="filter_editable")
+
+    def filter_exclude_user_groups(self, queryset, name, value):
+        # Honoured for a group the caller can read only, as on users: otherwise
+        # it would tell which teams a hidden group is assigned to.
+        if (
+            value
+            and self.request
+            and RoleAssignment.is_object_readable(self.request.user, UserGroup, value)
+        ):
+            queryset = queryset.exclude(user_groups__id=value)
+        return queryset
+
+    def filter_editable(self, queryset, name, value):
+        if not value or self.request is None:
+            return queryset
+        return queryset.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(self.request.user, Team)
+        )
 
     class Meta:
         model = Team
@@ -10062,6 +10083,14 @@ class UserViewSet(BaseModelViewSet):
             "idp_groups",
             "authenticator_set",
         )
+
+    def _get_optimized_object_data(self, queryset):
+        optimized_data = super()._get_optimized_object_data(queryset)
+        # UserReadSerializer.team_user_groups, for the page rather than per row.
+        optimized_data["team_user_groups"] = team_user_groups_by_user(
+            self.request, queryset
+        )
+        return optimized_data
 
     # Fields whose change on a direct administrator could end in a zero-admin
     # lockout: group membership (stripping BI-UG-ADM) and the lifecycle fields
@@ -10360,26 +10389,100 @@ class UserGroupViewSet(BaseModelViewSet):
 
     MEMBER_BATCH_LIMIT = BATCH_SIZE_LIMIT
 
-    def _member_ids(self, request) -> list[str]:
-        ids = request.data.get("users")
+    def _ids(self, request, field: str) -> list[str]:
+        ids = request.data.get(field)
         if isinstance(ids, str):
             ids = [i for i in ids.split(",") if i]
         ids = [i for i in (ids or []) if i]
-        if not ids:
-            raise DRFValidationError({"users": ["This field is required."]})
         if len(ids) > self.MEMBER_BATCH_LIMIT:
             raise DRFValidationError(
-                {"users": [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
+                {field: [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
             )
         return ids
 
+    def _member_ids(self, request) -> tuple[list[str], list[str]]:
+        """The users and the teams the request names: at least one of either."""
+        user_ids, team_ids = self._ids(request, "users"), self._ids(request, "teams")
+        if not user_ids and not team_ids:
+            raise DRFValidationError({"users": ["This field is required."]})
+        return user_ids, team_ids
+
+    @staticmethod
+    def _teams(request, team_ids: list[str], reachable) -> list[Team]:
+        """The teams the request names, every one of which the requester must
+        reach (`reachable`: the IAM lookup giving the team ids they may)."""
+        if not team_ids:
+            return []
+        teams = list(
+            Team.objects.filter(pk__in=team_ids, id__in=reachable(request.user, Team))
+        )
+        if {str(team.pk) for team in teams} != {str(i).lower() for i in team_ids}:
+            raise PermissionDenied({"error": "missingPermissionOnTeam"})
+        return teams
+
+    def _assign_to_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Assign the group to the teams, through the team's own write
+        serializer rather than its M2M: the team form's rules apply as they are
+        (the administrator group, PRO license seats), and so does its right. A
+        team's groups decide who may change its people, so assigning one is an
+        edit of the team, not just of the group."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_changeable_object_ids)
+        if not teams:
+            return teams
+        serializer_class = SerializerFactory(
+            self.serializers_module, MODULE_PATHS.get("serializers", [])
+        ).get_serializer(Team.__name__, "update")
+        viewable_group_ids = RoleAssignment.get_viewable_object_ids(
+            request.user, UserGroup
+        )
+        for team in teams:
+            # The groups the requester sees on the team, as its form would send
+            # them; the serializer keeps the ones it does not see.
+            group_ids = set(
+                team.user_groups.filter(id__in=viewable_group_ids).values_list(
+                    "pk", flat=True
+                )
+            )
+            if group.pk in group_ids:
+                continue
+            serializer = serializer_class(
+                team,
+                data={"user_groups": [str(pk) for pk in (*group_ids, group.pk)]},
+                partial=True,
+                context=self.get_serializer_context(),
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+        return teams
+
+    def _take_off_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Take the group off the teams. Only needs to see them: this is the
+        group's manager withdrawing what the group gives, as for a user. The
+        team form asks nothing more of a removal than change_usergroup on the
+        group, which this action already requires."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_viewable_object_ids)
+        for team in teams:
+            team.user_groups.remove(group)
+        return teams
+
+    @staticmethod
+    def _error_response(exc) -> Response:
+        """A refusal of the teams part, which may come from the team serializer,
+        in this endpoint's own `{"error": key}` shape: the one its callers show."""
+        detail = exc.detail
+        while isinstance(detail, (dict, list)) and detail:
+            detail = next(iter(detail.values() if isinstance(detail, dict) else detail))
+        return Response({"error": str(detail)}, status=exc.status_code)
+
     @action(detail=True, methods=["post"], url_path="add-members")
     def add_members(self, request, pk=None):
-        """Add users to this group. Only the M2M through-rows are written — no User
-        attribute is touched — so membership management is granted without leaking
-        change_user. Authorized on the group's folder (see permission_overrides)."""
+        """Add users to this group, and assign it to teams. For users only the
+        M2M through-rows are written — no User attribute is touched — so
+        membership management is granted without leaking change_user.
+        Authorized on the group's folder (see permission_overrides)."""
         group = self.get_object()
-        users = User.objects.filter(pk__in=self._member_ids(request))
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
         # Same rule as UserWriteSerializer._enforce_third_party_rules: a third
         # party holds rights through respondent groups only.
         if (
@@ -10390,14 +10493,20 @@ class UserGroupViewSet(BaseModelViewSet):
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        group.user_set.add(*users)
+        try:
+            with transaction.atomic():
+                teams = self._assign_to_teams(request, group, team_ids)
+                group.user_set.add(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
         logger.info(
             "users added to user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
     def _blocks_domain_admin_self_removal(self, actor, group, ids) -> bool:
         """A user may not strip their own domain-admin entitlement by removing
@@ -10426,43 +10535,52 @@ class UserGroupViewSet(BaseModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="remove-members")
     def remove_members(self, request, pk=None):
-        """Remove users from this group (batch). Same authorization as add_members.
-        Protects the last direct BI-UG-ADM administrator, mirroring UserViewSet, so
-        membership management can never strip the lockout-proof admin anchor."""
+        """Remove users from this group, and take it off teams (batch). Same
+        authorization as add_members. Protects the last direct BI-UG-ADM
+        administrator, mirroring UserViewSet, so membership management can never
+        strip the lockout-proof admin anchor."""
         group = self.get_object()
-        ids = self._member_ids(request)
-        users = User.objects.filter(pk__in=ids)
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
 
-        if group.name == "BI-UG-ADM":
+        try:
+            # One transaction, and both refusals below come before any write:
+            # users and teams are removed together or not at all.
             with transaction.atomic():
-                # Lock the admin group row so concurrent removals serialize; without
-                # it the last-admin check is a TOCTOU that can strip every admin.
-                UserGroup.objects.select_for_update().get(pk=group.pk)
-                direct_admin_count = User.objects.filter(
-                    user_groups__name="BI-UG-ADM"
-                ).count()
-                removing = group.user_set.filter(pk__in=ids).count()
-                if direct_admin_count - removing < 1:
+                if group.name == "BI-UG-ADM" and user_ids:
+                    # Lock the admin group row so concurrent removals serialize;
+                    # without it the last-admin check is a TOCTOU that can strip
+                    # every admin.
+                    UserGroup.objects.select_for_update().get(pk=group.pk)
+                    direct_admin_count = User.objects.filter(
+                        user_groups__name="BI-UG-ADM"
+                    ).count()
+                    removing = group.user_set.filter(pk__in=user_ids).count()
+                    if direct_admin_count - removing < 1:
+                        return Response(
+                            {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+                elif self._blocks_domain_admin_self_removal(
+                    request.user, group, user_ids
+                ):
                     return Response(
-                        {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                        {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
                         status=status.HTTP_403_FORBIDDEN,
                     )
+                teams = self._take_off_teams(request, group, team_ids)
                 group.user_set.remove(*users)
-        elif self._blocks_domain_admin_self_removal(request.user, group, ids):
-            return Response(
-                {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        else:
-            group.user_set.remove(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
 
         logger.info(
             "users removed from user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
 
 class IdPGroupViewSet(BaseModelViewSet):

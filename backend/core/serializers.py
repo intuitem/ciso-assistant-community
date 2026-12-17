@@ -2788,6 +2788,29 @@ def has_full_user_view(request, user: User) -> bool:
     return user.folder_id in folder_ids
 
 
+def team_user_groups_by_user(request, users) -> dict:
+    """For each of `users`, the user groups held through teams"""
+    if request is None:
+        return {}
+    group_ids = Team.inherited_user_group_ids(user.pk for user in users)
+    if not group_ids:
+        return {}
+    viewable = {
+        group.pk: {"str": str(group), "builtin": group.builtin, "id": group.pk}
+        for group in UserGroup.objects.filter(id__in=set().union(*group_ids.values()))
+        .filter(id__in=RoleAssignment.get_viewable_object_ids(request.user, UserGroup))
+        .select_related("folder")
+        .only("id", "builtin", "name", "folder", "folder__name")
+    }
+    return {
+        user_id: sorted(
+            (viewable[pk] for pk in ids if pk in viewable),
+            key=lambda group: group["str"].lower(),
+        )
+        for user_id, ids in group_ids.items()
+    }
+
+
 class UserFullViewMixin:
     full_view_fields = USER_FULL_VIEW_FIELDS
 
@@ -2803,10 +2826,19 @@ class UserFullViewMixin:
 
 class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
     user_groups = FieldsRelatedField(fields=["builtin", "id"], many=True)
+    team_user_groups = serializers.SerializerMethodField()
     idp_groups = FieldsRelatedField(many=True)
     has_mfa_enabled = serializers.BooleanField(read_only=True)
     folder = FieldsRelatedField()
     language = serializers.SerializerMethodField()
+
+    def get_team_user_groups(self, obj) -> list[dict]:
+        # A list works them out for its whole page (see UserViewSet); a single
+        # user is looked up here.
+        by_user = self.context.get("optimized_data", {}).get("team_user_groups")
+        if by_user is None:
+            by_user = team_user_groups_by_user(self.context.get("request"), [obj])
+        return by_user.get(obj.pk, [])
 
     def get_language(self, obj):
         # The label, not the code: this feeds the detail view. The edit form reads the
@@ -2828,6 +2860,7 @@ class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
             "date_joined",
             "user_groups",
             "idp_groups",
+            "team_user_groups",
             "keep_local_login",
             "can_connect_apps",
             "can_use_pat",
@@ -3135,11 +3168,13 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self, request_user, field_name: str, error_key: str
     ) -> None:
         """Require change_usergroup on the folder of every group the target
-        belongs to. DB query, not the visibility-filtered prefetch: memberships
-        the requester cannot see must still make the target privileged."""
-        groups = list(
-            UserGroup.objects.filter(user=self.instance).select_related("folder")
-        )
+        holds, directly or through a team. DB queries, not the
+        visibility-filtered prefetch: memberships the requester cannot see must
+        still make the target privileged."""
+        groups = {
+            *UserGroup.objects.filter(user=self.instance).select_related("folder"),
+            *Team.inherited_user_groups(self.instance).select_related("folder"),
+        }
         if not groups:
             return
         perm = self._change_usergroup_perm()
@@ -3272,8 +3307,8 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
           email lives in the IdP, but no sync channel exists to repair drift, so
           an admin must be able to (e.g. an IdP-side rename would otherwise
           orphan the account and JIT-provision a duplicate);
-        - a user already holding group memberships requires the same
-          change_usergroup rights as editing those memberships would.
+        - a user already holding groups, directly or through a team, requires
+          the same change_usergroup rights as giving those groups would.
         """
         if self.instance is None or "email" not in attrs:
             return

@@ -1302,9 +1302,11 @@ export const URL_MODEL_MAP: ModelMap = {
 		selectFields: [{ field: 'language' }],
 		foreignKeyFields: [
 			{ field: 'user_groups', urlModel: 'user-groups' },
+			{ field: 'team_user_groups', urlModel: 'user-groups' },
 			{ field: 'idp_groups', urlModel: 'idp-groups' },
 			{ field: 'folder', urlModel: 'folders' }
 		],
+		unsortableColumns: ['team_user_groups'],
 		filters: []
 	},
 	teams: {
@@ -1352,7 +1354,24 @@ export const URL_MODEL_MAP: ModelMap = {
 					}
 				]
 			},
-			{ field: 'user_groups', urlModel: 'teams', disableCreate: true, disableDelete: true }
+			{
+				field: 'user_groups',
+				urlModel: 'teams',
+				disableCreate: true,
+				disableDelete: true,
+				// As for members: take the group off the selected teams, through the
+				// same change_usergroup-gated endpoint of the group.
+				tableBatchActions: [
+					{
+						type: 'parent_action',
+						action: 'remove-members',
+						payloadField: 'teams',
+						label: 'removeFromGroup',
+						icon: 'fa-solid fa-users-slash',
+						successMessage: 'teamsRemoved'
+					}
+				]
+			}
 		],
 		filters: []
 	},

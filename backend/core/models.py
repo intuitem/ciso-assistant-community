@@ -14444,6 +14444,26 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
             builtin=True, name=cls.UNASSIGNABLE_USER_GROUP
         )
 
+    @classmethod
+    def inherited_user_group_ids(
+        cls, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, set[uuid.UUID]]:
+        user_ids = list(user_ids)
+        assigned = cls.user_groups.through.objects.exclude(
+            usergroup__builtin=True, usergroup__name=cls.UNASSIGNABLE_USER_GROUP
+        )
+        group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+        for person in ("leader", "deputies", "members"):
+            rows = assigned.filter(
+                **{
+                    f"team__{person}__in": user_ids,
+                    f"team__{person}__is_third_party": False,
+                }
+            ).values_list(f"team__{person}", "usergroup_id")
+            for user_id, group_id in rows:
+                group_ids[user_id].add(group_id)
+        return dict(group_ids)
+
     def get_emails(self) -> list[str]:
         emails = []
         if self.team_email:

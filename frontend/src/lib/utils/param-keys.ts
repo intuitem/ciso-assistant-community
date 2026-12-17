@@ -256,6 +256,7 @@ export const FIELD_KEYS = new Set([
 	'task_templates',
 	'taxonomy',
 	'team_email',
+	'team_user_groups',
 	'technique',
 	'threat',
 	'threats',

@@ -91,4 +91,9 @@ Two safeguards apply: the last member of the *Global - Administrator* group can 
 
 #### Assigning a group to a team
 
-A user group can also be assigned to a team: everyone in the team then gets the group's role while they are in it. The group's **Teams** tab lists the teams it is assigned to. See [Assigning user groups to a team](teams.md#assigning-user-groups-to-a-team).
+A user group can also be assigned to a team: everyone in the team then gets the group's role while they are in it.
+
+* To assign it, click **Add members** and switch the picker from **Users** to **Teams**. It lists the teams you are allowed to edit that do not have the group yet.
+* The group's **Teams** tab lists the teams it is assigned to. To take the group back, tick the teams there, then click **Remove from group**.
+
+The *Global - Administrator* group cannot be assigned to a team. See [Assigning user groups to a team](teams.md#assigning-user-groups-to-a-team) for the rules.

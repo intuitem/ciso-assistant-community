@@ -43,23 +43,37 @@
 
 	function addMembers(): void {
 		const groupId = data.data.id;
+		const scopeFilters = { exclude_user_groups: groupId };
 		openEntityPicker(modalStore, {
-			endpoint: 'users',
 			title: m.addMembers(),
 			subtitle: data.data.name ?? data.data.str,
-			labelField: 'email',
-			secondaryField: 'str',
-			activeField: 'is_active',
-			// Add-only: exclude users already in the group so the picker only ever
-			// lists candidates to add. Removal is a batch action on the Users tab.
-			scopeFilters: { exclude_user_groups: groupId },
 			confirmLabel: m.addMembers(),
-			async onConfirm(ids: string[]) {
+			kinds: [
+				{
+					key: 'users',
+					label: m.users(),
+					endpoint: 'users',
+					labelField: 'email',
+					secondaryField: 'str',
+					activeField: 'is_active',
+					scopeFilters
+				},
+				{
+					key: 'teams',
+					label: m.teams(),
+					icon: 'fa-solid fa-people-group',
+					endpoint: 'teams',
+					secondaryField: 'folder.str',
+					scopeFilters: { ...scopeFilters, editable: 'true' }
+				}
+			],
+			async onConfirm(ids: string[], kind?: string) {
 				if (!ids.length) return;
+				const teams = kind === 'teams';
 				const res = await fetch(`/user-groups/${groupId}/add-members`, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ users: ids })
+					body: JSON.stringify(teams ? { teams: ids } : { users: ids })
 				});
 				if (!res.ok) {
 					const body = await res.json().catch(() => ({}));
@@ -74,7 +88,7 @@
 				}
 				await refreshAll();
 				toastStore.trigger({
-					message: m.membersAdded(),
+					message: teams ? m.teamsAdded() : m.membersAdded(),
 					background: 'preset-filled-success-500'
 				});
 			}

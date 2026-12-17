@@ -176,6 +176,26 @@ class TestTeamSeatCheck:
         assert "errorLicenseSeatsExceeded" in str(response.json())
         assert not team.members.exists()
 
+    def test_assigning_from_the_group_refused_when_seats_are_used_up(
+        self, admin_client, domain
+    ):
+        """The same write, started from the user group's add-members."""
+        user = User.objects.create_user("new@ee-tests.com")
+        team = Team.objects.create(name="analysts", folder=domain)
+        team.members.add(user)
+        analysts = self._analysts(domain)
+
+        with override_settings(LICENSE_SEATS=1):
+            response = admin_client.post(
+                f"/api/user-groups/{analysts.id}/add-members/",
+                {"teams": [str(team.id)]},
+                format="json",
+            )
+
+        assert response.status_code == 400
+        assert response.json() == {"error": "errorLicenseSeatsExceeded"}
+        assert not team.user_groups.exists()
+
     def test_read_only_groups_take_no_seat(self, admin_client, domain):
         user = User.objects.create_user("new@ee-tests.com")
         readers = UserGroup.objects.get(folder=domain, name="BI-UG-AUD")

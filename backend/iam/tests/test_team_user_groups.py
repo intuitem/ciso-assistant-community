@@ -5,6 +5,8 @@ direct membership."""
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -358,3 +360,186 @@ class TestAssignmentRights:
         assert response.json()["create_iam_groups"] == (
             "cannotDisableIamGroupsAssignedUsers"
         )
+
+
+def _in_team(user, folder, *groups, position="members"):
+    team = Team.objects.create(name=f"team of {user.email}", folder=folder)
+    team.user_groups.add(*groups)
+    if position == "leader":
+        team.leader = user
+        team.save()
+    else:
+        getattr(team, position).add(user)
+    return team
+
+
+@pytest.mark.django_db
+class TestTeamUserGroupsOfUsers:
+    """`team_user_groups` on a user: what the users list and the profile show."""
+
+    def test_batch_lookup_follows_the_single_user_rules(self, setup):
+        leader = User.objects.create_user(email="leader@tests.com")
+        deputy = User.objects.create_user(email="deputy@tests.com")
+        member = User.objects.create_user(email="member@tests.com")
+        third_party = User.objects.create_user(
+            email="tp@tests.com", is_third_party=True
+        )
+        admin_only = User.objects.create_user(email="adm@tests.com")
+        outsider = User.objects.create_user(email="out@tests.com")
+        _in_team(leader, setup["a"], setup["group_a"], position="leader")
+        _in_team(deputy, setup["b"], setup["group_b"], position="deputies")
+        both = _in_team(member, setup["a"], setup["group_a"], setup["group_b"])
+        both.members.add(third_party)
+        _in_team(admin_only, setup["a"], UserGroup.objects.get(name="BI-UG-ADM"))
+        users = [leader, deputy, member, third_party, admin_only, outsider]
+
+        assert Team.inherited_user_group_ids(user.pk for user in users) == {
+            user.pk: set(Team.inherited_user_groups(user).values_list("pk", flat=True))
+            for user in (leader, deputy, member)
+        }
+
+    @pytest.mark.parametrize("position", ["leader", "deputies", "members"])
+    def test_shown_like_direct_groups(self, setup, admin_client, position):
+        user = User.objects.create_user(email="u@tests.com")
+        _in_team(user, setup["a"], setup["group_a"], position=position)
+
+        detail = admin_client.get(reverse("users-detail", args=[user.id])).json()
+
+        assert detail["user_groups"] == []
+        assert detail["team_user_groups"] == [
+            {
+                "str": str(setup["group_a"]),
+                "builtin": False,
+                "id": str(setup["group_a"].id),
+            }
+        ]
+
+    def test_only_the_groups_the_requester_may_view(self, domains):
+        user = User.objects.create_user(email="u@tests.com")
+        _in_team(user, domains["a"], domains["group_a"], domains["group_c"])
+
+        detail = domains["manager"].get(reverse("users-detail", args=[user.id]))
+        rows = domains["manager"].get(reverse("users-list")).json()["results"]
+
+        visible = [str(domains["group_a"].id)]
+        assert [g["id"] for g in detail.json()["team_user_groups"]] == visible
+        row = next(row for row in rows if row["id"] == str(user.id))
+        assert [g["id"] for g in row["team_user_groups"]] == visible
+
+    def test_list_does_not_look_them_up_row_by_row(self, setup, admin_client):
+        def queries_to_list():
+            with CaptureQueriesContext(connection) as captured:
+                response = admin_client.get(reverse("users-list"))
+            assert response.status_code == 200
+            return len(captured), response.json()["results"]
+
+        for i in range(2):
+            user = User.objects.create_user(email=f"first{i}@tests.com")
+            _in_team(user, setup["a"], setup["group_a"])
+        queries_to_list()  # warms the per-process caches
+        few, _ = queries_to_list()
+
+        for i in range(6):
+            user = User.objects.create_user(email=f"more{i}@tests.com")
+            _in_team(user, setup["a"], setup["group_a"], setup["group_b"])
+        many, rows = queries_to_list()
+
+        assert many == few
+        assert sum(1 for row in rows if row["team_user_groups"]) == 8
+
+
+def _members_url(group, action="add"):
+    return reverse(f"user-groups-{action}-members", args=[group.id])
+
+
+@pytest.mark.django_db
+class TestAssignmentFromTheGroup:
+    """The user group's add-members / remove-members, given teams."""
+
+    def test_manager_assigns_their_group_to_a_team_they_edit(self, domains):
+        member = User.objects.create_user(email="m@tests.com")
+        team = Team.objects.create(name="team", folder=domains["a"])
+        team.members.add(member)
+
+        response = domains["manager"].post(
+            _members_url(domains["group_a"]), {"teams": [str(team.id)]}, format="json"
+        )
+
+        assert response.status_code == 200, response.json()
+        assert response.json()["teams"] == 1
+        assert _allowed(member, domains["a"])
+
+    def test_assigning_needs_the_right_to_edit_the_team(self, setup, domains):
+        # A team in Global: the manager sees it and cannot edit it.
+        team = Team.objects.create(name="global team", folder=setup["root"])
+        newcomer = User.objects.create_user(email="new@tests.com")
+
+        response = domains["manager"].post(
+            _members_url(domains["group_a"]),
+            {"teams": [str(team.id)], "users": [str(newcomer.id)]},
+            format="json",
+        )
+
+        assert response.status_code == 403
+        assert response.json() == {"error": "missingPermissionOnTeam"}
+        assert not team.user_groups.exists()
+        # Nothing of the request is applied, the users neither.
+        assert not domains["group_a"].user_set.filter(pk=newcomer.pk).exists()
+
+    def test_hidden_groups_of_the_team_are_kept(self, domains):
+        team = Team.objects.create(name="team", folder=domains["a"])
+        team.user_groups.add(domains["group_c"])
+
+        response = domains["manager"].post(
+            _members_url(domains["group_a"]), {"teams": [str(team.id)]}, format="json"
+        )
+
+        assert response.status_code == 200, response.json()
+        assert set(team.user_groups.all()) == {domains["group_a"], domains["group_c"]}
+
+    def test_administrator_group_is_refused(self, setup, admin_client):
+        team = Team.objects.create(name="team", folder=setup["a"])
+        response = admin_client.post(
+            _members_url(UserGroup.objects.get(name="BI-UG-ADM")),
+            {"teams": [str(team.id)]},
+            format="json",
+        )
+        assert response.status_code == 403
+        assert response.json() == {"error": "administratorGroupCannotBeAssignedToTeam"}
+        assert not team.user_groups.exists()
+
+    def test_manager_takes_their_group_back_from_a_team_they_only_see(
+        self, setup, domains
+    ):
+        team = Team.objects.create(name="global team", folder=setup["root"])
+        team.user_groups.add(domains["group_a"], domains["group_c"])
+
+        response = domains["manager"].post(
+            _members_url(domains["group_a"], "remove"),
+            {"teams": [str(team.id)]},
+            format="json",
+        )
+
+        assert response.status_code == 200, response.json()
+        assert set(team.user_groups.all()) == {domains["group_c"]}
+
+    def test_picker_lists_the_teams_the_group_can_still_go_to(self, setup, domains):
+        free = Team.objects.create(name="free", folder=domains["a"])
+        taken = Team.objects.create(name="taken", folder=domains["a"])
+        taken.user_groups.add(domains["group_a"])
+        not_editable = Team.objects.create(name="global", folder=setup["root"])
+        hidden_group = Team.objects.create(name="hidden", folder=domains["a"])
+        hidden_group.user_groups.add(domains["group_c"])
+
+        def listed(**params):
+            response = domains["manager"].get(reverse("teams-autocomplete"), params)
+            assert response.status_code == 200, response.json()
+            return {row["id"] for row in response.json()["results"]}
+
+        everything = {str(t.id) for t in (free, taken, not_editable, hidden_group)}
+        assert listed() == everything
+        assert listed(
+            exclude_user_groups=str(domains["group_a"].id), editable="true"
+        ) == {str(free.id), str(hidden_group.id)}
+        # A group the requester cannot read excludes nothing.
+        assert listed(exclude_user_groups=str(domains["group_c"].id)) == everything

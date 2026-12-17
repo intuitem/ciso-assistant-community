@@ -8876,5 +8876,9 @@
 	"domainBoardDeleteWarning": "Deleted domains can't be recovered. The server checks again that they are empty before deleting them.",
 	"teamUserGroupsHelpText": "Everyone in the team (leader, deputies and members) gets the roles of these user groups. The administrator group cannot be assigned to a team.",
 	"administratorGroupCannotBeAssignedToTeam": "The administrator group cannot be assigned to a team. Add administrators to it directly.",
-	"teamHasUserGroupsYouCannotManage": "This team has user groups you are not allowed to manage."
+	"teamHasUserGroupsYouCannotManage": "This team has user groups you are not allowed to manage.",
+	"teamUserGroups": "Team user groups",
+	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
+	"teamsAdded": "Teams added",
+	"teamsRemoved": "Teams removed"
 }
