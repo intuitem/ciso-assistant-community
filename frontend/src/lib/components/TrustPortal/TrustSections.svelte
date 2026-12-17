@@ -63,6 +63,11 @@
 		if (valid_until) return `${m.validUntil()} ${fmt(valid_until)}`;
 		return valid_from ? `${m.since()} ${fmt(valid_from)}` : '';
 	};
+	const scoreText = (snapshot: any) => {
+		const { score, max_score } = snapshot?.summary ?? {};
+		if (score == null || snapshot.display_mode === 'result') return '';
+		return `${m.score()} ${score}${max_score ? ` / ${max_score}` : ''}`;
+	};
 	const complianceText = (snapshot: any) => {
 		const c = snapshot?.display_mode === 'score' ? null : applicableCompliance(snapshot?.summary);
 		return c
@@ -101,7 +106,8 @@
 		item.kind === 'subprocessor' ? target.purpose : '',
 		item.kind === 'subprocessor' ? target.location : '',
 		item.kind === 'control' ? target.theme : '',
-		complianceText(item.snapshot)
+		complianceText(item.snapshot),
+		scoreText(item.snapshot)
 	]
 		.filter(Boolean)
 		.join(' · ')}

@@ -82,6 +82,7 @@ describe('links', () => {
 		expect(tileHref(framework, 'p')).toBe('/trust/snapshot/s?portal=p');
 		expect(tileHref(file)).toBe('/trust/documents/t');
 		expect(tileHref(link)).toBe('https://acme.example');
+		expect(tileHref({ ...link, kind: 'subprocessor' })).toBe('https://acme.example');
 	});
 	it('refuses unsafe targets', () => {
 		expect(tileHref({ kind: 'external', target: { url: 'javascript:alert(1)' } })).toBeNull();

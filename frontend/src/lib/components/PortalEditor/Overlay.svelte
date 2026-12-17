@@ -8,7 +8,9 @@
 	}: { onclose: () => void; width?: string; children: Snippet } = $props();
 
 	const focusFirstField = (node: HTMLElement) => {
+		const opener = document.activeElement as HTMLElement | null;
 		(node.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea') ?? node).focus();
+		return { destroy: () => opener?.focus() };
 	};
 </script>
 

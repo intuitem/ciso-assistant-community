@@ -54,7 +54,7 @@ export const tileHref = (item: any, portalToken?: string): string | null => {
 	}
 	if (item.kind === 'certificationDocument' && target.dest === 'document')
 		return target.token ? `/trust/documents/${encodeURIComponent(target.token)}` : null;
-	if (item.kind === 'certificationDocument' || item.kind === 'external')
+	if (['certificationDocument', 'external', 'subprocessor'].includes(item.kind))
 		return isSafeExternalUrl(target.url) ? target.url : null;
 	return null;
 };

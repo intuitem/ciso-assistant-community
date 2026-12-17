@@ -589,17 +589,23 @@ class PublicDocumentViewSet(CustomPortalsViewSet):
 
 def _apply_snapshot_sync(snapshot):
     """Pull the source audit into the snapshot's captured fields and stamp synced_at."""
-    if snapshot.source_audit is None:
-        return False
-    payload = compute_snapshot(snapshot.source_audit, snapshot.implementation_groups)
-    snapshot.framework_name = payload["framework_name"]
-    snapshot.framework_ref_id = payload["framework_ref_id"]
-    snapshot.framework_version = payload["framework_version"]
-    snapshot.summary = payload["summary"]
-    snapshot.content = payload["content"]
-    snapshot.control_ids = payload["control_ids"]
-    snapshot.synced_at = timezone.now()
-    snapshot.save()
+    with transaction.atomic():
+        snapshot.refresh_from_db(
+            from_queryset=FrameworkSnapshot.objects.select_for_update()
+        )
+        if snapshot.source_audit is None:
+            return False
+        payload = compute_snapshot(
+            snapshot.source_audit, snapshot.implementation_groups
+        )
+        snapshot.framework_name = payload["framework_name"]
+        snapshot.framework_ref_id = payload["framework_ref_id"]
+        snapshot.framework_version = payload["framework_version"]
+        snapshot.summary = payload["summary"]
+        snapshot.content = payload["content"]
+        snapshot.control_ids = payload["control_ids"]
+        snapshot.synced_at = timezone.now()
+        snapshot.save()
     return True
 
 
@@ -614,6 +620,27 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
         # validate_source_audit (covers create + update); just capture here.
         snapshot = serializer.save()
         _apply_snapshot_sync(snapshot)
+
+    def perform_update(self, serializer):
+        old, new = serializer.instance, serializer.validated_data
+        audit = new.get("source_audit", old.source_audit)
+        groups = new.get("implementation_groups", old.implementation_groups)
+        regrouped = set(groups or []) != set(old.implementation_groups or [])
+        outdated = regrouped or (audit and audit != old.source_audit)
+        if outdated:
+            if audit is None:
+                raise serializers.ValidationError(
+                    "The source audit no longer exists: its implementation groups cannot be changed."
+                )
+            if not can_snapshot_audit(self.request.user, audit):
+                raise PermissionDenied(
+                    "You do not have permission to read the source audit."
+                )
+        with transaction.atomic():
+            snapshot = super().perform_update(serializer)
+            if outdated:
+                _apply_snapshot_sync(snapshot)
+        return snapshot
 
     @action(detail=False, methods=["post"])
     def preview(self, request):

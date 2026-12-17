@@ -280,6 +280,14 @@
 		const unpublishing = status === 'draft';
 		const goesLive = status === 'published' || (published && contentChanged);
 		if (!unpublishing && goesLive && incompleteTiles) return showIncomplete();
+		const sentContent = contentKey(sections);
+		const sentSettings = contentKey($settingsData);
+		// Taking a portal offline never waits for, nor saves, edits in progress.
+		const body: Record<string, unknown> = status ? { status } : {};
+		if (!unpublishing && contentChanged) body.content = { sections };
+		if (!unpublishing && settingsChanged) body.settings = $settingsData;
+		const fd = new FormData();
+		fd.append('payload', JSON.stringify(body));
 		if (
 			!unpublishing &&
 			(published || status) &&
@@ -290,14 +298,6 @@
 			const names = newControlNames(live ? (data.portal.content?.sections ?? []) : [], sections);
 			if (names.length && !(await confirmControls(names))) return;
 		}
-		const sentContent = contentKey(sections);
-		const sentSettings = contentKey($settingsData);
-		// Taking a portal offline never waits for, nor saves, edits in progress.
-		const body: Record<string, unknown> = status ? { status } : {};
-		if (!unpublishing && contentChanged) body.content = { sections };
-		if (!unpublishing && settingsChanged) body.settings = $settingsData;
-		const fd = new FormData();
-		fd.append('payload', JSON.stringify(body));
 		saving = true;
 		try {
 			const res = await fetch('?/save', { method: 'POST', body: fd });

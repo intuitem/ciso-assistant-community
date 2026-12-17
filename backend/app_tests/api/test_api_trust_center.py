@@ -3,9 +3,11 @@ from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
 
+from core.models import ComplianceAssessment, Framework, RequirementNode
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, User
+from portals import views
 from portals.models import FrameworkSnapshot, Portal, PublicDocument
 
 
@@ -55,6 +57,7 @@ def test_branding_accepted(authenticated_client, portal, branding):
         {"logo_url": "javascript:alert(1)"},
         {"contact_email": "not an email"},
         {"contact_email": ["a@b.example"]},
+        {"contact_email": 5},
         {"indexable": "yes"},
         {"description": "x" * 1001},
     ],
@@ -173,6 +176,7 @@ def test_text_blocks_reach_the_public_page(authenticated_client, portal):
         {**TEXT, "description": "x" * 10_001},
         {**QUESTION, "description": " "},
         {**QUESTION, "title": ""},
+        {**QUESTION, "target": {"url": 5}},
         {**QUESTION, "title": {"a": 1}},
         {**QUESTION, "description": "x" * 10_001},
         {**UPDATE, "target": {}},
@@ -353,6 +357,70 @@ def test_requirements_stay_private_until_the_author_opens_them(
     )
     assert r.status_code == 200, r.content
     assert answers() == [200, 200]
+
+
+@pytest.fixture
+def snapshot(portal):
+    root = Folder.get_root_folder()
+    framework = Framework.objects.create(name="F", folder=root, urn="urn:x:f")
+    for ref_id in ("basic", "full"):
+        RequirementNode.objects.create(
+            framework=framework,
+            folder=root,
+            urn=f"urn:x:f:{ref_id}",
+            ref_id=ref_id,
+            assessable=True,
+            implementation_groups=[ref_id],
+        )
+    audit = ComplianceAssessment.objects.create(
+        name="A", framework=framework, folder=root
+    )
+    audit.create_requirement_assessments()
+    snapshot = FrameworkSnapshot.objects.create(
+        name="S", folder=root, source_audit=audit, show_requirements=True
+    )
+    views._apply_snapshot_sync(snapshot)
+    return snapshot
+
+
+def captured(snapshot):
+    snapshot.refresh_from_db()
+    return [node["ref_id"] for node in snapshot.content]
+
+
+def test_changing_the_groups_changes_the_content(
+    authenticated_client, snapshot, monkeypatch
+):
+    def patch(**data):
+        return authenticated_client.patch(
+            f"/api/framework-snapshots/{snapshot.id}/", data, format="json"
+        ).status_code
+
+    assert captured(snapshot) == ["basic", "full"]
+    synced_at = snapshot.synced_at
+    with monkeypatch.context() as m:
+        m.setattr(views, "can_snapshot_audit", lambda *args: False)
+        assert patch(implementation_groups=["basic"]) == 403
+        assert captured(snapshot) == ["basic", "full"]
+        assert not snapshot.implementation_groups
+        assert patch(name="Renamed") == 200
+    captured(snapshot)
+    assert snapshot.name == "Renamed" and snapshot.synced_at == synced_at
+
+    assert patch(implementation_groups=["basic"]) == 200
+    assert captured(snapshot) == ["basic"]
+
+    FrameworkSnapshot.objects.update(source_audit=None)
+    assert patch(implementation_groups=[]) == 400
+    assert patch(name="Kept") == 200
+    assert captured(snapshot) == ["basic"]
+
+
+def test_refreshing_keeps_requirements_hidden_meanwhile(snapshot):
+    FrameworkSnapshot.objects.update(show_requirements=False)
+    views._apply_snapshot_sync(snapshot)
+    snapshot.refresh_from_db()
+    assert snapshot.show_requirements is False
 
 
 def test_file_is_withdrawn_when_its_tile_becomes_a_link(portal, settings, tmp_path):

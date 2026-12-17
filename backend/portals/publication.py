@@ -10,6 +10,8 @@ from core.signals import _delete_field_file
 from doc_management.access import readable_ids
 from doc_management.models import DocumentRevision, ManagedDocument
 
+from .models import PublicDocument
+
 
 def version_in_force(document):
     return (
@@ -55,6 +57,13 @@ def publish_version(public_document, document, version, user):
         return False
     filename, content = copy
     with transaction.atomic():
+        if not public_document._state.adding:
+            # Rendering takes time: the row or the version in force may have changed.
+            public_document.refresh_from_db(
+                from_queryset=PublicDocument.objects.select_for_update()
+            )
+            if version_in_force(document) != revision:
+                return False
         if public_document.file:
             _delete_field_file(
                 public_document, public_document.file, public_document._state.db

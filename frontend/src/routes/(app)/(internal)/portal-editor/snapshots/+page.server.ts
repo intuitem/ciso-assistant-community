@@ -56,8 +56,6 @@ export const actions: Actions = {
 			show_requirements: form.data.show_requirements
 		});
 		if (!patch.ok) return fail(patch.status, { error: await patch.text() });
-		// Re-sync so an implementation-group change is reflected in the captured data.
-		await postJSON(fetch, `/framework-snapshots/${form.data.id}/sync/`, {});
 		return { form };
 	},
 	preview: async ({ request, fetch }) => {

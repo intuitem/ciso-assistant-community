@@ -51,7 +51,7 @@ class DocumentAccessRequestViewSet(CustomPortalsViewSet):
         access = self.get_object()
         return (
             DocumentAccessRequest.objects.select_for_update()
-            .filter(pk=access.pk, status=expected)
+            .filter(pk=access.pk, status=expected, folder=access.folder_id)
             .first()
         )
 
@@ -102,6 +102,10 @@ class DocumentAccessRequestViewSet(CustomPortalsViewSet):
         approved = DocumentAccessRequest.Status.APPROVED
         revoked = DocumentAccessRequest.Status.REVOKED
         with transaction.atomic():
+            # `submit` takes the same lock: no new link while this one is revoked.
+            PublicDocument.objects.select_for_update().filter(
+                pk=self.get_object().document_id
+            ).first()
             response = self._close(request, approved, revoked)
             if response.status_code == status.HTTP_200_OK:
                 access = self.get_object()

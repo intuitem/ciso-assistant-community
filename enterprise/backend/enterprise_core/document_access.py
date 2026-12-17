@@ -115,6 +115,11 @@ def submit(portal, documents, visitor, language, terms_version):
         if daily_submissions(email=visitor["email"]) >= RECIPIENT_DAILY_LIMIT:
             # Not reported: it would tell who asked for documents before.
             return None
+        # Locked and read again: an author may be restricting or revoking them.
+        locked = PublicDocument.objects.select_for_update().in_bulk(
+            [d.pk for d in documents]
+        )
+        documents = [locked[d.pk] for d in documents if d.pk in locked]
         pending = set(
             DocumentAccessRequest.objects.filter(
                 portal=portal,

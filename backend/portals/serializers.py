@@ -127,7 +127,7 @@ class PortalWriteSerializer(BaseModelSerializer):
         email = value.get("contact_email")
         if email not in (None, ""):
             try:
-                validate_email(email)
+                validate_email(str(email))
             except DjangoValidationError:
                 raise serializers.ValidationError(
                     {"contact_email": "must be a valid email address"}
@@ -343,7 +343,7 @@ def _validate_text_block(item):
             raise serializers.ValidationError(
                 f"'{field}' must be a text of at most {longest} characters."
             )
-    if target.get("url") and not target["url"].startswith(("http://", "https://")):
+    if target.get("url") and not str(target["url"]).startswith(("http://", "https://")):
         raise serializers.ValidationError("'url' must be an http(s) URL.")
     if item["kind"] == "control" and target.get("control"):
         # The applied control it was picked from. The editor follows its status;

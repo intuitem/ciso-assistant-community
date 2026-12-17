@@ -23,9 +23,11 @@
 	let accepted = $state(false);
 	let phase = $state<'form' | 'sending' | 'sent'>('form');
 	let problem = $state('');
+	let session = 0;
 
 	/** Opens with `item` ticked, or with every file when none is given. */
 	export async function open(item?: any) {
+		session++;
 		selected = (item ? [item] : files).map((f) => f.document.request_id);
 		accepted = false;
 		phase = 'form';
@@ -38,6 +40,7 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
+		const current = session;
 		phase = 'sending';
 		problem = '';
 		const res = await fetch('/trust/access', {
@@ -51,6 +54,7 @@
 				language: getLocale()
 			})
 		}).catch(() => null);
+		if (current !== session) return;
 		if (res?.ok) {
 			phase = 'sent';
 			return;

@@ -92,7 +92,7 @@ Visitors see no status. If a control you published is later no longer active, th
 A **framework snapshot** is a frozen, audit-derived view of a framework's compliance posture. Manage them from the **Public portals** section → **Framework snapshots** (`/portal-editor/snapshots`).
 
 - Create one by picking a **domain**, then one of its **audits**, then the **implementation groups** to mirror. The groups selected in the audit are filled in for you (leave empty to mirror all).
-- Each snapshot captures the result breakdown, score, the per-requirement tree, and the controls touched — and only changes when you **re-sync**. Use **Review changes** to preview the diff before **Apply sync**.
+- Each snapshot captures the result breakdown, score, the per-requirement tree, and the controls touched — and only changes when you **re-sync** or change its implementation groups. Use **Review changes** to preview the diff before **Apply sync**.
 - Choose what the public tile shows: **Score and result**, **Score only**, or **Result only**. The choice also applies to the requirement tree and to the CSV / Excel export: visitors never receive what it leaves out.
 - On the trust center, a framework tile shows the percentage, the result breakdown and the score. Visitors see only these totals unless you tick **Show the requirements to visitors**: the tile then opens the collapsible requirement tree, with a CSV / Excel export. The tree shows which requirements are not compliant, unless the snapshot is set to **Score only**. New snapshots start with this box cleared.
 

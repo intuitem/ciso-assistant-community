@@ -11,6 +11,7 @@ from doc_management.models import DocumentContainer, DocumentRevision, ManagedDo
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, UserGroup
+from portals import publication
 from portals.models import Portal, PublicDocument
 
 pytestmark = pytest.mark.django_db
@@ -189,6 +190,35 @@ def test_failed_rendering_keeps_the_public_file(
     assert r.status_code == 500 and "internal detail" not in r.content.decode()
     copy = PublicDocument.objects.get()
     assert content(copy) == b"%PDF 1" and copy.source_version == 1
+
+
+def test_changes_made_during_a_sync_are_kept(
+    authenticated_client, document, monkeypatch
+):
+    release(document)
+    pk = publish(authenticated_client, document).json()["id"]
+    release(document, 2)
+    render = publication._public_file
+
+    def restrict_meanwhile(*args):
+        PublicDocument.objects.update(access_mode="approval")
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", restrict_meanwhile)
+    assert sync(authenticated_client, pk, 2).status_code == 200
+    copy = PublicDocument.objects.get()
+    assert copy.access_mode == "approval" and copy.source_version == 2
+
+    release(document, 3)
+
+    def release_meanwhile(*args):
+        release(document, 4)
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", release_meanwhile)
+    assert sync(authenticated_client, pk, 3).status_code == 400
+    copy.refresh_from_db()
+    assert copy.source_version == 2
 
 
 def test_uploaded_file_is_copied(authenticated_client, document):

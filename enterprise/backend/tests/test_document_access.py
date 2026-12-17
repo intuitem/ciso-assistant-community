@@ -251,6 +251,16 @@ def test_revoked_visitor_needs_approval(admin_client, portal, sent):
     assert emailed() == 5
 
 
+def test_restriction_made_during_a_submission_applies(portal, sent):
+    doc = make_document("request")
+    show(portal, doc)
+    PublicDocument.objects.update(access_mode="approval")
+    visitor = {"name": "C", "company": "N", "email": "c@northgate.example"}
+    access.submit(portal, [doc], visitor, "en", access.digest(portal.access_terms))
+    assert DocumentAccessRequest.objects.get().status == "pending"
+    assert not any(LINK.search(e[1]) for e in sent)
+
+
 def test_revoking_reaches_the_other_portals_one_can_manage(admin_client, portal, sent):
     doc = make_document("request")
     show(portal, doc)

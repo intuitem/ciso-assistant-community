@@ -68,13 +68,19 @@
 
 	// Start from the audit's own implementation groups: without them, the requirements it
 	// leaves out would show as not assessed. The audit list only carries their names.
+	let loadingGroups = $state(false);
 	async function preselectGroups(audit: string) {
+		loadingGroups = true;
 		const res = await fetch(`/compliance-assessments/${audit}/object`).catch(() => null);
+		const source = res?.ok ? await res.json().catch(() => null) : null;
 		if ($createData.source_audit !== audit) return;
-		if (!res?.ok) return failedToast(toast, undefined);
-		const { selected_implementation_groups } = await res.json();
-		if ($createData.source_audit === audit)
-			$createData.implementation_groups = selected_implementation_groups ?? [];
+		if (source) $createData.implementation_groups = source.selected_implementation_groups ?? [];
+		else {
+			$createData.source_audit = undefined as any;
+			created++;
+			failedToast(toast, undefined);
+		}
+		loadingGroups = false;
 	}
 	let lastAudit: string | undefined = undefined;
 	$effect(() => {
@@ -83,6 +89,7 @@
 			lastAudit = cur;
 			$createData.implementation_groups = [];
 			if (cur) preselectGroups(cur);
+			else loadingGroups = false;
 		}
 	});
 
@@ -207,13 +214,13 @@
 						label={m.audit()}
 					/>
 				{/key}
-				{#key $createData.source_audit}
+				{#key `${$createData.source_audit} ${loadingGroups}`}
 					<AutocompleteSelect
 						form={createSuperform}
 						field="implementation_groups"
 						multiple
 						options={igOptions}
-						disabled={!selectedAudit}
+						disabled={!selectedAudit || loadingGroups}
 						label={m.implementationGroups()}
 						helpText={m.implementationGroupsAllHelp()}
 					/>
@@ -225,7 +232,7 @@
 					</label>
 					<p class="mt-1 text-surface-600-400">{m.showRequirementsHelp()}</p>
 				</div>
-				<button class="btn btn-sm preset-filled-primary-500">
+				<button class="btn btn-sm preset-filled-primary-500" disabled={loadingGroups}>
 					<i class="fa-solid fa-plus mr-1"></i>{m.add()}
 				</button>
 			</form>
