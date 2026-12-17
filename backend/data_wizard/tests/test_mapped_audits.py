@@ -452,8 +452,23 @@ class TestCampaignAnswers:
         assert not row("Paris", "A.5.2").is_scored
         assert row("Lyon", "A.5.1").score == 2
         assert "Nice" in json.dumps(results["errors"])
+        assert results["campaign"] == str(campaign.id)
         assert len(results["warnings"]) == 1
         assert "-2026" in results["warnings"][0]["warning"]
+
+    def test_a_default_campaign_does_not_override_the_named_audit(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        campaign, audits = self._campaign(domain_folder, framework, "Paris", "Lyon")
+        step = {**AUDIT_STEP, "options": {"target_id": str(audits["Lyon"].id)}}
+        resp = _import(
+            api_client,
+            "09_iso27001_internal_audit.xlsx",
+            [step],
+            {"campaign_id": str(campaign.id)},
+        )
+        assert resp.status_code == 400
+        assert resp.json()["detail"] == "InvalidMapping"
 
     def test_repeated_requirements_are_reported(
         self, api_client, domain_folder, framework, all_accessible

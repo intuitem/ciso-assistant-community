@@ -5736,6 +5736,7 @@ class LoadFileView(APIView):
                 request, group, matches[0], matches[0].framework_id, results
             )
         results.pop("compliance_assessment", None)
+        results["campaign"] = str(campaign_id)
         return results
 
     @staticmethod

@@ -113,6 +113,8 @@
 				href: `compliance-assessments/${results.compliance_assessment}`,
 				label: m.dataImportOpenAudit()
 			};
+		if (results.campaign)
+			return { href: `campaigns/${results.campaign}`, label: m.dataImportOpenCampaign() };
 		const list = LIST_PAGES[modelType];
 		return list
 			? { href: list, label: m.dataImportGoTo({ model: modelLabel(modelType) }) }

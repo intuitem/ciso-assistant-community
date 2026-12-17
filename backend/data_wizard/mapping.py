@@ -1352,6 +1352,9 @@ def _stopped(results) -> bool:
     )
 
 
+AUDIT_TARGETS = ("target_id", "campaign_id", "entity_id")
+
+
 def run_steps(
     request,
     steps: list[ImportStep],
@@ -1537,6 +1540,13 @@ class MappedImportView(APIView):
         try:
             steps = parse_steps(_json_field(request, "mapping", None))
             defaults = _json_field(request, "options", {})
+            for step in steps:
+                options = {**defaults, **step.options}
+                if (
+                    step.model_type == ModelType.COMPLIANCE_ASSESSMENT
+                    and sum(bool(options.get(key)) for key in AUDIT_TARGETS) > 1
+                ):
+                    raise ValueError("InvalidMapping: several audit targets")
             try:
                 used = [UUID(str(i)) for i in defaults.get("saved_mapping_ids") or []]
             except ValueError as e:
