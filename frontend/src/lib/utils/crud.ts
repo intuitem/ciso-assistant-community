@@ -1089,6 +1089,10 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'contracts', urlModel: 'contracts' },
 			{ field: 'requirement_assessments', urlModel: 'requirement-assessments' },
 			{ field: 'risk_scenarios', urlModel: 'risk-scenarios' },
+			{ field: 'applied_controls', urlModel: 'applied-controls' },
+			{ field: 'assets', urlModel: 'assets' },
+			{ field: 'findings', urlModel: 'findings' },
+			{ field: 'vulnerabilities', urlModel: 'vulnerabilities' },
 			{ field: 'requester', urlModel: 'users' }
 		],
 		selectFields: [{ field: 'status' }],

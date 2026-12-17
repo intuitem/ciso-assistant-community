@@ -23,6 +23,7 @@ from .actions import (
 from .actions import compute_rows as _compute_rows
 from .actions import validate_action_config as _validate_action_config
 from .actions import validate_read_config as _validate_read_config
+from .approvals import PORTS, is_approval
 from .context import RESERVED_VARIABLE_KEYS
 from core.expressions import referenced_paths
 from .triggers import validate_trigger_config
@@ -97,11 +98,21 @@ def validate_graph(version):
                     edge=edge,
                 )
             )
-        if not is_loop_source and edge.source_port:
+        is_approval_source = is_approval(nodes_by_id[edge.source_node_id])
+        if is_approval_source and edge.source_port not in PORTS.values():
+            errors.append(
+                _error(
+                    "approval_port_missing",
+                    "Edges leaving an approval must use one of its exits: "
+                    f"{', '.join(PORTS.values())}",
+                    edge=edge,
+                )
+            )
+        if not is_loop_source and not is_approval_source and edge.source_port:
             errors.append(
                 _error(
                     "loop_port_missing",
-                    "Only edges leaving a loop node may carry a source_port",
+                    "Only edges leaving a loop or an approval may carry a source_port",
                     edge=edge,
                 )
             )
@@ -524,6 +535,23 @@ def _validate_loop(node, edges, outgoing, nodes_by_id):
             WorkflowNode.Type.LOOP,
         ):
             continue
+        if is_approval(body_node):
+            # One exit is taken, so each must lead back, and by a single path.
+            wired = [e.source_port for e in edges if e.source_node_id == body_id]
+            expected = set(PORTS.values())
+            if not (body_node.action_config or {}).get("deadline_days"):
+                expected.discard("expired")
+            if expected - set(wired):
+                results.append(
+                    (
+                        "approval_exit_unwired",
+                        "Inside a loop, every exit of an approval must lead back "
+                        f"to the loop. Not connected: "
+                        f"{', '.join(sorted(expected - set(wired)))}",
+                    )
+                )
+            if len(set(wired)) == len(wired):
+                continue
         if len(outgoing.get(body_id, [])) > 1:
             results.append(
                 (

@@ -394,7 +394,18 @@ export const ValidationFlowSchema = z.object({
 	status: z.string().default('submitted'),
 	validation_deadline: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	request_notes: z.string().optional().nullable(),
-	approver: z.string(),
+	stages: z
+		.array(
+			z.object({
+				name: z.string().default(''),
+				mode: z.enum(['any', 'all']).default('any'),
+				approvers: z
+					.array(z.object({ user: z.string().nullish(), team: z.string().nullish() }))
+					.min(1)
+			})
+		)
+		.min(1)
+		.default([{ name: '', mode: 'any', approvers: [] }]),
 	filtering_labels: z.array(z.string().uuid().optional()).optional(),
 	compliance_assessments: z.array(z.string()).optional(),
 	risk_assessments: z.array(z.string()).optional(),
@@ -410,7 +421,11 @@ export const ValidationFlowSchema = z.object({
 	accreditations: z.array(z.string()).optional(),
 	contracts: z.array(z.string()).optional(),
 	requirement_assessments: z.array(z.string()).optional(),
-	risk_scenarios: z.array(z.string()).optional()
+	risk_scenarios: z.array(z.string()).optional(),
+	applied_controls: z.array(z.string()).optional(),
+	assets: z.array(z.string()).optional(),
+	findings: z.array(z.string()).optional(),
+	vulnerabilities: z.array(z.string()).optional()
 });
 
 export const ReferenceControlSchema = z.object({
@@ -748,6 +763,7 @@ export const GeneralSettingsSchema = z.object({
 	daily_rate: z.number().default(500).optional(),
 	mapping_max_depth: z.coerce.number().int().min(2).max(5).default(3).optional(),
 	allow_self_validation: z.boolean().default(false).optional(),
+	allow_same_validation_approver: z.boolean().default(false).optional(),
 	evidence_four_eyes: z.boolean().default(false).optional(),
 	auto_lock_overdue_assessments: z.boolean().default(false).optional(),
 	auto_ref_id: z.boolean().default(false).optional(),

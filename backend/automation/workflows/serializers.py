@@ -197,6 +197,16 @@ class WorkflowInstanceReadSerializer(BaseModelSerializer):
                 "label": token.current_node.label or token.current_node.type,
                 "status": token.status,
                 "error_message": token.error_message,
+                "token": str(token.id),
+                "approval": next(
+                    (
+                        {"id": str(flow.id), "ref_id": flow.ref_id}
+                        for flow in token.validation_flows.all()
+                        if token.status == WorkflowToken.Status.WAITING
+                        and flow.status == "submitted"
+                    ),
+                    None,
+                ),
             }
             for token in tokens
         ]

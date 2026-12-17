@@ -4,7 +4,7 @@ from core.serializers import (
     BaseModelSerializer,
     AssessmentReadSerializer,
 )
-from core.serializer_fields import FieldsRelatedField
+from core.serializer_fields import FieldsRelatedField, ValidationFlowsField
 from .models import (
     BusinessImpactAnalysis,
     EscalationThreshold,
@@ -25,16 +25,7 @@ class BusinessImpactAnalysisReadSerializer(AssessmentReadSerializer):
     folder = FieldsRelatedField()
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     risk_matrix = FieldsRelatedField()
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
 
 class BusinessImpactAnalysisWriteSerializer(

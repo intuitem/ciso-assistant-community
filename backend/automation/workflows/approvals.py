@@ -1,0 +1,321 @@
+"""The "Request approval" step: a run that waits for people to decide.
+
+The request is a ValidationFlow, so approvers find it where they find every
+other one. The step creates it and parks its token; closing the flow resumes
+the run through the exit matching the decision.
+"""
+
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from core.models import Actor, FlowEvent, Team, ValidationFlow
+from iam.models import User
+
+from .actions import (
+    ActionError,
+    DeferredTask,
+    FatalActionError,
+    _as_id_list,
+    _authorize_creation_folder,
+    _creation_folder,
+    _notify_approver,
+    _render_context,
+    _rows_for,
+    json_loads_or_none,
+    render,
+)
+from .models import WorkflowInstanceLog, WorkflowNode, WorkflowToken
+
+ACTION_TYPE = "request_approval"
+MODES = ("any", "all")
+
+# Exit taken for each way the flow can close. Any other closure (withdrawn,
+# deleted, revoked before the run resumed) is no decision: the step fails.
+PORTS = {
+    ValidationFlow.Status.ACCEPTED: "approved",
+    ValidationFlow.Status.REJECTED: "rejected",
+    ValidationFlow.Status.CHANGE_REQUESTED: "changes",
+    ValidationFlow.Status.EXPIRED: "expired",
+}
+
+
+def is_approval(node) -> bool:
+    return (
+        node.type == WorkflowNode.Type.ACTION
+        and (node.action_config or {}).get("type") == ACTION_TYPE
+    )
+
+
+def waiting_tokens(**filters):
+    return WorkflowToken.objects.filter(
+        status=WorkflowToken.Status.WAITING,
+        current_node__type=WorkflowNode.Type.ACTION,
+        current_node__action_config__type=ACTION_TYPE,
+        **filters,
+    )
+
+
+# ---------- who decides ----------
+
+
+class _Approvers:
+    """Turns the step's approvers into users and teams who can really decide."""
+
+    def __init__(self, instance, folder):
+        from global_settings.utils import general_setting_is_enabled
+
+        self.instance = instance
+        self.folder = folder
+        self.context = _render_context(instance)
+        self.reuse = general_setting_is_enabled("allow_same_validation_approver")
+        self.self_approval = general_setting_is_enabled("allow_self_validation")
+
+    def _can_decide(self, user) -> bool:
+        from . import authz
+
+        if user.pk == self.instance.initiated_by_id and not self.self_approval:
+            return False
+        return all(
+            authz.can(user, codename, self.folder)
+            for codename in ("view_validationflow", "change_validationflow")
+        )
+
+    def _usable(self, approver) -> bool:
+        users = approver.get_users() if isinstance(approver, Team) else [approver]
+        return any(self._can_decide(user) for user in users)
+
+    def _find(self, model, value):
+        try:
+            rows = _rows_for(model, [value], self.instance, "approver")
+        except ActionError:
+            return None
+        return rows[0] if rows else None
+
+    def _fixed(self, spec):
+        model, value = (
+            (User, spec["user"]) if spec.get("user") else (Team, spec.get("team"))
+        )
+        approver = self._find(model, str(value or ""))
+        if approver is None:
+            raise ActionError(
+                "request_approval: an approver no longer exists, or is outside "
+                "this workflow's scope"
+            )
+        if not self._usable(approver):
+            raise ActionError(
+                f"request_approval: '{approver}' cannot decide validation flows in "
+                f"'{self.folder}', or started this run and may not approve it"
+            )
+        return approver
+
+    def _from_run(self, spec):
+        """The users and teams a run value names: ids, emails, team names, or the
+        actors an object lists as its owners."""
+        raw = render(spec["from"], self.context)
+        value = json_loads_or_none(raw) if isinstance(raw, str) else raw
+        if isinstance(value, dict):
+            value = [value]
+        if isinstance(value, list):
+            value = [v.get("id") if isinstance(v, dict) else v for v in value]
+        found = []
+        for item in _as_id_list(value if value is not None else raw) or []:
+            for model in (User, Team, Actor):
+                if (row := self._find(model, item)) is not None:
+                    found.append(row.user or row.team if model is Actor else row)
+                    break
+        usable = [a for a in found if a is not None and self._usable(a)]
+        return usable or [self._fixed(spec["fallback"])]
+
+    def stages(self, specs) -> list[dict]:
+        stages, earlier = [], set()
+        for order, spec in enumerate(specs, start=1):
+            approvers = []
+            for entry in spec["approvers"]:
+                approvers += (
+                    self._from_run(entry) if entry.get("from") else [self._fixed(entry)]
+                )
+            # Run data can name someone already asked: nobody decides two stages
+            # unless the setting allows it.
+            approvers = [
+                a for a in dict.fromkeys(approvers) if self.reuse or a not in earlier
+            ]
+            name = str(render(spec.get("name") or "", self.context))[:200]
+            if not approvers:
+                raise FatalActionError(
+                    f"request_approval: everyone asked at stage {order} already "
+                    "decides an earlier one"
+                )
+            earlier |= {a for a in approvers if isinstance(a, User)}
+            stages.append(
+                {
+                    "name": name,
+                    "mode": spec.get("mode") or "any",
+                    "approvers": [
+                        {"team" if isinstance(a, Team) else "user": a}
+                        for a in approvers
+                    ],
+                }
+            )
+        return stages
+
+
+# ---------- asking ----------
+
+
+class ApprovalRequest(DeferredTask):
+    """Parks the token on a validation flow instead of a background task."""
+
+    def __init__(self, config, instance):
+        self.config = config
+        self.instance = instance
+
+    def dispatch(self, token) -> None:
+        from .engine import _log
+
+        config, instance = self.config, self.instance
+        context = _render_context(instance)
+        folder = _creation_folder(instance)
+        _authorize_creation_folder(ValidationFlow, folder, instance)
+        stages = _Approvers(instance, folder).stages(config["stages"])
+        days = config.get("deadline_days")
+        message = str(render(config.get("message") or "", context))
+
+        flow = ValidationFlow.objects.create(
+            folder=folder,
+            request_notes=message,
+            # The person who started the run, if any: nobody asks for a scheduled one.
+            requester=instance.initiated_by,
+            validation_deadline=timezone.localdate() + timedelta(days=int(days))
+            if days
+            else None,
+            origin=ValidationFlow.Origin.WORKFLOW,
+            workflow_token=token,
+            lock_on_accept=bool(config.get("lock_on_accept")),
+        )
+        flow.set_stages(stages)
+        links = {}
+        for item in config.get("objects") or []:
+            links.setdefault(item["type"], []).extend(
+                _rows_for(
+                    ValidationFlow.item_model(item["type"]),
+                    render(item["id"], context),
+                    instance,
+                    item["type"],
+                )
+            )
+        for name, rows in links.items():
+            flow.set_items(name, rows)
+        FlowEvent.objects.create(
+            validation_flow=flow,
+            event_type=flow.status,
+            event_actor=instance.initiated_by,
+            event_notes=message or None,
+            stage=flow.current_stage,
+            folder=folder,
+        )
+        _notify_approver(flow)
+
+        token.status = WorkflowToken.Status.WAITING
+        token.save(update_fields=["status", "updated_at"])
+        if instance.waiting_since is None:
+            instance.waiting_since = timezone.now()
+            instance.save(update_fields=["waiting_since", "updated_at"])
+        _log(
+            instance,
+            WorkflowInstanceLog.EventType.TASK_WAITING,
+            node=token.current_node,
+            message=f"{flow.ref_id}: {', '.join(flow.current_approvers)}",
+            data={"flow_id": str(flow.id)},
+        )
+
+
+# ---------- the answer ----------
+
+
+def outcome(flow) -> dict:
+    """What the following steps can read as {{nodes.<ref>.…}}."""
+    closing = flow.events.filter(event_type=flow.status).first()
+    actor = closing.event_actor if closing else None
+    port = PORTS[flow.status]
+    return {
+        "decision": "changes_requested" if port == "changes" else port,
+        "decided_by": actor.email if actor else None,
+        "decided_at": closing.created_at.isoformat() if closing else None,
+        "comment": (closing.event_notes if closing else None) or "",
+        "flow_id": str(flow.id),
+        "ref_id": flow.ref_id,
+        "stages": [
+            {
+                "name": stage.name,
+                "status": stage.status,
+                "decisions": [
+                    {
+                        "approver": str(row),
+                        "decision": row.decision,
+                        "decided_by": row.decided_by.email if row.decided_by else None,
+                        "decided_at": row.decided_at.isoformat()
+                        if row.decided_at
+                        else None,
+                    }
+                    for row in stage.approvers.select_related(
+                        "user", "team", "decided_by"
+                    )
+                ],
+            }
+            for stage in flow.stages.all()
+        ],
+    }
+
+
+def resume_clock(instance) -> None:
+    """Count the run's time again once no approval is awaited."""
+    if instance.waiting_since and not waiting_tokens(instance=instance).exists():
+        waited = timezone.now() - instance.waiting_since
+        instance.waited_seconds += int(waited.total_seconds())
+        instance.waiting_since = None
+        instance.save(update_fields=["waited_seconds", "waiting_since", "updated_at"])
+
+
+def drop_flows(flow_ids) -> None:
+    """Withdraw the requests nobody has to answer any more."""
+    with transaction.atomic():
+        for flow in ValidationFlow.objects.select_for_update().filter(
+            pk__in=flow_ids, status=ValidationFlow.Status.SUBMITTED
+        ):
+            flow.close_unanswered(ValidationFlow.Status.DROPPED)
+
+
+def withdraw_requests(instance) -> None:
+    """The run stopped: nobody should be asked on its behalf any more."""
+    waiting = waiting_tokens(instance=instance).values("pk")
+    flows = ValidationFlow.objects.filter(
+        workflow_token__instance=instance, status=ValidationFlow.Status.SUBMITTED
+    ).exclude(workflow_token__in=waiting)
+    drop_flows(list(flows.values_list("pk", flat=True)))
+
+
+# ---------- signals ----------
+
+
+def flow_closed(sender, instance, raw=False, **kwargs):
+    """A flow was decided, closed or deleted: wake the run that waits for it."""
+    from .tasks import resume_approval_task
+
+    token_id = instance.workflow_token_id
+    if raw or not token_id:
+        return
+    if "created" in kwargs and instance.status == ValidationFlow.Status.SUBMITTED:
+        return
+    transaction.on_commit(lambda: resume_approval_task(str(token_id)), robust=True)
+
+
+def token_deleted(sender, instance, **kwargs):
+    """A deleted run withdraws its requests. After commit: creating rows during the
+    cascade would leave them behind when the flow's domain is deleted too."""
+    if instance.status != WorkflowToken.Status.WAITING:
+        return
+    flow_ids = list(instance.validation_flows.values_list("pk", flat=True))
+    if flow_ids:
+        transaction.on_commit(lambda: drop_flows(flow_ids), robust=True)

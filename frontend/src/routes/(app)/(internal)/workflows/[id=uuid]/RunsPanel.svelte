@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
 	import { postOps } from './ops';
 
 	interface Props {
@@ -27,6 +28,26 @@
 		if (!callback) return;
 		if (!logs[run.id]) await loadLogs(run.id);
 		callback(run, logs[run.id] ?? []);
+	}
+
+	const modalStore: ModalStore = getModalStore();
+	let stopFailed = $state<string | null>(null);
+
+	const waiting = (run: any) =>
+		run.status === 'active' && run.active_nodes?.find((active: any) => active.approval);
+
+	function stopRun(run: any) {
+		modalStore.trigger({
+			type: 'confirm',
+			title: m.stopWaitingRun(),
+			body: m.stopWaitingRunConfirm(),
+			response: async (confirmed: boolean) => {
+				if (!confirmed) return;
+				const res = await postOps(workflowId, 'stop-run', { token: waiting(run).token });
+				stopFailed = res.ok ? null : run.id;
+				await refresh();
+			}
+		});
 	}
 
 	let runs = $state<any[]>([]);
@@ -81,6 +102,8 @@
 		abandoned: { icon: 'fa-circle-minus', class: 'text-surface-500' }
 	};
 
+	const WAITING_STYLE = { icon: 'fa-user-clock', class: 'text-warning-500' };
+
 	function relativeTime(iso: string): string {
 		const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
 		if (seconds < 60) return `${seconds}s`;
@@ -103,7 +126,9 @@
 	{:else}
 		<ul class="divide-y divide-surface-200-800">
 			{#each runs.filter((r) => !filterVersionId || r.version?.id === filterVersionId) as run (run.id)}
-				{@const style = STATUS_STYLE[run.status] ?? STATUS_STYLE.abandoned}
+				{@const style = waiting(run)
+					? WAITING_STYLE
+					: (STATUS_STYLE[run.status] ?? STATUS_STYLE.abandoned)}
 				<li>
 					<!-- Row is a div (not a button): it contains real <button> controls,
 					     and interactive elements must not nest inside a button. -->
@@ -135,12 +160,40 @@
 									>
 										{active.label}
 									</span>
+									{#if active.approval}
+										<a
+											class="anchor text-[10px] mr-1"
+											href="/validation-flows/{active.approval.id}"
+											onclick={(e) => e.stopPropagation()}
+											data-testid="waiting-approval"
+										>
+											{m.waitingForApproval({ ref: active.approval.ref_id })}
+										</a>
+									{/if}
 								{/each}
 							</span>
 						{/if}
 						<span class="ml-auto text-surface-500 shrink-0">
 							{relativeTime(run.created_at)}
 						</span>
+						{#if stopFailed === run.id}
+							<span class="text-error-500 text-[10px]" role="alert">{m.anErrorOccurred()}</span>
+						{/if}
+						{#if waiting(run)}
+							<button
+								type="button"
+								title={m.stopWaitingRun()}
+								aria-label={m.stopWaitingRun()}
+								class="btn-icon preset-tonal-error w-6 h-6 text-[10px] shrink-0"
+								onclick={(e) => {
+									e.stopPropagation();
+									stopRun(run);
+								}}
+								data-testid="stop-run"
+							>
+								<i class="fa-solid fa-stop"></i>
+							</button>
+						{/if}
 						{#if onPinReference}
 							<button
 								type="button"

@@ -102,7 +102,6 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
                 "risk_assessments",
                 actor_prefetch("authors"),
                 actor_prefetch("reviewers"),
-                "validationflow_set__approver",
                 "roto_set",
                 "operational_scenarios",
             )

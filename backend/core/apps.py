@@ -15,6 +15,8 @@ class CoreConfig(AppConfig):
         import core.webhooks
         import core.signals
 
+        core.signals.connect_validation_flow_items()
+
         # Framework-specific exports register themselves on import
         import core.cyfun  # noqa: F401
 

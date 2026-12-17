@@ -9,7 +9,7 @@
 		/** Form field name, also the input id: unique per picker on a page. */
 		field: string;
 		/** Searched server-side: users and actors run to tens of thousands. */
-		endpoint: 'users' | 'actors';
+		endpoint: 'users' | 'actors' | 'teams';
 		value?: string;
 		/** Append mode: hand each pick over, then clear the picker. */
 		onPick?: (id: string) => void;

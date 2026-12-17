@@ -9494,16 +9494,31 @@ class UserFilter(GenericFilterSet):
         ]
 
 
-VALIDATION_FLOW_OPEN_STATUSES = [
-    ValidationFlow.Status.SUBMITTED,
-    ValidationFlow.Status.CHANGE_REQUESTED,
-]
+def validation_flow_queue(user, scope: str) -> Q:
+    """Personal queues: what awaits me, what I sent, what is closed for me."""
+    if scope == "sent":
+        return Q(requester=user) & ValidationFlow.open_filter()
+    seats = StageApprover.objects.filter(StageApprover.seats_of(user))
+    if scope == "received":
+        waiting = seats.filter(
+            decision=StageApprover.Decision.PENDING,
+            stage__status=ValidationStage.Status.ACTIVE,
+        )
+        return Q(
+            status=ValidationFlow.Status.SUBMITTED,
+            pk__in=waiting.values("stage__validation_flow"),
+        )
+    return (
+        Q(requester=user) | Q(pk__in=seats.values("stage__validation_flow"))
+    ) & ~ValidationFlow.open_filter()
 
 
 class ValidationFlowFilterSet(GenericFilterSet):
     folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
     requester = df.ModelMultipleChoiceFilter(queryset=User.objects.all())
-    approver = df.ModelMultipleChoiceFilter(queryset=User.objects.all())
+    approver = df.ModelMultipleChoiceFilter(
+        queryset=User.objects.all(), method="filter_flow_approver"
+    )
 
     linked_models = df.CharFilter(method="filter_linked_models", label="Linked models")
 
@@ -9517,23 +9532,24 @@ class ValidationFlowFilterSet(GenericFilterSet):
         ],
     )
 
+    def filter_flow_approver(self, queryset, name, value):
+        """Asked to decide any stage, by name or through a team."""
+        if not value:
+            return queryset
+        seats = Q()
+        for user in value:
+            seats |= StageApprover.seats_of(user)
+        return queryset.filter(
+            pk__in=StageApprover.objects.filter(seats).values("stage__validation_flow")
+        )
+
     def filter_scope(self, queryset, name, value):
         """Personal queues: what awaits me, what I sent, what is closed for me."""
         user = getattr(self.request, "user", None)
         if user is None or not user.is_authenticated:
             return queryset.none()
-        if value == "received":
-            return queryset.filter(
-                approver=user, status=ValidationFlow.Status.SUBMITTED
-            )
-        if value == "sent":
-            return queryset.filter(
-                requester=user, status__in=VALIDATION_FLOW_OPEN_STATUSES
-            )
-        if value == "history":
-            return queryset.filter(Q(requester=user) | Q(approver=user)).exclude(
-                status__in=VALIDATION_FLOW_OPEN_STATUSES
-            )
+        if value in ("received", "sent", "history"):
+            return queryset.filter(validation_flow_queue(user, value))
         return queryset
 
     def filter_linked_models(self, queryset, name, value):
@@ -9544,34 +9560,48 @@ class ValidationFlowFilterSet(GenericFilterSet):
         if not value:
             return queryset
 
-        model_types = [m.strip() for m in value.split(",")]
-        filtered_qs = queryset
+        for name in value.split(","):
+            if (name := name.strip()) not in ValidationFlow.ITEM_TYPES:
+                return queryset.none()
+            queryset = self._linked_to(
+                queryset, name, ValidationFlow.item_queryset(name)
+            )
+        return queryset
 
-        for model_type in model_types:
-            # Use the field name with __isnull=False to check if objects are linked
-            filter_kwargs = {f"{model_type}__isnull": False}
-            filtered_qs = filtered_qs.filter(**filter_kwargs).distinct()
+    @staticmethod
+    def _linked_to(queryset, name, objects):
+        content_type = ContentType.objects.get_for_model(
+            ValidationFlow.item_model(name)
+        )
+        return queryset.filter(
+            pk__in=ValidationFlowItem.objects.filter(
+                content_type=content_type, object_id__in=objects.values("pk")
+            ).values("validation_flow_id")
+        )
 
-        return filtered_qs
+    def filter_linked_object(self, queryset, name, value):
+        if not value:
+            return queryset
+        return self._linked_to(
+            queryset,
+            name,
+            ValidationFlow.item_queryset(name).filter(pk__in=[obj.pk for obj in value]),
+        )
+
+    @classmethod
+    def get_filters(cls):
+        filters = super().get_filters()
+        for name in ValidationFlow.ITEM_TYPES:
+            filters[name] = df.ModelMultipleChoiceFilter(
+                field_name=name,
+                method="filter_linked_object",
+                queryset=ValidationFlow.item_queryset(name),
+            )
+        return filters
 
     class Meta:
         model = ValidationFlow
-        fields = [
-            "status",
-            "filtering_labels",
-            "compliance_assessments",
-            "risk_assessments",
-            "crq_studies",
-            "ebios_studies",
-            "entity_assessments",
-            "findings_assessments",
-            "evidences",
-            "security_exceptions",
-            "policies",
-            "requirement_assessments",
-            "risk_scenarios",
-            "validation_deadline",
-        ]
+        fields = ["status", "filtering_labels", "validation_deadline"]
 
 
 class ValidationFlowViewSet(BaseModelViewSet):
@@ -9587,101 +9617,23 @@ class ValidationFlowViewSet(BaseModelViewSet):
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        def related_model(field_name):
-            return ValidationFlow._meta.get_field(field_name).remote_field.model
-
         events_qs = FlowEvent.objects.select_related("event_actor").order_by(
             "-created_at"
         )
-        compliance_qs = ComplianceAssessment.objects.select_related("perimeter__folder")
-        risk_qs = RiskAssessment.objects.select_related("perimeter__folder")
-        bia_model = related_model("business_impact_analysis")
-        bia_qs = bia_model.objects.select_related("perimeter__folder")
-        crq_model = related_model("crq_studies")
-        ebios_model = related_model("ebios_studies")
-        entity_assessment_model = related_model("entity_assessments")
-        entity_assessment_qs = entity_assessment_model.objects.select_related(
-            "perimeter__folder"
-        )
-        findings_assessment_model = related_model("findings_assessments")
-        findings_assessment_qs = findings_assessment_model.objects.select_related(
-            "perimeter__folder"
-        )
-        evidence_model = related_model("evidences")
-        security_exception_model = related_model("security_exceptions")
-        policy_model = related_model("policies")
-        processing_model = related_model("processings")
-        accreditation_model = related_model("accreditations")
-        contract_model = related_model("contracts")
-
-        queryset = queryset.select_related("requester", "approver").prefetch_related(
+        return queryset.select_related("requester", "approver").prefetch_related(
             Prefetch("events", queryset=events_qs),
-            Prefetch("compliance_assessments", queryset=compliance_qs),
-            Prefetch("risk_assessments", queryset=risk_qs),
-            Prefetch("business_impact_analysis", queryset=bia_qs),
-            Prefetch("crq_studies", queryset=crq_model.objects.all()),
-            Prefetch("ebios_studies", queryset=ebios_model.objects.all()),
-            Prefetch("entity_assessments", queryset=entity_assessment_qs),
-            Prefetch("findings_assessments", queryset=findings_assessment_qs),
-            Prefetch(
-                "evidences",
-                queryset=evidence_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "security_exceptions",
-                queryset=security_exception_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "policies",
-                queryset=policy_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "processings",
-                queryset=processing_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "accreditations",
-                queryset=accreditation_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "contracts",
-                queryset=contract_model.objects.select_related("folder"),
-            ),
-            Prefetch(
-                "requirement_assessments",
-                queryset=RequirementAssessment.objects.select_related(
-                    "folder", "requirement"
-                ),
-            ),
-            Prefetch(
-                "risk_scenarios",
-                queryset=RiskScenario.objects.select_related("folder"),
-            ),
+            "stages__approvers__user",
+            "stages__approvers__team",
+            "stages__approvers__decided_by",
+            ValidationFlow.items_prefetch(),
         )
 
-        m2m_through_fields = {
-            "has_compliance_assessments": ValidationFlow.compliance_assessments.through,
-            "has_risk_assessments": ValidationFlow.risk_assessments.through,
-            "has_business_impact_analysis": ValidationFlow.business_impact_analysis.through,
-            "has_crq_studies": ValidationFlow.crq_studies.through,
-            "has_ebios_studies": ValidationFlow.ebios_studies.through,
-            "has_entity_assessments": ValidationFlow.entity_assessments.through,
-            "has_findings_assessments": ValidationFlow.findings_assessments.through,
-            "has_evidences": ValidationFlow.evidences.through,
-            "has_security_exceptions": ValidationFlow.security_exceptions.through,
-            "has_policies": ValidationFlow.policies.through,
-            "has_processings": ValidationFlow.processings.through,
-            "has_accreditations": ValidationFlow.accreditations.through,
-            "has_contracts": ValidationFlow.contracts.through,
-            "has_requirement_assessments": ValidationFlow.requirement_assessments.through,
-            "has_risk_scenarios": ValidationFlow.risk_scenarios.through,
-        }
-        annotations = {
-            alias: Exists(through.objects.filter(validationflow_id=OuterRef("pk")))
-            for alias, through in m2m_through_fields.items()
-        }
-
-        return queryset.annotate(**annotations)
+    def _resolve_related_model(self, source: str, *, model=None):
+        """Linked objects are no model field, and must be masked all the same."""
+        prefix, _, name = source.partition(".")
+        if prefix == "linked_objects" and name in ValidationFlow.ITEM_TYPES:
+            return ValidationFlow.item_model(name)
+        return super()._resolve_related_model(source, model=model)
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get status choices")
@@ -9708,8 +9660,69 @@ class ValidationFlowViewSet(BaseModelViewSet):
             "contracts": "Contracts",
             "requirement_assessments": "Requirement Assessments",
             "risk_scenarios": "Risk Scenarios",
+            "applied_controls": "Applied Controls",
+            "assets": "Assets",
+            "findings": "Findings",
+            "vulnerabilities": "Vulnerabilities",
         }
         return Response(model_types)
+
+    @action(detail=False, methods=["post"], url_path="check-approvers")
+    def check_approvers(self, request):
+        """Which of these users and teams could not approve these objects, because they
+        cannot view them all. Only says so about objects the caller can view."""
+        uuids = serializers.ListField(child=serializers.UUIDField(), max_length=1000)
+        ids = {
+            kind: uuids.run_validation(request.data.get(kind) or [])
+            for kind in ("users", "teams")
+        }
+        linked = {}
+        for name in ValidationFlow.ITEM_TYPES:
+            wanted = uuids.run_validation(request.data.get(name) or [])
+            if wanted:
+                model = ValidationFlow.item_model(name)
+                linked[model] = set(
+                    model.objects.filter(
+                        pk__in=RoleAssignment.get_viewable_object_ids(
+                            request.user, model
+                        )
+                    )
+                    .filter(pk__in=wanted)
+                    .values_list("pk", flat=True)
+                ) | linked.get(model, set())
+
+        def can_view_all(user):
+            return all(
+                not pks
+                - set(
+                    model.objects.filter(
+                        pk__in=RoleAssignment.get_viewable_object_ids(user, model)
+                    )
+                    .filter(pk__in=pks)
+                    .values_list("pk", flat=True)
+                )
+                for model, pks in linked.items()
+            )
+
+        def visible(model, pks):
+            return model.objects.filter(
+                pk__in=RoleAssignment.get_viewable_object_ids(request.user, model)
+            ).filter(pk__in=pks)
+
+        return Response(
+            {
+                "without_access": [
+                    str(user)
+                    for user in visible(User, ids["users"])
+                    if not can_view_all(user)
+                ]
+                + [
+                    str(team)
+                    for team in visible(Team, ids["teams"])
+                    if not any(can_view_all(user) for user in team.get_users())
+                ]
+            }
+        )
 
     @action(detail=False, methods=["get"], name="Get inbox counts")
     def inbox_counts(self, request):
@@ -9718,15 +9731,8 @@ class ValidationFlowViewSet(BaseModelViewSet):
         queryset = self.get_queryset()
         return Response(
             {
-                "received": queryset.filter(
-                    approver=user, status=ValidationFlow.Status.SUBMITTED
-                ).count(),
-                "sent": queryset.filter(
-                    requester=user, status__in=VALIDATION_FLOW_OPEN_STATUSES
-                ).count(),
-                "history": queryset.filter(Q(requester=user) | Q(approver=user))
-                .exclude(status__in=VALIDATION_FLOW_OPEN_STATUSES)
-                .count(),
+                scope: queryset.filter(validation_flow_queue(user, scope)).count()
+                for scope in ("received", "sent", "history")
             }
         )
 
@@ -15583,12 +15589,6 @@ class ComplianceAssessmentViewSet(
                         "requirement"
                     ),
                 ),
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related(
-                        "approver"
-                    ).prefetch_related("events"),
-                ),
                 "entityassessment_set",
                 "requirement_assignments",
             )
@@ -20424,12 +20424,6 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
                 "evidences",
                 "owners",
                 "custom_field_values__definition",
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related(
-                        "approver"
-                    ).prefetch_related("events"),
-                ),
             )
         )
 

@@ -29,6 +29,29 @@ def run_instance_task(instance_id):
 
 
 @db_task()
+def resume_approval_task(token_id):
+    from .engine import resume_approval
+
+    resume_approval(token_id)
+
+
+@db_periodic_task(crontab(minute="*/5"))
+def resume_decided_approvals():
+    """Catch the runs whose wake-up was lost (worker down when the flow closed)."""
+    from core.models import ValidationFlow
+
+    from .approvals import waiting_tokens
+    from .engine import resume_approval
+
+    for token_id in list(
+        waiting_tokens()
+        .exclude(validation_flows__status=ValidationFlow.Status.SUBMITTED)
+        .values_list("id", flat=True)
+    ):
+        resume_approval(str(token_id))
+
+
+@db_task()
 def retry_token_task(token_id):
     from .engine import run_instance
     from .models import WorkflowToken

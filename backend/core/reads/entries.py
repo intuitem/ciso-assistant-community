@@ -305,6 +305,11 @@ def _assignment_users(assignment):
     ]
 
 
+def _actor_ids(relation):
+    """Actor ids, the shape a step naming people takes."""
+    return lambda obj: [str(actor.id) for actor in getattr(obj, relation).all()]
+
+
 READABLE_MODELS: dict[str, ReadEntry] = {
     "applied_control": ReadEntry(
         model=AppliedControl,
@@ -317,13 +322,21 @@ READABLE_MODELS: dict[str, ReadEntry] = {
             "priority",
             "link",
         ],
-        computed={"priority": lambda o: o.get_priority_display()},
+        computed={
+            "priority": lambda o: o.get_priority_display(),
+            "owner": _actor_ids("owner"),
+        },
+        prefetch_related=["owner"],
         annotations={"evidences_count": related_count(Evidence, "applied_controls")},
     ),
     "evidence": ReadEntry(
         model=Evidence,
         fields=["description", "status"],
-        computed={"status": lambda o: o.get_status_display()},
+        computed={
+            "status": lambda o: o.get_status_display(),
+            "owner": _actor_ids("owner"),
+        },
+        prefetch_related=["owner"],
     ),
     "incident": ReadEntry(
         model=Incident,
@@ -331,22 +344,36 @@ READABLE_MODELS: dict[str, ReadEntry] = {
         computed={
             "status": lambda o: o.get_status_display(),
             "severity": lambda o: o.get_severity_display(),
+            "owner": _actor_ids("owners"),
         },
+        prefetch_related=["owners"],
     ),
     "asset": ReadEntry(
         model=Asset,
         fields=["description", "ref_id", "type", "reference_link"],
-        computed={"type": lambda o: o.get_type_display()},
+        computed={
+            "type": lambda o: o.get_type_display(),
+            "owner": _actor_ids("owner"),
+        },
+        prefetch_related=["owner"],
     ),
     "vulnerability": ReadEntry(
         model=Vulnerability,
         fields=["description", "ref_id", "status", "severity", "eta", "due_date"],
-        computed={"severity": lambda o: o.get_severity_display()},
+        computed={
+            "severity": lambda o: o.get_severity_display(),
+            "owner": _actor_ids("owner"),
+        },
+        prefetch_related=["owner"],
     ),
     "security_exception": ReadEntry(
         model=SecurityException,
         fields=["description", "ref_id", "status", "severity", "expiration_date"],
-        computed={"severity": lambda o: o.get_severity_display()},
+        computed={
+            "severity": lambda o: o.get_severity_display(),
+            "owner": _actor_ids("owners"),
+        },
+        prefetch_related=["owners"],
     ),
     "entity": ReadEntry(
         model=Entity,
@@ -382,6 +409,7 @@ READABLE_MODELS: dict[str, ReadEntry] = {
         computed={
             "severity": lambda o: o.get_severity_display(),
             "priority": lambda o: o.get_priority_display(),
+            "owner": _actor_ids("owner"),
             "findings_assessment": lambda f: (
                 {
                     "str": str(f.findings_assessment),
@@ -394,6 +422,7 @@ READABLE_MODELS: dict[str, ReadEntry] = {
         },
         # str(requirement_assessment) is its requirement's display_short.
         select_related=["findings_assessment", "requirement_assessment__requirement"],
+        prefetch_related=["owner"],
     ),
     "compliance_assessment": ReadEntry(
         model=ComplianceAssessment,
@@ -417,9 +446,8 @@ READABLE_MODELS: dict[str, ReadEntry] = {
             "progress": lambda ca: ca.progress,
             "scores": lambda ca: ca.get_global_score(),
             "requirements": _requirements_breakdown,
-            # Actor ids, the shape task_template's assignees take.
-            "reviewers": lambda ca: [str(a.id) for a in ca.reviewers.all()],
-            "authors": lambda ca: [str(a.id) for a in ca.authors.all()],
+            "reviewers": _actor_ids("reviewers"),
+            "authors": _actor_ids("authors"),
         },
         prefetch_related=["reviewers", "authors"],
         # Opt-in: one call walks every requirement of the audit with its
@@ -658,8 +686,10 @@ READABLE_MODELS: dict[str, ReadEntry] = {
                 "id": str(s.risk_assessment_id),
                 "name": s.risk_assessment.name,
             },
+            "owner": _actor_ids("owner"),
         },
         select_related=["risk_assessment__risk_matrix"],
+        prefetch_related=["owner"],
         annotations={
             "applied_controls_count": related_count(AppliedControl, "risk_scenarios")
         },

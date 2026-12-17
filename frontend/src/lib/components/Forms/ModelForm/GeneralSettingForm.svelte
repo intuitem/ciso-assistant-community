@@ -861,6 +861,12 @@
 				/>
 				<Checkbox
 					{form}
+					field="allow_same_validation_approver"
+					label={m.allowSameValidationApprover()}
+					helpText={m.allowSameValidationApproverHelpText()}
+				/>
+				<Checkbox
+					{form}
 					field="evidence_four_eyes"
 					label={m.evidenceFourEyes()}
 					helpText={m.evidenceFourEyesHelpText()}

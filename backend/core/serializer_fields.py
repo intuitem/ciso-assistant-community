@@ -1,6 +1,7 @@
 from hashlib import sha256
 from typing import Any, Optional, Type
 
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils.translation import get_language
 from rest_framework import serializers
@@ -113,6 +114,54 @@ class FieldsRelatedField(serializers.RelatedField):
         if key not in cache:
             cache[key] = getattr(value, accessor)()
         return cache[key]
+
+
+class ValidationFlowsField(serializers.Field):
+    """The validation flows an object is linked to, one query for a whole page."""
+
+    def __init__(self, **kwargs):
+        super().__init__(read_only=True, source="*", **kwargs)
+        self.flow_field = FieldsRelatedField(
+            [
+                "id",
+                "ref_id",
+                "status",
+                "request_notes",
+                "last_event_notes",
+                "current_approvers",
+                {"approver": ["id", "email", "first_name", "last_name"]},
+            ]
+        )
+
+    def _load(self, objects) -> dict:
+        from core.models import ValidationFlowItem
+
+        flows = {obj.pk: [] for obj in objects}
+        for link in (
+            ValidationFlowItem.objects.filter(
+                content_type=ContentType.objects.get_for_model(objects[0]),
+                object_id__in=flows,
+            )
+            .select_related("validation_flow__approver")
+            .prefetch_related(
+                "validation_flow__events",
+                "validation_flow__stages__approvers__user",
+                "validation_flow__stages__approvers__team",
+            )
+            .order_by("validation_flow__created_at")
+        ):
+            flows[link.object_id].append(link.validation_flow)
+        return flows
+
+    def to_representation(self, obj):
+        page = getattr(getattr(self.parent, "parent", None), "instance", None)
+        if not isinstance(page, list):
+            page = [obj]
+        # Kept on the field, which lives as long as its serializer.
+        cached = getattr(self, "_flows", {})
+        if obj.pk not in cached:
+            cached = self._flows = self._load(page if obj in page else [obj])
+        return [self.flow_field.to_representation(flow) for flow in cached[obj.pk]]
 
 
 class PathField(serializers.SerializerMethodField):

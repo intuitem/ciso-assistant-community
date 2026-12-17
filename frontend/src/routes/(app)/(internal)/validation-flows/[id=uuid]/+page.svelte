@@ -10,6 +10,7 @@
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import { refreshAll } from '$app/navigation';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import ValidationStagesProgress from '#lib/components/ValidationFlows/ValidationStagesProgress.svelte';
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 	import { deserialize } from '$app/forms';
 	import {
@@ -42,7 +43,6 @@
 		object: validation_flow
 	});
 
-	const isApprover = String(user.id) === String(validation_flow.approver?.id);
 	const isRequester = String(user.id) === String(validation_flow.requester?.id);
 
 	type ActionType = 'approve' | 'reject' | 'revoke' | 'drop' | 'request_changes' | 'resubmit';
@@ -79,6 +79,14 @@
 	}
 
 	const modelDisplayNames = validationFlowModelLabels();
+
+	const workflowRequest = $derived(validation_flow.workflow_request);
+	const answers = [
+		{ exit: 'approved', label: m.approved() },
+		{ exit: 'rejected', label: m.rejected() },
+		{ exit: 'changes', label: m.approvalChangesRequested() },
+		{ exit: 'expired', label: m.expired() }
+	];
 </script>
 
 <div class="flex flex-col space-y-4">
@@ -95,7 +103,7 @@
 				</span>
 			</div>
 			<div class="flex flex-col space-y-2">
-				{#if validation_flow.status === 'submitted' && isApprover}
+				{#if validation_flow.status === 'submitted' && validation_flow.can_decide}
 					<!-- Approver actions for submitted status -->
 					<div class="flex flex-wrap gap-2">
 						<button
@@ -103,6 +111,10 @@
 							onclick={() => openObservationModal('approve')}
 							class="btn preset-filled-success-500"
 							data-testid="approve-button"
+							disabled={Boolean(validation_flow.approval_blocked_reason)}
+							aria-describedby={validation_flow.approval_blocked_reason
+								? 'approval-blocked-reason'
+								: undefined}
 						>
 							<i class="fa-solid fa-check mr-2"></i>
 							{m.approve()}
@@ -135,7 +147,17 @@
 							{m.drop()}
 						</button>
 					</div>
-				{:else if validation_flow.status === 'accepted' && isApprover}
+					{#if validation_flow.approval_blocked_reason}
+						<p
+							id="approval-blocked-reason"
+							class="text-sm text-warning-800-200 max-w-md"
+							data-testid="approval-blocked-reason"
+						>
+							<i class="fa-solid fa-triangle-exclamation mr-1"></i>
+							{safeTranslate(validation_flow.approval_blocked_reason)}
+						</p>
+					{/if}
+				{:else if validation_flow.status === 'accepted' && validation_flow.can_revoke}
 					<!-- Approver actions for accepted status -->
 					<button
 						type="button"
@@ -146,7 +168,7 @@
 						<i class="fa-solid fa-ban mr-2"></i>
 						{m.revoke()}
 					</button>
-				{:else if validation_flow.status === 'change_requested' && isRequester}
+				{:else if validation_flow.status === 'change_requested' && isRequester && validation_flow.origin !== 'workflow'}
 					<!-- Requester actions for change_requested status -->
 					<div class="flex flex-wrap gap-2">
 						<button
@@ -168,7 +190,7 @@
 							{m.drop()}
 						</button>
 					</div>
-				{:else if ['rejected', 'revoked', 'expired', 'dropped'].includes(validation_flow.status)}
+				{:else if ['rejected', 'revoked', 'expired', 'dropped'].includes(validation_flow.status) || (validation_flow.status === 'change_requested' && validation_flow.origin === 'workflow')}
 					<!-- Terminal states - no actions available -->
 					<div class="text-sm text-surface-600-400 italic">
 						{m.noActionsAvailableForThisStatus()}
@@ -212,6 +234,38 @@
 			</div>
 		</div>
 
+		{#if workflowRequest}
+			<div
+				class="mb-4 rounded-lg border border-primary-300-700 bg-primary-50-950 p-3 text-sm space-y-2"
+				data-testid="workflow-request"
+			>
+				<p>
+					<i class="fa-solid fa-diagram-project mr-2"></i>
+					{m.requestedByWorkflow()}
+					{#if workflowRequest.id}
+						<Anchor href="/workflows/{workflowRequest.id}" class="anchor font-semibold"
+							>{workflowRequest.name}</Anchor
+						>
+					{:else}
+						<span class="font-semibold">{workflowRequest.name}</span>
+					{/if}
+				</p>
+				{#if validation_flow.status === 'submitted'}
+					<p>{m.workflowRequestNextSteps()}</p>
+					<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+						{#each answers as answer (answer.exit)}
+							{#if answer.exit !== 'expired' || validation_flow.validation_deadline}
+								<dt class="font-medium">{answer.label}</dt>
+								<dd class="text-surface-700-300">
+									{workflowRequest.outcomes[answer.exit]?.join(', ') ?? m.workflowRequestEnds()}
+								</dd>
+							{/if}
+						{/each}
+					</dl>
+				{/if}
+			</div>
+		{/if}
+
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			<div class="space-y-2">
 				<div class="text-sm font-medium text-surface-700-300">{m.domain()}</div>
@@ -254,21 +308,9 @@
 				</div>
 			</div>
 
-			<div class="space-y-2">
-				<div class="text-sm font-medium text-surface-700-300">{m.approver()}</div>
-				<div class="text-sm text-surface-600-400">
-					{#if validation_flow.approver !== null}
-						{#if validation_flow.approver.first_name || validation_flow.approver.last_name}
-							{validation_flow.approver.first_name}
-							{validation_flow.approver.last_name}
-							<span class="text-surface-600-400">({validation_flow.approver.email})</span>
-						{:else}
-							{validation_flow.approver.email}
-						{/if}
-					{:else}
-						--
-					{/if}
-				</div>
+			<div class="space-y-2 md:row-span-3">
+				<div class="text-sm font-medium text-surface-700-300">{m.approvers()}</div>
+				<ValidationStagesProgress stages={validation_flow.stages} />
 			</div>
 
 			{#if validation_flow.validation_deadline}

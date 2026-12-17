@@ -49,6 +49,7 @@ from core.models import (
     RiskScenario,
     TaskNode,
     TaskTemplate,
+    Team,
     Terminology,
     TimelineEntry,
     SecurityException,
@@ -714,7 +715,9 @@ def _construct_validation_flow(kwargs, params, instance):
             validation_deadline=deadline,
             **kwargs,
         )
-        _link_targets(flow, params, instance, relations)
+        for name, model in relations.items():
+            if rows := _rows_for(model, params.get(name), instance, name):
+                flow.set_items(name, rows)
         # The flow's history starts here, as it does for a request raised by
         # hand: without it the timeline opens on nothing.
         FlowEvent.objects.create(
@@ -3408,6 +3411,8 @@ def required_permissions(action_config):
         return ["change_evidence", "add_evidencerevision"]
     if action_type == "record_measurement":
         return ["add_custommetricsample"]
+    if action_type == "request_approval":
+        return ["add_validationflow"]
     if action_type == "post_results":
         return ["change_postureassessment"]
     if action_type == "update_object":
@@ -4173,11 +4178,133 @@ def _is_templated(value):
     return isinstance(value, str) and TEMPLATE_RE.search(value) is not None
 
 
+@register
+class RequestApprovalAction(BaseAction):
+    """Ask people to decide, and wait. See approvals.py."""
+
+    action_type = "request_approval"
+
+    def execute(self, config, instance):
+        from .approvals import ApprovalRequest
+
+        return ApprovalRequest(config, instance)
+
+
+def validate_request_approval_config(node):
+    from global_settings.utils import general_setting_is_enabled
+
+    config = node.action_config or {}
+
+    def fixed(entry):
+        return isinstance(entry, dict) and bool(entry.get("user")) != bool(
+            entry.get("team")
+        )
+
+    def exists(entry):
+        model, value = (
+            (User, entry["user"]) if entry.get("user") else (Team, entry["team"])
+        )
+        value = str(value)
+        lookup = Q(pk=value) if UUID_RE.match(value) else _identifier_q(model, value)
+        return model.objects.filter(lookup).exists()
+
+    errors = []
+    stages = config.get("stages")
+    if not isinstance(stages, list) or not stages:
+        return [("action_approval_no_stage", "An approval needs at least one stage")]
+    reuse = general_setting_is_enabled("allow_same_validation_approver")
+    earlier = set()
+    for order, stage in enumerate(stages, start=1):
+        approvers = stage.get("approvers") if isinstance(stage, dict) else None
+        if not isinstance(approvers, list) or not approvers:
+            errors.append(
+                ("action_approval_no_approver", f"Stage {order} needs an approver")
+            )
+            continue
+        if stage.get("mode", "any") not in ("any", "all"):
+            errors.append(
+                (
+                    "action_approval_bad_mode",
+                    f"Stage {order}: 'mode' must be 'any' or 'all'",
+                )
+            )
+        named = []
+        for entry in approvers:
+            if isinstance(entry, dict) and entry.get("from"):
+                if not _is_templated(entry["from"]):
+                    errors.append(
+                        (
+                            "action_approval_bad_source",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "{{path}} to a user, a team or an owner",
+                        )
+                    )
+                entry = entry.get("fallback")
+                if not fixed(entry):
+                    errors.append(
+                        (
+                            "action_approval_no_fallback",
+                            f"Stage {order}: an approver taken from the run needs a "
+                            "fallback, for when the value is empty",
+                        )
+                    )
+                    continue
+            elif fixed(entry):
+                named.append(str(entry.get("user") or entry.get("team")))
+            else:
+                errors.append(
+                    (
+                        "action_approval_no_approver",
+                        f"Stage {order}: an approver is one user or one team",
+                    )
+                )
+                continue
+            if not exists(entry):
+                errors.append(
+                    (
+                        "action_approval_unknown_approver",
+                        f"Stage {order}: an approver no longer exists",
+                    )
+                )
+        users = {str(e["user"]) for e in approvers if fixed(e) and e.get("user")}
+        if len(set(named)) < len(named) or (users & earlier and not reuse):
+            errors.append(
+                (
+                    "action_approval_duplicate_approver",
+                    f"Stage {order}: the same person is asked twice",
+                )
+            )
+        earlier |= users
+
+    objects = config.get("objects") or []
+    if not isinstance(objects, list) or not all(
+        isinstance(item, dict)
+        and item.get("type") in ValidationFlow.ITEM_TYPES
+        and item.get("id")
+        for item in objects
+    ):
+        errors.append(
+            (
+                "action_approval_bad_object",
+                "Each object to approve needs a type and an id",
+            )
+        )
+    days = config.get("deadline_days")
+    if days not in (None, "") and (
+        isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 3650
+    ):
+        errors.append(
+            ("action_approval_bad_deadline", "The deadline is a number of days")
+        )
+    return errors
+
+
 # Publish-time config validation, one entry per action type. A missing entry
 # means a graph publishes clean and fails on its first run, so
 # test_every_action_type_is_accounted_for holds this to ACTION_REGISTRY: a new
 # action either validates its config or says here that it has nothing to check.
 ACTION_CONFIG_VALIDATORS = {
+    "request_approval": validate_request_approval_config,
     "read_objects": validate_read_config,
     "create_object": validate_create_config,
     "upsert_objects": validate_upsert_objects_config,

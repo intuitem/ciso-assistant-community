@@ -62,7 +62,7 @@ Narrow the inbox with:
 | **Assignments** | A quick form response is ready for your input, or was sent back to you | The respondents |
 | **Approvals** | An audit assignment is submitted for review | The reviewers (the audit's authors if none are set) |
 | **Approvals** | A quick form response is submitted | The reviewers |
-| **Approvals** | A validation flow is created, or handed over to you while pending, and needs your approval | The approver |
+| **Approvals** | A validation flow is created, or handed over to you while pending, and needs your approval | The approvers of the current stage |
 | **Approvals** | A risk acceptance is submitted | The approver |
 | **Approvals** | A document revision is submitted for review | The document's reviewers |
 | **Updates** | An audit assignment is reviewed (approved, reopened for review, or changes requested) | The assignee |
@@ -249,7 +249,7 @@ When working on a **Requirement Assignment** inside an audit, notifications foll
 
 | Event                                 | Who is notified                                    |
 | ------------------------------------- | -------------------------------------------------- |
-| Validation flow created and submitted | Approver                                           |
+| Validation flow waiting on a stage    | Approvers of that stage                            |
 | Validation flow status changes        | Requester or approver, depending on the transition |
 
 ***

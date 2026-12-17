@@ -18,7 +18,11 @@ from core.models import (
     RequirementAssignment,
     Terminology,
 )
-from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
+from core.serializer_fields import (
+    FieldsRelatedField,
+    HashSlugRelatedField,
+    ValidationFlowsField,
+)
 from core.serializers import (
     CollectionMembershipMixin,
     AssignmentNotificationMixin,
@@ -467,16 +471,7 @@ class EntityAssessmentReadSerializer(CustomFieldsSerializerMixin, BaseModelSeria
     representatives = FieldsRelatedField(many=True)
     authors = FieldsRelatedField(many=True)
     reviewers = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     def get_completion(self, obj):
         """How far the third party has got: the respondent's number, not `review_progress`."""
@@ -1500,16 +1495,7 @@ class ContractReadSerializer(BaseModelSerializer):
     solutions = FieldsRelatedField(many=True)
     overarching_contract = FieldsRelatedField()
     filtering_labels = FieldsRelatedField(many=True)
-    validation_flows = FieldsRelatedField(
-        many=True,
-        fields=[
-            "id",
-            "ref_id",
-            "status",
-            {"approver": ["id", "email", "first_name", "last_name"]},
-        ],
-        source="validationflow_set",
-    )
+    validation_flows = ValidationFlowsField()
 
     class Meta:
         model = Contract

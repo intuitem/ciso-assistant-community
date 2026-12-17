@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.db import models, transaction
 from django.db.models import Q
-from django.db.models.signals import pre_delete
+from django.db.models.signals import post_delete, pre_delete
 from structlog import get_logger
 
 from core.storage_locks import lock_stored_name
@@ -108,3 +108,13 @@ def _connect_file_cleanup():
 
 
 _connect_file_cleanup()
+
+
+def connect_validation_flow_items():
+    """Deleting an object drops its links to validation flows, as a M2M would."""
+    from core.models import ValidationFlow, delete_validation_flow_items
+
+    for name in ValidationFlow.ITEM_TYPES:
+        post_delete.connect(
+            delete_validation_flow_items, sender=ValidationFlow.item_model(name)
+        )

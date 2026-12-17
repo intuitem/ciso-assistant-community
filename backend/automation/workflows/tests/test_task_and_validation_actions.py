@@ -200,7 +200,7 @@ class TestCreatingAValidationFlow:
         assert flow.approver == approver
         # The run's identity asked, the same one its reads and writes use.
         assert flow.requester == publisher_user()
-        assert list(flow.compliance_assessments.all()) == [audit]
+        assert list(flow.get_items("compliance_assessments")) == [audit]
         assert flow.validation_deadline == deadline
         assert flow.status == ValidationFlow.Status.SUBMITTED
         assert flow.ref_id.startswith("VAL.")

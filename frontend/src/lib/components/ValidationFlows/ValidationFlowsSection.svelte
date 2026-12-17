@@ -2,15 +2,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { formatActorName } from '#lib/utils/helpers.js';
 	import { m } from '#paraglide/messages.js';
-
-	interface Approver {
-		id: string;
-		email: string;
-		first_name?: string;
-		last_name?: string;
-	}
 
 	interface ValidationFlow {
 		id: string;
@@ -23,7 +15,7 @@
 			| 'expired'
 			| 'dropped'
 			| 'change_requested';
-		approver: Approver | null;
+		current_approvers?: string[];
 		request_notes?: string | null;
 		last_event_notes?: string | null;
 	}
@@ -83,11 +75,6 @@
 				return 'fa-question-circle text-surface-600-400';
 		}
 	}
-
-	// Get approver display name
-	function getApproverName(approver: ValidationFlow['approver']): string {
-		return formatActorName(approver) || m.undefined();
-	}
 </script>
 
 {#if validationFlows && validationFlows.length > 0}
@@ -131,7 +118,7 @@
 							<div class="text-sm text-surface-600-400">
 								<i class="fa-solid fa-user-check mr-1"></i>
 								<span class="font-medium">{m.approver()}:</span>
-								{getApproverName(validation_flow.approver)}
+								{validation_flow.current_approvers?.join(', ') || m.undefined()}
 							</div>
 							{#if validation_flow.request_notes}
 								<div class="text-sm text-surface-600-400 mt-1">

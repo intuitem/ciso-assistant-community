@@ -31,6 +31,7 @@ Each row shows the status, the run id, how it was triggered, the version, the ru
 | Status | Meaning |
 |---|---|
 | Active (spinner) | Executing, or waiting for an email to be delivered |
+| Active (person and clock) | Waiting for an approval. The row links to the request |
 | Completed | Every path finished |
 | Failed | A step failed, or the run hit its time limit |
 
@@ -39,6 +40,8 @@ Three buttons per run:
 - **Use as reference data.** Pins this run. The builder then shows real values from it everywhere: next to variables, in the Available data browser, in loop collection pickers and per-item chips. Pin a representative run before configuring downstream steps.
 - **Show on canvas.** Paints the run over the graph: green wires and checks on the visited path, a red ring on the failed step, `×N` on loops.
 - **Replay.** Animates the run step by step.
+
+A run waiting for an approval also has **Stop this run**: the run ends there and its request is withdrawn. It takes a role that can manage runs, such as Domain manager.
 
 ## The run log
 
@@ -59,13 +62,13 @@ The log is the first place to look when an expression renders empty or a Conditi
 
 ## Execution model
 
-A run executes its paths one step at a time, in order, inside the platform. One thing leaves that path: email. Sending is handed to the background worker, the step waits for the result, and a delivery failure fails the step like any other error.
+A run executes its paths one step at a time, in order, inside the platform. Two things leave that path: email and approvals. A [Request approval](actions.md#request-approval) step holds its path until people answer, for days if need be. Sending an email is handed to the background worker, the step waits for the result, and a delivery failure fails the step like any other error.
 
 A manual run usually finishes before the Runs panel refreshes. Scheduled and event runs start in the background worker, typically within a second of their trigger.
 
 ## Time limit
 
-The **Time limit** in the header caps a run's duration. Past it, the run is stopped, marked Failed, and its log ends with "Run exceeded its N s time limit". The check runs every minute and also applies to runs already in flight when you change the value. `0` means no limit.
+The **Time limit** in the header caps a run's duration. Past it, the run is stopped, marked Failed, and its log ends with "Run exceeded its N s time limit". The check runs every minute and also applies to runs already in flight when you change the value. `0` means no limit. Time spent waiting for an approval does not count.
 
 Runs stop by themselves after 5000 step executions, a safety net for loops that never return.
 

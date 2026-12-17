@@ -1,0 +1,289 @@
+"""Stages of a validation flow: who decides, in which order, and what a decision does."""
+
+import importlib
+from datetime import date, timedelta
+
+import pytest
+from django.apps import apps
+from rest_framework.test import APIClient
+
+from core.models import (
+    Asset,
+    FlowEvent,
+    StageApprover,
+    Team,
+    ValidationFlow,
+    ValidationStage,
+)
+from core.tasks import expire_validation_flows
+from core.utils import RoleCodename
+from global_settings.models import GlobalSettings
+from iam.models import Folder, Role, RoleAssignment, User
+from notifications.models import Notification
+
+pytestmark = pytest.mark.django_db
+URL = "/api/validation-flows/"
+
+
+@pytest.fixture
+def domain(db):
+    return Folder.objects.create(
+        parent_folder=Folder.get_root_folder(),
+        name="Stages",
+        content_type=Folder.ContentType.DOMAIN,
+    )
+
+
+@pytest.fixture
+def people(domain):
+    found = {}
+    for name in ("requester", "ann", "bob", "cat"):
+        user = User.objects.create_user(f"{name}@stages.test")
+        RoleAssignment.objects.create(
+            user=user,
+            role=Role.objects.get(name=RoleCodename.DOMAIN_MANAGER.value),
+            folder=Folder.get_root_folder(),
+            is_recursive=True,
+        ).perimeter_folders.add(
+            # Users live in the root folder: only there can one be picked.
+            Folder.get_root_folder() if name == "requester" else domain
+        )
+        found[name] = user
+    return found
+
+
+def api(user):
+    client = APIClient()
+    client.force_authenticate(user)
+    return client
+
+
+def create(people, domain, *stages, **extra):
+    """Stages are `(mode, *approvers)`."""
+    flow = ValidationFlow.objects.create(
+        folder=domain, requester=people["requester"], **extra
+    )
+    flow.set_stages(
+        [
+            {
+                "mode": mode,
+                "approvers": [
+                    {"team" if isinstance(a, Team) else "user": a} for a in approvers
+                ],
+            }
+            for mode, *approvers in stages
+        ]
+    )
+    return flow
+
+
+def act(user, flow, status, **extra):
+    return api(user).patch(
+        f"{URL}{flow.id}/", {"status": status, **extra}, format="json"
+    )
+
+
+def setting(**values):
+    row, _ = GlobalSettings.objects.get_or_create(name="general")
+    row.value = {**(row.value or {}), **values}
+    row.save()
+
+
+def stage_statuses(flow):
+    return list(flow.stages.values_list("status", flat=True))
+
+
+def test_stages_are_decided_in_order(people, domain):
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    assert act(people["bob"], flow, "accepted").status_code == 403
+
+    assert act(people["ann"], flow, "accepted").json()["status"] == "submitted"
+    flow.refresh_from_db()
+    assert flow.approver == people["bob"]
+    assert stage_statuses(flow) == ["accepted", "active"]
+
+    assert act(people["bob"], flow, "accepted").json()["status"] == "accepted"
+    assert list(
+        flow.events.order_by("created_at").values_list("event_type", "stage__order")
+    ) == [("approved", 1), ("accepted", 2)]
+
+
+def test_all_needs_everyone_and_one_rejection_is_enough(people, domain):
+    flow = create(people, domain, ("all", people["ann"], people["bob"]))
+    act(people["ann"], flow, "accepted")
+    flow.refresh_from_db()
+    assert flow.status == "submitted"
+    assert act(people["ann"], flow, "accepted").status_code == 403
+    act(people["bob"], flow, "rejected")
+    flow.refresh_from_db()
+    assert flow.status == "rejected"
+    assert stage_statuses(flow) == ["rejected"]
+
+
+def test_any_member_answers_for_a_team(people, domain):
+    team = Team.objects.create(name="Reviewers", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    flow = create(people, domain, ("any", team))
+    detail = api(people["bob"]).get(f"{URL}{flow.id}/").json()
+    assert detail["can_decide"] and detail["approval_blocked_reason"] is None
+    assert not api(people["cat"]).get(f"{URL}{flow.id}/").json()["can_decide"]
+
+    assert act(people["bob"], flow, "accepted").json()["status"] == "accepted"
+    row = StageApprover.objects.get(stage__validation_flow=flow)
+    assert (row.team, row.decided_by) == (team, people["bob"])
+
+
+def test_requester_cannot_approve_through_a_team(people, domain):
+    team = Team.objects.create(name="Mixed", folder=domain, leader=people["requester"])
+    flow = create(people, domain, ("any", team))
+    res = act(people["requester"], flow, "accepted")
+    assert res.status_code == 403
+    assert "validationSelfApprovalNotAllowed" in str(res.json())
+    setting(allow_self_validation=True)
+    assert act(people["requester"], flow, "accepted").status_code == 200
+
+
+def test_same_person_on_two_stages_follows_the_setting(people, domain):
+    team = Team.objects.create(name="Second", folder=domain, leader=people["ann"])
+    flow = create(people, domain, ("any", people["ann"]), ("any", team))
+    act(people["ann"], flow, "accepted")
+    res = act(people["ann"], flow, "accepted")
+    assert res.status_code == 403
+    assert "validationAlreadyApprovedEarlierStage" in str(res.json())
+
+    ann = {"approvers": [{"user": str(people["ann"].id)}]}
+    body = {"folder": str(domain.id), "stages": [ann, ann]}
+    client = api(people["requester"])
+    assert client.post(URL, body, format="json").status_code == 400
+    setting(allow_same_validation_approver=True)
+    assert client.post(URL, body, format="json").status_code == 201
+    assert act(people["ann"], flow, "accepted").json()["status"] == "accepted"
+
+
+def test_resubmitting_restarts_at_the_first_stage(people, domain):
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    act(people["ann"], flow, "accepted")
+    act(people["bob"], flow, "change_requested")
+    flow.refresh_from_db()
+    assert stage_statuses(flow) == ["accepted", "change_requested"]
+    assert act(people["requester"], flow, "submitted").status_code == 200
+    flow.refresh_from_db()
+    assert stage_statuses(flow) == ["active", "pending"]
+    assert flow.approver == people["ann"]
+    assert not StageApprover.objects.exclude(decision="pending").exists()
+    assert flow.events.filter(event_type="approved").exists()
+
+
+def test_approving_needs_access_to_the_linked_objects(people, domain):
+    hidden = Asset.objects.create(
+        name="Hidden",
+        folder=Folder.objects.create(
+            parent_folder=Folder.get_root_folder(),
+            name="Elsewhere",
+            content_type=Folder.ContentType.DOMAIN,
+        ),
+    )
+    flow = create(people, domain, ("any", people["ann"]))
+    flow.set_items("assets", [hidden])
+    detail = api(people["ann"]).get(f"{URL}{flow.id}/").json()
+    assert detail["approval_blocked_reason"] == "validationApproverCannotViewObjects"
+    assert act(people["ann"], flow, "accepted").status_code == 403
+
+    # The picker warns, but only about objects the person asking can view.
+    body = {"users": [str(people["ann"].id)], "assets": [str(hidden.id)]}
+    for name, expected in (("requester", ["ann@stages.test"]), ("ann", [])):
+        res = api(people[name]).post(f"{URL}check-approvers/", body, format="json")
+        assert res.json() == {"without_access": expected}
+    assert act(people["ann"], flow, "rejected").status_code == 200
+
+
+def test_stages_lock_once_someone_decided(people, domain):
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    stages = [{"approvers": [{"user": str(people["cat"].id)}]}]
+    url = f"{URL}{flow.id}/"
+    # Nobody decides and picks the deciders in one request.
+    own = [{"approvers": [{"user": str(people["ann"].id)}]}]
+    assert act(people["ann"], flow, "accepted", stages=own).status_code == 400
+    act(people["ann"], flow, "accepted")
+    client = api(people["requester"])
+    assert client.patch(url, {"stages": stages}, format="json").status_code == 400
+    res = client.patch(url, {"approver": str(people["cat"].id)}, format="json")
+    assert res.status_code == 400
+    assert flow.stages.count() == 2
+
+
+def test_queues_and_approver_filter_follow_the_stages(people, domain):
+    team = Team.objects.create(name="Queue", folder=domain, leader=people["bob"])
+    flow = create(people, domain, ("any", people["ann"]), ("any", team))
+
+    def received(name):
+        counts = api(people[name]).get(f"{URL}inbox_counts/").json()
+        listed = api(people[name]).get(f"{URL}?scope=received").json()["count"]
+        assert counts["received"] == listed
+        return listed
+
+    assert (received("ann"), received("bob")) == (1, 0)
+    act(people["ann"], flow, "accepted")
+    assert (received("ann"), received("bob")) == (0, 1)
+    row = api(people["bob"]).get(f"{URL}?scope=received").json()["results"][0]
+    assert row["current_approvers"] == ["Queue"]
+    listed = api(people["ann"]).get(f"{URL}?approver={people['bob'].id}").json()
+    assert listed["count"] == 1
+
+
+def test_only_deadlines_set_after_the_upgrade_expire(people, domain):
+    yesterday = date.today() - timedelta(days=1)
+    due, old, today = (
+        create(people, domain, ("any", people["ann"]), validation_deadline=deadline)
+        for deadline in (yesterday, yesterday, date.today())
+    )
+    ValidationFlow.objects.filter(pk=old.pk).update(expires_at_deadline=False)
+    Notification.objects.create(
+        recipient=people["ann"], type="validation_flow_created", target=due
+    )
+    expire_validation_flows.call_local()
+    for flow, status in ((due, "expired"), (old, "submitted"), (today, "submitted")):
+        flow.refresh_from_db()
+        assert flow.status == status
+    assert stage_statuses(due) == ["skipped"]
+    assert due.events.get().event_actor is None
+    assert not Notification.objects.filter(recipient=people["ann"]).exists()
+
+    new_deadline = {"validation_deadline": str(date.today() - timedelta(days=2))}
+    api(people["requester"]).patch(f"{URL}{old.id}/", new_deadline, format="json")
+    old.refresh_from_db()
+    assert old.expires_at_deadline
+
+
+def test_migration_gives_existing_flows_one_stage(people, domain):
+    flows = {}
+    for status in ValidationFlow.Status.values:
+        flow = ValidationFlow.objects.create(
+            folder=domain, requester=people["requester"], approver=people["ann"]
+        )
+        FlowEvent.objects.create(
+            validation_flow=flow,
+            event_type=status,
+            event_actor=people["ann"],
+            folder=domain,
+        )
+        ValidationFlow.objects.filter(pk=flow.pk).update(
+            status=status, validation_deadline=date(2020, 1, 1)
+        )
+        flows[status] = flow
+    ValidationStage.objects.all().delete()
+    importlib.import_module("core.migrations.0215_validation_stages").create_stages(
+        apps, None
+    )
+    for status, flow in flows.items():
+        flow.refresh_from_db()
+        row = StageApprover.objects.get(stage__validation_flow=flow)
+        assert row.user == people["ann"]
+        assert flow.events.get().stage == row.stage
+        assert flow.expires_at_deadline == (
+            status not in ("submitted", "change_requested")
+        )
+    accepted = StageApprover.objects.get(stage__validation_flow=flows["accepted"])
+    assert (accepted.decision, accepted.decided_by) == ("approved", people["ann"])
+    assert act(people["ann"], flows["submitted"], "accepted").status_code == 200
+    assert act(people["ann"], flows["accepted"], "revoked").status_code == 200

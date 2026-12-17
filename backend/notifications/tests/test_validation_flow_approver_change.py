@@ -134,7 +134,7 @@ def test_queued_request_goes_to_the_approver_current_at_run_time(
     from core.tasks import send_validation_flow_created_notification
 
     stale = ValidationFlow.objects.get(pk=flow.pk)
-    ValidationFlow.objects.filter(pk=flow.pk).update(approver=new_approver)
+    flow.set_stages([{"approvers": [{"user": new_approver}]}])
     with (
         patch("core.tasks.check_email_configuration", return_value=False),
         patch("core.tasks.notify") as notify,

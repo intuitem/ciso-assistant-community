@@ -89,6 +89,7 @@ GENERAL_SETTINGS_KEYS = [
     "daily_rate",
     "mapping_max_depth",
     "allow_self_validation",
+    "allow_same_validation_approver",
     "evidence_four_eyes",
     "auto_lock_overdue_assessments",
     "auto_ref_id",

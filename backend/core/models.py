@@ -17,6 +17,7 @@ from typing import Self, Union, List, Optional, Literal, Tuple, Final, Iterable
 import statistics
 
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.prefetch import GenericPrefetch
 from django.utils import timezone
 from icecream import ic
 from auditlog.registry import auditlog
@@ -14159,69 +14160,40 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         DROPPED = "dropped", "Dropped"
         CHANGE_REQUESTED = "change_requested", "Change requested"
 
-    compliance_assessments = models.ManyToManyField(
-        ComplianceAssessment,
-        blank=True,
-    )
-    risk_assessments = models.ManyToManyField(
-        RiskAssessment,
-        blank=True,
-    )
-    business_impact_analysis = models.ManyToManyField(
-        "resilience.BusinessImpactAnalysis",
-        blank=True,
-    )
-    crq_studies = models.ManyToManyField(
-        "crq.QuantitativeRiskStudy",
-        blank=True,
+    class Origin(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        WORKFLOW = "workflow", "Workflow"
+
+    # What a flow can ask approval for: API name -> model.
+    ITEM_TYPES = {
+        "compliance_assessments": "core.ComplianceAssessment",
+        "risk_assessments": "core.RiskAssessment",
+        "business_impact_analysis": "resilience.BusinessImpactAnalysis",
+        "crq_studies": "crq.QuantitativeRiskStudy",
+        "ebios_studies": "ebios_rm.EbiosRMStudy",
+        "entity_assessments": "tprm.EntityAssessment",
+        "findings_assessments": "core.FindingsAssessment",
+        "evidences": "core.Evidence",
+        "security_exceptions": "core.SecurityException",
+        "policies": "core.Policy",
+        "processings": "privacy.Processing",
+        "accreditations": "pmbok.Accreditation",
+        "contracts": "tprm.Contract",
+        "requirement_assessments": "core.RequirementAssessment",
+        "risk_scenarios": "core.RiskScenario",
+        "applied_controls": "core.AppliedControl",
+        "assets": "core.Asset",
+        "findings": "core.Finding",
+        "vulnerabilities": "core.Vulnerability",
+    }
+    # Types locked when the flow is accepted.
+    LOCKED_ON_ACCEPT = (
+        "compliance_assessments",
+        "risk_assessments",
+        "business_impact_analysis",
+        "findings_assessments",
     )
 
-    ebios_studies = models.ManyToManyField(
-        "ebios_rm.EbiosRMStudy",
-        blank=True,
-    )
-    entity_assessments = models.ManyToManyField(
-        "tprm.EntityAssessment",
-        blank=True,
-    )
-    findings_assessments = models.ManyToManyField(
-        FindingsAssessment,
-        blank=True,
-    )
-    evidences = models.ManyToManyField(
-        Evidence,
-        blank=True,
-    )
-    security_exceptions = models.ManyToManyField(
-        SecurityException,
-        blank=True,
-    )
-
-    policies = models.ManyToManyField(
-        Policy,
-        blank=True,
-    )
-    processings = models.ManyToManyField(
-        "privacy.Processing",
-        blank=True,
-    )
-    accreditations = models.ManyToManyField(
-        "pmbok.Accreditation",
-        blank=True,
-    )
-    contracts = models.ManyToManyField(
-        "tprm.Contract",
-        blank=True,
-    )
-    # per-requirement and per-risk sign-off, not only per assessment
-    requirement_assessments = models.ManyToManyField(
-        "core.RequirementAssessment",
-        blank=True,
-    )
-    risk_scenarios = models.ManyToManyField(
-        "core.RiskScenario",
-        blank=True,
-    )
     request_notes = models.TextField(null=True, blank=True)
     requester = models.ForeignKey(
         User,
@@ -14255,12 +14227,35 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         blank=True,
         verbose_name=_("Validation deadline"),
     )
+    # Off for flows that were already overdue when expiry was introduced.
+    expires_at_deadline = models.BooleanField(default=True, editable=False)
+    # Set by the workflow engine only: closing the flow resumes `workflow_token`.
+    origin = models.CharField(
+        choices=Origin.choices, default=Origin.MANUAL, max_length=20, editable=False
+    )
+    workflow_token = models.ForeignKey(
+        "automation.WorkflowToken",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="validation_flows",
+    )
+    lock_on_accept = models.BooleanField(default=True, editable=False)
 
     class Meta:
         verbose_name = "Validation flow"
         verbose_name_plural = "Validation flows"
 
     def save(self, *args, **kwargs):
+        """Every flow has at least one stage, made from `approver` by default."""
+        adding = self._state.adding
+        with transaction.atomic():
+            self._save_with_ref_id(*args, **kwargs)
+            if adding:
+                self.set_stages([{"approvers": [{"user": self.approver}]}])
+
+    def _save_with_ref_id(self, *args, **kwargs):
         from django.db import IntegrityError, transaction
 
         if not self.ref_id:
@@ -14291,31 +14286,91 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             suffix = 0
         return f"VAL.{suffix + 1:06d}"
 
+    @classmethod
+    def item_model(cls, name):
+        return apps.get_model(cls.ITEM_TYPES[name])
+
+    @classmethod
+    def item_queryset(cls, name):
+        queryset = cls.item_model(name).objects.all()
+        # Policies are applied controls too, and have a type of their own.
+        if name == "applied_controls":
+            queryset = queryset.exclude(category="policy")
+        return queryset
+
+    @classmethod
+    def items_prefetch(cls):
+        """The linked objects in one query per type present, for `linked_objects`."""
+        querysets = {}
+        for name in cls.ITEM_TYPES:
+            model = cls.item_model(name)._meta.concrete_model
+            relations = [
+                relation
+                for relation, field in (
+                    ("perimeter__folder", "perimeter"),
+                    ("folder", "folder"),
+                    ("requirement", "requirement"),
+                )
+                if field in {f.name for f in model._meta.fields}
+            ]
+            querysets[model] = model.objects.select_related(*relations)
+        return models.Prefetch(
+            "items",
+            queryset=ValidationFlowItem.objects.prefetch_related(
+                GenericPrefetch("item", list(querysets.values()))
+            ),
+        )
+
+    @property
+    def linked_objects(self) -> dict[str, list]:
+        """Linked objects by type, every type present. Reads the prefetch cache."""
+        names = {
+            self.item_model(name)._meta.label: name
+            for name in self.ITEM_TYPES
+            if name != "policies"
+        }
+        linked = {name: [] for name in self.ITEM_TYPES}
+        for link in self.items.all():
+            if (obj := link.item) is None:
+                continue
+            name = names[obj._meta.concrete_model._meta.label]
+            if name == "applied_controls" and obj.category == "policy":
+                name = "policies"
+            linked[name].append(obj)
+        return linked
+
     @property
     def linked_models(self) -> list[str]:
         """Return list of model types that have linked objects"""
-        linked = []
-        model_fields = [
-            "compliance_assessments",
-            "risk_assessments",
-            "business_impact_analysis",
-            "crq_studies",
-            "ebios_studies",
-            "entity_assessments",
-            "findings_assessments",
-            "evidences",
-            "security_exceptions",
-            "policies",
-            "processings",
-            "accreditations",
-            "contracts",
-            "requirement_assessments",
-            "risk_scenarios",
-        ]
-        for field in model_fields:
-            if getattr(self, field).exists():
-                linked.append(field)
-        return linked
+        return [name for name, objects in self.linked_objects.items() if objects]
+
+    def get_items(self, name):
+        queryset = self.item_queryset(name)
+        return queryset.filter(
+            pk__in=self.items.filter(
+                content_type=ContentType.objects.get_for_model(queryset.model)
+            ).values("object_id")
+        )
+
+    def set_items(self, name, objects):
+        content_type = ContentType.objects.get_for_model(self.item_model(name))
+        new = {obj.pk for obj in objects}
+        current = set(self.get_items(name).values_list("pk", flat=True))
+        for link in self.items.filter(
+            content_type=content_type, object_id__in=current - new
+        ):
+            link.delete()
+        for pk in new - current:
+            ValidationFlowItem.objects.get_or_create(
+                validation_flow=self, content_type=content_type, object_id=pk
+            )
+
+    @classmethod
+    def containing(cls, obj):
+        return cls.objects.filter(
+            items__content_type=ContentType.objects.get_for_model(obj),
+            items__object_id=obj.pk,
+        )
 
     @property
     def last_event(self):
@@ -14334,6 +14389,290 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         # rows may not have one.
         return self.ref_id or ""
 
+    # Stages
+
+    @property
+    def current_stage(self):
+        return self.stages.filter(status=ValidationStage.Status.ACTIVE).first()
+
+    def set_stages(self, stages: list[dict]) -> None:
+        """Replace the stages: `[{"name", "mode", "approvers": [{"user"} | {"team"}]}]`."""
+        self.stages.all().delete()
+        for order, spec in enumerate(stages, start=1):
+            stage = ValidationStage.objects.create(
+                validation_flow=self,
+                order=order,
+                name=spec.get("name") or "",
+                mode=spec.get("mode") or ValidationStage.Mode.ANY,
+            )
+            for approver in spec["approvers"]:
+                if approver.get("user") or approver.get("team"):
+                    StageApprover.objects.create(
+                        stage=stage,
+                        user=approver.get("user"),
+                        team=approver.get("team"),
+                    )
+        self.restart_stages()
+
+    def restart_stages(self) -> None:
+        """Back to the first stage, with nothing decided. The events keep the history."""
+        StageApprover.objects.filter(stage__validation_flow=self).update(
+            decision=StageApprover.Decision.PENDING, decided_by=None, decided_at=None
+        )
+        self.stages.update(status=ValidationStage.Status.PENDING)
+        self._activate(self.stages.first())
+
+    def _activate(self, stage) -> None:
+        stage.status = ValidationStage.Status.ACTIVE
+        stage.save(update_fields=["status", "updated_at"])
+        # `approver` mirrors the active stage when one user decides it.
+        approvers = list(stage.approvers.all())
+        self.approver = approvers[0].user if len(approvers) == 1 else None
+        type(self).objects.filter(pk=self.pk).update(approver=self.approver)
+
+    def record_decision(self, stage, rows, user, decision) -> str:
+        """Record `user`'s answer on `stage`. Returns the resulting flow status."""
+        rows.update(decision=decision, decided_by=user, decided_at=timezone.now())
+        if decision == StageApprover.Decision.APPROVED:
+            if (
+                stage.mode == ValidationStage.Mode.ALL
+                and stage.approvers.exclude(decision=decision).exists()
+            ):
+                return self.Status.SUBMITTED
+            self.close_stage(ValidationStage.Status.ACCEPTED)
+            if following := self.stages.filter(order__gt=stage.order).first():
+                self._activate(following)
+                return self.Status.SUBMITTED
+            return self.Status.ACCEPTED
+        self.close_stage(decision)
+        return self.Status(decision)
+
+    def close_stage(self, status) -> None:
+        self.stages.filter(status=ValidationStage.Status.ACTIVE).update(status=status)
+
+    @classmethod
+    def open_filter(cls) -> Q:
+        """Flows someone can still act on. A run that gets `change_requested` moves
+        on, so nobody can resubmit that flow."""
+        return Q(status=cls.Status.SUBMITTED) | Q(
+            status=cls.Status.CHANGE_REQUESTED, origin=cls.Origin.MANUAL
+        )
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == self.Status.SUBMITTED or (
+            self.status == self.Status.CHANGE_REQUESTED
+            and self.origin == self.Origin.MANUAL
+        )
+
+    def close_unanswered(self, status) -> None:
+        """Close an open flow nobody decided: expired, or withdrawn by its run."""
+        from notifications.models import Notification
+
+        asked = self.awaiting_emails()
+        stage = self.current_stage
+        self.close_stage(ValidationStage.Status.SKIPPED)
+        self.status = status
+        self.save(update_fields=["status", "updated_at"])
+        FlowEvent.objects.create(
+            validation_flow=self, event_type=status, stage=stage, folder=self.folder
+        )
+        Notification.objects.filter(
+            recipient__email__in=asked,
+            type="validation_flow_created",
+            object_id=self.id,
+        ).delete()
+
+    def decider_emails(self) -> list[str]:
+        """Approvers of the last stage: who a closed flow still concerns."""
+        stage = self.stages.last()
+        rows = stage.approvers.select_related("user", "team") if stage else []
+        return list(dict.fromkeys(email for row in rows for email in row.get_emails()))
+
+    def approval_blocked_reason(self, user, stage, viewable_ids) -> str | None:
+        """Why `user`, an approver of `stage`, cannot approve. Rejecting and asking for
+        changes stay possible. `viewable_ids` gives the ids they can view for a model."""
+        from global_settings.utils import general_setting_is_enabled
+
+        for name, objects in self.linked_objects.items():
+            if not objects:
+                continue
+            model = self.item_model(name)
+            visible = set(
+                model.objects.filter(
+                    pk__in=viewable_ids(model),
+                )
+                .filter(pk__in=[obj.pk for obj in objects])
+                .values_list("pk", flat=True)
+            )
+            if any(obj.pk not in visible for obj in objects):
+                return "validationApproverCannotViewObjects"
+
+        rows = list(stage.approvers.all())
+        if (
+            self.requester_id == user.pk
+            and (
+                self.origin == self.Origin.WORKFLOW
+                or not any(row.user_id == user.pk for row in rows)
+            )
+            and not general_setting_is_enabled("allow_self_validation")
+        ):
+            return "validationSelfApprovalNotAllowed"
+
+        if not general_setting_is_enabled("allow_same_validation_approver"):
+            for earlier in self.stages.all():
+                if earlier.order < stage.order and any(
+                    row.decided_by_id == user.pk for row in earlier.approvers.all()
+                ):
+                    return "validationAlreadyApprovedEarlierStage"
+        return None
+
+    @property
+    def current_approvers(self) -> list[str]:
+        """Who decides the active stage, or decided last. Reads the prefetch cache."""
+        stages = list(self.stages.all())
+        active = [s for s in stages if s.status == ValidationStage.Status.ACTIVE]
+        return [
+            str(row)
+            for stage in (active or stages[-1:])
+            for row in stage.approvers.all()
+        ]
+
+    def awaiting_emails(self) -> list[str]:
+        """Who is asked to decide now."""
+        if self.status != self.Status.SUBMITTED or not (stage := self.current_stage):
+            return []
+        rows = stage.approvers.filter(decision=StageApprover.Decision.PENDING)
+        return list(
+            dict.fromkeys(
+                email
+                for row in rows.select_related("user", "team")
+                for email in row.get_emails()
+            )
+        )
+
+
+class ValidationFlowItem(AbstractBaseModel):
+    validation_flow = models.ForeignKey(
+        ValidationFlow, on_delete=models.CASCADE, related_name="items"
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.UUIDField()
+    item = GenericForeignKey("content_type", "object_id")
+
+    IAM_SCOPE_FIELD = "validation_flow"
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["validation_flow", "content_type", "object_id"],
+                name="unique_validation_flow_item",
+            )
+        ]
+        indexes = [models.Index(fields=["content_type", "object_id"])]
+
+
+def delete_validation_flow_items(sender, instance, **kwargs):
+    ValidationFlowItem.objects.filter(
+        content_type=ContentType.objects.get_for_model(sender),
+        object_id=instance.pk,
+    ).delete()
+
+
+class ValidationStage(AbstractBaseModel):
+    """One step of a validation flow. Stages are decided in order."""
+
+    IAM_SCOPE_FIELD = "validation_flow"
+
+    class Mode(models.TextChoices):
+        ANY = "any", "Any approver"
+        ALL = "all", "All approvers"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACTIVE = "active", "Active"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+        CHANGE_REQUESTED = "change_requested", "Change requested"
+        SKIPPED = "skipped", "Skipped"
+
+    validation_flow = models.ForeignKey(
+        ValidationFlow, on_delete=models.CASCADE, related_name="stages"
+    )
+    order = models.PositiveSmallIntegerField(default=1)
+    name = models.CharField(max_length=200, blank=True, default="")
+    mode = models.CharField(choices=Mode.choices, default=Mode.ANY, max_length=10)
+    status = models.CharField(
+        choices=Status.choices, default=Status.PENDING, max_length=20
+    )
+
+    class Meta:
+        ordering = ["order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["validation_flow", "order"],
+                name="unique_validation_stage_order",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.name or str(self.order)
+
+
+class StageApprover(AbstractBaseModel):
+    """A user or a team asked to decide a stage. Any member answers for a team."""
+
+    IAM_SCOPE_FIELD = "stage"
+
+    class Decision(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        CHANGE_REQUESTED = "change_requested", "Change requested"
+
+    stage = models.ForeignKey(
+        ValidationStage, on_delete=models.CASCADE, related_name="approvers"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    team = models.ForeignKey(
+        "core.Team", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decision = models.CharField(
+        choices=Decision.choices, default=Decision.PENDING, max_length=20
+    )
+    decided_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        constraints = [
+            # Both are empty once the user or team is deleted.
+            models.CheckConstraint(
+                condition=Q(user__isnull=True) | Q(team__isnull=True),
+                name="stage_approver_user_or_team",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return str(self.user or self.team or "--")
+
+    @staticmethod
+    def seats_of(user) -> Q:
+        """Rows `user` can answer: their own, and those of their teams."""
+        teams = Team.objects.filter(
+            Q(leader=user) | Q(deputies=user) | Q(members=user)
+        ).values("pk")
+        return Q(user=user) | Q(team__in=teams)
+
+    def get_emails(self) -> list[str]:
+        if self.team:
+            return self.team.get_emails()
+        return [self.user.email] if self.user and self.user.email else []
+
 
 class FlowEvent(AbstractBaseModel, FolderMixin):
     validation_flow = models.ForeignKey(
@@ -14341,6 +14680,9 @@ class FlowEvent(AbstractBaseModel, FolderMixin):
         on_delete=models.CASCADE,
         related_name="events",
         verbose_name=_("Validation flow"),
+    )
+    stage = models.ForeignKey(
+        ValidationStage, on_delete=models.SET_NULL, null=True, blank=True
     )
     event_type = models.CharField(
         max_length=50,
@@ -14399,6 +14741,11 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         help_text="The members of the team",
     )
     team_email = models.EmailField(verbose_name="Team Email", blank=True, null=True)
+
+    def get_users(self):
+        return User.objects.filter(
+            Q(led_teams=self) | Q(deputy_teams=self) | Q(teams=self)
+        ).distinct()
 
     def get_emails(self) -> list[str]:
         emails = []
@@ -14885,25 +15232,10 @@ auditlog.register(
     m2m_fields={"members", "deputies"},
     exclude_fields=common_exclude,
 )
-auditlog.register(
-    ValidationFlow,
-    m2m_fields={
-        "compliance_assessments",
-        "risk_assessments",
-        "business_impact_analysis",
-        "crq_studies",
-        "ebios_studies",
-        "entity_assessments",
-        "findings_assessments",
-        "evidences",
-        "security_exceptions",
-        "policies",
-        "processings",
-        "requirement_assessments",
-        "risk_scenarios",
-    },
-    exclude_fields=common_exclude,
-)
+auditlog.register(ValidationFlow, exclude_fields=common_exclude)
+auditlog.register(ValidationFlowItem, exclude_fields=common_exclude)
+auditlog.register(ValidationStage, exclude_fields=common_exclude)
+auditlog.register(StageApprover, exclude_fields=common_exclude)
 auditlog.register(StoredLibrary, exclude_fields=common_exclude)
 auditlog.register(LoadedLibrary, exclude_fields=common_exclude)
 auditlog.register(RiskMatrix, exclude_fields=common_exclude)

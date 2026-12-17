@@ -39,6 +39,21 @@ Quick reference: [cheat sheet](cheat-sheet.md).
 | A path from the loop's `each` port leaves the body without returning to the loop | Everything reachable from `each` must return to the loop |
 | A loop body step branches into parallel paths | Parallel fan-out inside a body is not supported. Use a Condition to choose a single path |
 
+## Approvals
+
+| Message | Fix |
+|---|---|
+| Edges leaving an approval must use one of its exits | Reconnect from Approved, Rejected, Changes requested or Expired. Usually an imported file |
+| Inside a loop, every exit of an approval must lead back to the loop | Connect all four outputs so that each returns to the loop |
+| An approval needs at least one stage | Add a stage |
+| Stage N needs an approver | Pick a user or a team |
+| Stage N: an approver taken from the run needs a `{{path}}` | Point it at a user, a team or an owner, for example `{{nodes.read_control.object.owner}}` |
+| Stage N: an approver taken from the run needs a fallback | Pick who to ask when the value is empty |
+| Stage N: an approver no longer exists | Pick someone else |
+| Stage N: the same person is asked twice | Remove one, or turn on **Allow the same approver on several stages** if they are on different stages |
+| Each object to approve needs a type and an id | Fill both, or remove the line |
+| The deadline is a number of days | Use a whole number of days, or leave it empty |
+
 ## Triggers
 
 | Message | Fix |

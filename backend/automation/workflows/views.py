@@ -758,9 +758,11 @@ class WorkflowInstanceViewSet(WorkflowsFeatureGate, BaseModelViewSet):
         queryset = super().get_queryset()
         if queryset is None:
             return queryset
-        active_tokens = WorkflowToken.objects.filter(
-            status__in=ACTIVE_TOKEN_STATUSES
-        ).select_related("current_node")
+        active_tokens = (
+            WorkflowToken.objects.filter(status__in=ACTIVE_TOKEN_STATUSES)
+            .select_related("current_node")
+            .prefetch_related("validation_flows")
+        )
         queryset = queryset.select_related(
             "version__run_as", "initiated_by", "workflow", "folder"
         ).prefetch_related(

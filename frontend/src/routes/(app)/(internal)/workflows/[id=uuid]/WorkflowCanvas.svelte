@@ -24,7 +24,7 @@
 	import { computeLayout } from './graph-layout';
 	import { buildOpsUrl } from './ops';
 	import { STATUS_BADGE } from './builder-constants';
-	import { EDGE_STYLE, EDGE_MARKER, NODE_TYPE_LABELS } from './node-visuals';
+	import { EDGE_STYLE, EDGE_MARKER, PORT_IDS, flowNodeType, nodeLabel } from './node-visuals';
 
 	import Palette from './Palette.svelte';
 	import Inspector from './Inspector.svelte';
@@ -37,7 +37,7 @@
 	import ConditionNode from './nodes/ConditionNode.svelte';
 	import TerminalNode from './nodes/TerminalNode.svelte';
 	import TriggerNode, { TRIGGER_ICONS } from './nodes/TriggerNode.svelte';
-	import LoopNode from './nodes/LoopNode.svelte';
+	import PortsNode from './nodes/PortsNode.svelte';
 	import WorkflowEdge from './edges/WorkflowEdge.svelte';
 
 	interface Props {
@@ -106,7 +106,7 @@
 		condition: ConditionNode,
 		terminal: TerminalNode,
 		trigger: TriggerNode,
-		loop: LoopNode
+		ports: PortsNode
 	};
 
 	// One geometry-aware edge everywhere (bezier forward, step detour when the
@@ -145,6 +145,10 @@
 						return config.email || type;
 					case 'manage_group_membership':
 						return `${config.operation ?? 'add'} ${config.builtin_group ?? ''}`.trim();
+					case 'request_approval':
+						return config.stages?.length > 1
+							? m.approvalStageCount({ count: String(config.stages.length) })
+							: null;
 					case 'ai_extract': {
 						const fields = Object.keys(config.schema?.properties ?? {});
 						return fields.length ? `${type} · ${fields.join(', ')}` : type;
@@ -187,7 +191,7 @@
 	function visualData(domain: any, error: string | null = null) {
 		return {
 			nodeType: domain.type,
-			label: domain.label || NODE_TYPE_LABELS[domain.type]?.() || domain.type,
+			label: nodeLabel(domain),
 			meta: nodeMeta(domain),
 			branches: domain.type === 'condition' ? conditionBranchVisuals(domain) : undefined,
 			triggerType:
@@ -259,12 +263,7 @@
 				: { x: 120 + index * 220, y: 220 };
 		return {
 			id: domain.id,
-			type:
-				domain.type === 'end'
-					? 'terminal'
-					: ['trigger', 'condition', 'loop'].includes(domain.type)
-						? domain.type
-						: 'step',
+			type: flowNodeType(domain),
 			position,
 			draggable: !readonly,
 			deletable: !readonly,
@@ -1413,7 +1412,8 @@
 		return {
 			id: crypto.randomUUID(),
 			type,
-			label: '',
+			// Named from the start: later steps and the approvers refer to it.
+			label: actionType === 'request_approval' ? m.requestApproval() : '',
 			task_template: null,
 			subprocess_workflow: null,
 			// Discriminator only; the inspector fills the shape on selection.
@@ -1510,12 +1510,12 @@
 		if (!source || !target) return false;
 		if (source.data.nodeType === 'end' || target.data.nodeType === 'trigger') return false;
 		// A condition-node port IS a branch: at most one wire per branch. Loop
-		// ports ('each'/'done') take any number of wires.
+		// and approval ports take any number of wires.
 		const handle = connection.sourceHandle ?? null;
-		const isLoopPort = handle === 'each' || handle === 'done';
+		const isFixedPort = PORT_IDS.has(handle ?? '');
 		if (
 			handle &&
-			!isLoopPort &&
+			!isFixedPort &&
 			edges.some((e) => (e.data?.domain as any)?.source_branch === handle)
 		)
 			return false;
@@ -1535,17 +1535,17 @@
 
 	function handleConnect(connection: Connection) {
 		// The source handle id on a condition node IS the branch id being wired;
-		// on a loop node it is the 'each'/'done' port; plain nodes have none.
+		// on a loop or an approval it is a fixed port; plain nodes have none.
 		const handle = connection.sourceHandle ?? null;
-		const isLoopPort = handle === 'each' || handle === 'done';
-		const sourceBranch = isLoopPort ? null : handle;
+		const isFixedPort = PORT_IDS.has(handle ?? '');
+		const sourceBranch = isFixedPort ? null : handle;
 
 		const domain = {
 			id: crypto.randomUUID(),
 			source: connection.source,
 			target: connection.target,
 			source_branch: sourceBranch,
-			source_port: isLoopPort ? handle : '',
+			source_port: isFixedPort ? handle : '',
 			label: ''
 		};
 		// SvelteFlow already appended a default edge for this connection; replace

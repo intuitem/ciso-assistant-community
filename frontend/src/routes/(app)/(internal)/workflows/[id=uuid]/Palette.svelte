@@ -54,6 +54,14 @@
 		{ type: 'loop', icon: 'fa-rotate', label: m.workflowNodeLoop() },
 		{ type: 'end', icon: 'fa-circle-stop', label: m.workflowNodeEnd() }
 	]);
+	const HUMAN_ITEMS = $derived<PaletteItem[]>([
+		{
+			type: 'action',
+			actionType: 'request_approval',
+			icon: 'fa-user-check',
+			label: m.requestApproval()
+		}
+	]);
 	// `featureflags` is the backend payload; `featureFlags` is an unrelated
 	// client-side registry (lib/feature-flags.ts) that never carries these.
 	const aiEnabled = $derived(Boolean(page.data?.featureflags?.chat_mode));
@@ -78,6 +86,7 @@
 		[
 			{ key: 'triggers', label: m.workflowTriggers(), items: TRIGGER_ITEMS },
 			{ key: 'steps', label: m.workflowSteps(), items: STEP_ITEMS },
+			{ key: 'human', label: m.workflowPeople(), items: HUMAN_ITEMS },
 			...(aiEnabled
 				? [
 						{

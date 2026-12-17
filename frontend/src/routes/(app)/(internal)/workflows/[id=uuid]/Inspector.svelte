@@ -15,6 +15,7 @@
 	import { fetchHookSecret, publicHookUrl } from './hook-url';
 	import { postOps } from './ops';
 	import DataBrowser from './DataBrowser.svelte';
+	import ApprovalConfig from './ApprovalConfig.svelte';
 	import ObjectPicker from './ObjectPicker.svelte';
 	import CelInput from '#lib/components/Cel/CelInput.svelte';
 	import type { Scope as CelScope } from '#lib/components/Cel/compute-assist.js';
@@ -232,6 +233,13 @@
 
 	const ACTION_CONFIG_DEFAULTS: Record<string, object> = {
 		log: { message: '' },
+		request_approval: {
+			message: '',
+			stages: [{ name: '', mode: 'any', approvers: [] }],
+			objects: [],
+			deadline_days: null,
+			lock_on_accept: false
+		},
 		set_variables: { variables: {} },
 		date_offset: { base: '', days: 30, weeks: 0, output: '' },
 		compute: { expressions: [] },
@@ -424,6 +432,7 @@
 		send_email: 'subject',
 		ai_extract: 'category',
 		ai_generate: 'text',
+		request_approval: 'decided_by',
 		date_offset: 'result',
 		log: 'message'
 	};
@@ -1698,7 +1707,14 @@
 				</label>
 			{/if}
 
-			{#if nodeDomain.type === 'action'}
+			{#if nodeDomain.type === 'action' && actionConfig.type === 'request_approval'}
+				<!-- No type switch: its exits are wired, and no other action has any. -->
+				{#key selectedNode.id}
+					{#if actionConfig.stages && actionConfig.objects}
+						<ApprovalConfig config={actionConfig} {onChange} />
+					{/if}
+				{/key}
+			{:else if nodeDomain.type === 'action'}
 				<label>
 					{@render fieldLabel(m.actionType())}
 					<select

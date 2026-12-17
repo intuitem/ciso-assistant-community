@@ -4,6 +4,12 @@ import { m } from '#paraglide/messages.js';
 export type ValidationFlowAction =
 	'approve' | 'reject' | 'request_changes' | 'drop' | 'revoke' | 'resubmit';
 
+export interface ValidationStageInput {
+	name: string;
+	mode: 'any' | 'all';
+	approvers: { user?: string | null; team?: string | null }[];
+}
+
 export const VALIDATION_FLOW_MODEL_URLS: Record<string, string> = {
 	compliance_assessments: 'compliance-assessments',
 	risk_assessments: 'risk-assessments',
@@ -19,7 +25,11 @@ export const VALIDATION_FLOW_MODEL_URLS: Record<string, string> = {
 	accreditations: 'accreditations',
 	contracts: 'contracts',
 	requirement_assessments: 'requirement-assessments',
-	risk_scenarios: 'risk-scenarios'
+	risk_scenarios: 'risk-scenarios',
+	applied_controls: 'applied-controls',
+	assets: 'assets',
+	findings: 'findings',
+	vulnerabilities: 'vulnerabilities'
 };
 
 export function validationFlowModelLabels(): Record<string, string> {
@@ -38,7 +48,11 @@ export function validationFlowModelLabels(): Record<string, string> {
 		accreditations: m.accreditations(),
 		contracts: m.contracts(),
 		requirement_assessments: m.requirementAssessments(),
-		risk_scenarios: m.riskScenarios()
+		risk_scenarios: m.riskScenarios(),
+		applied_controls: m.appliedControls(),
+		assets: m.assets(),
+		findings: m.findings(),
+		vulnerabilities: m.vulnerabilities()
 	};
 }
 
@@ -66,7 +80,7 @@ export function validationFlowErrorMessage(body: any): string | undefined {
 	return safeTranslate(key);
 }
 
-/** Flattened view of everything a flow is about, across all its m2m buckets. */
+/** Flattened view of everything a flow is about, across all its object types. */
 export function validationFlowLinkedObjects(flow: any): { key: string; item: any; href: string }[] {
 	const objects: { key: string; item: any; href: string }[] = [];
 	for (const key of Object.keys(VALIDATION_FLOW_MODEL_URLS)) {
@@ -82,6 +96,7 @@ export function validationFlowLinkedObjects(flow: any): { key: string; item: any
 export const VALIDATION_STATUS_COLORS: Record<string, string> = {
 	submitted: 'bg-blue-100 text-blue-800',
 	accepted: 'bg-green-100 text-green-800',
+	approved: 'bg-green-100 text-green-800',
 	rejected: 'bg-red-100 text-red-800',
 	revoked: 'bg-surface-100-900 text-surface-950-50',
 	expired: 'bg-orange-100 text-orange-800',
@@ -95,16 +110,15 @@ export function validationStatusColor(status: string): string {
 
 /** Transitions the given user may trigger on a flow, mirroring the backend rules. */
 export function validationFlowActions(flow: any, userId: string): ValidationFlowAction[] {
-	const isApprover = String(userId) === String(flow.approver?.id);
 	const isRequester = String(userId) === String(flow.requester?.id);
 	switch (flow.status) {
 		case 'submitted':
-			if (isApprover) return ['approve', 'reject', 'request_changes', 'drop'];
+			if (flow.can_decide) return ['approve', 'reject', 'request_changes', 'drop'];
 			return isRequester ? ['drop'] : [];
 		case 'accepted':
-			return isApprover ? ['revoke'] : [];
+			return flow.can_revoke ? ['revoke'] : [];
 		case 'change_requested':
-			return isRequester ? ['resubmit', 'drop'] : [];
+			return isRequester && flow.origin !== 'workflow' ? ['resubmit', 'drop'] : [];
 		default:
 			return [];
 	}

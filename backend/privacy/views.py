@@ -9,7 +9,7 @@ from core.constants import (
     NON_MAPPABLE_COUNTRY_CODES,
     PRIVACY_COUNTRY_CHOICES,
 )
-from core.models import Terminology, ValidationFlow
+from core.models import Terminology
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
     ExportMixin,
@@ -25,7 +25,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.db import transaction
-from django.db.models import Case, Count, Exists, F, OuterRef, Prefetch, Q, When
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, When
 from itertools import chain
 from collections import defaultdict
 
@@ -371,10 +371,6 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "evidences",
                 "purposes",
                 "perimeters",
-                Prefetch(
-                    "validationflow_set",
-                    queryset=ValidationFlow.objects.select_related("approver"),
-                ),
             )
         )
         if "has_sensitive_personal_data" in self.request.query_params.get(

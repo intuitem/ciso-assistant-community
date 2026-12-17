@@ -4,12 +4,12 @@
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import TextArea from '#lib/components/Forms/TextArea.svelte';
 	import Select from '#lib/components/Forms/Select.svelte';
+	import ValidationStagesField from '#lib/components/ValidationFlows/ValidationStagesField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
 	import { m } from '#paraglide/messages.js';
-	import { page } from '$app/state';
 
 	interface Props {
 		form: SuperForm<any>;
@@ -41,12 +41,6 @@
 		initialData.entity_assessments ||
 		initialData.findings_assessments;
 
-	// Determine the approver endpoint based on allow_self_validation setting
-	const allowSelfValidation = $derived(page.data?.settings?.allow_self_validation ?? false);
-	const approverEndpoint = $derived(
-		allowSelfValidation ? 'users?is_approver=true' : 'users?is_approver=true&exclude_current=true'
-	);
-
 	async function fetchDefaultRefId() {
 		try {
 			const response = await fetch(`/validation-flows/default-ref-id/`);
@@ -65,17 +59,7 @@
 	}
 </script>
 
-<AutocompleteSelect
-	{form}
-	optionsEndpoint={approverEndpoint}
-	optionsLabelField="email"
-	field="approver"
-	cacheLock={cacheLocks['approver']}
-	bind:cachedValue={formDataCache['approver']}
-	label={m.approver()}
-	helpText={m.validationApproverHelpText()}
-	disabled={initialData.approver}
-/>
+<ValidationStagesField {form} />
 {#if object?.id}
 	<div class="space-y-2">
 		<span class="text-sm font-medium text-surface-700-300">{m.requestNotes()}</span>
@@ -212,6 +196,46 @@
 			label={m.contracts()}
 			multiple
 			disabled={initialData.contracts}
+		/>
+		<AutocompleteSelect
+			{form}
+			optionsEndpoint="applied-controls"
+			field="applied_controls"
+			cacheLock={cacheLocks['applied_controls']}
+			bind:cachedValue={formDataCache['applied_controls']}
+			label={m.appliedControls()}
+			multiple
+			disabled={initialData.applied_controls}
+		/>
+		<AutocompleteSelect
+			{form}
+			optionsEndpoint="assets"
+			field="assets"
+			cacheLock={cacheLocks['assets']}
+			bind:cachedValue={formDataCache['assets']}
+			label={m.assets()}
+			multiple
+			disabled={initialData.assets}
+		/>
+		<AutocompleteSelect
+			{form}
+			optionsEndpoint="findings"
+			field="findings"
+			cacheLock={cacheLocks['findings']}
+			bind:cachedValue={formDataCache['findings']}
+			label={m.findings()}
+			multiple
+			disabled={initialData.findings}
+		/>
+		<AutocompleteSelect
+			{form}
+			optionsEndpoint="vulnerabilities"
+			field="vulnerabilities"
+			cacheLock={cacheLocks['vulnerabilities']}
+			bind:cachedValue={formDataCache['vulnerabilities']}
+			label={m.vulnerabilities()}
+			multiple
+			disabled={initialData.vulnerabilities}
 		/>
 		<!-- Too many to browse: only shown, and only fetched, for the object it was requested from -->
 		{#if initialData.requirement_assessments}
