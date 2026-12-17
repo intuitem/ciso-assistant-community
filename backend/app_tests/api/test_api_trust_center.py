@@ -1,5 +1,3 @@
-import base64
-
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -9,7 +7,6 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, User
 from portals.models import FrameworkSnapshot, Portal, PublicDocument
-from portals.serializers import LOGO_MAX_BYTES
 
 
 pytestmark = pytest.mark.django_db
@@ -32,10 +29,6 @@ def portal(app_config):
     )
 
 
-def data_uri(raw=b"x", mime="image/png"):
-    return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
-
-
 def public(portal):
     return APIClient().get(f"/api/public/portals/{portal.public_token}/")
 
@@ -43,9 +36,7 @@ def public(portal):
 @pytest.mark.parametrize(
     "branding",
     [
-        {"logo_data": data_uri(b"x" * LOGO_MAX_BYTES)},
-        {"logo_data": data_uri(b"<svg/>", "image/svg+xml")},
-        {"logo_data": "", "contact_email": "", "description": ""},
+        {"logo_url": "", "contact_email": "", "description": ""},
         {"contact_email": "security@acme.example", "indexable": True},
         {"description": "x" * 1000},
     ],
@@ -61,12 +52,7 @@ def test_branding_accepted(authenticated_client, portal, branding):
 @pytest.mark.parametrize(
     "branding",
     [
-        {"logo_data": data_uri(b"x" * (LOGO_MAX_BYTES + 1))},
-        {"logo_data": data_uri(mime="text/html")},
-        {"logo_data": "https://acme.example/logo.png"},
-        {"logo_data": "data:image/png;base64,A"},
-        {"logo_data": data_uri() + '" onerror="x'},
-        {"logo_data": data_uri() + "\n"},
+        {"logo_url": "javascript:alert(1)"},
         {"contact_email": "not an email"},
         {"contact_email": ["a@b.example"]},
         {"indexable": "yes"},
@@ -130,6 +116,7 @@ def _blocks(*items):
     return {"content": {"sections": [{"title": "S", "items": list(items)}]}}
 
 
+TEXT = {"kind": "text", "title": "", "description": "We **test** our backups."}
 QUESTION = {"kind": "question", "title": "Is data encrypted?", "description": "Yes."}
 UPDATE = {"kind": "update", "title": "New report", "target": {"date": "2026-12-01"}}
 SUBPROCESSOR = {
@@ -165,13 +152,14 @@ def test_text_blocks_reach_the_public_page(authenticated_client, portal):
     noted = {**SUBPROCESSOR, "target": {**SUBPROCESSOR["target"], "note": "internal"}}
     r = authenticated_client.patch(
         f"/api/portals/{portal.id}/",
-        _blocks(QUESTION, UPDATE, noted),
+        _blocks(TEXT, QUESTION, UPDATE, noted),
         format="json",
     )
     assert r.status_code == 200, r.content
     portal.refresh_from_db()
     page = APIClient().get(f"/api/public/portals/{portal.public_token}/")
-    question, update, subprocessor = page.json()["sections"][0]["items"]
+    text, question, update, subprocessor = page.json()["sections"][0]["items"]
+    assert text["description"] == TEXT["description"]
     assert question["description"] == "Yes."
     assert update["target"] == UPDATE["target"]
     assert subprocessor["target"] == SUBPROCESSOR["target"]
@@ -181,6 +169,8 @@ def test_text_blocks_reach_the_public_page(authenticated_client, portal):
 @pytest.mark.parametrize(
     "item",
     [
+        {**TEXT, "title": "Our approach", "description": " "},
+        {**TEXT, "description": "x" * 10_001},
         {**QUESTION, "description": " "},
         {**QUESTION, "title": ""},
         {**QUESTION, "title": {"a": 1}},
@@ -286,6 +276,49 @@ def test_display_mode_is_applied_by_the_server(portal, mode, hidden, headers):
         assert not [value for value in hidden if value in page]
     summary = APIClient().get(url).json()["summary"]
     assert summary["requirement_count"] == 1
+
+
+def test_documents_on_request_need_a_handler(
+    authenticated_client, portal, settings, tmp_path
+):
+    """Without one, nothing can be restricted, and what already is stays closed."""
+    settings.MEDIA_ROOT = str(tmp_path)
+    settings.DOCUMENT_ACCESS_HANDLERS = []
+    free, gated = (
+        PublicDocument.objects.create(
+            name=mode,
+            folder=portal.folder,
+            access_mode=mode,
+            file=ContentFile(b"x", name="p.pdf"),
+        )
+        for mode in ("public", "approval")
+    )
+    show(
+        portal,
+        *(
+            {
+                "kind": "certificationDocument",
+                "title": d.name,
+                "target": {"dest": "document", "token": d.token},
+            }
+            for d in (free, gated)
+        ),
+    )
+    page = public(portal)
+    assert page.json()["access"]["available"] is False
+    assert gated.token not in page.content.decode()
+    assert APIClient().get(f"/api/public/documents/{gated.token}/").status_code == 404
+
+    def set_mode(document, mode):
+        return authenticated_client.patch(
+            f"/api/public-documents/{document.id}/",
+            {"access_mode": mode},
+            format="json",
+        ).status_code
+
+    assert set_mode(free, "request") == 400
+    assert set_mode(gated, "public") == 200
+    assert APIClient().get(f"/api/public/documents/{gated.token}/").status_code == 200
 
 
 def test_requirements_stay_private_until_the_author_opens_them(

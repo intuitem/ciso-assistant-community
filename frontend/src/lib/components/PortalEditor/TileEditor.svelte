@@ -149,7 +149,8 @@
 		<IconPicker bind:value={item.icon} showInput={false} />
 		<input
 			bind:value={item.title}
-			placeholder={snapshot?.framework_name ?? m.title()}
+			placeholder={snapshot?.framework_name ??
+				(item.kind === 'text' ? `${m.title()} (${m.optional()})` : m.title())}
 			aria-label={m.title()}
 			class="min-w-0 grow rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-surface-300-700 focus:border-primary-500 focus:outline-none {snapshot
 				? 'placeholder:text-surface-950-50'
@@ -223,10 +224,10 @@
 	</header>
 
 	<div class="grid gap-4 px-6 pt-1 pb-6" hidden={!open}>
-		<div class="min-w-0" hidden={item.kind === 'question'}>
+		<div class="min-w-0" hidden={item.kind === 'question' || item.kind === 'text'}>
 			<span class={LABEL}>{tf.label}</span>
-			{#if item.kind === 'question'}
-				<!-- The title is the question, the description its answer. -->
+			{#if item.kind === 'question' || item.kind === 'text'}
+				<!-- The title and the description say it all. -->
 			{:else if item.kind === 'subprocessor'}
 				<input
 					bind:value={item.target.purpose}
@@ -471,11 +472,15 @@
 		{#if item.kind !== 'subprocessor'}
 			<label>
 				<span class={LABEL}
-					>{item.kind === 'question' ? m.answerMarkdown() : m.descriptionMarkdown()}</span
+					>{item.kind === 'question'
+						? m.answerMarkdown()
+						: item.kind === 'text'
+							? m.textMarkdown()
+							: m.descriptionMarkdown()}</span
 				>
 				<textarea
 					bind:value={item.description}
-					rows={item.kind === 'question' ? 4 : 2}
+					rows={item.kind === 'text' ? 8 : item.kind === 'question' ? 4 : 2}
 					class="textarea w-full rounded-md text-sm"
 				></textarea>
 			</label>

@@ -5,7 +5,7 @@ description: Configurable launcher surfaces — internal tile dashboards and pub
 # Portals and trust center
 
 {% hint style="info" %}
-**Feature flag.** Portals are off by default. An administrator enables them under **Settings → Feature flags → `custom_portals`**. With the flag off, the menu entry is hidden and the whole API (authoring and public) is unreachable. Available on both the community and enterprise editions.
+**Feature flag.** Portals are off by default. An administrator enables them under **Settings → Feature flags → `custom_portals`**. With the flag off, the menu entry is hidden and the whole API (authoring and public) is unreachable. Available on both the community and enterprise editions, except [documents on request](#documents-on-request), which need the PRO edition.
 {% endhint %}
 
 A **portal** is a configurable grid of tiles you compose yourself. Two flavours share the same editor:
@@ -55,15 +55,16 @@ Working in the editor:
 ### Building a public portal (trust center)
 
 1. Under **Public portals**, select **Add** → **New public portal**, or open any portal's **Settings** and turn on **Make this portal public**. An empty trust center offers a choice of sections to start with, and **Add group** offers the same choice later.
-2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, **External**, **Sub-Processor**, **Question**, **Update** and **Control**.
+2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, **External**, **Text**, **Sub-Processor**, **Question**, **Update** and **Control**.
    - **Certification / Document** — a badge built from a FontAwesome icon + your label, with optional validity dates, linking to an external URL or an uploaded document.
    - **Framework** — shows the compliance percentage of a **framework snapshot** and, if you allow it, drills down into the requirement tree (see below). The percentage leaves out requirements that are not applicable.
+   - **Text** — paragraphs in your own words, with an optional title. You can format them with Markdown.
    - **Sub-Processor** — a company that processes data for you, with its **Purpose**, **Location** and an optional link.
    - **Question** — a question and its answer.
    - **Update** — a dated piece of news. Updates are shown latest first.
    - **Control** — a security measure you have in place, with an optional **Theme** to group it with others.
-3. Choose how each group is displayed with the **Layout** selector next to its title. **Automatic layout** shows groups made only of files or links as a list. A group made only of sub-processors becomes a table, a group of questions becomes a list visitors can unfold, a group of updates becomes a timeline, and a group of controls becomes one card per theme. Everything else is shown as cards. **Cards** and **List** override it. Visitors see the first 8 entries of a group with more than 10, and **View more** shows the rest. For controls, this applies to each theme. A first group that holds only certifications with validity dates sits right under the banner.
-4. In **Settings → Public page**, set the **Tagline**, **Introduction**, **Contact email**, **Logo**, and **Accent color**. Upload a logo (PNG, JPEG, WebP or SVG, 100 KB maximum) or give a **Logo URL**. **Reset to default** brings back the original color. Under **Trust center**, mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
+3. Choose how each group is displayed with the **Layout** selector next to its title. **Automatic layout** shows groups made only of files or links as a list. A group made only of text is shown as plain paragraphs, one made only of sub-processors becomes a table, a group of questions becomes a list visitors can unfold, a group of updates becomes a timeline, and a group of controls becomes one card per theme. Everything else is shown as cards. **Cards** and **List** override it. Visitors see the first 8 entries of a group with more than 10, and **View more** shows the rest. For controls, this applies to each theme. A first group that holds only certifications with validity dates sits right under the banner.
+4. In **Settings → Public page**, set the **Tagline**, **Introduction**, **Contact email**, **Logo URL**, and **Accent color**. On the PRO edition, leave **Logo URL** empty to use the logo set in **Settings → Instance**. That logo only appears on the trust center if it may be shown to visitors who are not signed in. **Reset to default** brings back the original color. Under **Trust center**, mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
 5. Trust centers are hidden from search engines. On the primary one, **Let search engines list this page** allows the short `/trust` address to be listed. Pages opened with a private link are never listed.
 6. The **Public link** panel shows the shareable URL; **Regenerate link** revokes the old one instantly, after you confirm. Personal links to documents keep working.
 7. **Duplicate**, at the top right, creates a draft with the same content and its own link.
@@ -115,6 +116,10 @@ You can only publish documents you are allowed to read. A public file stays onli
 
 ### Documents on request
 
+{% hint style="info" %}
+On the PRO edition. On the community edition, public documents can be downloaded by anyone who can open the trust center.
+{% endhint %}
+
 Each public document has an **Access** setting, changed from the **Public documents** page:
 
 - **Public**: anyone who can open the trust center can download it.
@@ -139,8 +144,8 @@ Set **default landing** to a portal so users arrive on `/portal` instead of anal
 
 ## For implementers
 
-- **Surface area.** Django app `backend/portals/` — models `Portal`, `PortalPreset`, `FrameworkSnapshot`, `PublicDocument`, `DocumentAccessRequest` (a portal's groups/tiles live in `Portal.content` JSON, not separate models). Routers and public views are mounted at the API root via `portals/urls.py`. Frontend: authoring under `routes/(app)/(internal)/portal-editor/`, the authenticated viewer under `routes/(portal)/portal/`, and the public trust center under `routes/trust/`; components in `lib/components/PortalEditor/`, `PortalGrid/`, and `TrustPortal/`.
-- **API.** Authenticated, flag-gated, IAM-scoped: `/api/portals/`, `/api/portal-presets/`, `/api/framework-snapshots/`, `/api/public-documents/` (with `from-document` and `sync` actions), `/api/document-access-requests/` (with `approve`, `reject` and `revoke` actions). Unauthenticated, token-gated: `/api/public/portals/<token>/`, `/api/public/portals/primary/`, `/api/public/snapshots/<token>/` (+ `/export/`), `/api/public/documents/<token>/`, `/api/public/portals/<token>/access-requests/`, `/api/public/access/<token>/` (+ `/file/`).
+- **Surface area.** Django app `backend/portals/` — models `Portal`, `PortalPreset`, `FrameworkSnapshot`, `PublicDocument`, `DocumentAccessRequest` (a portal's groups/tiles live in `Portal.content` JSON, not separate models). Routers and public views are mounted at the API root via `portals/urls.py`. Frontend: authoring under `routes/(app)/(internal)/portal-editor/`, the authenticated viewer under `routes/(portal)/portal/`, and the public trust center under `routes/trust/`; components in `lib/components/PortalEditor/`, `PortalGrid/`, and `TrustPortal/`. Documents on request live in `enterprise/backend/enterprise_core/document_access*.py` and `enterprise/frontend/`; the `DocumentAccessRequest` model and the refusal to serve a restricted file stay in `backend/portals/`.
+- **API.** Authenticated, flag-gated, IAM-scoped: `/api/portals/`, `/api/portal-presets/`, `/api/framework-snapshots/`, `/api/public-documents/` (with `from-document` and `sync` actions), `/api/document-access-requests/` (PRO, with `approve`, `reject` and `revoke` actions). Unauthenticated, token-gated: `/api/public/portals/<token>/`, `/api/public/portals/primary/`, `/api/public/snapshots/<token>/` (+ `/export/`), `/api/public/documents/<token>/`, and on PRO `/api/public/portals/<token>/access-requests/`, `/api/public/access/<token>/` (+ `/file/`).
 - **Key integration points.** Snapshots derive from `ComplianceAssessment` and its `RequirementAssessment` results. Questionnaire tiles create a `ComplianceAssessment` (and, in respondent mode, a `RequirementAssignment`). Personal **My space** folders are provisioned just-in-time via the `personal_folders` setting.
 - **Gotchas.**
   - Public portal serving requires `is_public=True`, `enabled=True`, and `status=PUBLISHED` together.
@@ -150,14 +155,14 @@ Set **default landing** to a portal so users arrive on `/portal` instead of anal
   - Access requests are limited to 20 per hour per visitor address, 5 per day per recipient and 200 per day per portal. Reaching the recipient limit is not reported to the visitor, because it would reveal earlier requests.
   - Access requests hold visitors' personal data: the built-in roles that can change portals can see them, readers cannot.
   - Marking a portal **Primary trust center** (`is_primary`) or **Default portal** (`is_default`) is an instance-wide effect and requires `change_globalsettings` on the root folder, not just folder-scoped `change_portal`.
-  - `branding` values (`accent_color`, `logo_url`, `logo_data`, `contact_email`) are validated server-side and re-guarded client-side, since they render on an anonymous page.
+  - `branding` values (`accent_color`, `logo_url`, `contact_email`) are validated server-side and re-guarded client-side, since they render on an anonymous page.
 - **Configuration.** Feature flag `custom_portals` (default off) gates the whole feature — viewsets append `FeatureFlagRequired`, and the public views are gated by it too.
 
 ## Status
 
 - **Owner:** intuitem
 - **Feature flag:** `custom_portals` — default **off**
-- **Edition:** community and enterprise
+- **Edition:** community and enterprise; documents on request: PRO only
 
 ## Related
 

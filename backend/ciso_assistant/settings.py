@@ -200,6 +200,8 @@ MODULES = {}
 # Dotted paths to callables run after a backup is restored: each returns an
 # error key to reject the restored data (rolled back, 400) or None to accept it.
 BACKUP_RESTORE_VALIDATORS = []
+# Dotted paths of the callables telling whether trust center visitors can request documents.
+DOCUMENT_ACCESS_HANDLERS = []
 # Dotted paths to modules adding to the instance status: each provides
 # status_fields() -> list of (key, value) appended to the `status` command line,
 # and update_metrics() setting its own Prometheus gauges.

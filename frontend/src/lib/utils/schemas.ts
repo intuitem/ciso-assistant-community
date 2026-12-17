@@ -881,7 +881,6 @@ export const PortalSettingsSchema = z.object({
 	branding: z
 		.object({
 			logo_url: z.string().optional(),
-			logo_data: z.string().optional(),
 			accent_color: z.string().optional(),
 			tagline: z.string().optional(),
 			description: z.string().optional(),

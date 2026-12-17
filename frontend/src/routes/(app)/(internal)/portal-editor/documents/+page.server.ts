@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 					res.ok ? res.json() : []
 				)
 			: [],
-		fetch(`${BASE_API_URL}/public-documents/can-email-links/`)
+		fetch(`${BASE_API_URL}/document-access-requests/availability/`)
 	]).catch((e) => {
 		error(e?.status ?? 500, 'Failed to load documents');
 	});
@@ -39,7 +39,8 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 		title: m.publicDocuments(),
 		documents,
 		sources,
-		canEmailLinks: mailRes.ok && (await mailRes.json()).can_email_links
+		// Null where nobody can request documents: they can only be public.
+		canEmailLinks: mailRes.ok ? Boolean((await mailRes.json()).can_email_links) : null
 	};
 };
 

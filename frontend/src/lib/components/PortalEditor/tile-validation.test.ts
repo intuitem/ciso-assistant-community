@@ -31,6 +31,11 @@ describe('tileMissingField', () => {
 		expect(tileMissingField({ kind: 'framework', target: { snapshot: 'a' } })).toBeNull();
 	});
 
+	it('asks for the paragraphs of a text, not for its title', () => {
+		expect(tileMissingField({ kind: 'text', description: 'We care.' })).toBeNull();
+		expect(tileMissingField({ kind: 'text', title: 'Approach', description: ' ' })).not.toBeNull();
+	});
+
 	it('counts what is left to complete', () => {
 		const done = { kind: 'question', title: 'Q', description: 'A' };
 		expect(countIncompleteTiles([{ items: [done, { ...done, description: ' ' }] }, {}])).toBe(1);

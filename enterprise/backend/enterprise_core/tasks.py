@@ -6,12 +6,12 @@ from core.email_utils import send_templated_notification
 from iam.models import RoleAssignment
 from notifications.service import notify
 
-from .models import DocumentAccessRequest, Portal
+from portals.models import DocumentAccessRequest, Portal
 
 
 @db_periodic_task(crontab(hour="22", minute="45"))
 def document_access_request_cleanup():
-    from .access import delete_old_requests
+    from .document_access import delete_old_requests
 
     delete_old_requests()
 

@@ -8,10 +8,10 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from core.models import User
+from enterprise_core import document_access as access
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, Role, RoleAssignment, UserGroup
-from portals import access
 from portals.models import DocumentAccessRequest, Portal, PublicDocument
 
 pytestmark = pytest.mark.django_db
@@ -28,7 +28,7 @@ def set_general(**values):
 
 
 @pytest.fixture
-def sent(app_config, autocommit_hooks, monkeypatch, settings, tmp_path):
+def sent(app_config, monkeypatch, settings, tmp_path):
     """Custom portals on, mailing configured; collects (subject, body, recipient, html)."""
     cache.clear()
     settings.MEDIA_ROOT = str(tmp_path)
@@ -43,6 +43,8 @@ def sent(app_config, autocommit_hooks, monkeypatch, settings, tmp_path):
     flags.save()
     clear_feature_flags_cache()
     set_general(notifications_enable_mailing=True)
+    # The test's own transaction never commits.
+    monkeypatch.setattr("django.db.transaction.on_commit", lambda f, **_: f())
     emails = []
     monkeypatch.setattr(
         "core.tasks.send_notification_email", lambda *args: emails.append(args)
@@ -189,7 +191,7 @@ def test_link_stops_working(portal, sent, stop):
     assert rows.get().document_name == "Report"
 
 
-def test_approval(authenticated_client, portal, sent):
+def test_approval(admin_client, portal, sent):
     doc = make_document("approval")
     show(portal, doc)
     assert ask(portal, doc).status_code == 202
@@ -198,7 +200,7 @@ def test_approval(authenticated_client, portal, sent):
     row = DocumentAccessRequest.objects.get()
 
     def act(action):
-        return authenticated_client.post(
+        return admin_client.post(
             f"/api/document-access-requests/{row.id}/{action}/"
         ).status_code
 
@@ -212,7 +214,7 @@ def test_approval(authenticated_client, portal, sent):
     assert row.decided_by is not None
 
 
-def test_revoked_visitor_needs_approval(authenticated_client, portal, sent):
+def test_revoked_visitor_needs_approval(admin_client, portal, sent):
     doc, other = make_document("request"), make_document("request", "Other")
     show(portal, doc, other)
     ask(portal, doc)
@@ -220,7 +222,7 @@ def test_revoked_visitor_needs_approval(authenticated_client, portal, sent):
     ask(portal, doc, email="someone.else@northgate.example")
     rows = DocumentAccessRequest.objects.filter(email="c.renard@northgate.example")
     url = "/api/document-access-requests/"
-    r = authenticated_client.post(f"{url}{rows.first().id}/revoke/")
+    r = admin_client.post(f"{url}{rows.first().id}/revoke/")
     assert r.status_code == 200
     # Both links of this visitor stop, the other visitor keeps theirs.
     links = [LINK.search(e[1])[1] for e in sent if LINK.search(e[1])]
@@ -245,13 +247,11 @@ def test_revoked_visitor_needs_approval(authenticated_client, portal, sent):
     ask(portal, other)
     assert emailed() == 4
     again = rows.get(status="pending", portal=portal)
-    assert authenticated_client.post(f"{url}{again.id}/approve/").status_code == 200
+    assert admin_client.post(f"{url}{again.id}/approve/").status_code == 200
     assert emailed() == 5
 
 
-def test_revoking_reaches_the_other_portals_one_can_manage(
-    authenticated_client, portal, sent
-):
+def test_revoking_reaches_the_other_portals_one_can_manage(admin_client, portal, sent):
     doc = make_document("request")
     show(portal, doc)
     domains = [
@@ -283,22 +283,22 @@ def test_revoking_reaches_the_other_portals_one_can_manage(
     ask(portal, doc, email="other@northgate.example")
     ask(others[1], doc, email="other@northgate.example")
     first = portal.access_requests.get()
-    assert authenticated_client.post(f"{url}/{first.id}/revoke/").status_code == 200
+    assert admin_client.post(f"{url}/{first.id}/revoke/").status_code == 200
     rows = DocumentAccessRequest.objects.filter(email="other@northgate.example")
     assert {r.status for r in rows} == {"revoked"} and len(rows) == 2
 
 
-def test_approval_needs_a_live_document_and_mail(authenticated_client, portal, sent):
+def test_approval_needs_a_live_document_and_mail(admin_client, portal, sent):
     doc = make_document("approval")
     show(portal, doc)
     ask(portal, doc)
     row = DocumentAccessRequest.objects.get()
     url = f"/api/document-access-requests/{row.id}/approve/"
     set_general(notifications_enable_mailing=False)
-    assert authenticated_client.post(url).status_code == 400
+    assert admin_client.post(url).status_code == 400
     set_general(notifications_enable_mailing=True)
     show(portal)
-    assert authenticated_client.post(url).status_code == 400
+    assert admin_client.post(url).status_code == 400
     row.refresh_from_db()
     assert row.status == "pending" and not sent
 
@@ -343,12 +343,12 @@ def test_refused_submissions(portal, sent):
     assert not sent and not DocumentAccessRequest.objects.exists()
 
 
-def test_gated_modes_need_mail(authenticated_client, portal):
+def test_gated_modes_need_mail(admin_client, portal):
     doc = make_document("public")
     url = f"/api/public-documents/{doc.id}/"
 
     def patch(**data):
-        return authenticated_client.patch(url, data, format="json").status_code
+        return admin_client.patch(url, data, format="json").status_code
 
     set_general(notifications_enable_mailing=False)
     assert patch(access_mode="request") == 400
@@ -379,12 +379,12 @@ def test_who_sees_requests(portal, sent, role, allowed):
     assert client.patch(f"{base}{row.id}/", {"status": "approved"}).status_code == 405
 
 
-def test_requests_follow_the_portal(authenticated_client, portal, sent):
+def test_requests_follow_the_portal(admin_client, portal, sent):
     doc = make_document("approval")
     show(portal, doc)
     ask(portal, doc)
     folder = Folder.objects.create(name="Sales", parent_folder=Folder.get_root_folder())
-    r = authenticated_client.patch(
+    r = admin_client.patch(
         f"/api/portals/{portal.id}/", {"folder": str(folder.id)}, format="json"
     )
     assert r.status_code == 200, r.content
@@ -444,7 +444,7 @@ def test_only_authors_get_the_file_behind_a_request(portal, sent, role, allowed)
 
 def test_approvers_are_alerted(portal, sent, monkeypatch):
     from notifications.models import Notification
-    from portals import tasks
+    from enterprise_core import tasks
 
     monkeypatch.setattr(
         access,
@@ -481,3 +481,15 @@ def test_approvers_are_alerted(portal, sent, monkeypatch):
     assert not row.is_read
     assert Notification.objects.filter(recipient=approver).count() == 1
     assert alerts().count(approver.email) == 1
+
+
+def test_shared_notification_rows_match_the_community_ones():
+    """The community registry tests do not see this type."""
+    from core.email_utils import TEMPLATE_BASE_PATH
+    from notifications.registry import NOTIFICATION_REGISTRY
+
+    entry = NOTIFICATION_REGISTRY["document_access_requested"]
+    assert entry.keys() == NOTIFICATION_REGISTRY["document_review_requested"].keys()
+    for locale in ("en", "fr", "de", "nl", "hu"):
+        for template in ("document_access_requested", "document_access_granted"):
+            assert (TEMPLATE_BASE_PATH / locale / f"{template}.yaml").exists()

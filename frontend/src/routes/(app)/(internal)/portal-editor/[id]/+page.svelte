@@ -198,6 +198,7 @@
 		certificationDocument: m.certificationDocument(),
 		framework: m.framework(),
 		subprocessor: m.privacySubProcessor(),
+		text: m.text(),
 		question: m.question(),
 		update: m.update(),
 		control: m.control(),

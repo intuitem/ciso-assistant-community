@@ -74,9 +74,11 @@
 		<h1 class="text-xl font-bold">{m.publicDocuments()}</h1>
 	</div>
 	<p class="text-sm text-surface-600-400">{m.publicDocumentsHelp()}</p>
-	<p class="text-sm text-surface-600-400">
-		{data.canEmailLinks ? m.documentAccessHelp() : m.documentAccessNeedsEmail()}
-	</p>
+	{#if data.canEmailLinks !== null}
+		<p class="text-sm text-surface-600-400">
+			{data.canEmailLinks ? m.documentAccessHelp() : m.documentAccessNeedsEmail()}
+		</p>
+	{/if}
 
 	<Panel title={m.publishADocument()}>
 		<div class="p-6">
@@ -195,29 +197,31 @@
 								>
 							</form>
 						{/if}
-						<form
-							method="POST"
-							action="?/setAccess"
-							use:enhance={savedToastEnhance(toast, { reset: false })}
-						>
-							<input type="hidden" name="id" value={doc.id} />
-							<select
-								name="access_mode"
-								value={doc.access_mode}
-								onchange={(e) => e.currentTarget.form?.requestSubmit()}
-								aria-label="{m.documentAccess()} {doc.name}"
-								class="select rounded-md text-sm"
+						{#if data.canEmailLinks !== null || doc.access_mode !== 'public'}
+							<form
+								method="POST"
+								action="?/setAccess"
+								use:enhance={savedToastEnhance(toast, { reset: false })}
 							>
-								{#each ACCESS_MODES as mode}
-									<option
-										value={mode.value}
-										disabled={mode.value !== 'public' &&
-											mode.value !== doc.access_mode &&
-											!data.canEmailLinks}>{mode.label}</option
-									>
-								{/each}
-							</select>
-						</form>
+								<input type="hidden" name="id" value={doc.id} />
+								<select
+									name="access_mode"
+									value={doc.access_mode}
+									onchange={(e) => e.currentTarget.form?.requestSubmit()}
+									aria-label="{m.documentAccess()} {doc.name}"
+									class="select rounded-md text-sm"
+								>
+									{#each ACCESS_MODES as mode}
+										<option
+											value={mode.value}
+											disabled={mode.value !== 'public' &&
+												mode.value !== doc.access_mode &&
+												!data.canEmailLinks}>{mode.label}</option
+										>
+									{/each}
+								</select>
+							</form>
+						{/if}
 						<a
 							href="/portal-editor/documents/{doc.id}"
 							target="_blank"

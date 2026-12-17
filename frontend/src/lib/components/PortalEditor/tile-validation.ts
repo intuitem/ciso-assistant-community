@@ -7,6 +7,8 @@ type Tile = { kind: string; title?: string; description?: string; target?: Recor
  *  form submit. */
 export function tileMissingField(item: Tile): string | null {
 	const t = item.target ?? {};
+	// Paragraphs need no heading of their own: the section often has one.
+	if (item.kind === 'text') return item.description?.trim() ? null : m.text();
 	// A framework item falls back on the framework's name.
 	if (!item.title?.trim() && item.kind !== 'framework')
 		return item.kind === 'question' ? m.question() : m.title();

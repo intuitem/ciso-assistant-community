@@ -35,11 +35,13 @@ export const accentStyle = (value: unknown): string => {
 	return `--portal-accent: rgb(${rgb.join(', ')}); --portal-on-accent: ${on}`;
 };
 
-export const logoSrc = (branding: Record<string, any> | null | undefined): string | null => {
-	const data = branding?.logo_data;
-	if (typeof data === 'string' && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(data))
-		return data;
-	return isSafeExternalUrl(branding?.logo_url) ? branding!.logo_url : null;
+/** The portal's own logo, or else the one of the instance, on the editions that have one. */
+export const logoSrc = (
+	branding: Record<string, any> | null | undefined,
+	instance?: { logo?: string | null; logo_hash?: string | null }
+): string | null => {
+	if (isSafeExternalUrl(branding?.logo_url)) return branding!.logo_url;
+	return instance?.logo ? `/logo?v=${encodeURIComponent(instance.logo_hash ?? '')}` : null;
 };
 
 /** Where a public tile leads, or null when it leads nowhere. */
@@ -65,8 +67,9 @@ const isCertification = (item: any): boolean =>
 const isFileOrLink = (item: any): boolean =>
 	item.kind === 'external' || (item.kind === 'certificationDocument' && !isCertification(item));
 
-// Entries typed by the author, shown as a table, a questionnaire, a news list and themed cards.
-export const TEXT_BLOCKS = ['subprocessor', 'question', 'update', 'control'] as const;
+// Entries typed by the author, shown as paragraphs, a table, a questionnaire, a news list
+// and themed cards.
+export const TEXT_BLOCKS = ['text', 'subprocessor', 'question', 'update', 'control'] as const;
 type TextBlock = (typeof TEXT_BLOCKS)[number];
 
 /** The author's choice, otherwise whatever suits a section made of one sort of entry. */

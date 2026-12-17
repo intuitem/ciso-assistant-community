@@ -53,6 +53,13 @@
 			target: {}
 		},
 		{
+			icon: 'fa-align-left',
+			title: m.portalApproach,
+			help: m.portalApproachHelp,
+			kind: 'text',
+			target: {}
+		},
+		{
 			icon: 'fa-link',
 			title: m.portalLinks,
 			help: m.portalLinksHelp,

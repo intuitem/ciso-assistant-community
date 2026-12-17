@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
 	import { accentStyle, logoSrc } from '#lib/utils/trustPortal.js';
 
@@ -9,7 +10,7 @@
 		children
 	}: { name?: string; branding?: any; children: Snippet } = $props();
 
-	const logo = $derived(logoSrc(branding));
+	const logo = $derived(logoSrc(branding, page.data.clientSettings?.settings));
 </script>
 
 <div

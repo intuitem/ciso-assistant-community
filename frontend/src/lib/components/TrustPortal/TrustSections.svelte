@@ -304,6 +304,17 @@
 						</div>
 					{/each}
 				</div>
+			{:else if sectionLayout(section) === 'text'}
+				<div class="mt-5 max-w-prose space-y-8">
+					{#each items as item}
+						<div>
+							{#if item.title}<h3 class="mb-1 font-semibold break-words">{item.title}</h3>{/if}
+							<div class="leading-relaxed break-words">
+								<MarkdownRenderer content={item.description} />
+							</div>
+						</div>
+					{/each}
+				</div>
 			{:else if sectionLayout(section) === 'question'}
 				<div
 					class="mt-5 divide-y divide-surface-200-800 rounded-xl border border-surface-200-800 bg-white dark:bg-surface-900"
@@ -360,9 +371,11 @@
 								aria-hidden="true"
 							></i>
 							<div class="min-w-0 flex-1">
-								<h3 class="font-semibold break-words">
-									{safeTranslate(item.title) || item.snapshot?.framework_name}
-								</h3>
+								{#if item.title || item.snapshot}
+									<h3 class="font-semibold break-words">
+										{safeTranslate(item.title) || item.snapshot?.framework_name}
+									</h3>
+								{/if}
 								{@render details(item)}
 							</div>
 							{#if item.kind === 'metric'}
@@ -411,7 +424,7 @@
 							{#if item.kind === 'framework' && item.snapshot}
 								{@render framework(item)}
 							{:else if TEXT_BLOCKS.includes(item.kind)}
-								{@render title(item, item.title)}
+								{#if item.title}{@render title(item, item.title)}{/if}
 								{@render details(item)}
 							{:else if item.kind === 'metric'}
 								<div class="text-4xl font-bold tracking-tight">{item.target?.value ?? '—'}</div>

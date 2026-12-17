@@ -85,13 +85,15 @@ describe('links', () => {
 	});
 	it('refuses unsafe targets', () => {
 		expect(tileHref({ kind: 'external', target: { url: 'javascript:alert(1)' } })).toBeNull();
-		expect(logoSrc({ logo_data: 'data:text/html;base64,eA==' })).toBeNull();
 		expect(logoSrc({ logo_url: 'javascript:alert(1)' })).toBeNull();
 	});
-	it('prefers the uploaded logo', () => {
-		const logo_data = 'data:image/png;base64,eA==';
-		expect(logoSrc({ logo_data, logo_url: 'https://acme.example/l.png' })).toBe(logo_data);
-		expect(logoSrc({ logo_url: 'https://acme.example/l.png' })).toBe('https://acme.example/l.png');
+	it('falls back to the logo of the instance', () => {
+		const instance = { logo: 'logo.png', logo_hash: 'h' };
+		const logo_url = 'https://acme.example/l.png';
+		expect(logoSrc({ logo_url }, instance)).toBe(logo_url);
+		expect(logoSrc({}, instance)).toBe('/logo?v=h');
+		expect(logoSrc({}, { logo: '' })).toBeNull();
+		expect(logoSrc({})).toBeNull();
 	});
 });
 
@@ -117,6 +119,7 @@ describe('filesOnRequest', () => {
 it('a section of one sort of entry gets its own layout, unless the author chose one', () => {
 	const items = [{ kind: 'question' }, { kind: 'question' }];
 	expect(sectionLayout({ items })).toBe('question');
+	expect(sectionLayout({ items: [{ kind: 'text' }] })).toBe('text');
 	expect(sectionLayout({ items, layout: 'grid' })).toBe('grid');
 	expect(sectionLayout({ items: [...items, { kind: 'update' }] })).toBe('grid');
 });

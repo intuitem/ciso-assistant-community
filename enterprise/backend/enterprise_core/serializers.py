@@ -7,6 +7,7 @@ from core.serializers import (
     UserWriteSerializer as CommunityUserWriteSerializer,
 )
 from core.serializer_fields import FieldsRelatedField
+from portals.models import DocumentAccessRequest
 from iam.models import RoleAssignment, ServiceAccount, User, Role, Folder
 from iam.serializers import (
     ServiceAccountWriteSerializer as CommunityServiceAccountWriteSerializer,
@@ -362,3 +363,36 @@ class ServiceAccountWriteSerializer(CommunityServiceAccountWriteSerializer):
                     {"error": "errorServiceAccountSeatsExceeded"}
                 )
         return attrs
+
+
+class DocumentAccessRequestReadSerializer(BaseModelSerializer):
+    folder = FieldsRelatedField()
+    decided_by = FieldsRelatedField()
+
+    class Meta:
+        model = DocumentAccessRequest
+        exclude = ["token_hash"]
+
+
+class DocumentAccessRequestWriteSerializer(BaseModelSerializer):
+    """Requests only change through the approve, reject and revoke actions."""
+
+    class Meta:
+        model = DocumentAccessRequest
+        fields = ["id"]
+
+
+class AccessSubmissionSerializer(serializers.Serializer):
+    """What an anonymous visitor sends to ask for documents."""
+
+    name = serializers.CharField(max_length=200)
+    company = serializers.CharField(max_length=200)
+    email = serializers.EmailField(max_length=254)
+    documents = serializers.ListField(
+        child=serializers.CharField(max_length=64), min_length=1, max_length=100
+    )
+    terms_version = serializers.CharField(max_length=64)
+    language = serializers.CharField(max_length=10, default="en")
+
+    def validate_email(self, value):
+        return value.lower()

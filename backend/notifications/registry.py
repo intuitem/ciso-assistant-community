@@ -92,13 +92,6 @@ NOTIFICATION_REGISTRY = {
         "email_template": "document_review_requested",
         "context": ["document_name"],
     },
-    "document_access_requested": {
-        "category": "approvals",
-        "mode": "event",
-        "channels": ["in_app", "email"],
-        "email_template": "document_access_requested",
-        "context": ["portal_name"],
-    },
     "document_revision_reviewed": {
         "category": "updates",
         "mode": "event",

@@ -14,7 +14,8 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 	]).catch((e) => {
 		error(e?.status ?? 500, 'Failed to load portals');
 	});
-	const pendingRequests = pendingRes.ok ? (await pendingRes.json()).count : 0;
+	// Null where nobody can request documents.
+	const pendingRequests: number | null = pendingRes.ok ? (await pendingRes.json()).count : null;
 	return { portals, presets, pendingRequests, title: m.managePortals() };
 };
 

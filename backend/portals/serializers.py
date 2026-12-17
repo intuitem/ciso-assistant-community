@@ -1,5 +1,3 @@
-import base64
-import binascii
 import mimetypes
 import re
 import uuid
@@ -19,7 +17,6 @@ from core.validators import validate_file_name, validate_file_size
 from iam.models import Folder, RoleAssignment
 
 from .models import (
-    DocumentAccessRequest,
     FrameworkSnapshot,
     Portal,
     PortalPreset,
@@ -28,15 +25,11 @@ from .models import (
 
 # accent_color goes verbatim into an inline style on the public trust page; constrain it.
 _COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$|^rgba?\([\d.,\s/%]+\)$", re.IGNORECASE)
-# Rendered through <img> only, where an SVG cannot run scripts.
-_LOGO_DATA_RE = re.compile(
-    r"data:image/(?:png|jpeg|webp|svg\+xml);base64,([A-Za-z0-9+/]+={0,2})"
-)
-LOGO_MAX_BYTES = 100_000
 SECTION_LAYOUTS = ("", "grid", "list")
 # Trust center blocks typed by the author: the target fields each one holds, and the
 # longest text accepted. Nothing else in their target reaches the public page.
 TEXT_BLOCKS = {
+    "text": {},
     "subprocessor": {"purpose": 500, "location": 200, "url": 2048},
     "question": {},
     "update": {"date": 10},
@@ -141,26 +134,7 @@ class PortalWriteSerializer(BaseModelSerializer):
                 )
         if value.get("indexable") not in (None, True, False):
             raise serializers.ValidationError({"indexable": "must be true or false"})
-        logo_data = value.get("logo_data")
-        if logo_data not in (None, ""):
-            self._validate_logo_data(logo_data)
         return value
-
-    @staticmethod
-    def _validate_logo_data(logo_data):
-        match = _LOGO_DATA_RE.fullmatch(str(logo_data))
-        try:
-            size = len(base64.b64decode(match[1], validate=True)) if match else 0
-        except binascii.Error:
-            size = 0
-        if not size:
-            raise serializers.ValidationError(
-                {"logo_data": "The logo must be a PNG, JPEG, WebP or SVG image."}
-            )
-        if size > LOGO_MAX_BYTES:
-            raise serializers.ValidationError(
-                {"logo_data": "The logo must be 100 KB or smaller."}
-            )
 
     def validate_content(self, value):
         if not isinstance(value, dict):
@@ -408,6 +382,8 @@ def _tile_missing_target(item):
         return None if target.get(key) else key
     if kind in ("external", "link"):
         return None if target.get("url") else "url"
+    if kind == "text":
+        return None if (item.get("description") or "").strip() else "text"
     if kind in TEXT_BLOCKS:
         if not (item.get("title") or "").strip():
             return "title"
@@ -547,15 +523,15 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
         }
 
     def validate_access_mode(self, value):
-        from .access import can_email_links
+        from .access import can_request_documents
 
         current = self.instance.access_mode if self.instance else None
         if (
             value not in (PublicDocument.AccessMode.PUBLIC, current)
-            and not can_email_links()
+            and not can_request_documents()
         ):
             raise serializers.ValidationError(
-                "Visitors receive their link by email, and this instance cannot send emails."
+                "This instance cannot give documents on request."
             )
         return value
 
@@ -580,39 +556,6 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
     def update(self, instance, validated_data):
         self._apply_file_meta(validated_data)
         return super().update(instance, validated_data)
-
-
-class DocumentAccessRequestReadSerializer(BaseModelSerializer):
-    folder = FieldsRelatedField()
-    decided_by = FieldsRelatedField()
-
-    class Meta:
-        model = DocumentAccessRequest
-        exclude = ["token_hash"]
-
-
-class DocumentAccessRequestWriteSerializer(BaseModelSerializer):
-    """Requests only change through the approve, reject and revoke actions."""
-
-    class Meta:
-        model = DocumentAccessRequest
-        fields = ["id"]
-
-
-class AccessSubmissionSerializer(serializers.Serializer):
-    """What an anonymous visitor sends to ask for documents."""
-
-    name = serializers.CharField(max_length=200)
-    company = serializers.CharField(max_length=200)
-    email = serializers.EmailField(max_length=254)
-    documents = serializers.ListField(
-        child=serializers.CharField(max_length=64), min_length=1, max_length=100
-    )
-    terms_version = serializers.CharField(max_length=64)
-    language = serializers.CharField(max_length=10, default="en")
-
-    def validate_email(self, value):
-        return value.lower()
 
 
 class PublishDocumentSerializer(serializers.Serializer):
