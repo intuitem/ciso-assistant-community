@@ -8537,6 +8537,7 @@
 	"dataImportSaveAsNew": "Als neue Zuordnung speichern",
 	"dataImportOpenStudy": "EBIOS RM-Studie öffnen",
 	"dataImportOpenAudit": "Audit öffnen",
+	"dataImportOpenCampaign": "Kampagne öffnen",
 	"dataImportGoTo": "Zu {model} wechseln",
 	"dataImportRefusalHeaderRow": "Diese Kopfzeile liegt hinter dem Ende des Blatts.",
 	"dataImportRefusalTooManySheets": "Diese Datei hat zu viele Blätter zum Auswerten (höchstens 30).",
