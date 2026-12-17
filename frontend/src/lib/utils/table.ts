@@ -2088,8 +2088,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['assets', 'createdAt', 'updatedAt'],
-			body: ['assets', 'created_at', 'updated_at']
+			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
+			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2569,6 +2569,10 @@ export const listViewFields = {
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
 			expiry_date: dateFilter('expiry_date'),
+			expired: {
+				component: AutocompleteSelect,
+				props: { label: 'expired', options: YES_NO_OPTIONS, multiple: false }
+			},
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}

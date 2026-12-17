@@ -3,7 +3,7 @@ import { browser } from '$app/env';
 export interface OrgTreeNode {
 	name: string;
 	uuid: string;
-	// RAW code ('GL'|'DO'|'EN'|'PE'). FolderReadSerializer returns a TRANSLATED label
+	// RAW code ('GL'|'DO'|'EN'|'PE' for a personal folder), or 'PERIMETER'. FolderReadSerializer returns a TRANSLATED label
 	// instead, so never source this from the list endpoint.
 	content_type?: string;
 	viewable?: boolean;
@@ -25,10 +25,18 @@ export interface DomainNode {
 	contentCount: number;
 	/** objects held by this domain and everything under it */
 	subtreeContentCount: number;
+	/** false for a domain only drawn to connect the ones the user can view */
+	viewable: boolean;
 	/** user holds change_folder here, so this node may be moved */
 	movable: boolean;
 	/** user holds add_folder here, so this node may become someone's parent */
 	canReceive: boolean;
+}
+
+/** What the board draws besides the domains. */
+export interface Shown {
+	perimeters: boolean;
+	enclaves: boolean;
 }
 
 export interface XY {
@@ -49,6 +57,21 @@ function collectWritable(node: OrgTreeNode | null, into: Set<string>): Set<strin
 	return into;
 }
 
+/** Bottom-up: subtree sizes and content totals. The server sends direct counts only. */
+function sumSubtrees({ byId, childrenOf }: FlatTree): void {
+	for (const node of [...byId.values()].sort((a, b) => b.depth - a.depth)) {
+		let total = 0;
+		let content = node.contentCount;
+		for (const childId of childrenOf.get(node.id) ?? []) {
+			const child = byId.get(childId);
+			total += 1 + (child?.descendantCount ?? 0);
+			content += child?.subtreeContentCount ?? 0;
+		}
+		node.descendantCount = total;
+		node.subtreeContentCount = content;
+	}
+}
+
 /** Flatten org_tree into a lookup by id. The two trees are the same fetch with
  * `write_perm=change_folder` and `add_folder`: a move needs both. */
 export function flattenTree(
@@ -62,18 +85,23 @@ export function flattenTree(
 
 	const visit = (node: OrgTreeNode, parentId: string | null, depth: number) => {
 		const children = node.children ?? [];
+		const contentType = node.content_type ?? 'DO';
+		const isDomain = contentType === 'DO' || contentType === 'GL';
+		const viewable = node.viewable !== false;
 		byId.set(node.uuid, {
 			id: node.uuid,
 			name: node.name,
-			contentType: node.content_type ?? 'DO',
+			contentType,
 			parentId,
 			depth,
 			childCount: children.length,
 			descendantCount: 0,
 			contentCount: node.content_count ?? 0,
 			subtreeContentCount: 0,
-			movable: movableIds.has(node.uuid),
-			canReceive: receivingIds.has(node.uuid)
+			viewable,
+			// The server treats a domain the user cannot view as missing.
+			movable: isDomain && viewable && movableIds.has(node.uuid),
+			canReceive: isDomain && viewable && receivingIds.has(node.uuid)
 		});
 		childrenOf.set(
 			node.uuid,
@@ -84,21 +112,29 @@ export function flattenTree(
 
 	if (movableTree) visit(movableTree, null, 0);
 
-	// Bottom-up: subtree sizes and content totals. The server sends direct counts only.
-	const sorted = [...byId.values()].sort((a, b) => b.depth - a.depth);
-	for (const node of sorted) {
-		let total = 0;
-		let content = node.contentCount;
-		for (const childId of childrenOf.get(node.id) ?? []) {
-			const child = byId.get(childId);
-			total += 1 + (child?.descendantCount ?? 0);
-			content += child?.subtreeContentCount ?? 0;
-		}
-		node.descendantCount = total;
-		node.subtreeContentCount = content;
-	}
+	const tree: FlatTree = { byId, childrenOf, rootId: movableTree?.uuid ?? null };
+	sumSubtrees(tree);
+	return tree;
+}
 
-	return { byId, childrenOf, rootId: movableTree?.uuid ?? null };
+/** What the board draws of a tree. Only for display: staged moves and deletions are
+ * worked out on the complete one. */
+export function filterShown(tree: FlatTree, shown: Shown): FlatTree {
+	if (shown.perimeters && shown.enclaves) return tree;
+	const filtered: FlatTree = { byId: new Map(), childrenOf: new Map(), rootId: tree.rootId };
+	const isShown = (id: string) => {
+		const type = tree.byId.get(id)?.contentType;
+		return (shown.perimeters || type !== 'PERIMETER') && (shown.enclaves || type !== 'EN');
+	};
+	const visit = (id: string) => {
+		const children = (tree.childrenOf.get(id) ?? []).filter(isShown);
+		filtered.byId.set(id, { ...tree.byId.get(id)!, childCount: children.length });
+		filtered.childrenOf.set(id, children);
+		children.forEach(visit);
+	};
+	if (tree.rootId) visit(tree.rootId);
+	sumSubtrees(filtered);
+	return filtered;
 }
 
 export const NODE_WIDTH = 210;
@@ -127,8 +163,11 @@ function axes(orientation: Orientation) {
 }
 
 function sortedChildren(tree: FlatTree, id: string): string[] {
-	return [...(tree.childrenOf.get(id) ?? [])].sort((a, b) =>
-		(tree.byId.get(a)?.name ?? '').localeCompare(tree.byId.get(b)?.name ?? '')
+	const isPerimeter = (child: string) => Number(tree.byId.get(child)?.contentType === 'PERIMETER');
+	return [...(tree.childrenOf.get(id) ?? [])].sort(
+		(a, b) =>
+			isPerimeter(a) - isPerimeter(b) ||
+			(tree.byId.get(a)?.name ?? '').localeCompare(tree.byId.get(b)?.name ?? '')
 	);
 }
 
@@ -279,6 +318,28 @@ export function saveOrientation(orientation: Orientation): void {
 	}
 }
 
+const SHOWN_KEY = 'domainBoard:shown';
+
+/** Starts as the plain tree did: perimeters, but no third-party workspaces. */
+export function loadShown(): Shown {
+	const shown = { perimeters: true, enclaves: false };
+	if (!browser) return shown;
+	try {
+		return { ...shown, ...JSON.parse(localStorage.getItem(SHOWN_KEY) ?? '{}') };
+	} catch {
+		return shown;
+	}
+}
+
+export function saveShown(shown: Shown): void {
+	if (!browser) return;
+	try {
+		localStorage.setItem(SHOWN_KEY, JSON.stringify(shown));
+	} catch {
+		// ignore quota errors
+	}
+}
+
 /** folder id -> proposed parent id, for moves staged but not yet applied. */
 export type Draft = Record<string, string>;
 /** folder id -> the parent it had when the move was staged (optimistic concurrency). */
@@ -290,14 +351,15 @@ export interface StoredDraft {
 	deletes: string[];
 }
 
-const DRAFT_KEY = 'domainBoard:draft';
+// Per user: on a shared browser, the next one must not inherit the proposal.
+const draftKey = (userId: string) => `domainBoard:draft:${userId}`;
 
 /** A draft is a list of moves, never a tree snapshot: a snapshot would clobber or
  * conflict with concurrent changes to branches the draft never touched. */
-export function loadDraft(): StoredDraft {
+export function loadDraft(userId: string): StoredDraft {
 	if (!browser) return { moves: {}, baseline: {}, deletes: [] };
 	try {
-		const raw = localStorage.getItem(DRAFT_KEY);
+		const raw = localStorage.getItem(draftKey(userId));
 		if (!raw) return { moves: {}, baseline: {}, deletes: [] };
 		const parsed = JSON.parse(raw);
 		return {
@@ -310,22 +372,49 @@ export function loadDraft(): StoredDraft {
 	}
 }
 
-export function saveDraft(draft: StoredDraft): void {
+export function saveDraft(userId: string, draft: StoredDraft): void {
 	if (!browser) return;
 	try {
-		localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+		localStorage.setItem(draftKey(userId), JSON.stringify(draft));
 	} catch {
 		// ignore quota errors
 	}
 }
 
-export function clearDraft(): void {
+export function clearDraft(userId: string): void {
 	if (!browser) return;
 	try {
-		localStorage.removeItem(DRAFT_KEY);
+		localStorage.removeItem(draftKey(userId));
 	} catch {
 		// ignore
 	}
+}
+
+/** What still holds of a stored draft: the tree or the user's rights may have changed
+ * since, and the server refuses the whole batch for one stale entry. */
+export function pruneDraft(
+	tree: FlatTree,
+	draft: StoredDraft,
+	mayDelete: (id: string) => boolean
+): StoredDraft {
+	const moves: Draft = {};
+	const baseline: DraftBaseline = {};
+	for (const [id, target] of Object.entries(draft.moves)) {
+		const node = tree.byId.get(id);
+		if (!node?.movable || !tree.byId.get(target)?.canReceive) continue;
+		if (node.parentId !== draft.baseline[id]) continue;
+		moves[id] = target;
+		baseline[id] = node.parentId;
+	}
+	// A move may only have held together with one dropped above.
+	const drafted = applyDraftToTree(tree, moves);
+	for (const [id, target] of Object.entries(moves)) {
+		if (drafted.byId.get(id)?.parentId === target) continue;
+		delete moves[id];
+		delete baseline[id];
+	}
+	const deletes = draft.deletes.filter((id) => isDeletableLeaf(drafted, id) && mayDelete(id));
+	return { moves, baseline, deletes };
 }
 
 /** Overlay staged moves so a proposal renders through the same path as reality.
@@ -392,17 +481,7 @@ export function applyDraftToTree(tree: FlatTree, moves: Draft): FlatTree {
 			for (const child of childrenOf.get(id) ?? []) stack.push([child, depth + 1]);
 		}
 	}
-	for (const node of [...byId.values()].sort((a, b) => b.depth - a.depth)) {
-		let total = 0;
-		let content = node.contentCount;
-		for (const childId of childrenOf.get(node.id) ?? []) {
-			const child = byId.get(childId);
-			total += 1 + (child?.descendantCount ?? 0);
-			content += child?.subtreeContentCount ?? 0;
-		}
-		node.descendantCount = total;
-		node.subtreeContentCount = content;
-	}
+	sumSubtrees(drafted);
 
 	return drafted;
 }
@@ -411,11 +490,11 @@ export function applyDraftToTree(tree: FlatTree, moves: Draft): FlatTree {
 export type DeleteDraft = string[];
 
 /** Read from the DRAFTED tree on purpose: staging children out makes a domain
- * deletable. Only decides the affordance; the server re-checks at apply time. */
+ * deletable. Says nothing of the user's right to delete it. */
 export function isDeletableLeaf(tree: FlatTree, id: string): boolean {
 	const node = tree.byId.get(id);
 	if (!node || node.parentId === null) return false;
-	if (node.contentType !== 'DO' || !node.movable) return false;
+	if (node.contentType !== 'DO' || !node.viewable) return false;
 	if ((tree.childrenOf.get(id) ?? []).length > 0) return false;
 	return node.contentCount === 0;
 }

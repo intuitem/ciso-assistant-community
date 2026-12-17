@@ -7217,6 +7217,8 @@
 	"briefingControlsWithoutStatusHint": "Установіть статус, щоб відстежувати їхній прогрес",
 	"briefingDegradedControls": "Погіршені контролі",
 	"briefingDegradedControlsHint": "Були активні, більше не працюють належним чином",
+	"briefingStaleMetrics": "Метрики для оновлення",
+	"briefingStaleMetricsHint": "Немає нового значення в межах частоти збору",
 	"briefingAssessedPct": "Оцінено {pct}%",
 	"briefingHighRisks": "Високі ризики",
 	"briefingHighRisksHint": "Сценарії на найвищих рівнях власної матриці, з {count}",

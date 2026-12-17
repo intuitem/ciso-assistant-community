@@ -1142,7 +1142,6 @@
 									deleteForm={model.deleteForm}
 									URLModel={urlmodel}
 									expectedCount={getExpectedCount(urlmodel, field)}
-									columnSelector={field?.columnSelector}
 									columnStateKey={`${data.urlModel}:${urlmodel}`}
 									fields={fieldsToUse}
 									defaultFilters={field.defaultFilters || {}}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setContext, tick, untrack } from 'svelte';
 	import { refreshAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		SvelteFlow,
 		useSvelteFlow,
@@ -16,6 +17,8 @@
 		type OnConnectEnd
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
+	import { m } from '#paraglide/messages.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 
 	import { SvelteSet } from 'svelte/reactivity';
 	import DomainNodeComponent from './DomainNode.svelte';
@@ -31,15 +34,20 @@
 		loadInstructionsOpen,
 		saveInstructionsOpen,
 		loadDraft,
+		pruneDraft,
 		saveDraft,
 		clearDraft,
+		loadShown,
+		saveShown,
 		applyDraftToTree,
+		filterShown,
 		isDeletableLeaf,
 		NODE_WIDTH,
 		NODE_HEIGHT,
 		type FlatTree,
 		type OrgTreeNode,
 		type Orientation,
+		type Shown,
 		type Draft,
 		type DraftBaseline,
 		type DeleteDraft
@@ -53,6 +61,7 @@
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import ApplyConfirmModal from './ApplyConfirmModal.svelte';
 	import { resolvedTheme } from '#lib/utils/theme.js';
+	import { canPerformAction } from '#lib/utils/access-control.js';
 
 	interface Props {
 		movableTree: OrgTreeNode | null;
@@ -67,25 +76,57 @@
 
 	const nodeTypes = { domain: DomainNodeComponent };
 
+	let shown = $state<Shown>(loadShown());
 	const liveTree = $derived<FlatTree>(flattenTree(movableTree, receivingTree));
+
+	function toggleShown(key: keyof Shown) {
+		shown = { ...shown, [key]: !shown[key] };
+		saveShown(shown);
+	}
 
 	// Everything downstream reads `tree`, so the overlay gives proposals the same
 	// layout, drop zones and cycle checks as reality — no second code path.
-	const stored = loadDraft();
+	const userId = page.data.user.id;
+	const mayDelete = (folderId: string) =>
+		canPerformAction({
+			user: page.data.user,
+			action: 'delete',
+			model: 'folder',
+			domain: folderId
+		});
+	const stored = pruneDraft(
+		untrack(() => liveTree),
+		loadDraft(userId),
+		mayDelete
+	);
 	let draft = $state<Draft>(stored.moves);
 	let draftBaseline = $state<DraftBaseline>(stored.baseline);
 	let deleteDraft = $state<DeleteDraft>(stored.deletes ?? []);
-	const tree = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
+	const drafted = $derived<FlatTree>(applyDraftToTree(liveTree, draft));
+	const tree = $derived<FlatTree>(filterShown(drafted, shown));
 	const pendingCount = $derived(Object.keys(draft).length + deleteDraft.length);
+
+	const canDelete = (folderId: string) => isDeletableLeaf(drafted, folderId) && mayDelete(folderId);
+
+	// Nothing here the user may change: the board only shows the hierarchy.
+	const subDomains = $derived(
+		[...liveTree.byId.values()].filter(
+			(node) => node.contentType === 'DO' && node.parentId !== null
+		)
+	);
+	const canMove = $derived(subDomains.some((node) => node.movable));
+	const canAdd = $derived([...liveTree.byId.values()].some((node) => node.canReceive));
+	// The root cannot be moved, but it can be renamed.
+	const canRename = $derived([...liveTree.byId.values()].some((node) => node.movable));
+	const readOnly = $derived(
+		!canRename && !canAdd && !subDomains.some((node) => mayDelete(node.id))
+	);
 	let applying = $state(false);
 	let nodes = $state<Node[]>([]);
 	let edges = $state<Edge[]>([]);
 	let instructionsOpen = $state(loadInstructionsOpen());
 	let busy = $state(false);
 	let orientation = $state<Orientation>(loadOrientation());
-	// Which way a domain's children lie, for prose that has to point somewhere.
-	const childrenLie = $derived(orientation === 'horizontal' ? 'to its right' : 'below it');
-	const sourceEdge = $derived(orientation === 'horizontal' ? 'right' : 'bottom');
 
 	// Outside `nodes`: rewriting that array mid-drag swaps the object xyflow is dragging.
 	const drag = $state<{ draggingId: string | null; targetId: string | null; blocked: string[] }>({
@@ -146,15 +187,23 @@
 				position: positions[node.id] ?? { x: 0, y: 0 },
 				data: {
 					label: node.name,
+					contentType: node.contentType,
 					childCount: node.childCount,
 					descendantCount: node.descendantCount,
 					collapsed: collapsed.has(node.id),
 					contentCount: node.contentCount,
 					subtreeContentCount: node.subtreeContentCount,
-					deletable: isDeletableLeaf(tree, node.id),
+					deletable: canDelete(node.id),
 					stagedForDelete: deleteDraft.includes(node.id),
+					viewable: node.viewable,
 					movable: node.movable,
 					canReceive: node.canReceive,
+					canDetach:
+						node.movable &&
+						node.parentId !== null &&
+						node.parentId !== tree.rootId &&
+						!!tree.rootId &&
+						!!tree.byId.get(tree.rootId)?.canReceive,
 					isRoot: node.parentId === null,
 					staged: draft[node.id] !== undefined,
 					orientation
@@ -222,47 +271,20 @@
 	function rejectionReason(childId: string, newParentId: string): string | null {
 		const child = tree.byId.get(childId);
 		const parent = tree.byId.get(newParentId);
-		if (!child || !parent) return 'Unknown domain';
-		if (child.parentId === null) return 'The Global root has no parent and cannot be moved';
-		if (child.contentType !== 'DO') return 'Only domains can be re-parented here';
-		if (!child.movable) return `You don't have permission to modify "${child.name}"`;
+		if (!child || !parent) return m.permissionDenied();
+		if (child.parentId === null) return m.domainBoardCannotMoveRoot();
+		if (!child.movable) return m.domainBoardCannotMove({ name: child.name });
 		// The server refuses the whole batch if a move touches a staged delete.
-		if (deleteDraft.includes(childId)) return `"${child.name}" is staged for deletion`;
-		if (deleteDraft.includes(newParentId)) return `"${parent.name}" is staged for deletion`;
-		if (!parent.canReceive)
-			return `You don't have permission to add domains under "${parent.name}"`;
-		if (childId === newParentId) return 'A domain cannot be its own parent';
-		if (child.parentId === newParentId) return `"${child.name}" is already under "${parent.name}"`;
+		for (const node of [child, parent]) {
+			if (deleteDraft.includes(node.id)) return m.domainBoardMarkedForDeletion({ name: node.name });
+		}
+		if (!parent.canReceive) return m.domainBoardCannotReceive({ name: parent.name });
+		if (child.parentId === newParentId)
+			return m.domainBoardAlreadyUnder({ name: child.name, parent: parent.name });
 		if (subtreeIds(tree, childId).has(newParentId)) {
-			return `"${parent.name}" sits below "${child.name}" — that would make a cycle`;
+			return m.errorFolderGraphMustNotContainCycles();
 		}
 		return null;
-	}
-
-	async function patchParentFolder(childId: string, newParentId: string): Promise<boolean> {
-		try {
-			const res = await fetch(`/folders/${childId}`, {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ parent_folder: newParentId })
-			});
-			if (!res.ok) {
-				const err = await res.json().catch(() => ({}));
-				const detail = err?.parent_folder ?? err?.detail ?? err?.non_field_errors ?? 'Move failed';
-				toastStore.trigger({
-					message: typeof detail === 'string' ? detail : JSON.stringify(detail),
-					background: 'preset-tonal-error'
-				});
-				return false;
-			}
-			return true;
-		} catch {
-			toastStore.trigger({
-				message: 'Network error moving the domain',
-				background: 'preset-tonal-error'
-			});
-			return false;
-		}
 	}
 
 	/**
@@ -308,7 +330,7 @@
 	}
 
 	function persistDraft() {
-		saveDraft({ moves: draft, baseline: draftBaseline, deletes: deleteDraft });
+		saveDraft(userId, { moves: draft, baseline: draftBaseline, deletes: deleteDraft });
 	}
 
 	/** Only offered for an empty leaf of the DRAFTED tree, so emptying a domain by
@@ -317,9 +339,9 @@
 		if (busy) return;
 		const node = tree.byId.get(folderId);
 		if (!node) return;
-		if (!isDeletableLeaf(tree, folderId)) {
+		if (!canDelete(folderId)) {
 			toastStore.trigger({
-				message: `"${node.name}" still holds something. Only an empty domain with no sub-domains can be deleted here.`,
+				message: m.domainBoardCannotDelete({ name: node.name }),
 				background: 'preset-tonal-warning'
 			});
 			return;
@@ -346,36 +368,46 @@
 	function discardDraft() {
 		modalStore.trigger({
 			type: 'confirm',
-			title: 'Discard proposal',
-			body: `Discard all ${pendingCount} staged move${pendingCount > 1 ? 's' : ''}? The domains go back to where they actually are.`,
-			buttonTextConfirm: 'Discard',
+			title: m.domainBoardDiscard(),
+			body: m.domainBoardDiscardConfirm({ count: pendingCount }),
+			buttonTextConfirm: m.domainBoardDiscard(),
 			response: (confirmed: boolean) => {
 				if (!confirmed) return;
 				draft = {};
 				draftBaseline = {};
 				deleteDraft = [];
-				clearDraft();
+				clearDraft(userId);
 			}
 		});
 	}
 
 	function draftSummary(): string[] {
-		const deletions = deleteDraft.map((id) => `delete  ${liveTree.byId.get(id)?.name ?? id}`);
-		return [...moveSummary(), ...deletions];
+		const name = (id: string | null | undefined) => liveTree.byId.get(id ?? '')?.name ?? '';
+		return [
+			...Object.entries(draft).map(([id, target]) =>
+				m.domainBoardMoveLine({
+					name: name(id),
+					from: name(liveTree.byId.get(id)?.parentId),
+					to: name(target)
+				})
+			),
+			...deleteDraft.map((id) => m.domainBoardDeleteLine({ name: name(id) }))
+		];
 	}
 
-	function moveSummary(): string[] {
-		return Object.entries(draft).map(([childId, parentId]) => {
-			const child = liveTree.byId.get(childId);
-			const target = liveTree.byId.get(parentId);
-			const from = child?.parentId ? liveTree.byId.get(child.parentId)?.name : 'Global';
-			const carried = child?.descendantCount ? ` (+${child.descendantCount} nested)` : '';
-			return `${child?.name ?? childId}${carried}:  ${from} → ${target?.name ?? parentId}`;
-		});
-	}
+	const CONFLICT_REASONS: Record<string, () => string> = {
+		folderGone: m.domainBoardFolderGone,
+		targetGone: m.domainBoardTargetGone,
+		movedElsewhere: m.domainBoardMovedElsewhere,
+		cannotMoveRoot: m.domainBoardCannotMoveRoot,
+		onlyDomains: m.domainBoardOnlyDomains,
+		hasSubDomains: m.domainBoardHasSubDomains,
+		notEmpty: m.domainBoardNotEmpty,
+		hasMembers: m.domainBoardHasMembers
+	};
 
 	async function postReorganize(moves: unknown[], deletes: string[]) {
-		const res = await fetch('/experimental/domain-board/reorganize', {
+		const res = await fetch('/x-rays/inspect/reorganize', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ moves, deletes: deletes.map((folder) => ({ folder })) })
@@ -392,7 +424,7 @@
 			({ status, body } = await postReorganize(moves, deletes));
 		} catch {
 			toastStore.trigger({
-				message: 'Could not reach the server — nothing was applied.',
+				message: m.domainBoardSaveFailed(),
 				background: 'preset-tonal-error'
 			});
 			return;
@@ -405,10 +437,13 @@
 			// Staleness, or a staged delete no longer targeting an empty leaf. Nothing
 			// was applied either way, so the draft is still good.
 			const detail = (body.conflicts ?? [])
-				.map((c: any) => `${c.name ?? c.folder} (${c.reason})`)
+				.map((c: any) => {
+					const name = c.name ?? liveTree.byId.get(c.folder)?.name ?? c.folder;
+					return `${name} (${CONFLICT_REASONS[c.reason]?.() ?? c.reason})`;
+				})
 				.join(', ');
 			toastStore.trigger({
-				message: `Nothing applied — the tree changed since you drafted: ${detail}. Reload to see it as it stands.`,
+				message: m.domainBoardNothingApplied({ details: detail }),
 				background: 'preset-tonal-warning',
 				timeout: 14000
 			});
@@ -416,9 +451,9 @@
 		}
 
 		if (status !== 200) {
-			const detail = body?.parent_folder ?? body?.moves ?? body?.detail ?? 'Apply failed';
+			const detail = body?.parent_folder ?? body?.moves ?? body?.detail;
 			toastStore.trigger({
-				message: typeof detail === 'string' ? detail : JSON.stringify(detail),
+				message: typeof detail === 'string' ? safeTranslate(detail) : m.domainBoardSaveFailed(),
 				background: 'preset-tonal-error'
 			});
 			return;
@@ -427,12 +462,9 @@
 		draft = {};
 		draftBaseline = {};
 		deleteDraft = [];
-		clearDraft();
-		const parts = [];
-		if (body.applied) parts.push(`${body.applied} move${body.applied === 1 ? '' : 's'}`);
-		if (body.deleted) parts.push(`${body.deleted} deletion${body.deleted === 1 ? '' : 's'}`);
+		clearDraft(userId);
 		toastStore.trigger({
-			message: `Applied ${parts.join(' and ') || 'nothing'}.`,
+			message: m.domainBoardApplied({ moved: body.applied ?? 0, deleted: body.deleted ?? 0 }),
 			background: 'preset-tonal-success'
 		});
 		await refreshAll();
@@ -453,7 +485,8 @@
 			component: {
 				ref: ApplyConfirmModal,
 				props: {
-					moves: draftSummary(),
+					changes: draftSummary(),
+					movedIds: moves.map((move) => move.folder),
 					destructive: deletes.length > 0,
 					onConfirm: () => void runApply(moves, deletes)
 				}
@@ -538,7 +571,7 @@
 		if (!parent) return;
 		if (!parent.canReceive) {
 			toastStore.trigger({
-				message: `You don't have permission to add domains under "${parent.name}"`,
+				message: m.domainBoardCannotReceive({ name: parent.name }),
 				background: 'preset-tonal-warning'
 			});
 			return;
@@ -555,9 +588,11 @@
 			});
 			if (!res.ok) {
 				const err = await res.json().catch(() => ({}));
-				const detail = err?.name ?? err?.detail ?? err?.message ?? 'Rename failed';
+				const detail = err?.name ?? err?.detail ?? err?.message;
 				toastStore.trigger({
-					message: Array.isArray(detail) ? detail.join(' ') : String(detail),
+					message: detail
+						? [detail].flat().map(String).map(safeTranslate).join(' ')
+						: m.domainBoardSaveFailed(),
 					background: 'preset-tonal-error'
 				});
 				return false;
@@ -569,7 +604,7 @@
 			return true;
 		} catch {
 			toastStore.trigger({
-				message: 'Network error renaming the domain',
+				message: m.domainBoardSaveFailed(),
 				background: 'preset-tonal-error'
 			});
 			return false;
@@ -580,7 +615,7 @@
 		if (busy) return;
 		if (deleteDraft.includes(parentId)) {
 			toastStore.trigger({
-				message: `"${parentName}" is staged for deletion`,
+				message: m.domainBoardMarkedForDeletion({ name: parentName }),
 				background: 'preset-tonal-warning'
 			});
 			return;
@@ -602,7 +637,7 @@
 		modalStore.trigger({
 			type: 'component',
 			component: modalComponent,
-			title: `New domain under "${parentName}"`
+			title: m.domainBoardNewUnder({ name: parentName })
 		});
 	}
 
@@ -659,10 +694,10 @@
 				>
 					{#if landing}
 						<i class="fa-solid fa-arrow-turn-down mr-1"></i>
-						Release to nest "{moving?.name}" under "{landing.name}"
+						{m.domainBoardDropHere({ name: moving?.name ?? '', parent: landing.name })}
 					{:else}
 						<i class="fa-solid fa-hand-pointer mr-1"></i>
-						Drop on a domain — or just {childrenLie} — to nest "{moving?.name}" under it
+						{m.domainBoardDropHint({ name: moving?.name ?? '' })}
 					{/if}
 				</div>
 			</Panel>
@@ -671,6 +706,22 @@
 			<div
 				class="flex items-center gap-1 rounded-base border border-surface-300-700 bg-surface-100-900 p-1 shadow-sm"
 			>
+				{#each [{ key: 'perimeters', label: m.perimeters() }, { key: 'enclaves', label: m.includeEnclaves() }] as const as toggle (toggle.key)}
+					<label class="flex cursor-pointer items-center gap-1.5 px-2 text-xs">
+						<input
+							type="checkbox"
+							class="checkbox"
+							checked={shown[toggle.key]}
+							onchange={() => toggleShown(toggle.key)}
+						/>
+						{toggle.label}
+					</label>
+				{/each}
+				{#if readOnly}
+					<span class="px-2 text-xs text-surface-600-400" data-testid="domain-board-read-only">
+						<i class="fa-solid fa-eye mr-1"></i>{m.domainBoardReadOnly()}
+					</span>
+				{/if}
 				{#if pendingCount > 0}
 					<button
 						type="button"
@@ -678,9 +729,7 @@
 						disabled={applying}
 						onclick={applyDraft}
 					>
-						<i class="fa-solid fa-check mr-1"></i>Apply {pendingCount} change{pendingCount > 1
-							? 's'
-							: ''}
+						<i class="fa-solid fa-check mr-1"></i>{m.apply()} ({pendingCount})
 					</button>
 					<button
 						type="button"
@@ -688,36 +737,29 @@
 						disabled={applying}
 						onclick={discardDraft}
 					>
-						<i class="fa-solid fa-rotate-left mr-1"></i>Discard
+						<i class="fa-solid fa-rotate-left mr-1"></i>{m.domainBoardDiscard()}
 					</button>
 					<div class="mx-0.5 h-5 w-px bg-surface-300-700"></div>
 				{/if}
-				<button
-					type="button"
-					class="btn btn-sm preset-tonal-surface"
-					title={orientation === 'horizontal'
-						? 'Switch to a top-down layout'
-						: 'Switch to a left-to-right layout'}
-					onclick={toggleOrientation}
-				>
+				<button type="button" class="btn btn-sm preset-tonal-surface" onclick={toggleOrientation}>
 					<i
 						class="fa-solid {orientation === 'horizontal'
 							? 'fa-arrows-up-down'
 							: 'fa-arrows-left-right'} mr-1"
-					></i>{orientation === 'horizontal' ? 'Vertical' : 'Horizontal'}
+					></i>{orientation === 'horizontal' ? m.domainBoardVertical() : m.domainBoardHorizontal()}
 				</button>
 				<button type="button" class="btn btn-sm preset-tonal-surface" onclick={expandAll}>
-					<i class="fa-solid fa-angles-down mr-1"></i>Expand all
+					<i class="fa-solid fa-angles-down mr-1"></i>{m.expandAll()}
 				</button>
 				<button type="button" class="btn btn-sm preset-tonal-surface" onclick={collapseAll}>
-					<i class="fa-solid fa-angles-up mr-1"></i>Collapse
+					<i class="fa-solid fa-angles-up mr-1"></i>{m.collapseAll()}
 				</button>
 				<button
 					type="button"
 					class="btn btn-sm preset-tonal-surface"
 					onclick={() => flowInstance?.fitView({ duration: 250, padding: 0.1 })}
 				>
-					<i class="fa-solid fa-compress mr-1"></i>Fit
+					<i class="fa-solid fa-compress mr-1"></i>{m.domainBoardFit()}
 				</button>
 			</div>
 		</Panel>
@@ -735,53 +777,35 @@
 						saveInstructionsOpen(instructionsOpen);
 					}}
 				>
-					<span><i class="fa-solid fa-info-circle mr-1"></i>Instructions</span>
+					<span><i class="fa-solid fa-info-circle mr-1"></i>{m.domainBoardHelp()}</span>
 					<i class="fa-solid {instructionsOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"
 					></i>
 				</button>
 				{#if instructionsOpen}
 					<div id="domain-board-instructions" class="px-3 pb-2">
-						<div class="mb-1 text-surface-600-400">
-							Convention: arrow <span class="font-mono">A → B</span> means
-							<em>B is a sub-domain of A</em>.
-						</div>
-						<div
-							class="mb-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
-						>
-							<i class="fa-solid fa-flask mr-1"></i>Moves are staged, not saved. Rearrange freely,
-							then <span class="font-semibold">Apply</span> to write them in one go. The draft survives
-							a reload.
-						</div>
-						<div class="mt-1 mb-0.5 font-semibold text-surface-700-300">Move a domain</div>
 						<ul class="list-inside list-disc space-y-0.5">
-							<li>
-								Drag it onto another domain — or into the empty space just {childrenLie}, where its
-								sub-domains sit
-							</li>
-							<li>Click the ↰ icon to send it back up to the top level</li>
+							<li>{m.domainBoardHelpArrow()}</li>
+							<li>{m.domainBoardHelpFold()}</li>
+							{#if canMove}
+								<li>{m.domainBoardHelpMove()}</li>
+								<li>{m.domainBoardHelpRename()}</li>
+							{/if}
+							{#if canAdd}
+								<li>{m.domainBoardHelpAdd()}</li>
+							{/if}
 						</ul>
-						<div class="mt-1.5 mb-0.5 font-semibold text-surface-700-300">Add a domain</div>
-						<ul class="list-inside list-disc space-y-0.5">
-							<li>Drag the handle on a domain's {sourceEdge} edge onto empty canvas</li>
-							<li>
-								Or hover it and click the <span class="font-semibold">＋</span> badge
-							</li>
-						</ul>
-						<div class="mt-1.5 mb-0.5 font-semibold text-surface-700-300">Get around</div>
-						<ul class="list-inside list-disc space-y-0.5">
-							<li>
-								Click the <span class="font-mono">−</span>/<span class="font-mono">+</span> count to fold
-								or unfold a branch
-							</li>
-							<li>Double-click a name to rename it (renames save immediately)</li>
-							<li>Layout follows the hierarchy — a drag that isn't a move snaps back</li>
-						</ul>
-						<div
-							class="mt-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
-						>
-							<i class="fa-solid fa-triangle-exclamation mr-1"></i>Moving a domain changes who can
-							see its contents — role assignments follow the tree.
-						</div>
+						{#if !readOnly}
+							<p
+								class="mt-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
+							>
+								{m.domainBoardHelpStaged()}
+							</p>
+							<p
+								class="mt-1.5 rounded border border-warning-200-800 bg-warning-50-950 px-2 py-1 text-warning-700-300"
+							>
+								<i class="fa-solid fa-triangle-exclamation mr-1"></i>{m.domainBoardHelpAccess()}
+							</p>
+						{/if}
 					</div>
 				{/if}
 			</div>
