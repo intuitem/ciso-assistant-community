@@ -8973,5 +8973,10 @@
 	"regenerateLinkConfirm": "The current link stops working at once, for everyone you gave it to. Personal links to documents are not affected.",
 	"portalNeedsItem": "Add at least one item before publishing.",
 	"publishADocument": "Publish a document",
-	"newSnapshot": "New snapshot"
+	"newSnapshot": "New snapshot",
+	"showRequirements": "Show the requirements to visitors",
+	"showRequirementsHelp": "Visitors can open the result of each requirement and export the list. When off, they only see the totals.",
+	"summaryOnly": "Summary only",
+	"controlsBecomePublic": "These control names become public",
+	"controlsBecomePublicHelp": "Check that they do not reveal a product, a supplier or a gap. Cancel to rename them."
 }

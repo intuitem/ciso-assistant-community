@@ -104,7 +104,8 @@
 			id: snap.id,
 			name: snap.name,
 			implementation_groups: snap.implementation_groups ?? [],
-			display_mode: snap.display_mode ?? 'both'
+			display_mode: snap.display_mode ?? 'both',
+			show_requirements: snap.show_requirements
 		});
 	}
 
@@ -203,6 +204,13 @@
 						helpText={m.implementationGroupsAllHelp()}
 					/>
 				{/key}
+				<div class="text-sm">
+					<label class="flex items-center gap-2 font-semibold">
+						<input type="checkbox" bind:checked={$createData.show_requirements} class="checkbox" />
+						{m.showRequirements()}
+					</label>
+					<p class="mt-1 text-surface-600-400">{m.showRequirementsHelp()}</p>
+				</div>
 				<button class="btn btn-sm preset-filled-primary-500">
 					<i class="fa-solid fa-plus mr-1"></i>{m.add()}
 				</button>
@@ -222,6 +230,9 @@
 							<span class="text-xs text-surface-600-400"
 								>· {s.summary.requirement_count} {m.requirements()}</span
 							>
+						{/if}
+						{#if !s.show_requirements}
+							<span class="text-xs text-surface-600-400">· {m.summaryOnly()}</span>
 						{/if}
 						{#if s.synced_at}
 							<span class="text-xs text-surface-600-400"
@@ -339,6 +350,13 @@
 					{#each DISPLAY_MODES as mode}<option value={mode.value}>{mode.label()}</option>{/each}
 				</select>
 			</label>
+			<div class="text-sm">
+				<label class="flex items-center gap-2 font-semibold">
+					<input type="checkbox" bind:checked={$editData.show_requirements} class="checkbox" />
+					{m.showRequirements()}
+				</label>
+				<p class="mt-1 text-surface-600-400">{m.showRequirementsHelp()}</p>
+			</div>
 			<p class="text-xs text-surface-600-400">{m.snapshotEditResyncHelp()}</p>
 			<div class="flex justify-end gap-2">
 				<button type="button" onclick={() => (editing = null)} class="btn btn-sm {NEUTRAL}"

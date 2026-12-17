@@ -894,7 +894,7 @@ def _enrich_framework_tile(item, snapshots):
             "framework_name": snap.framework_name,
             "summary": _public_summary(snap),
             "display_mode": snap.display_mode,
-            "token": snap.public_token,
+            "token": snap.public_token if snap.show_requirements else None,
         },
     }
 
@@ -1139,13 +1139,21 @@ class PublicAccessFileView(PublicPortalAPIView):
         return response
 
 
+def _public_requirements(token):
+    """The snapshot behind a drill-down link, if its author opened the requirements."""
+    snap = FrameworkSnapshot.objects.filter(
+        public_token=token, show_requirements=True
+    ).first()
+    return snap if snap and _is_publicly_reachable(snapshot_id=snap.id) else None
+
+
 class PublicFrameworkSnapshotView(PublicPortalAPIView):
     """Drill-down for a framework tile: the captured per-requirement rows + summary.
     Serves only the frozen snapshot, never live audit data; control_ids stay private."""
 
     def get(self, request, token):
-        snap = FrameworkSnapshot.objects.filter(public_token=token).first()
-        if snap is None or not _is_publicly_reachable(snapshot_id=snap.id):
+        snap = _public_requirements(token)
+        if snap is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         return Response(
             {
@@ -1225,8 +1233,8 @@ class PublicFrameworkSnapshotExportView(PublicPortalAPIView):
         return super().perform_content_negotiation(request, force=True)
 
     def get(self, request, token):
-        snap = FrameworkSnapshot.objects.filter(public_token=token).first()
-        if snap is None or not _is_publicly_reachable(snapshot_id=snap.id):
+        snap = _public_requirements(token)
+        if snap is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         rows = _flatten_snapshot(snap.content)
         hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())

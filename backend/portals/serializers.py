@@ -433,6 +433,7 @@ class FrameworkSnapshotReadSerializer(BaseModelSerializer):
             "source_audit",
             "implementation_groups",
             "display_mode",
+            "show_requirements",
             "framework_name",
             "framework_ref_id",
             "framework_version",
@@ -485,6 +486,7 @@ class FrameworkSnapshotWriteSerializer(BaseModelSerializer):
             "source_audit",
             "implementation_groups",
             "display_mode",
+            "show_requirements",
         ]
 
 

@@ -895,14 +895,16 @@ export const SnapshotCreateSchema = z.object({
 	name: z.string(),
 	folder: z.string().uuid().optional(),
 	source_audit: z.string().uuid(),
-	implementation_groups: z.string().optional().array().optional()
+	implementation_groups: z.string().optional().array().optional(),
+	show_requirements: z.boolean().default(false)
 });
 
 export const SnapshotEditSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	implementation_groups: z.string().optional().array().optional(),
-	display_mode: z.enum(['both', 'score', 'result']).default('both')
+	display_mode: z.enum(['both', 'score', 'result']).default('both'),
+	show_requirements: z.boolean().default(false)
 });
 
 export const SSOSettingsSchema = z.object({

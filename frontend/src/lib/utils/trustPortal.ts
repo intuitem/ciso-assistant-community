@@ -118,6 +118,16 @@ export const controlsFrom = (
 	return entries;
 };
 
+/** Names of the controls in `after` that `before` does not show, once each. */
+export const newControlNames = (before: any[], after: any[]): string[] => {
+	const names = (sections: any[]): string[] =>
+		sections.flatMap((s) =>
+			(s.items ?? []).filter((i: any) => i.kind === 'control').map((i: any) => i.title.trim())
+		);
+	const known = new Set(names(before));
+	return [...new Set(names(after))].filter((name) => !known.has(name));
+};
+
 /** Long sections start folded, but never to hide just one or two entries. */
 export const foldedItems = (items: any[]): any[] => (items.length > 10 ? items.slice(0, 8) : items);
 

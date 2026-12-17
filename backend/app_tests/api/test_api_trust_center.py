@@ -264,6 +264,7 @@ def test_display_mode_is_applied_by_the_server(portal, mode, hidden, headers):
         name="S",
         folder=portal.folder,
         display_mode=mode,
+        show_requirements=True,
         summary={
             "compliant": 0,
             "non_compliant": 1,
@@ -285,6 +286,40 @@ def test_display_mode_is_applied_by_the_server(portal, mode, hidden, headers):
         assert not [value for value in hidden if value in page]
     summary = APIClient().get(url).json()["summary"]
     assert summary["requirement_count"] == 1
+
+
+def test_requirements_stay_private_until_the_author_opens_them(
+    authenticated_client, portal
+):
+    r = authenticated_client.post(
+        "/api/framework-snapshots/",
+        {"name": "S", "folder": str(portal.folder_id)},
+        format="json",
+    )
+    assert r.status_code == 201, r.content
+    snapshot = FrameworkSnapshot.objects.get(name="S")
+    snapshot.summary = {"compliant": 3, "requirement_count": 4}
+    snapshot.content = [{"ref_id": "A.1", "name": "Secret gap"}]
+    snapshot.save()
+    show(portal, {"kind": "framework", "target": {"snapshot": str(snapshot.id)}})
+    url = f"/api/public/snapshots/{snapshot.public_token}/"
+
+    def answers():
+        return [APIClient().get(u).status_code for u in (url, f"{url}export/")]
+
+    (item,) = public(portal).json()["sections"][0]["items"]
+    assert item["snapshot"]["summary"]["compliant"] == 3
+    assert item["snapshot"]["token"] is None
+    assert snapshot.public_token not in public(portal).content.decode()
+    assert answers() == [404, 404]
+
+    r = authenticated_client.patch(
+        f"/api/framework-snapshots/{snapshot.id}/",
+        {"show_requirements": True},
+        format="json",
+    )
+    assert r.status_code == 200, r.content
+    assert answers() == [200, 200]
 
 
 def test_file_is_withdrawn_when_its_tile_becomes_a_link(portal, settings, tmp_path):

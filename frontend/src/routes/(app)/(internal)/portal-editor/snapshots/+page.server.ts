@@ -40,7 +40,8 @@ export const actions: Actions = {
 			name: form.data.name,
 			source_audit: form.data.source_audit,
 			folder: form.data.folder,
-			implementation_groups: (form.data.implementation_groups ?? []).filter(Boolean)
+			implementation_groups: (form.data.implementation_groups ?? []).filter(Boolean),
+			show_requirements: form.data.show_requirements
 		});
 		if (!res.ok) return fail(res.status, { error: await res.text() });
 		return { form };
@@ -51,7 +52,8 @@ export const actions: Actions = {
 		const patch = await patchJSON(fetch, `/framework-snapshots/${form.data.id}/`, {
 			name: form.data.name,
 			implementation_groups: (form.data.implementation_groups ?? []).filter(Boolean),
-			display_mode: form.data.display_mode
+			display_mode: form.data.display_mode,
+			show_requirements: form.data.show_requirements
 		});
 		if (!patch.ok) return fail(patch.status, { error: await patch.text() });
 		// Re-sync so an implementation-group change is reflected in the captured data.

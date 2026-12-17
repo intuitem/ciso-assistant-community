@@ -104,6 +104,8 @@ class FrameworkSnapshot(NameDescriptionMixin, FolderMixin):
     display_mode = models.CharField(
         max_length=10, choices=DisplayMode.choices, default=DisplayMode.BOTH
     )
+    # Off: visitors get the tile's totals, never the requirement list nor its export.
+    show_requirements = models.BooleanField(default=False)
     framework_name = models.CharField(max_length=255, blank=True)
     framework_ref_id = models.CharField(max_length=255, blank=True)
     framework_version = models.CharField(max_length=255, blank=True)

@@ -10,6 +10,7 @@ import {
 	filesOnRequest,
 	foldedItems,
 	logoSrc,
+	newControlNames,
 	sectionLayout,
 	startsWithCertifications,
 	tileHref
@@ -151,6 +152,16 @@ it('picking controls copies the name only, of active ones, once', () => {
 		['MFA', '', { theme: 'PROTECT', control: '1' }],
 		['Logging', '', { theme: 'TECHNICAL', control: '3' }]
 	]);
+});
+
+it('names the controls about to become public', () => {
+	const page = (...titles: string[]) => [
+		{ items: [...titles.map((title) => ({ kind: 'control', title })), { kind: 'question' }] }
+	];
+	expect(newControlNames(page('MFA'), page('MFA ', 'Backups', 'Backups'))).toEqual(['Backups']);
+	expect(newControlNames(page('MFA'), page('MFA with Acme'))).toEqual(['MFA with Acme']);
+	expect(newControlNames([], page('MFA'))).toEqual(['MFA']);
+	expect(newControlNames(page('MFA'), page())).toEqual([]);
 });
 
 it('folds long sections only', () => {

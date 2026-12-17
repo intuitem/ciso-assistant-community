@@ -8978,5 +8978,10 @@
 	"regenerateLinkConfirm": "Le lien actuel cesse immédiatement de fonctionner pour toutes les personnes à qui vous l'avez donné. Les liens personnels vers les documents ne sont pas concernés.",
 	"portalNeedsItem": "Ajoutez au moins un élément avant de publier.",
 	"publishADocument": "Publier un document",
-	"newSnapshot": "Nouvel instantané"
+	"newSnapshot": "Nouvel instantané",
+	"showRequirements": "Montrer les exigences aux visiteurs",
+	"showRequirementsHelp": "Les visiteurs peuvent ouvrir le résultat de chaque exigence et exporter la liste. Sinon, ils ne voient que les totaux.",
+	"summaryOnly": "Totaux uniquement",
+	"controlsBecomePublic": "Ces noms de mesures deviennent publics",
+	"controlsBecomePublicHelp": "Vérifiez qu'ils ne révèlent ni produit, ni fournisseur, ni lacune. Annulez pour les renommer."
 }

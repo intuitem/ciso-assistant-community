@@ -57,7 +57,7 @@ Working in the editor:
 1. Under **Public portals**, select **Add** → **New public portal**, or open any portal's **Settings** and turn on **Make this portal public**. An empty trust center offers a choice of sections to start with, and **Add group** offers the same choice later.
 2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, **External**, **Sub-Processor**, **Question**, **Update** and **Control**.
    - **Certification / Document** — a badge built from a FontAwesome icon + your label, with optional validity dates, linking to an external URL or an uploaded document.
-   - **Framework** — shows the compliance percentage of a **framework snapshot** and drills down into the requirement tree (see below). The percentage leaves out requirements that are not applicable.
+   - **Framework** — shows the compliance percentage of a **framework snapshot** and, if you allow it, drills down into the requirement tree (see below). The percentage leaves out requirements that are not applicable.
    - **Sub-Processor** — a company that processes data for you, with its **Purpose**, **Location** and an optional link.
    - **Question** — a question and its answer.
    - **Update** — a dated piece of news. Updates are shown latest first.
@@ -82,6 +82,8 @@ When your processings list sub-processors, the editor offers **Import subprocess
 
 Select **Choose controls** to pick among the active applied controls you can read. Only the name is copied, never the description, owner, domain or evidence. Names written for colleagues may say too much: rename them if needed before you select **Save**. The theme starts from the control's CSF function, or its category when it has none, and you can change it. Controls with the same name are added once.
 
+Before new control names go live, the editor lists them and asks you to confirm.
+
 Visitors see no status. If a control you published is later no longer active, the editor lists it at the top, but it stays on the public page until you remove it.
 
 ### Framework snapshots
@@ -91,7 +93,7 @@ A **framework snapshot** is a frozen, audit-derived view of a framework's compli
 - Create one by picking a **domain**, then one of its **audits**, then the **implementation groups** to mirror (leave empty to mirror all).
 - Each snapshot captures the result breakdown, score, the per-requirement tree, and the controls touched — and only changes when you **re-sync**. Use **Review changes** to preview the diff before **Apply sync**.
 - Choose what the public tile shows: **Score and result**, **Score only**, or **Result only**. The choice also applies to the requirement tree and to the CSV / Excel export: visitors never receive what it leaves out.
-- On the trust center, a framework tile shows the percentage, the result breakdown and the score; clicking it opens a drill-down with the collapsible requirement tree and CSV / Excel export.
+- On the trust center, a framework tile shows the percentage, the result breakdown and the score. Visitors see only these totals unless you tick **Show the requirements to visitors**: the tile then opens the collapsible requirement tree, with a CSV / Excel export. The tree shows which requirements are not compliant, unless the snapshot is set to **Score only**. New snapshots start with this box cleared.
 
 ### Public documents
 

@@ -7,7 +7,13 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import PortalGrid from '#lib/components/PortalGrid/PortalGrid.svelte';
 	import TrustPortal from '#lib/components/TrustPortal/TrustPortal.svelte';
-	import { controlsFrom, subprocessorsFrom, TEXT_BLOCKS } from '#lib/utils/trustPortal.js';
+	import Overlay from '#lib/components/PortalEditor/Overlay.svelte';
+	import {
+		controlsFrom,
+		newControlNames,
+		subprocessorsFrom,
+		TEXT_BLOCKS
+	} from '#lib/utils/trustPortal.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
 	import { openEntityPicker } from '#lib/utils/entityPicker.js';
 	import { fetchAllByIds } from '#lib/utils/pagination.js';
@@ -255,10 +261,34 @@
 		data.portal.is_public ? `/trust/${data.portal.public_token}` : `/portal/${data.portal.id}`
 	);
 
+	// The names of controls come from internal records: the author confirms the new ones.
+	let confirmingControls = $state<{ names: string[]; answer: (ok: boolean) => void } | null>(null);
+	function confirmControls(names: string[]) {
+		return new Promise<boolean>((resolve) => {
+			confirmingControls = {
+				names,
+				answer: (ok) => {
+					confirmingControls = null;
+					resolve(ok);
+				}
+			};
+		});
+	}
+
 	async function save(status?: 'draft' | 'published') {
 		const unpublishing = status === 'draft';
 		const goesLive = status === 'published' || (published && contentChanged);
 		if (!unpublishing && goesLive && incompleteTiles) return showIncomplete();
+		if (
+			!unpublishing &&
+			(published || status) &&
+			$settingsData.is_public &&
+			$settingsData.enabled
+		) {
+			const live = published && data.portal.is_public && data.portal.enabled;
+			const names = newControlNames(live ? (data.portal.content?.sections ?? []) : [], sections);
+			if (names.length && !(await confirmControls(names))) return;
+		}
 		const sentContent = contentKey(sections);
 		const sentSettings = contentKey($settingsData);
 		// Taking a portal offline never waits for, nor saves, edits in progress.
@@ -370,7 +400,7 @@
 								name: s.name,
 								framework_name: s.framework_name,
 								summary: s.summary,
-								token: s.public_token
+								token: s.show_requirements ? s.public_token : null
 							}
 						};
 				}
@@ -732,3 +762,20 @@
 		<i class="fa-solid fa-floppy-disk mr-1"></i>{m.save()}
 	</button>
 </div>
+
+{#if confirmingControls}
+	{@const { names, answer } = confirmingControls}
+	<Overlay onclose={() => answer(false)} width="max-w-lg">
+		<h2 class="text-lg font-bold">{m.controlsBecomePublic()}</h2>
+		<p class="text-sm text-surface-600-400">{m.controlsBecomePublicHelp()}</p>
+		<ul class="max-h-72 list-disc space-y-1 overflow-y-auto pl-5 text-sm font-semibold">
+			{#each names as name (name)}<li class="break-words">{name}</li>{/each}
+		</ul>
+		<div class="flex justify-end gap-2">
+			<button class="btn {NEUTRAL}" onclick={() => answer(false)}>{m.cancel()}</button>
+			<button class="btn preset-filled-primary-500" onclick={() => answer(true)}
+				>{m.confirm()}</button
+			>
+		</div>
+	</Overlay>
+{/if}
