@@ -5860,15 +5860,17 @@ class LoadFileView(APIView):
                         if impl_score in (None, ""):
                             impl_score = record.get("score")
                         doc_score = record.get("documentation_score")
+                        clears_na = False
                         if impl_score not in (None, ""):
                             requirement_data.update(
                                 {"score": impl_score, "is_scored": True}
                             )
-                            if (
+                            clears_na = (
                                 compliance_result in (None, "")
                                 and requirement_assessment.result
                                 == RequirementAssessment.Result.NOT_APPLICABLE
-                            ):
+                            )
+                            if clears_na:
                                 requirement_data["result"] = (
                                     RequirementAssessment.Result.NOT_ASSESSED
                                 )
@@ -5928,6 +5930,11 @@ class LoadFileView(APIView):
                             context={"request": request},
                         )
                         if req_serializer.is_valid():
+                            if (
+                                clears_na
+                                and "score" not in req_serializer.validated_data
+                            ):
+                                req_serializer.validated_data.pop("result", None)
                             req_serializer.save()
                             if (
                                 enable_doc_score

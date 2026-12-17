@@ -597,6 +597,31 @@ class TestCampaignAnswers:
         ra.refresh_from_db()
         assert (ra.score, ra.result) == expected
 
+    def test_read_only_score_keeps_not_applicable(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        _, audits = self._campaign(domain_folder, framework, "Paris")
+        audit = audits["Paris"]
+        audit.field_visibility = {
+            **(audit.field_visibility or {}),
+            "score": {"auditor": "read", "respondent": "hidden"},
+            "result": {"auditor": "edit", "respondent": "hidden"},
+        }
+        audit.save()
+        audit.requirement_assessments.filter(requirement__ref_id="A.5.1").update(
+            result="not_applicable"
+        )
+        self._run(
+            api_client,
+            domain_folder,
+            csv="code|level|comment\nA.5.1|4|Reviewed\n",
+            columns={"code": "ref_id", "level": "score", "comment": "observations"},
+            target_id=str(audit.id),
+        )
+        ra = audit.requirement_assessments.get(requirement__ref_id="A.5.1")
+        assert (ra.score, ra.result) == (None, "not_applicable")
+        assert ra.observation == "Reviewed"
+
     def test_explicit_not_applicable_is_kept_with_a_score(
         self, api_client, domain_folder, framework, all_accessible
     ):
