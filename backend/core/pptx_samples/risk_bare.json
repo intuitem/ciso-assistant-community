@@ -1,0 +1,262 @@
+{
+ "assessment": {
+  "name": "selection ra",
+  "version": "1.0",
+  "perimeter": "-",
+  "folder": "selection domain",
+  "matrix": "selection matrix",
+  "status_key": "planned",
+  "description": "",
+  "authors": "-",
+  "reviewers": "-",
+  "eta": "-",
+  "due_date": "-"
+ },
+ "id": "1d6394ce-4d63-4926-85ec-5b1cd87caaf7",
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:52 (UTC)",
+ "timezone": "UTC",
+ "include_inherent": false,
+ "label_standard": "ISO",
+ "use_risk_category_label": false,
+ "scenarios": [],
+ "risk_levels": [
+  {
+   "name": "Low",
+   "hexcolor": "#00FF00"
+  },
+  {
+   "name": "Medium",
+   "hexcolor": "#FFFF00"
+  },
+  {
+   "name": "High",
+   "hexcolor": "#FF0000"
+  }
+ ],
+ "selection": null,
+ "top_scenarios": [],
+ "controls": [],
+ "top_controls": [],
+ "figures": {
+  "scenarios": 0,
+  "untreated": 0,
+  "controls": 0,
+  "controls_left": 0
+ },
+ "matrices": [
+  {
+   "key": "current",
+   "cells": [
+    [
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     }
+    ]
+   ],
+   "y_axis": [
+    {
+     "name": "High",
+     "description": "High probability"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium probability"
+    },
+    {
+     "name": "Low",
+     "description": "Low probability"
+    }
+   ],
+   "x_axis": [
+    {
+     "name": "Low",
+     "description": "Low impact"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium impact"
+    },
+    {
+     "name": "High",
+     "description": "High impact"
+    }
+   ],
+   "y_type": "probability",
+   "x_type": "impact",
+   "title": "Current risk",
+   "x_title": "Impact",
+   "y_title": "Likelihood",
+   "alt": "Current risk: "
+  },
+  {
+   "key": "residual",
+   "cells": [
+    [
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     }
+    ]
+   ],
+   "y_axis": [
+    {
+     "name": "High",
+     "description": "High probability"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium probability"
+    },
+    {
+     "name": "Low",
+     "description": "Low probability"
+    }
+   ],
+   "x_axis": [
+    {
+     "name": "Low",
+     "description": "Low impact"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium impact"
+    },
+    {
+     "name": "High",
+     "description": "High impact"
+    }
+   ],
+   "y_type": "probability",
+   "x_type": "impact",
+   "title": "Residual risk",
+   "x_title": "Impact",
+   "y_title": "Likelihood",
+   "alt": "Residual risk: "
+  }
+ ],
+ "charts": {
+  "levels": {
+   "scale": null,
+   "categories": [
+    "Low",
+    "Medium",
+    "High"
+   ],
+   "series": {
+    "Current risk": [
+     0,
+     0,
+     0
+    ],
+    "Residual risk": [
+     0,
+     0,
+     0
+    ]
+   },
+   "colors": [],
+   "alt": "Current risk: Low 0, Medium 0, High 0; Residual risk: Low 0, Medium 0, High 0"
+  },
+  "treatments": {
+   "scale": null,
+   "categories": [],
+   "series": {
+    "Scenarios": []
+   },
+   "colors": [],
+   "alt": "Scenarios: "
+  }
+ }
+}

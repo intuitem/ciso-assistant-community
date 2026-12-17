@@ -2,11 +2,14 @@
 endpoints do: no object the caller cannot view, no actor the caller cannot view,
 and the linked objects the caller cannot view masked."""
 
+import io
 import uuid
 from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
+from lxml import etree
+from pptx import Presentation
 from rest_framework import status
 
 from core.models import (
@@ -326,6 +329,10 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
     assert [item["id"] for item in report["compliance_assessments"]] == [str(audit.id)]
     assert report["risk_matrix_data"] is None
     assert report["risk_action_plan"] is None
+    deck = world.client.get(f"{url}/pptx/")
+    assert deck.status_code == status.HTTP_200_OK
+    slides = Presentation(io.BytesIO(deck.content)).slides
+    assert "concealed" not in "".join(etree.tounicode(s._element) for s in slides)
     for data in (report["study"], step):
         assert data["assets"] == [{}]
         assert {} in data["compliance_assessments"]

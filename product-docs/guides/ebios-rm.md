@@ -303,6 +303,14 @@ Open **Report** from the study page. It's a printable, workshop-by-workshop doss
 
 A floating workshop pad on the right-hand side jumps between sections. Click **Export PDF** to open the browser's print dialog with the report's print stylesheet applied — print to file for a clean PDF.
 
+### The presentation
+
+**Export** → **PowerPoint** on the study page downloads a short deck for a committee: overview, feared events, RO/TO couples, ecosystem radar (current and residual), strategic and operational scenarios, kill chains, and the risk matrices, main risks and treatment plan. It keeps selected items only, skips the workshops that have none, and shows the first 10 rows of long lists. The radars and the kill chains are drawn as PowerPoint shapes: you can move, recolour or delete each one. The treatment plan holds the controls of the ecosystem and of the risk scenarios, not those of the audits.
+
+In a kill chain, steps keep their attack stage and their height in the graph editor. Within a stage, a step stands to the right of those it follows.
+
+On the PRO plan, you can replace the deck with your own: see [PowerPoint templates](../configuration/settings/custom-templates.md#powerpoint-templates).
+
 ### Visual Analysis
 
 The **Visual Analysis** view is an interactive dashboard of the study: counters per workshop, ecosystem radar, attack-path flow diagrams, and a risk distribution chart. Use it for live walkthroughs at study reviews where flipping between print pages would slow you down.

@@ -867,6 +867,13 @@ class CustomEmailTemplateViewSet(BaseModelViewSet):
         )
 
 
+REPORT_TEMPLATE_CONTENT_TYPES = {
+    "typ": "text/plain",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
+
 class CustomWordTemplateViewSet(BaseModelViewSet):
     """
     API endpoint for managing custom Word template overrides.
@@ -936,7 +943,7 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
         parser_classes=(FileUploadParser,),
     )
     def upload_file(self, request, pk):
-        """Upload a .docx file for an existing override record."""
+        """Upload the template file of an existing override record."""
         if not self._has_permission(request):
             return Response(status=status.HTTP_403_FORBIDDEN)
 
@@ -948,12 +955,13 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
         try:
             template = CustomWordTemplate.objects.get(id=pk)
             uploaded = request.FILES["file"]
-            is_typst = (
-                WORD_TEMPLATE_REGISTRY.get(template.template_key, {}).get("format")
-                == "typst"
+            template_format = WORD_TEMPLATE_REGISTRY.get(template.template_key, {}).get(
+                "format", "docx"
             )
+            is_typst = template_format == "typst"
 
-            if not uploaded.name.endswith(".typ" if is_typst else ".docx"):
+            extension = "typ" if is_typst else template_format
+            if not uploaded.name.endswith(f".{extension}"):
                 return Response(
                     {"file": "invalidFileType"},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -965,6 +973,12 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
                     from core.generators import check_typst_override
 
                     check_typst_override(template.template_key, uploaded.read())
+                elif template_format == "pptx":
+                    from core.pptx_decks import check_deck_override
+
+                    check_deck_override(
+                        template.template_key.removesuffix("_deck"), uploaded.read()
+                    )
                 else:
                     from docxtpl import DocxTemplate
                     import io
@@ -973,6 +987,10 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
                 uploaded.seek(0)
             except Exception as e:
                 logger.info("Custom template rejected at upload", error=e)
+                if template_format == "pptx":
+                    from core.pptx_decks import deck_failure
+
+                    return Response(deck_failure(e), status=status.HTTP_400_BAD_REQUEST)
                 return Response(
                     {
                         "file": "invalidTypstTemplate"
@@ -1019,9 +1037,7 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
             template.file.open("rb")
             return FileResponse(
                 template.file,
-                content_type="text/plain"
-                if ext == "typ"
-                else "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                content_type=REPORT_TEMPLATE_CONTENT_TYPES[ext],
                 as_attachment=True,
                 filename=f"{template.template_key}_{template.language}.{ext}",
             )
@@ -1062,16 +1078,20 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
             )
 
         core_dir = Path(core_module.__file__).resolve().parent
+        ext = meta.get("format", "docx")
 
         template_path = (
-            core_dir / "templates" / "core" / f"{template_key}_template_{language}.docx"
+            core_dir
+            / "templates"
+            / "core"
+            / f"{template_key}_template_{language}.{ext}"
         )
 
         resolved_language = language
         if not template_path.exists() and language != "en":
             resolved_language = "en"
             template_path = (
-                core_dir / "templates" / "core" / f"{template_key}_template_en.docx"
+                core_dir / "templates" / "core" / f"{template_key}_template_en.{ext}"
             )
 
         if not template_path.exists():
@@ -1082,9 +1102,9 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
 
         return FileResponse(
             open(template_path, "rb"),
-            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            content_type=REPORT_TEMPLATE_CONTENT_TYPES[ext],
             as_attachment=True,
-            filename=f"{template_key}_template_{resolved_language}.docx",
+            filename=f"{template_key}_template_{resolved_language}.{ext}",
         )
 
 

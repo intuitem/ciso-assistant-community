@@ -14796,7 +14796,8 @@ class CustomEmailTemplate(AbstractBaseModel, FolderMixin):
 
 class CustomWordTemplate(AbstractBaseModel, FolderMixin):
     """
-    Allows admins to override built-in Word report templates (.docx).
+    Allows admins to override built-in report templates: Word documents (.docx),
+    PDF layouts (.typ) and PowerPoint decks (.pptx).
     Each record overrides one template for one language.
     Access is gated by the enterprise viewset and UI.
     """
@@ -14812,11 +14813,11 @@ class CustomWordTemplate(AbstractBaseModel, FolderMixin):
     file = models.FileField(
         upload_to="custom_word_templates/",
         validators=[
-            FileExtensionValidator(["docx", "typ"]),
+            FileExtensionValidator(["docx", "typ", "pptx"]),
             validate_file_size,
             validate_report_template_file_name,
         ],
-        help_text=_("Custom .docx or .typ template file"),
+        help_text=_("Custom .docx, .typ or .pptx template file"),
     )
     is_active = models.BooleanField(default=True)
 

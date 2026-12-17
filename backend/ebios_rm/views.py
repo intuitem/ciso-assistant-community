@@ -6,6 +6,7 @@ import pandas as pd
 from django.db import transaction
 from django.db.models import Case, F, FloatField, Prefetch, Q, Value, When
 from django.http import HttpResponse
+from django.utils import translation
 from core.serializers import RiskMatrixReadSerializer
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
@@ -14,12 +15,16 @@ from core.views import (
     actor_prefetch,
     check_folder_add_permission,
     check_folder_view_permission,
+    deck_response,
+    risk_report_payload,
 )
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from core.base_models import auto_ref_id_enabled
-from core.models import Asset, RiskAssessment, Terminology
-from core.utils import escape_excel_formula
+from core.models import AppliedControl, Asset, RiskAssessment, Terminology
+from core.pptx_decks import deck_language, ebios_deck_context, risk_deck_context
+from core.scenario_selection import LINK_ADDITIONAL, link_q, resolve_selection
+from core.utils import escape_excel_formula, get_report_timezone
 from openpyxl.styles import Alignment
 from openpyxl.workbook.child import INVALID_TITLE_REGEX
 
@@ -52,6 +57,7 @@ from rest_framework.response import Response
 
 
 import structlog
+from global_settings.models import GlobalSettings
 from iam.utils import ViewableFilter
 
 logger = structlog.get_logger(__name__)
@@ -356,8 +362,47 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         Endpoint to prepare comprehensive report data for an EBIOS RM study.
         Returns all study attributes and associated objects in a structured format.
         """
-        study = self.get_object()
+        return Response(self._report_payload(request, self.get_object()))
 
+    @action(detail=True, name="Get EBIOS RM study deck", url_path="pptx")
+    def study_pptx(self, request, pk):
+        study = self.get_object()
+        viewable = ViewableFilter(request.user)
+        # The whole deck in one language: level names follow the active one.
+        lang = deck_language(request.user.preferences.get("lang"))
+        with translation.override(lang):
+            risk, linked = (
+                None,
+                Q(stakeholders__in=study.stakeholders.filter(is_selected=True)),
+            )
+            assessment = study.last_risk_assessment
+            if assessment and viewable.allows(assessment):
+                selection = resolve_selection(request, assessment)
+                linked |= link_q(selection.scenarios, LINK_ADDITIONAL)
+                risk = risk_deck_context(
+                    risk_report_payload(request, assessment, selection, lang),
+                    [],
+                    lang,
+                    readable=viewable.allows,
+                )
+            controls = viewable(
+                AppliedControl.objects.filter(linked)
+                .distinct()
+                .prefetch_related(actor_prefetch("owner"))
+            )
+            context = ebios_deck_context(
+                self._report_payload(request, study),
+                risk,
+                controls,
+                GlobalSettings.objects.get(name="general").value,
+                lang,
+                readable=viewable.allows,
+                tz=get_report_timezone(),
+            )
+        return deck_response(request, "ebios", lang, context, study)
+
+    def _report_payload(self, request, study):
+        """What the report page and the PowerPoint deck are both built from."""
         from .serializers import (
             EbiosRMStudyReadSerializer,
             FearedEventReadSerializer,
@@ -370,10 +415,6 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             KillChainReadSerializer,
         )
         from .models import OperatingMode
-        from core.models import (
-            AppliedControl,
-            RequirementAssessment,
-        )
         from core.serializers import (
             AppliedControlReadSerializer,
             RiskScenarioReadSerializer,
@@ -612,7 +653,7 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             )
 
         # Build comprehensive report data
-        report_data = {
+        return {
             "study": study_data,
             "feared_events": read(FearedEventReadSerializer(feared_events, many=True)),
             "ro_to_couples": read(RoToReadSerializer(ro_to_couples, many=True)),
@@ -627,8 +668,6 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             "compliance_action_plans": compliance_action_plans,
             "risk_action_plan": risk_action_plan,
         }
-
-        return Response(report_data)
 
     @action(detail=True, name="Export EBIOS RM study as XLSX", url_path="export-xlsx")
     def export_xlsx(self, request, pk):

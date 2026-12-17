@@ -1,7 +1,7 @@
 {
  "payload": {
   "audit": {
-   "id": "8b06dd2a-8165-4b8b-a874-49932dad2843",
+   "id": "3ca75bb1-b54b-44f6-ae16-6489945de407",
    "name": "Audit Word Export Regression",
    "description": "-",
    "ref_id": "-",
@@ -17,8 +17,8 @@
    },
    "selected_implementation_groups": []
   },
-  "date": "01/12/2026",
-  "generated_at": "2026-12-01 19:22:27 (UTC)",
+  "date": "16/12/2026",
+  "generated_at": "2026-12-16 11:23:44 (UTC)",
   "timezone": "UTC",
   "contributors": "",
   "req": {
@@ -33,6 +33,14 @@
    {
     "name": "CAT-1 - Category 1",
     "drift_count": 4
+   }
+  ],
+  "category_results": [
+   {
+    "name": "CAT-1 - Category 1",
+    "counts": {
+     "not_assessed": 4
+    }
    }
   ],
   "p1_controls": [

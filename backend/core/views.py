@@ -93,6 +93,15 @@ from .generators import (
     DocxTemplateError,
 )
 from .framework_report import visible_layers
+from .pptx_decks import (
+    audit_deck_context,
+    deck_failure,
+    deck_language,
+    findings_deck_context,
+    render_deck,
+    risk_deck_context,
+)
+from .pptx_render import PPTX_CONTENT_TYPE, render_pptx_bounded
 from .typst_render import localized_template, render_pdf
 from .serializer_fields import FieldsRelatedField, PathField
 
@@ -572,6 +581,86 @@ def respondent_forbidden(user, audit):
             {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
         )
     return None
+
+
+def risk_report_payload(request, risk_assessment, selection, lang):
+    """What the PDF report and the PowerPoint deck are both built from."""
+    scenarios = selection.scenarios.prefetch_related(
+        "threats",
+        "assets",
+        "applied_controls",
+        "existing_applied_controls",
+        actor_prefetch("owner"),
+    ).order_by("ref_id")
+    for scenario in scenarios:
+        scenario.strength_of_knowledge = RiskScenario.DEFAULT_SOK_OPTIONS[
+            scenario.strength_of_knowledge
+        ]["name"]
+
+    general_settings = GlobalSettings.objects.filter(name="general").first()
+    settings_value = general_settings.value if general_settings else {}
+    ff_settings = GlobalSettings.objects.filter(
+        name=GlobalSettings.Names.FEATURE_FLAGS
+    ).first()
+    feature_flags = ff_settings.value if ff_settings else {}
+
+    payload = risk_assessment_context(
+        risk_assessment,
+        scenarios,
+        build_scenario_clusters(
+            risk_assessment,
+            include_inherent=feature_flags.get("inherent_risk", False),
+            scenarios=selection.scenarios,
+        ),
+        swap_axes=settings_value.get("risk_matrix_swap_axes", False),
+        flip_vertical=settings_value.get("risk_matrix_flip_vertical", False),
+        lang=lang,
+        label_standard=settings_value.get("risk_matrix_labels", "ISO"),
+        use_risk_category_label=settings_value.get("use_risk_category_label", False),
+        tz=get_report_timezone(),
+        readable=ViewableFilter(request.user).allows,
+    )
+    payload["selection"] = selection_report_context(
+        selection, risk_assessment.risk_scenarios.count(), request.user
+    )
+    return payload
+
+
+def deck_response(request, name, lang, context, instance):
+    """The PowerPoint deck `name` of `instance`, as a download, from the custom
+    template when there is one."""
+    user_lang = request.user.preferences.get("lang") or "en"
+    # An override in another language beats the default: it may withhold what
+    # the default prints. For the same reason its failure is an error.
+    customs = CustomWordTemplate.objects.filter(
+        template_key=f"{name}_deck", is_active=True
+    ).exclude(file="")
+    custom = (
+        customs.filter(language=user_lang).first()
+        or customs.filter(language="en").first()
+        or customs.order_by("language").first()
+    )
+    if custom:
+        try:
+            with custom.file.open("rb") as f:
+                deck = render_pptx_bounded(f.read(), context)
+        except Exception as e:
+            logger.warning(
+                "Custom PowerPoint template failed",
+                template_key=custom.template_key,
+                language=custom.language,
+                template_id=str(custom.id),
+                error=e,
+            )
+            return Response(deck_failure(e), status=status.HTTP_400_BAD_REQUEST)
+    else:
+        deck = render_deck(name, lang, context)
+    response = HttpResponse(deck, content_type=PPTX_CONTENT_TYPE)
+    safe_name = slugify(instance.name) or name
+    response["Content-Disposition"] = (
+        f'attachment; filename="{safe_name}_{name}_deck.pptx"'
+    )
+    return response
 
 
 def field_reader(audit, user):
@@ -5483,47 +5572,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         if UUID(pk) in object_ids_view:
             risk_assessment = self.get_object()
             selection = resolve_selection(request, risk_assessment)
-            scenarios = selection.scenarios.prefetch_related(
-                "threats",
-                "assets",
-                "applied_controls",
-                "existing_applied_controls",
-                actor_prefetch("owner"),
-            ).order_by("ref_id")
-            for scenario in scenarios:
-                scenario.strength_of_knowledge = RiskScenario.DEFAULT_SOK_OPTIONS[
-                    scenario.strength_of_knowledge
-                ]["name"]
-
-            general_settings = GlobalSettings.objects.filter(name="general").first()
-            settings_value = general_settings.value if general_settings else {}
-            ff_settings = GlobalSettings.objects.filter(
-                name=GlobalSettings.Names.FEATURE_FLAGS
-            ).first()
-            feature_flags = ff_settings.value if ff_settings else {}
-
             lang = request.user.preferences.get("lang") or "en"
-            payload = risk_assessment_context(
-                risk_assessment,
-                scenarios,
-                build_scenario_clusters(
-                    risk_assessment,
-                    include_inherent=feature_flags.get("inherent_risk", False),
-                    scenarios=selection.scenarios,
-                ),
-                swap_axes=settings_value.get("risk_matrix_swap_axes", False),
-                flip_vertical=settings_value.get("risk_matrix_flip_vertical", False),
-                lang=lang,
-                label_standard=settings_value.get("risk_matrix_labels", "ISO"),
-                use_risk_category_label=settings_value.get(
-                    "use_risk_category_label", False
-                ),
-                tz=get_report_timezone(),
-                readable=ViewableFilter(request.user).allows,
-            )
-            payload["selection"] = selection_report_context(
-                selection, risk_assessment.risk_scenarios.count(), request.user
-            )
+            payload = risk_report_payload(request, risk_assessment, selection, lang)
             response = HttpResponse(
                 render_pdf(localized_template("risk_report", lang), payload),
                 content_type="application/pdf",
@@ -5535,6 +5585,30 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             return response
         else:
             return Response({"error": "Permission denied"})
+
+    @action(detail=True, name="Get risk assessment deck")
+    def risk_assessment_pptx(self, request, pk):
+        if not RoleAssignment.is_object_accessible(
+            request.user, "view", RiskAssessment, UUID(pk)
+        ):
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
+        risk_assessment = self.get_object()
+        selection = resolve_selection(request, risk_assessment)
+        viewable = ViewableFilter(request.user)
+        # The whole deck in one language: level names follow the active one.
+        lang = deck_language(request.user.preferences.get("lang"))
+        with translation.override(lang):
+            context = risk_deck_context(
+                risk_report_payload(request, risk_assessment, selection, lang),
+                action_plan_controls(
+                    request.user, selection.scenarios, LINK_ADDITIONAL
+                ).prefetch_related(actor_prefetch("owner")),
+                lang,
+                readable=viewable.allows,
+            )
+        return deck_response(request, "risk", lang, context, risk_assessment)
 
     @action(detail=True, name="Get action plan PDF")
     def action_plan_pdf(self, request, pk):
@@ -16127,6 +16201,55 @@ class ComplianceAssessmentViewSet(
         )
         return response
 
+    @action(detail=True, name="Get audit deck", url_path="pptx")
+    def audit_pptx(self, request, pk):
+        """The audit as slides, for internal readers: `RespondentActionGuardMixin`
+        refuses respondents."""
+        if not RoleAssignment.is_object_accessible(
+            request.user, "view", ComplianceAssessment, UUID(pk)
+        ):
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
+        audit = self.get_object()
+        role = audit_reader_role(request.user, audit)
+        readable = ViewableFilter(request.user).allows
+        assessments, tree = scoped_requirement_tree(audit, request.user)
+        # The whole deck in one language: framework texts follow the active one.
+        lang = deck_language(request.user.preferences.get("lang"))
+        with translation.override(lang):
+            payload, _images = audit_context_for_typst(
+                gen_audit_context(
+                    pk,
+                    tree,
+                    lang,
+                    assessments=assessments,
+                    charts=False,
+                    tz=get_report_timezone(),
+                    readable=readable,
+                    score_layers=visible_layers(audit, role),
+                ),
+                audit,
+                role,
+                lang,
+                assessments=assessments,
+                readable=readable,
+                tz=get_report_timezone(),
+            )
+            controls = (
+                AppliedControl.objects.filter(requirement_assessments__in=assessments)
+                .distinct()
+                .prefetch_related(actor_prefetch("owner"))
+            )
+            context = audit_deck_context(
+                payload,
+                [control for control in controls if readable(control)],
+                audit.progress,
+                lang,
+                readable=readable,
+            )
+        return deck_response(request, "audit", lang, context, audit)
+
     @action(detail=True, name="Get action plan CSV")
     def action_plan_csv(self, request, pk):
         if not RoleAssignment.is_object_accessible(
@@ -20904,15 +21027,8 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
         )
         return response
 
-    @action(detail=True, methods=["get"], name="Findings Assessment as PDF")
-    def pdf(self, request, pk):
-        if not RoleAssignment.is_object_accessible(
-            request.user, "view", FindingsAssessment, UUID(pk)
-        ):
-            return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
-            )
-
+    def _findings_report_payload(self, request, pk, lang):
+        """What the PDF report and the PowerPoint deck are both built from."""
         findings_assessment = (
             FindingsAssessment.objects.select_related("folder")
             .prefetch_related(actor_prefetch("authors"), actor_prefetch("reviewers"))
@@ -20924,14 +21040,25 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
             .prefetch_related("applied_controls", "evidences", actor_prefetch("owner"))
             .order_by("ref_id")
         )
-        lang = request.user.preferences.get("lang") or "en"
-        payload = findings_assessment_context(
+        return findings_assessment, findings_assessment_context(
             findings_assessment,
             findings,
             lang,
             tz=get_report_timezone(),
             readable=ViewableFilter(request.user).allows,
         )
+
+    @action(detail=True, methods=["get"], name="Findings Assessment as PDF")
+    def pdf(self, request, pk):
+        if not RoleAssignment.is_object_accessible(
+            request.user, "view", FindingsAssessment, UUID(pk)
+        ):
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
+
+        lang = request.user.preferences.get("lang") or "en"
+        findings_assessment, payload = self._findings_report_payload(request, pk, lang)
         response = HttpResponse(
             render_pdf(localized_template("findings_report", lang), payload),
             content_type="application/pdf",
@@ -20941,6 +21068,28 @@ class FindingsAssessmentViewSet(BaseModelViewSet):
             f'attachment; filename="{safe_name}_findings.pdf"'
         )
         return response
+
+    @action(detail=True, methods=["get"], name="Findings Assessment as PowerPoint")
+    def pptx(self, request, pk):
+        if not RoleAssignment.is_object_accessible(
+            request.user, "view", FindingsAssessment, UUID(pk)
+        ):
+            return Response(
+                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+            )
+
+        lang = deck_language(request.user.preferences.get("lang"))
+        with translation.override(lang):
+            findings_assessment, payload = self._findings_report_payload(
+                request, pk, lang
+            )
+        return deck_response(
+            request,
+            "findings",
+            lang,
+            findings_deck_context(payload, lang),
+            findings_assessment,
+        )
 
     @action(detail=False, methods=["get"], name="Get sunburst data")
     def sunburst_data(self, request):

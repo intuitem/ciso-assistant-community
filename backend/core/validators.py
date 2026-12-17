@@ -147,7 +147,7 @@ def validate_html_template_file_name(value):
 
 def validate_report_template_file_name(value):
     """
-    Filename check for report templates (.docx, or .typ Typst source rendered
-    server-side and never served as an attachment).
+    Filename check for report templates (.docx, .pptx, or .typ Typst source
+    rendered server-side and never served as an attachment).
     """
-    return _validate_file_extension_and_sanitize(value, ["docx", "typ"])
+    return _validate_file_extension_and_sanitize(value, ["docx", "typ", "pptx"])

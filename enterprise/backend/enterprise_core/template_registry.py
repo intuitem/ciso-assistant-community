@@ -209,6 +209,424 @@ WORD_TEMPLATE_REGISTRY = {
         "default_languages": ["en", "fr"],
         "variables": TYPST_AUDIT_VARIABLES,
     },
+    "risk_deck": {
+        "description": "Risk assessment PowerPoint deck",
+        "format": "pptx",
+        "default_languages": ["en", "fr"],
+        "variables": [
+            {
+                "name": "assessment",
+                "type": "object",
+                "description": "The risk assessment: name, version, perimeter, folder, matrix, status_key, description, authors, reviewers, eta, due_date",
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "description": "Identifier of the risk assessment",
+            },
+            {
+                "name": "date",
+                "type": "string",
+                "description": "Export date in the report time zone, formatted as DD/MM/YYYY",
+            },
+            {
+                "name": "generated_at",
+                "type": "string",
+                "description": "Generation timestamp in the report time zone, with its UTC offset",
+            },
+            {
+                "name": "timezone",
+                "type": "string",
+                "description": "Report time zone, an IANA name such as Europe/Paris",
+            },
+            {
+                "name": "selection",
+                "type": "object",
+                "description": "The active scenario filters {count, total, filters}, empty when the whole assessment is exported",
+            },
+            {
+                "name": "figures",
+                "type": "object",
+                "description": "Counts: scenarios, untreated, controls, controls_left",
+            },
+            {
+                "name": "scenarios",
+                "type": "list",
+                "description": "Every scenario: {ref_id, name, description, treatment, treatment_key, justification, strength_of_knowledge, assets, threats, owners, qualifications, controls, existing_controls, current, residual, inherent}; current, residual and inherent are levels {name, hexcolor, value}, for badge()",
+            },
+            {
+                "name": "top_scenarios",
+                "type": "list",
+                "description": "The 10 scenarios with the highest current risk, same fields",
+            },
+            {
+                "name": "controls",
+                "type": "list",
+                "description": "Treatment controls, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+            },
+            {
+                "name": "top_controls",
+                "type": "list",
+                "description": "The first 10 controls, same fields",
+            },
+            {
+                "name": "matrices",
+                "type": "list",
+                "description": "One matrix per view (inherent when enabled, current, residual): {key, title, x_title, y_title, x_axis, y_axis, cells}; draw one with matrix(view)",
+            },
+            {
+                "name": "charts",
+                "type": "object",
+                "description": "Data for chart(): charts.levels (scenarios by level), charts.treatments (scenarios by treatment)",
+            },
+            {
+                "name": "risk_levels",
+                "type": "list",
+                "description": "Levels of the risk matrix: {name, hexcolor}",
+            },
+            {
+                "name": "include_inherent",
+                "type": "boolean",
+                "description": "Whether inherent risk is enabled",
+            },
+            {
+                "name": "label_standard",
+                "type": "string",
+                "description": "Axis wording of the matrix: ISO or EBIOS",
+            },
+            {
+                "name": "use_risk_category_label",
+                "type": "boolean",
+                "description": "Whether qualifications are called risk categories",
+            },
+        ],
+    },
+    "audit_deck": {
+        "description": "Audit PowerPoint deck",
+        "format": "pptx",
+        "default_languages": ["en", "fr"],
+        "variables": [
+            {
+                "name": "audit",
+                "type": "object",
+                "description": "The audit: name, version, ref_id, description, observation, project (perimeter), framework {name, ref_id, description, min_score, max_score}, selected_implementation_groups",
+            },
+            {
+                "name": "date",
+                "type": "string",
+                "description": "Export date in the report time zone, formatted as DD/MM/YYYY",
+            },
+            {
+                "name": "generated_at",
+                "type": "string",
+                "description": "Generation timestamp in the report time zone, with its UTC offset",
+            },
+            {
+                "name": "timezone",
+                "type": "string",
+                "description": "Report time zone, an IANA name such as Europe/Paris",
+            },
+            {
+                "name": "contributors",
+                "type": "string",
+                "description": "Email addresses of authors and reviewers, one per line",
+            },
+            {
+                "name": "igs",
+                "type": "string",
+                "description": "Selected implementation groups, comma-separated",
+            },
+            {
+                "name": "figures",
+                "type": "object",
+                "description": "requirements, progress (%), compliance (% of the applicable requirements, or none), gaps, controls, controls_left",
+            },
+            {
+                "name": "req",
+                "type": "object",
+                "description": "Requirements by result: compliant, partially_compliant, non_compliant, not_applicable, not_assessed, total; absent when results are hidden",
+            },
+            {
+                "name": "charts",
+                "type": "object",
+                "description": "Data for chart(): charts.results, charts.categories, charts.scores; each is absent when there is nothing to show, test with {%slide if 'scores' in charts %}",
+            },
+            {
+                "name": "categories",
+                "type": "list",
+                "description": "Top-level categories: {name, counts}",
+            },
+            {
+                "name": "shown_categories",
+                "type": "list",
+                "description": "The categories in charts.categories, at most 12",
+            },
+            {
+                "name": "gaps",
+                "type": "list",
+                "description": "Non-compliant then partially compliant requirement rows, with level {name, hexcolor} for badge()",
+            },
+            {
+                "name": "top_gaps",
+                "type": "list",
+                "description": "The first 10 gaps, same fields",
+            },
+            {
+                "name": "requirement_assessments",
+                "type": "list",
+                "description": "Every requirement: {ref_id, name, description, status, result, result_key, extended_result, score, max_score, observation, answers, evidences, task_templates, applied_controls}; hidden fields are absent",
+            },
+            {
+                "name": "ra_count",
+                "type": "number",
+                "description": "Number of requirements",
+            },
+            {
+                "name": "hidden_fields",
+                "type": "list",
+                "description": "Requirement fields hidden from the reader",
+            },
+            {
+                "name": "category_scores",
+                "type": "object",
+                "description": "Scores by category URN; absent when scores are hidden",
+            },
+            {
+                "name": "overall_scores",
+                "type": "object",
+                "description": "Scores of the whole audit; absent when scores are hidden",
+            },
+            {
+                "name": "score_layers",
+                "type": "list",
+                "description": "Scores shown: implementation_score, documentation_score, maturity_score",
+            },
+            {
+                "name": "controls",
+                "type": "list",
+                "description": "Applied controls, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+            },
+            {
+                "name": "controls_to_do",
+                "type": "list",
+                "description": "The controls left to implement, same fields",
+            },
+            {
+                "name": "top_controls",
+                "type": "list",
+                "description": "The first 10 of controls_to_do",
+            },
+            {
+                "name": "commitments",
+                "type": "list",
+                "description": "Commitments on controls: {kind, name, state, committed_eta, current_date, has_slipped, notes}",
+            },
+            {
+                "name": "tasks",
+                "type": "list",
+                "description": "Commitments on tasks, same fields",
+            },
+        ],
+    },
+    "findings_deck": {
+        "description": "Findings PowerPoint deck",
+        "format": "pptx",
+        "default_languages": ["en", "fr"],
+        "variables": [
+            {
+                "name": "assessment",
+                "type": "object",
+                "description": "The findings assessment: name, ref_id, description, observation, category_key, status_key, folder, authors, reviewers",
+            },
+            {
+                "name": "id",
+                "type": "string",
+                "description": "Identifier of the findings assessment",
+            },
+            {
+                "name": "date",
+                "type": "string",
+                "description": "Export date in the report time zone, formatted as DD/MM/YYYY",
+            },
+            {
+                "name": "generated_at",
+                "type": "string",
+                "description": "Generation timestamp in the report time zone, with its UTC offset",
+            },
+            {
+                "name": "timezone",
+                "type": "string",
+                "description": "Report time zone, an IANA name such as Europe/Paris",
+            },
+            {
+                "name": "figures",
+                "type": "object",
+                "description": "Counts: total, open, closed, open_important (open and critical or high), unresolved_important",
+            },
+            {
+                "name": "charts",
+                "type": "object",
+                "description": "Data for chart(): charts.severities, charts.statuses",
+            },
+            {
+                "name": "findings",
+                "type": "list",
+                "description": "Every finding, most severe first: {ref_id, name, severity, severity_key, status, status_key, description, observation, recommendation, priority, owners, eta, due_date, controls, evidences, labels}; severity is a level {name, hexcolor}, for badge()",
+            },
+            {
+                "name": "open_findings",
+                "type": "list",
+                "description": "Open findings, most severe then soonest due first",
+            },
+            {
+                "name": "top_findings",
+                "type": "list",
+                "description": "The first 10 open findings",
+            },
+            {
+                "name": "critical_findings",
+                "type": "list",
+                "description": "Open critical findings",
+            },
+            {
+                "name": "top_critical",
+                "type": "list",
+                "description": "The first 5 open critical findings",
+            },
+        ],
+    },
+    "ebios_deck": {
+        "description": "EBIOS RM study PowerPoint deck",
+        "format": "pptx",
+        "default_languages": ["en", "fr"],
+        "variables": [
+            {
+                "name": "id",
+                "type": "string",
+                "description": "Identifier of the study",
+            },
+            {
+                "name": "date",
+                "type": "string",
+                "description": "Export date in the report time zone, formatted as DD/MM/YYYY",
+            },
+            {
+                "name": "generated_at",
+                "type": "string",
+                "description": "Generation timestamp in the report time zone, with its UTC offset",
+            },
+            {
+                "name": "timezone",
+                "type": "string",
+                "description": "Report time zone, an IANA name such as Europe/Paris",
+            },
+            {
+                "name": "study",
+                "type": "object",
+                "description": "The study: name, ref_id, version, description, objectives, constraints_hypotheses, observation, folder, reference_entity, matrix, status_key, authors, reviewers",
+            },
+            {
+                "name": "figures",
+                "type": "object",
+                "description": "Counts: feared_events, ro_to_couples, stakeholders, strategic_scenarios, operational_scenarios, risks, controls, controls_left",
+            },
+            {
+                "name": "primary_assets",
+                "type": "list",
+                "description": "Names of the primary assets",
+            },
+            {
+                "name": "supporting_assets",
+                "type": "list",
+                "description": "Names of the supporting assets",
+            },
+            {
+                "name": "audits",
+                "type": "list",
+                "description": "Audits of the security baseline: {name, framework, progress (%)}",
+            },
+            {
+                "name": "feared_events",
+                "type": "list",
+                "description": "Selected feared events, most severe first: {ref_id, name, description, gravity, assets, qualifications}; gravity is a level {name, hexcolor, value}, for badge()",
+            },
+            {
+                "name": "top_feared_events",
+                "type": "list",
+                "description": "The first 10 feared events",
+            },
+            {
+                "name": "ro_to_couples",
+                "type": "list",
+                "description": "Selected risk origin and target objective couples, most relevant first: {risk_origin, target_objective, motivation, resources, activity, pertinence, pertinence_level, feared_events, justification}",
+            },
+            {
+                "name": "top_ro_to_couples",
+                "type": "list",
+                "description": "The first 10 couples",
+            },
+            {
+                "name": "stakeholders",
+                "type": "list",
+                "description": "Selected stakeholders, most critical first: {number, name, category, controls, current_criticality, residual_criticality}, and dependency, penetration, maturity and trust, each as current_ and residual_",
+            },
+            {
+                "name": "top_stakeholders",
+                "type": "list",
+                "description": "The first 12 stakeholders, those numbered on the radars",
+            },
+            {
+                "name": "radars",
+                "type": "list",
+                "description": "The ecosystem, current then residual: {key, title}; draw one with radar(radars[0])",
+            },
+            {
+                "name": "strategic_scenarios",
+                "type": "list",
+                "description": "Strategic scenarios of the selected couples, most severe first: {ref_id, name, description, risk_origin, target_objective, gravity, attack_paths: [{ref_id, name, stakeholders}]}",
+            },
+            {
+                "name": "top_strategic_scenarios",
+                "type": "list",
+                "description": "The first 10 strategic scenarios",
+            },
+            {
+                "name": "operational_scenarios",
+                "type": "list",
+                "description": "Selected operational scenarios, highest risk first: {ref_id, name, strategic_scenario, gravity, likelihood, risk, threats, operating_modes}; gravity, likelihood and risk are levels, for badge()",
+            },
+            {
+                "name": "top_operational_scenarios",
+                "type": "list",
+                "description": "The first 10 operational scenarios",
+            },
+            {
+                "name": "operating_modes",
+                "type": "list",
+                "description": "Operating modes that have a kill chain: {ref_id, name, description, likelihood, scenario, scenario_ref_id, kill_chain}; draw one with killchain(mode.kill_chain)",
+            },
+            {
+                "name": "top_operating_modes",
+                "type": "list",
+                "description": "The first 10 operating modes",
+            },
+            {
+                "name": "risk",
+                "type": "object",
+                "description": "Last risk assessment of the study, or none: assessment, scenarios, top_scenarios, matrices, charts, risk_levels, as in the risk assessment deck; test with {%slide if risk %}",
+            },
+            {
+                "name": "controls",
+                "type": "list",
+                "description": "Controls on the ecosystem and the risks, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+            },
+            {
+                "name": "top_controls",
+                "type": "list",
+                "description": "The first 10 controls",
+            },
+        ],
+    },
 }
 
 

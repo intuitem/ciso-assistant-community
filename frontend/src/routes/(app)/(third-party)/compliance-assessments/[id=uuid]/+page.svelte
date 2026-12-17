@@ -561,6 +561,13 @@
 				href: `/compliance-assessments/${id}/export/word`,
 				testId: 'export-option-word'
 			},
+			isInternal && {
+				titleKey: 'exportAuditDeck',
+				descriptionKey: 'exportAuditDeckDesc',
+				format: 'PPTX' as const,
+				href: `/compliance-assessments/${id}/export/pptx`,
+				testId: 'export-option-pptx'
+			},
 			// Offered to third parties too: the backend redacts per viewer role.
 			{
 				titleKey: 'exportAuditPosture',

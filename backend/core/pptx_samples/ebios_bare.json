@@ -1,0 +1,93 @@
+{
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:53 (UTC)",
+ "timezone": "UTC",
+ "id": "873213da-1971-4f3d-bad7-a069b074fe88",
+ "study": {
+  "name": "Empty",
+  "ref_id": "",
+  "version": "1.0",
+  "description": "",
+  "objectives": "",
+  "observation": "",
+  "constraints_hypotheses": "",
+  "folder": "Global",
+  "reference_entity": "Main",
+  "matrix": "selection matrix",
+  "status_key": "planned",
+  "authors": [],
+  "reviewers": []
+ },
+ "primary_assets": [],
+ "supporting_assets": [],
+ "audits": [],
+ "feared_events": [],
+ "top_feared_events": [],
+ "ro_to_couples": [],
+ "top_ro_to_couples": [],
+ "stakeholders": [],
+ "top_stakeholders": [],
+ "radars": [
+  {
+   "key": "current",
+   "title": "Current",
+   "sectors": [],
+   "zones": [
+    {
+     "radius": 0.9692307692307692,
+     "color": "#00ADA8"
+    },
+    {
+     "radius": 0.8615384615384616,
+     "color": "#F8EA47"
+    },
+    {
+     "radius": 0.6153846153846154,
+     "color": "#E73E51"
+    }
+   ],
+   "points": [],
+   "alt": "Current: "
+  },
+  {
+   "key": "residual",
+   "title": "Residual",
+   "sectors": [],
+   "zones": [
+    {
+     "radius": 0.9692307692307692,
+     "color": "#00ADA8"
+    },
+    {
+     "radius": 0.8615384615384616,
+     "color": "#F8EA47"
+    },
+    {
+     "radius": 0.6153846153846154,
+     "color": "#E73E51"
+    }
+   ],
+   "points": [],
+   "alt": "Residual: "
+  }
+ ],
+ "strategic_scenarios": [],
+ "top_strategic_scenarios": [],
+ "operational_scenarios": [],
+ "top_operational_scenarios": [],
+ "operating_modes": [],
+ "top_operating_modes": [],
+ "risk": null,
+ "controls": [],
+ "top_controls": [],
+ "figures": {
+  "feared_events": 0,
+  "ro_to_couples": 0,
+  "stakeholders": 0,
+  "strategic_scenarios": 0,
+  "operational_scenarios": 0,
+  "risks": 0,
+  "controls": 0,
+  "controls_left": 0
+ }
+}

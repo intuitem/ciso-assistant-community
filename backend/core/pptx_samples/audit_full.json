@@ -1,0 +1,621 @@
+{
+ "audit": {
+  "id": "ea5423dd-a813-48b6-8c85-7515c7094409",
+  "name": "Audit Word Export Regression",
+  "description": "-",
+  "ref_id": "-",
+  "observation": "",
+  "version": "1.0",
+  "project": "perimeter-Audit Word Export Regression",
+  "framework": {
+   "name": "Audit Word Export Test Framework",
+   "description": "Minimal framework for Word export regression testing",
+   "ref_id": "AUDIT-WORD-REG",
+   "min_score": 1,
+   "max_score": 5
+  },
+  "selected_implementation_groups": []
+ },
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:52 (UTC)",
+ "timezone": "UTC",
+ "contributors": "",
+ "req": {
+  "compliant": 4,
+  "non_compliant": 1,
+  "not_applicable": 0,
+  "not_assessed": 0,
+  "partially_compliant": 1,
+  "total": 6
+ },
+ "igs": "",
+ "category_scores": {
+  "urn:intuitem:test:req_node:audit-word-reg:cat-1": {
+   "name": "CAT-1 - Category 1",
+   "total_score": 16,
+   "item_count": 4,
+   "scored_count": 4,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "average_score": 3.5,
+   "nothing_applicable": false
+  },
+  "urn:intuitem:test:req_node:audit-word-reg:cat-extra-0": {
+   "name": "X0 - Extra 0",
+   "total_score": 4,
+   "item_count": 1,
+   "scored_count": 1,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "average_score": 3.5,
+   "nothing_applicable": false
+  },
+  "urn:intuitem:test:req_node:audit-word-reg:cat-extra-1": {
+   "name": "X1 - Extra 1",
+   "total_score": 4,
+   "item_count": 1,
+   "scored_count": 1,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "average_score": 3.5,
+   "nothing_applicable": false
+  }
+ },
+ "overall_scores": {
+  "total_score": 24,
+  "item_count": 6,
+  "scored_count": 6,
+  "implementation_score": 4.0,
+  "documentation_score": 3.0,
+  "maturity_score": 3.5,
+  "average_score": 3.5,
+  "nothing_applicable": false
+ },
+ "score_layers": [
+  "implementation_score",
+  "documentation_score",
+  "maturity_score"
+ ],
+ "requirement_assessments": [
+  {
+   "ref_id": "REQ-1.1",
+   "name": "Requirement 1.1",
+   "description": "First assessable requirement",
+   "status": "To do",
+   "result": "Compliant",
+   "result_key": "compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control"
+  },
+  {
+   "ref_id": "REQ-1.2",
+   "name": "Requirement 1.2",
+   "description": "Second assessable requirement",
+   "status": "To do",
+   "result": "Compliant",
+   "result_key": "compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control"
+  },
+  {
+   "ref_id": "REQ-1.3",
+   "name": "Requirement 1.3",
+   "description": "Third assessable requirement",
+   "status": "To do",
+   "result": "Compliant",
+   "result_key": "compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control"
+  },
+  {
+   "ref_id": "REQ-1.4",
+   "name": "Requirement 1.4",
+   "description": "Fourth assessable requirement",
+   "status": "To do",
+   "result": "Compliant",
+   "result_key": "compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control"
+  },
+  {
+   "ref_id": "X0",
+   "name": "Extra 0",
+   "description": "-",
+   "status": "To do",
+   "result": "Non compliant",
+   "result_key": "non_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control, Deploy MFA"
+  },
+  {
+   "ref_id": "X1",
+   "name": "Extra 1",
+   "description": "-",
+   "status": "To do",
+   "result": "Partially compliant",
+   "result_key": "partially_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control"
+  }
+ ],
+ "ra_count": 6,
+ "hidden_fields": [],
+ "commitments": [
+  {
+   "kind": "control",
+   "name": "Sample control",
+   "state": "Committed",
+   "committed_eta": "-",
+   "current_date": "-",
+   "has_slipped": false,
+   "notes": ""
+  },
+  {
+   "kind": "task",
+   "name": "Sample task",
+   "state": "Committed",
+   "committed_eta": "-",
+   "current_date": "-",
+   "has_slipped": false,
+   "notes": ""
+  }
+ ],
+ "tasks": [
+  {
+   "kind": "task",
+   "name": "Sample task",
+   "state": "Committed",
+   "committed_eta": "-",
+   "current_date": "-",
+   "has_slipped": false,
+   "notes": ""
+  }
+ ],
+ "charts": {
+  "results": {
+   "scale": null,
+   "categories": [
+    "Compliant",
+    "Partially compliant",
+    "Non-compliant",
+    "Not applicable",
+    "Not assessed"
+   ],
+   "series": {
+    "Requirements": [
+     4,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "colors": [
+    "#86efac",
+    "#fde047",
+    "#f87171",
+    "#94a3b8",
+    "#e2e8f0"
+   ],
+   "alt": "Requirements: Compliant 4, Partially compliant 1, Non-compliant 1, Not applicable 0, Not assessed 0"
+  },
+  "categories": {
+   "scale": null,
+   "categories": [
+    "CAT-1 - Category 1",
+    "X0 - Extra 0",
+    "X1 - Extra 1"
+   ],
+   "series": {
+    "Compliant": [
+     4,
+     0,
+     0
+    ],
+    "Partially compliant": [
+     0,
+     0,
+     1
+    ],
+    "Non-compliant": [
+     0,
+     1,
+     0
+    ],
+    "Not applicable": [
+     0,
+     0,
+     0
+    ],
+    "Not assessed": [
+     0,
+     0,
+     0
+    ]
+   },
+   "colors": [
+    "#86efac",
+    "#fde047",
+    "#f87171",
+    "#94a3b8",
+    "#e2e8f0"
+   ],
+   "alt": "Compliant: CAT-1 - Category 1 4, X0 - Extra 0 0, X1 - Extra 1 0; Partially compliant: CAT-1 - Category 1 0, X0 - Extra 0 0, X1 - Extra 1 1; Non-compliant: CAT-1 - Category 1 0, X0 - Extra 0 1, X1 - Extra 1 0; Not applicable: CAT-1 - Category 1 0, X0 - Extra 0 0, X1 - Extra 1 0; Not assessed: CAT-1 - Category 1 0, X0 - Extra 0 0, X1 - Extra 1 0"
+  },
+  "scores": {
+   "scale": [
+    1,
+    5
+   ],
+   "categories": [
+    "CAT-1 - Category 1",
+    "X0 - Extra 0",
+    "X1 - Extra 1"
+   ],
+   "series": {
+    "Implementation": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "Documentation": [
+     3.0,
+     3.0,
+     3.0
+    ],
+    "Maturity": [
+     3.5,
+     3.5,
+     3.5
+    ]
+   },
+   "colors": [],
+   "alt": "Implementation: CAT-1 - Category 1 4.0, X0 - Extra 0 4.0, X1 - Extra 1 4.0; Documentation: CAT-1 - Category 1 3.0, X0 - Extra 0 3.0, X1 - Extra 1 3.0; Maturity: CAT-1 - Category 1 3.5, X0 - Extra 0 3.5, X1 - Extra 1 3.5"
+  }
+ },
+ "gaps": [
+  {
+   "ref_id": "X0",
+   "name": "Extra 0",
+   "description": "-",
+   "status": "To do",
+   "result": "Non compliant",
+   "result_key": "non_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control, Deploy MFA",
+   "level": {
+    "name": "Non-compliant",
+    "hexcolor": "#f87171"
+   }
+  },
+  {
+   "ref_id": "X1",
+   "name": "Extra 1",
+   "description": "-",
+   "status": "To do",
+   "result": "Partially compliant",
+   "result_key": "partially_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control",
+   "level": {
+    "name": "Partially compliant",
+    "hexcolor": "#fde047"
+   }
+  }
+ ],
+ "top_gaps": [
+  {
+   "ref_id": "X0",
+   "name": "Extra 0",
+   "description": "-",
+   "status": "To do",
+   "result": "Non compliant",
+   "result_key": "non_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control, Deploy MFA",
+   "level": {
+    "name": "Non-compliant",
+    "hexcolor": "#f87171"
+   }
+  },
+  {
+   "ref_id": "X1",
+   "name": "Extra 1",
+   "description": "-",
+   "status": "To do",
+   "result": "Partially compliant",
+   "result_key": "partially_compliant",
+   "extended_result": "-",
+   "score": 4,
+   "max_score": 5,
+   "implementation_score": 4.0,
+   "documentation_score": 3.0,
+   "maturity_score": 3.5,
+   "observation": "-",
+   "answers": [
+    {
+     "question": "Sample question",
+     "answer": "-"
+    }
+   ],
+   "evidences": [
+    "Sample evidence"
+   ],
+   "task_templates": [
+    "Sample task"
+   ],
+   "applied_controls": "Sample control",
+   "level": {
+    "name": "Partially compliant",
+    "hexcolor": "#fde047"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "ref_id": "",
+   "name": "Deploy MFA",
+   "owner": "-",
+   "status_key": "to_do",
+   "status": "To do",
+   "eta": "2027-01-01"
+  },
+  {
+   "ref_id": "",
+   "name": "Sample control",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "controls_to_do": [
+  {
+   "ref_id": "",
+   "name": "Deploy MFA",
+   "owner": "-",
+   "status_key": "to_do",
+   "status": "To do",
+   "eta": "2027-01-01"
+  },
+  {
+   "ref_id": "",
+   "name": "Sample control",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "top_controls": [
+  {
+   "ref_id": "",
+   "name": "Deploy MFA",
+   "owner": "-",
+   "status_key": "to_do",
+   "status": "To do",
+   "eta": "2027-01-01"
+  },
+  {
+   "ref_id": "",
+   "name": "Sample control",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "shown_categories": [
+  {
+   "name": "CAT-1 - Category 1",
+   "counts": {
+    "compliant": 4
+   }
+  },
+  {
+   "name": "X0 - Extra 0",
+   "counts": {
+    "non_compliant": 1
+   }
+  },
+  {
+   "name": "X1 - Extra 1",
+   "counts": {
+    "partially_compliant": 1
+   }
+  }
+ ],
+ "categories": [
+  {
+   "name": "CAT-1 - Category 1",
+   "counts": {
+    "compliant": 4
+   }
+  },
+  {
+   "name": "X0 - Extra 0",
+   "counts": {
+    "non_compliant": 1
+   }
+  },
+  {
+   "name": "X1 - Extra 1",
+   "counts": {
+    "partially_compliant": 1
+   }
+  }
+ ],
+ "figures": {
+  "requirements": 6,
+  "progress": 0,
+  "compliance": 67,
+  "gaps": 2,
+  "controls": 2,
+  "controls_left": 2
+ }
+}

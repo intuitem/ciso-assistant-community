@@ -63,6 +63,13 @@
 						testId: 'export-option-pdf'
 					},
 					{
+						titleKey: 'exportFindingsDeck',
+						descriptionKey: 'exportFindingsDeckDesc',
+						format: 'PPTX' as const,
+						href: `/findings-assessments/${id}/export/pptx`,
+						testId: 'export-option-pptx'
+					},
+					{
 						titleKey: 'exportFindingsWorkbook',
 						descriptionKey: 'exportFindingsWorkbookDesc',
 						format: 'XLSX' as const,

@@ -188,6 +188,7 @@ These tiles show to whoever sees the audit's **Result**. When the audit has thre
 | **Requirements data** | CSV | Flat list of requirements with scores, observations and answers |
 | **Requirements workbook** | XLSX | Full data including answers, scoring and progress |
 | **Executive summary** | DOCX | Cover page, spider chart, category scores, framework tree, scored requirements |
+| **Audit presentation** | PPTX | Short deck for a committee: progress, results, scores, main gaps and planned controls |
 | **Audit posture** | PDF | Full detail: results, scores, charts and observations per requirement |
 | **Attestation to countersign** | PDF | Compliance status, commitments and tasks with a signature block, no scores or ratings |
 | **Bundle with evidences** | ZIP | HTML snapshot bundled with all attached evidence files |

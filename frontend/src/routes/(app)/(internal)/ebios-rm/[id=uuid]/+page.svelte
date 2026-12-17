@@ -425,6 +425,14 @@
 									<i class="fa-solid fa-file-excel mr-2"></i>
 									{m.exportExcel()}
 								</a>
+								<a
+									href={`${page.url.pathname}/export/pptx`}
+									class="block px-4 py-2 text-sm text-surface-700-300 hover:bg-surface-100-900 rounded-lg"
+									data-testid="export-option-pptx"
+								>
+									<i class="fa-solid fa-file-powerpoint mr-2"></i>
+									{m.exportEbiosDeck()}
+								</a>
 							</div>
 						{/if}
 					</div>

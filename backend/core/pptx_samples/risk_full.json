@@ -1,0 +1,547 @@
+{
+ "assessment": {
+  "name": "selection ra",
+  "version": "1.0",
+  "perimeter": "-",
+  "folder": "selection domain",
+  "matrix": "selection matrix",
+  "status_key": "planned",
+  "description": "",
+  "authors": "-",
+  "reviewers": "-",
+  "eta": "-",
+  "due_date": "-"
+ },
+ "id": "80035a40-fbf2-4824-816e-ab7348b49558",
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:51 (UTC)",
+ "timezone": "UTC",
+ "include_inherent": true,
+ "label_standard": "ISO",
+ "use_risk_category_label": false,
+ "scenarios": [
+  {
+   "ref_id": "R1",
+   "name": "Scenario R1",
+   "description": "",
+   "qualifications": [],
+   "assets": [],
+   "threats": [],
+   "owners": [],
+   "existing_controls": [],
+   "controls": [
+    "R1 and R3 (Undefined)",
+    "only R1 (Undefined)"
+   ],
+   "treatment_key": "mitigate",
+   "justification": "",
+   "strength_of_knowledge": "--",
+   "current": {
+    "name": "High",
+    "value": 2,
+    "hexcolor": "#FF0000"
+   },
+   "residual": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "inherent": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "treatment": "Mitigate"
+  },
+  {
+   "ref_id": "R2",
+   "name": "Scenario R2",
+   "description": "",
+   "qualifications": [],
+   "assets": [],
+   "threats": [],
+   "owners": [],
+   "existing_controls": [
+    "existing on R2 (Undefined)"
+   ],
+   "controls": [],
+   "treatment_key": "accept",
+   "justification": "",
+   "strength_of_knowledge": "--",
+   "current": {
+    "name": "High",
+    "value": 2,
+    "hexcolor": "#FF0000"
+   },
+   "residual": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "inherent": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "treatment": "Accept"
+  }
+ ],
+ "risk_levels": [
+  {
+   "name": "Low",
+   "hexcolor": "#00FF00"
+  },
+  {
+   "name": "Medium",
+   "hexcolor": "#FFFF00"
+  },
+  {
+   "name": "High",
+   "hexcolor": "#FF0000"
+  }
+ ],
+ "selection": {
+  "count": 2,
+  "total": 3,
+  "filters": [
+   {
+    "key": "within_tolerance",
+    "values": [
+     "NO"
+    ]
+   }
+  ]
+ },
+ "top_scenarios": [
+  {
+   "ref_id": "R1",
+   "name": "Scenario R1",
+   "description": "",
+   "qualifications": [],
+   "assets": [],
+   "threats": [],
+   "owners": [],
+   "existing_controls": [],
+   "controls": [
+    "R1 and R3 (Undefined)",
+    "only R1 (Undefined)"
+   ],
+   "treatment_key": "mitigate",
+   "justification": "",
+   "strength_of_knowledge": "--",
+   "current": {
+    "name": "High",
+    "value": 2,
+    "hexcolor": "#FF0000"
+   },
+   "residual": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "inherent": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "treatment": "Mitigate"
+  },
+  {
+   "ref_id": "R2",
+   "name": "Scenario R2",
+   "description": "",
+   "qualifications": [],
+   "assets": [],
+   "threats": [],
+   "owners": [],
+   "existing_controls": [
+    "existing on R2 (Undefined)"
+   ],
+   "controls": [],
+   "treatment_key": "accept",
+   "justification": "",
+   "strength_of_knowledge": "--",
+   "current": {
+    "name": "High",
+    "value": 2,
+    "hexcolor": "#FF0000"
+   },
+   "residual": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "inherent": {
+    "name": "--",
+    "value": -1,
+    "hexcolor": "#A9A9A9"
+   },
+   "treatment": "Accept"
+  }
+ ],
+ "controls": [
+  {
+   "ref_id": "",
+   "name": "R1 and R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R1",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "top_controls": [
+  {
+   "ref_id": "",
+   "name": "R1 and R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R1",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "figures": {
+  "scenarios": 2,
+  "untreated": 0,
+  "controls": 2,
+  "controls_left": 2
+ },
+ "matrices": [
+  {
+   "key": "inherent",
+   "cells": [
+    [
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     }
+    ]
+   ],
+   "y_axis": [
+    {
+     "name": "High",
+     "description": "High probability"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium probability"
+    },
+    {
+     "name": "Low",
+     "description": "Low probability"
+    }
+   ],
+   "x_axis": [
+    {
+     "name": "Low",
+     "description": "Low impact"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium impact"
+    },
+    {
+     "name": "High",
+     "description": "High impact"
+    }
+   ],
+   "y_type": "probability",
+   "x_type": "impact",
+   "title": "Inherent risk",
+   "x_title": "Impact",
+   "y_title": "Likelihood",
+   "alt": "Inherent risk: -- (R1), -- (R2)"
+  },
+  {
+   "key": "current",
+   "cells": [
+    [
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": [
+       "R1",
+       "R2"
+      ]
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     }
+    ]
+   ],
+   "y_axis": [
+    {
+     "name": "High",
+     "description": "High probability"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium probability"
+    },
+    {
+     "name": "Low",
+     "description": "Low probability"
+    }
+   ],
+   "x_axis": [
+    {
+     "name": "Low",
+     "description": "Low impact"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium impact"
+    },
+    {
+     "name": "High",
+     "description": "High impact"
+    }
+   ],
+   "y_type": "probability",
+   "x_type": "impact",
+   "title": "Current risk",
+   "x_title": "Impact",
+   "y_title": "Likelihood",
+   "alt": "Current risk: High (R1), High (R2)"
+  },
+  {
+   "key": "residual",
+   "cells": [
+    [
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     },
+     {
+      "name": "High",
+      "hexcolor": "#FF0000",
+      "refs": []
+     }
+    ],
+    [
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Low",
+      "hexcolor": "#00FF00",
+      "refs": []
+     },
+     {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "refs": []
+     }
+    ]
+   ],
+   "y_axis": [
+    {
+     "name": "High",
+     "description": "High probability"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium probability"
+    },
+    {
+     "name": "Low",
+     "description": "Low probability"
+    }
+   ],
+   "x_axis": [
+    {
+     "name": "Low",
+     "description": "Low impact"
+    },
+    {
+     "name": "Medium",
+     "description": "Medium impact"
+    },
+    {
+     "name": "High",
+     "description": "High impact"
+    }
+   ],
+   "y_type": "probability",
+   "x_type": "impact",
+   "title": "Residual risk",
+   "x_title": "Impact",
+   "y_title": "Likelihood",
+   "alt": "Residual risk: -- (R1), -- (R2)"
+  }
+ ],
+ "charts": {
+  "levels": {
+   "scale": null,
+   "categories": [
+    "Low",
+    "Medium",
+    "High",
+    "Not rated"
+   ],
+   "series": {
+    "Inherent risk": [
+     0,
+     0,
+     0,
+     2
+    ],
+    "Current risk": [
+     0,
+     0,
+     2,
+     0
+    ],
+    "Residual risk": [
+     0,
+     0,
+     0,
+     2
+    ]
+   },
+   "colors": [],
+   "alt": "Inherent risk: Low 0, Medium 0, High 0, Not rated 2; Current risk: Low 0, Medium 0, High 2, Not rated 0; Residual risk: Low 0, Medium 0, High 0, Not rated 2"
+  },
+  "treatments": {
+   "scale": null,
+   "categories": [
+    "Mitigate",
+    "Accept"
+   ],
+   "series": {
+    "Scenarios": [
+     1,
+     1
+    ]
+   },
+   "colors": [],
+   "alt": "Scenarios: Mitigate 1, Accept 1"
+  }
+ }
+}

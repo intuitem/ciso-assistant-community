@@ -1,0 +1,1026 @@
+{
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:53 (UTC)",
+ "timezone": "UTC",
+ "id": "7c3e1a64-b0ff-4e14-afc8-24848c01451c",
+ "study": {
+  "name": "Smart locks",
+  "ref_id": "",
+  "version": "1.2",
+  "description": "",
+  "objectives": "Stay safe",
+  "observation": "",
+  "constraints_hypotheses": "",
+  "folder": "Global",
+  "reference_entity": "Main",
+  "matrix": "selection matrix",
+  "status_key": "planned",
+  "authors": [],
+  "reviewers": []
+ },
+ "primary_assets": [
+  "Door codes"
+ ],
+ "supporting_assets": [
+  "Lock hub"
+ ],
+ "audits": [
+  {
+   "name": "Audit Word Export Regression",
+   "framework": "Audit Word Export Test Framework",
+   "progress": 0
+  }
+ ],
+ "feared_events": [
+  {
+   "ref_id": "",
+   "name": "Codes leaked",
+   "description": "",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "assets": [
+    "Door codes"
+   ],
+   "qualifications": []
+  }
+ ],
+ "top_feared_events": [
+  {
+   "ref_id": "",
+   "name": "Codes leaked",
+   "description": "",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "assets": [
+    "Door codes"
+   ],
+   "qualifications": []
+  }
+ ],
+ "ro_to_couples": [
+  {
+   "risk_origin": "Organized crime",
+   "target_objective": "Burgle homes",
+   "motivation": "significant",
+   "resources": "important",
+   "activity": "moderate",
+   "pertinence": "fairly_relevant",
+   "pertinence_level": 3,
+   "feared_events": [
+    "Codes leaked"
+   ],
+   "justification": ""
+  }
+ ],
+ "top_ro_to_couples": [
+  {
+   "risk_origin": "Organized crime",
+   "target_objective": "Burgle homes",
+   "motivation": "significant",
+   "resources": "important",
+   "activity": "moderate",
+   "pertinence": "fairly_relevant",
+   "pertinence_level": 3,
+   "feared_events": [
+    "Codes leaked"
+   ],
+   "justification": ""
+  }
+ ],
+ "stakeholders": [
+  {
+   "name": "Supplier 0",
+   "category": "Accreditation authority",
+   "controls": [
+    "Rotate codes"
+   ],
+   "current_dependency": 4,
+   "current_penetration": 3,
+   "current_maturity": 1,
+   "current_trust": 1,
+   "current_criticality": "12",
+   "residual_dependency": 1,
+   "residual_penetration": 1,
+   "residual_maturity": 3,
+   "residual_trust": 3,
+   "residual_criticality": "0.11",
+   "number": 1
+  },
+  {
+   "name": "Supplier 1",
+   "category": "Accreditation authority",
+   "controls": [
+    "Rotate codes"
+   ],
+   "current_dependency": 4,
+   "current_penetration": 3,
+   "current_maturity": 2,
+   "current_trust": 1,
+   "current_criticality": "6",
+   "residual_dependency": 1,
+   "residual_penetration": 1,
+   "residual_maturity": 3,
+   "residual_trust": 3,
+   "residual_criticality": "0.11",
+   "number": 2
+  }
+ ],
+ "top_stakeholders": [
+  {
+   "name": "Supplier 0",
+   "category": "Accreditation authority",
+   "controls": [
+    "Rotate codes"
+   ],
+   "current_dependency": 4,
+   "current_penetration": 3,
+   "current_maturity": 1,
+   "current_trust": 1,
+   "current_criticality": "12",
+   "residual_dependency": 1,
+   "residual_penetration": 1,
+   "residual_maturity": 3,
+   "residual_trust": 3,
+   "residual_criticality": "0.11",
+   "number": 1
+  },
+  {
+   "name": "Supplier 1",
+   "category": "Accreditation authority",
+   "controls": [
+    "Rotate codes"
+   ],
+   "current_dependency": 4,
+   "current_penetration": 3,
+   "current_maturity": 2,
+   "current_trust": 1,
+   "current_criticality": "6",
+   "residual_dependency": 1,
+   "residual_penetration": 1,
+   "residual_maturity": 3,
+   "residual_trust": 3,
+   "residual_criticality": "0.11",
+   "number": 2
+  }
+ ],
+ "radars": [
+  {
+   "key": "current",
+   "title": "Current",
+   "sectors": [
+    {
+     "name": "Accreditation authority",
+     "start": 0.0,
+     "middle": 180.0
+    }
+   ],
+   "zones": [
+    {
+     "radius": 0.984,
+     "color": "#00ADA8"
+    },
+    {
+     "radius": 0.9279999999999999,
+     "color": "#F8EA47"
+    },
+    {
+     "radius": 0.8,
+     "color": "#E73E51"
+    }
+   ],
+   "points": [
+    {
+     "name": "Supplier 1",
+     "label": "2",
+     "radius": 0.52,
+     "angle": 324.0,
+     "size": 0.75,
+     "color": "#E73E51"
+    },
+    {
+     "name": "Supplier 0",
+     "label": "1",
+     "radius": 0.040000000000000036,
+     "angle": 35.99999999999999,
+     "size": 0.75,
+     "color": "#E73E51"
+    }
+   ],
+   "alt": "Current: Supplier 0 (12), Supplier 1 (6)"
+  },
+  {
+   "key": "residual",
+   "title": "Residual",
+   "sectors": [
+    {
+     "name": "Accreditation authority",
+     "start": 0.0,
+     "middle": 180.0
+    }
+   ],
+   "zones": [
+    {
+     "radius": 0.984,
+     "color": "#00ADA8"
+    },
+    {
+     "radius": 0.9279999999999999,
+     "color": "#F8EA47"
+    },
+    {
+     "radius": 0.8,
+     "color": "#E73E51"
+    }
+   ],
+   "points": [
+    {
+     "name": "Supplier 1",
+     "label": "2",
+     "radius": 0.9911111111111112,
+     "angle": 324.0,
+     "size": 0.0625,
+     "color": "#8A8B8A"
+    },
+    {
+     "name": "Supplier 0",
+     "label": "1",
+     "radius": 0.9911111111111112,
+     "angle": 35.99999999999999,
+     "size": 0.0625,
+     "color": "#8A8B8A"
+    }
+   ],
+   "alt": "Residual: Supplier 0 (0.11), Supplier 1 (0.11)"
+  }
+ ],
+ "strategic_scenarios": [
+  {
+   "ref_id": "SS.1",
+   "name": "Hub hijack",
+   "description": "",
+   "risk_origin": "Organized crime",
+   "target_objective": "Burgle homes",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "attack_paths": [
+    {
+     "ref_id": "AP.1",
+     "name": "Hub hijack path",
+     "stakeholders": [
+      "Supplier 1 (Accreditation_authority)"
+     ]
+    }
+   ]
+  }
+ ],
+ "top_strategic_scenarios": [
+  {
+   "ref_id": "SS.1",
+   "name": "Hub hijack",
+   "description": "",
+   "risk_origin": "Organized crime",
+   "target_objective": "Burgle homes",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "attack_paths": [
+    {
+     "ref_id": "AP.1",
+     "name": "Hub hijack path",
+     "stakeholders": [
+      "Supplier 1 (Accreditation_authority)"
+     ]
+    }
+   ]
+  }
+ ],
+ "operational_scenarios": [
+  {
+   "ref_id": "SS.1 AP.1",
+   "name": "Hub hijack path",
+   "strategic_scenario": "Hub hijack",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "likelihood": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "risk": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "threats": [],
+   "operating_modes": [
+    "Phish the installer"
+   ]
+  }
+ ],
+ "top_operational_scenarios": [
+  {
+   "ref_id": "SS.1 AP.1",
+   "name": "Hub hijack path",
+   "strategic_scenario": "Hub hijack",
+   "gravity": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "likelihood": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "risk": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "threats": [],
+   "operating_modes": [
+    "Phish the installer"
+   ]
+  }
+ ],
+ "operating_modes": [
+  {
+   "ref_id": "",
+   "name": "Phish the installer",
+   "description": "",
+   "likelihood": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "scenario": "Hub hijack path",
+   "scenario_ref_id": "SS.1 AP.1",
+   "kill_chain": {
+    "stages": [
+     {
+      "name": "Reconnaissance",
+      "lanes": 1
+     },
+     {
+      "name": "Initial Access",
+      "lanes": 1
+     },
+     {
+      "name": "Discovery",
+      "lanes": 1
+     },
+     {
+      "name": "Exploitation",
+      "lanes": 1
+     }
+    ],
+    "nodes": [
+     {
+      "name": "Step 0",
+      "stage": 0,
+      "lane": 0,
+      "y": 0.0,
+      "is_highlighted": false,
+      "operator": ""
+     },
+     {
+      "name": "Step 1",
+      "stage": 1,
+      "lane": 0,
+      "y": -45.0,
+      "is_highlighted": false,
+      "operator": ""
+     },
+     {
+      "name": "Step 3",
+      "stage": 3,
+      "lane": 0,
+      "y": 0.0,
+      "is_highlighted": true,
+      "operator": "AND"
+     }
+    ],
+    "edges": [
+     {
+      "source": 0,
+      "target": 1,
+      "skips": false
+     },
+     {
+      "source": 0,
+      "target": 2,
+      "skips": true
+     },
+     {
+      "source": 1,
+      "target": 2,
+      "skips": true
+     }
+    ],
+    "alt": "Reconnaissance: Step 0; Initial Access: Step 1 (← Step 0); Exploitation: Step 3 (← Step 0, Step 1)"
+   }
+  }
+ ],
+ "top_operating_modes": [
+  {
+   "ref_id": "",
+   "name": "Phish the installer",
+   "description": "",
+   "likelihood": {
+    "name": "Medium",
+    "hexcolor": "#FFFF00",
+    "value": 1
+   },
+   "scenario": "Hub hijack path",
+   "scenario_ref_id": "SS.1 AP.1",
+   "kill_chain": {
+    "stages": [
+     {
+      "name": "Reconnaissance",
+      "lanes": 1
+     },
+     {
+      "name": "Initial Access",
+      "lanes": 1
+     },
+     {
+      "name": "Discovery",
+      "lanes": 1
+     },
+     {
+      "name": "Exploitation",
+      "lanes": 1
+     }
+    ],
+    "nodes": [
+     {
+      "name": "Step 0",
+      "stage": 0,
+      "lane": 0,
+      "y": 0.0,
+      "is_highlighted": false,
+      "operator": ""
+     },
+     {
+      "name": "Step 1",
+      "stage": 1,
+      "lane": 0,
+      "y": -45.0,
+      "is_highlighted": false,
+      "operator": ""
+     },
+     {
+      "name": "Step 3",
+      "stage": 3,
+      "lane": 0,
+      "y": 0.0,
+      "is_highlighted": true,
+      "operator": "AND"
+     }
+    ],
+    "edges": [
+     {
+      "source": 0,
+      "target": 1,
+      "skips": false
+     },
+     {
+      "source": 0,
+      "target": 2,
+      "skips": true
+     },
+     {
+      "source": 1,
+      "target": 2,
+      "skips": true
+     }
+    ],
+    "alt": "Reconnaissance: Step 0; Initial Access: Step 1 (← Step 0); Exploitation: Step 3 (← Step 0, Step 1)"
+   }
+  }
+ ],
+ "risk": {
+  "assessment": {
+   "name": "selection ra",
+   "version": "1.0",
+   "perimeter": "-",
+   "folder": "selection domain",
+   "matrix": "selection matrix",
+   "status_key": "planned",
+   "description": "",
+   "authors": "-",
+   "reviewers": "-",
+   "eta": "-",
+   "due_date": "-"
+  },
+  "id": "a49e0ba1-922d-4e35-b220-a416489aef4f",
+  "include_inherent": false,
+  "label_standard": "ISO",
+  "use_risk_category_label": false,
+  "scenarios": [
+   {
+    "ref_id": "R1",
+    "name": "Scenario R1",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [],
+    "controls": [
+     "only R1 (Undefined)",
+     "R1 and R3 (Undefined)"
+    ],
+    "treatment_key": "mitigate",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "High",
+     "value": 2,
+     "hexcolor": "#FF0000"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Mitigate"
+   },
+   {
+    "ref_id": "R2",
+    "name": "Scenario R2",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [
+     "existing on R2 (Undefined)"
+    ],
+    "controls": [],
+    "treatment_key": "accept",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "High",
+     "value": 2,
+     "hexcolor": "#FF0000"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Accept"
+   },
+   {
+    "ref_id": "R3",
+    "name": "Scenario R3",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [],
+    "controls": [
+     "only R3 (Undefined)",
+     "R1 and R3 (Undefined)"
+    ],
+    "treatment_key": "mitigate",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "Low",
+     "value": 0,
+     "hexcolor": "#00FF00"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Mitigate"
+   }
+  ],
+  "risk_levels": [
+   {
+    "name": "Low",
+    "hexcolor": "#00FF00"
+   },
+   {
+    "name": "Medium",
+    "hexcolor": "#FFFF00"
+   },
+   {
+    "name": "High",
+    "hexcolor": "#FF0000"
+   }
+  ],
+  "top_scenarios": [
+   {
+    "ref_id": "R1",
+    "name": "Scenario R1",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [],
+    "controls": [
+     "only R1 (Undefined)",
+     "R1 and R3 (Undefined)"
+    ],
+    "treatment_key": "mitigate",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "High",
+     "value": 2,
+     "hexcolor": "#FF0000"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Mitigate"
+   },
+   {
+    "ref_id": "R2",
+    "name": "Scenario R2",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [
+     "existing on R2 (Undefined)"
+    ],
+    "controls": [],
+    "treatment_key": "accept",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "High",
+     "value": 2,
+     "hexcolor": "#FF0000"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Accept"
+   },
+   {
+    "ref_id": "R3",
+    "name": "Scenario R3",
+    "description": "",
+    "qualifications": [],
+    "assets": [],
+    "threats": [],
+    "owners": [],
+    "existing_controls": [],
+    "controls": [
+     "only R3 (Undefined)",
+     "R1 and R3 (Undefined)"
+    ],
+    "treatment_key": "mitigate",
+    "justification": "",
+    "strength_of_knowledge": "--",
+    "current": {
+     "name": "Low",
+     "value": 0,
+     "hexcolor": "#00FF00"
+    },
+    "residual": {
+     "name": "--",
+     "value": -1,
+     "hexcolor": "#A9A9A9"
+    },
+    "treatment": "Mitigate"
+   }
+  ],
+  "matrices": [
+   {
+    "key": "current",
+    "cells": [
+     [
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": [
+        "R1",
+        "R2"
+       ]
+      }
+     ],
+     [
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": []
+      },
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": []
+      }
+     ],
+     [
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": [
+        "R3"
+       ]
+      },
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": []
+      },
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      }
+     ]
+    ],
+    "y_axis": [
+     {
+      "name": "High",
+      "description": "High probability"
+     },
+     {
+      "name": "Medium",
+      "description": "Medium probability"
+     },
+     {
+      "name": "Low",
+      "description": "Low probability"
+     }
+    ],
+    "x_axis": [
+     {
+      "name": "Low",
+      "description": "Low impact"
+     },
+     {
+      "name": "Medium",
+      "description": "Medium impact"
+     },
+     {
+      "name": "High",
+      "description": "High impact"
+     }
+    ],
+    "y_type": "probability",
+    "x_type": "impact",
+    "title": "Current risk",
+    "x_title": "Impact",
+    "y_title": "Likelihood",
+    "alt": "Current risk: High (R1), High (R2), Low (R3)"
+   },
+   {
+    "key": "residual",
+    "cells": [
+     [
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": []
+      }
+     ],
+     [
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": []
+      },
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      },
+      {
+       "name": "High",
+       "hexcolor": "#FF0000",
+       "refs": []
+      }
+     ],
+     [
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": []
+      },
+      {
+       "name": "Low",
+       "hexcolor": "#00FF00",
+       "refs": []
+      },
+      {
+       "name": "Medium",
+       "hexcolor": "#FFFF00",
+       "refs": []
+      }
+     ]
+    ],
+    "y_axis": [
+     {
+      "name": "High",
+      "description": "High probability"
+     },
+     {
+      "name": "Medium",
+      "description": "Medium probability"
+     },
+     {
+      "name": "Low",
+      "description": "Low probability"
+     }
+    ],
+    "x_axis": [
+     {
+      "name": "Low",
+      "description": "Low impact"
+     },
+     {
+      "name": "Medium",
+      "description": "Medium impact"
+     },
+     {
+      "name": "High",
+      "description": "High impact"
+     }
+    ],
+    "y_type": "probability",
+    "x_type": "impact",
+    "title": "Residual risk",
+    "x_title": "Impact",
+    "y_title": "Likelihood",
+    "alt": "Residual risk: -- (R1), -- (R2), -- (R3)"
+   }
+  ],
+  "charts": {
+   "levels": {
+    "scale": null,
+    "categories": [
+     "Low",
+     "Medium",
+     "High",
+     "Not rated"
+    ],
+    "series": {
+     "Current risk": [
+      1,
+      0,
+      2,
+      0
+     ],
+     "Residual risk": [
+      0,
+      0,
+      0,
+      3
+     ]
+    },
+    "colors": [],
+    "alt": "Current risk: Low 1, Medium 0, High 2, Not rated 0; Residual risk: Low 0, Medium 0, High 0, Not rated 3"
+   },
+   "treatments": {
+    "scale": null,
+    "categories": [
+     "Mitigate",
+     "Accept"
+    ],
+    "series": {
+     "Scenarios": [
+      2,
+      1
+     ]
+    },
+    "colors": [],
+    "alt": "Scenarios: Mitigate 2, Accept 1"
+   }
+  }
+ },
+ "controls": [
+  {
+   "ref_id": "",
+   "name": "Rotate codes",
+   "owner": "-",
+   "status_key": "to_do",
+   "status": "To do",
+   "eta": "2027-01-01"
+  },
+  {
+   "ref_id": "",
+   "name": "R1 and R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R1",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "top_controls": [
+  {
+   "ref_id": "",
+   "name": "Rotate codes",
+   "owner": "-",
+   "status_key": "to_do",
+   "status": "To do",
+   "eta": "2027-01-01"
+  },
+  {
+   "ref_id": "",
+   "name": "R1 and R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R1",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  },
+  {
+   "ref_id": "",
+   "name": "only R3",
+   "owner": "-",
+   "status_key": "--",
+   "status": "Undefined",
+   "eta": "-"
+  }
+ ],
+ "figures": {
+  "feared_events": 1,
+  "ro_to_couples": 1,
+  "stakeholders": 2,
+  "strategic_scenarios": 1,
+  "operational_scenarios": 1,
+  "risks": 3,
+  "controls": 4,
+  "controls_left": 4
+ }
+}

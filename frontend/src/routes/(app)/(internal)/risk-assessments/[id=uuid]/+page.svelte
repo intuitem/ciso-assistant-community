@@ -243,6 +243,13 @@
 						testId: 'export-option-pdf'
 					},
 					{
+						titleKey: 'exportRiskDeck',
+						descriptionKey: 'exportRiskDeckDesc',
+						format: 'PPTX' as const,
+						href: withParams(`/risk-assessments/${id}/export/pptx`, selectionQuery),
+						testId: 'export-option-pptx'
+					},
+					{
 						titleKey: 'exportRiskScenariosData',
 						descriptionKey: 'exportRiskScenariosDataDesc',
 						format: 'CSV' as const,

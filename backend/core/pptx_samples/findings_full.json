@@ -1,0 +1,241 @@
+{
+ "assessment": {
+  "name": "Q3 pentest",
+  "ref_id": "-",
+  "description": "",
+  "category_key": "--",
+  "status_key": "planned",
+  "folder": "Findings report domain",
+  "observation": "",
+  "authors": "-",
+  "reviewers": "-"
+ },
+ "id": "6e527b4a-60a0-4dad-aff7-a5a565f24287",
+ "date": "16/12/2026",
+ "generated_at": "2026-12-16 15:27:52 (UTC)",
+ "timezone": "UTC",
+ "findings": [
+  {
+   "ref_id": "F-1",
+   "name": "Finding F-1",
+   "severity_key": "critical",
+   "status_key": "identified",
+   "description": "Seen twice.",
+   "observation": "",
+   "recommendation": "Patch.",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "-",
+   "controls": [],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "Critical",
+    "hexcolor": "#b91c1c"
+   },
+   "status": "Identified"
+  },
+  {
+   "ref_id": "F-2",
+   "name": "Finding F-2",
+   "severity_key": "high",
+   "status_key": "identified",
+   "description": "",
+   "observation": "",
+   "recommendation": "",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "2027-01-01",
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "High",
+    "hexcolor": "#f97316"
+   },
+   "status": "Identified"
+  }
+ ],
+ "open_findings": [
+  {
+   "ref_id": "F-1",
+   "name": "Finding F-1",
+   "severity_key": "critical",
+   "status_key": "identified",
+   "description": "Seen twice.",
+   "observation": "",
+   "recommendation": "Patch.",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "-",
+   "controls": [],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "Critical",
+    "hexcolor": "#b91c1c"
+   },
+   "status": "Identified"
+  },
+  {
+   "ref_id": "F-2",
+   "name": "Finding F-2",
+   "severity_key": "high",
+   "status_key": "identified",
+   "description": "",
+   "observation": "",
+   "recommendation": "",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "2027-01-01",
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "High",
+    "hexcolor": "#f97316"
+   },
+   "status": "Identified"
+  }
+ ],
+ "top_findings": [
+  {
+   "ref_id": "F-1",
+   "name": "Finding F-1",
+   "severity_key": "critical",
+   "status_key": "identified",
+   "description": "Seen twice.",
+   "observation": "",
+   "recommendation": "Patch.",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "-",
+   "controls": [],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "Critical",
+    "hexcolor": "#b91c1c"
+   },
+   "status": "Identified"
+  },
+  {
+   "ref_id": "F-2",
+   "name": "Finding F-2",
+   "severity_key": "high",
+   "status_key": "identified",
+   "description": "",
+   "observation": "",
+   "recommendation": "",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "2027-01-01",
+   "controls": [
+    "Deploy MFA"
+   ],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "High",
+    "hexcolor": "#f97316"
+   },
+   "status": "Identified"
+  }
+ ],
+ "critical_findings": [
+  {
+   "ref_id": "F-1",
+   "name": "Finding F-1",
+   "severity_key": "critical",
+   "status_key": "identified",
+   "description": "Seen twice.",
+   "observation": "",
+   "recommendation": "Patch.",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "-",
+   "controls": [],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "Critical",
+    "hexcolor": "#b91c1c"
+   },
+   "status": "Identified"
+  }
+ ],
+ "top_critical": [
+  {
+   "ref_id": "F-1",
+   "name": "Finding F-1",
+   "severity_key": "critical",
+   "status_key": "identified",
+   "description": "Seen twice.",
+   "observation": "",
+   "recommendation": "Patch.",
+   "priority": "-",
+   "owners": "-",
+   "eta": "-",
+   "due_date": "-",
+   "controls": [],
+   "evidences": [],
+   "labels": [],
+   "severity": {
+    "name": "Critical",
+    "hexcolor": "#b91c1c"
+   },
+   "status": "Identified"
+  }
+ ],
+ "figures": {
+  "total": 2,
+  "closed": 0,
+  "open": 2,
+  "unresolved_important": 2,
+  "open_important": 2
+ },
+ "charts": {
+  "severities": {
+   "scale": null,
+   "categories": [
+    "Critical",
+    "High"
+   ],
+   "series": {
+    "Findings": [
+     1,
+     1
+    ]
+   },
+   "colors": [
+    "#b91c1c",
+    "#f97316"
+   ],
+   "alt": "Findings: Critical 1, High 1"
+  },
+  "statuses": {
+   "scale": null,
+   "categories": [
+    "Identified"
+   ],
+   "series": {
+    "Findings": [
+     2
+    ]
+   },
+   "colors": [],
+   "alt": "Findings: Identified 2"
+  }
+ }
+}
