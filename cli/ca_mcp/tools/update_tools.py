@@ -8,6 +8,7 @@ from ..client import (
     fetch_all_results,
 )
 from ..resolvers import (
+    NumberOrText,
     resolve_asset_id,
     resolve_asset_class_id,
     resolve_risk_scenario_id,
@@ -33,6 +34,7 @@ from ..resolvers import (
     _is_uuid,
     resolve_vulnerability_id,
     resolve_managed_document_id,
+    canonical_advisory_ref,
 )
 from .write_tools import (
     _normalize_applied_control_status,
@@ -46,6 +48,10 @@ from .write_tools import (
     INVALID_TIMELINE_ENTRY_TYPE_ERROR,
     _build_schedule,
     _get_latest_revision,
+    _advisory_source,
+    _invalid_advisory_source_error,
+    _enrich_advisory,
+    _check_advisory_links,
 )
 
 
@@ -59,13 +65,13 @@ async def update_asset(
     reference_link: str = None,
     is_business_function: bool = None,
     folder_id: str = None,
-    parent_assets: list = None,
-    support_assets: list = None,
-    applied_controls: list = None,
-    vulnerabilities: list = None,
-    security_exceptions: list = None,
-    filtering_labels: list = None,
-    owner: list = None,
+    parent_assets: list[str] = None,
+    support_assets: list[str] = None,
+    applied_controls: list[str] = None,
+    vulnerabilities: list[str] = None,
+    security_exceptions: list[str] = None,
+    filtering_labels: list[str] = None,
+    owner: list[str] = None,
     dora_licenced_activity: str = None,
     dora_criticality_assessment: str = None,
     dora_criticality_justification: str = None,
@@ -76,9 +82,9 @@ async def update_asset(
     sec_integrity_enabled: bool = None,
     sec_availability: int = None,
     sec_availability_enabled: bool = None,
-    dro_rto: int | str = None,
-    dro_rpo: int | str = None,
-    dro_mtd: int | str = None,
+    dro_rto: NumberOrText = None,
+    dro_rpo: NumberOrText = None,
+    dro_mtd: NumberOrText = None,
     asset_class: str = None,
     sec_proof: int = None,
     sec_proof_enabled: bool = None,
@@ -102,9 +108,9 @@ async def update_asset(
     cap_privacy_enabled: bool = None,
     cap_safety: int = None,
     cap_safety_enabled: bool = None,
-    rcap_rto: int | str = None,
-    rcap_rpo: int | str = None,
-    rcap_mtd: int | str = None,
+    rcap_rto: NumberOrText = None,
+    rcap_rpo: NumberOrText = None,
+    rcap_mtd: NumberOrText = None,
 ) -> str:
     """Update asset properties
 
@@ -280,8 +286,8 @@ async def update_team(
     folder_id: str = None,
     team_email: str = None,
     leader: str = None,
-    deputies: list = None,
-    members: list = None,
+    deputies: list[str] = None,
+    members: list[str] = None,
 ) -> str:
     """Update team properties
 
@@ -533,13 +539,13 @@ async def update_risk_scenario(
     strength_of_knowledge: int = None,
     justification: str = None,
     ref_id: str = None,
-    assets: list = None,
-    threats: list = None,
-    applied_controls: list = None,
-    existing_applied_controls: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    owner: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
+    applied_controls: list[str] = None,
+    existing_applied_controls: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    owner: list[str] = None,
 ) -> str:
     """Update risk scenario properties and ratings
 
@@ -696,10 +702,10 @@ async def update_applied_control(
     expiry_date: str = None,
     link: str = None,
     ref_id: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     reference_control: str = None,
-    add_evidences: list = None,
-    assets: list = None,
+    add_evidences: list[str] = None,
+    assets: list[str] = None,
 ) -> str:
     """Update applied control properties
 
@@ -827,7 +833,7 @@ async def update_risk_assessment(
     version: str = None,
     ref_id: str = None,
     status: str = None,
-    risk_tolerance: int | str = None,
+    risk_tolerance: NumberOrText = None,
     eta: str = None,
     due_date: str = None,
 ) -> str:
@@ -917,7 +923,7 @@ async def update_perimeter(
     description: str = None,
     ref_id: str = None,
     lc_status: str = None,
-    default_assignee: list = None,
+    default_assignee: list[str] = None,
 ) -> str:
     """Update perimeter properties (the folder cannot be changed)
 
@@ -975,8 +981,8 @@ async def update_requirement_assessment(
     eta: str = None,
     due_date: str = None,
     selected: bool = None,
-    applied_controls: list = None,
-    add_evidences: list = None,
+    applied_controls: list[str] = None,
+    add_evidences: list[str] = None,
 ) -> str:
     """Update requirement assessment in audit. Use get_requirement_assessments() to find IDs
 
@@ -1055,7 +1061,7 @@ async def update_requirement_assessment(
 
 async def update_requirement_assessments(
     compliance_assessment_id: str,
-    updates: list,
+    updates: list[dict],
 ) -> str:
     """Batch update requirement assessments of a compliance assessment. Each update targets a requirement by ref_id and sets its own fields. Ideal for importing audit results from files.
 
@@ -1296,8 +1302,8 @@ async def update_quantitative_risk_scenario(
     status: str = None,
     priority: int = None,
     observation: str = None,
-    assets: list = None,
-    threats: list = None,
+    assets: list[str] = None,
+    threats: list[str] = None,
 ) -> str:
     """Update quantitative risk scenario
 
@@ -1388,8 +1394,8 @@ async def update_quantitative_risk_hypothesis(
     impact_distribution: str = None,
     is_selected: bool = None,
     observation: str = None,
-    existing_applied_controls: list = None,
-    added_applied_controls: list = None,
+    existing_applied_controls: list[str] = None,
+    added_applied_controls: list[str] = None,
 ) -> str:
     """Update quantitative risk hypothesis
 
@@ -1510,28 +1516,28 @@ async def update_task_template(
     description: str = None,
     status: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     task_date: str = None,
     is_recurrent: bool = None,
     ref_id: str = None,
     schedule_frequency: str = None,
     schedule_interval: int = None,
-    schedule_days_of_week: list = None,
-    schedule_weeks_of_month: list = None,
-    schedule_months_of_year: list = None,
+    schedule_days_of_week: list[int] = None,
+    schedule_weeks_of_month: list[int] = None,
+    schedule_months_of_year: list[int] = None,
     schedule_end_date: str = None,
     schedule_occurrences: int = None,
     schedule_overdue_behavior: str = None,
     enabled: bool = None,
     link: str = None,
     folder_id: str = None,
-    assigned_to: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    applied_controls: list = None,
-    compliance_assessments: list = None,
-    risk_assessments: list = None,
-    findings_assessment: list = None,
+    assigned_to: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    applied_controls: list[str] = None,
+    compliance_assessments: list[str] = None,
+    risk_assessments: list[str] = None,
+    findings_assessment: list[str] = None,
 ) -> str:
     """Update task template properties
 
@@ -1775,18 +1781,19 @@ async def update_vulnerability(
     name: str = None,
     description: str = None,
     observation: str = None,
-    owner: list = None,
+    owner: list[str] = None,
     ref_id: str = None,
     status: str = None,
     severity: int = None,
     folder_id: str = None,
-    filtering_labels: list = None,
-    applied_controls: list = None,
-    assets: list = None,
-    security_exceptions: list = None,
-    evidences: list = None,
-    incidents: list = None,
-    task_templates: list = None,
+    filtering_labels: list[str] = None,
+    applied_controls: list[str] = None,
+    assets: list[str] = None,
+    security_exceptions: list[str] = None,
+    evidences: list[str] = None,
+    incidents: list[str] = None,
+    task_templates: list[str] = None,
+    security_advisories: list[str] = None,
     detected_at: str = None,
     published_date: str = None,
     due_date: str = None,
@@ -1812,6 +1819,7 @@ async def update_vulnerability(
         evidences: List of evidence IDs/names (replaces existing)
         incidents: List of incident IDs/names (replaces existing)
         task_templates: List of task IDs/names (replaces existing)
+        security_advisories: List of security advisory UUIDs, ref_ids (e.g. 'CVE-2021-44228') or names (replaces existing)
         detected_at: Detection date (YYYY-MM-DD)
         published_date: Publication date of the advisory (YYYY-MM-DD)
         due_date: Due date (YYYY-MM-DD); computed from the SLA policy when left empty
@@ -1826,6 +1834,7 @@ async def update_vulnerability(
             resolve_applied_control_id,
             resolve_evidence_id,
             resolve_incident_id,
+            resolve_security_advisory_id,
             resolve_task_template_id,
         )
 
@@ -1869,6 +1878,10 @@ async def update_vulnerability(
             payload["task_templates"] = [
                 resolve_task_template_id(x) for x in task_templates
             ]
+        if security_advisories is not None:
+            payload["security_advisories"] = [
+                resolve_security_advisory_id(x) for x in security_advisories
+            ]
         if detected_at is not None:
             payload["detected_at"] = detected_at
         if published_date is not None:
@@ -1901,7 +1914,7 @@ async def update_finding(
     description: str = None,
     status: str = None,
     eta: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
     ref_id: str = None,
 ) -> str:
     """Partially update a finding (only provided fields are updated)
@@ -1980,6 +1993,142 @@ async def delete_vulnerability(vulnerability_id: str) -> str:
         return f"Error in delete_vulnerability: {str(e)}"
 
 
+async def update_security_advisory(
+    advisory_id: str,
+    ref_id: str = None,
+    name: str = None,
+    description: str = None,
+    source: str = None,
+    aliases: list[dict] = None,
+    references: list[dict] = None,
+    published_date: str = None,
+    cvss_base_score: float = None,
+    cvss_vector: str = None,
+    epss_score: float = None,
+    epss_percentile: float = None,
+    is_actively_exploited: bool = None,
+    exploited_date_added: str = None,
+    folder_id: str = None,
+    filtering_labels: list[str] = None,
+) -> str:
+    """Partially update a security advisory (only provided fields are updated)
+
+    Prefer enrich_security_advisory to fill CVSS/EPSS/description from NVD/EUVD
+    rather than typing them. Advisories loaded from a library are read-only;
+    the backend error is returned as is.
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+        ref_id: New identifier
+        name: New display name
+        description: New description
+        source: CVE | EUVD | GHSA | other
+        aliases: List of {"source": "GHSA", "id": "GHSA-..."} objects (replaces existing)
+        references: List of {"url": "https://...", "source": "..."} objects (replaces existing)
+        published_date: Publication date (YYYY-MM-DD)
+        cvss_base_score: CVSS base score, 0-10
+        cvss_vector: CVSS vector string
+        epss_score: EPSS score, 0-1
+        epss_percentile: EPSS percentile, 0-1
+        is_actively_exploited: Listed as actively exploited (e.g. CISA KEV)
+        exploited_date_added: Date added to the exploited list (YYYY-MM-DD)
+        folder_id: Folder ID/name
+        filtering_labels: List of label UUIDs (replaces existing)
+    """
+    if source is not None:
+        canonical = _advisory_source(source)
+        if canonical is None:
+            return _invalid_advisory_source_error(source)
+        source = canonical
+    if ref_id is not None:
+        # The backend enrich action checks the identifier prefix case-sensitively.
+        ref_id = canonical_advisory_ref(ref_id)
+    invalid = _check_advisory_links(aliases, references)
+    if invalid:
+        return invalid
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        payload = {}
+        for key, value in (
+            ("ref_id", ref_id),
+            ("name", name),
+            ("description", description),
+            ("source", source),
+            ("aliases", aliases),
+            ("references", references),
+            ("published_date", published_date),
+            ("cvss_base_score", cvss_base_score),
+            ("cvss_vector", cvss_vector),
+            ("epss_score", epss_score),
+            ("epss_percentile", epss_percentile),
+            ("is_actively_exploited", is_actively_exploited),
+            ("exploited_date_added", exploited_date_added),
+            ("filtering_labels", filtering_labels),
+        ):
+            if value is not None:
+                payload[key] = value
+
+        if folder_id is not None:
+            payload["folder"] = resolve_folder_id(folder_id)
+
+        if not payload:
+            return "Error: No fields provided to update"
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        res = make_patch_request(f"/security-advisories/{resolved_id}/", payload)
+
+        if res.status_code == 200:
+            advisory = res.json()
+            return (
+                f"Updated security advisory: "
+                f"{advisory.get('ref_id') or advisory.get('name')} (ID: {advisory.get('id')})"
+            )
+        else:
+            return f"Error updating security advisory: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in update_security_advisory: {str(e)}"
+
+
+async def enrich_security_advisory(advisory_id: str) -> str:
+    """Fill a security advisory from NVD (CVE- ids) or ENISA EUVD (EUVD- ids)
+
+    Only empty fields are filled (EPSS is refreshed). Use this rather than
+    typing CVSS/EPSS/description yourself.
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+    """
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        _, line = _enrich_advisory(resolved_id)
+        return f"Security advisory {advisory_id} (ID: {resolved_id})\n{line}"
+    except Exception as e:
+        return f"Error in enrich_security_advisory: {str(e)}"
+
+
+async def delete_security_advisory(advisory_id: str) -> str:
+    """Delete a security advisory
+
+    Args:
+        advisory_id: Advisory UUID, ref_id (e.g. 'CVE-2021-44228') or exact name
+    """
+    try:
+        from ..resolvers import resolve_security_advisory_id
+
+        resolved_id = resolve_security_advisory_id(advisory_id)
+        res = make_delete_request(f"/security-advisories/{resolved_id}/")
+
+        if res.status_code == 204:
+            return f"Deleted security advisory (ID: {resolved_id})"
+        else:
+            return f"Error deleting security advisory: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in delete_security_advisory: {str(e)}"
+
+
 async def update_incident(
     incident_id: str,
     name: str = None,
@@ -1995,15 +2144,15 @@ async def update_incident(
     is_bcp_activated: bool = None,
     link: str = None,
     folder_id: str = None,
-    threats: list = None,
-    owners: list = None,
-    assets: list = None,
-    vulnerabilities: list = None,
-    qualifications: list = None,
-    entities: list = None,
-    applied_controls: list = None,
-    task_templates: list = None,
-    filtering_labels: list = None,
+    threats: list[str] = None,
+    owners: list[str] = None,
+    assets: list[str] = None,
+    vulnerabilities: list[str] = None,
+    qualifications: list[str] = None,
+    entities: list[str] = None,
+    applied_controls: list[str] = None,
+    task_templates: list[str] = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Partially update an incident (only provided fields are updated)
 
@@ -2123,7 +2272,7 @@ async def update_timeline_entry(
     entry_type: str = None,
     timestamp: str = None,
     observation: str = None,
-    evidences: list = None,
+    evidences: list[str] = None,
 ) -> str:
     """Partially update an incident timeline entry (only provided fields are updated)
 

@@ -12,7 +12,7 @@
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
 	import CustomFieldsDisplay from '#lib/components/Forms/CustomFieldsDisplay.svelte';
 	import { hasRelationGraph } from '#lib/components/RelationsGraph/relations.js';
-	import { booleanDisplay } from '#lib/utils/boolean-display.js';
+	import { booleanDisplay, isBooleanIneffective } from '#lib/utils/boolean-display.js';
 	import { DATE_FIELDS_TO_FORMAT, ISO_8601_REGEX } from '#lib/utils/constants.js';
 	import { type ModelMapEntry, type ReverseForeignKeyField } from '#lib/utils/crud.js';
 	import { getModelInfo, getMarkdownFields, isFieldFlagEnabled } from '#lib/utils/crud.js';
@@ -867,7 +867,11 @@
 												<MarkdownRenderer content={value} />
 											{:else if typeof value === 'boolean'}
 												{@const bd = booleanDisplay(value, key, data.urlModel)}
-												<i class="{bd.icon} {bd.colorClass}"></i>
+												<i
+													class="{bd.icon} {isBooleanIneffective(key, data.urlModel, data.data)
+														? 'text-gray-400 opacity-40'
+														: bd.colorClass}"
+												></i>
 											{:else if translatedValueFieldSet.has(key)}
 												{safeTranslate(value)}
 											{:else if key === 'roc_calculation_explanation'}
@@ -1138,7 +1142,6 @@
 									deleteForm={model.deleteForm}
 									URLModel={urlmodel}
 									expectedCount={getExpectedCount(urlmodel, field)}
-									columnSelector={field?.columnSelector}
 									columnStateKey={`${data.urlModel}:${urlmodel}`}
 									fields={fieldsToUse}
 									defaultFilters={field.defaultFilters || {}}

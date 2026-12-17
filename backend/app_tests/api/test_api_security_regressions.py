@@ -20,7 +20,7 @@ from knox.models import AuthToken
 from lxml import etree
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.relations import ManyRelatedField, RelatedField
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APIRequestFactory
 
 from core.generators import render_docx_report
 from core.models import (
@@ -50,7 +50,8 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, Role, RoleAssignment, SCIMToken, User, UserGroup
 from integrations.models import IntegrationProvider
-from portals.models import FrameworkSnapshot, Portal
+from portals.models import FrameworkSnapshot, Portal, PublicDocument
+from portals.serializers import PortalWriteSerializer
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
 from tprm.models import Entity, EntityAssessment
 from webhooks.models import WebhookEventType
@@ -309,6 +310,183 @@ def test_portal_cannot_reference_foreign_snapshot(app_config):
     )
     assert r.status_code == 403
     assert not Portal.objects.filter(name="p").exists()
+
+
+def _portal_with_foreign_targets():
+    """An analyst of DomA, and the tiles of a snapshot and a document in DomB that
+    someone who can read both domains would have stored on a DomA portal."""
+    gs, _ = GlobalSettings.objects.get_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS, defaults={"value": {}}
+    )
+    gs.value = {**(gs.value or {}), "custom_portals": True}
+    gs.save()
+    clear_feature_flags_cache()
+    fa = _domain("DomA")
+    fb = _domain("DomB")
+    snap = FrameworkSnapshot.objects.create(
+        name="B snapshot", folder=fb, framework_ref_id="FX", summary={}, content=[]
+    )
+    doc = PublicDocument.objects.create(
+        name="B document", folder=fb, file=ContentFile(b"x", name="b.pdf")
+    )
+    tiles = {
+        "snapshot": {"kind": "framework", "target": {"snapshot": str(snap.id)}},
+        "document": {
+            "kind": "certificationDocument",
+            "target": {"dest": "document", "token": doc.token},
+        },
+    }
+    u = User.objects.create_user(email="analyst@tests.com")
+    ra = RoleAssignment.objects.create(
+        user=u, role=Role.objects.get(name="BI-RL-ANA"), folder=fa, is_recursive=True
+    )
+    ra.perimeter_folders.add(fa)
+    return fa, u, tiles, snap
+
+
+PUBLISH = {"is_public": True, "status": "published", "enabled": True}
+
+
+@pytest.mark.django_db
+def test_portal_cannot_publish_stored_foreign_targets(
+    authenticated_client, settings, tmp_path
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, tiles, _ = _portal_with_foreign_targets()
+    c = _client(u)
+    anonymous = APIClient()
+
+    for name, tile in tiles.items():
+        portal = Portal.objects.create(
+            name=name, folder=fa, content={"sections": [{"items": [tile]}]}
+        )
+        url = f"/api/portals/{portal.id}/"
+
+        assert c.patch(url, PUBLISH, format="json").status_code == 403
+        # One flag at a time is still the same publication.
+        Portal.objects.filter(pk=portal.pk).update(
+            is_public=True, status="published", enabled=False
+        )
+        assert c.patch(url, {"enabled": True}, format="json").status_code == 403
+        portal.refresh_from_db()
+        assert not portal.enabled
+        Portal.objects.filter(pk=portal.pk).update(
+            is_public=False, status="draft", enabled=True
+        )
+
+        # Editing around the stored tile is still allowed while it stays private.
+        assert c.patch(url, {"name": f"{name} 2"}, format="json").status_code == 200
+
+        # Someone who can read the targets publishes; the analyst can then keep editing.
+        assert (
+            authenticated_client.patch(url, PUBLISH, format="json").status_code == 200
+        )
+        assert c.patch(url, {"name": f"{name} 3"}, format="json").status_code == 200
+        portal.refresh_from_db()
+        assert (
+            anonymous.get(f"/api/public/portals/{portal.public_token}/").status_code
+            == 200
+        )
+
+
+@pytest.mark.django_db
+def test_portal_duplicate_keeps_stored_foreign_targets(settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, tiles, _ = _portal_with_foreign_targets()
+    portal = Portal.objects.create(
+        name="src", folder=fa, content={"sections": [{"items": list(tiles.values())}]}
+    )
+    r = _client(u).post(f"/api/portals/{portal.id}/duplicate/")
+    assert r.status_code == 201
+    clone = Portal.objects.get(pk=r.json()["id"])
+    assert clone.content == portal.content
+    assert not Portal._meta.get_field("is_public").default
+
+
+@pytest.mark.django_db
+def test_portal_publication_is_judged_on_the_stored_row(
+    authenticated_client, settings, tmp_path
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, tiles, _ = _portal_with_foreign_targets()
+    request = APIRequestFactory().patch("/")
+    request.user = u
+    portal = Portal.objects.create(
+        name="p",
+        folder=fa,
+        content={"sections": [{"items": [tiles["snapshot"]]}]},
+        **PUBLISH,
+    )
+
+    def write(data):
+        # The copy a request loads, then the unpublish that lands before it saves.
+        loaded = Portal.objects.get(pk=portal.pk)
+        Portal.objects.filter(pk=portal.pk).update(is_public=False, status="draft")
+        serializer = PortalWriteSerializer(
+            loaded, data=data, partial=True, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
+    assert write({"name": "renamed"}).name == "renamed"
+    portal.refresh_from_db()
+    assert (portal.name, portal.is_public, portal.status) == ("renamed", False, "draft")
+
+    Portal.objects.filter(pk=portal.pk).update(**PUBLISH)
+    with pytest.raises(PermissionDenied):
+        write(PUBLISH)
+    portal.refresh_from_db()
+    assert (portal.is_public, portal.status) == (False, "draft")
+
+
+@pytest.mark.django_db
+def test_portal_publication_checks_only_targets_that_would_be_served(
+    authenticated_client, settings, tmp_path
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, tiles, snap = _portal_with_foreign_targets()
+    c = _client(u)
+    content = {"sections": [{"items": list(tiles.values())}]}
+
+    # Dropping the foreign tiles in the same write leaves nothing to object to.
+    portal = Portal.objects.create(name="dropped", folder=fa, content=content)
+    r = c.patch(
+        f"/api/portals/{portal.id}/",
+        {**PUBLISH, "content": {"sections": []}},
+        format="json",
+    )
+    assert r.status_code == 200
+
+    # A stored tile whose target is gone serves nothing; one that is left still counts.
+    portal = Portal.objects.create(name="dangling", folder=fa, content=content)
+    url = f"/api/portals/{portal.id}/"
+    snap.delete()
+    assert c.patch(url, PUBLISH, format="json").status_code == 403
+    PublicDocument.objects.all().delete()
+    assert c.patch(url, PUBLISH, format="json").status_code == 200
+
+    # Adding a target stays strict: it has to exist, be readable and be spelled the way
+    # the public views look it up.
+    deleted = tiles["snapshot"]["target"]["snapshot"]
+    assert str(uuid.UUID(deleted)) == deleted
+    readable = str(FrameworkSnapshot.objects.create(name="A snapshot", folder=fa).id)
+    for snapshot in (
+        deleted,
+        "not-a-uuid",
+        readable.upper(),
+        readable.replace("-", ""),
+    ):
+        tile = {"kind": "framework", "target": {"snapshot": snapshot}}
+        r = c.post(
+            "/api/portals/",
+            {
+                "name": "added",
+                "folder": str(fa.id),
+                "content": {"sections": [{"items": [tile]}]},
+            },
+            format="json",
+        )
+        assert r.status_code == 403, snapshot
 
 
 @pytest.mark.django_db

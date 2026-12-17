@@ -334,7 +334,13 @@ class MetricInstance(
         # model's own (latest period or moment first), so first() is the
         # current value.
         if "_latest_sample" not in self.__dict__:
-            self.__dict__["_latest_sample"] = self.samples.first()
+            # `latest_samples`: a sliced prefetch of the latest one (the export)
+            latest = self.__dict__.get("latest_samples")
+            self.__dict__["_latest_sample"] = (
+                (latest[0] if latest else None)
+                if latest is not None
+                else self.samples.first()
+            )
         return self.__dict__["_latest_sample"]
 
     def last_refresh(self):
@@ -361,6 +367,20 @@ class MetricInstance(
             return self.metric_definition.unit
         return None
 
+    def refresh_stale_status(self):
+        """Active or stale as of now, when its values change, instead of at
+        the next periodic check. Written only over a stored active or stale
+        status: a metric deprecated or put back to draft meanwhile keeps it."""
+        self.__dict__.pop("_latest_sample", None)
+        if self.get_latest_sample() is None:
+            stale = bool(self.collection_frequency)
+        else:
+            stale = self.is_stale()
+        status = self.Status.STALE if stale else self.Status.ACTIVE
+        MetricInstance.objects.filter(
+            pk=self.pk, status__in=[self.Status.ACTIVE, self.Status.STALE]
+        ).exclude(status=status).update(status=status, updated_at=timezone.now())
+
     def is_stale(self):
         # Strict thresholds suitable for alerting: collection_frequency + grace period.
         if not self.collection_frequency:
@@ -368,10 +388,23 @@ class MetricInstance(
 
         latest_sample = self.get_latest_sample()
         if not latest_sample:
-            return self.status == self.Status.ACTIVE
+            return self.status in (self.Status.ACTIVE, self.Status.STALE)
+
+        # A value for a period is as fresh as its period's end, whichever day
+        # inside the period it was dated: last month's value typed today is
+        # the latest there can be.
+        reference = latest_sample.timestamp
+        if latest_sample.period_start:
+            from metrology.series import period_start, shift_period
+
+            frequency = self.collection_frequency
+            period_end = shift_period(
+                period_start(latest_sample.period_start, frequency), frequency
+            )
+            reference = max(reference, period_end)
 
         now = timezone.now()
-        time_since_last_sample = now - latest_sample.timestamp
+        time_since_last_sample = now - reference
 
         threshold = STALENESS_THRESHOLDS.get(self.collection_frequency)
         if threshold:
@@ -982,6 +1015,7 @@ class BuiltinMetricSample(AbstractBaseModel):
             INACTIVE_ASSESSMENT,
             _compute_progress_by_assessment,
             exclude_inactive_parent,
+            expired_evidences,
             filter_top_risk_levels,
             overdue_task_templates,
         )
@@ -1032,9 +1066,9 @@ class BuiltinMetricSample(AbstractBaseModel):
             )
             .exclude(status__in=FINDING_CLOSED_STATUSES)
             .count(),
-            "evidence_expired": scope(Evidence.objects.all())
-            .filter(status="expired")
-            .count(),
+            "evidence_expired": expired_evidences(
+                scope(Evidence.objects.all())
+            ).count(),
         }
 
     @classmethod

@@ -216,6 +216,14 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         required=False,
         source="settings.advanced.authn_request_signed",
     )
+    trust_name_id_as_email = serializers.BooleanField(
+        required=False,
+        source="settings.advanced.trust_name_id_as_email",
+        help_text=(
+            "Match a NameID of any format against local accounts as an email. "
+            "A NameID of emailAddress format always is."
+        ),
+    )  # NOTE: Only used for SAML
     digest_algorithm = serializers.CharField(
         required=False,
         allow_blank=True,
@@ -354,6 +362,13 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
             validated_data.get("settings") or {},
         )
         validated_data["settings"].setdefault("advanced", {})
+
+        # The discovery path is appended to a base URL as is, while a full
+        # discovery URL is used unchanged. Done on the merged settings so that a
+        # save omitting server_url also fixes an already stored value.
+        server_url = validated_data["settings"].get("server_url")
+        if server_url and "/.well-known/" not in server_url:
+            validated_data["settings"]["server_url"] = server_url.rstrip("/")
 
         # The value dict is replaced wholesale below, so an omitted flag must
         # fall back to the stored state (like secret and jit_provisioning_
