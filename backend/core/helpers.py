@@ -2665,6 +2665,61 @@ def build_folder_indexes(*, include_perimeters: bool):
     return children_by_parent, parent_of, perimeters_by_folder
 
 
+def folders_shown_in_tree(viewable_ids, parent_of, enclave_ids) -> set:
+    """The viewable folders and the ancestors that connect them to the root.
+
+    Enclave members are outsiders: an ancestor is never revealed through an
+    enclave, so the climb stops at the first enclave it reaches.
+    """
+    shown = set(viewable_ids)
+    for folder_id in viewable_ids:
+        current = folder_id
+        while current not in enclave_ids:
+            current = parent_of.get(current)
+            if current is None or current in shown:
+                break
+            shown.add(current)
+    return shown
+
+
+def children_by_shown_parent(children_by_parent, parent_of, shown, root_id) -> dict:
+    """Index the shown folders under their nearest shown ancestor (the root if none)"""
+    rows = [f for children in children_by_parent.values() for f in children]
+    index = defaultdict(list)
+    for f in rows:
+        if f["id"] not in shown or f["id"] == root_id:
+            continue
+        parent = parent_of.get(f["id"])
+        while parent is not None and parent != root_id and parent not in shown:
+            parent = parent_of.get(parent)
+        index[root_id if parent is None else parent].append(f)
+    return index
+
+
+def hide_folders_beyond_enclaves(
+    path, enclave_ids, viewable_ids, *, below_enclave=False
+) -> list:
+    """Drop from a root-to-leaf folder path the entries above an enclave that the
+    user cannot view. `viewable_ids` is a callable, only called when a path
+    crosses an enclave. `below_enclave`: the path's owner is itself an enclave
+    left out of its own path, as folder list paths start at the parent."""
+    if not enclave_ids and not below_enclave:
+        return path
+    kept = []
+    crossed = below_enclave
+    viewable = None
+    for entry in reversed(path):
+        if crossed:
+            if viewable is None:
+                viewable = viewable_ids()
+            if entry["id"] not in viewable:
+                continue
+        kept.append(entry)
+        if entry["id"] in enclave_ids:
+            crossed = True
+    return kept[::-1]
+
+
 def get_folder_content(
     folder_id,
     *,

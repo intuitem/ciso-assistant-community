@@ -1394,6 +1394,11 @@ def get_optimized_object_data(queryset):
 
     return {
         "paths": path_results,
+        "enclave_ids": {
+            f.id
+            for f in folders.values()
+            if f.content_type == Folder.ContentType.ENCLAVE
+        },
     }
 
 
@@ -11127,14 +11132,19 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         ]
         content_counts = folder_direct_content_counts() if with_counts else None
 
-        # Ancestors, so viewable folders aren't orphaned. In memory: against the DB
-        # this cost one query per folder per level.
-        needed_folders = set(viewable_objects)
-        for folder_id in viewable_objects:
-            current = parent_of.get(folder_id)
-            while current is not None and current not in needed_folders:
-                needed_folders.add(current)
-                current = parent_of.get(current)
+        # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
+        # In memory: against the DB this cost one query per folder per level.
+        root_folder = Folder.get_root_folder()
+        enclave_ids = {
+            f["id"]
+            for children in children_by_parent.values()
+            for f in children
+            if f["content_type"] == Folder.ContentType.ENCLAVE
+        }
+        needed_folders = folders_shown_in_tree(viewable_objects, parent_of, enclave_ids)
+        children_by_parent = children_by_shown_parent(
+            children_by_parent, parent_of, needed_folders, root_folder.id
+        )
 
         # Optional per-node writable annotation
         write_perm_codename = request.query_params.get("write_perm")
@@ -11148,8 +11158,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 )
             else:
                 writable_ids = set()
-
-        root_folder = Folder.get_root_folder()
 
         folders_list = []
         for folder in children_by_parent.get(root_folder.id, ()):
