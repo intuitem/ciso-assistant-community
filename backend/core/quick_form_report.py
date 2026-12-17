@@ -129,10 +129,17 @@ def quick_form_response_context(response, user=None) -> dict:
     now = datetime.now(_tz.utc)
 
     # Public evaluated score: None until complete and rounded, not the raw context
-    # score (which ignores the completion gate and rounding).
+    # score (which ignores the completion gate and rounding). The context maximum is
+    # the sum of question maxima, so it only matches the score under sum aggregation;
+    # for any other aggregation show the score alone rather than a mismatched scale.
     score = evaluation["score"]
-    score_max = evaluation["context"]["response"].get("score_max")
-    score_str = f"{score}/{score_max}" if score is not None and score_max else _MISSING
+    if score is None:
+        score_str = _MISSING
+    elif response.quick_form.score_aggregation == "sum":
+        score_max = evaluation["context"]["response"].get("score_max")
+        score_str = f"{score}/{score_max}" if score_max else str(score)
+    else:
+        score_str = str(score)
 
     # The approver's email is another object: only show it to a reader who may view
     # that user (a custom role can grant view on the response but not on users).
