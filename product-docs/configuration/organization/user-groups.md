@@ -77,8 +77,8 @@ Open the user group and click **Add members**. A picker opens, with a switch at 
 
 Then:
 
-* type in the search field to filter by email, first name or last name;
-* tick **Include inactive** to also list deactivated users;
+* type in the search field to filter the list: users by email, first name or last name, teams by name or description;
+* with **Users** selected, tick **Include inactive** to also list deactivated users;
 * tick the entries to add, or **Select all** for the page shown. A selection covers the page shown only, so confirm it before you search again or change page;
 * click **Add members** to confirm. The picker stays open, so you can add more.
 

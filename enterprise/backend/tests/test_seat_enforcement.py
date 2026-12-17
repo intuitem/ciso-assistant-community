@@ -235,6 +235,75 @@ class TestTeamSeatCheck:
         assert response.status_code == 201, response.content
 
 
+@pytest.mark.django_db
+class TestReactivationSeatCheck:
+    """A deactivated user holds no seat, so rights can reach one while seats
+    are full. They take their seat when the user is reactivated. The admin
+    fixture already holds one."""
+
+    def _analysts(self, domain):
+        return UserGroup.objects.get(folder=domain, name="BI-UG-ANA")
+
+    def _reactivate(self, admin_client, user):
+        return admin_client.patch(
+            f"/api/users/{user.id}/", {"is_active": True}, format="json"
+        )
+
+    def test_team_rights_refused_when_seats_are_used_up(self, admin_client, domain):
+        user = User.objects.create_user("off@ee-tests.com", is_active=False)
+        team = Team.objects.create(name="analysts", folder=domain)
+        team.user_groups.add(self._analysts(domain))
+
+        with override_settings(LICENSE_SEATS=1):
+            joined = admin_client.patch(
+                f"/api/teams/{team.id}/", {"members": [str(user.id)]}, format="json"
+            )
+            response = self._reactivate(admin_client, user)
+
+        assert joined.status_code == 200, joined.content
+        assert response.status_code == 400
+        assert "errorLicenseSeatsExceeded" in str(response.json())
+        user.refresh_from_db()
+        assert not user.is_active
+
+    def test_direct_rights_refused_when_seats_are_used_up(self, admin_client, domain):
+        user = User.objects.create_user("off@ee-tests.com", is_active=False)
+        self._analysts(domain).user_set.add(user)
+
+        with override_settings(LICENSE_SEATS=1):
+            response = self._reactivate(admin_client, user)
+
+        assert response.status_code == 400
+        assert "errorLicenseSeatsExceeded" in str(response.json())
+        user.refresh_from_db()
+        assert not user.is_active
+
+    def test_read_only_rights_take_no_seat(self, admin_client, domain):
+        user = User.objects.create_user("off@ee-tests.com", is_active=False)
+        team = Team.objects.create(name="readers", folder=domain)
+        team.user_groups.add(UserGroup.objects.get(folder=domain, name="BI-UG-AUD"))
+        team.members.add(user)
+
+        with override_settings(LICENSE_SEATS=1):
+            response = self._reactivate(admin_client, user)
+
+        assert response.status_code == 200, response.content
+        user.refresh_from_db()
+        assert user.is_active
+
+    def test_unlimited_license_skips_the_editor_scan(
+        self, admin_client, domain, monkeypatch
+    ):
+        user = User.objects.create_user("off@ee-tests.com", is_active=False)
+        self._analysts(domain).user_set.add(user)
+        monkeypatch.setattr("enterprise_core.serializers.get_editors", _fail_scan)
+
+        with override_settings(LICENSE_SEATS=1000):
+            response = self._reactivate(admin_client, user)
+
+        assert response.status_code == 200, response.content
+
+
 @pytest.fixture
 def service_accounts_enabled(app_config):
     flags, _ = GlobalSettings.objects.get_or_create(
