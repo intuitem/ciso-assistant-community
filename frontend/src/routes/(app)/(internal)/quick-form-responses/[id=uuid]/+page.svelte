@@ -288,9 +288,19 @@
 					· {response.folder?.str}
 				</p>
 			</div>
-			<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
-				{safeTranslate(response.status)}
-			</span>
+			<div class="flex items-center gap-2 shrink-0">
+				<a
+					class="btn btn-sm preset-tonal-primary"
+					href="{page.url.pathname}/report"
+					data-sveltekit-preload-data="off"
+					title="Exporter la fiche au format Word (.docx)"
+				>
+					<i class="fa-solid fa-file-word mr-1"></i> Exporter Word
+				</a>
+				<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
+					{safeTranslate(response.status)}
+				</span>
+			</div>
 		</div>
 
 		{#if content.quick_form?.description}

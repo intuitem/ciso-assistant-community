@@ -25590,6 +25590,52 @@ class QuickFormResponseViewSet(BaseModelViewSet):
     def content(self, request, pk):
         return quick_form_response_content(self.get_object(), request.user)
 
+    @action(detail=True, methods=["get"], url_path="report", name="Quick form response report")
+    def report(self, request, pk):
+        """Word (.docx) export of one response: questions, resolved answers and the
+        review decision. Mirrors the audit report path (docxtpl + render_docx_report)."""
+        import io
+        import re
+        from pathlib import Path
+        from django.http import StreamingHttpResponse
+        from docxtpl import DocxTemplate
+        from core.generators import render_docx_report
+        from core.quick_form_report import quick_form_response_context
+
+        obj = self.get_object()
+        context = quick_form_response_context(obj, request.user)
+
+        core_templates = (Path(__file__).resolve().parent / "templates" / "core").resolve()
+        # `lang` is user-controlled (a profile preference): keep it a bare locale
+        # code, then confirm the resolved path stays inside the templates directory
+        # so it can never load an arbitrary file (path traversal defence-in-depth).
+        user_lang = request.user.preferences.get("lang") or "en"
+        if not re.fullmatch(r"[a-z]{2,8}", user_lang):
+            user_lang = "en"
+        template_path = (
+            core_templates / f"quick_form_report_template_{user_lang}.docx"
+        ).resolve()
+        if core_templates not in template_path.parents or not template_path.exists():
+            template_path = core_templates / "quick_form_report_template_en.docx"
+
+        doc = DocxTemplate(template_path)
+        render_docx_report(doc, context)
+        buf = io.BytesIO()
+        doc.save(buf)
+        buf.seek(0)
+        # ref_id is system-generated, but sanitise before it reaches a response
+        # header anyway (no CR/LF or quote injection into Content-Disposition).
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", obj.ref_id or "derogation")
+        resp = StreamingHttpResponse(
+            buf,
+            content_type=(
+                "application/vnd.openxmlformats-officedocument."
+                "wordprocessingml.document"
+            ),
+        )
+        resp["Content-Disposition"] = f'attachment; filename="{safe}.docx"'
+        return resp
+
     @action(detail=True, methods=["post"], name="Start quick form response")
     def start(self, request, pk):
         """Mark the response as started and notify the respondents. Idempotent
