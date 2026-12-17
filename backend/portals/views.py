@@ -511,7 +511,15 @@ class PublicDocumentViewSet(CustomPortalsViewSet):
     @action(detail=True, methods=["get"])
     def file(self, request, pk=None):
         """For authors: the public link refuses documents on request."""
-        return _document_response(self.get_object())
+        doc = self.get_object()
+        # Not through permission_overrides: they are ignored on GET.
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_publicdocument"),
+            folder=doc.folder,
+        ):
+            raise PermissionDenied()
+        return _document_response(doc)
 
     def get_queryset(self):
         return super().get_queryset().select_related("source_document__container")
@@ -651,11 +659,26 @@ class DocumentAccessRequestViewSet(CustomPortalsViewSet):
 
     @action(detail=True, methods=["post"])
     def revoke(self, request, pk=None):
-        return self._close(
-            request,
-            DocumentAccessRequest.Status.APPROVED,
-            DocumentAccessRequest.Status.REVOKED,
-        )
+        """Stop every link this visitor holds to the document, not just this one."""
+        approved = DocumentAccessRequest.Status.APPROVED
+        revoked = DocumentAccessRequest.Status.REVOKED
+        with transaction.atomic():
+            response = self._close(request, approved, revoked)
+            if response.status_code == status.HTTP_200_OK:
+                access = self.get_object()
+                DocumentAccessRequest.objects.filter(
+                    folder=access.folder,
+                    portal=access.portal,
+                    document=access.document,
+                    email=access.email,
+                    status=approved,
+                ).update(
+                    status=revoked,
+                    decided_by=request.user,
+                    decided_at=access.decided_at,
+                    updated_at=access.updated_at,
+                )
+        return response
 
 
 def _already_answered():
@@ -856,6 +879,11 @@ def _enrich_document_tile(item, documents):
     }
     if doc.source_version is not None:
         document["version"] = doc.source_version
+        if doc.source_published_at:
+            # The date of the version itself, not of its release on the trust center.
+            document["version_date"] = timezone.localdate(
+                doc.source_published_at
+            ).isoformat()
     target = item["target"]
     if doc.access_mode != PublicDocument.AccessMode.PUBLIC:
         # The permanent token stays here; the digest only serves to ask for access.

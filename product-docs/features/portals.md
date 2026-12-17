@@ -63,6 +63,8 @@ A **portal** is a configurable grid of tiles you compose yourself. Two flavours 
 A public portal is only served while it is **published and enabled**. Unpublishing it (or disabling it) takes the trust center — and the snapshots and documents it surfaces — offline immediately, even for someone who already has the link.
 {% endhint %}
 
+Visitors whose browser is in English or French see the page's own texts in that language. Others get the instance's default language. What you write is shown as you wrote it.
+
 ### Subprocessors from the privacy register
 
 When your processings list sub-processors, the editor offers **Import subprocessors**. It adds each company once, with its purpose and its countries, even when it appears in several processings. Check the entries before you select **Save**. The import is a one-time copy: later changes in the register are not published, and companies already on the page are left as they are.
@@ -96,6 +98,8 @@ With the documents module enabled, **Publish from** also offers **A document in 
 
 Later versions are never published automatically. When one comes into force, the page shows that it is available: **Review** opens it, and **Publish version** replaces the public file. Links to the document stay the same.
 
+Visitors see the version number and the date that version was published in CISO Assistant. This is not the date you put it on the trust center. For an uploaded file, it can differ from the date written in the file.
+
 You can only publish documents you are allowed to read. A public file stays online when its source document is deleted: delete the public document to remove it.
 
 ### Documents on request
@@ -110,7 +114,7 @@ Visitors use **Request access** on the trust center. In the portal's **Settings 
 
 To send someone straight to one document, open the trust center, select **Request access** on that document and copy the address from your browser. Whoever opens it gets the form with that document already ticked. It only opens the form: they still have to make the request.
 
-Follow and answer requests under **Public portals** → **Access requests**. The button shows how many are pending. People who can approve requests also get a notification, and at most one email a day per trust center. **Approve** sends the link, **Reject** closes the request without telling the visitor, and **Revoke** stops a link at once. Each request keeps the terms as they were accepted. It is deleted 12 months after its link expires, or 12 months after the request if no link was sent.
+Follow and answer requests under **Public portals** → **Access requests**. The button shows how many are pending. People who can approve requests also get a notification, and at most one email a day per trust center. **Approve** sends the link, **Reject** closes the request without telling the visitor, and **Revoke** stops at once every link this visitor has to that document. If they ask for it again with the same email address, the request waits for approval, even when the document does not normally need it. Deleting the revoked request lifts this. Each request keeps the terms as they were accepted. It is deleted 12 months after its link expires, or 12 months after the request if no link was sent.
 
 {% hint style="warning" %}
 - Documents on request need outgoing email. Without it, documents can only be **Public**.

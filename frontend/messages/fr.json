@@ -8945,5 +8945,6 @@
 	"controlsAdded": "Mesures ajoutées : {count}",
 	"outdatedControls": "Ces mesures publiées ne sont plus actives dans CISO Assistant, ou ne peuvent plus être vérifiées. Elles restent sur la page tant que vous ne les retirez pas.",
 	"sourceControlNotActive": "N'est plus active dans CISO Assistant. Statut actuel : {status}",
-	"sourceControlNotFound": "Cette mesure a été supprimée dans CISO Assistant, ou vous n'y avez pas accès."
+	"sourceControlNotFound": "Cette mesure a été supprimée dans CISO Assistant, ou vous n'y avez pas accès.",
+	"publishedVersionDated": "Version {version} du {date}"
 }

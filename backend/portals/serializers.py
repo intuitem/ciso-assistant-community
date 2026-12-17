@@ -311,8 +311,6 @@ def _tile_refs(content):
     return snapshots, tokens
 
 
-# What a tile needs before anyone can click it. Mirrored by tile-validation.ts in the
-# editor, which warns the author before they get here.
 def _validate_text_block(item):
     title = item.get("title")
     description = item.get("description") or ""
@@ -349,6 +347,8 @@ def _validate_text_block(item):
             raise serializers.ValidationError("Each update needs a valid date.")
 
 
+# What a tile needs before anyone can click it. Mirrored by tile-validation.ts in the
+# editor, which warns the author before they get here.
 def _tile_missing_target(item):
     kind = item.get("kind")
     target = item.get("target") or {}
@@ -482,6 +482,8 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
             "token",
             "access_mode",
         ]
+        # Readers can fetch the write data, where S3 storage would sign a link to the file.
+        extra_kwargs = {"file": {"write_only": True}}
 
     def validate_access_mode(self, value):
         from .access import can_email_links

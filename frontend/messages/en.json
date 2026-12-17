@@ -8940,5 +8940,6 @@
 	"controlsAdded": "Controls added: {count}",
 	"outdatedControls": "These published controls are no longer active in CISO Assistant, or can no longer be checked. They stay on the page until you remove them.",
 	"sourceControlNotActive": "No longer active in CISO Assistant. Current status: {status}",
-	"sourceControlNotFound": "This control was deleted in CISO Assistant, or you do not have access to it."
+	"sourceControlNotFound": "This control was deleted in CISO Assistant, or you do not have access to it.",
+	"publishedVersionDated": "Version {version}, dated {date}"
 }

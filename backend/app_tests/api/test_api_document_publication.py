@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ from doc_management.models import DocumentContainer, DocumentRevision, ManagedDo
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.models import Folder, UserGroup
-from portals.models import PublicDocument
+from portals.models import Portal, PublicDocument
 
 pytestmark = pytest.mark.django_db
 
@@ -134,6 +135,43 @@ def test_nothing_changes_until_the_author_syncs(authenticated_client, document):
     assert content(copy) == b"%PDF 2"
     assert copy.token == token and copy.source_version == 2
     assert not old_file.exists()
+
+
+def test_visitors_see_the_date_of_the_version(authenticated_client, document):
+    def shown():
+        page = APIClient().get(f"/api/public/portals/{portal.public_token}/")
+        return page.json()["sections"][0]["items"][0]["document"]
+
+    def release_on(number, day):
+        revision = release(document, number)
+        revision.published_at = day
+        revision.save()
+
+    release_on(1, datetime(2025, 3, 5, 12, tzinfo=UTC))
+    pk = publish(authenticated_client, document).json()["id"]
+    copy = PublicDocument.objects.get()
+    tile = {
+        "kind": "certificationDocument",
+        "title": "Policy",
+        "target": {"token": copy.token},
+    }
+    portal = Portal.objects.create(
+        name="Trust",
+        is_public=True,
+        status="published",
+        public_token="trust-token",
+        content={"sections": [{"title": "Documents", "items": [tile]}]},
+    )
+    assert (shown()["version"], shown()["version_date"]) == (1, "2025-03-05")
+    # A newer version, or any change to the public copy, does not move the date.
+    release_on(2, datetime(2025, 9, 1, 12, tzinfo=UTC))
+    copy.save()
+    assert (shown()["version"], shown()["version_date"]) == (1, "2025-03-05")
+    sync(authenticated_client, pk, 2)
+    assert (shown()["version"], shown()["version_date"]) == (2, "2025-09-01")
+    # A version without a date shows no date.
+    PublicDocument.objects.update(source_published_at=None)
+    assert shown()["version"] == 2 and "version_date" not in shown()
 
 
 def test_failed_rendering_keeps_the_public_file(

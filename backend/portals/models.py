@@ -216,4 +216,5 @@ class DocumentAccessRequest(AbstractBaseModel, FolderMixin):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.document_name}: {self.email}"
+        # No visitor details: this text shows in lists of related objects.
+        return self.document_name

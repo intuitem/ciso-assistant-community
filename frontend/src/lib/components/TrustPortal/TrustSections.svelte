@@ -52,6 +52,14 @@
 			? day
 			: date.toLocaleDateString(getLocale(), { dateStyle: 'long', timeZone: 'UTC' });
 	};
+	// Dated as the version is in CISO Assistant: it can be older than this page.
+	const versionOf = (document: any) => {
+		const { version, version_date } = document ?? {};
+		if (!version) return '';
+		return version_date
+			? m.publishedVersionDated({ version, date: fmtDay(version_date) })
+			: m.publishedVersionNumber({ version });
+	};
 	const validity = ({ valid_from, valid_until }: any) => {
 		if (valid_from && valid_until) return `${fmt(valid_from)} – ${fmt(valid_until)}`;
 		if (valid_until) return `${m.validUntil()} ${fmt(valid_until)}`;
@@ -88,7 +96,7 @@
 	{@const target = item.target ?? {}}
 	{@const meta = [
 		fileLabel(item.document),
-		item.document?.version ? m.publishedVersionNumber({ version: item.document.version }) : '',
+		versionOf(item.document),
 		item.document?.access ? m.onRequest() : '',
 		validity(target),
 		item.kind === 'update' && target.date ? fmtDay(target.date) : '',

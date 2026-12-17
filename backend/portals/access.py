@@ -125,6 +125,14 @@ def submit(portal, documents, visitor, language, terms_version):
                 status=DocumentAccessRequest.Status.PENDING,
             ).values_list("document_id", flat=True)
         )
+        # On any portal: the author withdrew this document from this visitor.
+        revoked = set(
+            DocumentAccessRequest.objects.filter(
+                email=visitor["email"],
+                document__in=documents,
+                status=DocumentAccessRequest.Status.REVOKED,
+            ).values_list("document_id", flat=True)
+        )
         now = timezone.now()
         # The inbox follows every submission, email only the first of the day.
         alerted_today = DocumentAccessRequest.objects.filter(
@@ -149,7 +157,10 @@ def submit(portal, documents, visitor, language, terms_version):
                 accepted_terms=portal.access_terms,
                 accepted_at=now,
             )
-            if document.access_mode == PublicDocument.AccessMode.REQUEST:
+            if (
+                document.access_mode == PublicDocument.AccessMode.REQUEST
+                and document.id not in revoked
+            ):
                 granted.append((access, grant(access)))
             else:
                 access.save()

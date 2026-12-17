@@ -212,6 +212,43 @@ def test_approval(authenticated_client, portal, sent):
     assert row.decided_by is not None
 
 
+def test_revoked_visitor_needs_approval(authenticated_client, portal, sent):
+    doc, other = make_document("request"), make_document("request", "Other")
+    show(portal, doc, other)
+    ask(portal, doc)
+    ask(portal, doc)
+    ask(portal, doc, email="someone.else@northgate.example")
+    rows = DocumentAccessRequest.objects.filter(email="c.renard@northgate.example")
+    url = "/api/document-access-requests/"
+    r = authenticated_client.post(f"{url}{rows.first().id}/revoke/")
+    assert r.status_code == 200
+    # Both links of this visitor stop, the other visitor keeps theirs.
+    links = [LINK.search(e[1])[1] for e in sent if LINK.search(e[1])]
+    codes = [
+        APIClient().get(f"/api/public/access/{link}/").status_code for link in links
+    ]
+    assert codes == [404, 404, 200]
+
+    def emailed():
+        return sum(bool(LINK.search(e[1])) for e in sent)
+
+    # Same answer, on any portal and whatever the case, but no link.
+    elsewhere = Portal.objects.create(
+        name="Other", is_public=True, status="published", public_token="elsewhere"
+    )
+    show(elsewhere, doc)
+    for where in (portal, elsewhere):
+        r = ask(where, doc, email="C.Renard@Northgate.example")
+        assert r.status_code == 202
+    assert emailed() == 3 and rows.filter(status="pending").count() == 2
+    # Another document is not concerned, and an approval still works.
+    ask(portal, other)
+    assert emailed() == 4
+    again = rows.get(status="pending", portal=portal)
+    assert authenticated_client.post(f"{url}{again.id}/approve/").status_code == 200
+    assert emailed() == 5
+
+
 def test_approval_needs_a_live_document_and_mail(authenticated_client, portal, sent):
     doc = make_document("approval")
     show(portal, doc)
@@ -347,6 +384,23 @@ def test_personal_link_is_redacted_from_logs():
         None, None, {"request": "GET /api/public/access/s3cret-token/file/"}
     )
     assert event["request"] == "GET /api/public/access/REDACTED/file/"
+
+
+@pytest.mark.parametrize(
+    "role,allowed", [("BI-UG-GAD", False), ("BI-UG-GAP", False), ("BI-UG-ADM", True)]
+)
+def test_only_authors_get_the_file_behind_a_request(portal, sent, role, allowed):
+    """Viewing a public document is enough to list it, not to skip the request."""
+    doc = make_document("approval")
+    user = User.objects.create_user("someone@acme.example")
+    user.user_groups.add(UserGroup.objects.get(name=role))
+    client = APIClient()
+    client.force_authenticate(user)
+    url = f"/api/public-documents/{doc.id}/"
+    assert client.get(url).status_code == 200
+    assert client.get(f"{url}file/").status_code == (200 if allowed else 403)
+    # On S3 the address of the file is a signed link to it.
+    assert "file" not in client.get(f"{url}object/").json()
 
 
 def test_approvers_are_alerted(portal, sent, monkeypatch):
