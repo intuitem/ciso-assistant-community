@@ -569,6 +569,7 @@
 	"composerDescription2": "you are interested in the risk assessment of a specific system, for which you need the risk assessment of the underlying components",
 	"overallCompliance": "Overall compliance",
 	"exportButton": "Export",
+	"exportWord": "Export Word",
 	"exportOptionsTitle": "Export options",
 	"exportRequirementsData": "Requirements data",
 	"exportRequirementsDataDesc": "Flat list of requirements with scores, observations and answers",

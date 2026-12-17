@@ -25598,12 +25598,12 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         import re
         from pathlib import Path
         from django.http import StreamingHttpResponse
+        from django.utils import translation
         from docxtpl import DocxTemplate
         from core.generators import render_docx_report
         from core.quick_form_report import quick_form_response_context
 
         obj = self.get_object()
-        context = quick_form_response_context(obj, request.user)
 
         core_templates = (Path(__file__).resolve().parent / "templates" / "core").resolve()
         # `lang` is user-controlled (a profile preference): keep it a bare locale
@@ -25618,10 +25618,14 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         if core_templates not in template_path.parents or not template_path.exists():
             template_path = core_templates / "quick_form_report_template_en.docx"
 
-        doc = DocxTemplate(template_path)
-        render_docx_report(doc, context)
-        buf = io.BytesIO()
-        doc.save(buf)
+        # Build and render under the report language so translated labels
+        # (Yes/No, object names) come out in it, not the request locale.
+        with translation.override(user_lang):
+            context = quick_form_response_context(obj, request.user)
+            doc = DocxTemplate(template_path)
+            render_docx_report(doc, context)
+            buf = io.BytesIO()
+            doc.save(buf)
         buf.seek(0)
         # ref_id is system-generated, but sanitise before it reaches a response
         # header anyway (no CR/LF or quote injection into Content-Disposition).

@@ -1,31 +1,37 @@
-"""Word/PDF report for a QuickFormResponse (e.g. a derogation request).
+"""Word report for a QuickFormResponse (e.g. a derogation request).
 
-Mirrors `generators.questionnaire_submissions` but for the standalone quick form
-object, which the native report engine does not wire yet. Builds a docxtpl
-context from the response's pages, visible questions and resolved answers, plus
-the review decision, so an accepted request exports to a Word fiche consistent
-with audit reports.
+Mirrors the fill view's content builder (``quick_form_response_content``) so the
+exported fiche resolves answers the same way: response-scoped pages and
+questions, pages hidden by visibility excluded, choice / object-reference / file
+answers shown as labels, numeric zero preserved. An accepted request thus
+exports to a Word fiche consistent with audit reports.
+
+Build the context inside ``translation.override(lang)`` so the translated
+labels (Yes / No, display names) come out in the report's language.
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timezone as _tz
 
+from django.db.models import Prefetch
+from django.utils.translation import gettext as _
+
 from core.utils import build_answers_dict, visible_questions
+
+_MISSING = "-"
 
 
 def _resolve(question: dict, value):
-    """Turn a stored answer into its display string: choice URNs become their
-    translated label, booleans become Oui/Non, everything else is raw text."""
+    """Display string for a non-file, non-reference answer, in the active language."""
     qtype = question.get("type")
-    if value in (None, ""):
-        return "-"
     if qtype == "boolean":
-        if value in (True, "true", "True", 1):
-            return "Oui"
-        if value in (False, "false", "False", 0):
-            return "Non"
-        return str(value)
+        if value is None:
+            return _MISSING
+        return _("Yes") if value in (True, "true", "True", 1) else _("No")
+    # Explicit None/"" test, never truthiness: a numeric 0 is a real answer.
+    if value is None or value == "":
+        return _MISSING
     if qtype in ("unique_choice", "multiple_choice"):
         wanted = value if isinstance(value, list) else [value]
         labels = []
@@ -36,42 +42,81 @@ def _resolve(question: dict, value):
                     label = choice.get("value", urn)
                     break
             labels.append(label)
-        return ", ".join(labels) if labels else "-"
-    return value
+        return ", ".join(labels) if labels else _MISSING
+    return value  # text, number (including 0), date
 
 
 def quick_form_response_context(response, user=None) -> dict:
-    """The docxtpl context for one QuickFormResponse."""
-    answers = build_answers_dict(response.answers.all())
+    """Build the docxtpl context for one QuickFormResponse.
 
-    pages = []
-    for page in response.quick_form.pages.all().order_by("order"):
-        questions = visible_questions(page.get_questions_translated(), answers)
-        if not questions:
+    Reuses the same scoping and resolution as ``quick_form_response_content`` so
+    the report and the fill view cannot drift.
+    """
+    from core.cel_service import evaluate_quick_form
+    from core.models import AnswerAttachment, Question
+    from core.object_references import ReferenceError_, labels_for
+
+    evaluation = evaluate_quick_form(response, persist=False)
+    hidden = set(evaluation["hidden_pages"])
+
+    answers = build_answers_dict(
+        response.answers.select_related("question").prefetch_related("selected_choices")
+    )
+
+    # File answers keep an empty value; their filenames live on attachments.
+    file_names: dict[str, list[str]] = {}
+    for att in AnswerAttachment.objects.filter(
+        answer__in=response.answers.all()
+    ).select_related("answer__question"):
+        file_names.setdefault(att.answer.question.urn, []).append(att.filename)
+
+    # Object-reference answers are id lists; resolve to labels with access checks.
+    references: dict[str, list] = {}
+    for ans in response.answers.select_related("question").all():
+        if ans.question.type != Question.Type.OBJECT_REFERENCE:
             continue
-        items = []
-        for urn, question in questions.items():
-            items.append(
-                {
-                    "question": question.get("text", "-"),
-                    "answer": _resolve(question, answers.get(urn)) or "-",
-                    "required": bool(question.get("required", True)),
-                }
+        try:
+            references[ans.question.urn] = labels_for(
+                ans.question, response.folder, ans.value or [], user=user
             )
-        pages.append({"name": str(page.get_name_translated), "rows": items})
+        except ReferenceError_:
+            references[ans.question.urn] = []
+
+    own_questions = response.get_questions()
+    pages = []
+    for page in (
+        response.get_pages()
+        .prefetch_related(
+            Prefetch("questions", queryset=own_questions.prefetch_related("choices"))
+        )
+        .order_by("order")
+    ):
+        if page.urn in hidden:
+            continue
+        questions = visible_questions(page.get_questions_translated() or {}, answers)
+        rows = []
+        for urn, question in questions.items():
+            qtype = question.get("type")
+            if qtype == Question.Type.FILE:
+                display = ", ".join(file_names.get(urn, [])) or _MISSING
+            elif qtype == Question.Type.OBJECT_REFERENCE:
+                labels = [
+                    r.get("label") or r.get("id") for r in references.get(urn, [])
+                ]
+                display = ", ".join(str(x) for x in labels if x) or _MISSING
+            else:
+                display = _resolve(question, answers.get(urn))
+            rows.append({"question": question.get("text", _MISSING), "answer": display})
+        if rows:
+            pages.append({"name": str(page.get_name_translated), "rows": rows})
 
     created = getattr(response, "created_at", None)
     now = datetime.now(_tz.utc)
 
-    score_str = ""
-    try:
-        from core.cel_service import evaluate_quick_form
-
-        ev = evaluate_quick_form(response, persist=False)
-        ctx = ev["context"]["response"]
-        score_str = f'{ctx.get("score")}/{ctx.get("score_max")}'
-    except Exception:
-        pass
+    ctx = evaluation["context"]["response"]
+    score = ctx.get("score")
+    score_max = ctx.get("score_max")
+    score_str = f"{score}/{score_max}" if score is not None and score_max else _MISSING
 
     return {
         "ref_id": response.ref_id or "",
@@ -79,12 +124,14 @@ def quick_form_response_context(response, user=None) -> dict:
         "form": str(response.quick_form.get_name_translated),
         "folder": response.folder.name if response.folder else "",
         "status": response.get_status_display(),
-        "resolution": response.get_resolution_display() if response.resolution else "-",
-        "decided_by": response.decided_by.email if response.decided_by else "-",
-        "assignee": str(response.assignee) if response.assignee else "-",
-        "observation": response.observation or "-",
-        "score": score_str or "-",
-        "created": created.strftime("%d/%m/%Y") if created else "-",
+        "resolution": response.get_resolution_display()
+        if response.resolution
+        else _MISSING,
+        "decided_by": response.decided_by.email if response.decided_by else _MISSING,
+        "assignee": str(response.assignee) if response.assignee else _MISSING,
+        "observation": response.observation or _MISSING,
+        "score": score_str,
+        "created": created.strftime("%d/%m/%Y") if created else _MISSING,
         "generated_at": now.strftime("%d/%m/%Y %H:%M UTC"),
         "pages": pages,
     }
