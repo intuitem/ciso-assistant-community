@@ -14,6 +14,7 @@ from core.pptx_decks import deck_chart
 from core.pptx_render import (
     PptxFileRejected,
     PptxTemplateError,
+    _rgb,
     check_pptx_file,
     render_pptx,
     render_pptx_bounded,
@@ -227,7 +228,7 @@ def test_bounded_render():
 
 
 def _with(source, files=(), rel=None, content_type=None):
-    """`source` with extra files, a relationship of its first slide or a type."""
+    """`source` with extra files, of that type, or a relationship of its first slide."""
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(source)) as old, zipfile.ZipFile(out, "w") as new:
         for name in old.namelist():
@@ -242,13 +243,14 @@ def _with(source, files=(), rel=None, content_type=None):
                 )
                 data = etree.tostring(root)
             if content_type and name == "[Content_Types].xml":
-                data = data.replace(
-                    b"</Types>",
-                    f'<Default Extension="bin" ContentType="{content_type}"/></Types>'.encode(),
+                typed = "".join(
+                    f'<Override PartName="/{name}" ContentType="{content_type}"/>'
+                    for name in files or ["ppt/any.bin"]
                 )
+                data = data.replace(b"</Types>", f"{typed}</Types>".encode())
             new.writestr(name, data)
-        for name in files:
-            new.writestr(name, b"x")
+        for name, data in dict(files).items():
+            new.writestr(name, data)
     return out.getvalue()
 
 
@@ -293,6 +295,50 @@ def test_active_or_remote_content_is_rejected(rel, content_type, reason):
     with pytest.raises(PptxFileRejected) as error:
         render_pptx_bounded(source, {"x": 1})
     assert error.value.reasons == [reason]
+
+
+ACTION = '<x a="%s"/>'
+SLIDE_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"
+
+
+@pytest.mark.parametrize(
+    "name, content, reason",
+    [
+        ("ppt/x.xml", ACTION % "ppaction://program", "macros"),
+        ("ppt/x.xml", ACTION % "ppaction://pro&#103;ram", "macros"),
+        ("ppt/x.bin", ACTION % "PPACTION://macro?name=x", "macros"),
+        (
+            "ppt/x.xml",
+            '<!DOCTYPE x [<!ENTITY e "program">]>' + ACTION % "ppaction://&e;",
+            "invalidFile",
+        ),
+    ],
+)
+def test_actions_running_something_are_rejected(name, content, reason):
+    source = _with(_deck("x"), files={name: content}, content_type=SLIDE_TYPE)
+    with pytest.raises(PptxFileRejected) as error:
+        check_pptx_file(source)
+    assert error.value.reasons == [reason]
+
+
+def test_an_encoded_content_type_is_rejected():
+    source = _with(_deck("x"), content_type="application/vnd.ms-office.&#118;baProject")
+    with pytest.raises(PptxFileRejected) as error:
+        check_pptx_file(source)
+    assert error.value.reasons == ["macros"]
+
+
+def test_characters_xml_cannot_hold_become_spaces():
+    content = render_pptx(_deck("{{ x }}"), {"x": "a\x0bb\x1bc\uffffd\te 🔒"})
+    assert _texts(content) == ["a b c d\te 🔒"]
+
+
+@pytest.mark.parametrize(
+    "color, expected",
+    [("#59bbb2", "59BBB2"), ("#f00", "FF0000"), ("red", "F9FAFB"), (None, "F9FAFB")],
+)
+def test_matrix_colours_never_break_a_deck(color, expected):
+    assert str(_rgb(color)) == expected
 
 
 @pytest.mark.parametrize("source", [b"", b"not a zip", b"PK\x05\x06" + b"\0" * 18])

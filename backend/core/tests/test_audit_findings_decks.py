@@ -19,6 +19,7 @@ from core.tests.test_audit_word_export import (  # noqa: F401
 )
 from core.tests.test_findings_report_pdf import assessment  # noqa: F401
 from iam.models import Folder, User
+from tprm.models import Entity
 
 
 def _slides(client, path):
@@ -125,6 +126,26 @@ def test_audit_deck_hides_controls_the_user_cannot_view(assessed):
     Folder.objects.filter(id=assessed.folder_id).update(content_type="DO")
     text = _text(_audit_slides(_client(_reader(assessed.folder)), assessed))
     assert "Deploy MFA" in text and "hidden" not in text
+
+
+@pytest.mark.django_db
+def test_findings_deck_hides_what_the_user_cannot_view(assessment):  # noqa: F811
+    from core.tests.test_scenario_selection import _hidden_domain, _reader
+
+    hidden = _hidden_domain()
+    finding = _finding(assessment, "F-1", 4)
+    for name, folder in (("Deploy MFA", assessment.folder), ("hidden control", hidden)):
+        finding.applied_controls.add(
+            AppliedControl.objects.create(name=name, folder=folder, status="to_do")
+        )
+    # People are named wherever they are linked; a third party follows its entity.
+    supplier = Entity.objects.create(name="hidden supplier", folder=hidden)
+    finding.owner.add(supplier.actor)
+    assessment.authors.add(supplier.actor)
+    Folder.objects.filter(id=assessment.folder_id).update(content_type="DO")
+    reader = _client(_reader(assessment.folder))
+    text = _text(_finding_slides(reader, assessment))
+    assert "Finding F-1" in text and "hidden" not in text
 
 
 def _finding(binder, ref_id, severity, status="identified", **kwargs):

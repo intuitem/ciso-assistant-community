@@ -30,12 +30,14 @@ from core.models import (
     RiskScenario,
     TaskNode,
     TaskTemplate,
+    Terminology,
 )
-from ebios_rm.models import EbiosRMStudy
+from ebios_rm.models import EbiosRMStudy, Stakeholder
 from iam.models import Folder, User
 from privacy.models import Processing, RightRequest
 from test_api_requirements_list_masking import _analyst, _domain
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
+from tprm.models import Entity
 
 
 @pytest.fixture
@@ -310,6 +312,18 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
         [audit, _audit("concealed audit", world.hidden, world.perimeter)]
     )
     study.assets.set([_concealed(Asset, world)])
+    stakeholder = Stakeholder.objects.create(
+        ebios_rm_study=study,
+        entity=Entity.objects.create(name="supplier", folder=world.mine),
+        category=Terminology.objects.filter(field_path="entity.relationship").first(),
+        is_selected=True,
+    )
+    stakeholder.applied_controls.set(
+        [
+            _concealed(AppliedControl, world),
+            AppliedControl.objects.create(name="shared control", folder=world.mine),
+        ]
+    )
     RiskAssessment.objects.create(
         name="concealed risk assessment",
         folder=world.hidden,
@@ -332,7 +346,8 @@ def test_ebios_rm_report_leaves_out_what_the_user_cannot_view(world):
     deck = world.client.get(f"{url}/pptx/")
     assert deck.status_code == status.HTTP_200_OK
     slides = Presentation(io.BytesIO(deck.content)).slides
-    assert "concealed" not in "".join(etree.tounicode(s._element) for s in slides)
+    text = "".join(etree.tounicode(s._element) for s in slides)
+    assert "shared control" in text and "concealed" not in text
     for data in (report["study"], step):
         assert data["assets"] == [{}]
         assert {} in data["compliance_assessments"]

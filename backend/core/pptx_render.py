@@ -102,12 +102,31 @@ REJECTED_RELS = {
     "webextension": "webExtension",
     "webextensiontaskpanes": "webExtension",
 }
+RUN_ACTION = re.compile(r"ppaction://(program|macro|ole)", re.I)
 REJECTED_CONTENT_TYPES = {
     "macroenabled": "macros",
     "vbaproject": "macros",
     "oleobject": "embeddedObject",
     "activex": "activeX",
 }
+
+
+class _ActionScan:
+    """Parser target telling whether an attribute runs a program, macro or object,
+    without building the tree."""
+
+    def __init__(self):
+        self.found = False
+
+    def start(self, _tag, attributes):
+        self.found |= any(RUN_ACTION.search(v) for v in attributes.values())
+
+    def doctype(self, *_):
+        # Office writes none, and its entities could hide an action.
+        raise PptxFileRejected({"invalidFile"})
+
+    def close(self):
+        return self.found
 
 
 def check_pptx_file(source: bytes) -> None:
@@ -129,21 +148,33 @@ def check_pptx_file(source: bytes) -> None:
             ) != len(names):
                 raise PptxFileRejected({"invalidFile"})
 
-            content_types = package.read("[Content_Types].xml").decode().lower()
-            reasons |= {
-                reason
-                for marker, reason in REJECTED_CONTENT_TYPES.items()
-                if marker in content_types
-            }
+            # Parts are XML by their declared type, whatever their name ends with.
+            types = {}
+            for entry in etree.fromstring(package.read("[Content_Types].xml"), strict):
+                content_type = entry.get("ContentType", "").lower()
+                part = entry.get("PartName") or "." + entry.get("Extension", "")
+                types[part.lower()] = content_type
+                reasons |= {
+                    reason
+                    for marker, reason in REJECTED_CONTENT_TYPES.items()
+                    if marker in content_type
+                }
             for name in names:
                 # PowerPoint ignores the case of part names.
-                if name.lower().endswith(".rels"):
+                lower = name.lower()
+                extension = posixpath.splitext(lower)[1]
+                declared = types.get("/" + lower) or types.get(extension, "")
+                if extension == ".rels":
                     for rel in etree.fromstring(package.read(name), strict):
                         reasons |= _rejected_rel(name, rel)
-                elif name.lower().endswith(".xml") and re.search(
-                    rb"ppaction://(program|macro|ole)", package.read(name), re.I
+                elif extension == ".xml" or (
+                    declared.endswith("xml") and "svg" not in declared
                 ):
-                    reasons.add("macros")
+                    scan = etree.XMLParser(
+                        target=_ActionScan(), resolve_entities=False, no_network=True
+                    )
+                    if etree.fromstring(package.read(name), scan):
+                        reasons.add("macros")
     except (
         zipfile.BadZipFile,
         etree.XMLSyntaxError,
@@ -174,8 +205,24 @@ def _rejected_rel(name: str, rel) -> set[str]:
 # ------------------------------------------------------------------- rendering
 
 
+# What XML 1.0 cannot hold. Text pasted from Word brings vertical tabs.
+NOT_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+
+def _xml_safe(value):
+    """`value` with a space for each character that would break the file."""
+    if isinstance(value, str):
+        return NOT_XML.sub(" ", value)
+    if isinstance(value, dict):
+        return {key: _xml_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(map(_xml_safe, value))
+    return value
+
+
 def render_pptx(source: bytes, context: dict) -> bytes:
     """Render the template `source` with `context`, in this process."""
+    context = _xml_safe(context)
     prs = Presentation(io.BytesIO(source))
     native = _NativeContent()
     env = DocxReportSandbox(autoescape=True, undefined=StrictUndefined)
@@ -501,7 +548,13 @@ def _fill_chart(slide, shape, data) -> None:
 
 
 def _rgb(color: str) -> RGBColor:
-    return RGBColor.from_string(color.lstrip("#").upper())
+    """A CSS hex colour. Matrix colours are not validated: any other is neutral."""
+    digits = str(color).lstrip("#")
+    if len(digits) == 3:
+        digits = "".join(digit * 2 for digit in digits)
+    if not re.fullmatch("[0-9a-fA-F]{6}", digits):
+        digits = "f9fafb"
+    return RGBColor.from_string(digits.upper())
 
 
 def _ink_on(color: str) -> RGBColor:

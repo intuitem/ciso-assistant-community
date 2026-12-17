@@ -11,7 +11,7 @@ from core.models import (
     ComplianceAssessment,
     RequirementNode,
 )
-from core.pptx_decks import SAMPLES, TEMPLATES, check_deck_override
+from core.pptx_decks import SAMPLES, TEMPLATES, check_deck_override, render_deck
 from core.pptx_render import PptxFileRejected, PptxTemplateError
 from core.tests.test_audit_findings_decks import _finding
 from core.tests.test_audit_typst_pdf import _fill_every_loop, _shape
@@ -168,6 +168,20 @@ def test_full_samples_fill_every_slide(name):
     context = json.loads((SAMPLES / f"{name}_full.json").read_text())
     count = lambda content: len(Presentation(io.BytesIO(content)).slides)  # noqa: E731
     assert count(render_pptx(template, context)) >= count(template)
+
+
+@pytest.mark.parametrize("name", DECKS)
+def test_pasted_control_characters_do_not_break_a_deck(name):
+    def dirty(value, key=""):
+        if isinstance(value, dict):
+            return {k: dirty(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [dirty(v, key) for v in value]
+        typed = key in ("name", "description", "str", "categories", "label")
+        return f"{value}\x0b\x1b" if typed and isinstance(value, str) else value
+
+    context = json.loads((SAMPLES / f"{name}_full.json").read_text())
+    assert render_deck(name, "en", dirty(context))
 
 
 @pytest.mark.parametrize(
