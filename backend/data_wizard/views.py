@@ -729,6 +729,45 @@ def _resolve_threats(value: Any, lookup: ThreatLookup) -> SideObjects:
     return resolved
 
 
+def _terminology_labels(term: Terminology) -> set[str]:
+    """Lowered names a cell may use for *term*: internal, displayed, translated."""
+    labels = {term.name, str(term)}
+    for value in (term.translations or {}).values():
+        labels.add(value.get("name") if isinstance(value, dict) else value)
+    return {
+        label.strip().lower()
+        for label in labels
+        if isinstance(label, str) and label.strip()
+    }
+
+
+def _qualification_index(terms) -> dict[str, set[UUID]]:
+    index: dict[str, set[UUID]] = defaultdict(set)
+    for term in terms:
+        for label in _terminology_labels(term):
+            index[label].add(term.id)
+    return dict(index)
+
+
+def _resolve_qualifications(value: Any, index: Mapping[str, set[UUID]]) -> SideObjects:
+    """Link visible qualifications by name or translation; never creates one."""
+    resolved = SideObjects()
+    for token in _split_multi_separator(value):
+        key = token.lower()
+        matches = (
+            index.get(key)
+            or index.get(key.replace(" ", "_"))
+            or index.get(unescape_excel_formula(key))
+        )
+        if not matches:
+            resolved.failed.append(token)
+        elif len(matches) > 1:
+            resolved.ambiguous.append(token)
+        else:
+            resolved.ids.extend(matches - set(resolved.ids))
+    return resolved
+
+
 def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUID]:
     """Owners: user emails or team names separated like any actor list, each
     actor kept once."""
@@ -2472,6 +2511,7 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
             "applied_controls": ["applied_controls", "additional_controls"],
             "assets": ["assets", "asset"],
             "threats": ["threats", "threat"],
+            "qualifications": ["qualifications", "risk_categories"],
             "filtering_labels": ["filtering_labels", "labels", "label"],
         }
     )
@@ -2483,6 +2523,33 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
         "residual_impact",
         "residual_proba",
     )
+
+    @cached_property
+    def qualification_index(self) -> dict[str, set[UUID]]:
+        return _qualification_index(
+            Terminology.objects.filter(
+                field_path=Terminology.FieldPath.QUALIFICATIONS,
+                is_visible=True,
+                id__in=RoleAssignment.get_viewable_object_ids(
+                    self.request.user, Terminology
+                ),
+            )
+        )
+
+    def _qualifications(self, record: dict) -> SideObjects:
+        return _resolve_qualifications(
+            record.get("qualifications") or record.get("risk_categories"),
+            self.qualification_index,
+        )
+
+    def _build_update_data(self, record: dict, record_data: dict) -> dict:
+        update_data = super()._build_update_data(record, record_data)
+        # An unresolved name may be one already linked (e.g. hidden since): do
+        # not unlink it by writing only the others.
+        qualifications = self._qualifications(record)
+        if qualifications.failed or qualifications.ambiguous:
+            update_data.pop("qualifications", None)
+        return update_data
 
     def create_context(self) -> tuple[Optional[RiskAssessmentContext], Optional[Error]]:
         try:
@@ -2613,6 +2680,7 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
         threats = _resolve_threats(
             record.get("threats") or record.get("threat"), context.threats
         )
+        qualifications = self._qualifications(record)
         self._record_side_effects("assets_created", assets)
         self._record_side_effects("applied_controls_created", existing_controls)
         self._record_side_effects("applied_controls_created", additional_controls)
@@ -2635,9 +2703,11 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
             ),
         }
         # Only set when something resolved, so that on update a cell of
-        # unknown or ambiguous threats warns instead of wiping the links.
+        # unknown or ambiguous values warns instead of wiping the links.
         if threats.ids:
             scenario_data["threats"] = threats.ids
+        if qualifications.ids:
+            scenario_data["qualifications"] = qualifications.ids
 
         # A level is only written when its cell holds a matrix label or the
         # explicit "--" (unrated). Blank cells and unknown labels leave the
@@ -2677,6 +2747,19 @@ class RiskAssessmentRecordConsumer(RecordConsumer[RiskAssessmentContext]):
                 "Ambiguous threats, several match in the same domain: "
                 f"{', '.join(threats.ambiguous)}"
             )
+        if qualifications.failed:
+            messages.append(
+                f"Unknown qualifications: {', '.join(qualifications.failed)}"
+            )
+        if qualifications.ambiguous:
+            messages.append(
+                "Ambiguous qualifications, several match: "
+                f"{', '.join(qualifications.ambiguous)}"
+            )
+        if (
+            qualifications.failed or qualifications.ambiguous
+        ) and self.on_conflict == ConflictMode.UPDATE:
+            messages.append("An existing scenario keeps its current qualifications")
         if messages:
             return scenario_data, Error(
                 record=record, error="; ".join(messages), is_warning=True
@@ -3701,18 +3784,13 @@ class ProcessingRecordConsumer(RecordConsumer):
 
     @cached_property
     def nature_index(self) -> dict[str, UUID]:
-        # Exports write the display label, so match the internal name or any translation.
         terms = Terminology.objects.filter(
             field_path=Terminology.FieldPath.PROCESSING_NATURE
         )
         index: dict[str, UUID] = {}
         for term in terms:
-            names = {str(term)}
-            for value in (term.translations or {}).values():
-                names.add(value.get("name") if isinstance(value, dict) else value)
-            for name in names:
-                if isinstance(name, str) and name.strip():
-                    index.setdefault(name.strip().lower(), term.id)
+            for label in _terminology_labels(term):
+                index.setdefault(label, term.id)
         index.update({term.name.strip().lower(): term.id for term in terms})
         return index
 

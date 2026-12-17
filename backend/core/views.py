@@ -5250,6 +5250,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 "ref_id",
                 "assets",
                 "threats",
+                "qualifications",
                 "name",
                 "description",
                 "existing_applied_controls",
@@ -5289,11 +5290,15 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     [t.ref_id or t.name for t in viewable(scenario.threats.all())]
                 )
                 assets = ",".join([t.name for t in viewable(scenario.assets.all())])
+                qualifications = ",".join(
+                    [str(q) for q in viewable(scenario.qualifications.all())]
+                )
 
                 row = [
                     scenario.ref_id,
                     assets,
                     threats,
+                    qualifications,
                     scenario.name,
                     scenario.description,
                     existing_controls,
@@ -5348,6 +5353,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "ref_id",
             "assets",
             "threats",
+            "qualifications",
             "name",
             "description",
             "existing_applied_controls",
@@ -5375,6 +5381,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "existing_applied_controls",
             "threats",
             "assets",
+            "qualifications",
         ).order_by("ref_id")
 
         for scenario in viewable(scenarios):
@@ -5393,11 +5400,16 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             assets = ", ".join(
                 escape_excel_formula(t.name) for t in viewable(scenario.assets.all())
             )
+            qualifications = ", ".join(
+                escape_excel_formula(str(q))
+                for q in viewable(scenario.qualifications.all())
+            )
 
             entry = {
                 "ref_id": escape_excel_formula(scenario.ref_id),
                 "assets": assets,
                 "threats": threats,
+                "qualifications": qualifications,
                 "name": escape_excel_formula(scenario.name),
                 "description": escape_excel_formula(scenario.description),
                 "existing_applied_controls": existing_controls,
