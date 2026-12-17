@@ -3887,7 +3887,7 @@ class EvidenceReadSerializer(BaseModelSerializer):
     def get_attachment(self, obj):
         last_revision = obj.last_revision
         if last_revision and last_revision.attachment:
-            return last_revision.attachment.url
+            return last_revision.filename()
         return None
 
     def get_link(self, obj):
@@ -4051,7 +4051,7 @@ class EvidenceWriteSerializer(
         if latest_revision:
             data["link"] = latest_revision.link
             data["attachment"] = (
-                latest_revision.attachment.url if latest_revision.attachment else None
+                latest_revision.filename() if latest_revision.attachment else None
             )
         else:
             data["link"] = None
