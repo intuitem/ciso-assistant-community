@@ -24,13 +24,17 @@
 		cancel();
 	};
 
+	// The audit picker keeps showing its choice after the form is reset, unless remounted.
+	let created = $state(0);
 	const createSuperform = superForm(data.createForm, {
 		dataType: 'json',
 		resetForm: true,
 		invalidateAll: true,
 		onResult,
 		onUpdated: ({ form }) => {
-			if (form.valid) savedToast(toast);
+			if (!form.valid) return;
+			savedToast(toast);
+			created++;
 		}
 	});
 	const { form: createData, enhance: createEnhance } = createSuperform;
@@ -62,13 +66,23 @@
 			$createData.source_audit = undefined as any;
 	});
 
-	// Reset implementation groups whenever the chosen audit changes (different framework).
+	// Start from the audit's own implementation groups: without them, the requirements it
+	// leaves out would show as not assessed. The audit list only carries their names.
+	async function preselectGroups(audit: string) {
+		const res = await fetch(`/compliance-assessments/${audit}/object`).catch(() => null);
+		if ($createData.source_audit !== audit) return;
+		if (!res?.ok) return failedToast(toast, undefined);
+		const { selected_implementation_groups } = await res.json();
+		if ($createData.source_audit === audit)
+			$createData.implementation_groups = selected_implementation_groups ?? [];
+	}
 	let lastAudit: string | undefined = undefined;
 	$effect(() => {
 		const cur = $createData.source_audit as string | undefined;
 		if (cur !== lastAudit) {
 			lastAudit = cur;
 			$createData.implementation_groups = [];
+			if (cur) preselectGroups(cur);
 		}
 	});
 
@@ -185,7 +199,7 @@
 					</label>
 					<FolderTreeSelect form={createSuperform} field="folder" nullable label={m.domain()} />
 				</div>
-				{#key $createData.folder}
+				{#key `${$createData.folder} ${created}`}
 					<AutocompleteSelect
 						form={createSuperform}
 						field="source_audit"
