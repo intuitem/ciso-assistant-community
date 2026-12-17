@@ -15290,6 +15290,7 @@ class ComplianceAssessmentViewSet(
             "object",
             "posture_pdf",
             "requirements_list",
+            "submission_archive",
             "threats_metrics",
             "tree",
             "word_report",
@@ -16046,6 +16047,11 @@ class ComplianceAssessmentViewSet(
     @action(detail=True, name="Get audit posture PDF", url_path="posture-pdf")
     def posture_pdf(self, request, pk):
         """Audit posture as a PDF, redacted for the caller's viewer role."""
+        return self._posture_pdf(
+            request, pk, request.query_params.get("profile", "full")
+        )
+
+    def _posture_pdf(self, request, pk, profile):
         object_ids_view = RoleAssignment.get_viewable_object_ids(
             request.user, ComplianceAssessment
         )
@@ -16059,7 +16065,6 @@ class ComplianceAssessmentViewSet(
 
         assessments, tree = scoped_requirement_tree(audit, request.user)
 
-        profile = request.query_params.get("profile", "full")
         if profile not in REPORT_PROFILES:
             return Response(
                 {"error": "unknownProfile"}, status=status.HTTP_400_BAD_REQUEST
@@ -16138,6 +16143,62 @@ class ComplianceAssessmentViewSet(
             f'attachment; filename="{safe_name}_{profile}.pdf"'
         )
         return response
+
+    @action(detail=True, url_path="submission-archive")
+    def submission_archive(self, request, pk):
+        """The attestation PDF and the evidence it lists, as a ZIP."""
+        pdf = self._posture_pdf(request, pk, "attestation")
+        if pdf.status_code != status.HTTP_200_OK:
+            return pdf
+
+        audit = self.get_object()
+        evidences = []
+        if is_field_visible_to(
+            audit, "evidences", audit_reader_role(request.user, audit)
+        ):
+            assessments, _ = scoped_requirement_assessments(audit, request.user)
+            evidences = ViewableFilter(request.user)(
+                Evidence.objects.filter(requirement_assessments__in=assessments)
+                .distinct()
+                .prefetch_related("revisions")
+                .order_by("name")
+            )
+        names = build_evidence_archive_names(evidences)
+        index = []
+        for evidence in evidences:
+            link = evidence.last_revision and evidence.last_revision.link
+            sources = [source for source in (names.get(evidence.id), link) if source]
+            index.append(f"{evidence.name}: {', '.join(sources) or '-'}")
+
+        temp_file = tempfile.NamedTemporaryFile(suffix=".zip")
+        try:
+            with zipfile.ZipFile(temp_file, "w") as zipf:
+                zipf.writestr("attestation.pdf", pdf.content)
+                if index:
+                    zipf.writestr("evidences.txt", "\n".join(index))
+                for evidence in evidences:
+                    if evidence.id not in names:
+                        continue
+                    with default_storage.open(
+                        evidence.last_revision.attachment.name
+                    ) as attachment:
+                        zipf.writestr(
+                            f"evidences/{names[evidence.id]}", attachment.read()
+                        )
+        except Exception as e:
+            # The archive serves as proof: an incomplete one is worse than none.
+            temp_file.close()
+            logger.error("Submission archive failed", audit_id=str(audit.id), error=e)
+            return Response(
+                {"error": "submissionArchiveFailed"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        temp_file.seek(0)
+        return FileResponse(
+            temp_file,
+            as_attachment=True,
+            filename=f"{slugify(audit.name) or 'audit'}_submission.zip",
+        )
 
     @action(detail=True, name="Get action plan CSV")
     def action_plan_csv(self, request, pk):
@@ -17860,6 +17921,7 @@ class ComplianceAssessmentViewSet(
             .prefetch_related(
                 Prefetch("requirement_assessments", queryset=assessable_ras),
                 "actor",
+                "events",
             )
             .distinct()
         )
@@ -17902,7 +17964,10 @@ class ComplianceAssessmentViewSet(
             total_q, answered_q, done = respondent_progress_counts(ca, ras)
             progress_percent = int(answered_q / total_q * 100) if total_q else 0
 
+            has_questions = any(ra.requirement.questions.all() for ra in ras)
+
             actor_names = ", ".join(str(a) for a in assignment.actor.all())
+            last_submission = assignment.last_submission
 
             dashboard_data.append(
                 {
@@ -17916,7 +17981,11 @@ class ComplianceAssessmentViewSet(
                     "actor": actor_names,
                     "total_requirements": total,
                     "assessed_requirements": done,
+                    "total_questions": total_q if has_questions else None,
+                    "answered_questions": answered_q if has_questions else None,
                     "progress_percent": progress_percent,
+                    "due_date": ca.due_date,
+                    "submitted_at": last_submission and last_submission.created_at,
                 }
             )
 

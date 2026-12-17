@@ -99,7 +99,9 @@
 				{m.logIntoYourAccount()}
 			</h3>
 			<p class="text-center text-surface-600-400 text-sm">
-				{m.youNeedToLogIn()}
+				{page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')
+					? m.loginToOpenQuestionnaire()
+					: m.youNeedToLogIn()}
 			</p>
 			<div class="w-full">
 				<!-- SuperForm with dataType 'form' -->

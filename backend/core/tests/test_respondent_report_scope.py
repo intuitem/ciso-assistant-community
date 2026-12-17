@@ -6,6 +6,7 @@ import json
 import zipfile
 
 import pytest
+from pypdf import PdfReader
 from rest_framework.test import APIClient
 
 from django.core.files.base import ContentFile
@@ -527,3 +528,67 @@ def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
     audit.save()
     listed = json.dumps(client.get("/api/evidences/").json())
     assert "EV_RA1" not in listed and "EV_AUDIT" not in listed
+
+
+def _archive(client, audit):
+    response = client.get(_url(audit, "submission-archive"))
+    assert response.status_code == 200
+    return zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content)))
+
+
+@pytest.mark.django_db
+def test_submission_archive_holds_only_what_the_respondent_may_read(setup):
+    client, audit, ra1, ra2, _, a1 = setup
+    for ra, name in ((ra1, "own"), (ra2, "other")):
+        evidence = Evidence.objects.create(name=name, folder=audit.folder)
+        EvidenceRevision.objects.create(
+            evidence=evidence,
+            folder=audit.folder,
+            link=f"https://{name}.test",
+            attachment=ContentFile(name.encode(), name=f"{name}.txt"),
+        )
+        ra.evidences.add(evidence)
+    assert client.get(_url(audit, "submission-archive")).status_code == 403
+
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    with _archive(client, audit) as z:
+        files = [n for n in z.namelist() if n.startswith("evidences/")]
+        assert len(files) == 1 and z.read(files[0]) == b"own"
+        name = files[0].removeprefix("evidences/")
+        assert z.read("evidences.txt").decode() == f"own: {name}, https://own.test"
+        text = "".join(
+            page.extract_text()
+            for page in PdfReader(io.BytesIO(z.read("attestation.pdf"))).pages
+        )
+    assert "OBS_RA1" in text
+    assert "OBS_RA2" not in text
+    assert "Non-compliant" not in text
+
+    audit.field_visibility = {
+        **(audit.field_visibility or {}),
+        "evidences": {"auditor": "edit", "respondent": "hidden"},
+    }
+    audit.save()
+    with _archive(client, audit) as z:
+        assert z.namelist() == ["attestation.pdf"]
+
+
+@pytest.mark.django_db
+def test_submission_archive_fails_when_a_file_is_missing(setup):
+    client, audit, ra1, *_, a1 = setup
+    evidence = Evidence.objects.create(name="own", folder=audit.folder)
+    revision = EvidenceRevision.objects.create(
+        evidence=evidence,
+        folder=audit.folder,
+        attachment=ContentFile(b"own", name="own.txt"),
+    )
+    ra1.evidences.add(evidence)
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    revision.attachment.storage.delete(revision.attachment.name)
+    response = client.get(_url(audit, "submission-archive"))
+    assert response.status_code == 500
+    assert response.json() == {"error": "submissionArchiveFailed"}

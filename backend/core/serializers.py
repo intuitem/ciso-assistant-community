@@ -6588,6 +6588,7 @@ class RequirementAssignmentReadSerializer(BaseModelSerializer):
     actor = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(["id", "review_state"], many=True)
     events = RequirementAssignmentEventSerializer(many=True, read_only=True)
+    last_submission = RequirementAssignmentEventSerializer(read_only=True)
 
     class Meta:
         model = RequirementAssignment

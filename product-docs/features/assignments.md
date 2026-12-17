@@ -59,13 +59,33 @@ Once an assignment leaves `draft`, its scope (assigned actors and requirements) 
 
 To change a locked assignment, a reviewer reopens it back to `draft` from any other state, which unlocks editing and reassignment. Respondents are notified by email of a reopening only when it comes from `in_progress` or `changes_requested`, the states where they were actively working; reopening a `submitted` or `closed` assignment stays silent.
 
+### Answering a questionnaire
+
+Answers are saved as the respondent works, and the top of the page shows **Saved at** with the time. If the connection drops, the page stays open, shows what is not saved yet and tries again automatically. If the questionnaire was submitted or closed in the meantime, a refused choice goes back to the stored answer, and refused text stays on screen so it can be copied.
+
+A questionnaire opens where work is needed: on the first flagged requirement when changes were requested, otherwise on the first required question without an answer. The table of contents shows how many questions are answered, and a check mark once nothing required is missing. The counter at the top goes to the next missing item.
+
+**Review and submit** shows every answer on one page, with what is missing first:
+
+* a required question without an answer is a warning, and the questionnaire can still be submitted;
+* a missing required evidence, or an answer that is not saved, blocks the submission.
+
+After the submission, the page shows who submitted the answers and when. The answers stay readable.
+
+From that page, a third-party respondent can keep a record of what they sent:
+
+* **Attestation to countersign**: a PDF with their answers, the submission date and a signature block;
+* **Download my answers (ZIP)**: the same PDF, the files attached as evidence in their latest version, and `evidences.txt`, which gives the file or the link of each evidence.
+
+Both follow the audit's field visibility for respondents: a verdict hidden from them is not in their copy. They show the questionnaire as it is at the time of the download, so a record meant as proof should be downloaded right after the submission.
+
 ### Requirements that require an evidence
 
 Evidence attached to a requirement is optional by default. A framework can mark a requirement with `evidence_required`, and that requirement then cannot be handed back empty: submitting an assignment is refused while it carries no evidence holding a file or a link, and the refusal names the requirements that are missing one. An evidence record left empty does not count.
 
 This is set per requirement by whoever authors the framework, in the [library builder](../configuration/authoring/library-builder.md#require-an-evidence) or in the [Excel source](../configuration/libraries/library-objects/framework.md). It is separate from `importance`, which states how much a requirement matters, and from `typical_evidence`, which describes what to attach without making it compulsory.
 
-Respondents see the obligation while they work, not only when they submit: the requirement carries an **Evidence required** badge that turns into **Evidence provided** once a document or a link is attached, its table of contents entry shows amber where it would otherwise turn green, and **Submit for review** opens a recap of the requirements still missing one.
+Respondents see the obligation while they work, not only when they submit: the requirement carries an **Evidence required** badge that turns into **Evidence provided** once a document or a link is attached, its table of contents entry shows amber where it would otherwise carry a check mark, and **Review and submit** lists the requirements still missing one.
 
 The check only covers requirements that are actually part of the questionnaire. A requirement hidden by a visibility condition never blocks a submission. The rule is enforced by the API, so it applies the same way to an integration posting the transition directly.
 
@@ -89,7 +109,7 @@ The assignment status says where the round as a whole stands. Underneath it, eac
 
 Reading the respondent's answers, a reviewer has two buttons on every requirement:
 
-* **Request changes** — flags this item. The respondent sees a red banner on it pointing them at the comments for the detail.
+* **Request changes** — flags this item. The respondent sees the request on the item, with the latest comment.
 * the check button (**Mark as accepted**) — records that this one is settled.
 
 An item is therefore in one of four states: unreviewed, `changes_requested`, `resubmitted`, or `accepted`. The flags then follow the assignment's own transitions:

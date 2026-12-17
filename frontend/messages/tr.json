@@ -5655,7 +5655,6 @@
 	"assignmentStatusChangesRequested": "Değişiklik istendi",
 	"activateAssignment": "Başlat",
 	"activateAll": "Tümünü başlat",
-	"submitForReviewConfirm": "Yanıtlarınızı gözden geçirmeye göndermek istediğinizden emin misiniz? Gözden geçiren geri gönderene kadar yanıtlarınızı düzenleyemeyeceksiniz.",
 	"closeAssignment": "Kapat",
 	"closeAssignmentConfirm": "Bu gözden geçirme turu kapatılsın mı? Yanıtlayan kişi artık yanıtlarını düzenleyemeyecek.",
 	"reopenAssignment": "Yeniden aç",

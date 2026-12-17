@@ -5325,7 +5325,6 @@
 	"activateAssignment": "Indítás",
 	"activateAll": "Összes indítása",
 	"submitForReview": "Beküldés felülvizsgálatra",
-	"submitForReviewConfirm": "Biztosan beküldi a válaszait felülvizsgálatra? Addig nem szerkesztheti őket, amíg a felülvizsgáló vissza nem küldi.",
 	"closeAssignment": "Lezárás",
 	"closeAssignmentConfirm": "Lezárja ezt a felülvizsgálati kört? A válaszadó a továbbiakban nem szerkesztheti a válaszait.",
 	"itemsFlaggedForChanges": "módosításra jelölve",

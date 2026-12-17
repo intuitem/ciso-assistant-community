@@ -5320,7 +5320,6 @@
 	"activateAssignment": "Démarrer",
 	"activateAll": "Tout démarrer",
 	"submitForReview": "Soumettre pour revue",
-	"submitForReviewConfirm": "Êtes-vous sûr de vouloir soumettre vos réponses pour revue ? Vous ne pourrez plus les modifier tant que le relecteur ne les aura pas renvoyées.",
 	"closeAssignment": "Clôturer",
 	"closeAssignmentConfirm": "Clôturer ce cycle de revue ? Le répondant ne pourra plus modifier ses réponses.",
 	"itemsFlaggedForChanges": "signalées à corriger",
@@ -8878,5 +8877,86 @@
 	"domainBoardApplyTitle": "Appliquer les modifications ({count})",
 	"domainBoardCarried": "Objets déplacés avec les domaines : {count}",
 	"domainBoardAccessWarning": "Cela change qui a accès. Les rôles détenus sur les nouveaux domaines parents s'appliqueront aux domaines déplacés, et les accès hérités des anciens parents seront perdus. Toutes les modifications sont appliquées ensemble et ne peuvent pas être annulées automatiquement.",
-	"domainBoardDeleteWarning": "Les domaines supprimés ne peuvent pas être récupérés. Le serveur vérifie à nouveau qu'ils sont vides avant de les supprimer."
+	"domainBoardDeleteWarning": "Les domaines supprimés ne peuvent pas être récupérés. Le serveur vérifie à nouveau qu'ils sont vides avant de les supprimer.",
+	"showMore": "Afficher plus",
+	"showLess": "Afficher moins",
+	"showAllCount": "Tout afficher ({count})",
+	"savedAtTime": "Enregistré à {time}",
+	"savesAutomatically": "Enregistrement automatique",
+	"notSaved": "Non enregistré",
+	"notSavedRetrying": "Pas encore enregistré. Nous allons réessayer.",
+	"changesNotSaved": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} modification n'est pas encore enregistrée.",
+				"countPlural=other": "{count} modifications ne sont pas encore enregistrées."
+			}
+		}
+	],
+	"keepPageOpen": "Gardez cette page ouverte : nous réessayons automatiquement.",
+	"changeRefused": "Cette modification a été refusée : la réponse enregistrée est de nouveau affichée.",
+	"textRefused": "Non enregistré. Votre texte est toujours là, vous pouvez le copier.",
+	"leaveWithUnsavedChanges": "Des modifications ne sont pas enregistrées et seront perdues si vous quittez la page. Quitter quand même ?",
+	"requiredQuestionsCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question obligatoire",
+				"countPlural=other": "{count} questions obligatoires"
+			}
+		}
+	],
+	"evidenceFilesCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} preuve",
+				"countPlural=other": "{count} preuves"
+			}
+		}
+	],
+	"leftToDo": "Reste {items}",
+	"nothingRequiredMissing": "Rien d'obligatoire ne manque",
+	"reviewAndSubmit": "Vérifier et soumettre",
+	"viewSummary": "Voir le récapitulatif",
+	"checkAnswersBeforeSubmission": "Vérifiez vos réponses avant de soumettre",
+	"unansweredRequiredQuestions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question obligatoire est sans réponse. Vous pouvez quand même soumettre, mais le relecteur pourra vous renvoyer le questionnaire.",
+				"countPlural=other": "{count} questions obligatoires sont sans réponse. Vous pouvez quand même soumettre, mais le relecteur pourra vous renvoyer le questionnaire."
+			}
+		}
+	],
+	"submitWithUnanswered": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Soumettre avec {count} question sans réponse",
+				"countPlural=other": "Soumettre avec {count} questions sans réponse"
+			}
+		}
+	],
+	"unsavedBlocksSubmission": "Des modifications ne sont pas encore enregistrées. Vous pourrez soumettre ensuite.",
+	"addMissingEvidenceToSubmit": "Ajoutez les preuves manquantes pour soumettre.",
+	"afterSubmissionHint": "Une fois soumises, vos réponses ne sont modifiables que si le relecteur vous les renvoie.",
+	"notAnswered": "Sans réponse",
+	"answersSubmitted": "Vos réponses ont été soumises",
+	"submittedOnDate": "Soumis le {date}",
+	"submittedByOnDate": "Soumis par {name} le {date}",
+	"whatHappensNext": "Et maintenant ?",
+	"whatHappensNextBody": "Le relecteur a reçu vos réponses. Vous serez prévenu si des modifications sont nécessaires.",
+	"downloadSubmission": "Télécharger mes réponses (ZIP)",
+	"downloadSubmissionDesc": "L’attestation et vos preuves, à conserver comme trace de votre réponse",
+	"roundSubmittedMeanwhile": "{name} a soumis ce questionnaire le {date}. Vous pouvez lire les réponses, mais plus les modifier.",
+	"roundLockedMeanwhile": "Ce questionnaire n'est plus modifiable. Vous pouvez toujours lire les réponses.",
+	"observationForReviewer": "Tout ce que le relecteur doit savoir",
+	"loginToOpenQuestionnaire": "Connectez-vous pour ouvrir votre questionnaire."
 }
