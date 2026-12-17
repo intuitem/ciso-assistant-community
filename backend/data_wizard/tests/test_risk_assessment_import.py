@@ -16,13 +16,15 @@ from core.models import (
     RiskScenario,
     Terminology,
 )
+from core.utils import escape_excel_formula
 from data_wizard.views import (
     BaseContext,
     ConflictMode,
     RiskAssessmentRecordConsumer,
-    _terminology_index,
+    _qualification_index,
     build_matrix_mappings,
 )
+from iam.models import Role, RoleAssignment, User, UserGroup
 
 
 def _levels(*names, with_ids=False):
@@ -272,7 +274,7 @@ class TestRiskScenarioQualifications:
         }
 
     def test_every_builtin_label_resolves_to_its_own_term(self):
-        index = _terminology_index(
+        index = _qualification_index(
             Terminology.objects.filter(field_path=Terminology.FieldPath.QUALIFICATIONS)
         )
         for term in Terminology.objects.filter(
@@ -280,7 +282,7 @@ class TestRiskScenarioQualifications:
         ):
             for language, _ in settings.LANGUAGES:
                 with override(language):
-                    assert index[str(term).lower()] == term.id
+                    assert index[str(term).lower()] == {term.id}
 
     def test_update_replaces_but_unknown_or_blank_keeps(
         self, admin_user, risk_assessment
@@ -300,4 +302,66 @@ class TestRiskScenarioQualifications:
             admin_user, risk_assessment, risk_categories="legal, nope"
         )
         assert "nope" in result.warnings[0].error
+        assert names == {"integrity"}
+
+        _, names = self._import(admin_user, risk_assessment, risk_categories="legal")
         assert names == {"legal"}
+
+    def test_update_keeps_a_linked_qualification_hidden_since(
+        self, admin_user, risk_assessment
+    ):
+        self._import(
+            admin_user, risk_assessment, qualifications="confidentiality, legal"
+        )
+        Terminology.objects.filter(
+            name="confidentiality", field_path=Terminology.FieldPath.QUALIFICATIONS
+        ).update(is_visible=False)
+
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="Confidentiality, Legal"
+        )
+        assert "keeps its current qualifications" in result.warnings[0].error
+        assert names == {"confidentiality", "legal"}
+
+    def test_label_shared_by_two_terms_is_ambiguous(self, admin_user, risk_assessment):
+        Terminology.objects.create(
+            name="Confidentialité", field_path=Terminology.FieldPath.QUALIFICATIONS
+        )
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="Confidentialité, legal"
+        )
+        assert "Ambiguous qualifications" in result.warnings[0].error
+        assert names == {"legal"}
+
+    def test_formula_escaped_name_resolves(self, admin_user, risk_assessment):
+        Terminology.objects.create(
+            name="=1+1", field_path=Terminology.FieldPath.QUALIFICATIONS
+        )
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications=escape_excel_formula("=1+1")
+        )
+        assert result.warnings == []
+        assert names == {"=1+1"}
+
+    def test_unviewable_term_warns_like_an_unknown_one(
+        self, app_ready, risk_assessment
+    ):
+        folder = risk_assessment.folder
+        role = Role.objects.create(name="analyst without terminologies")
+        role.permissions.set(
+            Role.objects.get(name="BI-RL-ANA").permissions.exclude(
+                codename="view_terminology"
+            )
+        )
+        user = User.objects.create_user("analyst@datawizard.test")
+        group = UserGroup.objects.create(name="analysts", folder=folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=app_ready, is_recursive=True
+        )
+        assignment.perimeter_folders.add(folder)
+
+        result, names = self._import(user, risk_assessment, qualifications="legal")
+        assert result.errors == []
+        assert "Unknown qualifications: legal" in result.warnings[0].error
+        assert names == set()
