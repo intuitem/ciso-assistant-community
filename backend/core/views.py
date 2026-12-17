@@ -17740,9 +17740,11 @@ class ComplianceAssessmentViewSet(
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
         requirements_list = {
             "requirements": requirements,
             "requirement_assessments": requirement_assessments,
@@ -24026,9 +24028,11 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
 
         # Compute per-RA question counts for question-based progress
         question_counts = {}

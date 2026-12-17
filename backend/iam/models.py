@@ -1286,7 +1286,7 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
                     template_key=template_key,
                     recipient=self.email,
                 )
-                return
+                return False
 
         user_lang = self.get_preferences().get("lang", "en")
         uid = urlsafe_base64_encode(force_bytes(self.pk))

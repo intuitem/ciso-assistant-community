@@ -12439,6 +12439,9 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
         default=Status.DRAFT,
         verbose_name=_("Status"),
     )
+    last_sent_at = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name=_("Last sent at")
+    )
 
     class Meta:
         permissions = [

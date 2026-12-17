@@ -2044,6 +2044,7 @@ def restrict_to_respondent_assignments(user, qs, actor_lookup: str):
 # (matching the "no restriction" default).
 
 EVERYONE_EDIT = {"auditor": "edit", "respondent": "edit"}
+EVERYONE_READ = {"auditor": "read", "respondent": "read"}
 AUDITOR_ONLY = {"auditor": "edit", "respondent": "hidden"}
 AUDITOR_READ_ONLY = {"auditor": "read", "respondent": "hidden"}
 HIDDEN = {"auditor": "hidden", "respondent": "hidden"}
@@ -2067,6 +2068,8 @@ DEFAULT_VISIBILITY = {
     "findings": AUDITOR_ONLY,
     # The audit's own observation is the auditor's note on the whole audit.
     "audit_observation": AUDITOR_ONLY,
+    # Written in the framework, never in the audit: only readable or hidden.
+    "annotation": EVERYONE_READ,
 }
 
 
@@ -2087,6 +2090,7 @@ THIRD_PARTY_VISIBILITY = {
     "evidences": EVERYONE_EDIT,
     "observation": EVERYONE_EDIT,
     "comments": EVERYONE_EDIT,
+    "annotation": EVERYONE_READ,
 }
 
 

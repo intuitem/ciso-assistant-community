@@ -25,6 +25,7 @@ from core.models import (
     TaskTemplate,
 )
 from core.startup import startup
+from core.tasks import notify_audit_assignees
 from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
 from iam.models import Folder, User
 from tprm.models import Entity, EntityAssessment, Representative
@@ -592,3 +593,65 @@ def test_submission_archive_fails_when_a_file_is_missing(setup):
     response = client.get(_url(audit, "submission-archive"))
     assert response.status_code == 500
     assert response.json() == {"error": "submissionArchiveFailed"}
+
+
+@pytest.mark.django_db
+def test_hidden_annotation_is_not_served_to_respondents(setup):
+    client, audit, ra1, *_ = setup
+    ra1.requirement.annotation = "Reviewer note"
+    ra1.requirement.save()
+    assignment = ra1.assignments.get()
+    auditor = APIClient()
+    auditor.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    urls = [
+        f"/api/requirement-assignments/{assignment.id}/requirements_list/",
+        _url(audit, "requirements_list"),
+        f"/api/requirement-assessments/{ra1.id}/",
+    ]
+
+    assert all("Reviewer note" in client.get(url).content.decode() for url in urls)
+
+    audit.field_visibility["annotation"] = {"auditor": "read", "respondent": "hidden"}
+    audit.save()
+    for url in urls:
+        response = client.get(url)
+        assert response.status_code == 200
+        assert "Reviewer note" not in response.content.decode()
+        assert "Reviewer note" in auditor.get(url).content.decode()
+
+
+@pytest.mark.django_db
+def test_last_sent_date_follows_the_emails(setup, monkeypatch):
+    _, audit, *_ = setup
+    admin = APIClient()
+    admin.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    ea = EntityAssessment.objects.get(compliance_assessment=audit)
+
+    def sent_at():
+        detail = admin.get(f"/api/entity-assessments/{ea.id}/").json()
+        row = next(
+            r
+            for r in admin.get("/api/entity-assessments/").json()["results"]
+            if r["id"] == str(ea.id)
+        )
+        assert row["questionnaire_sent_at"] == detail["questionnaire_sent_at"]
+        return detail["questionnaire_sent_at"]
+
+    def unreachable(*args, **kwargs):
+        raise OSError
+
+    for mailing in (unreachable, lambda *a, **k: False):
+        monkeypatch.setattr(User, "mailing", mailing)
+        notify_audit_assignees(audit)
+        assert sent_at() is None
+
+    monkeypatch.setattr(User, "mailing", lambda *a, **k: None)
+    notify_audit_assignees(audit)
+    first = sent_at()
+    assert first
+    notify_audit_assignees(audit)
+    assert sent_at() > first

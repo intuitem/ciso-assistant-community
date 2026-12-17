@@ -955,6 +955,7 @@
 
 	function goToFirstFlagged() {
 		tocFilterReview = 'changes_requested';
+		tocSearch = '';
 		const first = tocSections.find((s) => s.reviewState === 'changes_requested');
 		if (first) goTo(first.index);
 	}
@@ -1155,6 +1156,11 @@
 				index,
 				id: item.data.id,
 				title,
+				text: [
+					title,
+					req?.description,
+					...Object.values<Record<string, any>>(req?.questions ?? {}).map((q) => q.text)
+				].join(' '),
 				result: item.data.result,
 				reviewState: item.data.review_state,
 				alignment: item.data.respondent_alignment,
@@ -1176,6 +1182,7 @@
 	}
 	let tocFilterResult = $state<string | null>(null);
 	let tocFilterReview = $state<string | null>(null);
+	let tocSearch = $state('');
 	const resultCounts = $derived(
 		result_options.map((opt) => ({
 			...opt,
@@ -1197,7 +1204,8 @@
 		tocSections.filter(
 			(s) =>
 				(!tocFilterResult || s.result === tocFilterResult) &&
-				(!tocFilterReview || s.reviewState === tocFilterReview)
+				(!tocFilterReview || s.reviewState === tocFilterReview) &&
+				normalize(s.text ?? s.title).includes(normalize(tocSearch.trim()))
 		)
 	);
 
@@ -1225,6 +1233,7 @@
 	}
 
 	import { page } from '$app/state';
+	import { normalize } from '#lib/components/CommandPalette/commands.js';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import CommitmentPanel from '#lib/components/CommitmentPanel/CommitmentPanel.svelte';
 	import { onMount, tick, untrack } from 'svelte';
@@ -1275,6 +1284,16 @@
 {/snippet}
 
 {#snippet toc()}
+	<div class="px-2 pt-2">
+		<input
+			type="search"
+			class="input w-full text-xs max-lg:text-sm"
+			placeholder={m.searchPlaceholder()}
+			aria-label={m.search()}
+			bind:value={tocSearch}
+			data-testid="toc-search"
+		/>
+	</div>
 	<div class="px-2 py-2 flex flex-wrap gap-1 border-b border-surface-200-800">
 		{#each resultCounts as opt}
 			{#if opt.count > 0}
@@ -1311,6 +1330,9 @@
 		{/each}
 	</div>
 	<nav class="p-2 space-y-0.5">
+		{#if !filteredTocSections.length}
+			<p class="px-2 py-1.5 text-xs text-surface-600-400" role="status">{m.noResultFound()}</p>
+		{/if}
 		{#each filteredTocSections as section}
 			{#if section.result === '__section__'}
 				<button

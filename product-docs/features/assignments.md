@@ -63,7 +63,7 @@ To change a locked assignment, a reviewer reopens it back to `draft` from any ot
 
 Answers are saved as the respondent works, and the top of the page shows **Saved at** with the time. If the connection drops, the page stays open, shows what is not saved yet and tries again automatically. If the questionnaire was submitted or closed in the meantime, a refused choice goes back to the stored answer, and refused text stays on screen so it can be copied.
 
-A questionnaire opens where work is needed: on the first flagged requirement when changes were requested, otherwise on the first required question without an answer. The table of contents shows how many questions are answered, and a check mark once nothing required is missing. The counter at the top goes to the next missing item.
+A questionnaire opens where work is needed: on the first flagged requirement when changes were requested, otherwise on the first required question without an answer. The table of contents shows how many questions are answered, and a check mark once nothing required is missing. The counter at the top goes to the next missing item. The search box above the table of contents finds a requirement by its title, its description or the text of its questions.
 
 **Review and submit** shows every answer on one page, with what is missing first:
 
