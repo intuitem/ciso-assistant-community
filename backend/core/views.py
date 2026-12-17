@@ -12485,9 +12485,13 @@ class FrameworkViewSet(BaseModelViewSet):
             RoleAssignment.get_viewable_object_ids(request.user, Actor)
         )
 
+        # Audit-wide progress is withheld from respondents, who only see their assignments.
+        progress_cas = [ca for ca in cas if ca_viewer_roles[ca.id] != "respondent"]
         total_map, assessed_map = (
-            ComplianceAssessmentViewSet.get_requirement_counts([ca.id for ca in cas])
-            if cas
+            ComplianceAssessmentViewSet.get_requirement_counts(
+                [ca.id for ca in progress_cas]
+            )
+            if progress_cas
             else ({}, {})
         )
 

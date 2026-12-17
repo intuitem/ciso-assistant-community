@@ -1394,6 +1394,8 @@
 	"notApplicableScore": "You cannot score if the requirement assessment is not applicable",
 	"maturity": "Maturity",
 	"progress": "Progress",
+	"auditProgressTooltip": "Progress of the whole audit, regardless of report filters",
+	"progressWholeAudit": "Progress (whole audit)",
 	"back": "Back",
 	"backToTable": "Back to table",
 	"backToWorkshop": "Back to EBIOS RM study / Ecosystem",

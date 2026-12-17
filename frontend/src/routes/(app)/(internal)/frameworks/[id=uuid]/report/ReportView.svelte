@@ -634,6 +634,9 @@
 	function onWindowClick(event: MouseEvent) {
 		const menu = (event.target as Element | null)?.closest?.('[data-filter-menu]');
 		if (openMenu && menu?.getAttribute('data-filter-menu') !== openMenu) openMenu = null;
+		const target = event.target as Element | null;
+		if ($filtersOpen && target?.isConnected && !target.closest('[data-report-filters]'))
+			$filtersOpen = false;
 	}
 
 	function resetFilters() {
@@ -872,6 +875,7 @@
 	});
 
 	function focusAudit(id: string) {
+		clearEvidenceSelection();
 		selectedAudits = new Set([id]);
 		view = 'requirement';
 	}
@@ -910,6 +914,22 @@
 			return { pct: compliancePct(distribution(inLevel)), count: inLevel.length };
 		});
 	}
+	// Offset for the sticky filters: the app header's live height.
+	let stickyTop = $state(0);
+	let filtersHeight = $state(0);
+	let filtersWidth = $state(0);
+	let closedFilters = $state({ width: 120, height: 38 });
+	$effect(() => {
+		if (!$filtersOpen && filtersHeight)
+			closedFilters = { width: filtersWidth, height: filtersHeight };
+	});
+	$effect(() => {
+		const header = document.querySelector('header.sticky');
+		if (!(header instanceof HTMLElement)) return;
+		const ro = new ResizeObserver(() => (stickyTop = header.offsetHeight));
+		ro.observe(header);
+		return () => ro.disconnect();
+	});
 	function levelGroupClass(i: number): string {
 		const edges = `${i === 0 ? 'border-l' : ''} ${i === levelColumns.length - 1 ? 'border-r' : ''}`;
 		return `bg-surface-100-900/60 border-surface-200-800 ${edges}`;
@@ -1187,7 +1207,7 @@
 				m.authors(),
 				m.labels(),
 				...(showDates ? [m.eta(), m.dueDate()] : []),
-				m.progress(),
+				m.progressWholeAudit(),
 				m.rowsLabel(),
 				...(showCompliance ? [m.compliancePercentage()] : []),
 				...levelExportHeaders(),
@@ -1505,14 +1525,386 @@
 <svelte:window onclick={onWindowClick} />
 
 <div class="space-y-4 p-2">
+	<!-- Filters -->
+	{#snippet filterBody(open: boolean, toggle: () => void)}
+		<div class="flex flex-wrap items-center gap-2 {open ? 'mb-3' : ''}">
+			<h2 class="text-sm font-semibold">
+				<button
+					type="button"
+					class="flex items-center gap-2 hover:text-primary-600-400"
+					aria-expanded={open}
+					aria-controls="report-filters"
+					onclick={toggle}
+				>
+					<i class="fa-solid fa-filter text-surface-600-400" aria-hidden="true"></i>
+					{m.filters()}
+					<i
+						class="fa-solid fa-chevron-{open ? 'up' : 'down'} text-xs text-surface-500"
+						aria-hidden="true"
+					></i>
+				</button>
+			</h2>
+			{#if filtersActive}
+				<span class="text-xs text-surface-600-400">
+					{m.auditsCount({ count: filteredAudits.length })}
+				</span>
+				<button
+					type="button"
+					class="ml-auto text-xs text-primary-600-400 hover:underline"
+					onclick={resetFilters}
+				>
+					<i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>{m.resetFilters()}
+				</button>
+			{/if}
+		</div>
+
+		<div
+			id="report-filters"
+			class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3"
+			hidden={!open}
+		>
+			<!-- Domains -->
+			<div class="relative" data-filter-menu="domains">
+				<span class="text-xs font-medium text-surface-600-400 block mb-1" id="domain-filter-label"
+					><i class="fa-solid fa-sitemap mr-1" aria-hidden="true"></i>{m.domains()}</span
+				>
+				<button
+					type="button"
+					class="w-full flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-sm text-left hover:border-primary-500"
+					aria-haspopup="true"
+					aria-expanded={openMenu === 'domains'}
+					aria-labelledby="domain-filter-label"
+					onclick={() => (openMenu = openMenu === 'domains' ? null : 'domains')}
+				>
+					<span class="truncate">
+						{selectedFolders.size === 0
+							? m.allDomains()
+							: selectedFolders.size === 1
+								? folderName.get([...selectedFolders][0])
+								: m.domainsSelected({ count: selectedFolders.size })}
+					</span>
+					<i class="fa-solid fa-chevron-down text-xs text-surface-500" aria-hidden="true"></i>
+				</button>
+				{#if openMenu === 'domains'}
+					<div
+						class="absolute z-30 mt-1 w-full min-w-72 rounded-lg border border-surface-300-700 bg-surface-50-950 shadow-xl"
+						role="dialog"
+						aria-labelledby="domain-filter-label"
+						tabindex="-1"
+						onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
+					>
+						<div class="p-2 border-b border-surface-200-800">
+							<input
+								type="search"
+								class="input w-full py-1 text-sm"
+								placeholder={m.searchDomains()}
+								aria-label={m.searchDomains()}
+								bind:value={domainQuery}
+							/>
+						</div>
+						<ul class="max-h-72 overflow-auto p-1">
+							{#each visibleFolderNodes as node (node.id)}
+								{@const covered = coveredByParent(node)}
+								<li>
+									<label
+										class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900 {covered
+											? 'text-surface-500'
+											: ''}"
+										style="padding-left:{0.5 + node.depth * 1.1}rem"
+									>
+										<input
+											type="checkbox"
+											class="checkbox"
+											checked={selectedFolders.has(node.id) || covered}
+											disabled={covered}
+											onchange={() => toggleFolder(node.id)}
+										/>
+										<span class="truncate" title={node.path}>{node.name}</span>
+									</label>
+								</li>
+							{:else}
+								<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
+							{/each}
+						</ul>
+						{#if selectedFolders.size > 0}
+							<div class="p-2 border-t border-surface-200-800 text-right">
+								<button
+									type="button"
+									class="text-xs text-primary-600-400 hover:underline"
+									onclick={() => (selectedFolders = new Set())}>{m.allDomains()}</button
+								>
+							</div>
+						{/if}
+					</div>
+				{/if}
+			</div>
+
+			{@render optionFilter(
+				'labels',
+				m.labels(),
+				'fa-solid fa-tag',
+				labelOptions,
+				selectedLabels,
+				(id) => (selectedLabels = toggleIn(selectedLabels, id)),
+				() => (selectedLabels = new Set())
+			)}
+			{@render optionFilter(
+				'authors',
+				m.authors(),
+				'fa-solid fa-user',
+				authorOptions,
+				selectedAuthors,
+				(id) => (selectedAuthors = toggleIn(selectedAuthors, id)),
+				() => (selectedAuthors = new Set())
+			)}
+			{@render optionFilter(
+				'audits',
+				m.complianceAssessments(),
+				'fa-solid fa-list-check',
+				auditOptions,
+				selectedAudits,
+				(id) => (selectedAudits = toggleIn(selectedAudits, id)),
+				() => (selectedAudits = new Set())
+			)}
+
+			<!-- Implementation group -->
+			<div>
+				<label class="text-xs font-medium text-surface-600-400 block mb-1" for="ig-filter"
+					><i class="fa-solid fa-layer-group mr-1" aria-hidden="true"
+					></i>{m.implementationGroup()}</label
+				>
+				<select
+					id="ig-filter"
+					value={igFilter}
+					onchange={onIGChange}
+					disabled={igDefs.length === 0}
+					class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
+				>
+					<option value="all">{m.allGroupsHonorCASelection()}</option>
+					{#each igDefs as ig}
+						{@const key = igKey(ig)}
+						{#if key}
+							<option value={key}>{ig.name} ({key})</option>
+						{/if}
+					{/each}
+				</select>
+			</div>
+
+			<!-- Audit status: every status by default, or live ones only -->
+			<div>
+				<label class="text-xs font-medium text-surface-600-400 block mb-1" for="status-filter"
+					><i class="fa-solid fa-circle-half-stroke mr-1" aria-hidden="true"></i>{m.status()}</label
+				>
+				<select
+					id="status-filter"
+					value={liveOnly ? 'live' : 'all'}
+					onchange={(e) => setParams({ statuses: e.currentTarget.value })}
+					class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
+				>
+					<option value="all">{m.allButDeprecated()}</option>
+					<option value="live">{liveStatusesLabel}</option>
+				</select>
+			</div>
+
+			<!-- Deadline window -->
+			<div class="md:col-span-2 xl:col-span-6">
+				<div class="flex items-center gap-2 mb-1">
+					<span class="text-xs font-medium text-surface-600-400" id="deadline-label"
+						><i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{m.deadline()}</span
+					>
+					<div
+						class="inline-flex rounded-md border border-surface-300-700 overflow-hidden text-[11px]"
+						role="group"
+						aria-label={m.deadline()}
+					>
+						{#each [['eta', m.eta()], ['due_date', m.dueDate()]] as [k, label]}
+							<button
+								type="button"
+								class="px-2 py-0.5 {dateField === k
+									? 'bg-primary-500 text-white'
+									: 'bg-surface-50-950 hover:bg-surface-100-900'}"
+								aria-pressed={dateField === k}
+								onclick={() => (dateField = k as typeof dateField)}>{label}</button
+							>
+						{/each}
+					</div>
+				</div>
+				<div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="deadline-label">
+					{#each DEADLINE_PRESETS as p (p.key)}
+						<button
+							type="button"
+							class="chip text-xs {activePreset === p.key
+								? 'preset-filled-primary-500'
+								: 'preset-outlined-surface-500'}"
+							aria-pressed={activePreset === p.key}
+							onclick={() => applyPreset(p.key)}
+						>
+							{#if p.key === 'overdue'}<i
+									class="fa-solid fa-triangle-exclamation"
+									aria-hidden="true"
+								></i>{/if}
+							{presetLabel(p.key)}
+						</button>
+					{/each}
+					<button
+						type="button"
+						class="chip text-xs {customWindow
+							? 'preset-filled-primary-500'
+							: 'preset-outlined-surface-500'}"
+						aria-pressed={customWindow}
+						onclick={() => (customWindow ? clearDateWindow() : (customWindow = true))}
+					>
+						<i class="fa-solid fa-sliders" aria-hidden="true"></i>{m.custom()}
+					</button>
+				</div>
+				{#if customWindow}
+					<div class="mt-2 flex items-center gap-1.5 text-sm">
+						<label class="sr-only" for="date-from">{m.fromMonths()}</label>
+						<input
+							id="date-from"
+							type="number"
+							class="input w-20 py-1"
+							placeholder={m.fromMonths()}
+							value={dateFromMonths ?? ''}
+							oninput={(e) => {
+								const v = (e.currentTarget as HTMLInputElement).value;
+								dateFromMonths = v === '' ? null : Number(v);
+							}}
+						/>
+						<span aria-hidden="true">→</span>
+						<label class="sr-only" for="date-to">{m.toMonths()}</label>
+						<input
+							id="date-to"
+							type="number"
+							class="input w-20 py-1"
+							placeholder={m.toMonths()}
+							value={dateToMonths ?? ''}
+							oninput={(e) => {
+								const v = (e.currentTarget as HTMLInputElement).value;
+								dateToMonths = v === '' ? null : Number(v);
+							}}
+						/>
+						<span class="text-xs text-surface-600-400">{m.monthsFromToday()}</span>
+					</div>
+				{/if}
+			</div>
+		</div>
+
+		{#if filtersActive && open}
+			<div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap gap-1.5">
+				{#each [...selectedFolders] as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-sitemap" aria-hidden="true"></i>{folderName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {folderName.get(id)}"
+							onclick={() => toggleFolder(id)}><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#each [...selectedLabels, ...selectedAuthors] as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid {selectedLabels.has(id) ? 'fa-tag' : 'fa-user'}" aria-hidden="true"
+						></i>{optionName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {optionName.get(id)}"
+							onclick={() =>
+								selectedLabels.has(id)
+									? (selectedLabels = toggleIn(selectedLabels, id))
+									: (selectedAuthors = toggleIn(selectedAuthors, id))}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#each selectedAudits as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-list-check" aria-hidden="true"></i>{optionName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {optionName.get(id)}"
+							onclick={() => (selectedAudits = toggleIn(selectedAudits, id))}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#if igFilter !== 'all'}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{igDefs.find(
+							(ig) => igKey(ig) === igFilter
+						)?.name ?? igFilter}
+						<button type="button" aria-label={m.remove()} onclick={() => setIG('all')}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+				{#if liveOnly}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>{liveStatusesLabel}
+						<button
+							type="button"
+							aria-label={m.remove()}
+							onclick={() => setParams({ statuses: null })}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+				{#if dateWindowActive}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-regular fa-calendar" aria-hidden="true"></i>{dateField === 'eta'
+							? m.eta()
+							: m.dueDate()} : {dateWindowLabel}
+						<button type="button" aria-label={m.remove()} onclick={clearDateWindow}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+			</div>
+		{/if}
+	{/snippet}
+
+	<div class="sticky z-30 h-0 my-0 pointer-events-none" style="top: {stickyTop - 8}px">
+		<div class="px-[17px] pt-[17px]">
+			<section
+				data-report-filters
+				bind:offsetHeight={filtersHeight}
+				bind:offsetWidth={filtersWidth}
+				style={$filtersOpen ? `max-height: calc(100vh - ${stickyTop + 24}px)` : ''}
+				class="pointer-events-auto rounded-lg border border-surface-200-800 bg-surface-50-950 shadow-sm {$filtersOpen
+					? 'p-3 shadow-lg max-md:overflow-y-auto'
+					: 'w-fit max-w-full px-3 h-[38px] flex items-center'}"
+			>
+				{@render filterBody($filtersOpen, () => ($filtersOpen = !$filtersOpen))}
+			</section>
+		</div>
+	</div>
+
 	<!-- Header card -->
 	<div class="card p-4 bg-surface-50-950">
-		<div class="flex items-start justify-between gap-4 flex-wrap">
-			<div>
-				<div class="text-xs uppercase tracking-wide text-surface-600-400">
-					{m.frameworkReport()}
-				</div>
-				<h1 class="text-xl font-semibold">{framework.name}</h1>
+		<h1 class="sr-only">{framework.name}</h1>
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div
+				class="shrink-0"
+				style="width: {closedFilters.width}px; height: {closedFilters.height}px"
+				aria-hidden="true"
+			></div>
+			<div class="flex flex-wrap gap-2 items-center min-w-0">
+				<button
+					type="button"
+					class="btn preset-filled-primary-500 text-sm"
+					onclick={exportXlsx}
+					disabled={exporting || filteredRows.length === 0}
+				>
+					<i class="fa-solid {exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'} mr-2"
+					></i>{m.exportReportXlsx()}
+				</button>
+				<a class="btn preset-outlined-surface-500 text-sm" href="/frameworks/{framework.id}"
+					>{m.backToFramework()}</a
+				>
+			</div>
+		</div>
+		<div class="mt-2">
+			<div class="min-w-0">
 				{#if campaign}
 					<a
 						href="/campaigns/{campaign.id}"
@@ -1641,361 +2033,10 @@
 					{formatDate(new Date(report.generated_at), true, getLocale())}
 				</div>
 			</div>
-			<div class="flex gap-2 items-center">
-				<button
-					type="button"
-					class="btn preset-filled-primary-500 text-sm"
-					onclick={exportXlsx}
-					disabled={exporting || filteredRows.length === 0}
-				>
-					<i class="fa-solid {exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'} mr-2"
-					></i>{m.exportReportXlsx()}
-				</button>
-				<a class="btn preset-outlined-surface-500 text-sm" href="/frameworks/{framework.id}"
-					>{m.backToFramework()}</a
-				>
-			</div>
 		</div>
+	</div>
 
-		<!-- Filters -->
-		<section class="mt-4 rounded-lg border border-surface-200-800 bg-surface-100-900/40 p-3">
-			<div class="flex items-center gap-2 {$filtersOpen ? 'mb-3' : ''}">
-				<h2 class="text-sm font-semibold">
-					<button
-						type="button"
-						class="flex items-center gap-2 hover:text-primary-600-400"
-						aria-expanded={$filtersOpen}
-						aria-controls="report-filters"
-						onclick={() => ($filtersOpen = !$filtersOpen)}
-					>
-						<i class="fa-solid fa-filter text-surface-600-400" aria-hidden="true"></i>
-						{m.filters()}
-						<i
-							class="fa-solid fa-chevron-{$filtersOpen ? 'up' : 'down'} text-xs text-surface-500"
-							aria-hidden="true"
-						></i>
-					</button>
-				</h2>
-				{#if filtersActive}
-					<span class="text-xs text-surface-600-400">
-						{m.auditsCount({ count: filteredAudits.length })}
-					</span>
-					<button
-						type="button"
-						class="ml-auto text-xs text-primary-600-400 hover:underline"
-						onclick={resetFilters}
-					>
-						<i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>{m.resetFilters()}
-					</button>
-				{/if}
-			</div>
-
-			<div
-				id="report-filters"
-				class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3"
-				hidden={!$filtersOpen}
-			>
-				<!-- Domains -->
-				<div class="relative" data-filter-menu="domains">
-					<span class="text-xs font-medium text-surface-600-400 block mb-1" id="domain-filter-label"
-						><i class="fa-solid fa-sitemap mr-1" aria-hidden="true"></i>{m.domains()}</span
-					>
-					<button
-						type="button"
-						class="w-full flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-sm text-left hover:border-primary-500"
-						aria-haspopup="true"
-						aria-expanded={openMenu === 'domains'}
-						aria-labelledby="domain-filter-label"
-						onclick={() => (openMenu = openMenu === 'domains' ? null : 'domains')}
-					>
-						<span class="truncate">
-							{selectedFolders.size === 0
-								? m.allDomains()
-								: selectedFolders.size === 1
-									? folderName.get([...selectedFolders][0])
-									: m.domainsSelected({ count: selectedFolders.size })}
-						</span>
-						<i class="fa-solid fa-chevron-down text-xs text-surface-500" aria-hidden="true"></i>
-					</button>
-					{#if openMenu === 'domains'}
-						<div
-							class="absolute z-30 mt-1 w-full min-w-72 rounded-lg border border-surface-300-700 bg-surface-50-950 shadow-xl"
-							role="dialog"
-							aria-labelledby="domain-filter-label"
-							tabindex="-1"
-							onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
-						>
-							<div class="p-2 border-b border-surface-200-800">
-								<input
-									type="search"
-									class="input w-full py-1 text-sm"
-									placeholder={m.searchDomains()}
-									aria-label={m.searchDomains()}
-									bind:value={domainQuery}
-								/>
-							</div>
-							<ul class="max-h-72 overflow-auto p-1">
-								{#each visibleFolderNodes as node (node.id)}
-									{@const covered = coveredByParent(node)}
-									<li>
-										<label
-											class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900 {covered
-												? 'text-surface-500'
-												: ''}"
-											style="padding-left:{0.5 + node.depth * 1.1}rem"
-										>
-											<input
-												type="checkbox"
-												class="checkbox"
-												checked={selectedFolders.has(node.id) || covered}
-												disabled={covered}
-												onchange={() => toggleFolder(node.id)}
-											/>
-											<span class="truncate" title={node.path}>{node.name}</span>
-										</label>
-									</li>
-								{:else}
-									<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
-								{/each}
-							</ul>
-							{#if selectedFolders.size > 0}
-								<div class="p-2 border-t border-surface-200-800 text-right">
-									<button
-										type="button"
-										class="text-xs text-primary-600-400 hover:underline"
-										onclick={() => (selectedFolders = new Set())}>{m.allDomains()}</button
-									>
-								</div>
-							{/if}
-						</div>
-					{/if}
-				</div>
-
-				{@render optionFilter(
-					'labels',
-					m.labels(),
-					'fa-solid fa-tag',
-					labelOptions,
-					selectedLabels,
-					(id) => (selectedLabels = toggleIn(selectedLabels, id)),
-					() => (selectedLabels = new Set())
-				)}
-				{@render optionFilter(
-					'authors',
-					m.authors(),
-					'fa-solid fa-user',
-					authorOptions,
-					selectedAuthors,
-					(id) => (selectedAuthors = toggleIn(selectedAuthors, id)),
-					() => (selectedAuthors = new Set())
-				)}
-				{@render optionFilter(
-					'audits',
-					m.complianceAssessments(),
-					'fa-solid fa-list-check',
-					auditOptions,
-					selectedAudits,
-					(id) => (selectedAudits = toggleIn(selectedAudits, id)),
-					() => (selectedAudits = new Set())
-				)}
-
-				<!-- Implementation group -->
-				<div>
-					<label class="text-xs font-medium text-surface-600-400 block mb-1" for="ig-filter"
-						><i class="fa-solid fa-layer-group mr-1" aria-hidden="true"
-						></i>{m.implementationGroup()}</label
-					>
-					<select
-						id="ig-filter"
-						value={igFilter}
-						onchange={onIGChange}
-						disabled={igDefs.length === 0}
-						class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
-					>
-						<option value="all">{m.allGroupsHonorCASelection()}</option>
-						{#each igDefs as ig}
-							{@const key = igKey(ig)}
-							{#if key}
-								<option value={key}>{ig.name} ({key})</option>
-							{/if}
-						{/each}
-					</select>
-				</div>
-
-				<!-- Audit status: every status by default, or live ones only -->
-				<div>
-					<label class="text-xs font-medium text-surface-600-400 block mb-1" for="status-filter"
-						><i class="fa-solid fa-circle-half-stroke mr-1" aria-hidden="true"
-						></i>{m.status()}</label
-					>
-					<select
-						id="status-filter"
-						value={liveOnly ? 'live' : 'all'}
-						onchange={(e) => setParams({ statuses: e.currentTarget.value })}
-						class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
-					>
-						<option value="all">{m.allButDeprecated()}</option>
-						<option value="live">{liveStatusesLabel}</option>
-					</select>
-				</div>
-
-				<!-- Deadline window -->
-				<div class="md:col-span-2 xl:col-span-6">
-					<div class="flex items-center gap-2 mb-1">
-						<span class="text-xs font-medium text-surface-600-400" id="deadline-label"
-							><i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{m.deadline()}</span
-						>
-						<div
-							class="inline-flex rounded-md border border-surface-300-700 overflow-hidden text-[11px]"
-							role="group"
-							aria-label={m.deadline()}
-						>
-							{#each [['eta', m.eta()], ['due_date', m.dueDate()]] as [k, label]}
-								<button
-									type="button"
-									class="px-2 py-0.5 {dateField === k
-										? 'bg-primary-500 text-white'
-										: 'bg-surface-50-950 hover:bg-surface-100-900'}"
-									aria-pressed={dateField === k}
-									onclick={() => (dateField = k as typeof dateField)}>{label}</button
-								>
-							{/each}
-						</div>
-					</div>
-					<div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="deadline-label">
-						{#each DEADLINE_PRESETS as p (p.key)}
-							<button
-								type="button"
-								class="chip text-xs {activePreset === p.key
-									? 'preset-filled-primary-500'
-									: 'preset-outlined-surface-500'}"
-								aria-pressed={activePreset === p.key}
-								onclick={() => applyPreset(p.key)}
-							>
-								{#if p.key === 'overdue'}<i
-										class="fa-solid fa-triangle-exclamation"
-										aria-hidden="true"
-									></i>{/if}
-								{presetLabel(p.key)}
-							</button>
-						{/each}
-						<button
-							type="button"
-							class="chip text-xs {customWindow
-								? 'preset-filled-primary-500'
-								: 'preset-outlined-surface-500'}"
-							aria-pressed={customWindow}
-							onclick={() => (customWindow ? clearDateWindow() : (customWindow = true))}
-						>
-							<i class="fa-solid fa-sliders" aria-hidden="true"></i>{m.custom()}
-						</button>
-					</div>
-					{#if customWindow}
-						<div class="mt-2 flex items-center gap-1.5 text-sm">
-							<label class="sr-only" for="date-from">{m.fromMonths()}</label>
-							<input
-								id="date-from"
-								type="number"
-								class="input w-20 py-1"
-								placeholder={m.fromMonths()}
-								value={dateFromMonths ?? ''}
-								oninput={(e) => {
-									const v = (e.currentTarget as HTMLInputElement).value;
-									dateFromMonths = v === '' ? null : Number(v);
-								}}
-							/>
-							<span aria-hidden="true">→</span>
-							<label class="sr-only" for="date-to">{m.toMonths()}</label>
-							<input
-								id="date-to"
-								type="number"
-								class="input w-20 py-1"
-								placeholder={m.toMonths()}
-								value={dateToMonths ?? ''}
-								oninput={(e) => {
-									const v = (e.currentTarget as HTMLInputElement).value;
-									dateToMonths = v === '' ? null : Number(v);
-								}}
-							/>
-							<span class="text-xs text-surface-600-400">{m.monthsFromToday()}</span>
-						</div>
-					{/if}
-				</div>
-			</div>
-
-			{#if filtersActive}
-				<div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap gap-1.5">
-					{#each [...selectedFolders] as id (id)}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-sitemap" aria-hidden="true"></i>{folderName.get(id)}
-							<button
-								type="button"
-								aria-label="{m.remove()} {folderName.get(id)}"
-								onclick={() => toggleFolder(id)}><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/each}
-					{#each [...selectedLabels, ...selectedAuthors] as id (id)}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid {selectedLabels.has(id) ? 'fa-tag' : 'fa-user'}" aria-hidden="true"
-							></i>{optionName.get(id)}
-							<button
-								type="button"
-								aria-label="{m.remove()} {optionName.get(id)}"
-								onclick={() =>
-									selectedLabels.has(id)
-										? (selectedLabels = toggleIn(selectedLabels, id))
-										: (selectedAuthors = toggleIn(selectedAuthors, id))}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/each}
-					{#each selectedAudits as id (id)}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-list-check" aria-hidden="true"></i>{optionName.get(id)}
-							<button
-								type="button"
-								aria-label="{m.remove()} {optionName.get(id)}"
-								onclick={() => (selectedAudits = toggleIn(selectedAudits, id))}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/each}
-					{#if igFilter !== 'all'}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{igDefs.find(
-								(ig) => igKey(ig) === igFilter
-							)?.name ?? igFilter}
-							<button type="button" aria-label={m.remove()} onclick={() => setIG('all')}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-					{#if liveOnly}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>{liveStatusesLabel}
-							<button
-								type="button"
-								aria-label={m.remove()}
-								onclick={() => setParams({ statuses: null })}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-					{#if dateWindowActive}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-regular fa-calendar" aria-hidden="true"></i>{dateField === 'eta'
-								? m.eta()
-								: m.dueDate()} : {dateWindowLabel}
-							<button type="button" aria-label={m.remove()} onclick={clearDateWindow}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-				</div>
-			{/if}
-		</section>
-
+	<div class="card p-4 bg-surface-50-950">
 		<!-- KPI row -->
 		{#snippet scoreTile(label: string, value: number | null)}
 			<div class="rounded border p-3">
@@ -2856,7 +2897,9 @@
 					<tr>
 						<th class="px-3 py-2 min-w-48">{m.assessment()}</th>
 						<th class="px-3 py-2 w-28">{m.status()}</th>
-						<th class="px-3 py-2 w-24 text-right">{m.progress()}</th>
+						<th class="px-3 py-2 w-24 text-right" title={m.auditProgressTooltip()}
+							>{m.progress()}</th
+						>
 						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
 						{#if showCompliance}
 							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"

@@ -1484,6 +1484,8 @@
 	"notApplicableScore": "Vous ne pouvez pas scorer si l'évaluation des exigences n'est pas applicable",
 	"maturity": "Maturité",
 	"progress": "Progression",
+	"auditProgressTooltip": "Progression de l'audit complet, indépendante des filtres du rapport",
+	"progressWholeAudit": "Progression (audit complet)",
 	"back": "Retour",
 	"backToTable": "Retour au tableau",
 	"backToWorkshop": "Retour à l'étude EBIOS RM / écosystème",
