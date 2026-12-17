@@ -1273,6 +1273,7 @@ def _read_scores(frame: pd.DataFrame) -> pd.DataFrame:
     if unscored.any():
         if "compliance_result" not in frame:
             frame["compliance_result"] = None
+        frame["compliance_result"] = frame["compliance_result"].astype(object)
         blank = frame["compliance_result"].isna()
         frame.loc[unscored & blank, "compliance_result"] = "not_applicable"
     return frame

@@ -5820,6 +5820,14 @@ class LoadFileView(APIView):
                             requirement_data.update(
                                 {"score": impl_score, "is_scored": True}
                             )
+                            if (
+                                compliance_result in (None, "")
+                                and requirement_assessment.result
+                                == RequirementAssessment.Result.NOT_APPLICABLE
+                            ):
+                                requirement_data["result"] = (
+                                    RequirementAssessment.Result.NOT_ASSESSED
+                                )
                         # is_scored follows the implementation score alone: a
                         # documentation score does not make a requirement scored.
                         enable_doc_score = doc_score not in (None, "")

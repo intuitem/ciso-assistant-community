@@ -563,3 +563,89 @@ class TestCampaignAnswers:
             compliance_assessment__name="Scores", requirement__ref_id="A.5.1"
         )
         assert (ra.score, ra.result) == expected
+
+    @pytest.mark.parametrize(
+        "result, levels, expected",
+        [
+            ("not_assessed", ["N/A", "4"], (4, "not_assessed")),
+            ("not_applicable", ["4"], (4, "not_assessed")),
+            ("compliant", ["4"], (4, "compliant")),
+            ("not_assessed", ["N/A"], (None, "not_applicable")),
+        ],
+    )
+    def test_score_clears_not_applicable(
+        self,
+        api_client,
+        domain_folder,
+        framework,
+        all_accessible,
+        result,
+        levels,
+        expected,
+    ):
+        _, audits = self._campaign(domain_folder, framework, "Paris")
+        ra = audits["Paris"].requirement_assessments.get(requirement__ref_id="A.5.1")
+        ra.result = result
+        ra.save()
+        self._run(
+            api_client,
+            domain_folder,
+            csv="code|level\n" + "".join(f"A.5.1|{level}\n" for level in levels),
+            columns={"code": "ref_id", "level": "score"},
+            target_id=str(audits["Paris"].id),
+        )
+        ra.refresh_from_db()
+        assert (ra.score, ra.result) == expected
+
+    def test_explicit_not_applicable_is_kept_with_a_score(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        _, audits = self._campaign(domain_folder, framework, "Paris")
+        self._run(
+            api_client,
+            domain_folder,
+            csv="code|result|level\nA.5.1|not_applicable|4\n",
+            columns={"code": "ref_id", "result": "compliance_result", "level": "score"},
+            target_id=str(audits["Paris"].id),
+        )
+        ra = audits["Paris"].requirement_assessments.get(requirement__ref_id="A.5.1")
+        assert (ra.score, ra.result) == (4, "not_applicable")
+
+    def test_empty_excel_result_column_with_a_na_score(
+        self, api_client, domain_folder, framework, all_accessible
+    ):
+        _, audits = self._campaign(domain_folder, framework, "Paris")
+        workbook = openpyxl.Workbook()
+        workbook.active.title = "Answers"
+        for row in (["code", "result", "level"], ["A.5.1", None, "N/A"]):
+            workbook.active.append(row)
+        content = io.BytesIO()
+        workbook.save(content)
+        step = {
+            "model_type": "ComplianceAssessment",
+            "options": {"target_id": str(audits["Paris"].id)},
+            "sheets": [
+                {
+                    "source": "Answers",
+                    "target": "Requirements",
+                    "header_row": 1,
+                    "columns": {
+                        "code": "ref_id",
+                        "result": "compliance_result",
+                        "level": "score",
+                    },
+                }
+            ],
+        }
+        resp = api_client.post(
+            IMPORT_URL,
+            {
+                "file": SimpleUploadedFile("answers.xlsx", content.getvalue()),
+                "mapping": json.dumps({"steps": [step]}),
+                "options": json.dumps({"folder_id": str(domain_folder.id)}),
+            },
+            format="multipart",
+        )
+        assert resp.status_code == 200
+        ra = audits["Paris"].requirement_assessments.get(requirement__ref_id="A.5.1")
+        assert ra.result == "not_applicable"
