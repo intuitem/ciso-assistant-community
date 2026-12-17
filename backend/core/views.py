@@ -5692,6 +5692,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             target_models = [RiskAssessment]
             if risk_assessment.risk_scenarios.exists():
                 target_models.append(RiskScenario)
+                check_folder_view_permission(
+                    request.user, risk_assessment.folder, RiskScenario
+                )
             check_folder_add_permission(request.user, folder, *target_models)
 
             duplicate_risk_assessment = RiskAssessment.objects.create(
@@ -5741,6 +5744,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                         duplicate_scenario,
                         duplicate_risk_assessment.folder,
                         field,
+                        request.user,
                     )
 
                 if duplicate_risk_assessment.folder in [risk_assessment.folder] + [
@@ -7664,7 +7668,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         )
         if data["duplicate_evidences"]:
             duplicate_related_objects(
-                applied_control, duplicate_applied_control, new_folder, "evidences"
+                applied_control,
+                duplicate_applied_control,
+                new_folder,
+                "evidences",
+                request.user,
             )
             duplicate_applied_control.save()
 
@@ -14727,7 +14735,11 @@ class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
         duplicate_objective.metrics.set(objective.metrics.all())
 
         return Response(
-            {"results": OrganisationObjectiveReadSerializer(duplicate_objective).data}
+            {
+                "results": self._mask_related_objects(
+                    OrganisationObjectiveReadSerializer(duplicate_objective)
+                )
+            }
         )
 
 
