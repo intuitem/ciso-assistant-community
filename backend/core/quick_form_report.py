@@ -55,6 +55,7 @@ def quick_form_response_context(response, user=None) -> dict:
     from core.cel_service import evaluate_quick_form
     from core.models import AnswerAttachment, Question
     from core.object_references import ReferenceError_, labels_for
+    from iam.models import RoleAssignment, User
 
     evaluation = evaluate_quick_form(response, persist=False)
     hidden = set(evaluation["hidden_pages"])
@@ -83,19 +84,33 @@ def quick_form_response_context(response, user=None) -> dict:
             references[ans.question.urn] = []
 
     own_questions = response.get_questions()
-    pages = []
-    for page in (
+    pages_qs = (
         response.get_pages()
         .prefetch_related(
             Prefetch("questions", queryset=own_questions.prefetch_related("choices"))
         )
         .order_by("order")
-    ):
+    )
+    # Resolve visibility across the whole response, not page by page: a child whose
+    # depends_on points at a question on another page must see that parent's answer
+    # (and its own visibility), exactly as evaluation does.
+    page_urns = []  # [(page, [question urns in order])]
+    all_questions = {}
+    for page in pages_qs:
         if page.urn in hidden:
             continue
-        questions = visible_questions(page.get_questions_translated() or {}, answers)
+        translated = page.get_questions_translated() or {}
+        page_urns.append((page, list(translated.keys())))
+        all_questions.update(translated)
+    visible = visible_questions(all_questions, answers)
+
+    pages = []
+    for page, urns in page_urns:
         rows = []
-        for urn, question in questions.items():
+        for urn in urns:
+            question = visible.get(urn)
+            if question is None:
+                continue
             qtype = question.get("type")
             if qtype == Question.Type.FILE:
                 display = ", ".join(file_names.get(urn, [])) or _MISSING
@@ -113,10 +128,22 @@ def quick_form_response_context(response, user=None) -> dict:
     created = getattr(response, "created_at", None)
     now = datetime.now(_tz.utc)
 
-    ctx = evaluation["context"]["response"]
-    score = ctx.get("score")
-    score_max = ctx.get("score_max")
+    # Public evaluated score: None until complete and rounded, not the raw context
+    # score (which ignores the completion gate and rounding).
+    score = evaluation["score"]
+    score_max = evaluation["context"]["response"].get("score_max")
     score_str = f"{score}/{score_max}" if score is not None and score_max else _MISSING
+
+    # The approver's email is another object: only show it to a reader who may view
+    # that user (a custom role can grant view on the response but not on users).
+    decided_by = response.decided_by
+    decided_by_label = _MISSING
+    if (
+        decided_by is not None
+        and user is not None
+        and decided_by.pk in RoleAssignment.get_viewable_object_ids(user, User)
+    ):
+        decided_by_label = decided_by.email
 
     return {
         "ref_id": response.ref_id or "",
@@ -127,7 +154,7 @@ def quick_form_response_context(response, user=None) -> dict:
         "resolution": response.get_resolution_display()
         if response.resolution
         else _MISSING,
-        "decided_by": response.decided_by.email if response.decided_by else _MISSING,
+        "decided_by": decided_by_label,
         "assignee": str(response.assignee) if response.assignee else _MISSING,
         "observation": response.observation or _MISSING,
         "score": score_str,
