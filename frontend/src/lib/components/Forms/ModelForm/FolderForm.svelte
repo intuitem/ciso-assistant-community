@@ -5,7 +5,7 @@
 	import FileInput from '../FileInput.svelte';
 	import Checkbox from '../Checkbox.svelte';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
-	import FolderTreeSelect from '../FolderTreeSelect.svelte';
+	import EnterpriseFolderFields from '#enterprise/lib/components/Forms/EnterpriseFolderFields.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
@@ -29,11 +29,8 @@
 		model
 	}: Props = $props();
 
-	// (The `"default_role"` is an enterprise edition feature).
-	// We want to hide the `"default_role"` field `Select` for enclave folders.
-	let displayDefaultRoleSelect = $derived(object.content_type !== 'EN');
-
-	let isRootFolder = $derived(object.content_type === 'GL');
+	// In the enterprise edition, the root folder form only has a default role.
+	let onlyEnterpriseFields = $derived(IS_ENTERPRISE && object.content_type === 'GL');
 
 	onMount(() => {
 		const isEdit = Boolean(object?.id);
@@ -67,59 +64,26 @@
 		label={m.createMissingAssetClasses()}
 		helpText={m.createMissingAssetClassesHelpText()}
 	/>
-{:else if IS_ENTERPRISE && isRootFolder}
-	<AutocompleteSelect
-		{form}
-		translateOptions={false}
-		optionsEndpoint="roles?read_only=true"
-		field="default_role"
-		nullable={true}
-		cacheLock={cacheLocks['default_role']}
-		bind:cachedValue={formDataCache['default_role']}
-		label={m.defaultRole()}
-		helpText={m.defaultRoleHelpText()}
-	/>
 {:else}
-	<!-- The `Folder.parent_folder` edition is an enterprise edition feature. -->
-	{#if IS_ENTERPRISE}
-		<FolderTreeSelect
+	<EnterpriseFolderFields {form} {cacheLocks} {object} bind:formDataCache />
+	{#if !onlyEnterpriseFields}
+		<AutocompleteSelect
+			multiple
 			{form}
-			field="parent_folder"
-			optionsSelf={object}
-			cacheLock={cacheLocks['parent_folder']}
-			bind:cachedValue={formDataCache['parent_folder']}
-			label={m.parentDomain()}
+			createFromSelection={true}
+			optionsEndpoint="filtering-labels"
+			optionsLabelField="label"
+			field="filtering_labels"
+			helpText={m.labelsHelpText()}
+			label={m.labels()}
+			translateOptions={false}
+			allowUserOptions="append"
 		/>
-		{#if displayDefaultRoleSelect}
-			<AutocompleteSelect
-				{form}
-				translateOptions={false}
-				optionsEndpoint="roles?read_only=true"
-				field="default_role"
-				nullable={true}
-				cacheLock={cacheLocks['default_role']}
-				bind:cachedValue={formDataCache['default_role']}
-				label={m.defaultRole()}
-				helpText={m.defaultRoleHelpText()}
-			/>
-		{/if}
+		<Checkbox
+			{form}
+			field="create_iam_groups"
+			label={m.createIamGroups()}
+			helpText={m.whenEnabledIamGroupsAreCreatedAutomatically()}
+		/>
 	{/if}
-	<AutocompleteSelect
-		multiple
-		{form}
-		createFromSelection={true}
-		optionsEndpoint="filtering-labels"
-		optionsLabelField="label"
-		field="filtering_labels"
-		helpText={m.labelsHelpText()}
-		label={m.labels()}
-		translateOptions={false}
-		allowUserOptions="append"
-	/>
-	<Checkbox
-		{form}
-		field="create_iam_groups"
-		label={m.createIamGroups()}
-		helpText={m.whenEnabledIamGroupsAreCreatedAutomatically()}
-	/>
 {/if}

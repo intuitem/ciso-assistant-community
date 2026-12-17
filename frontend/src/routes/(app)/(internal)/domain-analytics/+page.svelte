@@ -1,13 +1,7 @@
 <script lang="ts">
-	import type { PageData } from './$types';
-	import TreeView from './TreeView.svelte';
-	interface Props {
-		data: PageData;
-	}
+	import Page from '#enterprise/routes/(app)/(internal)/domain-analytics/+page.svelte';
 
-	let { data }: Props = $props();
+	let props = $props();
 </script>
 
-<main class="bg-surface-50-950 card p-4">
-	<TreeView tree={data.data} />
-</main>
+<Page {...props} />

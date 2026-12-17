@@ -10,8 +10,8 @@
 
 	import SideBar from '#lib/components/SideBar/SideBar.svelte';
 	import Breadcrumbs from '#lib/components/Breadcrumbs/Breadcrumbs.svelte';
-	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import FocusModeSelector from '#lib/components/FocusMode/FocusModeSelector.svelte';
+	import LicenseBanner from '#enterprise/lib/components/License/LicenseBanner.svelte';
 	import {
 		pageTitle,
 		modelName,
@@ -25,8 +25,6 @@
 	import { page } from '$app/state';
 	import { refreshAll } from '$app/navigation';
 	import { m } from '#paraglide/messages.js';
-	import { getLocale } from '#paraglide/runtime.js';
-	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	import type { LayoutData, ActionData } from './$types';
@@ -138,14 +136,6 @@
 	// The client name (enterprise edition) replaces "CISO Assistant" in the browser tab title.
 	const clientSettings = $derived(page.data.clientSettings);
 
-	// License expiration banner (enterprise edition only).
-	const licenseStatus: Record<string, any> = $derived(data.licenseStatus);
-	const licenseAboutToExpire = $derived(
-		licenseStatus?.status === 'active' &&
-			(licenseStatus?.in_grace_period ||
-				licenseStatus?.days_left <= data.LICENSE_EXPIRATION_NOTIFY_DAYS)
-	);
-
 	// Initialize external link interceptor
 	$effect(() => {
 		if (browser) {
@@ -202,33 +192,11 @@
 
 		<!-- Sticky wrapper so the license banner stays on top of the app bar. -->
 		<div class="sticky top-0 z-50 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
-			{#if IS_ENTERPRISE}
-				{#if licenseStatus?.status === 'expired'}
-					<aside class="preset-tonal-warning text-center w-full items-center py-2">
-						{m.licenseExpiredMessage()}
-						{#if data.LICENSE_EXPIRATION_MESSAGE}
-							<MarkdownRenderer content={data.LICENSE_EXPIRATION_MESSAGE} class="text-center" />
-						{/if}
-					</aside>
-				{:else if licenseAboutToExpire}
-					<aside class="preset-tonal-warning text-center w-full items-center py-2">
-						{#if licenseStatus.in_grace_period}
-							{m.licenseGracePeriodMessage({
-								date: formatDateOrDateTime(licenseStatus.grace_period_end, getLocale()) ?? ''
-							})}
-						{:else if licenseStatus.days_left === 0}
-							{m.licenseExpiresToday()}
-						{:else if licenseStatus.days_left === 1}
-							{m.licenseExpiresTomorrow()}
-						{:else}
-							{m.licenseExpiresInDays({ days_left: licenseStatus.days_left })}
-						{/if}
-						{#if data.LICENSE_EXPIRATION_MESSAGE}
-							<MarkdownRenderer content={data.LICENSE_EXPIRATION_MESSAGE} class="text-center" />
-						{/if}
-					</aside>
-				{/if}
-			{/if}
+			<LicenseBanner
+				licenseStatus={data.licenseStatus}
+				notifyDays={data.LICENSE_EXPIRATION_NOTIFY_DAYS}
+				message={data.LICENSE_EXPIRATION_MESSAGE}
+			/>
 			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto pb-2 px-4">
 				<div class="flex items-start justify-between px-4">
 					<div>

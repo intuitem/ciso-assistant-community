@@ -86,6 +86,8 @@ services:
       - /tmp:rw,noexec,nosuid,nodev
     build:
       context: ../frontend
+      additional_contexts:
+        enterprise_frontend: ./frontend/src
       # DHI via the GHCR mirror; see frontend/Dockerfile for why not dhi.io
       args:
         IS_ENTERPRISE: "true"

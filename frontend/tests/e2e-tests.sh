@@ -190,6 +190,9 @@ build_frontend() {
 # rebuild and test the other edition's build.
 compute_frontend_hash() {
   local sources=("$APP_DIR"/frontend/{src,messages})
+  if [[ -n "$ENTERPRISE" ]]; then
+    sources+=("$APP_DIR"/enterprise/frontend/src)
+  fi
   # app.css and app.html go into the bundle too, so an edit to either has to invalidate it.
   # `find` walks in directory order, which is not stable here, so sort before the digest:
   # unsorted, the same tree hashed differently run to run and nothing was ever reused.

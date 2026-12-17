@@ -1,11 +1,7 @@
 <script lang="ts">
-	interface Props {
-		children?: import('svelte').Snippet;
-	}
+	import Layout from '#enterprise/routes/(app)/(internal)/insights/priority-review/+layout.svelte';
 
-	let { children }: Props = $props();
+	let props = $props();
 </script>
 
-<div class="card bg-surface-50-950 shadow-lg">
-	{@render children?.()}
-</div>
+<Layout {...props} />

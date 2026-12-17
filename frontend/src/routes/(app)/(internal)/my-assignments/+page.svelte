@@ -6,13 +6,7 @@
 	import ActivityTracker from '#lib/components/DataViz/ActivityTracker.svelte';
 	import LoadingSpinner from '#lib/components/utils/LoadingSpinner.svelte';
 	import { listViewFields } from '#lib/utils/table.js';
-	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
-	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
-	import { defaults } from 'sveltekit-superforms';
-	import { superForm } from 'sveltekit-superforms/client';
-	import { zod4 as zod } from 'sveltekit-superforms/adapters';
-	import { z } from 'zod';
-	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
+	import ActorFilter from '#enterprise/lib/components/MyAssignments/ActorFilter.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -24,33 +18,6 @@
 	};
 
 	let showEmptySections = $state(false);
-
-	// Check if user can use the filter (enterprise edition only, global admin or domain manager)
-	const canUseActorFilter = $derived(
-		IS_ENTERPRISE &&
-			(data.user?.is_admin ||
-				data.user?.user_groups?.some((g) => g.name === 'BI-UG-DMA' || g.name === 'BI-UG-ADM'))
-	);
-
-	// Filter mode state
-	type FilterMode = 'current_user' | 'filter';
-	let filterMode = $state<FilterMode>(data.filterActorIds?.length ? 'filter' : 'current_user');
-	let selectedActorIds = $state<string[]>(data.filterActorIds || []);
-	let selectedActorLabels = $state<string[]>(data.filterActorLabels || []);
-
-	// Create a form for the AutocompleteSelect using proper superForm initialization
-	const actorFilterSchema = z.object({
-		actor: z.array(z.string()).nullable()
-	});
-	const actorFormObj = superForm(
-		defaults({ actor: data.filterActorIds || [] }, zod(actorFilterSchema)),
-		{
-			SPA: true,
-			validators: zod(actorFilterSchema),
-			dataType: 'json'
-		}
-	);
-	const { form: actorFormData } = actorFormObj;
 
 	function buildMultiParam(key: string, values: string[]): string {
 		if (!values || values.length === 0) return '';
@@ -68,34 +35,8 @@
 	function toggleTeamAssignments() {
 		const params = new URLSearchParams();
 		params.set('include_teams', (!data.includeTeams).toString());
-		if (filterMode === 'filter' && selectedActorIds.length > 0) {
-			selectedActorIds.forEach((id) => params.append('actor', id));
-		}
+		data.filterActorIds.forEach((id) => params.append('actor', id));
 		goto(`/my-assignments?${params.toString()}`, { refreshAll: true });
-	}
-
-	function applyFilter() {
-		const params = new URLSearchParams();
-		params.set('include_teams', data.includeTeams.toString());
-		if (filterMode === 'filter' && selectedActorIds.length > 0) {
-			selectedActorIds.forEach((id) => params.append('actor', id));
-		}
-		goto(`/my-assignments?${params.toString()}`, { refreshAll: true });
-	}
-
-	function handleFilterModeChange(mode: FilterMode) {
-		filterMode = mode;
-		if (mode === 'current_user') {
-			selectedActorIds = [];
-			selectedActorLabels = [];
-			$actorFormData.actor = [];
-			// Apply immediately when switching back to current user
-			applyFilter();
-		}
-	}
-
-	function handleActorChange(value: string[] | null) {
-		selectedActorIds = value || [];
 	}
 </script>
 
@@ -103,9 +44,9 @@
 	<div class="flex flex-col gap-2">
 		<h2 class="text-xl font-semibold">
 			{m.myAssignments()}
-			{#if filterMode === 'filter' && selectedActorLabels.length > 0}
+			{#if data.filterActorLabels.length > 0}
 				<span class="text-base font-normal text-surface-600-400">
-					- {selectedActorLabels.join(', ')}
+					- {data.filterActorLabels.join(', ')}
 				</span>
 			{/if}
 		</h2>
@@ -130,72 +71,7 @@
 	</div>
 </div>
 
-{#if canUseActorFilter}
-	<div class="px-2 mb-4">
-		<Dropdown
-			header={m.filterScope()}
-			icon="fa-solid fa-filter"
-			style="bg-surface-50-950"
-			open={filterMode === 'filter'}
-		>
-			<div class="p-4 space-y-4">
-				<div class="flex gap-4">
-					<label class="flex items-center gap-2 cursor-pointer">
-						<input
-							type="radio"
-							name="filter_mode"
-							value="current_user"
-							checked={filterMode === 'current_user'}
-							onchange={() => handleFilterModeChange('current_user')}
-							class="radio"
-						/>
-						<span>{m.currentUser()}</span>
-					</label>
-					<label class="flex items-center gap-2 cursor-pointer">
-						<input
-							type="radio"
-							name="filter_mode"
-							value="filter"
-							checked={filterMode === 'filter'}
-							onchange={() => handleFilterModeChange('filter')}
-							class="radio"
-						/>
-						<span>{m.filterByActor()}</span>
-					</label>
-				</div>
-
-				{#if filterMode === 'filter'}
-					<div class="flex items-end gap-4">
-						<div class="flex-1">
-							<AutocompleteSelect
-								form={actorFormObj}
-								field="actor"
-								multiple
-								label={m.actor()}
-								optionsEndpoint="actors"
-								optionsLabelField="str"
-								optionsInfoFields={{
-									fields: [{ field: 'type', translate: true }],
-									position: 'prefix'
-								}}
-								onChange={handleActorChange}
-							/>
-						</div>
-						<button
-							type="button"
-							class="btn preset-filled-primary-500"
-							onclick={applyFilter}
-							disabled={selectedActorIds.length === 0}
-						>
-							<i class="fa-solid fa-check mr-2"></i>
-							{m.apply()}
-						</button>
-					</div>
-				{/if}
-			</div>
-		</Dropdown>
-	</div>
-{/if}
+<ActorFilter {data} />
 
 {#await data.stream.counts}
 	<div class="flex items-center justify-center p-8">

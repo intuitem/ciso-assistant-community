@@ -1,13 +1,7 @@
-<script>
-	/**
-	 * @typedef {Object} Props
-	 * @property {import('svelte').Snippet} [children]
-	 */
+<script lang="ts">
+	import Layout from '#enterprise/routes/(app)/(internal)/insights/timeline-view/+layout.svelte';
 
-	/** @type {Props} */
-	let { children } = $props();
+	let props = $props();
 </script>
 
-<div class="bg-surface-50-950">
-	{@render children?.()}
-</div>
+<Layout {...props} />

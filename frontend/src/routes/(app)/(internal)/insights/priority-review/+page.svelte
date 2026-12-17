@@ -1,11 +1,7 @@
 <script lang="ts">
-	import ImpactEffortMatrix from './ImpactEffortMatrix.svelte';
-	import type { PageData } from './$types';
-	interface Props {
-		data: PageData;
-	}
+	import Page from '#enterprise/routes/(app)/(internal)/insights/priority-review/+page.svelte';
 
-	let { data }: Props = $props();
+	let props = $props();
 </script>
 
-<ImpactEffortMatrix controls={data.controls} />
+<Page {...props} />

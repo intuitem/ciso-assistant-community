@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	// Fetched once and shared across all instances.
 	let auditedModelsPromise: Promise<Set<string>> | null = null;
 
 	function loadAuditedModels(fetchFn: typeof fetch): Promise<Set<string>> {
@@ -10,6 +11,7 @@
 				})
 				.then((names: string[]) => new Set(names))
 				.catch(() => {
+					// Don't cache transient failures: reset so the next mount retries.
 					auditedModelsPromise = null;
 					return new Set<string>();
 				});
@@ -29,9 +31,8 @@
 		type ModalSettings,
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
-	import AuditTrailModal from '#lib/components/AuditTrail/AuditTrailModal.svelte';
+	import AuditTrailModal from '#enterprise/lib/components/AuditTrail/AuditTrailModal.svelte';
 	import { isAccessAllowed } from '#lib/utils/access-control.js';
-	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 	import { onMount } from 'svelte';
 
 	interface Props {
@@ -48,19 +49,18 @@
 
 	let auditedModels: Set<string> = $state(new Set());
 	onMount(async () => {
-		// The audit trail is an enterprise edition feature.
-		if (!IS_ENTERPRISE) return;
 		auditedModels = await loadAuditedModels(fetch);
 	});
 
+	// Fail-closed: without a folderId the check is against no folder and the button stays
+	// hidden. The audit trail endpoint enforces the same folder-scoped check server-side.
 	const canViewAuditTrail = $derived(
 		isAccessAllowed(page.data?.user, 'view_object_audittrail', folderId)
 	);
 	const featureEnabled = $derived(page.data?.featureflags?.object_audit_trail !== false);
 
 	const enabled = $derived(
-		IS_ENTERPRISE &&
-			featureEnabled &&
+		featureEnabled &&
 			canViewAuditTrail &&
 			!!contentType &&
 			!!objectId &&

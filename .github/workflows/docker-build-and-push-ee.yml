@@ -90,6 +90,8 @@ jobs:
           file: ./frontend/Dockerfile
           build-args: |
             IS_ENTERPRISE=true
+          build-contexts: |
+            enterprise_frontend=./enterprise/frontend/src
           push: true
           tags: ghcr.io/intuitem/ciso-assistant-enterprise-frontend:${{ needs.prepare.outputs.version }}-${{ matrix.arch }}
           platforms: linux/${{ matrix.arch }}

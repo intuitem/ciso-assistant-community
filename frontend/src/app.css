@@ -11,6 +11,8 @@
 @import '@skeletonlabs/skeleton-svelte';
 
 @source './**/*.{html,js,svelte,ts}';
+/* Absent from community builds, which is fine: a missing source is ignored. */
+@source '../../enterprise/frontend/src/**/*.{svelte,ts}';
 
 @custom-variant dark (&:is(.dark, .dark *));
 

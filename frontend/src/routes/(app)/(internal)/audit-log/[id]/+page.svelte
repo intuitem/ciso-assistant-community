@@ -1,29 +1,7 @@
 <script lang="ts">
-	import RecursiveLogEntryChanges from './components/RecursiveLogEntryChanges.svelte';
-	import DetailView from '#lib/components/DetailView/DetailView.svelte';
-	import type { PageData } from './$types';
+	import Page from '#enterprise/routes/(app)/(internal)/audit-log/[id]/+page.svelte';
 
-	interface Props {
-		data: PageData;
-	}
-	let { data }: Props = $props();
-	const detailData = {
-		data: data.log,
-		model: { name: 'auditlog' }
-	};
+	let props = $props();
 </script>
 
-<main class="flex flex-col space-y-4">
-	<DetailView
-		data={detailData}
-		fields={['actor', 'action', 'object_repr', 'timestamp', 'folder', 'remote_addr']}
-	/>
-
-	{#if Object.keys(data.log.changes ?? {}).length > 0}
-		<div class="card shadow-lg bg-surface-50-950 p-4">
-			<div class="flex w-full">
-				<RecursiveLogEntryChanges log={data.log} />
-			</div>
-		</div>
-	{/if}
-</main>
+<Page {...props} />

@@ -2,13 +2,14 @@ import { configDefaults, coverageConfigDefaults, defineConfig } from 'vitest/con
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import path from 'path';
+import { enterprise } from './plugins/vite/enterprise.ts';
 
 // Only tests that render a component need Svelte's browser build; the rest
 // keep the default resolution they have always run with.
 const COMPONENT_TESTS = 'src/**/*.svelte.test.ts';
 
 export default defineConfig({
-	plugins: [svelte({ hot: !process.env.VITEST })],
+	plugins: [enterprise(), svelte({ hot: !process.env.VITEST })],
 	test: {
 		globals: true,
 		environment: 'jsdom',

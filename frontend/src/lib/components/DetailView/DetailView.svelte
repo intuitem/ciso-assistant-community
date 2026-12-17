@@ -36,7 +36,7 @@
 		hasPermissionAnywhere,
 		resolveObjectDomain
 	} from '#lib/utils/access-control.js';
-	import AuditTrailButton from '#lib/components/AuditTrail/AuditTrailButton.svelte';
+	import AuditTrailButton from '#enterprise/lib/components/AuditTrail/AuditTrailButton.svelte';
 	import {
 		getModalStore,
 		type ModalComponent,

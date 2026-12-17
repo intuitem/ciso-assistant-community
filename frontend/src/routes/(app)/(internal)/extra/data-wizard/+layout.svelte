@@ -1,11 +1,7 @@
 <script lang="ts">
-	interface Props {
-		children?: import('svelte').Snippet;
-	}
+	import Layout from '#enterprise/routes/(app)/(internal)/extra/data-wizard/+layout.svelte';
 
-	let { children }: Props = $props();
+	let props = $props();
 </script>
 
-<div class="flex flex-col space-y-4">
-	{@render children?.()}
-</div>
+<Layout {...props} />

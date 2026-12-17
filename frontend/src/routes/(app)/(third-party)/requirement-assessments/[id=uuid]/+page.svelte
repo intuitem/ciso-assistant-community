@@ -23,7 +23,7 @@
 	import type { PageData } from '../[id=uuid]/$types';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import MappingInferenceView from '#lib/components/ComplianceAssessment/MappingInferenceView.svelte';
-	import AuditTrailButton from '#lib/components/AuditTrail/AuditTrailButton.svelte';
+	import AuditTrailButton from '#enterprise/lib/components/AuditTrail/AuditTrailButton.svelte';
 	import ObjectValidationFlows from '#lib/components/ValidationFlows/ObjectValidationFlows.svelte';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
