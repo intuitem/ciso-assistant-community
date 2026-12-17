@@ -315,6 +315,36 @@ class TestAssignmentRights:
         assert response.json() == {"members": ["teamHasUserGroupsYouCannotManage"]}
         assert not team.members.exists()
 
+    def test_edit_does_not_write_back_a_leader_replaced_meanwhile(
+        self, domains, monkeypatch
+    ):
+        """An edit that does not touch the leader saves the team as it is now,
+        not as it was loaded: a leader replaced meanwhile must stay replaced."""
+        old_leader = User.objects.create_user(email="old@tests.com")
+        new_leader = User.objects.create_user(email="new@tests.com")
+        team = Team.objects.create(name="team", folder=domains["a"], leader=old_leader)
+        team.user_groups.add(domains["group_a"])
+        validate = TeamWriteSerializer.validate
+
+        def validate_then_another_request_replaces_the_leader(self, attrs):
+            attrs = validate(self, attrs)
+            Team.objects.filter(pk=team.pk).update(leader=new_leader)
+            return attrs
+
+        monkeypatch.setattr(
+            TeamWriteSerializer,
+            "validate",
+            validate_then_another_request_replaces_the_leader,
+        )
+        response = domains["manager"].patch(
+            _team_url(team), {"name": "renamed"}, format="json"
+        )
+
+        assert response.status_code == 200, response.json()
+        team.refresh_from_db()
+        assert (team.name, team.leader) == ("renamed", new_leader)
+        assert not _allowed(old_leader, domains["a"])
+
     def test_hidden_groups_survive_a_full_echo(self, domains):
         team = Team.objects.create(name="team", folder=domains["a"])
         team.user_groups.add(domains["group_a"], domains["group_c"])

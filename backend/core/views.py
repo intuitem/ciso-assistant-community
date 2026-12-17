@@ -9912,7 +9912,16 @@ class TeamViewSet(BaseModelViewSet):
 
     def perform_update(self, serializer):
         with transaction.atomic():
-            Team.objects.select_for_update().filter(pk=serializer.instance.pk).first()
+            # Save the row as it is under the lock, not as the request loaded
+            # it: that copy would write back a leader replaced since.
+            team = (
+                Team.objects.select_for_update()
+                .filter(pk=serializer.instance.pk)
+                .first()
+            )
+            if team is None:
+                raise NotFound()
+            serializer.instance = team
             serializer.enforce_group_rights(serializer.validated_data)
             return super().perform_update(serializer)
 
