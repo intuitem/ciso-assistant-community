@@ -14,6 +14,16 @@ In CISO Assistant, **domains are the primary mechanism for restricting access**.
 
 Keep in mind that custom roles increase IAM complexity and make access reviews more difficult. In most cases, the default roles are sufficient.
 
+## Audit access: respondent or auditor view
+
+A role with **View audit** but without **See all requirements (auditor view)** gives its holders the respondent view, even when they are internal users. In the domains where the role applies, they:
+
+- see only the audits and requirements assigned to them, with the fields each audit shows to respondents
+- don't see evidence and tasks linked only to requirements assigned to other people
+- don't see comments on findings, including the ones they post themselves
+
+For a role meant to review or manage audits, select both permissions. See [IAM model](iam-model.md) for how the two fit together.
+
 ## [Custom roles for CISO Assistant](https://app.guidde.com/playbooks/7f23K23PveNou6UuXdYRFe)
 
 {% embed url="https://app.guidde.com/share/playbooks/7f23K23PveNou6UuXdYRFe" %}
