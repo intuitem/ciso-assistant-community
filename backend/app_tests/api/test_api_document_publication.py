@@ -204,10 +204,27 @@ def test_changes_made_during_a_sync_are_kept(
         PublicDocument.objects.update(access_mode="approval")
         return render(*args)
 
+    copy = PublicDocument.objects.get()
+    tile = {
+        "kind": "certificationDocument",
+        "target": {"dest": "document", "token": copy.token},
+    }
+    Portal.objects.create(
+        name="Trust",
+        is_public=True,
+        status="published",
+        content={"sections": [{"items": [tile]}]},
+    )
+
+    def download():
+        return APIClient().get(f"/api/public/documents/{copy.token}/").status_code
+
+    assert download() == 200
     monkeypatch.setattr(publication, "_public_file", restrict_meanwhile)
     assert sync(authenticated_client, pk, 2).status_code == 200
-    copy = PublicDocument.objects.get()
+    copy.refresh_from_db()
     assert copy.access_mode == "approval" and copy.source_version == 2
+    assert download() == 404
 
     release(document, 3)
 
@@ -219,6 +236,15 @@ def test_changes_made_during_a_sync_are_kept(
     assert sync(authenticated_client, pk, 3).status_code == 400
     copy.refresh_from_db()
     assert copy.source_version == 2
+
+    def detach_meanwhile(*args):
+        PublicDocument.objects.update(source_document=None, source_version=None)
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", detach_meanwhile)
+    assert sync(authenticated_client, pk, 4).status_code == 400
+    copy.refresh_from_db()
+    assert copy.source_version is None
 
 
 def test_uploaded_file_is_copied(authenticated_client, document):

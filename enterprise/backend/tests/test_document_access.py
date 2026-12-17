@@ -260,6 +260,13 @@ def test_restriction_made_during_a_submission_applies(portal, sent):
     assert DocumentAccessRequest.objects.get().status == "pending"
     assert not any(LINK.search(e[1]) for e in sent)
 
+    # Taken offline meanwhile: `portal` is the copy loaded before.
+    PublicDocument.objects.update(access_mode="request")
+    DocumentAccessRequest.objects.all().delete()
+    Portal.objects.update(status="draft")
+    access.submit(portal, [doc], visitor, "en", access.digest(portal.access_terms))
+    assert not DocumentAccessRequest.objects.exists()
+
 
 def test_revoking_reaches_the_other_portals_one_can_manage(admin_client, portal, sent):
     doc = make_document("request")

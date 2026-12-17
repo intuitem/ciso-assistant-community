@@ -499,6 +499,11 @@ class PortalViewSet(CustomPortalsViewSet):
         )
 
 
+def _lock(row):
+    """Read `row` again under a lock: saving it must not undo someone else's change."""
+    row.refresh_from_db(from_queryset=type(row).objects.select_for_update())
+
+
 class PublicDocumentViewSet(CustomPortalsViewSet):
     model = PublicDocument
     serializers_module = "portals.serializers"
@@ -522,6 +527,11 @@ class PublicDocumentViewSet(CustomPortalsViewSet):
 
     def get_queryset(self):
         return super().get_queryset().select_related("source_document__container")
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        _lock(serializer.instance)
+        return super().perform_update(serializer)
 
     def _publish(self, public_document, document_id, version):
         """Copy the version the author reviewed into `public_document`, new or not."""
@@ -589,23 +599,17 @@ class PublicDocumentViewSet(CustomPortalsViewSet):
 
 def _apply_snapshot_sync(snapshot):
     """Pull the source audit into the snapshot's captured fields and stamp synced_at."""
-    with transaction.atomic():
-        snapshot.refresh_from_db(
-            from_queryset=FrameworkSnapshot.objects.select_for_update()
-        )
-        if snapshot.source_audit is None:
-            return False
-        payload = compute_snapshot(
-            snapshot.source_audit, snapshot.implementation_groups
-        )
-        snapshot.framework_name = payload["framework_name"]
-        snapshot.framework_ref_id = payload["framework_ref_id"]
-        snapshot.framework_version = payload["framework_version"]
-        snapshot.summary = payload["summary"]
-        snapshot.content = payload["content"]
-        snapshot.control_ids = payload["control_ids"]
-        snapshot.synced_at = timezone.now()
-        snapshot.save()
+    if snapshot.source_audit is None:
+        return False
+    payload = compute_snapshot(snapshot.source_audit, snapshot.implementation_groups)
+    snapshot.framework_name = payload["framework_name"]
+    snapshot.framework_ref_id = payload["framework_ref_id"]
+    snapshot.framework_version = payload["framework_version"]
+    snapshot.summary = payload["summary"]
+    snapshot.content = payload["content"]
+    snapshot.control_ids = payload["control_ids"]
+    snapshot.synced_at = timezone.now()
+    snapshot.save()
     return True
 
 
@@ -621,8 +625,10 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
         snapshot = serializer.save()
         _apply_snapshot_sync(snapshot)
 
+    @transaction.atomic
     def perform_update(self, serializer):
         old, new = serializer.instance, serializer.validated_data
+        _lock(old)
         audit = new.get("source_audit", old.source_audit)
         groups = new.get("implementation_groups", old.implementation_groups)
         regrouped = set(groups or []) != set(old.implementation_groups or [])
@@ -636,10 +642,9 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
                 raise PermissionDenied(
                     "You do not have permission to read the source audit."
                 )
-        with transaction.atomic():
-            snapshot = super().perform_update(serializer)
-            if outdated:
-                _apply_snapshot_sync(snapshot)
+        snapshot = super().perform_update(serializer)
+        if outdated:
+            _apply_snapshot_sync(snapshot)
         return snapshot
 
     @action(detail=False, methods=["post"])
@@ -661,9 +666,11 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
         )
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def sync(self, request, pk=None):
         """Manual re-pull: recompute from the (possibly changed) source audit."""
         snapshot = self.get_object()
+        _lock(snapshot)
         if not RoleAssignment.is_access_allowed(
             user=request.user,
             perm=Permission.objects.get(codename="change_frameworksnapshot"),

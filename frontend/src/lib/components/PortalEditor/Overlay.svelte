@@ -7,33 +7,32 @@
 		children
 	}: { onclose: () => void; width?: string; children: Snippet } = $props();
 
-	const focusFirstField = (node: HTMLElement) => {
+	const openModal = (dialog: HTMLDialogElement) => {
 		const opener = document.activeElement as HTMLElement | null;
-		(node.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea') ?? node).focus();
-		return { destroy: () => opener?.focus() };
+		dialog.showModal();
+		dialog.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea')?.focus();
+		return {
+			destroy: () => {
+				dialog.close();
+				opener?.focus();
+			}
+		};
 	};
 </script>
 
-<svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape') onclose();
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
+	use:openModal
+	oncancel={(e) => {
+		e.preventDefault();
+		onclose();
 	}}
-/>
-
-<div
-	class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-	role="presentation"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) onclose();
 	}}
+	class="m-auto w-[calc(100%-2rem)] {width} overflow-visible rounded-2xl bg-surface-50-950 text-inherit shadow-xl backdrop:bg-black/40"
 >
-	<div
-		use:focusFirstField
-		role="dialog"
-		aria-modal="true"
-		tabindex="-1"
-		class="w-full {width} rounded-2xl bg-surface-50-950 p-6 shadow-xl space-y-4 focus:outline-none"
-	>
+	<div class="space-y-4 p-6">
 		{@render children()}
 	</div>
-</div>
+</dialog>

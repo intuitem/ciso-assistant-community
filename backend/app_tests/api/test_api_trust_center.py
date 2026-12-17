@@ -416,11 +416,50 @@ def test_changing_the_groups_changes_the_content(
     assert captured(snapshot) == ["basic"]
 
 
-def test_refreshing_keeps_requirements_hidden_meanwhile(snapshot):
-    FrameworkSnapshot.objects.update(show_requirements=False)
-    views._apply_snapshot_sync(snapshot)
+def test_edits_and_syncs_keep_what_changed_meanwhile(
+    authenticated_client, snapshot, monkeypatch
+):
+    """The other editor saves between the moment a row is loaded and the moment it is saved."""
+    url = f"/api/framework-snapshots/{snapshot.id}/"
+    document = PublicDocument.objects.create(
+        name="D",
+        folder=Folder.get_root_folder(),
+        file=ContentFile(b"x", name="d.pdf"),
+        access_mode="public",
+    )
+    lock = views._lock
+
+    def meanwhile(change):
+        def change_then_lock(row):
+            change()
+            lock(row)
+
+        monkeypatch.setattr(views, "_lock", change_then_lock)
+
+    meanwhile(lambda: FrameworkSnapshot.objects.update(show_requirements=False))
+    assert authenticated_client.post(f"{url}sync/").status_code == 200
     snapshot.refresh_from_db()
     assert snapshot.show_requirements is False
+
+    meanwhile(lambda: PublicDocument.objects.update(access_mode="approval"))
+    r = authenticated_client.patch(
+        f"/api/public-documents/{document.id}/", {"name": "New"}, format="json"
+    )
+    assert r.status_code == 200, r.content
+    document.refresh_from_db()
+    assert (document.name, document.access_mode) == ("New", "approval")
+
+    # The audit it now points to is the one that must be readable.
+    other = ComplianceAssessment.objects.create(
+        name="Other",
+        framework=snapshot.source_audit.framework,
+        folder=Folder.get_root_folder(),
+    )
+    monkeypatch.setattr(
+        views, "can_snapshot_audit", lambda user, audit: audit.pk != other.pk
+    )
+    meanwhile(lambda: FrameworkSnapshot.objects.update(source_audit=other))
+    assert authenticated_client.post(f"{url}sync/").status_code == 403
 
 
 def test_file_is_withdrawn_when_its_tile_becomes_a_link(portal, settings, tmp_path):

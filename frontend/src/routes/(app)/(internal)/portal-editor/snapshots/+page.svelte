@@ -69,11 +69,14 @@
 	// Start from the audit's own implementation groups: without them, the requirements it
 	// leaves out would show as not assessed. The audit list only carries their names.
 	let loadingGroups = $state(false);
-	async function preselectGroups(audit: string) {
-		loadingGroups = true;
+	let lastRequest = 0;
+	async function preselectGroups(audit: string | undefined) {
+		const request = ++lastRequest;
+		loadingGroups = !!audit;
+		if (!audit) return;
 		const res = await fetch(`/compliance-assessments/${audit}/object`).catch(() => null);
 		const source = res?.ok ? await res.json().catch(() => null) : null;
-		if ($createData.source_audit !== audit) return;
+		if (request !== lastRequest) return;
 		if (source) $createData.implementation_groups = source.selected_implementation_groups ?? [];
 		else {
 			$createData.source_audit = undefined as any;
@@ -88,8 +91,7 @@
 		if (cur !== lastAudit) {
 			lastAudit = cur;
 			$createData.implementation_groups = [];
-			if (cur) preselectGroups(cur);
-			else loadingGroups = false;
+			preselectGroups(cur);
 		}
 	});
 
@@ -117,6 +119,11 @@
 
 	const editIgOptions = $derived(
 		igOptionsFor((data.audits ?? []).find((x: any) => x.id === editing?.source_audit?.id))
+	);
+
+	const groupKey = (groups: any) => [...(groups ?? [])].sort().join();
+	const regrouped = $derived(
+		groupKey($editData.implementation_groups) !== groupKey(editing?.implementation_groups)
 	);
 
 	function openEdit(snap: any) {
@@ -378,7 +385,9 @@
 				</label>
 				<p class="mt-1 text-surface-600-400">{m.showRequirementsHelp()}</p>
 			</div>
-			<p class="text-xs text-surface-600-400">{m.snapshotEditResyncHelp()}</p>
+			{#if regrouped}
+				<p class="text-xs text-surface-600-400">{m.snapshotEditResyncHelp()}</p>
+			{/if}
 			<div class="flex justify-end gap-2">
 				<button type="button" onclick={() => (editing = null)} class="btn btn-sm {NEUTRAL}"
 					>{m.cancel()}</button

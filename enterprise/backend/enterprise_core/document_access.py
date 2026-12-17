@@ -119,7 +119,11 @@ def submit(portal, documents, visitor, language, terms_version):
         locked = PublicDocument.objects.select_for_update().in_bulk(
             [d.pk for d in documents]
         )
-        documents = [locked[d.pk] for d in documents if d.pk in locked]
+        documents = [
+            locked[d.pk]
+            for d in documents
+            if d.pk in locked and is_served(portal, locked[d.pk])
+        ]
         pending = set(
             DocumentAccessRequest.objects.filter(
                 portal=portal,
