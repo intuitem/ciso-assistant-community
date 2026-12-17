@@ -23,7 +23,7 @@ description: 'Référentiel d''exigences applicable aux prestataires de réponse
 
   Les onglets II901 et GHY de la trame s''évaluent avec les frameworks II 901 et Guide d''hygiène informatique
   ; l''onglet Examens reste hors de CISO Assistant. Les notes « Note intuitem » signalent les points de
-  contrôle de la trame qui semblent repris d''une autre exigence.
+  contrôle de la trame qui semblent repris d''une autre exigence ou s''écartent du référentiel.
 
 
   Source : https://cyber.gouv.fr/documents/867/PRIS_Referentiel-exigences_v3.3.pdf'
@@ -48,8 +48,9 @@ translations:
       transition note of 7 December 2026.
 
 
-      ANSSI has not published an English v3.3: unchanged requirements use its English v3.2 text, new and
-      amended ones are translated by intuitem. The French text prevails.
+      ANSSI has not published an English v3.3: unchanged requirements use its English v3.2 text, corrected
+      where it departs from the French; new and amended ones are translated by intuitem. The French text
+      prevails.
 
 
       Assessors: ET - RESEAU (network analysis technical expert), ET - SYSTEME (system analysis), ET -
@@ -60,7 +61,7 @@ translations:
 
       The II901 and GHY tabs of the grid are assessed with the II 901 and hygiene guide frameworks; the
       Examens tab stays outside CISO Assistant. "Note intuitem" lines flag grid checks that seem copied
-      from another requirement.
+      from another requirement or depart from the requirements baseline.
 
 
       Source: https://cyber.gouv.fr/documents/867/PRIS_Referentiel-exigences_v3.3.pdf'
@@ -91,7 +92,7 @@ objects:
 
       Les onglets II901 et GHY de la trame s''évaluent avec les frameworks II 901 et Guide d''hygiène
       informatique ; l''onglet Examens reste hors de CISO Assistant. Les notes « Note intuitem » signalent
-      les points de contrôle de la trame qui semblent repris d''une autre exigence.
+      les points de contrôle de la trame qui semblent repris d''une autre exigence ou s''écartent du référentiel.
 
 
       Source : https://cyber.gouv.fr/documents/867/PRIS_Referentiel-exigences_v3.3.pdf'
@@ -111,8 +112,9 @@ objects:
           transition note of 7 December 2026.
 
 
-          ANSSI has not published an English v3.3: unchanged requirements use its English v3.2 text, new
-          and amended ones are translated by intuitem. The French text prevails.
+          ANSSI has not published an English v3.3: unchanged requirements use its English v3.2 text, corrected
+          where it departs from the French; new and amended ones are translated by intuitem. The French
+          text prevails.
 
 
           Assessors: ET - RESEAU (network analysis technical expert), ET - SYSTEME (system analysis),
@@ -124,7 +126,7 @@ objects:
 
           The II901 and GHY tabs of the grid are assessed with the II 901 and hygiene guide frameworks;
           the Examens tab stays outside CISO Assistant. "Note intuitem" lines flag grid checks that seem
-          copied from another requirement.
+          copied from another requirement or depart from the requirements baseline.
 
 
           Source: https://cyber.gouv.fr/documents/867/PRIS_Referentiel-exigences_v3.3.pdf'
@@ -1929,7 +1931,8 @@ objects:
 
 
         Note intuitem : dans CISO Assistant, évaluer le SI Diffusion Restreinte avec le framework « II
-        n° 901/SGDSN/ANSSI », groupe SI Diffusion Restreinte.'
+        n° 901/SGDSN/ANSSI », groupe « SI Diffusion Restreinte (entité hors PSSIE) » ou, pour une administration
+        de l''État, « SI Diffusion Restreinte (administration de l''État) ».'
       implementation_groups:
       - REC-E
       - INV-E
@@ -4474,6 +4477,9 @@ objects:
         • t) être validée par le correspondant de la prestation au sein du commanditaire et par le responsable
         d’équipe et à chaque mise à jour durant la prestation.
 
+        Note intuitem : le rappel du h) omet les gestionnaires de crise et les pilotes de remédiation,
+        que VI.4.2.h vise aussi, le cas échéant.
+
 
         V02 – Évaluateur(s) : ET - ORGA&PHY – Applicabilité
 
@@ -4554,7 +4560,10 @@ objects:
         commanditaire ;
 
         • t) être validée par le correspondant de la prestation au sein du commanditaire et par le responsable
-        d’équipe et à chaque mise à jour durant la prestation.'
+        d’équipe et à chaque mise à jour durant la prestation.
+
+        Note intuitem : le rappel du h) omet les gestionnaires de crise et les pilotes de remédiation,
+        que VI.4.2.h vise aussi, le cas échéant.'
       implementation_groups:
       - REC-S
       - REC-E
@@ -6483,7 +6492,7 @@ objects:
       translations:
         en:
           description: The project outline must be validated by the client's contact person and by the
-            team leader, and updated each time during the service.
+            team leader, and again at each update during the service.
     - urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.3
       assessable: false
       depth: 3
@@ -7804,15 +7813,19 @@ objects:
         \ afin de réaliser :\n  i. une analyse du code malveillant à l’aide d’une plateforme en ligne\
         \ d’analyse de fichiers suspects ;\n  ii. une analyse statique et dynamique du code malveillant\
         \ ;\n  iii. une rétroconception du code malveillant.\nPrécision(s) :\n• Un travail conjoint entre\
-        \ les experts technique et l'expert technique architecture pourrait être nécessaire.\n\nV03 –\
-        \ Évaluateur(s) : ET - CODE – Applicabilité\n• Le centre d'évaluation doit vérifier par échantillonnage\
-        \ des prestations que le prestataire a été capable de réaliser :\n  i. une analyse du code malveillant\
-        \ à l’aide d’une plateforme en ligne d’analyse de fichiers suspects ;\n  ii. une analyse statique\
-        \ et dynamique du code malveillant ;\n  iii. une rétroconception du code malveillant.\nPrécision(s)\
-        \ :\n• Toutes les prestations ne nécessitent pas l'ensemble de ces types d'analyse, le centre\
-        \ d'évaluation doit étayer de ses constats et évaluer de la capacité du prestataire à répondre\
-        \ à l'exigence. Le besoin du commanditaire, le contexte de la prestation, le devoir de conseil\
-        \ et l'expertise du prestataire doivent être pris en compte dans le cadre de l'évaluation."
+        \ les experts technique et l'expert technique architecture pourrait être nécessaire.\nNote intuitem\
+        \ : ce point de contrôle de la trame v1.5 ne cite que la plateforme en ligne ; VI.5.2.3.a admet\
+        \ aussi une plateforme indépendante.\n\nV03 – Évaluateur(s) : ET - CODE – Applicabilité\n• Le\
+        \ centre d'évaluation doit vérifier par échantillonnage des prestations que le prestataire a été\
+        \ capable de réaliser :\n  i. une analyse du code malveillant à l’aide d’une plateforme en ligne\
+        \ d’analyse de fichiers suspects ;\n  ii. une analyse statique et dynamique du code malveillant\
+        \ ;\n  iii. une rétroconception du code malveillant.\nPrécision(s) :\n• Toutes les prestations\
+        \ ne nécessitent pas l'ensemble de ces types d'analyse, le centre d'évaluation doit étayer de\
+        \ ses constats et évaluer de la capacité du prestataire à répondre à l'exigence. Le besoin du\
+        \ commanditaire, le contexte de la prestation, le devoir de conseil et l'expertise du prestataire\
+        \ doivent être pris en compte dans le cadre de l'évaluation.\nNote intuitem : ce point de contrôle\
+        \ de la trame v1.5 ne cite que la plateforme en ligne ; VI.5.2.3.a admet aussi une plateforme\
+        \ indépendante."
       implementation_groups:
       - CODE-S
       - CODE-E
@@ -9226,7 +9239,7 @@ objects:
       - CRISE-E
       translations:
         en:
-          description: '[CRISE] The Service provider should advise the client to monitor media coverage
+          description: '[CRISE] The service provider must recommend that the client monitor media coverage
             of the crisis.'
     - urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.6
       assessable: false
