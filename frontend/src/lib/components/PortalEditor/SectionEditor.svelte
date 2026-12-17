@@ -10,7 +10,7 @@
 		kind: string;
 		target: Record<string, any>;
 	};
-	type Section = { title: string; description: string; items: Item[] };
+	type Section = { title: string; description: string; layout: string; items: Item[] };
 
 	let {
 		section,
@@ -60,6 +60,18 @@
 			class="rounded-full bg-surface-200-800 px-2 py-0.5 text-xs font-medium tabular-nums text-surface-600-400"
 			>{section.items.length}</span
 		>
+		{#if ctx.isPublic}
+			<select
+				bind:value={section.layout}
+				aria-label={m.portalSectionLayout()}
+				title={m.portalSectionLayout()}
+				class="select w-auto rounded-full border-surface-200-800 bg-surface-100-900 py-1 pl-3 pr-8 text-xs font-medium"
+			>
+				<option value="">{m.portalLayoutAutomatic()}</option>
+				<option value="grid">{m.portalLayoutCards()}</option>
+				<option value="list">{m.portalLayoutList()}</option>
+			</select>
+		{/if}
 		<div class="flex gap-1">
 			<button
 				onclick={() => onMoveSection(-1)}

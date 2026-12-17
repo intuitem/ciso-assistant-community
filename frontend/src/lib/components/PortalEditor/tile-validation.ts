@@ -1,6 +1,6 @@
 import { m } from '#paraglide/messages.js';
 
-type Tile = { kind: string; target?: Record<string, any> };
+type Tile = { kind: string; title?: string; description?: string; target?: Record<string, any> };
 
 /** What a tile needs before anyone can click it. `required` on the selects is
  *  decorative: the design saves as JSON, never as a native form submit. */
@@ -22,6 +22,15 @@ export function tileMissingField(item: Tile): string | null {
 		case 'external':
 		case 'link':
 			return t.url ? null : m.url();
+		case 'subprocessor':
+		case 'control':
+			return item.title?.trim() ? null : m.name();
+		case 'question':
+			if (!item.title?.trim()) return m.question();
+			return item.description?.trim() ? null : m.answer();
+		case 'update':
+			if (!item.title?.trim()) return m.title();
+			return t.date ? null : m.date();
 		default:
 			return null;
 	}

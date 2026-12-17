@@ -1,8 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from core.base_models import NameDescriptionMixin
-from iam.models import FolderMixin, UserGroup
+from core.base_models import AbstractBaseModel, NameDescriptionMixin
+from iam.models import FolderMixin, User, UserGroup
 
 
 class PortalPreset(NameDescriptionMixin, FolderMixin):
@@ -50,6 +50,11 @@ class Portal(NameDescriptionMixin, FolderMixin):
         max_length=64, null=True, blank=True, unique=True, editable=False
     )
     is_primary = models.BooleanField(default=False)
+    # Documents on request: what visitors accept, and how long their links work.
+    access_terms = models.TextField(blank=True, default="")
+    access_link_days = models.PositiveSmallIntegerField(
+        choices=[(7, "7"), (14, "14"), (30, "30")], default=7
+    )
 
     class Meta:
         ordering = ["order", "name"]
@@ -131,16 +136,84 @@ class PublicDocument(NameDescriptionMixin, FolderMixin):
     its own storage path + its own token-served AllowAny endpoint, holding a frozen copy of
     the bytes — so a vuln in the public path can never reach internal attachments."""
 
+    class AccessMode(models.TextChoices):
+        PUBLIC = "public", _("Public")
+        REQUEST = "request", _("On request")
+        APPROVAL = "approval", _("On request, with approval")
+
     token = models.CharField(
         max_length=64, unique=True, default=_public_document_token, editable=False
+    )
+    access_mode = models.CharField(
+        max_length=10, choices=AccessMode.choices, default=AccessMode.PUBLIC
     )
     file = models.FileField(upload_to="public_documents/%Y/%m/")
     filename = models.CharField(max_length=255, blank=True)
     mime_type = models.CharField(max_length=120, blank=True)
     size = models.BigIntegerField(default=0)
+    # Copied from a managed document, one version at a time and only on request.
+    source_document = models.ForeignKey(
+        "doc_management.ManagedDocument",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="public_copies",
+    )
+    source_version = models.PositiveIntegerField(null=True, blank=True)
+    source_published_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self):
         return self.name
+
+
+class DocumentAccessRequest(AbstractBaseModel, FolderMixin):
+    """A visitor's request for one gated document. Keeps its own copy of the names and of
+    the accepted terms: the portal, the document and the terms can all change later."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+        REVOKED = "revoked", _("Revoked")
+
+    portal = models.ForeignKey(
+        Portal, null=True, on_delete=models.SET_NULL, related_name="access_requests"
+    )
+    portal_name = models.CharField(max_length=200)
+    document = models.ForeignKey(
+        PublicDocument,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="access_requests",
+    )
+    document_name = models.CharField(max_length=200)
+    name = models.CharField(max_length=200)
+    company = models.CharField(max_length=200)
+    email = models.EmailField()
+    language = models.CharField(max_length=10, default="en")
+    accepted_terms = models.TextField(blank=True)
+    # Shared by every document of one submission, so it also counts submissions.
+    accepted_at = models.DateTimeField(db_index=True)
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    decided_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    # Only the hash: the link itself exists nowhere but in the visitor's email.
+    token_hash = models.CharField(
+        max_length=64, null=True, blank=True, unique=True, editable=False
+    )
+    expires_at = models.DateTimeField(null=True, blank=True)
+    download_count = models.PositiveIntegerField(default=0)
+    last_downloaded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.document_name}: {self.email}"

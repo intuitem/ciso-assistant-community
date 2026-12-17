@@ -104,12 +104,18 @@
 		if (kind === 'certificationDocument') return { key: '', label: m.proof(), ph: '' };
 		if (kind === 'framework') return { key: 'snapshot', label: m.framework(), ph: '' };
 		if (kind === 'assessment') return { key: '', label: m.auditSetup(), ph: '' };
+		if (kind === 'subprocessor') return { key: '', label: m.purpose(), ph: '' };
+		if (kind === 'control') return { key: '', label: m.theme(), ph: '' };
+		if (kind === 'update') return { key: '', label: m.date(), ph: '' };
 		if (kind === 'quickForm') return { key: '', label: m.quickFormTileSource(), ph: '' };
 		return { key: 'url', label: m.url(), ph: kind === 'external' ? 'https://…' : '/incidents' };
 	}
 
 	const tf = $derived(targetField(item.kind));
 	const issue = $derived(tileIssue(item));
+	const sourceWarning = $derived(
+		item.kind === 'control' ? ctx.controlWarning(item.target.control) : null
+	);
 	const fw = $derived(ctx.frameworks.find((f: any) => f.id === item.target.framework));
 </script>
 
@@ -185,9 +191,57 @@
 	</header>
 
 	<div class="grid gap-4 p-4">
-		<div class="min-w-0">
+		<div class="min-w-0" hidden={item.kind === 'question'}>
 			<span class={LABEL}>{tf.label}</span>
-			{#if item.kind === 'create'}
+			{#if item.kind === 'question'}
+				<!-- The title is the question, the description its answer. -->
+			{:else if item.kind === 'subprocessor'}
+				<input
+					bind:value={item.target.purpose}
+					maxlength="500"
+					aria-label={m.purpose()}
+					class="input rounded-md text-sm"
+				/>
+				<div class="mt-3 grid gap-3 sm:grid-cols-2">
+					<label>
+						<span class={LABEL}>{m.processingLocation()}</span>
+						<input
+							bind:value={item.target.location}
+							maxlength="200"
+							class="input rounded-md text-sm"
+						/>
+					</label>
+					<label>
+						<span class={LABEL}>{m.url()}</span>
+						<input
+							bind:value={item.target.url}
+							type="url"
+							placeholder="https://..."
+							class="input rounded-md text-sm"
+						/>
+					</label>
+				</div>
+			{:else if item.kind === 'control'}
+				<input
+					bind:value={item.target.theme}
+					maxlength="100"
+					list="portal-control-themes"
+					aria-label={m.theme()}
+					class="input rounded-md text-sm"
+				/>
+				{#if sourceWarning}
+					<p class="mt-2 text-sm text-warning-900-100">
+						<i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{sourceWarning}
+					</p>
+				{/if}
+			{:else if item.kind === 'update'}
+				<input
+					type="date"
+					bind:value={item.target.date}
+					aria-label={m.date()}
+					class="input w-auto rounded-md text-sm"
+				/>
+			{:else if item.kind === 'create'}
 				<select bind:value={item.target.model} class="select rounded-md text-sm">
 					<option value="">—</option>
 					{#each ctx.modelOptions as o}<option value={o.value}>{o.label}</option>{/each}
@@ -356,11 +410,19 @@
 				<i class="fa-solid fa-circle-exclamation mr-1"></i>{issue}
 			</p>
 		{/if}
-		<label>
-			<span class={LABEL}>{m.descriptionMarkdown()}</span>
-			<textarea bind:value={item.description} rows="2" class="textarea w-full rounded-md text-sm"
-			></textarea>
-		</label>
+		<!-- The subprocessor table has no room for it. -->
+		{#if item.kind !== 'subprocessor'}
+			<label>
+				<span class={LABEL}
+					>{item.kind === 'question' ? m.answerMarkdown() : m.descriptionMarkdown()}</span
+				>
+				<textarea
+					bind:value={item.description}
+					rows={item.kind === 'question' ? 4 : 2}
+					class="textarea w-full rounded-md text-sm"
+				></textarea>
+			</label>
+		{/if}
 		{#if item.kind === 'quickForm' && item.target.publication}
 			<div class="border-t border-surface-200-800 pt-2">
 				<p class="text-[10px] text-surface-400">{m.quickFormTilePublicationHint()}</p>

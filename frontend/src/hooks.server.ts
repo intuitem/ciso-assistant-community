@@ -184,7 +184,8 @@ const noStoreForFeApi: Handle = async ({ event, resolve }) => {
  */
 const noIndex: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
-	response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+	// The primary trust center can opt in; it is the only page that sets this.
+	if (!event.locals.indexable) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	return response;
 };
 

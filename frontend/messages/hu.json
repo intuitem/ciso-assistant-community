@@ -8814,5 +8814,10 @@
 	"prioritiesUpdated": "Frissített prioritások: {count}",
 	"prioritiesSkipped": "kihagyva: {count} (időközben módosult, vagy nem szerkeszthető)",
 	"priorityConflictTooltip": "A jelenlegi prioritás eltér a kvadráns szerinti javaslattól. A cseréhez jelölje be a sort.",
-	"noControlsMatch": "Egyetlen kontroll sem felel meg ennek a nézetnek."
+	"noControlsMatch": "Egyetlen kontroll sem felel meg ennek a nézetnek.",
+	"notificationTitleDocumentAccessRequested": "A(z) „{portal_name}” bizalmi központ hozzáférési kérelmei az Ön jóváhagyására várnak",
+	"templateDocumentAccessRequestedName": "Dokumentum-hozzáférés kérve",
+	"templateDocumentAccessRequestedDescription": "A hozzáférést jóváhagyó személyeknek küldve, amikor a bizalmi központ látogatója dokumentumot kér",
+	"templateDocumentAccessGrantedName": "Dokumentum-hozzáférés megadva",
+	"templateDocumentAccessGrantedDescription": "A bizalmi központ látogatójának küldve a dokumentumokhoz tartozó személyes hivatkozásokkal"
 }

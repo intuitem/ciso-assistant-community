@@ -70,6 +70,7 @@ EXCLUDED = {
     "portals.PortalPreset": EXTERNAL,
     "portals.PublicDocument": EXTERNAL,
     "portals.FrameworkSnapshot": EXTERNAL,
+    "portals.DocumentAccessRequest": EXTERNAL,
     "sec_intel.CWE": LIBRARY,
     "sec_intel.SecurityAdvisory": "synced from advisory feeds",
     "sec_intel.TTPCatalog": LIBRARY,

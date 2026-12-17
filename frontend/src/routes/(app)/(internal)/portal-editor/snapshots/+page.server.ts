@@ -1,3 +1,4 @@
+import { m } from '#paraglide/messages.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import { del, patchJSON, postJSON } from '#lib/utils/portalApi.js';
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 	// The compliance-assessments list serializer only embeds {id, str} for framework, so
 	// the IG definitions come from the frameworks endpoint, keyed by framework id.
 	return {
+		title: m.frameworkSnapshots(),
 		snapshots,
 		audits,
 		frameworks: frameworks.map((f: any) => ({

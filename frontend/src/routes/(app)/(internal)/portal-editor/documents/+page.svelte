@@ -26,6 +26,31 @@
 		SPA: true
 	});
 
+	let fromDocument = $state(false);
+	let sourceId = $state('');
+	let name = $state('');
+	const source = $derived(data.sources.find((s: any) => s.id === sourceId));
+
+	const confirmPublish = (e: MouseEvent, doc: any) => {
+		const form = (e.currentTarget as HTMLElement).closest('form') as HTMLFormElement;
+		const version = doc.source.available_version;
+		modalStore.trigger({
+			type: 'confirm',
+			title: m.publishVersion({ version }),
+			body: m.publishVersionConfirm({ version, name: doc.name }),
+			buttonTextConfirm: m.publishVersion({ version }),
+			response: (confirmed: boolean) => {
+				if (confirmed) form.requestSubmit();
+			}
+		});
+	};
+
+	const ACCESS_MODES = [
+		{ value: 'public', label: m.documentAccessPublic() },
+		{ value: 'request', label: m.onRequest() },
+		{ value: 'approval', label: m.onRequestWithApproval() }
+	];
+
 	function humanSize(bytes: number) {
 		if (!bytes) return '—';
 		const units = ['B', 'KB', 'MB', 'GB'];
@@ -47,18 +72,50 @@
 		<h1 class="text-lg font-bold">{m.publicDocuments()}</h1>
 	</div>
 	<p class="text-sm text-surface-500">{m.publicDocumentsHelp()}</p>
+	<p class="text-sm text-surface-500">
+		{data.canEmailLinks ? m.documentAccessHelp() : m.documentAccessNeedsEmail()}
+	</p>
 
 	<section class="card bg-surface-50-950 p-6">
 		<form
 			method="POST"
-			action="?/upload"
+			action={fromDocument ? '?/publish' : '?/upload'}
 			enctype="multipart/form-data"
 			use:enhance={savedToastEnhance(toast)}
 			class="flex flex-wrap items-end gap-3"
 		>
+			{#if data.sources.length}
+				<label class="text-xs text-surface-500">
+					<span class="block">{m.publishFrom()}</span>
+					<select bind:value={fromDocument} class="select rounded-md text-sm">
+						<option value={false}>{m.file()}</option>
+						<option value={true}>{m.managedDocumentSource()}</option>
+					</select>
+				</label>
+			{/if}
+			{#if fromDocument}
+				<label class="text-xs text-surface-500">
+					<span class="block">{m.document()}</span>
+					<select
+						name="document"
+						required
+						bind:value={sourceId}
+						onchange={() => (name = source?.name ?? '')}
+						class="select max-w-80 rounded-md text-sm"
+					>
+						<option value="" disabled>{m.chooseDocument()}</option>
+						{#each data.sources as s}
+							<option value={s.id}
+								>{s.label} ({m.publishedVersionNumber({ version: s.version })})</option
+							>
+						{/each}
+					</select>
+				</label>
+				<input type="hidden" name="version" value={source?.version ?? ''} />
+			{/if}
 			<label class="text-xs text-surface-500">
 				<span class="block">{m.name()}</span>
-				<input name="name" required class="input rounded-md text-sm" />
+				<input name="name" required bind:value={name} class="input rounded-md text-sm" />
 			</label>
 			<div class="min-w-56">
 				<FolderTreeSelect
@@ -68,28 +125,95 @@
 					writePermission="add_publicdocument"
 				/>
 			</div>
-			<label class="text-xs text-surface-500">
-				<span class="block">{m.file()}</span>
-				<input name="file" type="file" required class="input rounded-md text-sm" />
-			</label>
+			{#if !fromDocument}
+				<label class="text-xs text-surface-500">
+					<span class="block">{m.file()}</span>
+					<input name="file" type="file" required class="input rounded-md text-sm" />
+				</label>
+			{/if}
 			<button class="btn btn-sm preset-filled-primary-500">
-				<i class="fa-solid fa-upload mr-1"></i>{m.upload()}
+				<i class="fa-solid fa-upload mr-1"></i>{fromDocument ? m.publish() : m.upload()}
 			</button>
 		</form>
+		{#if fromDocument}
+			<p class="mt-3 text-sm text-surface-500">{m.publishDocumentHelp()}</p>
+			{#if source?.uploaded}
+				<p class="mt-1 text-sm text-warning-900-100">{m.uploadedFilePublishedAsIs()}</p>
+			{/if}
+		{/if}
 	</section>
 
 	<section class="card bg-surface-50-950 p-6">
 		<div class="divide-y divide-surface-200-800">
 			{#each data.documents as doc}
-				<div class="flex items-center justify-between py-2">
+				<div class="flex flex-wrap items-center justify-between gap-2 py-2">
 					<div class="flex items-center gap-3">
 						<i class="fa-solid fa-file text-surface-400"></i>
 						<span class="font-medium">{doc.name}</span>
 						<span class="text-xs text-surface-400">{humanSize(doc.size)}</span>
+						{#if doc.source}
+							<span class="text-xs text-surface-500"
+								>{m.publishedVersionNumber({ version: doc.source.version })}</span
+							>
+							{#if doc.source.available_version === null}
+								<span class="text-xs text-warning-900-100">{m.sourceNoLongerPublished()}</span>
+							{:else if doc.source.available_version && doc.source.available_version !== doc.source.version}
+								<span class="badge preset-tonal-warning text-xs"
+									>{m.newVersionAvailable({ version: doc.source.available_version })}</span
+								>
+							{/if}
+						{/if}
 					</div>
-					<div class="flex items-center gap-2">
+					<div class="flex flex-wrap items-center gap-2">
+						{#if doc.source?.available_version && doc.source.available_version !== doc.source.version}
+							{#if doc.source.container}
+								<a
+									href="/documents/{doc.source.container}/read?doc={doc.source.document}"
+									target="_blank"
+									rel="noopener"
+									class="btn btn-sm preset-tonal">{m.reviewDocument()}</a
+								>
+							{/if}
+							<form
+								method="POST"
+								action="?/sync"
+								use:enhance={savedToastEnhance(toast, { reset: false })}
+							>
+								<input type="hidden" name="id" value={doc.id} />
+								<input type="hidden" name="version" value={doc.source.available_version} />
+								<button
+									type="button"
+									onclick={(e) => confirmPublish(e, doc)}
+									class="btn btn-sm preset-filled-primary-500"
+									>{m.publishVersion({ version: doc.source.available_version })}</button
+								>
+							</form>
+						{/if}
+						<form
+							method="POST"
+							action="?/setAccess"
+							use:enhance={savedToastEnhance(toast, { reset: false })}
+						>
+							<input type="hidden" name="id" value={doc.id} />
+							<select
+								name="access_mode"
+								value={doc.access_mode}
+								onchange={(e) => e.currentTarget.form?.requestSubmit()}
+								aria-label="{m.documentAccess()} {doc.name}"
+								class="select rounded-md text-sm"
+							>
+								{#each ACCESS_MODES as mode}
+									<option
+										value={mode.value}
+										disabled={mode.value !== 'public' &&
+											mode.value !== doc.access_mode &&
+											!data.canEmailLinks}>{mode.label}</option
+									>
+								{/each}
+							</select>
+						</form>
 						<a
-							href={`/trust/documents/${doc.token}`}
+							href="/portal-editor/documents/{doc.id}"
 							target="_blank"
 							rel="noopener"
 							class="btn btn-sm preset-tonal"

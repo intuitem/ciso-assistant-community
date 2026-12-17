@@ -6268,5 +6268,10 @@
 	"briefingOfAssessedRequirements": "van {total} beoordeelde eisen",
 	"briefingPartialCount": "{count} gedeeltelijk",
 	"onlyTheReviewerCanDoThis": "Alleen de beoordelaar kan deze stap uitvoeren",
-	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien"
+	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien",
+	"notificationTitleDocumentAccessRequested": "Toegangsaanvragen voor vertrouwenscentrum '{portal_name}' wachten op uw goedkeuring",
+	"templateDocumentAccessRequestedName": "Documenttoegang aangevraagd",
+	"templateDocumentAccessRequestedDescription": "Verzonden aan de personen die toegang kunnen goedkeuren wanneer een bezoeker van het vertrouwenscentrum een document aanvraagt",
+	"templateDocumentAccessGrantedName": "Documenttoegang verleend",
+	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten"
 }

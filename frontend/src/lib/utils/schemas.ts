@@ -876,11 +876,17 @@ export const PortalSettingsSchema = z.object({
 	audience_groups: z.array(z.string().uuid()).optional(),
 	is_public: z.boolean().default(false),
 	is_primary: z.boolean().default(false),
+	access_terms: z.string().max(5000).default(''),
+	access_link_days: z.number().default(7),
 	branding: z
 		.object({
 			logo_url: z.string().optional(),
+			logo_data: z.string().optional(),
 			accent_color: z.string().optional(),
-			tagline: z.string().optional()
+			tagline: z.string().optional(),
+			description: z.string().optional(),
+			contact_email: z.string().optional(),
+			indexable: z.boolean().optional()
 		})
 		.default({})
 });

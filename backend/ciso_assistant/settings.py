@@ -75,8 +75,8 @@ def redact_sensitive_query_params(_, __, event_dict):
     return event_dict
 
 
-# Single-use evidence upload URLs carry their credential in the path.
-_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/)[^/?\s\"']+")
+# Evidence upload URLs and trust center personal links carry their credential in the path.
+_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/|/public/access/)[^/?\s\"']+")
 
 
 def _redact_upload_token(value):
@@ -85,7 +85,7 @@ def _redact_upload_token(value):
 
 def redact_upload_tokens(_, __, event_dict):
     for key, value in event_dict.items():
-        if isinstance(value, str) and "/evidences/upload/" in value:
+        if isinstance(value, str):
             event_dict[key] = _redact_upload_token(value)
     return event_dict
 
@@ -100,7 +100,7 @@ class RedactUploadTokenFilter(logging.Filter):
                 message = record.getMessage()
             except Exception:
                 return True
-            if "/evidences/upload/" in message:
+            if _UPLOAD_TOKEN_IN_PATH.search(message):
                 record.msg, record.args = _redact_upload_token(message), ()
         return True
 

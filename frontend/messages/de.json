@@ -8550,5 +8550,10 @@
 	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
 	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
 	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
-	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren",
+	"notificationTitleDocumentAccessRequested": "Zugriffsanfragen für das Trust Center „{portal_name}“ warten auf Ihre Genehmigung",
+	"templateDocumentAccessRequestedName": "Dokumentzugriff angefordert",
+	"templateDocumentAccessRequestedDescription": "Wird an die Personen gesendet, die den Zugriff genehmigen können, wenn ein Besucher des Trust Centers ein Dokument anfordert",
+	"templateDocumentAccessGrantedName": "Dokumentzugriff gewährt",
+	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet"
 }

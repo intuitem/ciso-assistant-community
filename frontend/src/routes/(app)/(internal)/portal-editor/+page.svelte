@@ -102,6 +102,14 @@
 				<a href="/portal-editor/documents" class="btn btn-sm preset-tonal">
 					<i class="fa-solid fa-folder-open mr-1"></i>{m.publicDocuments()}
 				</a>
+				<a href="/portal-editor/requests" class="btn btn-sm preset-tonal">
+					<i class="fa-solid fa-inbox mr-1"></i>{m.accessRequests()}
+					{#if data.pendingRequests}
+						<span class="rounded-full bg-primary-500 px-2 text-xs text-white" title={m.pending()}
+							>{data.pendingRequests}</span
+						>
+					{/if}
+				</a>
 				<button onclick={() => openCreate('public')} class="btn btn-sm preset-filled-primary-500">
 					<i class="fa-solid fa-plus mr-1"></i>{m.add()}
 				</button>

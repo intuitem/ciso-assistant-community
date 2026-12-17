@@ -3,6 +3,16 @@
 	import { m } from '#paraglide/messages.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import PortalGrid from '#lib/components/PortalGrid/PortalGrid.svelte';
+	import TrustSections from '#lib/components/TrustPortal/TrustSections.svelte';
+	import {
+		accentStyle,
+		controlsFrom,
+		subprocessorsFrom,
+		TEXT_BLOCKS
+	} from '#lib/utils/trustPortal.js';
+	import { getModalStore } from '#lib/components/Modals/stores.js';
+	import { openEntityPicker } from '#lib/utils/entityPicker.js';
+	import { fetchAllByIds } from '#lib/utils/pagination.js';
 	import SectionEditor from '#lib/components/PortalEditor/SectionEditor.svelte';
 	import { countIncompleteTiles } from '#lib/components/PortalEditor/tile-validation.js';
 	import PortalSettingsPanel from '#lib/components/PortalEditor/PortalSettingsPanel.svelte';
@@ -14,6 +24,7 @@
 	import { failedToast, savedToast, savedToastEnhance } from '#lib/utils/portalActions.js';
 	import { superForm } from 'sveltekit-superforms';
 	import { page } from '$app/state';
+	import { getLocale } from '#paraglide/runtime.js';
 	import type { PageData } from './$types';
 
 	const personalFoldersMisconfigured = $derived(
@@ -54,6 +65,7 @@
 		...(data.documentsEnabled ? [{ value: 'documents', label: m.documents() }] : [])
 	]);
 	const toast = getToastStore();
+	const modalStore = getModalStore();
 	let view = $state<'edit' | 'preview' | 'settings'>('edit');
 	let name = $state(data.portal.name);
 
@@ -129,15 +141,17 @@
 			| 'certificationDocument'
 			| 'framework'
 			| 'assessment'
-			| 'quickForm';
+			| 'quickForm'
+			| (typeof TEXT_BLOCKS)[number];
 		target: Record<string, any>;
 	};
-	type Section = { title: string; description: string; items: Item[] };
+	type Section = { title: string; description: string; layout: string; items: Item[] };
 
 	let sections = $state<Section[]>(
 		((data.portal.content?.sections ?? []) as any[]).map((s) => ({
 			title: s.title ?? '',
 			description: s.description ?? '',
+			layout: s.layout ?? '',
 			items: (s.items ?? []).map((i: any) => ({
 				id: i.id,
 				icon: i.icon ?? '',
@@ -153,7 +167,7 @@
 	// 'external' belongs to both.
 	const KINDS = $derived(
 		data.portal.is_public
-			? ['certificationDocument', 'framework', 'external']
+			? ['certificationDocument', 'framework', 'external', ...TEXT_BLOCKS]
 			: [
 					'create',
 					'navigate',
@@ -176,12 +190,25 @@
 		metric: m.metric(),
 		certificationDocument: m.certificationDocument(),
 		framework: m.framework(),
+		subprocessor: m.privacySubProcessor(),
+		question: m.question(),
+		update: m.update(),
+		control: m.control(),
 		// The platform calls a ComplianceAssessment an Audit everywhere else, and this
 		// tile's own target field is already labelled "Audit setup". "Questionnaire" here
 		// only collided with the quick form below it.
 		assessment: m.complianceAssessment(),
 		quickForm: m.quickForm()
 	};
+
+	// Read when the page loaded, completed by the controls picked since.
+	let controlStatuses = $state<Record<string, string>>(data.controlStatuses);
+	function controlWarning(id?: string): string | null {
+		if (!id || controlStatuses[id] === 'active') return null;
+		return controlStatuses[id]
+			? m.sourceControlNotActive({ status: safeTranslate(controlStatuses[id]) })
+			: m.sourceControlNotFound();
+	}
 
 	// Bundle the shared option lists / data once for the section + tile editors.
 	const ctx = $derived({
@@ -196,7 +223,9 @@
 		actors: data.actors ?? [],
 		publications: data.publications ?? [],
 		docs,
-		documentCatalog: data.documentCatalog ?? []
+		controlWarning,
+		documentCatalog: data.documentCatalog ?? [],
+		isPublic: data.portal.is_public
 	});
 
 	const payload = $derived(JSON.stringify({ sections }));
@@ -230,6 +259,7 @@
 						return {
 							...it,
 							snapshot: {
+								display_mode: s.display_mode,
 								name: s.name,
 								framework_name: s.framework_name,
 								summary: s.summary,
@@ -243,7 +273,7 @@
 	);
 
 	function addSection() {
-		sections.push({ title: m.newGroup(), description: '', items: [] });
+		sections.push({ title: m.newGroup(), description: '', layout: '', items: [] });
 	}
 	function removeSection(i: number) {
 		sections.splice(i, 1);
@@ -253,13 +283,61 @@
 		if (j < 0 || j >= sections.length) return;
 		[sections[i], sections[j]] = [sections[j], sections[i]];
 	}
+	const isTextBlock = (kind?: string) => (TEXT_BLOCKS as readonly string[]).includes(kind ?? '');
 	function addItem(si: number) {
+		// A list of questions or subprocessors is typed in one go.
+		const last = sections[si].items.at(-1)?.kind;
+		const same = isTextBlock(last);
 		sections[si].items.push({
 			icon: 'fa-star',
-			title: m.newItem(),
+			title: same ? '' : m.newItem(),
 			description: '',
-			kind: KINDS[0] as Item['kind'],
+			kind: (same ? last : KINDS[0]) as Item['kind'],
 			target: {}
+		});
+	}
+
+	const isSubprocessor = (i: Item) => i.kind === 'subprocessor';
+	const newSubprocessors = $derived(
+		subprocessorsFrom(
+			data.subprocessors,
+			sections.flatMap((s) => s.items.filter(isSubprocessor).map((i) => i.title)),
+			getLocale()
+		)
+	);
+	function importSubprocessors() {
+		const items = newSubprocessors as Item[];
+		const existing = sections.find((s) => s.items.some(isSubprocessor));
+		if (existing) existing.items.push(...items);
+		else sections.push({ title: m.subprocessors(), description: '', layout: '', items });
+	}
+	const controlItems = $derived(
+		sections.flatMap((s) => s.items).filter((i) => i.kind === 'control')
+	);
+	const controlThemes = $derived([
+		...new Set(controlItems.map((i) => i.target.theme?.trim()).filter(Boolean))
+	]);
+	const outdatedControls = $derived(controlItems.filter((i) => controlWarning(i.target.control)));
+	function chooseControls() {
+		openEntityPicker(modalStore, {
+			endpoint: 'applied-controls',
+			title: m.chooseControls(),
+			subtitle: m.chooseControlsHelp(),
+			secondaryField: 'folder.str',
+			scopeFilters: { status: 'active' },
+			confirmLabel: m.add(),
+			onConfirm: async (ids) => {
+				const picked = await fetchAllByIds(fetch, '/applied-controls', ids);
+				const known = controlItems.map((i) => i.title);
+				const items = controlsFrom(picked, known, safeTranslate) as Item[];
+				for (const c of picked) controlStatuses[c.id] = c.status;
+				if (items.length) {
+					const existing = sections.find((s) => s.items.some((i) => i.kind === 'control'));
+					if (existing) existing.items.push(...items);
+					else sections.push({ title: m.controls(), description: '', layout: '', items });
+				}
+				toast.trigger({ message: m.controlsAdded({ count: items.length }) });
+			}
 		});
 	}
 	function removeItem(si: number, ii: number) {
@@ -350,6 +428,18 @@
 	{/if}
 
 	{#if view === 'edit'}
+		{#if outdatedControls.length}
+			<aside class="card preset-tonal-warning p-4 text-sm">
+				<i class="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true"
+				></i>{m.outdatedControls()}
+				<ul class="mt-1 list-disc pl-9">
+					{#each outdatedControls as item}<li>{item.title}</li>{/each}
+				</ul>
+			</aside>
+		{/if}
+		<datalist id="portal-control-themes">
+			{#each controlThemes as theme}<option value={theme}></option>{/each}
+		</datalist>
 		{#each sections as section, si}
 			<SectionEditor
 				{section}
@@ -369,10 +459,35 @@
 		<button onclick={addSection} class="btn preset-tonal">
 			<i class="fa-solid fa-plus mr-1"></i>{m.addGroup()}
 		</button>
+		{#if data.portal.is_public}
+			<button onclick={chooseControls} class="btn preset-tonal">
+				<i class="fa-solid fa-shield-halved mr-1"></i>{m.chooseControls()}
+			</button>
+		{/if}
+		{#if data.portal.is_public && newSubprocessors.length}
+			<button
+				onclick={importSubprocessors}
+				class="btn preset-tonal"
+				title={m.importSubprocessorsHelp()}
+			>
+				<i class="fa-solid fa-file-import mr-1"></i>{m.importSubprocessors({
+					count: newSubprocessors.length
+				})}
+			</button>
+		{/if}
 	{:else if view === 'preview'}
-		<div class="rounded-2xl bg-linear-to-br from-surface-100-900 to-surface-200-800 p-8">
-			<PortalGrid sections={previewSections} />
-		</div>
+		{#if data.portal.is_public}
+			<div
+				class="rounded-2xl bg-white p-6 sm:p-8 dark:bg-surface-950"
+				style={accentStyle(data.portal.branding?.accent_color)}
+			>
+				<TrustSections sections={previewSections} preview />
+			</div>
+		{:else}
+			<div class="rounded-2xl bg-linear-to-br from-surface-100-900 to-surface-200-800 p-8">
+				<PortalGrid sections={previewSections} />
+			</div>
+		{/if}
 	{:else}
 		<PortalSettingsPanel
 			superform={settingsSuperform}

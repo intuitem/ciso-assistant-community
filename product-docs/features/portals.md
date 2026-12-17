@@ -47,15 +47,31 @@ A **portal** is a configurable grid of tiles you compose yourself. Two flavours 
 ### Building a public portal (trust center)
 
 1. Under **Public portals**, select **Add** → **New public portal**, or open any portal's **Settings** and turn on **Make this portal public**.
-2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, and **External**.
+2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, **External**, **Sub-Processor**, **Question**, **Update** and **Control**.
    - **Certification / Document** — a badge built from a FontAwesome icon + your label, with optional validity dates, linking to an external URL or an uploaded document.
-   - **Framework** — surfaces a **framework snapshot** as a compliance donut that drills down into the requirement tree (see below).
-3. In **Settings → Trust center**, set the **Tagline**, **Logo URL**, and **Accent color** for branding. Mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
-4. The **Public link** panel shows the shareable URL; **Regenerate link** revokes the old one instantly.
+   - **Framework** — shows the compliance percentage of a **framework snapshot** and drills down into the requirement tree (see below). The percentage leaves out requirements that are not applicable.
+   - **Sub-Processor** — a company that processes data for you, with its **Purpose**, **Location** and an optional link.
+   - **Question** — a question and its answer.
+   - **Update** — a dated piece of news. Updates are shown latest first.
+   - **Control** — a security measure you have in place, with an optional **Theme** to group it with others.
+3. Choose how each group is displayed with the **Layout** selector next to its title. **Automatic layout** shows groups made only of files or links as a list. A group made only of sub-processors becomes a table, a group of questions becomes a list visitors can unfold, a group of updates becomes a timeline, and a group of controls becomes one card per theme. Everything else is shown as cards. **Cards** and **List** override it. Visitors see the first 8 entries of a group with more than 10, and **View more** shows the rest. For controls, this applies to each theme. A first group that holds only certifications with validity dates sits right under the banner.
+4. In **Settings → Trust center**, set the **Tagline**, **Introduction**, **Contact email**, **Logo**, and **Accent color**. Upload a logo (PNG, JPEG, WebP or SVG, 100 KB maximum) or give a **Logo URL**. Mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
+5. Trust centers are hidden from search engines. On the primary one, **Let search engines list this page** allows the short `/trust` address to be listed. Pages opened with a private link are never listed.
+6. The **Public link** panel shows the shareable URL; **Regenerate link** revokes the old one instantly.
 
 {% hint style="warning" %}
 A public portal is only served while it is **published and enabled**. Unpublishing it (or disabling it) takes the trust center — and the snapshots and documents it surfaces — offline immediately, even for someone who already has the link.
 {% endhint %}
+
+### Subprocessors from the privacy register
+
+When your processings list sub-processors, the editor offers **Import subprocessors**. It adds each company once, with its purpose and its countries, even when it appears in several processings. Check the entries before you select **Save**. The import is a one-time copy: later changes in the register are not published, and companies already on the page are left as they are.
+
+### Controls from your applied controls
+
+Select **Choose controls** to pick among the active applied controls you can read. Only the name is copied, never the description, owner, domain or evidence. Names written for colleagues may say too much: rename them if needed before you select **Save**. The theme starts from the control's CSF function, or its category when it has none, and you can change it. Controls with the same name are added once.
+
+Visitors see no status. If a control you published is later no longer active, the editor lists it at the top, but it stays on the public page until you remove it.
 
 ### Framework snapshots
 
@@ -63,12 +79,44 @@ A **framework snapshot** is a frozen, audit-derived view of a framework's compli
 
 - Create one by picking a **domain**, then one of its **audits**, then the **implementation groups** to mirror (leave empty to mirror all).
 - Each snapshot captures the result breakdown, score, the per-requirement tree, and the controls touched — and only changes when you **re-sync**. Use **Review changes** to preview the diff before **Apply sync**.
-- Choose what the public donut shows: **Score and result**, **Score only**, or **Result only**.
-- On the trust center, a framework tile renders the donut; clicking it opens a drill-down with the collapsible requirement tree and CSV / Excel export.
+- Choose what the public tile shows: **Score and result**, **Score only**, or **Result only**.
+- On the trust center, a framework tile shows the percentage, the result breakdown and the score; clicking it opens a drill-down with the collapsible requirement tree and CSV / Excel export.
 
 ### Public documents
 
 Files published to your trust center — certifications, reports, policies. Manage them under **Public documents** (`/portal-editor/documents`). Each is stored in an **isolated public URL, separate from internal evidence**, and is served from your own origin (no external image or document hotlinking required). A document is only reachable while a published public portal references it.
+
+#### Publishing a document from CISO Assistant
+
+With the documents module enabled, **Publish from** also offers **A document in CISO Assistant**. Pick a document and a **Domain**, then select **Publish**. Its version in force becomes a public file:
+
+- A document written in CISO Assistant is published as a PDF, without the author's and reviewer's names.
+- An uploaded file is published as it is, including any names inside. Check it first.
+- A linked document cannot be published, because CISO Assistant does not hold the file.
+
+Later versions are never published automatically. When one comes into force, the page shows that it is available: **Review** opens it, and **Publish version** replaces the public file. Links to the document stay the same.
+
+You can only publish documents you are allowed to read. A public file stays online when its source document is deleted: delete the public document to remove it.
+
+### Documents on request
+
+Each public document has an **Access** setting, changed from the **Public documents** page:
+
+- **Public**: anyone who can open the trust center can download it.
+- **On request**: visitors give their name, company and work email, and receive a personal link by email straight away.
+- **On request, with approval**: the link is sent only after someone approves the request.
+
+Visitors use **Request access** on the trust center. In the portal's **Settings → Documents on request**, write the **Confidentiality terms** they must accept (leave empty to ask for nothing) and choose how long **Links stay valid for**: 7, 14 or 30 days. A personal link can be used several times until it expires.
+
+To send someone straight to one document, open the trust center, select **Request access** on that document and copy the address from your browser. Whoever opens it gets the form with that document already ticked. It only opens the form: they still have to make the request.
+
+Follow and answer requests under **Public portals** → **Access requests**. The button shows how many are pending. People who can approve requests also get a notification, and at most one email a day per trust center. **Approve** sends the link, **Reject** closes the request without telling the visitor, and **Revoke** stops a link at once. Each request keeps the terms as they were accepted. It is deleted 12 months after its link expires, or 12 months after the request if no link was sent.
+
+{% hint style="warning" %}
+- Documents on request need outgoing email. Without it, documents can only be **Public**.
+- Once a document is no longer **Public**, links shared earlier stop working.
+- Revoking a link does not stop the same person from asking again. Use **On request, with approval** when you need to decide who gets a document.
+{% endhint %}
 
 ### Landing on a portal
 
@@ -76,14 +124,18 @@ Set **default landing** to a portal so users arrive on `/portal` instead of anal
 
 ## For implementers
 
-- **Surface area.** Django app `backend/portals/` — models `Portal`, `PortalPreset`, `FrameworkSnapshot`, `PublicDocument` (a portal's groups/tiles live in `Portal.content` JSON, not separate models). Routers and public views are mounted at the API root via `portals/urls.py`. Frontend: authoring under `routes/(app)/(internal)/portal-editor/`, the authenticated viewer under `routes/(portal)/portal/`, and the public trust center under `routes/trust/`; components in `lib/components/PortalEditor/`, `PortalGrid/`, and `TrustPortal/`.
-- **API.** Authenticated, flag-gated, IAM-scoped: `/api/portals/`, `/api/portal-presets/`, `/api/framework-snapshots/`, `/api/public-documents/`. Unauthenticated, token-gated: `/api/public/portals/<token>/`, `/api/public/portals/primary/`, `/api/public/snapshots/<token>/` (+ `/export/`), `/api/public/documents/<token>/`.
+- **Surface area.** Django app `backend/portals/` — models `Portal`, `PortalPreset`, `FrameworkSnapshot`, `PublicDocument`, `DocumentAccessRequest` (a portal's groups/tiles live in `Portal.content` JSON, not separate models). Routers and public views are mounted at the API root via `portals/urls.py`. Frontend: authoring under `routes/(app)/(internal)/portal-editor/`, the authenticated viewer under `routes/(portal)/portal/`, and the public trust center under `routes/trust/`; components in `lib/components/PortalEditor/`, `PortalGrid/`, and `TrustPortal/`.
+- **API.** Authenticated, flag-gated, IAM-scoped: `/api/portals/`, `/api/portal-presets/`, `/api/framework-snapshots/`, `/api/public-documents/` (with `from-document` and `sync` actions), `/api/document-access-requests/` (with `approve`, `reject` and `revoke` actions). Unauthenticated, token-gated: `/api/public/portals/<token>/`, `/api/public/portals/primary/`, `/api/public/snapshots/<token>/` (+ `/export/`), `/api/public/documents/<token>/`, `/api/public/portals/<token>/access-requests/`, `/api/public/access/<token>/` (+ `/file/`).
 - **Key integration points.** Snapshots derive from `ComplianceAssessment` and its `RequirementAssessment` results. Questionnaire tiles create a `ComplianceAssessment` (and, in respondent mode, a `RequirementAssignment`). Personal **My space** folders are provisioned just-in-time via the `personal_folders` setting.
 - **Gotchas.**
   - Public portal serving requires `is_public=True`, `enabled=True`, and `status=PUBLISHED` together.
   - Snapshot and document tokens are only served while a published public portal still references them (reachability gate), so unpublishing revokes public access even if a token leaked.
+  - The permanent token of a document on request is never sent to visitors and is refused by the public endpoint. Personal links are stored hashed, and also stop working when their own portal is unpublished or no longer shows the document.
+  - Publishing a managed document copies it. The read permission on the source is checked on creation and on every `sync`, and the request names the version reviewed, so a newer one is never published unseen.
+  - Access requests are limited to 20 per hour per visitor address, 5 per day per recipient and 200 per day per portal. Reaching the recipient limit is not reported to the visitor, because it would reveal earlier requests.
+  - Access requests hold visitors' personal data: the built-in roles that can change portals can see them, readers cannot.
   - Marking a portal **Primary trust center** (`is_primary`) is an instance-wide effect and requires `change_globalsettings` on the root folder, not just folder-scoped `change_portal`.
-  - `branding.accent_color` / `logo_url` are validated server-side and re-guarded client-side, since they render on an anonymous page.
+  - `branding` values (`accent_color`, `logo_url`, `logo_data`, `contact_email`) are validated server-side and re-guarded client-side, since they render on an anonymous page.
 - **Configuration.** Feature flag `custom_portals` (default off) gates the whole feature — viewsets append `FeatureFlagRequired`, and the public views are gated by it too.
 
 ## Status

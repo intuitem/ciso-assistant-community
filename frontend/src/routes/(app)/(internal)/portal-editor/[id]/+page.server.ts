@@ -1,5 +1,5 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
-import { fetchAllPages } from '#lib/utils/pagination.js';
+import { fetchAllByIds, fetchAllPages } from '#lib/utils/pagination.js';
 import { patchJSON } from '#lib/utils/portalApi.js';
 import { PortalSettingsSchema } from '#lib/utils/schemas.js';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
@@ -7,11 +7,24 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod4 as zod } from 'sveltekit-superforms/adapters';
 import type { PageServerLoad } from './$types';
 
+const forbiddenAsEmpty = (e: any): Record<string, any>[] => {
+	if (e?.status !== 403) throw e;
+	return [];
+};
+
 export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 	if (!(await locals.getFeatureFlags())?.custom_portals) redirect(302, '/');
 	const res = await fetch(`${BASE_API_URL}/portals/${encodeURIComponent(params.id)}/`);
 	if (!res.ok) error(res.status === 404 ? 404 : 500, 'Portal not found');
 	const portal = await res.json();
+	const controlIds: string[] = [
+		...new Set<string>(
+			(portal.content?.sections ?? [])
+				.flatMap((s: any) => s.items ?? [])
+				.filter((i: any) => i.kind === 'control' && i.target?.control)
+				.map((i: any) => i.target.control)
+		)
+	];
 	const documentsEnabled = !!(await locals.getFeatureFlags())?.document_management;
 	const [
 		publicDocuments,
@@ -20,7 +33,9 @@ export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 		rawQuickForms,
 		rawActors,
 		rawPublications,
-		catalogRes
+		catalogRes,
+		contractors,
+		sourceControls
 	] = await Promise.all([
 		fetchAllPages(fetch, `${BASE_API_URL}/public-documents/`),
 		fetchAllPages(fetch, `${BASE_API_URL}/framework-snapshots/`),
@@ -38,7 +53,13 @@ export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 			: Promise.resolve([]),
 		documentsEnabled
 			? fetch(`${BASE_API_URL}/document-containers/catalog/`).catch(() => null)
-			: Promise.resolve(null)
+			: Promise.resolve(null),
+		// Only for the import button: an author who cannot read them simply has none.
+		portal.is_public && (await locals.getFeatureFlags())?.privacy
+			? fetchAllPages(fetch, `${BASE_API_URL}/privacy/data-contractors/`).catch(forbiddenAsEmpty)
+			: Promise.resolve([]),
+		// Where the published controls stand today. Those the author cannot read are missing.
+		fetchAllByIds(fetch, `${BASE_API_URL}/applied-controls/`, controlIds).catch(forbiddenAsEmpty)
 	]).catch((e) => {
 		error(e?.status ?? 500, 'Failed to load portal data');
 	});
@@ -65,6 +86,8 @@ export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 			audience_groups: (portal.audience_groups ?? []).map((g: { id: string }) => g.id),
 			is_public: portal.is_public,
 			is_primary: portal.is_primary,
+			access_terms: portal.access_terms,
+			access_link_days: portal.access_link_days,
 			branding: portal.branding ?? {}
 		},
 		zod(PortalSettingsSchema)
@@ -79,9 +102,22 @@ export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 				}))
 			: [];
 	return {
+		title: portal.name,
 		portal,
 		settingsForm,
 		documentCatalog,
+		subprocessors: contractors
+			.filter((c: any) => c.relationship_type === 'privacy_sub_processor')
+			.map(({ name, entity, description, country }: any) => ({
+				name,
+				entity,
+				description,
+				country
+			})),
+		controlStatuses: Object.fromEntries(sourceControls.map((c: any) => [c.id, c.status])) as Record<
+			string,
+			string
+		>,
 		publicDocuments,
 		snapshots,
 		frameworks,
@@ -148,9 +184,13 @@ export const actions: Actions = {
 			is_public: form.data.is_public,
 			is_primary: form.data.is_primary
 		};
-		// Branding is only authored on public portals; omit it otherwise so saving an
-		// internal portal's settings can't wipe branding set while it was public.
-		if (form.data.is_public) body.branding = form.data.branding ?? {};
+		// Only authored on public portals; omit them otherwise so saving an internal
+		// portal's settings can't wipe what was set while it was public.
+		if (form.data.is_public) {
+			body.branding = form.data.branding ?? {};
+			body.access_terms = form.data.access_terms;
+			body.access_link_days = form.data.access_link_days;
+		}
 		const res = await patchPortal(fetch, params.id!, body);
 		if (!res.ok) return fail(res.status, { error: await res.text() });
 		return { form };

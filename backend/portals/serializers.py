@@ -1,7 +1,12 @@
+import base64
+import binascii
 import re
 import uuid
+from datetime import date
 
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -10,10 +15,32 @@ from core.serializer_fields import FieldsRelatedField
 from core.serializers import BaseModelSerializer
 from iam.models import Folder, RoleAssignment
 
-from .models import FrameworkSnapshot, Portal, PortalPreset, PublicDocument
+from .models import (
+    DocumentAccessRequest,
+    FrameworkSnapshot,
+    Portal,
+    PortalPreset,
+    PublicDocument,
+)
 
 # accent_color goes verbatim into an inline style on the public trust page; constrain it.
 _COLOR_RE = re.compile(r"^#[0-9a-fA-F]{3,8}$|^rgba?\([\d.,\s/%]+\)$", re.IGNORECASE)
+# Rendered through <img> only, where an SVG cannot run scripts.
+_LOGO_DATA_RE = re.compile(
+    r"data:image/(?:png|jpeg|webp|svg\+xml);base64,([A-Za-z0-9+/]+={0,2})"
+)
+LOGO_MAX_BYTES = 100_000
+SECTION_LAYOUTS = ("", "grid", "list")
+# Trust center blocks typed by the author: the target fields each one holds, and the
+# longest text accepted. Nothing else in their target reaches the public page.
+TEXT_BLOCKS = {
+    "subprocessor": {"purpose": 500, "location": 200, "url": 2048},
+    "question": {},
+    "update": {"date": 10},
+    "control": {"theme": 100},
+}
+TITLE_MAX = 300
+TEXT_MAX = 10_000
 
 
 class PortalPresetReadSerializer(BaseModelSerializer):
@@ -75,7 +102,10 @@ class PortalWriteSerializer(BaseModelSerializer):
             "branding",
             "content",
             "source_ref",
+            "access_terms",
+            "access_link_days",
         ]
+        extra_kwargs = {"access_terms": {"max_length": 5000}}
 
     def validate_branding(self, value):
         if not isinstance(value, dict):
@@ -93,7 +123,41 @@ class PortalWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError(
                 {"tagline": "must be at most 280 characters"}
             )
+        description = value.get("description")
+        if description is not None and len(str(description)) > 1000:
+            raise serializers.ValidationError(
+                {"description": "must be at most 1000 characters"}
+            )
+        email = value.get("contact_email")
+        if email not in (None, ""):
+            try:
+                validate_email(email)
+            except DjangoValidationError:
+                raise serializers.ValidationError(
+                    {"contact_email": "must be a valid email address"}
+                )
+        if value.get("indexable") not in (None, True, False):
+            raise serializers.ValidationError({"indexable": "must be true or false"})
+        logo_data = value.get("logo_data")
+        if logo_data not in (None, ""):
+            self._validate_logo_data(logo_data)
         return value
+
+    @staticmethod
+    def _validate_logo_data(logo_data):
+        match = _LOGO_DATA_RE.fullmatch(str(logo_data))
+        try:
+            size = len(base64.b64decode(match[1], validate=True)) if match else 0
+        except binascii.Error:
+            size = 0
+        if not size:
+            raise serializers.ValidationError(
+                {"logo_data": "The logo must be a PNG, JPEG, WebP or SVG image."}
+            )
+        if size > LOGO_MAX_BYTES:
+            raise serializers.ValidationError(
+                {"logo_data": "The logo must be 100 KB or smaller."}
+            )
 
     def validate_content(self, value):
         if not isinstance(value, dict):
@@ -104,6 +168,10 @@ class PortalWriteSerializer(BaseModelSerializer):
         for section in sections:
             if not isinstance(section, dict):
                 raise serializers.ValidationError("each section must be an object")
+            if (section.get("layout") or "") not in SECTION_LAYOUTS:
+                raise serializers.ValidationError(
+                    "section layout must be 'grid' or 'list'"
+                )
             items = section.get("items", [])
             if not isinstance(items, list) or any(
                 not isinstance(i, dict) for i in items
@@ -116,6 +184,8 @@ class PortalWriteSerializer(BaseModelSerializer):
                     raise serializers.ValidationError(
                         f"'{title}' has no {missing}; it would fail when clicked."
                     )
+                if item.get("kind") in TEXT_BLOCKS:
+                    _validate_text_block(item)
         return value
 
     def _hidden_targets(self, model, field, refs, stored):
@@ -197,7 +267,12 @@ class PortalWriteSerializer(BaseModelSerializer):
                 raise NotFound()
             self._check_object_perm(portal, "change")
             self._check_tile_targets(validated_data, portal)
-            return super().update(portal, validated_data)
+            folder_id = portal.folder_id
+            portal = super().update(portal, validated_data)
+            if portal.folder_id != folder_id:
+                # Whoever runs the portal answers its requests.
+                portal.access_requests.update(folder=portal.folder)
+            return portal
 
     def validate(self, data):
         if self.instance is None:
@@ -238,6 +313,42 @@ def _tile_refs(content):
 
 # What a tile needs before anyone can click it. Mirrored by tile-validation.ts in the
 # editor, which warns the author before they get here.
+def _validate_text_block(item):
+    title = item.get("title")
+    description = item.get("description") or ""
+    target = item.get("target") or {}
+    if not isinstance(title, str) or not title.strip() or len(title) > TITLE_MAX:
+        raise serializers.ValidationError(
+            f"Each entry needs a title of at most {TITLE_MAX} characters."
+        )
+    if not isinstance(description, str) or len(description) > TEXT_MAX:
+        raise serializers.ValidationError(
+            f"The text of an entry must be at most {TEXT_MAX} characters."
+        )
+    for field, longest in TEXT_BLOCKS[item["kind"]].items():
+        value = target.get(field) or ""
+        if not isinstance(value, str) or len(value) > longest:
+            raise serializers.ValidationError(
+                f"'{field}' must be a text of at most {longest} characters."
+            )
+    if target.get("url") and not target["url"].startswith(("http://", "https://")):
+        raise serializers.ValidationError("'url' must be an http(s) URL.")
+    if item["kind"] == "control" and target.get("control"):
+        # The applied control it was picked from. The editor follows its status;
+        # visitors never get it.
+        try:
+            uuid.UUID(target["control"])
+        except AttributeError, TypeError, ValueError:
+            raise serializers.ValidationError("'control' must be an id.")
+    if item["kind"] == "question" and not description.strip():
+        raise serializers.ValidationError("Each question needs an answer.")
+    if item["kind"] == "update":
+        try:
+            date.fromisoformat(target.get("date") or "")
+        except ValueError:
+            raise serializers.ValidationError("Each update needs a valid date.")
+
+
 def _tile_missing_target(item):
     kind = item.get("kind")
     target = item.get("target") or {}
@@ -325,6 +436,19 @@ class FrameworkSnapshotWriteSerializer(BaseModelSerializer):
 
 class PublicDocumentReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
+    source = serializers.SerializerMethodField()
+
+    def get_source(self, obj) -> dict | None:
+        from .publication import ManagedDocument, readable_ids, source_state
+
+        if obj.source_version is None:
+            return None
+        request = self.context.get("request")
+        if "readable_documents" not in self.context:
+            self.context["readable_documents"] = (
+                readable_ids(request.user, ManagedDocument) if request else set()
+            )
+        return source_state(obj, self.context["readable_documents"])
 
     class Meta:
         model = PublicDocument
@@ -334,9 +458,11 @@ class PublicDocumentReadSerializer(BaseModelSerializer):
             "description",
             "folder",
             "token",
+            "access_mode",
             "filename",
             "mime_type",
             "size",
+            "source",
             "created_at",
             "updated_at",
         ]
@@ -347,7 +473,28 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
         model = PublicDocument
         # id + token are read-only (pk / editable=False) — surfaced so the create
         # response can hand back the token for inline linking.
-        fields = ["id", "name", "description", "folder", "file", "token"]
+        fields = [
+            "id",
+            "name",
+            "description",
+            "folder",
+            "file",
+            "token",
+            "access_mode",
+        ]
+
+    def validate_access_mode(self, value):
+        from .access import can_email_links
+
+        current = self.instance.access_mode if self.instance else None
+        if (
+            value not in (PublicDocument.AccessMode.PUBLIC, current)
+            and not can_email_links()
+        ):
+            raise serializers.ValidationError(
+                "Visitors receive their link by email, and this instance cannot send emails."
+            )
+        return value
 
     def _apply_file_meta(self, validated_data):
         f = validated_data.get("file")
@@ -359,6 +506,10 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
                 (getattr(f, "name", "") or "").replace("\\", "/").rsplit("/", 1)[-1]
             )
             validated_data["filename"] = original
+            # No longer the copy of a managed document.
+            validated_data["source_document"] = None
+            validated_data["source_version"] = None
+            validated_data["source_published_at"] = None
 
     def create(self, validated_data):
         self._apply_file_meta(validated_data)
@@ -367,3 +518,45 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
     def update(self, instance, validated_data):
         self._apply_file_meta(validated_data)
         return super().update(instance, validated_data)
+
+
+class DocumentAccessRequestReadSerializer(BaseModelSerializer):
+    folder = FieldsRelatedField()
+    decided_by = FieldsRelatedField()
+
+    class Meta:
+        model = DocumentAccessRequest
+        exclude = ["token_hash"]
+
+
+class DocumentAccessRequestWriteSerializer(BaseModelSerializer):
+    """Requests only change through the approve, reject and revoke actions."""
+
+    class Meta:
+        model = DocumentAccessRequest
+        fields = ["id"]
+
+
+class AccessSubmissionSerializer(serializers.Serializer):
+    """What an anonymous visitor sends to ask for documents."""
+
+    name = serializers.CharField(max_length=200)
+    company = serializers.CharField(max_length=200)
+    email = serializers.EmailField(max_length=254)
+    documents = serializers.ListField(
+        child=serializers.CharField(max_length=64), min_length=1, max_length=100
+    )
+    terms_version = serializers.CharField(max_length=64)
+    language = serializers.CharField(max_length=10, default="en")
+
+    def validate_email(self, value):
+        return value.lower()
+
+
+class PublishDocumentSerializer(serializers.Serializer):
+    """Which managed document to copy, and where the public copy goes."""
+
+    document = serializers.UUIDField()
+    version = serializers.IntegerField()
+    folder = serializers.PrimaryKeyRelatedField(queryset=Folder.objects.all())
+    name = serializers.CharField(max_length=200, allow_blank=True, default="")
