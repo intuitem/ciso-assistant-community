@@ -270,7 +270,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 18. OWASP Application Security Verification Standard (ASVS) 4.0.3 and 5.0.0 🐝🖥️
 19. RGS v2.0, including Annexe B2 🇫🇷
 20. AirCyber v1.5.2 ✈️🌐
-21. Cyber Resilience Act (CRA) - Annexes 🇪🇺
+21. Cyber Resilience Act (CRA) - Annexes and obligations of manufacturers (Articles 13 and 14) 🇪🇺
 22. TIBER-EU 🇪🇺
 23. NIST Privacy Framework 1.0 🇺🇸
 24. TISAX (VDA ISA) v5.1, v6.0.2 and v2027 🚘
