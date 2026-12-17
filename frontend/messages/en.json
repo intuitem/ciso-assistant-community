@@ -8774,6 +8774,7 @@
 	"dataImportSaveAsNew": "Save as new mapping",
 	"dataImportOpenStudy": "Open the study",
 	"dataImportOpenAudit": "Open the audit",
+	"dataImportOpenCampaign": "Open the campaign",
 	"dataImportGoTo": "Go to {model}",
 	"dataImportRefusalHeaderRow": "That header row is past the end of the sheet.",
 	"dataImportRefusalTooManySheets": "This file has too many sheets to analyse (30 at most).",

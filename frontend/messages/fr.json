@@ -8779,6 +8779,7 @@
 	"dataImportSaveAsNew": "Enregistrer comme nouvelle correspondance",
 	"dataImportOpenStudy": "Ouvrir l'étude EBIOS RM",
 	"dataImportOpenAudit": "Ouvrir l'audit",
+	"dataImportOpenCampaign": "Ouvrir la campagne",
 	"dataImportGoTo": "Voir la liste : {model}",
 	"dataImportRefusalHeaderRow": "Cette ligne d'en-tête dépasse la fin de la feuille.",
 	"dataImportRefusalTooManySheets": "Trop de feuilles (30 au maximum).",

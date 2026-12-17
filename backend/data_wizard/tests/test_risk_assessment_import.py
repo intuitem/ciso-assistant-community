@@ -6,14 +6,25 @@ matrix by level position, whether or not the levels carry an "id".
 from unittest.mock import MagicMock
 
 import pytest
+from django.conf import settings
+from django.utils.translation import override
 
-from core.models import Perimeter, RiskAssessment, RiskMatrix, RiskScenario
+from core.models import (
+    Perimeter,
+    RiskAssessment,
+    RiskMatrix,
+    RiskScenario,
+    Terminology,
+)
+from core.utils import escape_excel_formula
 from data_wizard.views import (
     BaseContext,
     ConflictMode,
     RiskAssessmentRecordConsumer,
+    _qualification_index,
     build_matrix_mappings,
 )
+from iam.models import Role, RoleAssignment, User, UserGroup
 
 
 def _levels(*names, with_ids=False):
@@ -208,3 +219,157 @@ class TestRiskScenarioLevels:
 
         assert result.warnings == []
         assert RiskScenario.objects.get(ref_id="R01a").current_proba == 2
+
+
+class TestRiskScenarioQualifications:
+    @pytest.fixture(autouse=True)
+    def qualifications(self, db):
+        Terminology.create_default_qualifications()
+        Terminology.objects.create(
+            name="supply_chain",
+            field_path=Terminology.FieldPath.QUALIFICATIONS,
+            is_visible=True,
+            translations={"fr": {"name": "Approvisionnement"}},
+        )
+        Terminology.objects.filter(
+            name="trust", field_path=Terminology.FieldPath.QUALIFICATIONS
+        ).update(is_visible=False)
+
+    def _import(self, admin_user, risk_assessment, **cells):
+        result = _consumer(admin_user, risk_assessment).process_records(
+            [{"ref_id": "R01", "name": "Phishing", **cells}]
+        )
+        scenario = RiskScenario.objects.get(ref_id="R01")
+        return result, set(scenario.qualifications.values_list("name", flat=True))
+
+    @pytest.mark.parametrize("column", ["qualifications", "risk_categories"])
+    def test_names_and_translations_resolve(self, admin_user, risk_assessment, column):
+        result, names = self._import(
+            admin_user,
+            risk_assessment,
+            **{
+                column: "Confidentiality|approvisionnement, "
+                "Missions and organizational services"
+            },
+        )
+        assert result.warnings == []
+        assert names == {
+            "confidentiality",
+            "supply_chain",
+            "missions_and_organizational_services",
+        }
+
+    def test_builtin_labels_resolve_in_any_language(self, admin_user, risk_assessment):
+        result, names = self._import(
+            admin_user,
+            risk_assessment,
+            qualifications="Confidentialité\nVerfügbarkeit\n"
+            "Missions et service de l'organisation",
+        )
+        assert result.warnings == []
+        assert names == {
+            "confidentiality",
+            "availability",
+            "missions_and_organizational_services",
+        }
+
+    def test_every_builtin_label_resolves_to_its_own_term(self):
+        index = _qualification_index(
+            Terminology.objects.filter(field_path=Terminology.FieldPath.QUALIFICATIONS)
+        )
+        for term in Terminology.objects.filter(
+            field_path=Terminology.FieldPath.QUALIFICATIONS, builtin=True
+        ):
+            for language, _ in settings.LANGUAGES:
+                with override(language):
+                    assert index[str(term).lower()] == {term.id}
+
+    def test_update_replaces_but_unknown_or_blank_keeps(
+        self, admin_user, risk_assessment
+    ):
+        self._import(admin_user, risk_assessment, qualifications="integrity")
+
+        _, names = self._import(admin_user, risk_assessment, qualifications="")
+        assert names == {"integrity"}
+
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="nope, trust"
+        )
+        assert "nope, trust" in result.warnings[0].error
+        assert names == {"integrity"}
+
+        result, names = self._import(
+            admin_user, risk_assessment, risk_categories="legal, nope"
+        )
+        assert "nope" in result.warnings[0].error
+        assert names == {"integrity"}
+
+        _, names = self._import(admin_user, risk_assessment, risk_categories="legal")
+        assert names == {"legal"}
+
+    def test_update_keeps_a_linked_qualification_hidden_since(
+        self, admin_user, risk_assessment
+    ):
+        self._import(
+            admin_user, risk_assessment, qualifications="confidentiality, legal"
+        )
+        Terminology.objects.filter(
+            name="confidentiality", field_path=Terminology.FieldPath.QUALIFICATIONS
+        ).update(is_visible=False)
+
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="Confidentiality, Legal"
+        )
+        assert "keeps its current qualifications" in result.warnings[0].error
+        assert names == {"confidentiality", "legal"}
+
+    def test_label_shared_by_two_terms_is_ambiguous(self, admin_user, risk_assessment):
+        Terminology.objects.create(
+            name="Confidentialité", field_path=Terminology.FieldPath.QUALIFICATIONS
+        )
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications="Confidentialité, legal"
+        )
+        assert "Ambiguous qualifications" in result.warnings[0].error
+        assert names == {"legal"}
+
+    @pytest.mark.parametrize("label", ["Gizlilik", "Confidențialitate", "Reputácia"])
+    def test_interface_label_shared_by_two_builtins_is_not_guessed(
+        self, admin_user, risk_assessment, label
+    ):
+        result, names = self._import(admin_user, risk_assessment, qualifications=label)
+        assert label in result.warnings[0].error
+        assert names == set()
+
+    def test_formula_escaped_name_resolves(self, admin_user, risk_assessment):
+        Terminology.objects.create(
+            name="=1+1", field_path=Terminology.FieldPath.QUALIFICATIONS
+        )
+        result, names = self._import(
+            admin_user, risk_assessment, qualifications=escape_excel_formula("=1+1")
+        )
+        assert result.warnings == []
+        assert names == {"=1+1"}
+
+    def test_unviewable_term_warns_like_an_unknown_one(
+        self, app_ready, risk_assessment
+    ):
+        folder = risk_assessment.folder
+        role = Role.objects.create(name="analyst without terminologies")
+        role.permissions.set(
+            Role.objects.get(name="BI-RL-ANA").permissions.exclude(
+                codename="view_terminology"
+            )
+        )
+        user = User.objects.create_user("analyst@datawizard.test")
+        group = UserGroup.objects.create(name="analysts", folder=folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=app_ready, is_recursive=True
+        )
+        assignment.perimeter_folders.add(folder)
+
+        result, names = self._import(user, risk_assessment, qualifications="legal")
+        assert result.errors == []
+        assert "Unknown qualifications: legal" in result.warnings[0].error
+        assert names == set()
