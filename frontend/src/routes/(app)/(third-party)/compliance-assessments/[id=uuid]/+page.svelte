@@ -3,6 +3,7 @@
 	import { run } from 'svelte/legacy';
 
 	import { page } from '$app/state';
+
 	import RecursiveTreeView, {
 		setContextRecursiveTreeView,
 		DEFAULT_CONTEXT_RECURSIVE_TREE_VIEW
@@ -63,7 +64,8 @@
 	import ExcludeNotApplicableRequirements from '#lib/components/TreeView/ExcludeNotApplicableRequirements.svelte';
 
 	import { derived } from 'svelte/store';
-	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import { canPerformActionOnObject, hasPermissionAnywhere } from '#lib/utils/access-control.js';
+
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import ValidationFlowsSection from '#lib/components/ValidationFlows/ValidationFlowsSection.svelte';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
@@ -105,6 +107,7 @@
 	);
 
 	const requirementAssessmentModel = URL_MODEL_MAP['requirement-assessments'];
+	const canAddComplianceAssessment = hasPermissionAnywhere(user, 'add_complianceassessment');
 	const canEditRequirementAssessment: boolean =
 		!data.compliance_assessment.is_locked &&
 		canPerformActionOnObject({
@@ -446,7 +449,9 @@
 			ref: MappingDirectionModal,
 			props: {
 				mapTo: modalCreateForm,
-				mapFrom: modalMapFromAudit
+				mapFrom: modalMapFromAudit,
+				canEditRequirementAssessment,
+				canAddComplianceAssessment
 			}
 		};
 		const modal: ModalSettings = {
@@ -1076,28 +1081,34 @@
 						<i class="fa-solid fa-download mr-2 text-sky-500"></i>{m.exportButton()}
 					</button>
 					{#if !page.data.user.is_third_party}
-						{#each page.data?.featureflags?.findings_from_requirements ? (data.compliance_assessment.findings_assessments ?? []) : [] as binder}
+						{#if hasPermissionAnywhere(user, 'view_findingsassessment')}
+							{#each page.data?.featureflags?.findings_from_requirements ? (data.compliance_assessment.findings_assessments ?? []) : [] as binder}
+								<Anchor
+									href={`/findings-assessments/${binder.id}`}
+									class="btn btn-quiet h-fit"
+									breadcrumbAction="push"
+									data-testid="go-to-findings-binder-button"
+									><i class="fa-solid fa-bug mr-2 text-rose-500"></i>{m.findings()}</Anchor
+								>
+							{/each}
+						{/if}
+						{#if hasPermissionAnywhere(user, 'view_appliedcontrol')}
 							<Anchor
-								href={`/findings-assessments/${binder.id}`}
+								href={`${page.url.pathname}/action-plan`}
 								class="btn btn-quiet h-fit"
 								breadcrumbAction="push"
-								data-testid="go-to-findings-binder-button"
-								><i class="fa-solid fa-bug mr-2 text-rose-500"></i>{m.findings()}</Anchor
+								data-testid="action-plan-button"
+								><i class="fa-solid fa-heart-pulse mr-2 text-red-500"></i>{m.actionPlan()}</Anchor
 							>
-						{/each}
-						<Anchor
-							href={`${page.url.pathname}/action-plan`}
-							class="btn btn-quiet h-fit"
-							breadcrumbAction="push"
-							data-testid="action-plan-button"
-							><i class="fa-solid fa-heart-pulse mr-2 text-red-500"></i>{m.actionPlan()}</Anchor
-						>
-						<Anchor
-							href={`${page.url.pathname}/evidences-list`}
-							class="btn btn-quiet h-fit"
-							breadcrumbAction="push"
-							><i class="fa-solid fa-file-lines mr-2 text-blue-500"></i>{m.evidences()}</Anchor
-						>
+						{/if}
+						{#if hasPermissionAnywhere(user, 'view_evidence')}
+							<Anchor
+								href={`${page.url.pathname}/evidences-list`}
+								class="btn btn-quiet h-fit"
+								breadcrumbAction="push"
+								><i class="fa-solid fa-file-lines mr-2 text-blue-500"></i>{m.evidences()}</Anchor
+							>
+						{/if}
 						<AuditTrailButton
 							model="compliance-assessments"
 							objectId={data.compliance_assessment.id}
@@ -1158,22 +1169,26 @@
 								>{m.actions()}</span
 							>
 							<div class="grid grid-cols-2 gap-2">
-								<button
-									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-									onclick={() => modalApplyMapping()}
-									data-testid="apply-mapping-button"
-								>
-									<i class="fa-solid fa-diagram-project text-emerald-500 text-base"></i>
-									<span class="text-sm font-medium leading-tight">{m.applyMapping()}</span>
-								</button>
-								<button
-									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-									onclick={() => modalCreateCloneForm()}
-									data-testid="clone-audit-button"
-								>
-									<i class="fa-solid fa-copy text-fuchsia-500 text-base"></i>
-									<span class="text-sm font-medium leading-tight">{m.cloneAudit()}</span>
-								</button>
+								{#if canEditRequirementAssessment || canAddComplianceAssessment}
+									<button
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+										onclick={() => modalApplyMapping()}
+										data-testid="apply-mapping-button"
+									>
+										<i class="fa-solid fa-diagram-project text-emerald-500 text-base"></i>
+										<span class="text-sm font-medium leading-tight">{m.applyMapping()}</span>
+									</button>
+								{/if}
+								{#if canAddComplianceAssessment}
+									<button
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+										onclick={() => modalCreateCloneForm()}
+										data-testid="clone-audit-button"
+									>
+										<i class="fa-solid fa-copy text-fuchsia-500 text-base"></i>
+										<span class="text-sm font-medium leading-tight">{m.cloneAudit()}</span>
+									</button>
+								{/if}
 								<button
 									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
 									onclick={() => modalCompareAudit()}
@@ -1182,7 +1197,7 @@
 									<i class="fa-solid fa-code-compare text-rose-500 text-base"></i>
 									<span class="text-sm font-medium leading-tight">{m.compareToAudit()}</span>
 								</button>
-								{#if page.data?.featureflags?.validation_flows}
+								{#if page.data?.featureflags?.validation_flows && hasPermissionAnywhere(user, 'add_validationflow')}
 									<button
 										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
 										onclick={() => modalRequestValidation()}
@@ -1193,31 +1208,33 @@
 									</button>
 								{/if}
 								{#if !data.compliance_assessment.is_locked}
-									<button
-										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-										data-testid="sync-to-actions-button"
-										onclick={async () => {
-											await modalConfirmSyncToActions(
-												data.compliance_assessment.id,
-												data.compliance_assessment.name,
-												'?/syncToActions'
-											);
-										}}
-									>
-										{#if syncingToActionsIsLoading}
-											<Progress value={null}>
-												<Progress.Circle class="[--size:--spacing(5)]">
-													<Progress.CircleTrack />
-													<Progress.CircleRange class="stroke-cyan-500" />
-												</Progress.Circle>
-											</Progress>
-										{:else}
-											<i class="fa-solid fa-arrows-rotate text-cyan-500 text-base"></i>
-										{/if}
-										<span class="text-sm font-medium leading-tight"
-											>{m.syncToAppliedControls()}</span
+									{#if canPerformActionOnObject( { user, action: 'change', model: 'requirementassessment', object: data.compliance_assessment } )}
+										<button
+											class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+											data-testid="sync-to-actions-button"
+											onclick={async () => {
+												await modalConfirmSyncToActions(
+													data.compliance_assessment.id,
+													data.compliance_assessment.name,
+													'?/syncToActions'
+												);
+											}}
 										>
-									</button>
+											{#if syncingToActionsIsLoading}
+												<Progress value={null}>
+													<Progress.Circle class="[--size:--spacing(5)]">
+														<Progress.CircleTrack />
+														<Progress.CircleRange class="stroke-cyan-500" />
+													</Progress.Circle>
+												</Progress>
+											{:else}
+												<i class="fa-solid fa-arrows-rotate text-cyan-500 text-base"></i>
+											{/if}
+											<span class="text-sm font-medium leading-tight"
+												>{m.syncToAppliedControls()}</span
+											>
+										</button>
+									{/if}
 									{#if canPerformActionOnObject( { user: page.data.user, action: 'add', model: 'appliedcontrol', object: data.compliance_assessment } ) && data.compliance_assessment.framework.reference_controls.length > 0}
 										<button
 											class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
@@ -1268,15 +1285,17 @@
 										<span class="text-sm font-medium leading-tight">{m.reviewResponses()}</span>
 									</Anchor>
 								{/if}
-								<Anchor
-									breadcrumbAction="push"
-									href={`/evidences/review?compliance_assessment=${data.compliance_assessment.id}`}
-									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-									data-testid="review-evidences-button"
-								>
-									<i class="fa-solid fa-file-circle-check text-emerald-500 text-base"></i>
-									<span class="text-sm font-medium leading-tight">{m.reviewEvidences()}</span>
-								</Anchor>
+								{#if hasPermissionAnywhere(user, 'view_evidence')}
+									<Anchor
+										breadcrumbAction="push"
+										href={`/evidences/review?compliance_assessment=${data.compliance_assessment.id}`}
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+										data-testid="review-evidences-button"
+									>
+										<i class="fa-solid fa-file-circle-check text-emerald-500 text-base"></i>
+										<span class="text-sm font-medium leading-tight">{m.reviewEvidences()}</span>
+									</Anchor>
+								{/if}
 							</div>
 						</div>
 					{/if}
