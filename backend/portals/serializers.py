@@ -1,5 +1,6 @@
 import base64
 import binascii
+import mimetypes
 import re
 import uuid
 from datetime import date
@@ -13,6 +14,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import BaseModelSerializer
+from core.validators import validate_file_name, validate_file_size
 from iam.models import Folder, RoleAssignment
 
 from .models import (
@@ -306,7 +308,12 @@ def _tile_refs(content):
                 continue
             if item.get("kind") == "framework" and target.get("snapshot"):
                 snapshots.add(str(target["snapshot"]))
-            if item.get("kind") == "certificationDocument" and target.get("token"):
+            # A tile turned into a link keeps its former file, which is then withdrawn.
+            if (
+                item.get("kind") == "certificationDocument"
+                and target.get("dest") == "document"
+                and target.get("token")
+            ):
                 tokens.add(str(target["token"]))
     return snapshots, tokens
 
@@ -483,7 +490,12 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
             "access_mode",
         ]
         # Readers can fetch the write data, where S3 storage would sign a link to the file.
-        extra_kwargs = {"file": {"write_only": True}}
+        extra_kwargs = {
+            "file": {
+                "write_only": True,
+                "validators": [validate_file_size, validate_file_name],
+            }
+        }
 
     def validate_access_mode(self, value):
         from .access import can_email_links
@@ -502,12 +514,11 @@ class PublicDocumentWriteSerializer(BaseModelSerializer):
         f = validated_data.get("file")
         if f is not None:
             validated_data["size"] = getattr(f, "size", 0) or 0
-            validated_data["mime_type"] = getattr(f, "content_type", "") or ""
-            # Basename only: the client-supplied name may carry a path on some browsers.
-            original = (
-                (getattr(f, "name", "") or "").replace("\\", "/").rsplit("/", 1)[-1]
+            # From the checked name, not the type the uploader claims.
+            validated_data["mime_type"] = (
+                mimetypes.guess_type(f.name)[0] or "application/octet-stream"
             )
-            validated_data["filename"] = original
+            validated_data["filename"] = f.name
             # No longer the copy of a managed document.
             validated_data["source_document"] = None
             validated_data["source_version"] = None

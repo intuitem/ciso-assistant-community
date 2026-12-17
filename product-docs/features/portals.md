@@ -81,12 +81,12 @@ A **framework snapshot** is a frozen, audit-derived view of a framework's compli
 
 - Create one by picking a **domain**, then one of its **audits**, then the **implementation groups** to mirror (leave empty to mirror all).
 - Each snapshot captures the result breakdown, score, the per-requirement tree, and the controls touched — and only changes when you **re-sync**. Use **Review changes** to preview the diff before **Apply sync**.
-- Choose what the public tile shows: **Score and result**, **Score only**, or **Result only**.
+- Choose what the public tile shows: **Score and result**, **Score only**, or **Result only**. The choice also applies to the requirement tree and to the CSV / Excel export: visitors never receive what it leaves out.
 - On the trust center, a framework tile shows the percentage, the result breakdown and the score; clicking it opens a drill-down with the collapsible requirement tree and CSV / Excel export.
 
 ### Public documents
 
-Files published to your trust center — certifications, reports, policies. Manage them under **Public documents** (`/portal-editor/documents`). Each is stored in an **isolated public URL, separate from internal evidence**, and is served from your own origin (no external image or document hotlinking required). A document is only reachable while a published public portal references it.
+Files published to your trust center — certifications, reports, policies. Manage them under **Public documents** (`/portal-editor/documents`). Each is stored in an **isolated public URL, separate from internal evidence**, and is served from your own origin (no external image or document hotlinking required). A document is only reachable while a published public portal references it. Uploads accept the same file types and size as evidence attachments.
 
 #### Publishing a document from CISO Assistant
 

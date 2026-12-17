@@ -2,12 +2,13 @@ import base64
 
 import pytest
 from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APIClient
 
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
-from iam.models import Folder
-from portals.models import Portal, PublicDocument
+from iam.models import Folder, User
+from portals.models import FrameworkSnapshot, Portal, PublicDocument
 from portals.serializers import LOGO_MAX_BYTES
 
 
@@ -200,3 +201,136 @@ def test_text_blocks_refused(authenticated_client, portal, item):
         f"/api/portals/{portal.id}/", _blocks(item), format="json"
     )
     assert r.status_code == 400
+
+
+def show(portal, *items):
+    portal.content = {"sections": [{"title": "S", "items": list(items)}]}
+    portal.save()
+
+
+@pytest.mark.parametrize(
+    "mode, hidden, headers",
+    [
+        ("both", set(), "ref_id,name,result,score"),
+        ("score", {"non_compliant", "compliant"}, "ref_id,name,score"),
+        ("result", {"1.5", "3.7", "max_score"}, "ref_id,name,result"),
+    ],
+)
+def test_display_mode_is_applied_by_the_server(portal, mode, hidden, headers):
+    """Hiding the results or the scores in the browser only would still publish them."""
+    leaf = {
+        "ref_id": "A.1",
+        "name": "Leaf",
+        "assessable": True,
+        "result": "non_compliant",
+        "score": 1.5,
+        "children": [],
+    }
+    snapshot = FrameworkSnapshot.objects.create(
+        name="S",
+        folder=portal.folder,
+        display_mode=mode,
+        summary={
+            "compliant": 0,
+            "non_compliant": 1,
+            "score": 3.7,
+            "max_score": 5,
+            "requirement_count": 1,
+        },
+        content=[{"ref_id": "A", "name": "Root", "children": [leaf]}],
+    )
+    show(portal, {"kind": "framework", "target": {"snapshot": str(snapshot.id)}})
+    url = f"/api/public/snapshots/{snapshot.public_token}/"
+    export = APIClient().get(f"{url}export/").content.decode()
+    assert export.splitlines()[0] == headers
+    for page in (
+        public(portal).content.decode(),
+        APIClient().get(url).content.decode(),
+        export,
+    ):
+        assert not [value for value in hidden if value in page]
+    summary = APIClient().get(url).json()["summary"]
+    assert summary["requirement_count"] == 1
+
+
+def test_file_is_withdrawn_when_its_tile_becomes_a_link(portal, settings, tmp_path):
+    """The editor keeps the former file in the tile: it must not stay downloadable."""
+    settings.MEDIA_ROOT = str(tmp_path)
+    doc = PublicDocument.objects.create(
+        name="Policy", folder=portal.folder, file=ContentFile(b"x", name="p.pdf")
+    )
+    target = {"dest": "document", "token": doc.token, "url": "https://old.internal"}
+    show(portal, {"kind": "certificationDocument", "target": target})
+    url = f"/api/public/documents/{doc.token}/"
+    assert APIClient().get(url).status_code == 200
+    assert "old.internal" not in public(portal).content.decode()
+
+    show(
+        portal, {"kind": "certificationDocument", "target": {**target, "dest": "link"}}
+    )
+    assert APIClient().get(url).status_code == 404
+    assert doc.token not in public(portal).content.decode()
+
+
+def test_leftovers_of_another_tile_type_stay_private(portal):
+    leftovers = {"folder": "f-id", "reviewers": ["r-id"], "framework": "fw-id"}
+    for kind, target in (
+        ("external", {"url": "https://a.example"}),
+        ("metric", {"value": 0}),
+    ):
+        show(
+            portal,
+            {
+                "kind": kind,
+                "title": "T",
+                "icon": "fa-x",
+                "target": {**target, **leftovers},
+            },
+        )
+        (item,) = public(portal).json()["sections"][0]["items"]
+        assert item == {
+            "kind": kind,
+            "title": "T",
+            "description": "",
+            "icon": "fa-x",
+            "target": target,
+        }
+
+
+def test_third_party_accounts_get_no_internal_portal(portal):
+    """The app sends them to their own dashboard; the API has to agree."""
+    internal = Portal.objects.create(
+        name="Staff", folder=portal.folder, status=Portal.Status.PUBLISHED
+    )
+    client = APIClient()
+    for third_party, expected in ((False, 200), (True, 404)):
+        user = User.objects.create_user(email=f"{third_party}@acme.example")
+        User.objects.filter(pk=user.pk).update(is_third_party=third_party)
+        client.force_authenticate(User.objects.get(pk=user.pk))
+        assert bool(client.get("/api/portals/mine/").json()) is not third_party
+        url = f"/api/portals/{internal.id}/content/"
+        assert client.get(url).status_code == expected
+
+
+def test_uploaded_files_are_checked(authenticated_client, portal, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+
+    def upload(name, content=b"x", mime="text/html"):
+        return authenticated_client.post(
+            "/api/public-documents/",
+            {
+                "name": "File",
+                "folder": str(portal.folder_id),
+                "file": SimpleUploadedFile(name, content, mime),
+            },
+            format="multipart",
+        )
+
+    assert upload("page.html").status_code == 400
+    assert upload("setup.exe").status_code == 400
+    r = upload("report.pdf")
+    assert r.status_code == 201, r.content
+    # Served to visitors under the type of the file, not the one the uploader claimed.
+    assert PublicDocument.objects.get(pk=r.json()["id"]).mime_type == "application/pdf"
+    settings.ATTACHMENT_MAX_SIZE_MB = 0
+    assert upload("report.pdf").status_code == 400

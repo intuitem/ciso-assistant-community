@@ -15,7 +15,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.email_utils import _language_code as email_language
-from core.models import Actor, QuickFormResponse, RequirementAssignment
+from core.models import (
+    Actor,
+    QuickFormResponse,
+    RequirementAssessment,
+    RequirementAssignment,
+)
 from core.permissions import FeatureFlagRequired
 from core.serializers import (
     ComplianceAssessmentWriteSerializer,
@@ -176,6 +181,9 @@ class PortalViewSet(CustomPortalsViewSet):
         the user's groups, untargeted (visible to all), public, or the default.
         Audience entitlement is the access control here, so this intentionally
         bypasses IAM folder scoping (like the dashboard endpoints)."""
+        if request.user.is_third_party:
+            # Vendors have their own dashboard: an untargeted portal is for staff.
+            return Portal.objects.none()
         groups = request.user.user_groups.all()
         return (
             Portal.objects.filter(enabled=True, status=Portal.Status.PUBLISHED)
@@ -395,7 +403,7 @@ class PortalViewSet(CustomPortalsViewSet):
             # An inline tile borrows folder RBAC, so an author can wire a domain their
             # audience cannot reach. Say so instead of failing anonymously.
             return Response(
-                {"detail": f"No permission to file a request in '{folder.name}'."},
+                {"detail": "You cannot file a request in this domain."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -766,12 +774,14 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
 # These views are AllowAny on purpose and never touch internal models other than
 # the explicitly-published Portal / PublicDocument rows.
 
-PUBLIC_SAFE_TILE_KINDS = {
-    "certificationDocument",
-    "metric",
-    "external",
-    "framework",
-    *TEXT_BLOCKS,
+# The tile kinds served to visitors, each with the target fields they may see. The editor
+# keeps the fields of a tile's former kind, so nothing else may reach the page.
+PUBLIC_TILE_FIELDS = {
+    "certificationDocument": ("dest", "valid_from", "valid_until", "image_url"),
+    "metric": ("value",),
+    "external": ("url",),
+    "framework": (),
+    **TEXT_BLOCKS,
 }
 
 
@@ -786,21 +796,9 @@ def _is_publicly_reachable(*, snapshot_id=None, document_token=None):
     references it — so unpublishing the portal (or removing the tile) revokes access,
     even if the token itself leaked."""
     for content in _published_public_portal_contents():
-        for section in (content or {}).get("sections", []):
-            for item in section.get("items") or []:
-                target = item.get("target") or {}
-                if (
-                    snapshot_id is not None
-                    and item.get("kind") == "framework"
-                    and str(target.get("snapshot")) == str(snapshot_id)
-                ):
-                    return True
-                if (
-                    document_token is not None
-                    and item.get("kind") == "certificationDocument"
-                    and target.get("token") == document_token
-                ):
-                    return True
+        snapshots, tokens = _tile_refs(content)
+        if document_token in tokens or (snapshot_id and str(snapshot_id) in snapshots):
+            return True
     return False
 
 
@@ -840,21 +838,60 @@ def _portal_snapshot_map(portal):
     return {str(s.id): s for s in FrameworkSnapshot.objects.filter(id__in=ids)}
 
 
+# What each display mode leaves out, in the summary, the requirements and the export.
+_HIDDEN_BY_MODE = {
+    FrameworkSnapshot.DisplayMode.SCORE: {
+        "result",
+        *RequirementAssessment.Result.values,
+    },
+    FrameworkSnapshot.DisplayMode.RESULT: {"score", "max_score"},
+}
+
+
+def _public_summary(snap):
+    hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+    return {k: v for k, v in (snap.summary or {}).items() if k not in hidden}
+
+
+def _public_content(snap):
+    hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+
+    def project(nodes):
+        return [
+            {k: v for k, v in node.items() if k not in hidden}
+            | {"children": project(node.get("children"))}
+            for node in nodes or []
+        ]
+
+    return project(snap.content)
+
+
+def _public_tile(item):
+    target = item.get("target") or {}
+    fields = PUBLIC_TILE_FIELDS[item["kind"]]
+    if item["kind"] == "certificationDocument":
+        fields += ("token" if target.get("dest") == "document" else "url",)
+    return {
+        "kind": item["kind"],
+        "title": item.get("title", ""),
+        "description": item.get("description", ""),
+        "icon": item.get("icon", ""),
+        "target": {f: target[f] for f in fields if target.get(f) not in (None, "")},
+    }
+
+
 def _enrich_framework_tile(item, snapshots):
     """Attach the captured snapshot summary to a framework tile, or None to drop the tile
     when its snapshot is missing."""
     snap = snapshots.get((item.get("target") or {}).get("snapshot"))
     if snap is None:
         return None
-    # Drop `target`: it holds the snapshot's internal DB id, and the public tile
-    # drills down via snapshot.token, never target. Keeps the internal id off the
-    # unauthenticated surface.
     return {
-        **{k: v for k, v in item.items() if k != "target"},
+        **_public_tile(item),
         "snapshot": {
             "name": snap.name,
             "framework_name": snap.framework_name,
-            "summary": snap.summary,
+            "summary": _public_summary(snap),
             "display_mode": snap.display_mode,
             "token": snap.public_token,
         },
@@ -869,7 +906,8 @@ def _portal_document_map(portal):
 
 def _enrich_document_tile(item, documents):
     """Tell visitors what they are about to download."""
-    doc = documents.get((item.get("target") or {}).get("token"))
+    item = _public_tile(item)
+    doc = documents.get(item["target"].get("token"))
     if doc is None:
         return item
     _, _, extension = doc.filename.rpartition(".")
@@ -894,10 +932,11 @@ def _enrich_document_tile(item, documents):
 
 def _enrich_metric_tile(item, computed):
     """Fill a computed metric tile's value from the portal-scoped counts."""
-    target = item.get("target") or {}
-    if target.get("source") not in computed:
-        return item
-    return {**item, "target": {**target, "value": computed[target["source"]]}}
+    source = (item.get("target") or {}).get("source")
+    item = _public_tile(item)
+    if source in computed:
+        item["target"]["value"] = computed[source]
+    return item
 
 
 def _serialize_public_portal(portal):
@@ -920,7 +959,7 @@ def _serialize_public_portal(portal):
         items = []
         for item in section.get("items") or []:
             kind = item.get("kind")
-            if kind not in PUBLIC_SAFE_TILE_KINDS:
+            if kind not in PUBLIC_TILE_FIELDS:
                 continue
             if kind == "framework":
                 item = _enrich_framework_tile(item, snapshots)
@@ -930,16 +969,8 @@ def _serialize_public_portal(portal):
                 item = _enrich_metric_tile(item, computed)
             elif kind == "certificationDocument":
                 item = _enrich_document_tile(item, documents)
-            elif kind in TEXT_BLOCKS:
-                target = item.get("target") or {}
-                item = {
-                    "kind": kind,
-                    "title": item.get("title", ""),
-                    "description": item.get("description", ""),
-                    "target": {
-                        f: target[f] for f in TEXT_BLOCKS[kind] if target.get(f)
-                    },
-                }
+            else:
+                item = _public_tile(item)
             items.append(item)
         sections.append(
             {
@@ -1123,8 +1154,8 @@ class PublicFrameworkSnapshotView(PublicPortalAPIView):
                 "framework_version": snap.framework_version,
                 "synced_at": snap.synced_at,
                 "display_mode": snap.display_mode,
-                "summary": snap.summary,
-                "content": snap.content,
+                "summary": _public_summary(snap),
+                "content": _public_content(snap),
             }
         )
 
@@ -1154,16 +1185,16 @@ def _flatten_snapshot(content, depth=0):
     return rows
 
 
-def _snapshot_export_xlsx(rows, slug):
+def _snapshot_export_xlsx(rows, headers, slug):
     from io import BytesIO
 
     from openpyxl import Workbook
 
     wb = Workbook()
     ws = wb.active
-    ws.append([h.replace("_", " ").title() for h in _EXPORT_HEADERS])
+    ws.append([h.replace("_", " ").title() for h in headers])
     for r in rows:
-        ws.append([_escape_cell(r.get(h, "")) for h in _EXPORT_HEADERS])
+        ws.append([_escape_cell(r.get(h, "")) for h in headers])
     buf = BytesIO()
     wb.save(buf)
     resp = HttpResponse(
@@ -1174,15 +1205,15 @@ def _snapshot_export_xlsx(rows, slug):
     return resp
 
 
-def _snapshot_export_csv(rows, slug):
+def _snapshot_export_csv(rows, headers, slug):
     import csv
     from io import StringIO
 
     buf = StringIO()
-    writer = csv.DictWriter(buf, fieldnames=_EXPORT_HEADERS, extrasaction="ignore")
+    writer = csv.DictWriter(buf, fieldnames=headers, extrasaction="ignore")
     writer.writeheader()
     for r in rows:
-        writer.writerow({h: _escape_cell(r.get(h, "")) for h in _EXPORT_HEADERS})
+        writer.writerow({h: _escape_cell(r.get(h, "")) for h in headers})
     resp = HttpResponse(buf.getvalue(), content_type="text/csv")
     resp["Content-Disposition"] = f'attachment; filename="{slug}.csv"'
     return resp
@@ -1197,10 +1228,12 @@ class PublicFrameworkSnapshotExportView(PublicPortalAPIView):
         if snap is None or not _is_publicly_reachable(snapshot_id=snap.id):
             return Response(status=status.HTTP_404_NOT_FOUND)
         rows = _flatten_snapshot(snap.content)
+        hidden = _HIDDEN_BY_MODE.get(snap.display_mode, ())
+        headers = [h for h in _EXPORT_HEADERS if h not in hidden]
         slug = _safe_download_name(
             (snap.framework_ref_id or snap.name or "framework").replace(" ", "_"),
             fallback="framework",
         )
         if request.query_params.get("format") == "xlsx":
-            return _snapshot_export_xlsx(rows, slug)
-        return _snapshot_export_csv(rows, slug)
+            return _snapshot_export_xlsx(rows, headers, slug)
+        return _snapshot_export_csv(rows, headers, slug)

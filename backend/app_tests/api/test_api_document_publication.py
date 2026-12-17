@@ -153,7 +153,7 @@ def test_visitors_see_the_date_of_the_version(authenticated_client, document):
     tile = {
         "kind": "certificationDocument",
         "title": "Policy",
-        "target": {"token": copy.token},
+        "target": {"dest": "document", "token": copy.token},
     }
     portal = Portal.objects.create(
         name="Trust",

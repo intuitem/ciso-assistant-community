@@ -10,8 +10,6 @@ from core.signals import _delete_field_file
 from doc_management.access import readable_ids
 from doc_management.models import DocumentRevision, ManagedDocument
 
-from .models import PublicDocument
-
 
 def version_in_force(document):
     return (
