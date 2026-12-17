@@ -4,6 +4,7 @@ import importlib
 import io
 import logging
 import math
+import os
 import structlog
 import re
 from abc import ABC, abstractmethod
@@ -150,6 +151,7 @@ from tprm.serializers import (
     RepresentativeWriteSerializer,
     SolutionWriteSerializer,
 )
+from tprm.services import create_enclave_audit
 
 from .ebios_rm_excel_helpers import (
     extract_elementary_actions,
@@ -4803,6 +4805,8 @@ class ImportOptions:
     framework_id: Optional[str] = None
     matrix_id: Optional[str] = None
     target_id: Optional[str] = None
+    campaign_id: Optional[str] = None
+    entity_id: Optional[str] = None
     on_conflict: str = ConflictMode.STOP
     # Name of the container a single-container import creates (an audit, a
     # risk assessment...); None falls back to the X-Name header, then a timestamp.
@@ -5002,6 +5006,13 @@ class LoadFileView(APIView):
                         df = normalize_datetime_columns(
                             read_excel_sheet(record_file)
                         ).fillna("")
+                        if options.campaign_id and "perimeter" in df:
+                            df["perimeter"] = pd.read_excel(
+                                record_file,
+                                usecols=["perimeter"],
+                                dtype=str,
+                                keep_default_na=False,
+                            )["perimeter"]
                     else:
                         file_type = RecordFileType.CSV
                         # Detects the delimiter: our table exports use ';'.
@@ -5152,6 +5163,8 @@ class LoadFileView(APIView):
                                 on_conflict,
                                 target_id,
                                 container_name,
+                                options.campaign_id,
+                                options.entity_id,
                             )
 
         except Exception as e:
@@ -5178,6 +5191,8 @@ class LoadFileView(APIView):
         on_conflict=ConflictMode.STOP,
         target_id=None,
         container_name=None,
+        campaign_id=None,
+        entity_id=None,
     ):
         # Dispatch to appropriate handler
         match model_type:
@@ -5191,6 +5206,8 @@ class LoadFileView(APIView):
                     on_conflict,
                     target_id,
                     container_name,
+                    campaign_id,
+                    entity_id,
                 )
             case _:
                 return {
@@ -5209,9 +5226,14 @@ class LoadFileView(APIView):
         on_conflict=ConflictMode.STOP,
         target_id=None,
         container_name=None,
+        campaign_id=None,
+        entity_id=None,
     ):
         results = {"successful": 0, "failed": 0, "errors": []}
         try:
+            if campaign_id is not None:
+                return self._reconcile_campaign(request, records, campaign_id, results)
+
             if target_id is not None:
                 # Reconcile into an existing audit (and its already generated
                 # requirement assessments); the framework is fixed by that audit.
@@ -5227,6 +5249,14 @@ class LoadFileView(APIView):
                 framework_id = compliance_assessment.framework_id
                 logger.info(
                     f"Reconciling import into existing compliance assessment {compliance_assessment.id}"
+                )
+                return self._reconcile_compliance_requirements(
+                    request, records, compliance_assessment, framework_id, results
+                )
+
+            if entity_id is not None:
+                compliance_assessment = self._create_entity_audit(
+                    request, entity_id, folder_id, framework_id, container_name
                 )
                 return self._reconcile_compliance_requirements(
                     request, records, compliance_assessment, framework_id, results
@@ -5299,6 +5329,36 @@ class LoadFileView(APIView):
             )
 
         return results
+
+    @staticmethod
+    def _create_entity_audit(
+        request, entity_id, folder_id, framework_id, container_name
+    ) -> ComplianceAssessment:
+        """A new entity assessment and its audit. The entity's representatives are
+        left out: importing their answers must not give them access."""
+        entity = Entity.objects.filter(
+            id=entity_id,
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity),
+        ).first()
+        framework = Framework.objects.filter(
+            id=framework_id,
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework),
+        ).first()
+        if entity is None or framework is None or not folder_id:
+            raise ValidationError("An entity, a framework and a folder are required")
+        serializer = EntityAssessmentWriteSerializer(
+            data={
+                "name": resolve_container_name(request, "Assessment", container_name),
+                "entity": str(entity.id),
+                "folder": str(folder_id),
+            },
+            context={"request": request},
+        )
+        with transaction.atomic():
+            serializer.is_valid(raise_exception=True)
+            return create_enclave_audit(
+                serializer.save(), framework, default_representatives=False
+            )
 
     def _process_cyfun_assessment(self, request, record_file, folder_id, perimeter_id):
         results = {"successful": 0, "failed": 0, "errors": []}
@@ -5721,6 +5781,62 @@ class LoadFileView(APIView):
         else:
             result.add_updated()
 
+    def _reconcile_campaign(self, request, records, campaign_id, results):
+        """Update each campaign audit from the rows naming its perimeter."""
+        audits = defaultdict(list)
+        for audit in ComplianceAssessment.objects.filter(
+            campaign_id=campaign_id,
+            perimeter__isnull=False,
+            id__in=RoleAssignment.get_changeable_object_ids(
+                request.user, ComplianceAssessment
+            ),
+        ).select_related("perimeter"):
+            audits[audit.perimeter.name.strip().lower()].append(audit)
+
+        rows = defaultdict(list)
+        for record in records:
+            rows[str(record.get("perimeter") or "").strip().lower()].append(record)
+
+        for key, group in rows.items():
+            name = str(group[0].get("perimeter") or "").strip()
+            matches = audits.get(key, [])
+            if len(matches) != 1:
+                found = "Several audits" if matches else "No audit"
+                results["failed"] += len(group)
+                results["errors"].append(
+                    {
+                        "record": {"perimeter": name},
+                        "error": f"{found} in this campaign for perimeter '{name}' ({len(group)} rows)",
+                    }
+                )
+                continue
+            self._reconcile_compliance_requirements(
+                request, group, matches[0], matches[0].framework_id, results
+            )
+        results.pop("compliance_assessment", None)
+        results["campaign"] = str(campaign_id)
+        return results
+
+    @staticmethod
+    def _strip_shared_suffix(records, framework_id) -> str:
+        """Drop what a file adds to all its codes ("Q01-2026" for "Q01"), only
+        when none of them is a code of the framework."""
+        refs = {str(r["ref_id"]) for r in records if r.get("ref_id")}
+        nodes = RequirementNode.objects.filter(framework__id=framework_id)
+        known = set(nodes.values_list("ref_id", flat=True))
+        if len(refs) < 2 or refs & known:
+            return ""
+        urns = set(nodes.values_list("urn", flat=True))
+        unmatched = [r for r in records if r.get("ref_id") and r.get("urn") not in urns]
+        shared = os.path.commonprefix([r[::-1] for r in refs])[::-1]
+        for separator in re.finditer(r"[-_. ]", shared):
+            suffix = shared[separator.start() :]
+            if {str(r["ref_id"]).removesuffix(suffix) for r in unmatched} & known:
+                for record in unmatched:
+                    record["ref_id"] = str(record["ref_id"]).removesuffix(suffix)
+                return suffix
+        return ""
+
     def _reconcile_compliance_requirements(
         self, request, records, compliance_assessment, framework_id, results
     ):
@@ -5732,7 +5848,13 @@ class LoadFileView(APIView):
         results.setdefault("warnings", [])
         # So the client can link to the audit it imported into.
         results["compliance_assessment"] = str(compliance_assessment.id)
+        if suffix := self._strip_shared_suffix(records, framework_id):
+            warning = {"warning": f"'{suffix}' was removed from the codes"}
+            if warning not in results["warnings"]:
+                results["warnings"].append(warning)
         controls_created: list[str] = []
+        filled = set()
+        repeated = 0
         for record in records:
             ref_id = record.get("ref_id")
             urn = record.get("urn")
@@ -5817,10 +5939,20 @@ class LoadFileView(APIView):
                         if impl_score in (None, ""):
                             impl_score = record.get("score")
                         doc_score = record.get("documentation_score")
+                        clears_na = False
                         if impl_score not in (None, ""):
                             requirement_data.update(
                                 {"score": impl_score, "is_scored": True}
                             )
+                            clears_na = (
+                                compliance_result in (None, "")
+                                and requirement_assessment.result
+                                == RequirementAssessment.Result.NOT_APPLICABLE
+                            )
+                            if clears_na:
+                                requirement_data["result"] = (
+                                    RequirementAssessment.Result.NOT_ASSESSED
+                                )
                         # is_scored follows the implementation score alone: a
                         # documentation score does not make a requirement scored.
                         enable_doc_score = doc_score not in (None, "")
@@ -5877,6 +6009,11 @@ class LoadFileView(APIView):
                             context={"request": request},
                         )
                         if req_serializer.is_valid():
+                            if (
+                                clears_na
+                                and "score" not in req_serializer.validated_data
+                            ):
+                                req_serializer.validated_data.pop("result", None)
                             req_serializer.save()
                             if (
                                 enable_doc_score
@@ -5891,6 +6028,8 @@ class LoadFileView(APIView):
                                     update_fields=["field_visibility"]
                                 )
                             results["successful"] += 1
+                            repeated += ReqNode.id in filled
+                            filled.add(ReqNode.id)
                         else:
                             results["failed"] += 1
                             results["errors"].append(
@@ -5918,8 +6057,15 @@ class LoadFileView(APIView):
                 controls_created.extend(row_controls)
 
         if controls_created:
-            results.setdefault("details", {})["applied_controls_created"] = len(
-                controls_created
+            details = results.setdefault("details", {})
+            details["applied_controls_created"] = details.get(
+                "applied_controls_created", 0
+            ) + len(controls_created)
+        if repeated:
+            results["warnings"].append(
+                {
+                    "warning": f"{repeated} rows replaced an earlier row for the same requirement"
+                }
             )
         logger.info(
             f"Compliance Assessment import complete. Success: {results['successful']}, Failed: {results['failed']}"
@@ -9360,6 +9506,8 @@ class LoadFileView(APIView):
                 "ref_id": study_data.get("ref_id", "")[:100],
                 "version": (study_data.get("version", "") or "")[:100],
                 "folder": str(folder.id),
+                # Egerie rates the scenarios; computed methods need operating modes.
+                "quotation_method": EbiosRMStudy.QuotationMethod.MANUAL,
             }
             if risk_matrix:
                 study_payload["risk_matrix"] = str(risk_matrix.id)

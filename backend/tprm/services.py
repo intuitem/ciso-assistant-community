@@ -113,10 +113,11 @@ def sync_audit_schedule(entity_assessment, audit):
     audit.save(update_fields=["due_date", "eta"])
 
 
-def finalize_linked_audit(entity_assessment, audit):
+def finalize_linked_audit(entity_assessment, audit, default_representatives=True):
     sync_audit_schedule(entity_assessment, audit)
     audit.reviewers.set(entity_assessment.reviewers.all())
-    default_representatives_from_entity(entity_assessment)
+    if default_representatives:
+        default_representatives_from_entity(entity_assessment)
     representatives = entity_assessment.representatives.all()
     audit.authors.set([rep.actor for rep in representatives if hasattr(rep, "actor")])
     sync_requirement_assignment(audit, representatives)
@@ -131,6 +132,7 @@ def create_enclave_audit(
     field_visibility=None,
     baseline=None,
     enclave=None,
+    default_representatives=True,
 ):
     """The questionnaire behind an entity assessment: an audit in its own
     enclave folder, with its requirements, reviewers and assignments. Callers
@@ -140,6 +142,7 @@ def create_enclave_audit(
     an editor only sends the pills that were touched. `baseline` carries a previous
     audit's answers, results and evidences into this one; `enclave` reuses an existing
     workspace instead of minting one, so a revision keeps the vendor's folder.
+    `default_representatives=False` leaves the vendor's contacts out of it.
     """
     from core.utils import EVERYONE_EDIT, build_third_party_field_visibility
 
@@ -169,7 +172,7 @@ def create_enclave_audit(
             folder=enclave or enclave_folder(entity_assessment),
         )
         audit.create_requirement_assessments(baseline)
-        finalize_linked_audit(entity_assessment, audit)
+        finalize_linked_audit(entity_assessment, audit, default_representatives)
     return audit
 
 
