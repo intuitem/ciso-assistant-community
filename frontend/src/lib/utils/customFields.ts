@@ -106,7 +106,7 @@ export function scopeSharedChoiceDefs(
  *
  * Sibling domains may define the same key with different labels. The definition applying to the
  * row's folder wins. When it cannot be told, a label is used only if every definition of the key
- * agrees on it: a row never gets another domain's label.
+ * has the choice and agrees on its label: a row never gets another domain's label.
  */
 export function customFieldFlattener(
 	defs: CustomFieldDef[] = []
@@ -125,10 +125,9 @@ export function customFieldFlattener(
 				)
 			: undefined;
 		if (applicable) return labelOf(applicable, value) ?? value;
-		const labels = new Set(
-			candidates.map((def) => labelOf(def, value)).filter((label) => label !== undefined)
-		);
-		return labels.size === 1 ? [...labels][0] : value;
+		// A definition without this choice counts as a disagreement: the row may belong to it.
+		const labels = new Set(candidates.map((def) => labelOf(def, value)));
+		return labels.size === 1 ? ([...labels][0] ?? value) : value;
 	};
 
 	return (values, folderId) => {

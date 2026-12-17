@@ -101,7 +101,17 @@ describe('customFieldFlattener', () => {
 			expect(flatten({ review_state: 'in_review' }, 'A1')).toEqual({
 				cf__review_state: 'In review'
 			});
-			expect(flatten({ review_state: 'blocked' })).toEqual({ cf__review_state: 'Blocked' });
+			expect(flatten({ review_state: 'in_review' })).toEqual({ cf__review_state: 'In review' });
+		});
+
+		it('keeps a value only some definitions have when the row cannot be bound to one', () => {
+			// Scopes are empty when the folder tree could not be loaded.
+			const flatten = customFieldFlattener(scopeSharedChoiceDefs([domainA, domainB], new Map()));
+			expect(flatten({ review_state: 'blocked' }, 'A1')).toEqual({ cf__review_state: 'blocked' });
+			expect(flatten({ review_state: 'blocked' })).toEqual({ cf__review_state: 'blocked' });
+			expect(flatten({ review_state: ['blocked', 'in_review'] }, 'A1')).toEqual({
+				cf__review_state: ['blocked', 'In review']
+			});
 		});
 
 		it('does not use a sibling’s choice the row definition lacks', () => {
