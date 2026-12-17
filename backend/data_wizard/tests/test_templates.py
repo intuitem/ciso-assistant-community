@@ -13,6 +13,7 @@ from pathlib import Path
 
 import openpyxl
 import pytest
+from django.conf import settings
 
 from core.models import (
     AppliedControl,
@@ -30,6 +31,7 @@ from core.models import (
     RiskMatrix,
     RiskScenario,
     SecurityException,
+    Terminology,
     Threat,
     Vulnerability,
 )
@@ -552,6 +554,9 @@ class TestAssessmentTemplates:
         }
         assert list(scenarios.get(ref_id="R04").threats.all()) == [threats["ICT-003"]]
         assert not scenarios.get(ref_id="R02").threats.exists()
+        assert set(
+            scenarios.get(ref_id="R01").qualifications.values_list("name", flat=True)
+        ) == {"confidentiality", "availability"}
 
     def test_risk_assessment_export_round_trips_threats(
         self,
@@ -602,6 +607,57 @@ class TestAssessmentTemplates:
             ref_id="R01"
         )
         assert set(imported.threats.all()) == {library_threat, custom_threat}
+
+    @pytest.mark.parametrize("fmt", ["csv", "xlsx"])
+    def test_risk_assessment_export_round_trips_translated_qualifications(
+        self,
+        knox_admin_client,
+        domain_folder,
+        template_perimeter,
+        ebios_4x4_matrix,
+        fmt,
+    ):
+        Terminology.create_default_qualifications()
+        source = RiskAssessment.objects.create(
+            name="Source",
+            perimeter=template_perimeter,
+            risk_matrix=ebios_4x4_matrix,
+            folder=domain_folder,
+        )
+        expected = {}
+        for term in Terminology.objects.filter(
+            field_path=Terminology.FieldPath.QUALIFICATIONS
+        ):
+            scenario = RiskScenario.objects.create(
+                name=term.name, ref_id=term.name, risk_assessment=source
+            )
+            scenario.qualifications.set([term])
+            expected[term.name] = {term.name}
+
+        for language, _ in settings.LANGUAGES:
+            export = knox_admin_client.get(
+                f"/api/risk-assessments/{source.id}/risk_assessment_{fmt}/",
+                HTTP_ACCEPT_LANGUAGE=language,
+            )
+            assert export.status_code == 200
+            if fmt == "csv" and language == "fr":
+                assert "Confidentialité" in export.content.decode()
+            resp = _post_file(
+                knox_admin_client,
+                export.content,
+                f"risk_assessment.{fmt}",
+                "RiskAssessment",
+                domain_folder.id,
+                HTTP_X_PERIMETER_ID=str(template_perimeter.id),
+                HTTP_X_MATRIX_ID=str(ebios_4x4_matrix.id),
+            )
+            assert resp.status_code == 200, resp.json()
+            imported = RiskAssessment.objects.exclude(id=source.id).get()
+            assert {
+                s.ref_id: set(s.qualifications.values_list("name", flat=True))
+                for s in imported.risk_scenarios.all()
+            } == expected, language
+            imported.delete()
 
     def test_business_impact_analysis_template(
         self,
