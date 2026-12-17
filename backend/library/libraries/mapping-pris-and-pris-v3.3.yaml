@@ -1,0 +1,2103 @@
+urn: urn:intuitem:risk:library:mapping-pris-and-pris-v3.3
+locale: en
+ref_id: mapping-pris-and-pris-v3.3
+name: PRIS v3.2 <-> PRIS v3.3
+description: Mapping between ANSSI PRIS v3.2 (7 October 2025) and v3.3 (6 November 2026). Version 3.3
+  moved 14 requirements of VI.3, VI.7.3 and VI.7.5 to another letter. The 25 requirements added for the
+  remediation activity (PCR) have no v3.2 counterpart.
+copyright: intuitem
+version: 1
+publication_date: '2026-12-16'
+provider: intuitem
+packager: intuitem
+dependencies:
+- urn:intuitem:risk:library:pris
+- urn:intuitem:risk:library:pris-v3.3
+objects:
+  requirement_mapping_sets:
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-pris-and-pris-v3.3
+    ref_id: mapping-pris-and-pris-v3.3
+    name: PRIS v3.2 <-> PRIS v3.3
+    description: Mapping between ANSSI PRIS v3.2 (7 October 2025) and v3.3 (6 November 2026). Version
+      3.3 moved 14 requirements of VI.3, VI.7.3 and VI.7.5 to another letter. The 25 requirements added
+      for the remediation activity (PCR) have no v3.2 counterpart.
+    source_framework_urn: urn:intuitem:risk:framework:pris
+    target_framework_urn: urn:intuitem:risk:framework:pris-v3.3
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.c
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.d
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.e
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.g
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.h
+      relationship: equal
+      rationale: syntactic
+      annotation: Wording only (missions / fonctions).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.h
+      relationship: intersect
+      rationale: semantic
+      annotation: Same wording, but guide (13) is now the ANSSI guide on security accreditation of information
+        systems instead of the former nine-step guide.
+      strength_of_relationship: 8
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.l
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.l
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.m
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.m
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.n
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.n
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.o
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.o
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.p
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.p
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.q
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.q
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.b
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.c
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.b
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.c
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.d
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.3.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.3.b
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.4.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:v.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.e
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.5.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.6.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.6.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.7.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.7.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.c
+      relationship: subset
+      rationale: semantic
+      annotation: Renumbered from VI.3.b to VI.3.c. v3.3 specifies that a high level of discretion rules
+        out any containment action, and that the average and weak levels cover investigation and containment
+        activities.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.f
+      relationship: subset
+      rationale: semantic
+      annotation: Renumbered from VI.3.c to VI.3.f. v3.3 also applies to the remediation manager (PCR).
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.g
+      relationship: subset
+      rationale: semantic
+      annotation: Renumbered from VI.3.d to VI.3.g. v3.3 also takes the results of remediation activities
+        into account and has the remediation manager contribute to the revision.
+      strength_of_relationship: 8
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.h
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.e to VI.3.h.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.i
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.f to VI.3.i.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.j
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.g to VI.3.j.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.b
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.c
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.d
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.g
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.h
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.l
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.l
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.m
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.m
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.n
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.n
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.o
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.o
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.p
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.p
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.q
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.q
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.r
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.r
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.s
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.s
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.t
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.t
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.4.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 adds the remediation manager to the participants.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (16) to (21).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.5.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.d
+      relationship: equal
+      rationale: syntactic
+      annotation: v3.3 states that the list of indicators is a minimum.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.3.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 also accepts an independent analysis platform instead of an online one.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.3.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same text; v3.3 limits it to malicious code analysis (CODE).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.b
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 adds remediation to the operations to synchronise.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.c
+      relationship: equal
+      rationale: syntactic
+      annotation: Same text; v3.3 limits it to REC, INV and PCI.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.c
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (17) to (22).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (18) to (23).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 adds a summary of the remediation actions to the daily debriefing (PCR).
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (17) to (22).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.e
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.d to VI.7.3.e.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.f
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.e to VI.7.3.f.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.g
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.f to VI.7.3.g.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.h
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.g to VI.7.3.h.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.i
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.h to VI.7.3.i.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.j
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.i to VI.7.3.j.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.k
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.j to VI.7.3.k.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.5.d to VI.7.5.e.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 adds the remediation manager and the beneficiary to the participants.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+  - urn: urn:intuitem:risk:req_mapping_set:mapping-pris-and-pris-v3.3-revert
+    ref_id: mapping-pris-and-pris-v3.3-revert
+    name: PRIS v3.2 <-> PRIS v3.3
+    description: Mapping between ANSSI PRIS v3.2 (7 October 2025) and v3.3 (6 November 2026). Version
+      3.3 moved 14 requirements of VI.3, VI.7.3 and VI.7.5 to another letter. The 25 requirements added
+      for the remediation activity (PCR) have no v3.2 counterpart.
+    source_framework_urn: urn:intuitem:risk:framework:pris-v3.3
+    target_framework_urn: urn:intuitem:risk:framework:pris
+    requirement_mappings:
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.1.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.1.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.c
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.d
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.e
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.g
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.2.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.2.h
+      relationship: equal
+      rationale: syntactic
+      annotation: Wording only (missions / fonctions).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.h
+      relationship: intersect
+      rationale: semantic
+      annotation: Same wording, but guide (13) is now the ANSSI guide on security accreditation of information
+        systems instead of the former nine-step guide.
+      strength_of_relationship: 8
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.l
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.l
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.m
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.m
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.n
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.n
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.o
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.o
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.p
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.p
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:iv.3.q
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:iv.3.q
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.b
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.1.c
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.b
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.c
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.d
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.3.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.3.b
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.4.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:v.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:v.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.e
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.4.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.5.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.6.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.6.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.7.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.2.7.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.2.7.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.b
+      relationship: superset
+      rationale: semantic
+      annotation: Renumbered from VI.3.b to VI.3.c. v3.3 specifies that a high level of discretion rules
+        out any containment action, and that the average and weak levels cover investigation and containment
+        activities.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.c
+      relationship: superset
+      rationale: semantic
+      annotation: Renumbered from VI.3.c to VI.3.f. v3.3 also applies to the remediation manager (PCR).
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.d
+      relationship: superset
+      rationale: semantic
+      annotation: Renumbered from VI.3.d to VI.3.g. v3.3 also takes the results of remediation activities
+        into account and has the remediation manager contribute to the revision.
+      strength_of_relationship: 8
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.e to VI.3.h.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.f
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.f to VI.3.i.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.3.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.3.g
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.3.g to VI.3.j.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.b
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.c
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.1.d
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.g
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.h
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.l
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.l
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.m
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.m
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.n
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.n
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.o
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.o
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.p
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.p
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.q
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.q
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.r
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.r
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.s
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.s
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.2.t
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.2.t
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.4.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.4.4.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 adds the remediation manager to the participants.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (16) to (21).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.1.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.1.5.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.d
+      relationship: equal
+      rationale: syntactic
+      annotation: v3.3 states that the list of indicators is a minimum.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.3.a
+      relationship: subset
+      rationale: semantic
+      annotation: v3.3 also accepts an independent analysis platform instead of an online one.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.3.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same text; v3.3 limits it to malicious code analysis (CODE).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.2.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.2.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.b
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 adds remediation to the operations to synchronise.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.c
+      relationship: equal
+      rationale: syntactic
+      annotation: Same text; v3.3 limits it to REC, INV and PCI.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.3.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.c
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (17) to (22).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.j
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.1.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.1.k
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.b
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (18) to (23).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.5.5.2.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.5.5.2.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 adds a summary of the remediation actions to the daily debriefing (PCR).
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Same guide, renumbered from (17) to (22).
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.6.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.6.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.1.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.1.e
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 extends the requirement to remediation managers; unchanged for scopes without PCR.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.2.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.2.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.d to VI.7.3.e.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.e
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.e to VI.7.3.f.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.f
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.f to VI.7.3.g.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.g
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.g to VI.7.3.h.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.h
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.h to VI.7.3.i.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.j
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.i
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.i to VI.7.3.j.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.3.k
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.3.j
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.3.j to VI.7.3.k.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Typo fixed in v3.3.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.e
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.f
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.f
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.g
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.g
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.h
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.h
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.4.i
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.4.i
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.a
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.7.5.e
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.7.5.d
+      relationship: equal
+      rationale: syntactic
+      annotation: Renumbered from VI.7.5.d to VI.7.5.e.
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.a
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.a
+      relationship: superset
+      rationale: semantic
+      annotation: v3.3 adds the remediation manager and the beneficiary to the participants.
+      strength_of_relationship: 9
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.b
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.b
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.c
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.c
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
+    - source_requirement_urn: urn:intuitem:risk:req_node:pris-v3.3:vi.8.d
+      target_requirement_urn: urn:intuitem:risk:req_node:pris:vi.8.d
+      relationship: equal
+      rationale: syntactic
+      strength_of_relationship: 10
