@@ -85,6 +85,7 @@
 					filters: APPLIED_CONTROL_FILTERS
 				}}
 				URLModel="applied-controls"
+				fields={['ref_id', 'name', 'status', 'priority', 'eta', 'folder']}
 				baseEndpoint="/applied-controls?{ownerParams}"
 			/>
 		</div>
@@ -113,6 +114,7 @@
 					}}
 					hideFilters={true}
 					URLModel="task-templates"
+					fields={['name', 'status', 'is_recurrent', 'next_occurrence']}
 					baseEndpoint="/task-templates?{assignedToParams}"
 				/>
 			</div>
@@ -140,6 +142,7 @@
 					}}
 					hideFilters={true}
 					URLModel="compliance-assessments"
+					fields={['name', 'status', 'eta', 'progress', 'perimeter']}
 					baseEndpoint="/compliance-assessments?{authorsParams}"
 				/>
 			</div>
@@ -166,6 +169,7 @@
 					}}
 					hideFilters={true}
 					URLModel="risk-assessments"
+					fields={['name', 'status', 'eta', 'perimeter']}
 					baseEndpoint="/risk-assessments?{authorsParams}"
 				/>
 			</div>
@@ -193,6 +197,7 @@
 					}}
 					hideFilters={true}
 					URLModel="risk-scenarios"
+					fields={['ref_id', 'name', 'current_level', 'residual_level', 'risk_assessment']}
 					baseEndpoint="/risk-scenarios?{ownerParams}"
 				/>
 			</div>
@@ -220,6 +225,7 @@
 					}}
 					hideFilters={true}
 					URLModel="incidents"
+					fields={['ref_id', 'name', 'status', 'severity', 'folder']}
 					baseEndpoint="/incidents?{ownersParams}"
 				/>
 			</div>
@@ -247,6 +253,7 @@
 					}}
 					hideFilters={true}
 					URLModel="security-exceptions"
+					fields={['name', 'status', 'severity', 'expiration_date', 'folder']}
 					baseEndpoint="/security-exceptions?{ownersParams}"
 				/>
 			</div>
@@ -273,6 +280,7 @@
 					}}
 					hideFilters={true}
 					URLModel="findings-assessments"
+					fields={['name', 'status', 'category', 'perimeter']}
 					baseEndpoint="/findings-assessments?{authorsParams}"
 				/>
 			</div>
@@ -300,6 +308,7 @@
 					}}
 					hideFilters={true}
 					URLModel="validation-flows"
+					fields={['ref_id', 'status', 'created_at', 'requester', 'folder']}
 					baseEndpoint="/validation-flows?approver={data.user?.id}"
 				/>
 			</div>
@@ -325,6 +334,7 @@
 					}}
 					hideFilters={true}
 					URLModel="risk-acceptances"
+					fields={['name', 'expiry_date', 'folder']}
 					baseEndpoint="/risk-acceptances?approver={data.user?.id}&state=submitted"
 				/>
 			</div>
@@ -351,6 +361,7 @@
 					}}
 					hideFilters={true}
 					URLModel="findings"
+					fields={['ref_id', 'name', 'severity', 'status']}
 					baseEndpoint="/findings?{ownerParams}"
 				/>
 			</div>
@@ -378,6 +389,7 @@
 					}}
 					hideFilters={true}
 					URLModel="organisation-objectives"
+					fields={['ref_id', 'name', 'status', 'health', 'folder']}
 					baseEndpoint="/organisation-objectives?{assignedToParams}"
 				/>
 			</div>
@@ -405,6 +417,7 @@
 					}}
 					hideFilters={true}
 					URLModel="right-requests"
+					fields={['ref_id', 'name', 'request_type', 'status', 'due_date']}
 					baseEndpoint="/right-requests?{ownerParams}"
 				/>
 			</div>
@@ -432,6 +445,7 @@
 					}}
 					hideFilters={true}
 					URLModel="metric-instances"
+					fields={['ref_id', 'name', 'status', 'current_value', 'folder']}
 					baseEndpoint="/metric-instances?{ownerParams}"
 				/>
 			</div>
