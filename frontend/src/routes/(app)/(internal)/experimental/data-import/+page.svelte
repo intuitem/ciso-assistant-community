@@ -24,6 +24,7 @@
 	// A value the user chose to send unchanged, as opposed to one not reviewed yet ('').
 	const KEEP = '__keep__';
 	const CAMPAIGN = 'campaign:';
+	const ENTITY = 'entity:';
 	// Parents first, so a later step can link to records an earlier one created.
 	const STEP_ORDER = [
 		'Folder',
@@ -261,6 +262,9 @@
 	let auditTargetId = $state('');
 	let auditFrameworkId = $state('');
 	let auditName = $state('');
+	const auditLabel = (audit: any) =>
+		audit.entity_assessments?.length ? `${audit.folder?.str} / ${audit.name}` : audit.name;
+	const createsAudit = $derived(!auditTargetId || auditTargetId.startsWith(ENTITY));
 	let onConflict = $state<'stop' | 'skip' | 'update'>('stop');
 	let running = $state(false);
 	let outcome = $state<{ dryRun: boolean; rows: ResultRow[] } | null>(null);
@@ -498,9 +502,13 @@
 				...(plan.modelType === 'ComplianceAssessment' && {
 					options: auditTargetId.startsWith(CAMPAIGN)
 						? { campaign_id: auditTargetId.slice(CAMPAIGN.length) }
-						: auditTargetId
-							? { target_id: auditTargetId }
-							: { framework_id: auditFrameworkId, container_name: auditName.trim() }
+						: createsAudit
+							? {
+									framework_id: auditFrameworkId,
+									container_name: auditName.trim(),
+									...(auditTargetId && { entity_id: auditTargetId.slice(ENTITY.length) })
+								}
+							: { target_id: auditTargetId }
 				})
 			});
 			const defaults = Object.fromEntries(
@@ -1500,7 +1508,9 @@
 						<select class="select text-sm" bind:value={auditTargetId} disabled={running}>
 							<option value="">{m.dataImportCreateNewAudit()}</option>
 							{#each data.audits as audit (audit.id)}
-								<option value={audit.id}>{m.dataImportUpdateAudit({ name: audit.name })}</option>
+								<option value={audit.id}
+									>{m.dataImportUpdateAudit({ name: auditLabel(audit) })}</option
+								>
 							{/each}
 							{#if data.campaigns.length}
 								<optgroup label={m.campaigns()}>
@@ -1511,9 +1521,16 @@
 									{/each}
 								</optgroup>
 							{/if}
+							{#if data.entities.length}
+								<optgroup label={m.addEntityAssessment()}>
+									{#each data.entities as entity (entity.id)}
+										<option value={ENTITY + entity.id}>{entity.name}</option>
+									{/each}
+								</optgroup>
+							{/if}
 						</select>
 					</label>
-					{#if !auditTargetId}
+					{#if createsAudit}
 						<label class="space-y-1 text-sm">
 							<span class="block font-medium">{m.framework()}</span>
 							<select class="select text-sm" bind:value={auditFrameworkId} disabled={running}>
@@ -1588,7 +1605,7 @@
 						(!format && !included.length) ||
 						needsDomain ||
 						(needsMatrix && !matrixId) ||
-						(needsAudit && !auditTargetId && !auditFrameworkId)}
+						(needsAudit && createsAudit && !auditFrameworkId)}
 					title={needsDomain ? m.dataWizardFallbackDomainHelp() : ''}
 				>
 					<i class="fa-solid {running ? 'fa-spinner fa-spin' : 'fa-flask'} mr-2"></i>

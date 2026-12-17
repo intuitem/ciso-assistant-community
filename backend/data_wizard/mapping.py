@@ -1380,6 +1380,7 @@ def run_steps(
                     matrix_id=options.get("matrix_id") or None,
                     target_id=options.get("target_id") or None,
                     campaign_id=options.get("campaign_id") or None,
+                    entity_id=options.get("entity_id") or None,
                     on_conflict=options.get("on_conflict") or ConflictMode.STOP,
                     container_name=options.get("container_name") or None,
                 ),

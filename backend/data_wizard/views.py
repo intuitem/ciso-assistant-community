@@ -151,6 +151,7 @@ from tprm.serializers import (
     RepresentativeWriteSerializer,
     SolutionWriteSerializer,
 )
+from tprm.services import create_enclave_audit
 
 from .ebios_rm_excel_helpers import (
     extract_elementary_actions,
@@ -4727,6 +4728,7 @@ class ImportOptions:
     matrix_id: Optional[str] = None
     target_id: Optional[str] = None
     campaign_id: Optional[str] = None
+    entity_id: Optional[str] = None
     on_conflict: str = ConflictMode.STOP
     # Name of the container a single-container import creates (an audit, a
     # risk assessment...); None falls back to the X-Name header, then a timestamp.
@@ -5084,6 +5086,7 @@ class LoadFileView(APIView):
                                 target_id,
                                 container_name,
                                 options.campaign_id,
+                                options.entity_id,
                             )
 
         except Exception as e:
@@ -5111,6 +5114,7 @@ class LoadFileView(APIView):
         target_id=None,
         container_name=None,
         campaign_id=None,
+        entity_id=None,
     ):
         # Dispatch to appropriate handler
         match model_type:
@@ -5125,6 +5129,7 @@ class LoadFileView(APIView):
                     target_id,
                     container_name,
                     campaign_id,
+                    entity_id,
                 )
             case _:
                 return {
@@ -5144,6 +5149,7 @@ class LoadFileView(APIView):
         target_id=None,
         container_name=None,
         campaign_id=None,
+        entity_id=None,
     ):
         results = {"successful": 0, "failed": 0, "errors": []}
         try:
@@ -5165,6 +5171,14 @@ class LoadFileView(APIView):
                 framework_id = compliance_assessment.framework_id
                 logger.info(
                     f"Reconciling import into existing compliance assessment {compliance_assessment.id}"
+                )
+                return self._reconcile_compliance_requirements(
+                    request, records, compliance_assessment, framework_id, results
+                )
+
+            if entity_id is not None:
+                compliance_assessment = self._create_entity_audit(
+                    request, entity_id, folder_id, framework_id, container_name
                 )
                 return self._reconcile_compliance_requirements(
                     request, records, compliance_assessment, framework_id, results
@@ -5237,6 +5251,36 @@ class LoadFileView(APIView):
             )
 
         return results
+
+    @staticmethod
+    def _create_entity_audit(
+        request, entity_id, folder_id, framework_id, container_name
+    ) -> ComplianceAssessment:
+        """A new entity assessment and its audit. The entity's representatives are
+        left out: importing their answers must not give them access."""
+        entity = Entity.objects.filter(
+            id=entity_id,
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity),
+        ).first()
+        framework = Framework.objects.filter(
+            id=framework_id,
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Framework),
+        ).first()
+        if entity is None or framework is None or not folder_id:
+            raise ValidationError("An entity, a framework and a folder are required")
+        serializer = EntityAssessmentWriteSerializer(
+            data={
+                "name": resolve_container_name(request, "Assessment", container_name),
+                "entity": str(entity.id),
+                "folder": str(folder_id),
+            },
+            context={"request": request},
+        )
+        with transaction.atomic():
+            serializer.is_valid(raise_exception=True)
+            return create_enclave_audit(
+                serializer.save(), framework, default_representatives=False
+            )
 
     def _process_cyfun_assessment(self, request, record_file, folder_id, perimeter_id):
         results = {"successful": 0, "failed": 0, "errors": []}
