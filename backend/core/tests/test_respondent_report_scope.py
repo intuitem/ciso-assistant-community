@@ -829,3 +829,102 @@ def test_file_import_does_not_update_hidden_rows(setup, model):
     # A row this very file created is still updated by a later one.
     own = model.objects.get(name="OWN", folder=audit.folder)
     assert own.description == "second", response.content
+
+
+def _import_tasks(client, audit, sheets):
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    for title, rows in sheets.items():
+        sheet = workbook.create_sheet(title)
+        for row in rows:
+            sheet.append(row)
+    content = io.BytesIO()
+    workbook.save(content)
+    return client.post(
+        "/api/data-wizard/load-file/",
+        content.getvalue(),
+        content_type="application/octet-stream",
+        HTTP_CONTENT_DISPOSITION="attachment; filename=import.xlsx",
+        HTTP_X_MODEL_TYPE="TaskTemplate",
+        HTTP_X_FOLDER_ID=str(audit.folder_id),
+        HTTP_X_ON_CONFLICT="update",
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("summary_name", ["HIDDEN", "OTHER"])
+def test_task_import_does_not_write_hidden_occurrences(setup, summary_name):
+    client, audit, _, ra2, *_ = setup
+    hidden = TaskTemplate.objects.create(name="HIDDEN", folder=audit.folder)
+    hidden.requirement_assessments.add(ra2)
+    own = TaskTemplate.objects.create(name="OWN", folder=audit.folder)
+    for task in (hidden, own):
+        TaskNode.objects.create(
+            task_template=task,
+            folder=audit.folder,
+            due_date="2026-01-05",
+            observation="before",
+        )
+    rows = [
+        ["due_date", "status", "observation"],
+        ["2026-01-05", "completed", "after"],
+        ["2026-01-06", "completed", "after"],
+    ]
+    _import_tasks(
+        client,
+        audit,
+        {
+            "Summary": [["name", "description"], [summary_name, "x"], ["OWN", "x"]],
+            # Resolved by row number, or by the sheet name alone.
+            "1-HIDDEN" if summary_name == "HIDDEN" else "9-HIDDEN": rows,
+            "2-OWN": rows,
+        },
+    )
+
+    def observations(task):
+        nodes = TaskNode.objects.filter(task_template=task)
+        return list(nodes.values_list("observation", flat=True))
+
+    assert observations(hidden) == ["before"]
+    assert observations(own).count("after") == 2
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("by_id", [False, True])
+def test_task_import_stops_once_the_assignment_is_cleared(setup, by_id):
+    client, audit, *_, user = setup
+    control = AppliedControl.objects.create(name="C", folder=audit.folder)
+    task = TaskTemplate.objects.create(name="MINE", folder=audit.folder)
+    task.applied_controls.add(control)
+    task.assigned_to.add(user.actor)
+    key = str(task.id) if by_id else ""
+    _import_tasks(
+        client,
+        audit,
+        {
+            "Summary": [
+                ["internal_id", "name", "description", "assigned_to"],
+                [key, "MINE", "first", ""],
+                [key, "MINE", "second", ""],
+            ]
+        },
+    )
+    task.refresh_from_db()
+    assert task.description == "first"
+
+
+@pytest.mark.django_db
+def test_evidence_filed_for_a_hidden_occurrence_is_hidden(setup):
+    client, audit, *_, user = setup
+    control = AppliedControl.objects.create(name="C", folder=audit.folder)
+    task = TaskTemplate.objects.create(name="T", folder=audit.folder)
+    task.applied_controls.add(control)
+    node = TaskNode.objects.create(
+        task_template=task, folder=audit.folder, due_date="2026-01-05"
+    )
+    evidence = Evidence.objects.create(name="E", folder=audit.folder)
+    EvidenceRevision.objects.create(evidence=evidence, task_node=node)
+    url = f"/api/evidences/{evidence.id}/"
+    assert client.get(url).status_code == 404
+    task.assigned_to.add(user.actor)
+    assert client.get(url).status_code == 200

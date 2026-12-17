@@ -22,6 +22,8 @@ A role with **View audit** but without **See all requirements (auditor view)** g
 - don't see evidence and tasks linked only to requirements assigned to other people
 - don't see comments on findings, including the ones they post themselves
 
+Permissions from all the roles a user holds in a domain add up: if another role gives them **See all requirements (auditor view)** there, they get the auditor view.
+
 For a role meant to review or manage audits, select both permissions. See [IAM model](iam-model.md) for how the two fit together.
 
 ## [Custom roles for CISO Assistant](https://app.guidde.com/playbooks/7f23K23PveNou6UuXdYRFe)

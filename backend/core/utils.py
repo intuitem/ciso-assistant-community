@@ -1977,22 +1977,22 @@ def _linked_only_to_unreadable(user, model):
         kept = [Q(owner__in=actors), Q(revisions__uploaded_by__is_third_party=True)]
     else:
         kept = [Q(assigned_to__in=actors)]
-    linked = Q()
     # Every link counts, so that a new relation is covered without an edit here.
-    for field in model._meta.get_fields():
-        parent = field.related_model
-        # People, labels, reviews and a task's own evidences are not parents.
-        if not field.many_to_many or parent in (
-            Actor,
-            FilteringLabel,
-            ValidationFlow,
-            Evidence,
-        ):
-            continue
+    # People, labels, reviews and a task's own evidences are not parents.
+    parents = [
+        (field.name, field.related_model)
+        for field in model._meta.get_fields()
+        if field.many_to_many
+        and field.related_model not in (Actor, FilteringLabel, ValidationFlow, Evidence)
+    ]
+    if model is Evidence:
+        # A file handed in for an occurrence is linked through its revision.
+        parents.append(("revisions__task_node", TaskNode))
+    linked = Q()
+    for lookup, parent in parents:
         linked |= Q(
-            id__in=model.objects.filter(**{f"{field.name}__isnull": False}).values("id")
+            id__in=model.objects.filter(**{f"{lookup}__isnull": False}).values("id")
         )
-        lookup = field.name
         if parent is TaskNode:
             # An occurrence is read through its task.
             parent, lookup = TaskTemplate, f"{lookup}__task_template"

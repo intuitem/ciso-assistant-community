@@ -1223,6 +1223,12 @@ class RecordConsumer[Context = None](ABC):
         )
         viewable_ids = set(viewable_ids)
 
+        def is_readable(pk) -> bool:
+            # The set predates the loop: rows this file wrote are checked live.
+            return pk in viewable_ids or RoleAssignment.is_object_readable(
+                self.request.user, model_class, pk
+            )
+
         for record in records:
             record_data, error = self.prepare_create(record, context)
             if error is not None:
@@ -1239,9 +1245,7 @@ class RecordConsumer[Context = None](ABC):
             internal_id = record.get("internal_id")
             if internal_id:
                 try:
-                    existing = model_class.objects.filter(
-                        pk=internal_id, id__in=viewable_ids
-                    ).first()
+                    existing = model_class.objects.filter(pk=internal_id).first()
                 except ValidationError, ValueError:
                     # A hand-edited id would otherwise abort the whole file.
                     results.add_error(
@@ -1253,6 +1257,8 @@ class RecordConsumer[Context = None](ABC):
                         results.stopped = True
                         break
                     continue
+            if existing is not None and not is_readable(existing.pk):
+                existing = None
             if existing is None:
                 try:
                     existing = self.find_existing(record_data)
@@ -1262,15 +1268,8 @@ class RecordConsumer[Context = None](ABC):
                         results.stopped = True
                         break
                     continue
-                # Matched by name or ref_id: the user may not see that record. The
-                # set predates the loop, so a row created by this file is rechecked.
-                if (
-                    existing is not None
-                    and existing.pk not in viewable_ids
-                    and not RoleAssignment.is_object_readable(
-                        self.request.user, model_class, existing.pk
-                    )
-                ):
+                # Matched by name or ref_id: the user may not see that record.
+                if existing is not None and not is_readable(existing.pk):
                     results.add_error(
                         Error(record=record, error="Record already exists")
                     )
@@ -1293,6 +1292,8 @@ class RecordConsumer[Context = None](ABC):
                     case ConflictMode.UPDATE:
                         update_data = self._build_update_data(record, record_data)
                         error = self._write_record(update_data, instance=existing)
+                        # An update can end the user's access (assignee cleared).
+                        viewable_ids.discard(existing.pk)
                         if error:
                             results.add_error(Error(record=record, error=error))
                         else:
@@ -5546,6 +5547,7 @@ class LoadFileView(APIView):
 
             if len(sheet_names) > 1 and not template_results.get("stopped"):
                 self._import_task_node_sheets(
+                    request.user,
                     excel_data,
                     sheet_names,
                     summary_sheet,
@@ -5567,6 +5569,7 @@ class LoadFileView(APIView):
 
     def _import_task_node_sheets(
         self,
+        user: User,
         excel_data: pd.ExcelFile,
         sheet_names: list[str],
         summary_sheet: str,
@@ -5578,12 +5581,15 @@ class LoadFileView(APIView):
         result: Result,
     ) -> None:
         """Import past TaskNode occurrences from the per-template sheets."""
+        # Matched by name or ref_id: occurrences of a task the user cannot see are
+        # neither read nor written. Computed after the summary rows were written.
+        viewable_ids = set(RoleAssignment.get_viewable_object_ids(user, TaskTemplate))
         # Build counter → TaskTemplate map resolving each row's actual folder,
         # so multi-folder imports match nodes to the correct template.
         template_map: dict[int, TaskTemplate] = {}
         for idx, rec in enumerate(summary_records, start=1):
             tmpl = self._resolve_summary_row_template(rec, folders_map, folder_id)
-            if tmpl is not None:
+            if tmpl is not None and tmpl.pk in viewable_ids:
                 template_map[idx] = tmpl
 
         today = timezone.localdate()
@@ -5651,6 +5657,7 @@ class LoadFileView(APIView):
                     template = TaskTemplate.objects.filter(
                         name__istartswith=sheet_name[dash_pos + 1 :].strip(),
                         folder_id=folder_id,
+                        id__in=viewable_ids,
                     ).first()
 
             if template is None:
