@@ -114,7 +114,7 @@ Visitors use **Request access** on the trust center. In the portal's **Settings 
 
 To send someone straight to one document, open the trust center, select **Request access** on that document and copy the address from your browser. Whoever opens it gets the form with that document already ticked. It only opens the form: they still have to make the request.
 
-Follow and answer requests under **Public portals** → **Access requests**. The button shows how many are pending. People who can approve requests also get a notification, and at most one email a day per trust center. **Approve** sends the link, **Reject** closes the request without telling the visitor, and **Revoke** stops at once every link this visitor has to that document. If they ask for it again with the same email address, the request waits for approval, even when the document does not normally need it. Deleting the revoked request lifts this. Each request keeps the terms as they were accepted. It is deleted 12 months after its link expires, or 12 months after the request if no link was sent.
+Follow and answer requests under **Public portals** → **Access requests**. The button shows how many are pending. People who can approve requests also get a notification, and at most one email a day per trust center. **Approve** sends the link, **Reject** closes the request without telling the visitor, and **Revoke** stops at once every link this visitor has to that document, on every trust center whose requests you can answer. If they ask for it again with the same email address, the request waits for approval, even when the document does not normally need it. Deleting the revoked request lifts this. Each request keeps the terms as they were accepted. It is deleted 12 months after its link expires, or 12 months after the request if no link was sent.
 
 {% hint style="warning" %}
 - Documents on request need outgoing email. Without it, documents can only be **Public**.
@@ -138,7 +138,7 @@ Set **default landing** to a portal so users arrive on `/portal` instead of anal
   - Publishing a managed document copies it. The read permission on the source is checked on creation and on every `sync`, and the request names the version reviewed, so a newer one is never published unseen.
   - Access requests are limited to 20 per hour per visitor address, 5 per day per recipient and 200 per day per portal. Reaching the recipient limit is not reported to the visitor, because it would reveal earlier requests.
   - Access requests hold visitors' personal data: the built-in roles that can change portals can see them, readers cannot.
-  - Marking a portal **Primary trust center** (`is_primary`) is an instance-wide effect and requires `change_globalsettings` on the root folder, not just folder-scoped `change_portal`.
+  - Marking a portal **Primary trust center** (`is_primary`) or **Default portal** (`is_default`) is an instance-wide effect and requires `change_globalsettings` on the root folder, not just folder-scoped `change_portal`.
   - `branding` values (`accent_color`, `logo_url`, `logo_data`, `contact_email`) are validated server-side and re-guarded client-side, since they render on an anonymous page.
 - **Configuration.** Feature flag `custom_portals` (default off) gates the whole feature — viewsets append `FeatureFlagRequired`, and the public views are gated by it too.
 

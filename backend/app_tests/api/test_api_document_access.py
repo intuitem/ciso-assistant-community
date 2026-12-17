@@ -10,7 +10,7 @@ from rest_framework.test import APIClient
 from core.models import User
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
-from iam.models import Folder, UserGroup
+from iam.models import Folder, Role, RoleAssignment, UserGroup
 from portals import access
 from portals.models import DocumentAccessRequest, Portal, PublicDocument
 
@@ -247,6 +247,45 @@ def test_revoked_visitor_needs_approval(authenticated_client, portal, sent):
     again = rows.get(status="pending", portal=portal)
     assert authenticated_client.post(f"{url}{again.id}/approve/").status_code == 200
     assert emailed() == 5
+
+
+def test_revoking_reaches_the_other_portals_one_can_manage(
+    authenticated_client, portal, sent
+):
+    doc = make_document("request")
+    show(portal, doc)
+    domains = [
+        Folder.objects.create(name=n, parent_folder=Folder.get_root_folder())
+        for n in ("Mine", "Theirs")
+    ]
+    others = [
+        Portal.objects.create(name=f.name, folder=f, is_public=True, status="published")
+        for f in domains
+    ]
+    for where in others:
+        show(where, doc)
+        ask(where, doc)
+    mine, theirs = (where.access_requests.get() for where in others)
+    manager = User.objects.create_user(email="manager@acme.example")
+    RoleAssignment.objects.create(
+        user=manager,
+        role=Role.objects.get(name="BI-RL-DMA"),
+        folder=domains[0],
+        is_recursive=True,
+    ).perimeter_folders.add(domains[0])
+    client = APIClient()
+    client.force_authenticate(manager)
+    url = "/api/document-access-requests"
+    assert client.post(f"{url}/{mine.id}/revoke/").status_code == 200
+    theirs.refresh_from_db()
+    assert theirs.status == "approved"
+
+    ask(portal, doc, email="other@northgate.example")
+    ask(others[1], doc, email="other@northgate.example")
+    first = portal.access_requests.get()
+    assert authenticated_client.post(f"{url}/{first.id}/revoke/").status_code == 200
+    rows = DocumentAccessRequest.objects.filter(email="other@northgate.example")
+    assert {r.status for r in rows} == {"revoked"} and len(rows) == 2
 
 
 def test_approval_needs_a_live_document_and_mail(authenticated_client, portal, sent):

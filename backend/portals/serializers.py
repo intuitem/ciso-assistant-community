@@ -14,6 +14,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import BaseModelSerializer
+from core.utils import AUDIT_ACCESS_PERM, AUDITOR_VIEW_PERM
 from core.validators import validate_file_name, validate_file_size
 from iam.models import Folder, RoleAssignment
 
@@ -269,6 +270,7 @@ class PortalWriteSerializer(BaseModelSerializer):
                 raise NotFound()
             self._check_object_perm(portal, "change")
             self._check_tile_targets(validated_data, portal)
+            self._check_instance_wide_flags(validated_data, portal)
             folder_id = portal.folder_id
             portal = super().update(portal, validated_data)
             if portal.folder_id != folder_id:
@@ -279,20 +281,32 @@ class PortalWriteSerializer(BaseModelSerializer):
     def validate(self, data):
         if self.instance is None:
             self._check_tile_targets(data)
-        # Claiming the single global primary trust-center URL is an instance-wide effect,
-        # so it takes settings-level rights — not just folder-scoped change_portal.
-        if data.get("is_primary"):
-            request = self.context.get("request")
-            allowed = request is not None and RoleAssignment.is_access_allowed(
-                user=request.user,
-                perm=Permission.objects.get(codename="change_globalsettings"),
-                folder=Folder.get_root_folder(),
-            )
-            if not allowed:
-                raise serializers.ValidationError(
-                    {"is_primary": "Only an administrator can set the primary portal."}
-                )
+            self._check_instance_wide_flags(data)
         return super().validate(data)
+
+    def _check_instance_wide_flags(self, data, portal=None):
+        """The /trust address and the landing page of every user take settings-level
+        rights, not just folder-scoped change_portal. A flag already set is exempt: the
+        editor sends both back with every other setting."""
+        claimed = [
+            flag
+            for flag in ("is_primary", "is_default")
+            if data.get(flag) and not getattr(portal, flag, False)
+        ]
+        if not claimed:
+            return
+        request = self.context.get("request")
+        if request is None or not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_globalsettings"),
+            folder=Folder.get_root_folder(),
+        ):
+            raise serializers.ValidationError(
+                {
+                    flag: f"Only an administrator can set the {flag[3:]} portal."
+                    for flag in claimed
+                }
+            )
 
 
 def _tile_refs(content):
@@ -411,6 +425,19 @@ class FrameworkSnapshotReadSerializer(BaseModelSerializer):
         return len(obj.control_ids or [])
 
 
+def can_snapshot_audit(user, audit):
+    """A snapshot holds every result of the audit: a respondent, who only sees the
+    requirements assigned to them, cannot take one."""
+    return all(
+        RoleAssignment.is_access_allowed(
+            user=user,
+            perm=Permission.objects.get(codename=codename),
+            folder=audit.folder,
+        )
+        for codename in (AUDIT_ACCESS_PERM, AUDITOR_VIEW_PERM)
+    )
+
+
 class FrameworkSnapshotWriteSerializer(BaseModelSerializer):
     def validate_source_audit(self, audit):
         # A snapshot copies the audit's requirement results/scores into itself, so
@@ -419,11 +446,7 @@ class FrameworkSnapshotWriteSerializer(BaseModelSerializer):
         # bypasses this serializer and guards itself.
         if audit is not None:
             request = self.context.get("request")
-            if request is not None and not RoleAssignment.is_access_allowed(
-                user=request.user,
-                perm=Permission.objects.get(codename="view_complianceassessment"),
-                folder=audit.folder,
-            ):
+            if request is not None and not can_snapshot_audit(request.user, audit):
                 raise PermissionDenied(
                     "You do not have permission to read the source audit."
                 )

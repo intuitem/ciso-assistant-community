@@ -89,6 +89,7 @@ from .serializers import (
     PublicDocumentReadSerializer,
     PublishDocumentSerializer,
     _tile_refs,
+    can_snapshot_audit,
 )
 from .snapshots import compute_snapshot
 
@@ -667,20 +668,24 @@ class DocumentAccessRequestViewSet(CustomPortalsViewSet):
 
     @action(detail=True, methods=["post"])
     def revoke(self, request, pk=None):
-        """Stop every link this visitor holds to the document, not just this one."""
+        """Stop every link this visitor holds to the document, not just this one: on
+        every portal whose requests the caller answers."""
         approved = DocumentAccessRequest.Status.APPROVED
         revoked = DocumentAccessRequest.Status.REVOKED
         with transaction.atomic():
             response = self._close(request, approved, revoked)
             if response.status_code == status.HTTP_200_OK:
                 access = self.get_object()
-                DocumentAccessRequest.objects.filter(
-                    folder=access.folder,
-                    portal=access.portal,
-                    document=access.document,
-                    email=access.email,
-                    status=approved,
-                ).update(
+                links = DocumentAccessRequest.objects.filter(
+                    document=access.document, email=access.email, status=approved
+                )
+                perm = Permission.objects.get(codename="change_documentaccessrequest")
+                folders = [
+                    folder
+                    for folder in Folder.objects.filter(id__in=links.values("folder"))
+                    if RoleAssignment.is_access_allowed(request.user, perm, folder)
+                ]
+                links.filter(folder__in=folders).update(
                     status=revoked,
                     decided_by=request.user,
                     decided_at=access.decided_at,
@@ -736,11 +741,7 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
             return Response(
                 {"detail": "Audit not found."}, status=status.HTTP_404_NOT_FOUND
             )
-        if not RoleAssignment.is_access_allowed(
-            user=request.user,
-            perm=Permission.objects.get(codename="view_complianceassessment"),
-            folder=audit.folder,
-        ):
+        if not can_snapshot_audit(request.user, audit):
             return Response(status=status.HTTP_403_FORBIDDEN)
         return Response(
             compute_snapshot(audit, request.data.get("implementation_groups") or [])
@@ -756,10 +757,8 @@ class FrameworkSnapshotViewSet(CustomPortalsViewSet):
             folder=snapshot.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
-        if snapshot.source_audit and not RoleAssignment.is_access_allowed(
-            user=request.user,
-            perm=Permission.objects.get(codename="view_complianceassessment"),
-            folder=snapshot.source_audit.folder,
+        if snapshot.source_audit and not can_snapshot_audit(
+            request.user, snapshot.source_audit
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
         if not _apply_snapshot_sync(snapshot):

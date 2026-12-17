@@ -45,6 +45,7 @@ from core.models import (
     TimelineEntry,
 )
 from core.serializers import BaseModelSerializer
+from core.utils import RoleCodename
 from ebios_rm.models import EbiosRMStudy, FearedEvent
 from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
@@ -312,6 +313,49 @@ def test_portal_cannot_reference_foreign_snapshot(app_config):
     assert not Portal.objects.filter(name="p").exists()
 
 
+@pytest.mark.django_db
+def test_respondent_cannot_snapshot_an_audit(app_config):
+    """A respondent sees the requirements assigned to them, a snapshot holds them all."""
+    gs, _ = GlobalSettings.objects.get_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS, defaults={"value": {}}
+    )
+    gs.value = {**(gs.value or {}), "custom_portals": True}
+    gs.save()
+    clear_feature_flags_cache()
+    fa = _domain("DomA")
+    audit = ComplianceAssessment.objects.create(
+        name="audit",
+        folder=fa,
+        perimeter=Perimeter.objects.create(name="p", folder=fa),
+        framework=Framework.objects.create(name="fw", folder=Folder.get_root_folder()),
+    )
+    # Snapshot rights on top, as a custom role can give them.
+    editor = Role.objects.create(name="snapshot editor")
+    editor.permissions.set(
+        Permission.objects.filter(
+            codename__in=["add_frameworksnapshot", "view_frameworksnapshot"]
+        )
+    )
+    for role, preview, create in (
+        (RoleCodename.AUDITEE.value, 403, 403),
+        (RoleCodename.THIRD_PARTY_RESPONDENT.value, 403, 403),
+        ("BI-RL-ANA", 200, 201),
+    ):
+        u = User.objects.create_user(email=f"{role.lower()}@tests.com")
+        for r in (Role.objects.get(name=role), editor):
+            ra = RoleAssignment.objects.create(
+                user=u, role=r, folder=fa, is_recursive=True
+            )
+            ra.perimeter_folders.add(fa)
+        c = _client(u)
+        source = {"source_audit": str(audit.id)}
+        url = "/api/framework-snapshots/"
+        r = c.post(f"{url}preview/", source, format="json")
+        assert r.status_code == preview, role
+        body = {"name": role, "folder": str(fa.id), **source}
+        assert c.post(url, body, format="json").status_code == create, role
+
+
 def _portal_with_foreign_targets():
     """An analyst of DomA, and the tiles of a snapshot and a document in DomB that
     someone who can read both domains would have stored on a DomA portal."""
@@ -387,6 +431,31 @@ def test_portal_cannot_publish_stored_foreign_targets(
             anonymous.get(f"/api/public/portals/{portal.public_token}/").status_code
             == 200
         )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("flag", ["is_primary", "is_default"])
+def test_instance_wide_portal_flags_need_an_administrator(
+    authenticated_client, settings, tmp_path, flag
+):
+    settings.MEDIA_ROOT = str(tmp_path)
+    fa, u, _, _ = _portal_with_foreign_targets()
+    portal = Portal.objects.create(name="p", folder=fa)
+    url = f"/api/portals/{portal.id}/"
+    analyst = _client(u)
+    body = {"name": "new", "folder": str(fa.id), flag: True}
+    assert analyst.post("/api/portals/", body, format="json").status_code == 400
+    assert analyst.patch(url, {flag: True}, format="json").status_code == 400
+    portal.refresh_from_db()
+    assert not getattr(portal, flag)
+    assert (
+        authenticated_client.patch(url, {flag: True}, format="json").status_code == 200
+    )
+    # The analyst still edits the portal, and can only give the flag up.
+    body = {"name": "renamed", flag: True}
+    assert analyst.patch(url, body, format="json").status_code == 200
+    assert analyst.patch(url, {flag: False}, format="json").status_code == 200
+    assert analyst.patch(url, {flag: True}, format="json").status_code == 400
 
 
 @pytest.mark.django_db
