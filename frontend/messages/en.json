@@ -8894,6 +8894,8 @@
 	"validationEmptyTeam": "This team has no member who could decide",
 	"validationApproverUserOrTeam": "Choose either a user or a team",
 	"validationStagesLocked": "Approvers can no longer be changed: a decision was already made",
+	"validationWorkflowRequestLocked": "This request comes from a workflow: it can only be answered, not changed",
+	"validationContentLocked": "The objects and notes can no longer be changed: a decision was already made",
 	"validationUseStages": "This validation has several approvers: edit its stages instead",
 	"validationAlreadyDecided": "You have already decided this stage",
 	"validationApproverCannotViewObjects": "You cannot approve: you do not have access to every linked object. You can still reject or request changes.",

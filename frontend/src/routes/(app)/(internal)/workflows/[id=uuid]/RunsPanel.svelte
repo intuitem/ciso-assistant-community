@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { m } from '#paraglide/messages.js';
+	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
 	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
 	import { postOps } from './ops';
 
@@ -35,6 +37,15 @@
 
 	const waiting = (run: any) =>
 		run.status === 'active' && run.active_nodes?.find((active: any) => active.approval);
+
+	const canStop = (run: any) =>
+		waiting(run) &&
+		canPerformActionOnObject({
+			user: page.data?.user,
+			action: 'change',
+			model: 'workflowtoken',
+			object: run
+		});
 
 	function stopRun(run: any) {
 		modalStore.trigger({
@@ -179,7 +190,7 @@
 						{#if stopFailed === run.id}
 							<span class="text-error-500 text-[10px]" role="alert">{m.anErrorOccurred()}</span>
 						{/if}
-						{#if waiting(run)}
+						{#if canStop(run)}
 							<button
 								type="button"
 								title={m.stopWaitingRun()}

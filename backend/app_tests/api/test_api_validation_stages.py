@@ -8,6 +8,7 @@ from django.apps import apps
 from rest_framework.test import APIClient
 
 from core.models import (
+    AppliedControl,
     Asset,
     FlowEvent,
     StageApprover,
@@ -210,6 +211,29 @@ def test_stages_lock_once_someone_decided(people, domain):
     res = client.patch(url, {"approver": str(people["cat"].id)}, format="json")
     assert res.status_code == 400
     assert flow.stages.count() == 2
+
+
+def test_content_locks_once_someone_decided(people, domain):
+    control = AppliedControl.objects.create(name="Asked", folder=domain)
+    other = AppliedControl.objects.create(name="Other", folder=domain)
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    flow.set_items("applied_controls", [control])
+    swap = {"applied_controls": [str(other.pk)], "request_notes": "New"}
+
+    def edit(**data):
+        return api(people["cat"]).patch(f"{URL}{flow.id}/", data, format="json")
+
+    # Swapping the object while approving it counts too.
+    assert act(people["ann"], flow, "accepted", **swap).status_code == 400
+    assert act(people["ann"], flow, "accepted").status_code == 200
+    assert edit(**swap).status_code == 400
+    assert act(people["bob"], flow, "change_requested").status_code == 200
+    assert edit(**swap).status_code == 200
+    assert act(people["requester"], flow, "submitted").status_code == 200
+    for name in ("ann", "bob"):
+        assert act(people[name], flow, "accepted").status_code == 200
+    assert edit(applied_controls=[str(control.pk)]).status_code == 400
+    assert list(flow.get_items("applied_controls")) == [other]
 
 
 def test_queues_and_approver_filter_follow_the_stages(people, domain):

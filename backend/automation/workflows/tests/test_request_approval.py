@@ -6,6 +6,8 @@ import uuid
 from datetime import date, timedelta
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from huey.contrib.djhuey import HUEY
 from rest_framework.test import APIClient
@@ -289,6 +291,44 @@ def test_api_cannot_bind_a_flow_to_a_run(people, domain, commit):
     )
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda cat, other: {"approver": str(cat.pk)},
+        lambda cat, other: {"stages": [user_stage(cat)]},
+        lambda cat, other: {"applied_controls": [str(other.pk)]},
+        lambda cat, other: {"request_notes": "Something else"},
+        lambda cat, other: {"validation_deadline": "2099-01-01"},
+        lambda cat, other: {"folder": str(Folder.get_root_folder().pk)},
+    ],
+)
+def test_nobody_changes_what_a_workflow_asked(people, domain, control, commit, change):
+    other = AppliedControl.objects.create(name="Other", folder=domain)
+    version = build(
+        domain,
+        {
+            "stages": [user_stage(people["ann"])],
+            "objects": [{"type": "applied_controls", "id": str(control.pk)}],
+        },
+    )
+    _instance, flow = start(version, commit)
+    for user in (people["cat"], people["ann"]):
+        client = APIClient()
+        client.force_authenticate(user)
+        response = client.patch(
+            f"/api/validation-flows/{flow.id}/",
+            change(people["cat"], other),
+            format="json",
+        )
+        assert response.status_code in (400, 403)
+    flow.refresh_from_db()
+    assert flow.approver == people["ann"] and flow.folder == domain
+    assert list(flow.get_items("applied_controls")) == [control]
+    assert (flow.request_notes, flow.validation_deadline) == ("", None)
+    assert decide(people["cat"], flow, "accepted", commit).status_code == 403
+    assert decide(people["ann"], flow, "accepted", commit).status_code == 200
+
+
 # ---------- no decision ----------
 
 
@@ -368,6 +408,25 @@ def test_lost_wake_up_is_caught(people, domain, commit):
 
 
 # ---------- time limit ----------
+
+
+def test_one_failing_run_does_not_hold_the_others(people, domain, commit, monkeypatch):
+    version = build(domain, {"stages": [user_stage(people["ann"])]})
+    runs = [start(version, commit)[0] for _ in range(2)]
+    ValidationFlow.objects.update(status="rejected")
+    resume, calls = engine.resume_approval, []
+
+    def fail_once(token_id):
+        calls.append(token_id)
+        if len(calls) == 1:
+            raise RuntimeError
+        resume(token_id)
+
+    monkeypatch.setattr(engine, "resume_approval", fail_once)
+    resume_decided_approvals.call_local()
+    for run in runs:
+        run.refresh_from_db()
+    assert sorted(run.status for run in runs) == ["active", "completed"]
 
 
 def test_waiting_does_not_count_against_the_time_limit(people, domain, commit):
@@ -731,6 +790,30 @@ def test_publish_refuses_the_same_person_twice(people, domain):
     assert validate_graph(version) == []
 
 
+def test_publish_refuses_approvers_who_cannot_decide(people, domain):
+    nobody = User.objects.create_user("nobody@approvals.test")
+    sub = Folder.objects.create(
+        parent_folder=domain, name="Sub", content_type=Folder.ContentType.DOMAIN
+    )
+    local = User.objects.create_user("local@approvals.test")
+    grant(local, sub, ["view_validationflow", "change_validationflow"])
+    empty = Team.objects.create(name="Empty", folder=domain)
+
+    def codes(*approvers):
+        version = build(domain, {"stages": [{"approvers": approvers}]}, publish=False)
+        return [e["code"] for e in validate_graph(version)]
+
+    refused = ["action_approval_approver_without_rights"]
+    assert codes({"user": str(nobody.pk)}) == refused
+    assert codes({"team": str(empty.pk)}) == refused
+    assert (
+        codes({"from": "{{payload.who}}", "fallback": {"user": str(nobody.pk)}})
+        == refused
+    )
+    # Enough to decide in a subdomain: the request follows the triggering object.
+    assert codes({"user": str(local.pk)}) == []
+
+
 def test_export_and_import_keep_the_exits(people, domain):
     version = build(domain, {"stages": [user_stage(people["ann"])]})
     document = json.loads(json.dumps(export_workflow(version.workflow)))
@@ -772,3 +855,29 @@ def test_runs_list_links_a_waiting_run_to_its_request(people, domain, commit):
     assert active() == []
     flow.refresh_from_db()
     assert flow.status == "dropped"
+
+
+def test_list_costs_the_same_for_one_or_many_requests(people, domain, control, commit):
+    version = build(
+        domain,
+        {
+            "stages": [user_stage(people["ann"])],
+            "objects": [{"type": "applied_controls", "id": str(control.pk)}],
+        },
+    )
+    client = APIClient()
+    client.force_authenticate(people["ann"])
+
+    def cost():
+        with CaptureQueriesContext(connection) as queries:
+            rows = client.get("/api/validation-flows/").json()["results"]
+        assert all(r["can_decide"] for r in rows)
+        assert all(r["approval_blocked_reason"] is None for r in rows)
+        return len(queries)
+
+    start(version, commit)
+    cost()
+    one = cost()
+    for _ in range(4):
+        start(version, commit)
+    assert cost() == one

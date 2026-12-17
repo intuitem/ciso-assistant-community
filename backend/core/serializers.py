@@ -8257,6 +8257,19 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             if rows is not None and (stages is not None or has_approver):
                 # Deciding and choosing who decides never go together.
                 raise serializers.ValidationError({"stages": "validationStagesLocked"})
+            if instance.origin == ValidationFlow.Origin.WORKFLOW and (
+                items
+                or stages is not None
+                or has_approver
+                or validated_data.keys() - {"filtering_labels"}
+            ):
+                raise serializers.ValidationError(
+                    {"error": "validationWorkflowRequestLocked"}
+                )
+            if (items or "request_notes" in validated_data) and (
+                rows is not None or self._is_settled(instance)
+            ):
+                raise serializers.ValidationError({"error": "validationContentLocked"})
             if stages is not None:
                 self._change_stages(instance, stages)
             elif has_approver:
@@ -8359,7 +8372,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 raise PermissionDenied({"error": "validationAlreadyDecided"})
             if new_status == ValidationFlow.Status.ACCEPTED and (
                 reason := flow.approval_blocked_reason(
-                    user, stage, viewable_ids=self._viewable_ids
+                    user, stage, flow.hidden_item_ids([flow], self._viewable_ids)
                 )
             ):
                 raise PermissionDenied({"error": reason})
@@ -8378,6 +8391,16 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         elif new_status == ValidationFlow.Status.DROPPED:
             flow.close_stage(ValidationStage.Status.SKIPPED)
         return new_status
+
+    @staticmethod
+    def _is_settled(flow) -> bool:
+        """Someone already decided, and the requester was not asked for changes."""
+        return not flow.is_open or (
+            flow.status == ValidationFlow.Status.SUBMITTED
+            and StageApprover.objects.filter(stage__validation_flow=flow)
+            .exclude(decision=StageApprover.Decision.PENDING)
+            .exists()
+        )
 
     def _change_stages(self, flow, stages):
         """Approvers can change until one of them has decided."""
@@ -8405,12 +8428,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         ]
         if signature(current) == signature(stages):
             return
-        decided = StageApprover.objects.filter(stage__validation_flow=flow).exclude(
-            decision=StageApprover.Decision.PENDING
-        )
-        if not flow.is_open or (
-            flow.status == ValidationFlow.Status.SUBMITTED and decided.exists()
-        ):
+        if self._is_settled(flow):
             raise serializers.ValidationError({"stages": "validationStagesLocked"})
         flow.set_stages(stages)
 
@@ -8569,8 +8587,9 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
     def get_workflow_request(self, flow) -> dict | None:
         """Which run asks, and what each answer leads to. Detail page only."""
         view = self.context.get("view")
-        token = flow.workflow_token
-        if getattr(view, "action", None) != "retrieve" or token is None:
+        if getattr(view, "action", None) != "retrieve":
+            return None
+        if (token := flow.workflow_token) is None:
             return None
         workflow = token.instance.workflow
         outcomes = {}
@@ -8625,10 +8644,16 @@ class ValidationFlowReadSerializer(BaseModelSerializer):
         if not self.get_can_decide(flow):
             return None
         return flow.approval_blocked_reason(
-            self.context["request"].user,
-            self._stage(flow),
-            viewable_ids=self._viewable_ids,
+            self.context["request"].user, self._stage(flow), self._hidden_ids(flow)
         )
+
+    def _hidden_ids(self, flow) -> set:
+        if "hidden_item_ids" not in self.context:
+            page = getattr(self.parent, "instance", None)
+            self.context["hidden_item_ids"] = ValidationFlow.hidden_item_ids(
+                page if isinstance(page, list) else [flow], self._viewable_ids
+            )
+        return self.context["hidden_item_ids"]
 
     def get_fields(self):
         fields = super().get_fields()

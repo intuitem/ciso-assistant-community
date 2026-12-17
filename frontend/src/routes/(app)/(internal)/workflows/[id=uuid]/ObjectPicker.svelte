@@ -9,7 +9,7 @@
 		/** Form field name, also the input id: unique per picker on a page. */
 		field: string;
 		/** Searched server-side: users and actors run to tens of thousands. */
-		endpoint: 'users' | 'actors' | 'teams';
+		endpoint: 'users' | 'users?is_approver=true' | 'actors' | 'teams';
 		value?: string;
 		/** Append mode: hand each pick over, then clear the picker. */
 		onPick?: (id: string) => void;
@@ -73,7 +73,7 @@
 		form={pickerForm}
 		{field}
 		optionsEndpoint={endpoint}
-		optionsLabelField={endpoint === 'users' ? 'email' : 'str'}
+		optionsLabelField={endpoint.startsWith('users') ? 'email' : 'str'}
 		lazy
 		nullable
 		portalDropdown

@@ -14,6 +14,7 @@
 	import ValidationFlowActionModal from '#lib/components/Modals/ValidationFlowActionModal.svelte';
 	import { deserialize } from '$app/forms';
 	import {
+		validationFlowActions,
 		validationFlowErrorMessage,
 		validationFlowItemHref,
 		validationFlowModelLabels,
@@ -137,15 +138,17 @@
 							<i class="fa-solid fa-pencil mr-2"></i>
 							{m.requestChanges()}
 						</button>
-						<button
-							type="button"
-							onclick={() => openObservationModal('drop')}
-							class="btn preset-filled-surface-900-100"
-							data-testid="drop-button"
-						>
-							<i class="fa-solid fa-trash mr-2"></i>
-							{m.drop()}
-						</button>
+						{#if validationFlowActions(validation_flow, user.id).includes('drop')}
+							<button
+								type="button"
+								onclick={() => openObservationModal('drop')}
+								class="btn preset-filled-surface-900-100"
+								data-testid="drop-button"
+							>
+								<i class="fa-solid fa-trash mr-2"></i>
+								{m.drop()}
+							</button>
+						{/if}
 					</div>
 					{#if validation_flow.approval_blocked_reason}
 						<p

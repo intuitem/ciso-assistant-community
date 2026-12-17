@@ -48,7 +48,10 @@ def resume_decided_approvals():
         .exclude(validation_flows__status=ValidationFlow.Status.SUBMITTED)
         .values_list("id", flat=True)
     ):
-        resume_approval(str(token_id))
+        try:
+            resume_approval(str(token_id))
+        except Exception as e:
+            logger.error("Failed to resume an approval", token_id=token_id, error=e)
 
 
 @db_task()

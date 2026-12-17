@@ -50,6 +50,7 @@ Quick reference: [cheat sheet](cheat-sheet.md).
 | Stage N: an approver taken from the run needs a `{{path}}` | Point it at a user, a team or an owner, for example `{{nodes.read_control.object.owner}}` |
 | Stage N: an approver taken from the run needs a fallback | Pick who to ask when the value is empty |
 | Stage N: an approver no longer exists | Pick someone else |
+| Stage N: 'X' is not allowed to decide validations in this domain | Pick someone with an approver role there, or a team with such a member |
 | Stage N: the same person is asked twice | Remove one, or turn on **Allow the same approver on several stages** if they are on different stages |
 | Each object to approve needs a type and an id | Fill both, or remove the line |
 | The deadline is a number of days | Use a whole number of days, or leave it empty |

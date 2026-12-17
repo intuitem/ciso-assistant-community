@@ -29,7 +29,7 @@ from .actions import (
 from .models import WorkflowInstanceLog, WorkflowNode, WorkflowToken
 
 ACTION_TYPE = "request_approval"
-MODES = ("any", "all")
+DECIDE_PERMISSIONS = ("view_validationflow", "change_validationflow")
 
 # Exit taken for each way the flow can close. Any other closure (withdrawn,
 # deleted, revoked before the run resumed) is no decision: the step fails.
@@ -78,8 +78,7 @@ class _Approvers:
         if user.pk == self.instance.initiated_by_id and not self.self_approval:
             return False
         return all(
-            authz.can(user, codename, self.folder)
-            for codename in ("view_validationflow", "change_validationflow")
+            authz.can(user, codename, self.folder) for codename in DECIDE_PERMISSIONS
         )
 
     def _usable(self, approver) -> bool:

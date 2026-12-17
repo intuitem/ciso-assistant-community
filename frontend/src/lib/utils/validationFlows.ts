@@ -113,8 +113,13 @@ export function validationFlowActions(flow: any, userId: string): ValidationFlow
 	const isRequester = String(userId) === String(flow.requester?.id);
 	switch (flow.status) {
 		case 'submitted':
-			if (flow.can_decide) return ['approve', 'reject', 'request_changes', 'drop'];
-			return isRequester ? ['drop'] : [];
+			return [
+				...(flow.can_decide ? (['approve', 'reject', 'request_changes'] as const) : []),
+				// Dropping a workflow's request fails its run.
+				...(isRequester || (flow.can_decide && flow.origin !== 'workflow')
+					? (['drop'] as const)
+					: [])
+			];
 		case 'accepted':
 			return flow.can_revoke ? ['revoke'] : [];
 		case 'change_requested':

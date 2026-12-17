@@ -4193,20 +4193,28 @@ class RequestApprovalAction(BaseAction):
 def validate_request_approval_config(node):
     from global_settings.utils import general_setting_is_enabled
 
+    from . import authz
+    from .approvals import DECIDE_PERMISSIONS
+
     config = node.action_config or {}
+    scope = node.version.workflow.folder
 
     def fixed(entry):
         return isinstance(entry, dict) and bool(entry.get("user")) != bool(
             entry.get("team")
         )
 
-    def exists(entry):
+    def find(entry):
         model, value = (
             (User, entry["user"]) if entry.get("user") else (Team, entry["team"])
         )
         value = str(value)
         lookup = Q(pk=value) if UUID_RE.match(value) else _identifier_q(model, value)
-        return model.objects.filter(lookup).exists()
+        return model.objects.filter(lookup).first()
+
+    def can_decide(approver):
+        users = approver.get_users() if isinstance(approver, Team) else [approver]
+        return any(authz.can_under(user, DECIDE_PERMISSIONS, scope) for user in users)
 
     errors = []
     stages = config.get("stages")
@@ -4259,11 +4267,19 @@ def validate_request_approval_config(node):
                     )
                 )
                 continue
-            if not exists(entry):
+            if (approver := find(entry)) is None:
                 errors.append(
                     (
                         "action_approval_unknown_approver",
                         f"Stage {order}: an approver no longer exists",
+                    )
+                )
+            elif not can_decide(approver):
+                errors.append(
+                    (
+                        "action_approval_approver_without_rights",
+                        f"Stage {order}: '{approver}' is not allowed to decide "
+                        "validations in this domain",
                     )
                 )
         users = {str(e["user"]) for e in approvers if fixed(e) and e.get("user")}

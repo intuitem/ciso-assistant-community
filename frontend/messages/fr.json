@@ -8899,6 +8899,8 @@
 	"validationEmptyTeam": "Cette équipe n'a aucun membre pour décider",
 	"validationApproverUserOrTeam": "Choisissez soit un utilisateur, soit une équipe",
 	"validationStagesLocked": "Les approbateurs ne peuvent plus être modifiés : une décision a déjà été prise",
+	"validationWorkflowRequestLocked": "Cette demande vient d'un workflow : on peut y répondre, pas la modifier",
+	"validationContentLocked": "Les objets et les notes ne peuvent plus être modifiés : une décision a déjà été prise",
 	"validationUseStages": "Cette validation a plusieurs approbateurs : modifiez plutôt ses étapes",
 	"validationAlreadyDecided": "Vous avez déjà statué sur cette étape",
 	"validationApproverCannotViewObjects": "Vous ne pouvez pas approuver : vous n'avez pas accès à tous les objets liés. Vous pouvez toujours rejeter ou demander des modifications.",

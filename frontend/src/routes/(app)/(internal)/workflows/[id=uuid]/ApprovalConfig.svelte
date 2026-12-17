@@ -158,7 +158,7 @@
 					{:else}
 						<ObjectPicker
 							field={`fallback_user_${keys[index]}`}
-							endpoint="users"
+							endpoint="users?is_approver=true"
 							bind:value={source.fallback.user}
 							{onChange}
 						/>

@@ -94,14 +94,17 @@ Separation of duties applies by default:
 - One person cannot approve two stages of the same request, unless **Allow the same approver on several stages** is on in the [general settings](../configuration/settings/general.md).
 - A requester who belongs to an approver team cannot approve their own request, unless **Allow self-validation** is on.
 
+Once someone has decided, the linked objects and the request notes can no longer change, unless changes were requested.
+
 An approver needs access to every linked object to approve. The form warns you when someone you pick does not have it. They can still reject the request or ask for changes.
 
 ## Requests made by a workflow
 
 A workflow can ask for a validation with its [Request approval](../features/workflows/actions.md#request-approval) step. The request then names the workflow and shows what it does next for each answer.
 
-It differs from a manual request in three ways:
+It differs from a manual request in four ways:
 
+- It can only be answered: nobody can change its approvers, objects, notes or deadline.
 - Asking for changes closes it. There is nothing to resubmit: the workflow decides what comes next.
 - Accepting it does not lock the linked assessments, unless the step says so.
 - The person who started the workflow cannot approve it, unless **Allow self-validation** is on.

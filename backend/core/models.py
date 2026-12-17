@@ -14489,24 +14489,36 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         rows = stage.approvers.select_related("user", "team") if stage else []
         return list(dict.fromkeys(email for row in rows for email in row.get_emails()))
 
-    def approval_blocked_reason(self, user, stage, viewable_ids) -> str | None:
+    @classmethod
+    def hidden_item_ids(cls, flows, viewable_ids) -> set:
+        """Objects linked to `flows` that are out of the user's sight.
+        `viewable_ids` gives the ids they can view for a model."""
+        linked = {}
+        for flow in flows:
+            for name, objects in flow.linked_objects.items():
+                linked.setdefault(name, set()).update(obj.pk for obj in objects)
+        hidden = set()
+        for name, pks in linked.items():
+            if pks:
+                model = cls.item_model(name)
+                hidden |= pks - set(
+                    model.objects.filter(pk__in=viewable_ids(model))
+                    .filter(pk__in=pks)
+                    .values_list("pk", flat=True)
+                )
+        return hidden
+
+    def approval_blocked_reason(self, user, stage, hidden_ids: set) -> str | None:
         """Why `user`, an approver of `stage`, cannot approve. Rejecting and asking for
-        changes stay possible. `viewable_ids` gives the ids they can view for a model."""
+        changes stay possible."""
         from global_settings.utils import general_setting_is_enabled
 
-        for name, objects in self.linked_objects.items():
-            if not objects:
-                continue
-            model = self.item_model(name)
-            visible = set(
-                model.objects.filter(
-                    pk__in=viewable_ids(model),
-                )
-                .filter(pk__in=[obj.pk for obj in objects])
-                .values_list("pk", flat=True)
-            )
-            if any(obj.pk not in visible for obj in objects):
-                return "validationApproverCannotViewObjects"
+        if any(
+            obj.pk in hidden_ids
+            for objs in self.linked_objects.values()
+            for obj in objs
+        ):
+            return "validationApproverCannotViewObjects"
 
         rows = list(stage.approvers.all())
         if (
@@ -14519,12 +14531,13 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         ):
             return "validationSelfApprovalNotAllowed"
 
-        if not general_setting_is_enabled("allow_same_validation_approver"):
-            for earlier in self.stages.all():
-                if earlier.order < stage.order and any(
-                    row.decided_by_id == user.pk for row in earlier.approvers.all()
-                ):
-                    return "validationAlreadyApprovedEarlierStage"
+        if any(
+            row.decided_by_id == user.pk
+            for earlier in self.stages.all()
+            if earlier.order < stage.order
+            for row in earlier.approvers.all()
+        ) and not general_setting_is_enabled("allow_same_validation_approver"):
+            return "validationAlreadyApprovedEarlierStage"
         return None
 
     @property
