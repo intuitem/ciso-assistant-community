@@ -333,6 +333,14 @@ class TestRiskScenarioQualifications:
         assert "Ambiguous qualifications" in result.warnings[0].error
         assert names == {"legal"}
 
+    @pytest.mark.parametrize("label", ["Gizlilik", "Confidențialitate", "Reputácia"])
+    def test_interface_label_shared_by_two_builtins_is_not_guessed(
+        self, admin_user, risk_assessment, label
+    ):
+        result, names = self._import(admin_user, risk_assessment, qualifications=label)
+        assert label in result.warnings[0].error
+        assert names == set()
+
     def test_formula_escaped_name_resolves(self, admin_user, risk_assessment):
         Terminology.objects.create(
             name="=1+1", field_path=Terminology.FieldPath.QUALIFICATIONS
