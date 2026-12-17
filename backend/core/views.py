@@ -1737,7 +1737,15 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             try:
                 field = model._meta.get_field(part)
             except FieldDoesNotExist:
-                return None
+                # A reverse accessor ("validationflow_set") is not a field name.
+                field = next(
+                    (
+                        relation
+                        for relation in model._meta.related_objects
+                        if relation.get_accessor_name() == part
+                    ),
+                    None,
+                )
             model = getattr(field, "related_model", None)
         return model
 
@@ -2356,7 +2364,13 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             for fid in RoleAssignment.get_viewable_object_ids(request.user, Folder)
         }
 
+        viewable = ViewableFilter(request.user)
+
         def is_visible(obj):
+            # Sharing the folder is not enough: the role may not read this model.
+            # Deleting a whole domain still names all it destroys.
+            if not isinstance(instance, Folder) and not viewable.allows(obj):
+                return False
             folder = Folder.get_folder(obj)
             if folder is None:
                 return True
@@ -7715,6 +7729,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
             request.user, AppliedControl
         )
+        viewable = ViewableFilter(request.user)
         csf_functions_map = dict()
         categories = [{"name": "--"}]
         for i, option in enumerate(ReferenceControl.CSF_FUNCTION, 1):
@@ -7741,7 +7756,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             indexes[ac_key] = idx_cnt
             idx_cnt += 1
             # attached requirement_assessments
-            for req in RequirementAssessment.objects.filter(applied_controls__id=ac.id):
+            for req in viewable(
+                RequirementAssessment.objects.filter(applied_controls__id=ac.id)
+            ):
+                if not viewable.allows(req.compliance_assessment):
+                    continue
                 req_key = f"req-{req.id}"
                 if req_key not in indexes:
                     # Add RequirementAssessment node only if it doesn't exist
@@ -7774,7 +7793,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 links.append({"source": indexes[audit_key], "target": indexes[req_key]})
                 links.append({"source": indexes[ac_key], "target": indexes[req_key]})
 
-            for sc in RiskScenario.objects.filter(applied_controls__id=ac.id):
+            for sc in viewable(RiskScenario.objects.filter(applied_controls__id=ac.id)):
+                if not viewable.allows(sc.risk_assessment):
+                    continue
                 sc_key = f"sc-{sc.id}"
                 if sc_key not in indexes:
                     nodes.append(
@@ -13673,6 +13694,8 @@ class EvidenceViewSet(BaseModelViewSet):
             "errors": 0,
         }
         results = []
+        # An evidence the user cannot see is neither named nor written to.
+        viewable_ids = RoleAssignment.get_viewable_object_ids(request.user, Evidence)
 
         for entry in manifest:
             field = entry.get("field")
@@ -13719,6 +13742,7 @@ class EvidenceViewSet(BaseModelViewSet):
             existing_dup = (
                 EvidenceRevision.objects.filter(
                     evidence__folder=folder,
+                    evidence__in=viewable_ids,
                     attachment_hash=file_hash,
                 )
                 .select_related("evidence")
@@ -13735,6 +13759,16 @@ class EvidenceViewSet(BaseModelViewSet):
 
             # Name-based conflict
             existing = Evidence.objects.filter(folder=folder, name=name).first()
+            if (
+                existing is not None
+                and strategy != self.BatchConflictStrategy.RENAME
+                and not viewable_ids.filter(id=existing.id).exists()
+            ):
+                result["outcome"] = "error"
+                result["error"] = "This name is already used in this folder"
+                summary["errors"] += 1
+                results.append(result)
+                continue
 
             if existing is None:
                 self._batch_create_evidence(

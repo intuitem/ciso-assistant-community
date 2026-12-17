@@ -1262,6 +1262,22 @@ class RecordConsumer[Context = None](ABC):
                         results.stopped = True
                         break
                     continue
+                # Matched by name or ref_id: the user may not see that record. The
+                # set predates the loop, so a row created by this file is rechecked.
+                if (
+                    existing is not None
+                    and existing.pk not in viewable_ids
+                    and not RoleAssignment.is_object_readable(
+                        self.request.user, model_class, existing.pk
+                    )
+                ):
+                    results.add_error(
+                        Error(record=record, error="Record already exists")
+                    )
+                    if self.on_conflict == ConflictMode.STOP:
+                        results.stopped = True
+                        break
+                    continue
 
             if existing:
                 match self.on_conflict:

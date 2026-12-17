@@ -6,12 +6,14 @@ import json
 import zipfile
 
 import pytest
+from openpyxl import Workbook
 from rest_framework.test import APIClient
 
 from django.core.files.base import ContentFile
 
 from core.models import (
     Answer,
+    AppliedControl,
     Comment,
     ComplianceAssessment,
     CustomWordTemplate,
@@ -20,12 +22,18 @@ from core.models import (
     Question,
     Framework,
     RequirementAssignment,
+    RiskAssessment,
+    RiskMatrix,
+    RiskScenario,
     StoredLibrary,
+    TaskNode,
     TaskTemplate,
+    ValidationFlow,
 )
 from core.startup import startup
+from core.utils import UserGroupCodename
 from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
-from iam.models import Folder, User
+from iam.models import Folder, User, UserGroup
 from tprm.models import Entity, EntityAssessment, Representative
 from tprm.services import create_enclave_audit, grant_respondent_access
 
@@ -342,6 +350,63 @@ def test_answers_comments_and_evidences_of_other_rows_are_hidden(setup):
     assert str(evidence.id) not in json.dumps(listed)
 
 
+def _control_and_scenario_comments(folder):
+    author = User.objects.get(email=INTERNAL_EMAIL)
+    control = AppliedControl.objects.create(name="Control", folder=folder)
+    matrix = RiskMatrix.objects.create(
+        name="Matrix", folder=Folder.get_root_folder(), json_definition={}
+    )
+    scenario = RiskScenario.objects.create(
+        name="Scenario",
+        risk_assessment=RiskAssessment.objects.create(
+            name="RA", folder=folder, risk_matrix=matrix
+        ),
+    )
+    return (
+        Comment.objects.create(body="AC", applied_control=control, author=author),
+        Comment.objects.create(body="RS", risk_scenario=scenario, author=author),
+    )
+
+
+@pytest.mark.django_db
+def test_comments_on_unreadable_controls_and_scenarios_are_hidden(setup):
+    client, audit, ra1, *_ = setup
+    hidden = _control_and_scenario_comments(audit.folder)
+    own = Comment.objects.create(body="own", requirement_assessment=ra1)
+    listed = client.get("/api/comments/").json()["results"]
+    assert [c["id"] for c in listed] == [str(own.id)]
+    for comment in hidden:
+        assert client.get(f"/api/comments/{comment.id}/").status_code == 404
+        assert client.get(f"/api/comments/{comment.id}/object/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_auditee_reads_comments_on_controls_but_not_on_scenarios(setup):
+    domain = Folder.objects.create(
+        name="Internal",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+        create_iam_groups=True,
+    )
+    Folder.create_default_ug_and_ra(domain)
+    on_control, on_scenario = _control_and_scenario_comments(domain)
+
+    def listed(group):
+        user = User.objects.create_user(f"{group.name}@internal.test")
+        user.user_groups.add(
+            UserGroup.objects.get(folder=domain, name=group.value, builtin=True)
+        )
+        client = APIClient()
+        client.force_authenticate(user=user)
+        return {c["id"] for c in client.get("/api/comments/").json()["results"]}
+
+    assert listed(UserGroupCodename.AUDITEE) == {str(on_control.id)}
+    assert listed(UserGroupCodename.READER) == {
+        str(on_control.id),
+        str(on_scenario.id),
+    }
+
+
 @pytest.mark.django_db
 def test_filters_and_ordering_on_hidden_fields_are_ignored(setup):
     client, audit, ra1, ra2, _, a1 = setup
@@ -527,3 +592,240 @@ def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
     audit.save()
     listed = json.dumps(client.get("/api/evidences/").json())
     assert "EV_RA1" not in listed and "EV_AUDIT" not in listed
+
+
+@pytest.mark.django_db
+def test_evidence_and_tasks_linked_only_to_unreadable_objects_are_hidden(setup):
+    client, audit, ra1, *_ = setup
+    vendor = client.handler._force_user
+    folder = audit.folder
+    control = AppliedControl.objects.create(name="Control", folder=folder)
+
+    def evidence(name, uploaded_by=None):
+        ev = Evidence.objects.create(name=name, folder=folder)
+        control.evidences.add(ev)
+        EvidenceRevision.objects.create(
+            evidence=ev,
+            folder=folder,
+            uploaded_by=uploaded_by,
+            attachment=ContentFile(b"SECRET", name="s.txt"),
+        )
+        return ev
+
+    def task(name):
+        tt = TaskTemplate.objects.create(name=name, folder=folder)
+        tt.applied_controls.add(control)
+        return tt
+
+    internal = User.objects.get(email=INTERNAL_EMAIL)
+    hidden_evidence = evidence("EV_HIDDEN", internal)
+    hidden_task = task("TT_HIDDEN")
+    evidence("EV_ON_HIDDEN_TASK", internal).task_templates.add(hidden_task)
+    note = Comment.objects.create(body="n", task_template=hidden_task, author=internal)
+
+    evidence("EV_UPLOADED", vendor)
+    evidence("EV_OWNED", internal).owner.add(vendor.actor)
+    ra1.evidences.add(evidence("EV_ON_RA1", internal))
+    audit.evidences.add(evidence("EV_ON_AUDIT", internal))
+    Evidence.objects.create(name="EV_UNLINKED", folder=folder)
+    assigned_task = task("TT_ASSIGNED")
+    assigned_task.assigned_to.add(vendor.actor)
+    evidence("EV_ON_TASK", internal).task_templates.add(assigned_task)
+    TaskNode.objects.create(task_template=assigned_task, folder=folder).evidences.add(
+        evidence("EV_ON_NODE", internal)
+    )
+    TaskTemplate.objects.create(name="TT_UNLINKED", folder=folder)
+
+    def names(path):
+        return {row["name"] for row in client.get(path).json()["results"]}
+
+    assert names("/api/evidences/") == {
+        "EV_UPLOADED",
+        "EV_OWNED",
+        "EV_ON_RA1",
+        "EV_ON_AUDIT",
+        "EV_UNLINKED",
+        "EV_ON_TASK",
+        "EV_ON_NODE",
+    }
+    assert names("/api/task-templates/") == {"TT_ASSIGNED", "TT_UNLINKED"}
+
+    revision = hidden_evidence.revisions.get()
+    for url in (
+        f"/api/evidences/{hidden_evidence.id}/",
+        f"/api/evidence-revisions/{revision.id}/",
+        f"/api/task-templates/{hidden_task.id}/",
+        f"/api/comments/{note.id}/",
+    ):
+        assert client.get(url).status_code == 404, url
+        assert client.patch(url, {"name": "x"}, format="json").status_code == 404, url
+        assert client.delete(url).status_code == 404, url
+    for url in (
+        f"/api/evidences/{hidden_evidence.id}/attachment/",
+        f"/api/evidence-revisions/{revision.id}/attachment/",
+    ):
+        assert client.get(url).status_code in (403, 404), url
+
+    # Uploading to a hidden evidence, or attaching it, would make it theirs.
+    response = client.post(
+        "/api/evidence-revisions/",
+        {"evidence": str(hidden_evidence.id), "link": "https://example.test"},
+        format="json",
+    )
+    assert response.status_code in (400, 403, 404)
+    client.patch(
+        f"/api/requirement-assessments/{ra1.id}/",
+        {"evidences": [str(hidden_evidence.id)]},
+        format="json",
+    )
+    assert hidden_evidence.revisions.count() == 1
+    assert not hidden_evidence.requirement_assessments.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("strategy", ["skip", "add_revision", "replace", "rename"])
+def test_batch_upload_does_not_reach_hidden_evidence(setup, strategy):
+    client, audit, _, ra2, *_ = setup
+    hidden = Evidence.objects.create(name="EV_HIDDEN", folder=audit.folder)
+    ra2.evidences.add(hidden)
+    EvidenceRevision.objects.create(
+        evidence=hidden,
+        folder=audit.folder,
+        attachment=ContentFile(b"SECRET", name="s.txt"),
+    )
+
+    def upload(name, content):
+        response = client.post(
+            "/api/evidences/batch-upload/",
+            {
+                "folder": str(audit.folder_id),
+                "conflict_strategy": strategy,
+                "manifest": json.dumps([{"field": "file_0", "name": name}]),
+                "file_0": ContentFile(content, name="n.txt"),
+            },
+            format="multipart",
+        )
+        assert str(hidden.id) not in response.content.decode()
+        return response.json()["results"][0]["outcome"]
+
+    same_name = upload("EV_HIDDEN", b"NEW")
+    assert same_name == ("renamed" if strategy == "rename" else "error")
+    assert upload("OTHER", b"SECRET") == "created"
+    assert hidden.revisions.get().attachment.read() == b"SECRET"
+
+
+@pytest.mark.django_db
+def test_linked_internal_objects_are_not_named(setup):
+    client, audit, ra1, _, _, a1 = setup
+    internal = User.objects.get(email=INTERNAL_EMAIL)
+    flow = ValidationFlow.objects.create(
+        folder=audit.folder, approver=internal, request_notes="FLOW_NOTES"
+    )
+    flow.compliance_assessments.add(audit)
+    control = AppliedControl.objects.create(name="CONTROL_NAME", folder=audit.folder)
+    evidence = Evidence.objects.create(name="EV", folder=audit.folder)
+    ra1.evidences.add(evidence)
+    control.evidences.add(evidence)
+    task = TaskTemplate.objects.create(name="TT", folder=audit.folder)
+    task.assigned_to.add(a1.actor, internal.actor)
+    task.applied_controls.add(control)
+    Comment.objects.create(body="c", requirement_assessment=ra1, author=internal)
+
+    for url in (
+        f"/api/compliance-assessments/{audit.id}/",
+        f"/api/evidences/{evidence.id}/cascade-info/",
+        f"/api/task-templates/{task.id}/cascade-info/",
+        "/api/task-templates/export_csv/",
+        "/api/comments/autocomplete/",
+    ):
+        response = client.get(url)
+        assert response.status_code == 200, url
+        body = response.content.decode()
+        for secret in ("FLOW_NOTES", "CONTROL_NAME", INTERNAL_EMAIL):
+            assert secret not in body, (url, secret)
+    export = client.get("/api/task-templates/export_csv/").content.decode()
+    assert a1.email in export
+
+
+@pytest.mark.django_db
+def test_auditee_sees_no_unassigned_audit_or_scenario_through_controls(setup):
+    _, audit, *_ = setup
+    domain = Folder.objects.create(
+        name="Internal",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+        create_iam_groups=True,
+    )
+    Folder.create_default_ug_and_ra(domain)
+    user = User.objects.create_user("auditee@internal.test")
+    user.user_groups.add(
+        UserGroup.objects.get(
+            folder=domain, name=UserGroupCodename.AUDITEE.value, builtin=True
+        )
+    )
+    on_control, on_scenario = _control_and_scenario_comments(domain)
+    control = on_control.applied_control
+    on_scenario.risk_scenario.applied_controls.add(control)
+
+    def add_audit(name):
+        ca = ComplianceAssessment.objects.create(
+            name=name, framework=audit.framework, folder=domain
+        )
+        ca.create_requirement_assessments()
+        ra = ca.get_requirement_assessments(include_non_assessable=False)[0]
+        ra.applied_controls.add(control)
+        return ca, ra
+
+    add_audit("AUDIT_UNASSIGNED")
+    assigned, ra = add_audit("AUDIT_ASSIGNED")
+    assignment = RequirementAssignment.objects.create(
+        compliance_assessment=assigned, folder=domain
+    )
+    assignment.actor.set([user.actor])
+    assignment.requirement_assessments.set([ra])
+
+    client = APIClient()
+    client.force_authenticate(user=user)
+    for url in (
+        "/api/applied-controls/impact_graph/",
+        "/api/applied-controls/get_controls_info/",
+        f"/api/frameworks/{audit.framework_id}/report/",
+    ):
+        body = client.get(url).content.decode()
+        assert "AUDIT_ASSIGNED" in body, url
+        assert "AUDIT_UNASSIGNED" not in body, url
+        assert "Scenario" not in body, url
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model", [Evidence, TaskTemplate])
+def test_file_import_does_not_update_hidden_rows(setup, model):
+    client, audit, _, ra2, *_ = setup
+    hidden = model.objects.create(
+        name="HIDDEN", description="before", folder=audit.folder
+    )
+    hidden.requirement_assessments.add(ra2)
+    workbook = Workbook()
+    for row in (
+        ["name", "description"],
+        ["HIDDEN", "after"],
+        ["OWN", "first"],
+        ["OWN", "second"],
+    ):
+        workbook.active.append(row)
+    content = io.BytesIO()
+    workbook.save(content)
+    response = client.post(
+        "/api/data-wizard/load-file/",
+        content.getvalue(),
+        content_type="application/octet-stream",
+        HTTP_CONTENT_DISPOSITION="attachment; filename=import.xlsx",
+        HTTP_X_MODEL_TYPE=model.__name__,
+        HTTP_X_FOLDER_ID=str(audit.folder_id),
+        HTTP_X_ON_CONFLICT="update",
+    )
+    hidden.refresh_from_db()
+    assert hidden.description == "before"
+    # A row this very file created is still updated by a later one.
+    own = model.objects.get(name="OWN", folder=audit.folder)
+    assert own.description == "second", response.content
