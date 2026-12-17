@@ -181,12 +181,8 @@ class PortalWriteSerializer(BaseModelSerializer):
             ):
                 raise serializers.ValidationError("section items must be objects")
             for item in items:
-                missing = _tile_missing_target(item)
-                if missing:
-                    title = item.get("title") or item.get("kind") or "tile"
-                    raise serializers.ValidationError(
-                        f"'{title}' has no {missing}; it would fail when clicked."
-                    )
+                if not isinstance(item.get("target") or {}, dict):
+                    raise serializers.ValidationError("item target must be an object")
                 if item.get("kind") in TEXT_BLOCKS:
                     _validate_text_block(item)
         return value
@@ -271,6 +267,7 @@ class PortalWriteSerializer(BaseModelSerializer):
             self._check_object_perm(portal, "change")
             self._check_tile_targets(validated_data, portal)
             self._check_instance_wide_flags(validated_data, portal)
+            self._check_complete(validated_data, portal)
             folder_id = portal.folder_id
             portal = super().update(portal, validated_data)
             if portal.folder_id != folder_id:
@@ -282,7 +279,29 @@ class PortalWriteSerializer(BaseModelSerializer):
         if self.instance is None:
             self._check_tile_targets(data)
             self._check_instance_wide_flags(data)
+            self._check_complete(data)
         return super().validate(data)
+
+    @staticmethod
+    def _check_complete(data, portal=None):
+        """A draft can be saved unfinished. Once published, every item must work."""
+        before = portal.status if portal is not None else Portal.Status.DRAFT
+        if data.get("status", before) != Portal.Status.PUBLISHED:
+            return
+        if "content" in data:
+            content = data["content"]
+        elif portal is not None and before != Portal.Status.PUBLISHED:
+            content = portal.content
+        else:
+            return
+        for section in (content or {}).get("sections") or []:
+            for item in section.get("items") or []:
+                missing = _tile_missing_target(item)
+                if missing:
+                    title = item.get("title") or item.get("kind") or "item"
+                    raise serializers.ValidationError(
+                        {"content": f"'{title}' has no {missing}."}
+                    )
 
     def _check_instance_wide_flags(self, data, portal=None):
         """The /trust address and the landing page of every user take settings-level
@@ -333,12 +352,12 @@ def _tile_refs(content):
 
 
 def _validate_text_block(item):
-    title = item.get("title")
+    title = item.get("title") or ""
     description = item.get("description") or ""
     target = item.get("target") or {}
-    if not isinstance(title, str) or not title.strip() or len(title) > TITLE_MAX:
+    if not isinstance(title, str) or len(title) > TITLE_MAX:
         raise serializers.ValidationError(
-            f"Each entry needs a title of at most {TITLE_MAX} characters."
+            f"The title of an entry must be at most {TITLE_MAX} characters."
         )
     if not isinstance(description, str) or len(description) > TEXT_MAX:
         raise serializers.ValidationError(
@@ -359,16 +378,14 @@ def _validate_text_block(item):
             uuid.UUID(target["control"])
         except AttributeError, TypeError, ValueError:
             raise serializers.ValidationError("'control' must be an id.")
-    if item["kind"] == "question" and not description.strip():
-        raise serializers.ValidationError("Each question needs an answer.")
-    if item["kind"] == "update":
+    if item["kind"] == "update" and target.get("date"):
         try:
-            date.fromisoformat(target.get("date") or "")
+            date.fromisoformat(target["date"])
         except ValueError:
             raise serializers.ValidationError("Each update needs a valid date.")
 
 
-# What a tile needs before anyone can click it. Mirrored by tile-validation.ts in the
+# What an item needs before it can be published. Mirrored by tile-validation.ts in the
 # editor, which warns the author before they get here.
 def _tile_missing_target(item):
     kind = item.get("kind")
@@ -391,6 +408,13 @@ def _tile_missing_target(item):
         return None if target.get(key) else key
     if kind in ("external", "link"):
         return None if target.get("url") else "url"
+    if kind in TEXT_BLOCKS:
+        if not (item.get("title") or "").strip():
+            return "title"
+        if kind == "question" and not (item.get("description") or "").strip():
+            return "answer"
+        if kind == "update" and not target.get("date"):
+            return "date"
     return None
 
 

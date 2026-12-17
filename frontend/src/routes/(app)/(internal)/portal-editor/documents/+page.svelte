@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Panel from '#lib/components/PortalEditor/Panel.svelte';
+	import { GHOST, GHOST_DELETE, NEUTRAL } from '#lib/components/PortalEditor/styles.js';
 	import { enhance } from '$app/forms';
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
@@ -66,93 +68,97 @@
 
 <div class="space-y-6">
 	<div class="flex items-center gap-3">
-		<a href="/portal-editor" class="text-surface-500 hover:text-primary-500">
+		<a href="/portal-editor" class="btn-icon btn-sm {NEUTRAL} shrink-0" aria-label={m.back()}>
 			<i class="fa-solid fa-arrow-left"></i>
 		</a>
-		<h1 class="text-lg font-bold">{m.publicDocuments()}</h1>
+		<h1 class="text-xl font-bold">{m.publicDocuments()}</h1>
 	</div>
-	<p class="text-sm text-surface-500">{m.publicDocumentsHelp()}</p>
-	<p class="text-sm text-surface-500">
+	<p class="text-sm text-surface-600-400">{m.publicDocumentsHelp()}</p>
+	<p class="text-sm text-surface-600-400">
 		{data.canEmailLinks ? m.documentAccessHelp() : m.documentAccessNeedsEmail()}
 	</p>
 
-	<section class="card bg-surface-50-950 p-6">
-		<form
-			method="POST"
-			action={fromDocument ? '?/publish' : '?/upload'}
-			enctype="multipart/form-data"
-			use:enhance={savedToastEnhance(toast)}
-			class="flex flex-wrap items-end gap-3"
-		>
-			{#if data.sources.length}
-				<label class="text-xs text-surface-500">
-					<span class="block">{m.publishFrom()}</span>
-					<select bind:value={fromDocument} class="select rounded-md text-sm">
-						<option value={false}>{m.file()}</option>
-						<option value={true}>{m.managedDocumentSource()}</option>
-					</select>
+	<Panel title={m.publishADocument()}>
+		<div class="p-6">
+			<form
+				method="POST"
+				action={fromDocument ? '?/publish' : '?/upload'}
+				enctype="multipart/form-data"
+				use:enhance={savedToastEnhance(toast)}
+				class="flex flex-wrap items-end gap-3"
+			>
+				{#if data.sources.length}
+					<label class="text-sm">
+						<span class="block font-semibold">{m.publishFrom()}</span>
+						<select bind:value={fromDocument} class="select rounded-md text-sm">
+							<option value={false}>{m.file()}</option>
+							<option value={true}>{m.managedDocumentSource()}</option>
+						</select>
+					</label>
+				{/if}
+				{#if fromDocument}
+					<label class="text-sm">
+						<span class="block font-semibold">{m.document()}</span>
+						<select
+							name="document"
+							required
+							bind:value={sourceId}
+							onchange={() => (name = source?.name ?? '')}
+							class="select max-w-80 rounded-md text-sm"
+						>
+							<option value="" disabled>{m.chooseDocument()}</option>
+							{#each data.sources as s}
+								<option value={s.id}
+									>{s.label} ({m.publishedVersionNumber({ version: s.version })})</option
+								>
+							{/each}
+						</select>
+					</label>
+					<input type="hidden" name="version" value={source?.version ?? ''} />
+				{/if}
+				<label class="text-sm">
+					<span class="block font-semibold">{m.name()}</span>
+					<input name="name" required bind:value={name} class="input rounded-md text-sm" />
 				</label>
-			{/if}
+				<div class="min-w-56">
+					<FolderTreeSelect
+						form={folderForm}
+						field="folder"
+						label={m.domain()}
+						writePermission="add_publicdocument"
+					/>
+				</div>
+				{#if !fromDocument}
+					<label class="text-sm">
+						<span class="block font-semibold">{m.file()}</span>
+						<input name="file" type="file" required class="input rounded-md text-sm" />
+					</label>
+				{/if}
+				<button class="btn preset-filled-primary-500">
+					<i class="fa-solid fa-upload mr-1"></i>{fromDocument ? m.publish() : m.upload()}
+				</button>
+			</form>
 			{#if fromDocument}
-				<label class="text-xs text-surface-500">
-					<span class="block">{m.document()}</span>
-					<select
-						name="document"
-						required
-						bind:value={sourceId}
-						onchange={() => (name = source?.name ?? '')}
-						class="select max-w-80 rounded-md text-sm"
-					>
-						<option value="" disabled>{m.chooseDocument()}</option>
-						{#each data.sources as s}
-							<option value={s.id}
-								>{s.label} ({m.publishedVersionNumber({ version: s.version })})</option
-							>
-						{/each}
-					</select>
-				</label>
-				<input type="hidden" name="version" value={source?.version ?? ''} />
+				<p class="mt-3 text-sm text-surface-600-400">{m.publishDocumentHelp()}</p>
+				{#if source?.uploaded}
+					<p class="mt-1 text-sm text-warning-900-100">{m.uploadedFilePublishedAsIs()}</p>
+				{/if}
 			{/if}
-			<label class="text-xs text-surface-500">
-				<span class="block">{m.name()}</span>
-				<input name="name" required bind:value={name} class="input rounded-md text-sm" />
-			</label>
-			<div class="min-w-56">
-				<FolderTreeSelect
-					form={folderForm}
-					field="folder"
-					label={m.domain()}
-					writePermission="add_publicdocument"
-				/>
-			</div>
-			{#if !fromDocument}
-				<label class="text-xs text-surface-500">
-					<span class="block">{m.file()}</span>
-					<input name="file" type="file" required class="input rounded-md text-sm" />
-				</label>
-			{/if}
-			<button class="btn btn-sm preset-filled-primary-500">
-				<i class="fa-solid fa-upload mr-1"></i>{fromDocument ? m.publish() : m.upload()}
-			</button>
-		</form>
-		{#if fromDocument}
-			<p class="mt-3 text-sm text-surface-500">{m.publishDocumentHelp()}</p>
-			{#if source?.uploaded}
-				<p class="mt-1 text-sm text-warning-900-100">{m.uploadedFilePublishedAsIs()}</p>
-			{/if}
-		{/if}
-	</section>
+		</div>
+	</Panel>
 
-	<section class="card bg-surface-50-950 p-6">
+	<Panel title={m.documents()} count={data.documents.length}>
 		<div class="divide-y divide-surface-200-800">
 			{#each data.documents as doc}
-				<div class="flex flex-wrap items-center justify-between gap-2 py-2">
+				<div
+					class="flex flex-wrap items-center justify-between gap-2 px-6 py-3 hover:bg-primary-500/5"
+				>
 					<div class="flex items-center gap-3">
-						<i class="fa-solid fa-file text-surface-400"></i>
-						<span class="font-medium">{doc.name}</span>
-						<span class="text-xs text-surface-400">{humanSize(doc.size)}</span>
+						<i class="fa-solid fa-file text-primary-600-400"></i>
+						<span class="font-semibold">{doc.name}</span>
+						<span class="text-xs text-surface-600-400">{humanSize(doc.size)}</span>
 						{#if doc.source}
-							<span class="text-xs text-surface-500"
+							<span class="text-xs text-surface-600-400"
 								>{m.publishedVersionNumber({ version: doc.source.version })}</span
 							>
 							{#if doc.source.available_version === null}
@@ -171,7 +177,7 @@
 									href="/documents/{doc.source.container}/read?doc={doc.source.document}"
 									target="_blank"
 									rel="noopener"
-									class="btn btn-sm preset-tonal">{m.reviewDocument()}</a
+									class="btn btn-sm {NEUTRAL}">{m.reviewDocument()}</a
 								>
 							{/if}
 							<form
@@ -216,7 +222,7 @@
 							href="/portal-editor/documents/{doc.id}"
 							target="_blank"
 							rel="noopener"
-							class="btn btn-sm preset-tonal"
+							class={GHOST}
 							aria-label={m.open()}><i class="fa-solid fa-arrow-up-right-from-square"></i></a
 						>
 						<form
@@ -230,7 +236,7 @@
 							<button
 								type="button"
 								onclick={(e) => confirmDelete(e, doc.name)}
-								class="btn btn-sm preset-tonal-error"
+								class={GHOST_DELETE}
 								aria-label={m.delete()}
 								title={m.delete()}><i class="fa-solid fa-trash"></i></button
 							>
@@ -238,8 +244,8 @@
 					</div>
 				</div>
 			{:else}
-				<p class="py-2 text-sm text-surface-500">{m.noPublicDocuments()}</p>
+				<p class="px-6 py-4 text-sm text-surface-600-400">{m.noPublicDocuments()}</p>
 			{/each}
 		</div>
-	</section>
+	</Panel>
 </div>

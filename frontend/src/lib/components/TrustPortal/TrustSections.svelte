@@ -21,20 +21,18 @@
 	let {
 		sections = [],
 		portalToken,
-		preview = false,
 		onrequest,
 		nav
 	}: {
 		sections: any[];
 		portalToken?: string;
-		preview?: boolean;
 		onrequest?: (item: any) => void;
 		nav?: Snippet;
 	} = $props();
 
 	let unfolded = $state<Record<number, boolean>>({});
 
-	const hrefOf = (item: any) => (preview ? null : tileHref(item, portalToken));
+	const hrefOf = (item: any) => tileHref(item, portalToken);
 	const isFile = (item: any) => item.target?.dest === 'document';
 	const defaultIcon = (item: any) =>
 		item.kind === 'external' ? 'fa-link' : isFile(item) ? 'fa-file-lines' : 'fa-certificate';
@@ -217,7 +215,7 @@
 		<section id="section-{i}" class="scroll-mt-16">
 			{#if section.title}
 				<!-- The strip overlaps the banner, where a heading would be unreadable. -->
-				<h2 class={strip && !preview ? 'sr-only' : 'text-2xl font-semibold tracking-tight'}>
+				<h2 class={strip ? 'sr-only' : 'text-2xl font-semibold tracking-tight'}>
 					{section.title}
 				</h2>
 			{/if}
@@ -232,7 +230,7 @@
 						? ''
 						: items.length % 3 === 0
 							? 'md:grid-cols-3'
-							: 'md:grid-cols-2'} {preview ? 'mt-5' : '-mt-16'}"
+							: 'md:grid-cols-2'} -mt-16"
 				>
 					{#each items as item}
 						<div class="relative flex gap-4 bg-white p-6 dark:bg-surface-900">
@@ -259,7 +257,7 @@
 							{#each items as item}
 								<tr class="align-top not-last:*:border-b *:border-surface-200-800">
 									<th scope="row" class="px-4 py-4 font-semibold break-words sm:px-6">
-										{#if !preview && isSafeExternalUrl(item.target?.url)}
+										{#if isSafeExternalUrl(item.target?.url)}
 											<a
 												href={item.target.url}
 												target="_blank"

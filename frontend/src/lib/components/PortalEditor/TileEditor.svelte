@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { GHOST, GHOST_DELETE } from './styles.js';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import IconPicker from '#lib/components/IconPicker/IconPicker.svelte';
@@ -26,6 +27,8 @@
 		sections,
 		si,
 		ii,
+		open,
+		onToggle,
 		onMoveItem,
 		onRemoveItem,
 		onMoveToGroup,
@@ -36,6 +39,8 @@
 		sections: { title: string }[];
 		si: number;
 		ii: number;
+		open: boolean;
+		onToggle: () => void;
 		onMoveItem: (dir: -1 | 1) => void;
 		onRemoveItem: () => void;
 		onMoveToGroup: (targetSi: number) => void;
@@ -112,31 +117,64 @@
 	}
 
 	const tf = $derived(targetField(item.kind));
-	const issue = $derived(tileIssue(item));
+	// An item being written is not an error yet.
+	const missing = $derived(tileIssue(item));
+	const issue = $derived(open && !ctx.showIssues ? null : missing);
 	const sourceWarning = $derived(
 		item.kind === 'control' ? ctx.controlWarning(item.target.control) : null
+	);
+	// What visitors read when the title is left empty.
+	const snapshot = $derived(
+		item.kind === 'framework'
+			? ctx.snapshots.find((s: any) => s.id === item.target.snapshot)
+			: undefined
 	);
 	const fw = $derived(ctx.frameworks.find((f: any) => f.id === item.target.framework));
 </script>
 
 <div
-	class="rounded-xl border bg-white shadow-sm dark:bg-surface-950 {issue
-		? 'border-error-400 ring-1 ring-error-300/60'
-		: 'border-surface-200-800'}"
+	id="item-{si}-{ii}"
+	class="scroll-mt-32 scroll-mb-24 {issue ? 'bg-error-500/5 ring-1 ring-error-400 ring-inset' : ''}"
 >
-	<header class="flex items-center gap-3 border-b border-surface-100-900 px-4 py-2.5">
+	<header class="flex items-center gap-3 px-4 py-2.5 {open ? '' : 'hover:bg-primary-500/5'}">
+		<button
+			type="button"
+			onclick={onToggle}
+			aria-expanded={open}
+			aria-label="{open ? m.collapse() : m.expand()} {item.title}"
+			class="btn-icon btn-sm -mx-2 text-surface-500 hover:text-primary-500"
+			><i class="fa-solid fa-chevron-right transition-transform {open ? 'rotate-90' : ''}"
+			></i></button
+		>
 		<IconPicker bind:value={item.icon} showInput={false} />
 		<input
 			bind:value={item.title}
-			placeholder={m.title()}
+			placeholder={snapshot?.framework_name ?? m.title()}
 			aria-label={m.title()}
-			class="min-w-0 grow rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:bg-surface-50-950 focus:border-surface-300-700 focus:bg-surface-50-950 focus:outline-none"
+			class="min-w-0 grow rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold hover:border-surface-300-700 focus:border-primary-500 focus:outline-none {snapshot
+				? 'placeholder:text-surface-950-50'
+				: ''}"
 		/>
+		{#if !open && (issue || sourceWarning)}
+			<button
+				type="button"
+				onclick={onToggle}
+				title={issue ?? sourceWarning}
+				class="max-w-56 truncate text-xs {issue
+					? 'text-error-600 dark:text-error-400'
+					: 'text-warning-900-100'}"
+			>
+				<i
+					class="fa-solid mr-1 {issue ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}"
+					aria-hidden="true"
+				></i>{issue ?? sourceWarning}
+			</button>
+		{/if}
 		<select
 			bind:value={item.kind}
 			aria-label={m.kind()}
 			title={m.kind()}
-			class="select w-auto rounded-full border-surface-200-800 bg-surface-100-900 py-1 pl-3 pr-8 text-xs font-medium"
+			class="select w-auto rounded-full border-surface-300-700 bg-transparent py-1 pl-3 pr-8 text-xs font-medium"
 		>
 			{#each ctx.kinds as k}<option value={k}>{ctx.kindLabels[k] ?? k}</option>{/each}
 		</select>
@@ -150,7 +188,7 @@
 					}}
 				>
 					<summary
-						class="btn-icon btn-sm preset-tonal cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+						class="btn-icon btn-sm cursor-pointer text-surface-600-400 hover:preset-tonal list-none [&::-webkit-details-marker]:hidden"
 						aria-label={m.moveToGroup()}
 						title={m.moveToGroup()}><i class="fa-solid fa-arrow-right-arrow-left"></i></summary
 					>
@@ -172,25 +210,19 @@
 					</div>
 				</details>
 			{/if}
-			<button
-				onclick={() => onMoveItem(-1)}
-				class="btn-icon btn-sm preset-tonal"
-				aria-label={m.moveItemUp()}><i class="fa-solid fa-chevron-up"></i></button
+			<button onclick={() => onMoveItem(-1)} class={GHOST} aria-label={m.moveItemUp()}
+				><i class="fa-solid fa-chevron-up"></i></button
 			>
-			<button
-				onclick={() => onMoveItem(1)}
-				class="btn-icon btn-sm preset-tonal"
-				aria-label={m.moveItemDown()}><i class="fa-solid fa-chevron-down"></i></button
+			<button onclick={() => onMoveItem(1)} class={GHOST} aria-label={m.moveItemDown()}
+				><i class="fa-solid fa-chevron-down"></i></button
 			>
-			<button
-				onclick={onRemoveItem}
-				class="btn-icon btn-sm preset-tonal-error"
-				aria-label={m.delete()}><i class="fa-solid fa-trash"></i></button
+			<button onclick={onRemoveItem} class={GHOST_DELETE} aria-label={m.delete()}
+				><i class="fa-solid fa-trash"></i></button
 			>
 		</div>
 	</header>
 
-	<div class="grid gap-4 p-4">
+	<div class="grid gap-4 px-6 pt-1 pb-6" hidden={!open}>
 		<div class="min-w-0" hidden={item.kind === 'question'}>
 			<span class={LABEL}>{tf.label}</span>
 			{#if item.kind === 'question'}
@@ -295,51 +327,76 @@
 					</fieldset>
 				{/if}
 			{:else if item.kind === 'certificationDocument'}
-				<div class="mt-1 flex gap-1">
-					<input
-						type="date"
-						bind:value={item.target.valid_from}
-						class="input rounded-md text-sm"
-						title={m.validFrom()}
-					/>
-					<input
-						type="date"
-						bind:value={item.target.valid_until}
-						class="input rounded-md text-sm"
-						title={m.validUntil()}
-					/>
-				</div>
-				<select bind:value={item.target.dest} class="select mt-1 rounded-md text-sm">
-					<option value="link">{m.link()}</option>
-					<option value="document">{m.file()}</option>
-				</select>
-				{#if item.target.dest === 'document'}
-					<div class="flex items-center gap-1">
-						<select bind:value={item.target.token} class="select mt-1 grow rounded-md text-sm">
-							<option value="">—</option>
-							{#each ctx.docs as d}<option value={d.token}>{d.name}</option>{/each}
-						</select>
-						<label
-							class="mt-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-surface-200-800 text-violet-500 hover:bg-surface-100-900"
-							title={m.uploadNewFile()}
+				<div class="flex flex-wrap items-center gap-2">
+					<select
+						bind:value={item.target.dest}
+						aria-label={m.proof()}
+						class="select w-auto rounded-md text-sm"
+					>
+						<option value="link">{m.link()}</option>
+						<option value="document">{m.file()}</option>
+					</select>
+					{#if item.target.dest === 'document'}
+						<select
+							bind:value={item.target.token}
+							aria-label={m.file()}
+							class="select w-auto min-w-0 grow rounded-md text-sm"
 						>
-							<i class="fa-solid fa-upload text-xs"></i>
-							<input type="file" class="hidden" onchange={(e) => onUpload(item, e)} />
+							<option value="">—</option>
+							{#each ctx.docs as d}<option value={d.token}
+									>{d.name}{d.access_mode && d.access_mode !== 'public'
+										? ` (${m.onRequest()})`
+										: ''}</option
+								>{/each}
+						</select>
+						<label class="btn btn-sm preset-tonal cursor-pointer focus-within:ring-2">
+							<i class="fa-solid fa-upload mr-1" aria-hidden="true"></i>{m.uploadNewFile()}
+							<input type="file" class="sr-only" onchange={(e) => onUpload(item, e)} />
 						</label>
-					</div>
-				{:else}
-					<input
-						bind:value={item.target.url}
-						placeholder="https://..."
-						class="input mt-1 rounded-md text-sm"
-					/>
-				{/if}
+					{:else}
+						<input
+							bind:value={item.target.url}
+							aria-label={m.url()}
+							placeholder="https://..."
+							class="input w-auto min-w-0 grow rounded-md text-sm"
+						/>
+					{/if}
+				</div>
+				<div class="mt-3 grid gap-3 sm:grid-cols-2">
+					<label>
+						<span class={LABEL}>{m.validFrom()}</span>
+						<input
+							type="date"
+							bind:value={item.target.valid_from}
+							class="input rounded-md text-sm"
+						/>
+					</label>
+					<label>
+						<span class={LABEL}>{m.validUntil()}</span>
+						<input
+							type="date"
+							bind:value={item.target.valid_until}
+							class="input rounded-md text-sm"
+						/>
+					</label>
+				</div>
 			{:else if item.kind === 'framework'}
 				<select bind:value={item.target.snapshot} class="select rounded-md text-sm">
 					<option value="">—</option>
-					{#each ctx.snapshots as s}<option value={s.id}>{s.name} ({s.framework_name})</option
+					{#each ctx.snapshots as s}<option value={s.id}
+							>{s.name}{s.framework_name && s.framework_name !== s.name
+								? ` (${s.framework_name})`
+								: ''}</option
 						>{/each}
 				</select>
+				{#if !ctx.snapshots.length}
+					<p class="mt-2 text-sm">
+						{m.noSnapshotToChoose()}
+						<a href="/portal-editor/snapshots" class="text-primary-600-400 underline"
+							>{m.frameworkSnapshots()}</a
+						>
+					</p>
+				{/if}
 			{:else if item.kind === 'metric'}
 				<select bind:value={item.target.source} class="select rounded-md text-sm">
 					{#each ctx.metricSources as src}<option value={src.value}>{src.label}</option>{/each}

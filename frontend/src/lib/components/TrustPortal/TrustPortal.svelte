@@ -9,10 +9,13 @@
 
 	let {
 		portal,
-		token
+		token,
+		preview = false
 	}: {
 		portal: { name: string; branding?: any; sections?: any[]; access?: any };
 		token?: string;
+		/** Shown inside the editor: nothing can be requested, and the app keeps its title. */
+		preview?: boolean;
 	} = $props();
 
 	const branding = $derived(portal.branding ?? {});
@@ -26,6 +29,7 @@
 
 	// `?request=<id>` opens the form on one document, so the address can be sent to a prospect.
 	onMount(() => {
+		if (preview) return;
 		const id = new URLSearchParams(location.search).get('request');
 		const file = id && files.find((f) => f.document.request_id === id);
 		if (file) dialog?.open(file);
@@ -37,6 +41,7 @@
 		if (url.href !== location.href) goto(url, { shallow: true, replace: true });
 	};
 	const request = (item: any) => {
+		if (preview) return;
 		showInAddress(item.document.request_id);
 		dialog?.open(item);
 	};
@@ -55,8 +60,10 @@
 </script>
 
 <svelte:head>
-	<title>{portal.name}</title>
-	{#if branding.tagline}<meta name="description" content={branding.tagline} />{/if}
+	{#if !preview}
+		<title>{portal.name}</title>
+		{#if branding.tagline}<meta name="description" content={branding.tagline} />{/if}
+	{/if}
 </svelte:head>
 
 <TrustShell name={portal.name} {branding}>
@@ -128,11 +135,11 @@
 				</TrustSections>
 			</div>
 		{:else}
-			<p class="py-16 text-center text-surface-600-400">{m.noPortalsAvailable()}</p>
+			<p class="py-16 text-center text-surface-600-400">{m.trustCenterEmpty()}</p>
 		{/if}
 	</main>
 
-	{#if files.length}
+	{#if files.length && !preview}
 		<AccessDialog
 			bind:this={dialog}
 			access={portal.access}

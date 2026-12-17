@@ -497,8 +497,10 @@ class PortalViewSet(CustomPortalsViewSet):
             "source_ref": portal.source_ref,
             "access_terms": portal.access_terms,
             "access_link_days": portal.access_link_days,
+            "is_public": portal.is_public,
         }
-        # The clone starts private, so the source's tiles count as kept, not added.
+        # The clone starts as a draft, so the source's tiles count as kept, not added:
+        # publishing it checks them all.
         serializer = PortalWriteSerializer(
             data=data, context={"request": request, "source_content": portal.content}
         )

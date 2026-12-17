@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Panel from '#lib/components/PortalEditor/Panel.svelte';
+	import { GHOST, GHOST_DELETE, NEUTRAL } from '#lib/components/PortalEditor/styles.js';
 	import { enhance } from '$app/forms';
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
@@ -7,7 +9,7 @@
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
 	import Overlay from '#lib/components/PortalEditor/Overlay.svelte';
-	import { confirmDeleteForm, savedToast } from '#lib/utils/portalActions.js';
+	import { confirmDeleteForm, failedToast, savedToast } from '#lib/utils/portalActions.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -15,10 +17,18 @@
 	const toast = getToastStore();
 	const confirmDelete = (e: MouseEvent, name: string) => confirmDeleteForm(modalStore, e, name);
 
+	// The server's refusals carry no form, which superforms would drop without a word.
+	const onResult = ({ result, cancel }: { result: any; cancel: () => void }) => {
+		if (result.type !== 'failure' || result.data?.form) return;
+		failedToast(toast, result.data?.error);
+		cancel();
+	};
+
 	const createSuperform = superForm(data.createForm, {
 		dataType: 'json',
 		resetForm: true,
 		invalidateAll: true,
+		onResult,
 		onUpdated: ({ form }) => {
 			if (form.valid) savedToast(toast);
 		}
@@ -74,6 +84,7 @@
 		dataType: 'json',
 		resetForm: false,
 		invalidateAll: true,
+		onResult,
 		onUpdated: ({ form }) => {
 			if (form.valid) {
 				savedToast(toast);
@@ -103,11 +114,7 @@
 		() =>
 		async ({ result }: { result: any }) => {
 			if (result.type === 'success' && result.data?.diff) diff = result.data.diff;
-			else if (result.type === 'failure')
-				toast.trigger({
-					message: result.data?.error ?? m.error(),
-					background: 'preset-filled-error-500'
-				});
+			else if (result.type === 'failure') failedToast(toast, result.data?.error);
 		};
 
 	const applyEnhance =
@@ -115,9 +122,9 @@
 		async ({ result, update }: { result: any; update: any }) => {
 			await update({ navigate: false });
 			if (result.type === 'success') {
-				toast.trigger({ message: m.saved(), background: 'preset-filled-success-500' });
+				savedToast(toast);
 				diff = null;
-			}
+			} else if (result.type === 'failure') failedToast(toast, result.data?.error);
 		};
 
 	const METRICS = [
@@ -160,62 +167,64 @@
 
 <div class="space-y-6">
 	<div class="flex items-center gap-3">
-		<a href="/portal-editor" class="text-surface-500 hover:text-primary-500">
+		<a href="/portal-editor" class="btn-icon btn-sm {NEUTRAL} shrink-0" aria-label={m.back()}>
 			<i class="fa-solid fa-arrow-left"></i>
 		</a>
-		<h1 class="text-lg font-bold">{m.frameworkSnapshots()}</h1>
+		<h1 class="text-xl font-bold">{m.frameworkSnapshots()}</h1>
 	</div>
-	<p class="text-sm text-surface-500">{m.frameworkSnapshotsHelp()}</p>
+	<p class="text-sm text-surface-600-400">{m.frameworkSnapshotsHelp()}</p>
 
-	<section class="card bg-surface-50-950 p-6">
-		<form method="POST" action="?/create" use:createEnhance class="space-y-3">
-			<div class="grid gap-3 sm:grid-cols-2">
-				<label class="text-xs text-surface-500">
-					<span class="block">{m.name()}</span>
-					<input bind:value={$createData.name} required class="input w-full rounded-md text-sm" />
-				</label>
-				<FolderTreeSelect form={createSuperform} field="folder" nullable label={m.domain()} />
-			</div>
-			{#key $createData.folder}
-				<AutocompleteSelect
-					form={createSuperform}
-					field="source_audit"
-					options={auditOptions}
-					label={m.audit()}
-				/>
-			{/key}
-			{#key $createData.source_audit}
-				<AutocompleteSelect
-					form={createSuperform}
-					field="implementation_groups"
-					multiple
-					options={igOptions}
-					disabled={!selectedAudit}
-					label={m.implementationGroups()}
-					helpText={m.implementationGroupsAllHelp()}
-				/>
-			{/key}
-			<button class="btn btn-sm preset-filled-primary-500">
-				<i class="fa-solid fa-plus mr-1"></i>{m.add()}
-			</button>
-		</form>
-	</section>
+	<Panel title={m.newSnapshot()}>
+		<div class="p-6">
+			<form method="POST" action="?/create" use:createEnhance class="space-y-3">
+				<div class="grid gap-3 sm:grid-cols-2">
+					<label class="text-sm">
+						<span class="block font-semibold">{m.name()}</span>
+						<input bind:value={$createData.name} required class="input w-full rounded-md text-sm" />
+					</label>
+					<FolderTreeSelect form={createSuperform} field="folder" nullable label={m.domain()} />
+				</div>
+				{#key $createData.folder}
+					<AutocompleteSelect
+						form={createSuperform}
+						field="source_audit"
+						options={auditOptions}
+						label={m.audit()}
+					/>
+				{/key}
+				{#key $createData.source_audit}
+					<AutocompleteSelect
+						form={createSuperform}
+						field="implementation_groups"
+						multiple
+						options={igOptions}
+						disabled={!selectedAudit}
+						label={m.implementationGroups()}
+						helpText={m.implementationGroupsAllHelp()}
+					/>
+				{/key}
+				<button class="btn btn-sm preset-filled-primary-500">
+					<i class="fa-solid fa-plus mr-1"></i>{m.add()}
+				</button>
+			</form>
+		</div>
+	</Panel>
 
-	<section class="card bg-surface-50-950 p-6">
+	<Panel title={m.frameworkSnapshots()} count={data.snapshots.length}>
 		<div class="divide-y divide-surface-200-800">
 			{#each data.snapshots as s}
-				<div class="flex items-center justify-between py-2">
+				<div class="flex items-center justify-between gap-2 px-6 py-3 hover:bg-primary-500/5">
 					<div class="flex items-center gap-3">
-						<i class="fa-solid fa-chart-pie text-surface-400"></i>
-						<span class="font-medium">{s.name}</span>
-						<span class="text-xs text-surface-400">{s.framework_name}</span>
+						<i class="fa-solid fa-chart-pie text-primary-600-400"></i>
+						<span class="font-semibold">{s.name}</span>
+						<span class="text-xs text-surface-600-400">{s.framework_name}</span>
 						{#if s.summary?.requirement_count != null}
-							<span class="text-xs text-surface-400"
+							<span class="text-xs text-surface-600-400"
 								>· {s.summary.requirement_count} {m.requirements()}</span
 							>
 						{/if}
 						{#if s.synced_at}
-							<span class="text-[10px] text-surface-400"
+							<span class="text-xs text-surface-600-400"
 								>{m.lastSynced()}: {new Date(s.synced_at).toLocaleDateString()}</span
 							>
 						{/if}
@@ -224,13 +233,13 @@
 						<button
 							type="button"
 							onclick={() => openEdit(s)}
-							class="btn btn-sm preset-tonal"
+							class={GHOST}
 							title={m.edit()}
 							aria-label={m.edit()}><i class="fa-solid fa-pen"></i></button
 						>
 						<form method="POST" action="?/preview" use:enhance={previewEnhance}>
 							<input type="hidden" name="id" value={s.id} />
-							<button class="btn btn-sm preset-tonal" title={m.sync()} aria-label={m.sync()}>
+							<button class="btn btn-sm {NEUTRAL}" title={m.sync()} aria-label={m.sync()}>
 								<i class="fa-solid fa-rotate mr-1"></i>{m.sync()}
 							</button>
 						</form>
@@ -245,7 +254,7 @@
 							<button
 								type="button"
 								onclick={(e) => confirmDelete(e, s.name)}
-								class="btn btn-sm preset-tonal-error"
+								class={GHOST_DELETE}
 								aria-label={m.delete()}
 								title={m.delete()}><i class="fa-solid fa-trash"></i></button
 							>
@@ -253,28 +262,24 @@
 					</div>
 				</div>
 			{:else}
-				<p class="py-2 text-sm text-surface-500">{m.noFrameworkSnapshots()}</p>
+				<p class="px-6 py-4 text-sm text-surface-600-400">{m.noFrameworkSnapshots()}</p>
 			{/each}
 		</div>
-	</section>
+	</Panel>
 </div>
 
 {#if diff}
 	<Overlay onclose={() => (diff = null)} width="max-w-lg">
 		<div class="flex items-center justify-between">
 			<h2 class="text-lg font-bold">{m.reviewChanges()}</h2>
-			<button
-				onclick={() => (diff = null)}
-				class="text-surface-400 hover:text-surface-700"
-				aria-label={m.close()}
-			>
+			<button onclick={() => (diff = null)} class={GHOST} aria-label={m.close()}>
 				<i class="fa-solid fa-xmark"></i>
 			</button>
 		</div>
-		<p class="text-sm text-surface-500">{diff.name}</p>
+		<p class="text-sm text-surface-600-400">{diff.name}</p>
 		<table class="w-full text-sm">
 			<thead>
-				<tr class="border-b border-surface-200-800 text-left text-surface-500">
+				<tr class="border-b border-surface-200-800 text-left text-surface-600-400">
 					<th class="py-1.5 font-medium"></th>
 					<th class="py-1.5 text-right font-medium">{m.currentValue()}</th>
 					<th class="py-1.5 text-right font-medium">{m.proposedValue()}</th>
@@ -286,7 +291,7 @@
 					{@const d = delta(row.current, row.next)}
 					<tr class="border-b border-surface-100-900">
 						<td class="py-1.5">{row.label}</td>
-						<td class="py-1.5 text-right text-surface-500">{row.current ?? '—'}</td>
+						<td class="py-1.5 text-right text-surface-600-400">{row.current ?? '—'}</td>
 						<td class="py-1.5 text-right font-medium">{row.next ?? '—'}</td>
 						<td class="py-1.5 text-right {deltaClass(d)}">{d || '·'}</td>
 					</tr>
@@ -294,7 +299,7 @@
 			</tbody>
 		</table>
 		<div class="flex justify-end gap-2">
-			<button onclick={() => (diff = null)} class="btn btn-sm preset-tonal">{m.cancel()}</button>
+			<button onclick={() => (diff = null)} class="btn btn-sm {NEUTRAL}">{m.cancel()}</button>
 			<form method="POST" action="?/sync" use:enhance={applyEnhance}>
 				<input type="hidden" name="id" value={diff.id} />
 				<button class="btn btn-sm preset-filled-primary-500">
@@ -309,15 +314,13 @@
 	<Overlay onclose={() => (editing = null)} width="max-w-lg">
 		<div class="flex items-center justify-between">
 			<h2 class="text-lg font-bold">{m.edit()} — {editing.framework_name || editing.name}</h2>
-			<button
-				onclick={() => (editing = null)}
-				class="text-surface-400 hover:text-surface-700"
-				aria-label={m.close()}><i class="fa-solid fa-xmark"></i></button
+			<button onclick={() => (editing = null)} class={GHOST} aria-label={m.close()}
+				><i class="fa-solid fa-xmark"></i></button
 			>
 		</div>
 		<form method="POST" action="?/update" use:editEnhance class="space-y-3">
-			<label class="block text-xs text-surface-500">
-				<span class="block">{m.name()}</span>
+			<label class="block text-sm">
+				<span class="block font-semibold">{m.name()}</span>
 				<input bind:value={$editData.name} required class="input w-full rounded-md text-sm" />
 			</label>
 			{#key editing.id}
@@ -330,15 +333,15 @@
 					helpText={m.implementationGroupsAllHelp()}
 				/>
 			{/key}
-			<label class="block text-xs text-surface-500">
-				<span class="block">{m.report()}</span>
+			<label class="block text-sm">
+				<span class="block font-semibold">{m.report()}</span>
 				<select bind:value={$editData.display_mode} class="select w-full rounded-md text-sm">
 					{#each DISPLAY_MODES as mode}<option value={mode.value}>{mode.label()}</option>{/each}
 				</select>
 			</label>
-			<p class="text-xs text-surface-500">{m.snapshotEditResyncHelp()}</p>
+			<p class="text-xs text-surface-600-400">{m.snapshotEditResyncHelp()}</p>
 			<div class="flex justify-end gap-2">
-				<button type="button" onclick={() => (editing = null)} class="btn btn-sm preset-tonal"
+				<button type="button" onclick={() => (editing = null)} class="btn btn-sm {NEUTRAL}"
 					>{m.cancel()}</button
 				>
 				<button class="btn btn-sm preset-filled-primary-500">{m.save()}</button>

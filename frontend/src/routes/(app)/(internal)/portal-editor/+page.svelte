@@ -39,7 +39,7 @@
 			{/if}
 			<span
 				class="text-[10px] uppercase rounded-full px-2 py-0.5 {p.status === 'published'
-					? 'bg-success-500/15 text-success-700'
+					? 'bg-success-500/15 text-success-800 dark:text-success-300'
 					: 'bg-surface-200-800 text-surface-500'}">{safeTranslate(p.status)}</span
 			>
 			{#if p.is_default}<span class="text-[10px] uppercase text-surface-400">{m.default()}</span
@@ -142,14 +142,7 @@
 			<input type="hidden" name="visibility" value={creating} />
 			<label class="block text-sm">
 				<span class="block text-surface-600-400">{m.name()}</span>
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					name="name"
-					bind:value={newName}
-					required
-					autofocus
-					class="input w-full rounded-md"
-				/>
+				<input name="name" bind:value={newName} required class="input w-full rounded-md" />
 			</label>
 			<div class="flex justify-end gap-2">
 				<button type="button" onclick={() => (creating = null)} class="btn btn-sm preset-tonal"

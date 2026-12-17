@@ -38,7 +38,15 @@ A **portal** is a configurable grid of tiles you compose yourself. Two flavours 
    - **External** — open an external `https://` link in a new tab.
 
    To move a tile to another group, use **Move to group** on the tile.
-5. Use the segmented **Edit / Preview / Settings** control at the top to preview the grid or open settings, then **Save**. Toggle availability with **Publish** / **Unpublish**.
+5. Use the **Edit / Preview / Settings** control at the top to preview the portal or change its settings. The preview shows your changes before you save them.
+6. **Save** keeps your items and settings. **Publish** makes the portal visible. With unsaved changes it becomes **Save and publish**, which does both. **Unpublish** takes the portal offline and leaves your unsaved changes in the editor.
+
+Working in the editor:
+
+- Items open and close one by one. **Expand all** and **Collapse all** act on the whole page, which helps when reordering groups.
+- When you delete a group or an item, select **Undo** in the message that appears. Nothing is final until you save.
+- A draft can be saved with unfinished items. **Items to complete before publishing** counts them: select it to go to the first one.
+- The editor warns you before you leave with unsaved changes.
 
 {% hint style="info" %}
 **Questionnaire tiles** create a real audit when clicked. The framework, domain, and mode come from the tile configuration, not the clicker — so a user can only create what you wired up. You can fix the domain, or leave it to the clicker (including their personal **My space**), let them name the audit (**Let the user name it**), pick implementation groups, set answering visibility, and choose a full audit or a self-service respondent run.
@@ -46,7 +54,7 @@ A **portal** is a configurable grid of tiles you compose yourself. Two flavours 
 
 ### Building a public portal (trust center)
 
-1. Under **Public portals**, select **Add** → **New public portal**, or open any portal's **Settings** and turn on **Make this portal public**.
+1. Under **Public portals**, select **Add** → **New public portal**, or open any portal's **Settings** and turn on **Make this portal public**. An empty trust center offers a choice of sections to start with, and **Add group** offers the same choice later.
 2. Public portals offer only public-safe tile kinds: **Certification / Document**, **Framework**, **External**, **Sub-Processor**, **Question**, **Update** and **Control**.
    - **Certification / Document** — a badge built from a FontAwesome icon + your label, with optional validity dates, linking to an external URL or an uploaded document.
    - **Framework** — shows the compliance percentage of a **framework snapshot** and drills down into the requirement tree (see below). The percentage leaves out requirements that are not applicable.
@@ -55,9 +63,10 @@ A **portal** is a configurable grid of tiles you compose yourself. Two flavours 
    - **Update** — a dated piece of news. Updates are shown latest first.
    - **Control** — a security measure you have in place, with an optional **Theme** to group it with others.
 3. Choose how each group is displayed with the **Layout** selector next to its title. **Automatic layout** shows groups made only of files or links as a list. A group made only of sub-processors becomes a table, a group of questions becomes a list visitors can unfold, a group of updates becomes a timeline, and a group of controls becomes one card per theme. Everything else is shown as cards. **Cards** and **List** override it. Visitors see the first 8 entries of a group with more than 10, and **View more** shows the rest. For controls, this applies to each theme. A first group that holds only certifications with validity dates sits right under the banner.
-4. In **Settings → Trust center**, set the **Tagline**, **Introduction**, **Contact email**, **Logo**, and **Accent color**. Upload a logo (PNG, JPEG, WebP or SVG, 100 KB maximum) or give a **Logo URL**. Mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
+4. In **Settings → Public page**, set the **Tagline**, **Introduction**, **Contact email**, **Logo**, and **Accent color**. Upload a logo (PNG, JPEG, WebP or SVG, 100 KB maximum) or give a **Logo URL**. **Reset to default** brings back the original color. Under **Trust center**, mark one portal as the **Primary trust center** to claim the short `/trust` URL (this requires administrator rights).
 5. Trust centers are hidden from search engines. On the primary one, **Let search engines list this page** allows the short `/trust` address to be listed. Pages opened with a private link are never listed.
-6. The **Public link** panel shows the shareable URL; **Regenerate link** revokes the old one instantly.
+6. The **Public link** panel shows the shareable URL; **Regenerate link** revokes the old one instantly, after you confirm. Personal links to documents keep working.
+7. **Duplicate**, at the top right, creates a draft with the same content and its own link.
 
 {% hint style="warning" %}
 A public portal is only served while it is **published and enabled**. Unpublishing it (or disabling it) takes the trust center — and the snapshots and documents it surfaces — offline immediately, even for someone who already has the link.

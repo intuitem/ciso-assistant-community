@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
@@ -16,6 +17,7 @@
 	} = $props();
 
 	let dialog: HTMLDialogElement;
+	let nameField = $state<HTMLInputElement>();
 	let selected = $state<string[]>([]);
 	let visitor = $state({ name: '', company: '', email: '' });
 	let accepted = $state(false);
@@ -23,12 +25,15 @@
 	let problem = $state('');
 
 	/** Opens with `item` ticked, or with every file when none is given. */
-	export function open(item?: any) {
+	export async function open(item?: any) {
 		selected = (item ? [item] : files).map((f) => f.document.request_id);
 		accepted = false;
 		phase = 'form';
 		problem = '';
 		dialog.showModal();
+		// Not the first box: it is already ticked, and Space would untick it.
+		await tick();
+		nameField?.focus();
 	}
 
 	async function submit(e: SubmitEvent) {
@@ -91,6 +96,7 @@
 							type="checkbox"
 							bind:group={selected}
 							value={file.document.request_id}
+							required={!selected.length}
 							class="checkbox mt-1 shrink-0"
 						/>
 						<span class="min-w-0 break-words">
@@ -105,6 +111,7 @@
 			<label class="block">
 				<span class="text-sm font-medium">{m.name()}</span>
 				<input
+					bind:this={nameField}
 					bind:value={visitor.name}
 					required
 					maxlength="200"
@@ -157,7 +164,7 @@
 					>{m.cancel()}</button
 				>
 				<button
-					disabled={phase === 'sending' || !selected.length}
+					disabled={phase === 'sending'}
 					class="min-h-11 rounded-md bg-(--portal-accent) px-5 font-medium text-(--portal-on-accent) disabled:opacity-50"
 					>{m.sendAccessRequest()}</button
 				>

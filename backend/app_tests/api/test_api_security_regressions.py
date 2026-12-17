@@ -463,13 +463,21 @@ def test_portal_duplicate_keeps_stored_foreign_targets(settings, tmp_path):
     settings.MEDIA_ROOT = str(tmp_path)
     fa, u, tiles, _ = _portal_with_foreign_targets()
     portal = Portal.objects.create(
-        name="src", folder=fa, content={"sections": [{"items": list(tiles.values())}]}
+        name="src",
+        folder=fa,
+        is_public=True,
+        content={"sections": [{"items": list(tiles.values())}]},
     )
     r = _client(u).post(f"/api/portals/{portal.id}/duplicate/")
     assert r.status_code == 201
     clone = Portal.objects.get(pk=r.json()["id"])
     assert clone.content == portal.content
-    assert not Portal._meta.get_field("is_public").default
+    assert (clone.is_public, clone.status) == (True, Portal.Status.DRAFT)
+    url = f"/api/portals/{clone.id}/"
+    r = _client(u).patch(url, {"status": "published"}, format="json")
+    assert r.status_code == 403
+    clone.refresh_from_db()
+    assert clone.status == Portal.Status.DRAFT
 
 
 @pytest.mark.django_db

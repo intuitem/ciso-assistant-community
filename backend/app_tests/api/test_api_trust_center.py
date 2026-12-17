@@ -203,6 +203,40 @@ def test_text_blocks_refused(authenticated_client, portal, item):
     assert r.status_code == 400
 
 
+@pytest.mark.parametrize(
+    "item",
+    [
+        {**QUESTION, "description": " "},
+        {**UPDATE, "target": {}},
+        {**CONTROL, "title": ""},
+        {"kind": "external", "title": "Status page", "target": {}},
+        {"kind": "framework", "title": "ISO", "target": {}},
+        {"kind": "certificationDocument", "title": "ISO", "target": {}},
+    ],
+)
+def test_only_drafts_hold_unfinished_items(authenticated_client, portal, item):
+    url = f"/api/portals/{portal.id}/"
+
+    def patch(**data):
+        return authenticated_client.patch(url, data, format="json").status_code
+
+    assert patch(**_blocks(item)) == 400
+    assert patch(status="draft", **_blocks(item)) == 200
+    assert patch(**_blocks(item, item)) == 200
+    assert patch(status="published") == 400
+    portal.refresh_from_db()
+    assert portal.status == Portal.Status.DRAFT
+    assert patch(status="published", **_blocks(QUESTION)) == 200
+    # Content saved before this rule must not block the other settings.
+    Portal.objects.filter(pk=portal.pk).update(content=_blocks(item)["content"])
+    assert patch(name="Renamed") == 200
+    body = {"name": "New", "status": "published", **_blocks(item)}
+    assert (
+        authenticated_client.post("/api/portals/", body, format="json").status_code
+        == 400
+    )
+
+
 def show(portal, *items):
     portal.content = {"sections": [{"title": "S", "items": list(items)}]}
     portal.save()
@@ -334,3 +368,18 @@ def test_uploaded_files_are_checked(authenticated_client, portal, settings, tmp_
     assert PublicDocument.objects.get(pk=r.json()["id"]).mime_type == "application/pdf"
     settings.ATTACHMENT_MAX_SIZE_MB = 0
     assert upload("report.pdf").status_code == 400
+
+
+def test_copy_of_a_trust_center_is_a_draft_trust_center(authenticated_client, portal):
+    show(
+        portal,
+        {"title": "Status", "kind": "external", "target": {"url": "https://a.example"}},
+    )
+    response = authenticated_client.post(f"/api/portals/{portal.id}/duplicate/")
+    assert response.status_code == 201, response.json()
+    clone = Portal.objects.get(id=response.json()["id"])
+    assert (clone.is_public, clone.status) == (True, Portal.Status.DRAFT)
+    assert clone.public_token not in ("", None, portal.public_token)
+    assert (
+        APIClient().get(f"/api/public/portals/{clone.public_token}/").status_code == 404
+    )

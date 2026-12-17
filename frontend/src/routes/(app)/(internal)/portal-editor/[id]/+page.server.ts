@@ -146,17 +146,30 @@ export const actions: Actions = {
 		const res = await fetch(`${BASE_API_URL}/public-documents/`, { method: 'POST', body });
 		if (!res.ok) return fail(res.status, { error: await res.text() });
 		const doc = await res.json();
-		return { uploaded: { id: doc.id, name: doc.name, token: doc.token } };
+		return { uploaded: doc };
 	},
-	saveContent: async ({ params, request, fetch }) => {
-		const payload = (await request.formData()).get('payload') as string;
-		let content;
+	// One request for everything the author changed, so a portal is never published
+	// without the edits on screen.
+	save: async ({ params, request, fetch }) => {
+		let sent;
 		try {
-			content = JSON.parse(payload);
+			sent = JSON.parse((await request.formData()).get('payload') as string);
 		} catch {
 			return fail(400, { error: 'Invalid payload' });
 		}
-		const res = await patchPortal(fetch, params.id!, { content });
+		const body: Record<string, unknown> = {};
+		if (sent.status) body.status = sent.status;
+		if (sent.content) body.content = sent.content;
+		if (sent.settings) {
+			const settings = PortalSettingsSchema.safeParse(sent.settings);
+			if (!settings.success) return fail(400, { error: 'Invalid settings' });
+			const { branding, access_terms, access_link_days, ...common } = settings.data;
+			Object.assign(body, common, { audience_groups: common.audience_groups ?? [] });
+			// Only authored on public portals; omit them otherwise so saving an internal
+			// portal's settings can't wipe what was set while it was public.
+			if (common.is_public) Object.assign(body, { branding, access_terms, access_link_days });
+		}
+		const res = await patchPortal(fetch, params.id!, body);
 		if (!res.ok) return fail(res.status, { error: await res.text() });
 		return { success: true };
 	},
@@ -166,34 +179,6 @@ export const actions: Actions = {
 		const res = await patchPortal(fetch, params.id!, { name });
 		if (!res.ok) return fail(res.status, { error: await res.text() });
 		return { success: true };
-	},
-	setStatus: async ({ params, request, fetch }) => {
-		const status = (await request.formData()).get('status');
-		const res = await patchPortal(fetch, params.id!, { status });
-		if (!res.ok) return fail(res.status, { error: await res.text() });
-		return { success: true };
-	},
-	updateSettings: async ({ params, request, fetch }) => {
-		const form = await superValidate(request, zod(PortalSettingsSchema));
-		if (!form.valid) return fail(400, { form });
-		const body: Record<string, unknown> = {
-			enabled: form.data.enabled,
-			is_default: form.data.is_default,
-			order: form.data.order,
-			audience_groups: form.data.audience_groups ?? [],
-			is_public: form.data.is_public,
-			is_primary: form.data.is_primary
-		};
-		// Only authored on public portals; omit them otherwise so saving an internal
-		// portal's settings can't wipe what was set while it was public.
-		if (form.data.is_public) {
-			body.branding = form.data.branding ?? {};
-			body.access_terms = form.data.access_terms;
-			body.access_link_days = form.data.access_link_days;
-		}
-		const res = await patchPortal(fetch, params.id!, body);
-		if (!res.ok) return fail(res.status, { error: await res.text() });
-		return { form };
 	},
 	regeneratePublicToken: async ({ params, fetch }) => {
 		const res = await fetch(
