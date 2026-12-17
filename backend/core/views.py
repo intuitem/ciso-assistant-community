@@ -100,6 +100,7 @@ from .pptx_decks import (
     findings_deck_context,
     render_deck,
     risk_deck_context,
+    with_mitigated_risks,
 )
 from .pptx_render import PPTX_CONTENT_TYPE, render_pptx_bounded
 from .typst_render import localized_template, render_pdf
@@ -5602,9 +5603,12 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         with translation.override(lang):
             context = risk_deck_context(
                 risk_report_payload(request, risk_assessment, selection, lang),
-                action_plan_controls(
-                    request.user, selection.scenarios, LINK_ADDITIONAL
-                ).prefetch_related(actor_prefetch("owner")),
+                with_mitigated_risks(
+                    action_plan_controls(
+                        request.user, selection.scenarios, LINK_ADDITIONAL
+                    ).prefetch_related(actor_prefetch("owner")),
+                    selection.scenarios,
+                ),
                 lang,
                 readable=viewable.allows,
             )

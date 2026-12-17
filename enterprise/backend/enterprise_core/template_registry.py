@@ -262,7 +262,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "controls",
                 "type": "list",
-                "description": "Treatment controls, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+                "description": "Treatment controls, what is left to do first: {ref_id, name, owner, status, status_key, eta, category, category_key, priority, effort, risks}; risks are the ref_ids of the scenarios they treat",
             },
             {
                 "name": "top_controls",
@@ -404,7 +404,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "controls",
                 "type": "list",
-                "description": "Applied controls, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+                "description": "Applied controls, what is left to do first: {ref_id, name, owner, status, status_key, eta, category, category_key, priority, effort}",
             },
             {
                 "name": "controls_to_do",
@@ -583,7 +583,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "strategic_scenarios",
                 "type": "list",
-                "description": "Strategic scenarios of the selected couples, most severe first: {ref_id, name, description, risk_origin, target_objective, gravity, attack_paths: [{ref_id, name, stakeholders}]}",
+                "description": "Strategic scenarios of the selected couples, most severe first: {ref_id, name, description, risk_origin, target_objective, gravity, feared_events: [{ref_id, name}], attack_paths: [{ref_id, name, stakeholders, likelihood}]}; gravity and likelihood are levels, for badge()",
             },
             {
                 "name": "top_strategic_scenarios",
@@ -618,7 +618,7 @@ WORD_TEMPLATE_REGISTRY = {
             {
                 "name": "controls",
                 "type": "list",
-                "description": "Controls on the ecosystem and the risks, what is left to do first: {ref_id, name, owner, status, status_key, eta}",
+                "description": "Controls on the ecosystem and the risks, what is left to do first: {ref_id, name, owner, status, status_key, eta, category, category_key, priority, effort, risks}; risks are the ref_ids of the scenarios they treat",
             },
             {
                 "name": "top_controls",

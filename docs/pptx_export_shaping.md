@@ -121,4 +121,7 @@ reached the exported deck.
 - 2026-12-16: kill chains keep the stage and height of each step, not `position_x`: inside a stage, a step goes to the right of
   those it follows, so every arrow reads left to right. Arrows that skip a column get room between its boxes.
 - 2026-12-16: radars number the 12 most critical stakeholders, named beside them; names on the radar overlapped.
+- 2026-12-17: tried on a real steering committee template. Drawings shade the main background colour, the second one can be a
+  vivid brand colour. Controls also carry category, priority, effort and the risks they treat; strategic scenarios their
+  feared events, and attack paths their likelihood.
 - 2026-12-16: at most 10 kill chain slides, highest risk first. The treatment plan leaves out the audits' controls.

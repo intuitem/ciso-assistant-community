@@ -12,9 +12,9 @@
   "eta": "-",
   "due_date": "-"
  },
- "id": "80035a40-fbf2-4824-816e-ab7348b49558",
- "date": "16/12/2026",
- "generated_at": "2026-12-16 15:27:51 (UTC)",
+ "id": "6b686221-9765-4c6e-b772-e886c4410521",
+ "date": "17/12/2026",
+ "generated_at": "2026-12-17 09:49:03 (UTC)",
  "timezone": "UTC",
  "include_inherent": true,
  "label_standard": "ISO",
@@ -30,8 +30,8 @@
    "owners": [],
    "existing_controls": [],
    "controls": [
-    "R1 and R3 (Undefined)",
-    "only R1 (Undefined)"
+    "only R1 (Undefined)",
+    "R1 and R3 (Undefined)"
    ],
    "treatment_key": "mitigate",
    "justification": "",
@@ -123,8 +123,8 @@
    "owners": [],
    "existing_controls": [],
    "controls": [
-    "R1 and R3 (Undefined)",
-    "only R1 (Undefined)"
+    "only R1 (Undefined)",
+    "R1 and R3 (Undefined)"
    ],
    "treatment_key": "mitigate",
    "justification": "",
@@ -186,7 +186,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   },
   {
    "ref_id": "",
@@ -194,7 +201,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   }
  ],
  "top_controls": [
@@ -204,7 +218,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   },
   {
    "ref_id": "",
@@ -212,7 +233,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   }
  ],
  "figures": {

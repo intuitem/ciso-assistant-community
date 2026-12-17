@@ -535,6 +535,13 @@ def _fit_refs(refs: list[str], width: float, height: float) -> tuple[str, int]:
     return ", ".join([*refs[:shown], f"+{len(refs) - shown}"]), size
 
 
+def _panel(shape) -> None:
+    """A shade of the slide background: the second one can be a vivid brand colour."""
+    shape.fill.solid()
+    shape.fill.fore_color.theme_color = MSO_THEME_COLOR.BACKGROUND_1
+    shape.fill.fore_color.brightness = -0.05
+
+
 def _text_box(shapes, x, y, width, height, text, size, fill=None, bold=False, ink=None):
     """Centred `text`. `fill` is a colour, `ink` a theme colour."""
     # A text box: shapes also inherit the shadow and outline of the theme.
@@ -649,8 +656,7 @@ def _draw_radar(slide, box, data) -> None:
         )
 
     edge = disc(center_x, center_y, 2 * radius)
-    edge.fill.solid()
-    edge.fill.fore_color.theme_color = MSO_THEME_COLOR.BACKGROUND_2
+    _panel(edge)
     edge.line.fill.background()
     for sector in data["sectors"]:
         if len(data["sectors"]) > 1:
@@ -732,8 +738,7 @@ def _draw_kill_chain(slide, box, data) -> None:
         column = _text_box(
             group.shapes, x + Pt(2), box.top, width - Pt(4), box.height, "", 12
         )
-        column.fill.solid()
-        column.fill.fore_color.theme_color = MSO_THEME_COLOR.BACKGROUND_2
+        _panel(column)
         text, size = _fit_text(stage["name"], width - Pt(4), header, 13)
         _text_box(
             group.shapes,

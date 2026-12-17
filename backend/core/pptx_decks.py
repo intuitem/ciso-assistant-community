@@ -5,6 +5,8 @@ from collections import Counter
 from datetime import date, timezone, tzinfo
 from pathlib import Path
 
+from django.db.models import Prefetch
+
 from .generators import (
     _CLOSED_FINDING_STATUSES,
     DocxRenderCrash,
@@ -53,6 +55,20 @@ _DECK_LABELS = {
             "active": "Active",
             "degraded": "Degraded",
             "deprecated": "Deprecated",
+        },
+        "category": {
+            "policy": "Policy",
+            "process": "Process",
+            "technical": "Technical",
+            "physical": "Physical",
+            "procedure": "Procedure",
+        },
+        "effort": {
+            "XS": "Extra-small",
+            "S": "Small",
+            "M": "Medium",
+            "L": "Large",
+            "XL": "Extra-large",
         },
         "scenarios": "Scenarios",
         "not_rated": "Not rated",
@@ -121,6 +137,20 @@ _DECK_LABELS = {
             "active": "Actif",
             "degraded": "Dégradé",
             "deprecated": "Déprécié",
+        },
+        "category": {
+            "policy": "Politique",
+            "process": "Processus",
+            "technical": "Technique",
+            "physical": "Physique",
+            "procedure": "Procédure",
+        },
+        "effort": {
+            "XS": "Très petit",
+            "S": "Petit",
+            "M": "Moyen",
+            "L": "Grand",
+            "XL": "Très grand",
         },
         "scenarios": "Scénarios",
         "not_rated": "Non évalué",
@@ -246,8 +276,20 @@ def _without(payload, *keys):
 _CONTROL_DONE = ("active", "deprecated")
 
 
+def with_mitigated_risks(controls, scenarios):
+    """`controls` with those of the risk `scenarios` each is a treatment of."""
+    return controls.prefetch_related(
+        Prefetch(
+            "risk_scenarios",
+            queryset=scenarios.order_by("ref_id"),
+            to_attr="mitigated",
+        )
+    )
+
+
 def _control_rows(controls, labels, readable):
-    """What is left to do first, soonest first."""
+    """What is left to do first, soonest first, with the risks they mitigate when
+    the controls come from `with_mitigated_risks`."""
     return [
         {
             "ref_id": control.ref_id or "",
@@ -257,6 +299,15 @@ def _control_rows(controls, labels, readable):
             "status_key": control.status or "--",
             "status": labels["status"].get(control.status or "--", "-"),
             "eta": _date_str(control.eta),
+            "category_key": control.category or "",
+            "category": labels["category"].get(control.category, "-"),
+            "priority": control.get_priority_display() or "-",
+            "effort": labels["effort"].get(control.effort, "-"),
+            **(
+                {"risks": [scenario.ref_id for scenario in control.mitigated]}
+                if hasattr(control, "mitigated")
+                else {}
+            ),
         }
         for control in sorted(
             controls,
@@ -784,6 +835,12 @@ def ebios_deck_context(
         # What the reader may not view comes as an empty dict.
         return [item["str"] for item in items if item.get("str")]
 
+    def stakeholder_names(items):
+        # "Entity (category)", where a built-in category can be a key.
+        for name in names(items):
+            entity, bracket, category = name.rpartition(" (")
+            yield entity + bracket + category.replace("_", " ")
+
     def label(name):
         # Custom terms are stored as typed, built-in ones as keys.
         return labels["risk_origin"].get(name.lower(), name.replace("_", " "))
@@ -847,15 +904,32 @@ def ebios_deck_context(
     for number, row in enumerate(stakeholders, 1):
         row["number"] = number
 
+    likelihoods = {
+        str(row["attack_path"].get("id")): row["likelihood"]
+        for row in payload["operational_scenarios"]
+        if row["is_selected"]
+    }
     paths = {}
     for row in payload["attack_paths"]:
         paths.setdefault(str(row["strategic_scenario"].get("id")), []).append(
             {
                 "ref_id": row["ref_id"] or "",
                 "name": row["name"],
-                "stakeholders": names(row["stakeholders"]),
+                "stakeholders": list(stakeholder_names(row["stakeholders"])),
+                "likelihood": level(likelihoods.get(str(row["id"]), {})),
             }
         )
+
+    def events(row):
+        """The feared event a strategic scenario focuses on, else all of them."""
+        focus = str((row["focused_feared_event"] or {}).get("id"))
+        linked = row["feared_events"]
+        return [
+            {"ref_id": event["ref_id"] or "", "name": event["name"]}
+            for event in [e for e in linked if e["id"] == focus]
+            or [e for e in linked if e["is_selected"]]
+        ]
+
     selected = {str(row["id"]): row for row in payload["ro_to_couples"]}
     strategic = [
         {
@@ -865,6 +939,7 @@ def ebios_deck_context(
             "risk_origin": label(couple["risk_origin"]),
             "target_objective": couple["target_objective"],
             "gravity": level(row["gravity"]),
+            "feared_events": events(row),
             "attack_paths": paths.get(str(row["id"]), []),
         }
         for row in payload["strategic_scenarios"]

@@ -21,8 +21,13 @@ from core.views import (
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from core.base_models import auto_ref_id_enabled
-from core.models import AppliedControl, Asset, RiskAssessment, Terminology
-from core.pptx_decks import deck_language, ebios_deck_context, risk_deck_context
+from core.models import AppliedControl, Asset, RiskAssessment, RiskScenario, Terminology
+from core.pptx_decks import (
+    deck_language,
+    ebios_deck_context,
+    risk_deck_context,
+    with_mitigated_risks,
+)
 from core.scenario_selection import LINK_ADDITIONAL, link_q, resolve_selection
 from core.utils import escape_excel_formula, get_report_timezone
 from openpyxl.styles import Alignment
@@ -371,14 +376,11 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         # The whole deck in one language: level names follow the active one.
         lang = deck_language(request.user.preferences.get("lang"))
         with translation.override(lang):
-            risk, linked = (
-                None,
-                Q(stakeholders__in=study.stakeholders.filter(is_selected=True)),
-            )
+            risk, scenarios = None, RiskScenario.objects.none()
             assessment = study.last_risk_assessment
             if assessment and viewable.allows(assessment):
                 selection = resolve_selection(request, assessment)
-                linked |= link_q(selection.scenarios, LINK_ADDITIONAL)
+                scenarios = selection.scenarios
                 risk = risk_deck_context(
                     risk_report_payload(request, assessment, selection, lang),
                     [],
@@ -386,9 +388,15 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
                     readable=viewable.allows,
                 )
             controls = viewable(
-                AppliedControl.objects.filter(linked)
-                .distinct()
-                .prefetch_related(actor_prefetch("owner"))
+                with_mitigated_risks(
+                    AppliedControl.objects.filter(
+                        Q(stakeholders__in=study.stakeholders.filter(is_selected=True))
+                        | link_q(scenarios, LINK_ADDITIONAL)
+                    )
+                    .distinct()
+                    .prefetch_related(actor_prefetch("owner")),
+                    scenarios,
+                )
             )
             context = ebios_deck_context(
                 self._report_payload(request, study),

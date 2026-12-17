@@ -1,8 +1,8 @@
 {
- "date": "16/12/2026",
- "generated_at": "2026-12-16 15:27:53 (UTC)",
+ "date": "17/12/2026",
+ "generated_at": "2026-12-17 09:49:04 (UTC)",
  "timezone": "UTC",
- "id": "7c3e1a64-b0ff-4e14-afc8-24848c01451c",
+ "id": "0998387b-03e0-40c9-b0a6-a93a1ae91e3d",
  "study": {
   "name": "Smart locks",
   "ref_id": "",
@@ -271,13 +271,24 @@
     "hexcolor": "#FFFF00",
     "value": 1
    },
+   "feared_events": [
+    {
+     "ref_id": "",
+     "name": "Codes leaked"
+    }
+   ],
    "attack_paths": [
     {
      "ref_id": "AP.1",
      "name": "Hub hijack path",
      "stakeholders": [
-      "Supplier 1 (Accreditation_authority)"
-     ]
+      "Supplier 1 (Accreditation authority)"
+     ],
+     "likelihood": {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "value": 1
+     }
     }
    ]
   }
@@ -294,13 +305,24 @@
     "hexcolor": "#FFFF00",
     "value": 1
    },
+   "feared_events": [
+    {
+     "ref_id": "",
+     "name": "Codes leaked"
+    }
+   ],
    "attack_paths": [
     {
      "ref_id": "AP.1",
      "name": "Hub hijack path",
      "stakeholders": [
-      "Supplier 1 (Accreditation_authority)"
-     ]
+      "Supplier 1 (Accreditation authority)"
+     ],
+     "likelihood": {
+      "name": "Medium",
+      "hexcolor": "#FFFF00",
+      "value": 1
+     }
     }
    ]
   }
@@ -527,7 +549,7 @@
    "eta": "-",
    "due_date": "-"
   },
-  "id": "a49e0ba1-922d-4e35-b220-a416489aef4f",
+  "id": "06df7722-d1a9-47fb-9dc0-18dc1ab0d9df",
   "include_inherent": false,
   "label_standard": "ISO",
   "use_risk_category_label": false,
@@ -952,7 +974,12 @@
    "owner": "-",
    "status_key": "to_do",
    "status": "To do",
-   "eta": "2027-01-01"
+   "eta": "2027-01-01",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": []
   },
   {
    "ref_id": "",
@@ -960,7 +987,15 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1",
+    "R3"
+   ]
   },
   {
    "ref_id": "",
@@ -968,7 +1003,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   },
   {
    "ref_id": "",
@@ -976,7 +1018,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R3"
+   ]
   }
  ],
  "top_controls": [
@@ -986,7 +1035,12 @@
    "owner": "-",
    "status_key": "to_do",
    "status": "To do",
-   "eta": "2027-01-01"
+   "eta": "2027-01-01",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": []
   },
   {
    "ref_id": "",
@@ -994,7 +1048,15 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1",
+    "R3"
+   ]
   },
   {
    "ref_id": "",
@@ -1002,7 +1064,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R1"
+   ]
   },
   {
    "ref_id": "",
@@ -1010,7 +1079,14 @@
    "owner": "-",
    "status_key": "--",
    "status": "Undefined",
-   "eta": "-"
+   "eta": "-",
+   "category_key": "",
+   "category": "-",
+   "priority": "-",
+   "effort": "-",
+   "risks": [
+    "R3"
+   ]
   }
  ],
  "figures": {

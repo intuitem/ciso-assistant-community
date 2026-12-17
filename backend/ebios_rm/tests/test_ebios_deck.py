@@ -6,7 +6,14 @@ from datetime import date
 import pytest
 from pptx import Presentation
 
-from core.models import AppliedControl, Asset, Terminology
+from core.models import (
+    AppliedControl,
+    Asset,
+    Perimeter,
+    RiskAssessment,
+    RiskScenario,
+    Terminology,
+)
 from core.pptx_decks import _DECK_LABELS, _kill_chain, _radars
 from core.pptx_render import check_pptx_file
 from ebios_rm.models import (
@@ -189,7 +196,61 @@ def test_drawings_are_native_shapes_held_together(
         assert len(ends) == 2 and set(map(int, ends)) <= ids
     radars = [s for s in by_title["Ecosystem"].shapes if s.shape_type == 6]
     assert len(radars) == 2
+    # A brand template can have a vivid second background colour.
+    assert not any(g._element.xpath(".//*[@val='bg2']") for g in (graph, *radars))
     assert "Supplier 0 (12)" in radars[0]._element.xpath(".//p:cNvPr")[0].get("descr")
+
+
+@pytest.mark.django_db
+def test_paths_and_controls_carry_what_committees_ask_for(
+    admin_client, ebios_rm_matrix_fixture, monkeypatch
+):
+    study = full_study(ebios_rm_matrix_fixture)
+    folder = Folder.get_root_folder()
+    assessment = RiskAssessment.objects.create(
+        name="Treatment",
+        perimeter=Perimeter.objects.create(name="Homes", folder=folder),
+        risk_matrix=ebios_rm_matrix_fixture,
+        ebios_rm_study=study,
+    )
+    control = AppliedControl.objects.get(name="Rotate codes")
+    AppliedControl.objects.filter(id=control.id).update(
+        category="technical", priority=1, effort="S"
+    )
+    RiskScenario.objects.create(
+        risk_assessment=assessment, name="Break-in", ref_id="R.7"
+    ).applied_controls.add(control)
+    Stakeholder.objects.update(
+        category=Terminology.objects.get(
+            name="accreditation_authority", field_path="entity.relationship"
+        )
+    )
+    seen = {}
+    monkeypatch.setattr(
+        "core.views.render_deck", lambda name, lang, context: seen.update(context)
+    )
+    url = f"/api/ebios-rm/studies/{study.id}/pptx/"
+    admin_client.get(url)
+
+    (row,) = seen["controls"]
+    wanted = {"category": "Technical", "priority": "P1", "effort": "Small"}
+    assert row.items() >= wanted.items() and row["risks"] == ["R.7"]
+    (scenario,) = seen["strategic_scenarios"]
+    assert [event["name"] for event in scenario["feared_events"]] == ["Codes leaked"]
+    (path,) = scenario["attack_paths"]
+    assert path["likelihood"]["value"] == 1
+    assert path["stakeholders"] == ["Supplier 1 (Accreditation authority)"]
+
+    OperationalScenario.objects.update(is_selected=False)
+    StrategicScenario.objects.filter(name="Hub hijack").update(
+        focused_feared_event=FearedEvent.objects.get(name="Event left out")
+    )
+    assessment.delete()
+    admin_client.get(url)
+    (scenario,) = seen["strategic_scenarios"]
+    assert [event["name"] for event in scenario["feared_events"]] == ["Event left out"]
+    assert scenario["attack_paths"][0]["likelihood"]["name"] == "Not rated"
+    assert seen["controls"][0]["risks"] == []
 
 
 @pytest.mark.django_db
