@@ -2579,6 +2579,7 @@ class ActorReadSerializer(BaseModelSerializer):
 
 class TeamWriteSerializer(BaseModelSerializer):
     PEOPLE_FIELDS = ("leader", "deputies", "members")
+    _kept_unseen: frozenset = frozenset()
 
     class Meta:
         model = Team
@@ -2596,9 +2597,13 @@ class TeamWriteSerializer(BaseModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        self.enforce_group_rights(attrs)
+        return attrs
+
+    def enforce_group_rights(self, attrs) -> None:
         request = self.context.get("request")
         if request is None:
-            return attrs
+            return
 
         current = (
             set(UserGroup.objects.filter(teams=self.instance).select_related("folder"))
@@ -2622,7 +2627,25 @@ class TeamWriteSerializer(BaseModelSerializer):
                     for field in changed_people
                 },
             )
-        return attrs
+
+    def assign_user_group(self, group: UserGroup) -> Team:
+        # One link, for the group's add-members: writing the team's whole list
+        # there would undo what another request changed on it in between.
+        team = self.instance
+        if self._unassignable(group):
+            self._deny(
+                "team_unassignable_group",
+                {"user_groups": ["administratorGroupCannotBeAssignedToTeam"]},
+            )
+        request = self.context.get("request")
+        if request is not None and not self._may_manage(request.user, {group}):
+            self._deny(
+                "team_group_assignment",
+                {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
+            )
+        self._check_object_perm(team, "change")
+        team.user_groups.add(group)
+        return team
 
     def delete(self, instance):
         request = self.context.get("request")
@@ -2653,17 +2676,16 @@ class TeamWriteSerializer(BaseModelSerializer):
         return data
 
     def _submitted_user_groups(self, attrs, current, requester) -> set[UserGroup]:
-        submitted = set(attrs["user_groups"] or [])
+        # What an earlier pass kept is worked out again from the current groups.
+        submitted = set(attrs["user_groups"] or []) - self._kept_unseen
         if any(
-            group not in current
-            and group.builtin
-            and group.name == Team.UNASSIGNABLE_USER_GROUP
-            for group in submitted
+            group not in current and self._unassignable(group) for group in submitted
         ):
             self._deny(
                 "team_unassignable_group",
                 {"user_groups": ["administratorGroupCannotBeAssignedToTeam"]},
             )
+        self._kept_unseen = frozenset()
         if current:
             # Groups the requester cannot see are absent from a full PUT echo;
             # keep them rather than reading the omission as a removal.
@@ -2671,9 +2693,16 @@ class TeamWriteSerializer(BaseModelSerializer):
                 str(pk)
                 for pk in RoleAssignment.get_viewable_object_ids(requester, UserGroup)
             }
-            submitted |= {g for g in current if str(g.id) not in viewable_ids}
-            attrs["user_groups"] = list(submitted)
+            self._kept_unseen = frozenset(
+                g for g in current if str(g.id) not in viewable_ids
+            )
+        submitted |= self._kept_unseen
+        attrs["user_groups"] = list(submitted)
         return submitted
+
+    @staticmethod
+    def _unassignable(group: UserGroup) -> bool:
+        return group.builtin and group.name == Team.UNASSIGNABLE_USER_GROUP
 
     def _changed_people(self, attrs) -> list[str]:
         if self.instance is None:

@@ -11,6 +11,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from core.models import Actor, Team
+from core.serializers import TeamWriteSerializer
 from core.startup import startup
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 
@@ -291,6 +292,29 @@ class TestAssignmentRights:
         )
         assert response.status_code == 200, response.json()
 
+    def test_people_change_is_checked_again_at_save(self, domains, monkeypatch):
+        """A group assigned to the team after the request was validated must
+        still refuse the people change."""
+        member = User.objects.create_user(email="m@tests.com")
+        team = Team.objects.create(name="team", folder=domains["a"])
+        validate = TeamWriteSerializer.validate
+
+        def validate_then_another_request_assigns(self, attrs):
+            attrs = validate(self, attrs)
+            team.user_groups.add(domains["group_b"])
+            return attrs
+
+        monkeypatch.setattr(
+            TeamWriteSerializer, "validate", validate_then_another_request_assigns
+        )
+        response = domains["manager"].patch(
+            _team_url(team), {"members": [str(member.id)]}, format="json"
+        )
+
+        assert response.status_code == 403
+        assert response.json() == {"members": ["teamHasUserGroupsYouCannotManage"]}
+        assert not team.members.exists()
+
     def test_hidden_groups_survive_a_full_echo(self, domains):
         team = Team.objects.create(name="team", folder=domains["a"])
         team.user_groups.add(domains["group_a"], domains["group_c"])
@@ -496,6 +520,70 @@ class TestAssignmentFromTheGroup:
 
         assert response.status_code == 200, response.json()
         assert set(team.user_groups.all()) == {domains["group_a"], domains["group_c"]}
+
+    @pytest.mark.parametrize("other_request", ["assigns", "withdraws"])
+    def test_assigning_writes_its_own_link_only(
+        self, domains, monkeypatch, other_request
+    ):
+        """What another request changes on the team just before the write is
+        neither undone nor brought back."""
+        team = Team.objects.create(name="team", folder=domains["a"])
+        if other_request == "withdraws":
+            team.user_groups.add(domains["group_b"])
+
+        def another_request():
+            if other_request == "assigns":
+                team.user_groups.add(domains["group_b"])
+            else:
+                team.user_groups.remove(domains["group_b"])
+
+        # Whichever way the endpoint writes to the team.
+        for write in ("save", "assign_user_group"):
+            original = getattr(TeamWriteSerializer, write)
+
+            def write_after_another_request(self, *args, _original=original, **kwargs):
+                another_request()
+                return _original(self, *args, **kwargs)
+
+            monkeypatch.setattr(TeamWriteSerializer, write, write_after_another_request)
+
+        response = domains["manager"].post(
+            _members_url(domains["group_a"]), {"teams": [str(team.id)]}, format="json"
+        )
+
+        assert response.status_code == 200, response.json()
+        expected = {domains["group_a"]}
+        if other_request == "assigns":
+            expected.add(domains["group_b"])
+        assert set(team.user_groups.all()) == expected
+
+    def test_domain_manager_cannot_take_the_group_off_their_own_team(self, domains):
+        """The self-lockout guard of direct membership, through a team."""
+        managers = UserGroup.objects.get(
+            folder=domains["a"], name="BI-UG-DMA", builtin=True
+        )
+        team = Team.objects.create(name="managers", folder=domains["a"])
+        team.user_groups.add(managers)
+        through_team = User.objects.create_user(email="through-team@tests.com")
+        team.members.add(through_team)
+        client = APIClient()
+        client.force_authenticate(user=through_team)
+
+        response = client.post(
+            _members_url(managers, "remove"), {"teams": [str(team.id)]}, format="json"
+        )
+
+        assert response.status_code == 403
+        assert response.json() == {"error": "attemptToRemoveSelfFromDomainAdminGroup"}
+        assert managers in team.user_groups.all()
+
+        # Who keeps the group another way (here, directly) may still do it.
+        team.members.add(User.objects.get(email="manager@tests.com"))
+        response = domains["manager"].post(
+            _members_url(managers, "remove"), {"teams": [str(team.id)]}, format="json"
+        )
+        assert response.status_code == 200, response.json()
+        assert not team.user_groups.exists()
 
     def test_administrator_group_is_refused(self, setup, admin_client):
         team = Team.objects.create(name="team", folder=setup["a"])

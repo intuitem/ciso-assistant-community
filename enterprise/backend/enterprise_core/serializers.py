@@ -126,6 +126,10 @@ class TeamWriteSerializer(CommunityTeamWriteSerializer):
         update = super().update
         return self._within_seats(lambda: update(instance, validated_data))
 
+    def assign_user_group(self, group):
+        assign = super().assign_user_group
+        return self._within_seats(lambda: assign(group))
+
     @staticmethod
     def _within_seats(write):
         seats = settings.LICENSE_SEATS

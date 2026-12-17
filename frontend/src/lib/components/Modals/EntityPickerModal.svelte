@@ -111,6 +111,9 @@
 	function selectKind(key: string) {
 		if (key === kind?.key) return;
 		kindKey = key;
+		// Rows of the other kind must not stay selectable while the new list loads.
+		rows = [];
+		count = 0;
 		reloadFromStart();
 	}
 
@@ -240,7 +243,7 @@
 		</div>
 
 		<div class="flex items-center px-5 pb-1 min-h-[28px]">
-			{#if rows.length > 0}
+			{#if rows.length > 0 && !loading}
 				<label class="flex items-center gap-2 text-sm text-surface-600-400 cursor-pointer">
 					<input
 						type="checkbox"
@@ -360,7 +363,7 @@
 			<button
 				type="button"
 				class="btn preset-filled-primary-500"
-				disabled={saving || selected.size === 0}
+				disabled={saving || loading || selected.size === 0}
 				onclick={confirm}
 			>
 				{confirmLabel ?? m.save()}{selected.size > 0 ? ` (${selected.size})` : ''}

@@ -9910,6 +9910,12 @@ class TeamViewSet(BaseModelViewSet):
             )
         )
 
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            Team.objects.select_for_update().filter(pk=serializer.instance.pk).first()
+            serializer.enforce_group_rights(serializer.validated_data)
+            return super().perform_update(serializer)
+
 
 class UserViewSet(BaseModelViewSet):
     """
@@ -10410,11 +10416,14 @@ class UserGroupViewSet(BaseModelViewSet):
     @staticmethod
     def _teams(request, team_ids: list[str], reachable) -> list[Team]:
         """The teams the request names, every one of which the requester must
-        reach (`reachable`: the IAM lookup giving the team ids they may)."""
+        reach (`reachable`: the IAM lookup giving the team ids they may). Locked
+        for the caller's transaction: see TeamViewSet.perform_update."""
         if not team_ids:
             return []
         teams = list(
-            Team.objects.filter(pk__in=team_ids, id__in=reachable(request.user, Team))
+            Team.objects.select_for_update().filter(
+                pk__in=team_ids, id__in=reachable(request.user, Team)
+            )
         )
         if {str(team.pk) for team in teams} != {str(i).lower() for i in team_ids}:
             raise PermissionDenied({"error": "missingPermissionOnTeam"})
@@ -10432,27 +10441,11 @@ class UserGroupViewSet(BaseModelViewSet):
         serializer_class = SerializerFactory(
             self.serializers_module, MODULE_PATHS.get("serializers", [])
         ).get_serializer(Team.__name__, "update")
-        viewable_group_ids = RoleAssignment.get_viewable_object_ids(
-            request.user, UserGroup
-        )
         for team in teams:
-            # The groups the requester sees on the team, as its form would send
-            # them; the serializer keeps the ones it does not see.
-            group_ids = set(
-                team.user_groups.filter(id__in=viewable_group_ids).values_list(
-                    "pk", flat=True
-                )
-            )
-            if group.pk in group_ids:
-                continue
-            serializer = serializer_class(
-                team,
-                data={"user_groups": [str(pk) for pk in (*group_ids, group.pk)]},
-                partial=True,
-                context=self.get_serializer_context(),
-            )
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
+            if not team.user_groups.filter(pk=group.pk).exists():
+                serializer_class(
+                    team, context=self.get_serializer_context()
+                ).assign_user_group(group)
         return teams
 
     def _take_off_teams(self, request, group, team_ids: list[str]) -> list[Team]:
@@ -10508,14 +10501,24 @@ class UserGroupViewSet(BaseModelViewSet):
         )
         return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
-    def _blocks_domain_admin_self_removal(self, actor, group, ids) -> bool:
+    def _blocks_domain_admin_self_removal(self, actor, group, ids, team_ids=()) -> bool:
         """A user may not strip their own domain-admin entitlement by removing
-        themselves from a group that grants Domain Manager (BI-RL-DMA) — that would
-        be a self-lockout. Exempt when the actor still administers the domain from a
+        themselves from a group that grants Domain Manager (BI-RL-DMA), or by
+        taking it off every team they hold it through — that would be a
+        self-lockout. Exempt when the actor still administers the domain from a
         higher level (a global admin, or a parent-domain manager); removal by anyone
         else is unaffected."""
-        if str(actor.pk) not in {str(i) for i in ids}:
-            return False  # not removing self
+        removes_self = str(actor.pk) in {str(i) for i in ids}
+        if not removes_self and team_ids:
+            # Through teams: when no direct membership and no other team keeps it.
+            holding_teams = Team.for_user(actor).filter(user_groups=group)
+            removes_self = (
+                not group.user_set.filter(pk=actor.pk).exists()
+                and holding_teams.exists()
+                and not holding_teams.exclude(pk__in=team_ids).exists()
+            )
+        if not removes_self:
+            return False
         grants_domain_admin = RoleAssignment.objects.filter(
             user_group=group, role__name="BI-RL-DMA"
         ).exists()
@@ -10562,7 +10565,7 @@ class UserGroupViewSet(BaseModelViewSet):
                             status=status.HTTP_403_FORBIDDEN,
                         )
                 elif self._blocks_domain_admin_self_removal(
-                    request.user, group, user_ids
+                    request.user, group, user_ids, team_ids
                 ):
                     return Response(
                         {"error": "attemptToRemoveSelfFromDomainAdminGroup"},

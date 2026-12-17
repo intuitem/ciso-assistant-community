@@ -91,7 +91,7 @@ On the group's **Users** tab (1), tick the members to remove, then click **Remov
 <figure><img src="../../.gitbook/assets/user-group-remove-members.png" alt="Selecting members and removing them from the group"><figcaption><p>Removing selected members from a user group</p></figcaption></figure>
 
 {% hint style="info" %}
-Two safeguards apply: the last member of the *Global - Administrator* group can never be removed, and domain managers cannot remove themselves from a domain administrator group — another administrator has to do it.
+Two safeguards apply: the last member of the *Global - Administrator* group can never be removed, and domain managers cannot remove themselves from a domain administrator group, or take it off the team that gives it to them — another administrator has to do it.
 {% endhint %}
 
 #### Assigning a group to a team
