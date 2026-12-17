@@ -375,7 +375,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 123. ISO/IEC 27017:2026 and ISO/IEC 27018:2025 outlines - cloud security and PII protection in public clouds ☁️🌐
 124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
-126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2, with the ANSSI evaluation grid checks 🇫🇷
+126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
 
 ### Community contributions
 
