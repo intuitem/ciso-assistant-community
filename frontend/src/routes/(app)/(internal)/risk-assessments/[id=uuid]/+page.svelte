@@ -540,6 +540,8 @@
 				extraParams={selectionListFilters(selection?.filters).toString()}
 				folderId={data.risk_assessment.folder.id}
 				{fields}
+				columnSelector={true}
+				columnStateKey="risk-scenarios:risk-assessment"
 				disableCreate={risk_assessment.is_locked}
 				disableEdit={risk_assessment.is_locked}
 				disableDelete={risk_assessment.is_locked}

@@ -609,7 +609,7 @@ def export_documentation_and_maturity(audit, ra):
     ]
 
 
-def create_xlsx_response(entries, filename, wrap_columns=None):
+def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None):
     """
     DRY helper to create XLSX response with consistent formatting.
 
@@ -617,6 +617,7 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
         entries: List of dictionaries with data
         filename: Output filename
         wrap_columns: List of column names to wrap text (default: ["name", "description"])
+        extra_sheets: Optional {sheet title: entries} appended after the main sheet
 
     Returns:
         HttpResponse with XLSX file
@@ -624,32 +625,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None):
     if wrap_columns is None:
         wrap_columns = ["name", "description"]
 
-    entries = [
-        {k: sanitize_xlsx_value(v) for k, v in entry.items()} for entry in entries
-    ]
-    df = pd.DataFrame(entries)
     buffer = io.BytesIO()
 
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        df.to_excel(writer, index=False)
-        worksheet = writer.sheets["Sheet1"]
+        for sheet_name, sheet_entries in {
+            "Sheet1": entries,
+            **(extra_sheets or {}),
+        }.items():
+            df = pd.DataFrame(
+                [
+                    {k: sanitize_xlsx_value(v) for k, v in entry.items()}
+                    for entry in sheet_entries
+                ]
+            )
+            df.to_excel(writer, index=False, sheet_name=sheet_name)
+            worksheet = writer.sheets[sheet_name]
 
-        wrap_indices = [
-            df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
-        ]
+            wrap_indices = [
+                df.columns.get_loc(col) + 1 for col in wrap_columns if col in df.columns
+            ]
 
-        for col_idx in wrap_indices:
-            for row_idx in range(2, len(df) + 2):
-                cell = worksheet.cell(row=row_idx, column=col_idx)
-                cell.alignment = Alignment(wrap_text=True)
+            for col_idx in wrap_indices:
+                for row_idx in range(2, len(df) + 2):
+                    cell = worksheet.cell(row=row_idx, column=col_idx)
+                    cell.alignment = Alignment(wrap_text=True)
 
-        for idx, col in enumerate(df.columns):
-            column_width = 20
-            if col in wrap_columns:
-                column_width = 40
-            worksheet.column_dimensions[
-                worksheet.cell(row=1, column=idx + 1).column_letter
-            ].width = column_width
+            for idx, col in enumerate(df.columns):
+                column_width = 20
+                if col in wrap_columns:
+                    column_width = 40
+                worksheet.column_dimensions[
+                    worksheet.cell(row=1, column=idx + 1).column_letter
+                ].width = column_width
 
     buffer.seek(0)
     response = HttpResponse(
@@ -5243,6 +5250,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 "ref_id",
                 "assets",
                 "threats",
+                "qualifications",
                 "name",
                 "description",
                 "existing_applied_controls",
@@ -5282,11 +5290,15 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     [t.ref_id or t.name for t in viewable(scenario.threats.all())]
                 )
                 assets = ",".join([t.name for t in viewable(scenario.assets.all())])
+                qualifications = ",".join(
+                    [str(q) for q in viewable(scenario.qualifications.all())]
+                )
 
                 row = [
                     scenario.ref_id,
                     assets,
                     threats,
+                    qualifications,
                     scenario.name,
                     scenario.description,
                     existing_controls,
@@ -5341,6 +5353,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "ref_id",
             "assets",
             "threats",
+            "qualifications",
             "name",
             "description",
             "existing_applied_controls",
@@ -5368,6 +5381,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "existing_applied_controls",
             "threats",
             "assets",
+            "qualifications",
         ).order_by("ref_id")
 
         for scenario in viewable(scenarios):
@@ -5386,11 +5400,16 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             assets = ", ".join(
                 escape_excel_formula(t.name) for t in viewable(scenario.assets.all())
             )
+            qualifications = ", ".join(
+                escape_excel_formula(str(q))
+                for q in viewable(scenario.qualifications.all())
+            )
 
             entry = {
                 "ref_id": escape_excel_formula(scenario.ref_id),
                 "assets": assets,
                 "threats": threats,
+                "qualifications": qualifications,
                 "name": escape_excel_formula(scenario.name),
                 "description": escape_excel_formula(scenario.description),
                 "existing_applied_controls": existing_controls,
@@ -5685,6 +5704,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             target_models = [RiskAssessment]
             if risk_assessment.risk_scenarios.exists():
                 target_models.append(RiskScenario)
+                check_folder_view_permission(
+                    request.user, risk_assessment.folder, RiskScenario
+                )
             check_folder_add_permission(request.user, folder, *target_models)
 
             duplicate_risk_assessment = RiskAssessment.objects.create(
@@ -5734,6 +5756,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                         duplicate_scenario,
                         duplicate_risk_assessment.folder,
                         field,
+                        request.user,
                     )
 
                 if duplicate_risk_assessment.folder in [risk_assessment.folder] + [
@@ -5746,9 +5769,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             duplicate_risk_assessment.save()
             return Response(
                 {
-                    "results": RiskAssessmentReadSerializer(
-                        duplicate_risk_assessment
-                    ).data
+                    "results": self._mask_related_objects(
+                        RiskAssessmentReadSerializer(duplicate_risk_assessment)
+                    )
                 }
             )
 
@@ -7600,8 +7623,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                     }
                 )
         color_cycle = cycle(COLORS_PALETTE)
-        for domain in Folder.objects.all():
-            colorMap[domain.name] = next(color_cycle)
+        # Only the domains of the controls shown.
+        for domain in sorted({entry["domain"] for entry in entries}):
+            colorMap[domain] = next(color_cycle)
         return Response({"entries": entries, "colorMap": colorMap})
 
     @action(
@@ -7656,12 +7680,20 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         )
         if data["duplicate_evidences"]:
             duplicate_related_objects(
-                applied_control, duplicate_applied_control, new_folder, "evidences"
+                applied_control,
+                duplicate_applied_control,
+                new_folder,
+                "evidences",
+                request.user,
             )
             duplicate_applied_control.save()
 
         return Response(
-            {"results": AppliedControlReadSerializer(duplicate_applied_control).data}
+            {
+                "results": self._mask_related_objects(
+                    AppliedControlReadSerializer(duplicate_applied_control)
+                )
+            }
         )
 
     @action(detail=False, methods=["get"])
@@ -10800,8 +10832,18 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             if folder is None:
                 conflicts.append({"folder": folder_id, "reason": "folderGone"})
                 continue
+            if folder.content_type == Folder.ContentType.ROOT:
+                conflicts.append({"folder": folder_id, "reason": "cannotMoveRoot"})
+                continue
             if target is None:
                 conflicts.append({"folder": folder_id, "reason": "targetGone"})
+                continue
+            # Enclaves are third-party spaces: no domain goes under one.
+            if folder.content_type != Folder.ContentType.DOMAIN or (
+                target.content_type
+                not in (Folder.ContentType.DOMAIN, Folder.ContentType.ROOT)
+            ):
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
                 continue
 
             expected = move.get("from_parent")
@@ -10835,6 +10877,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 continue
             if folder.content_type == Folder.ContentType.ROOT:
                 conflicts.append({"folder": folder_id, "reason": "cannotDeleteRoot"})
+                continue
+            if folder.content_type != Folder.ContentType.DOMAIN:
+                conflicts.append({"folder": folder_id, "reason": "onlyDomains"})
                 continue
             if folder_id in seen:
                 conflicts.append({"folder": folder_id, "reason": "movedAndDeleted"})
@@ -10899,10 +10944,60 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
+        # The auto-provisioned groups go with the folder, and with them the access of
+        # whoever is in them.
+        if (
+            UserGroup.objects.filter(folder=folder)
+            .filter(Q(user__isnull=False) | Q(idp_groups__isnull=False))
+            .exists()
+        ):
+            return "hasMembers"
         return None
+
+    def _authorize_reorganisation(self, planned, planned_deletes):
+        """Check every right on the tree as it stands, before anything moves.
+
+        Rights are inherited through the tree, so checking a folder once part of the
+        plan is applied would answer for a position the user was never granted.
+        """
+        serializer = self.get_serializer_class(action="partial_update")(
+            context=self.get_serializer_context()
+        )
+        for folder, target, _ in planned:
+            serializer._check_object_perm(folder, "change")
+            # The target was visible before the lock; it may not be any more.
+            serializer._check_object_perm(folder, "view", folder=target)
+            serializer._check_object_perm(folder, "add", folder=target)
+        for folder in planned_deletes:
+            serializer._check_object_perm(folder, "delete")
+
+    @staticmethod
+    def _parents_first(planned):
+        """Order the moves by depth in the final tree.
+
+        Each folder then lands under a chain already in its final place, so a valid
+        arrangement (swapping a parent and its child) never goes through a cycle.
+        """
+        parents = dict(Folder.objects.values_list("id", "parent_folder_id"))
+        parents.update({folder.id: target.id for folder, target, _ in planned})
+
+        def depth(folder_id):
+            hops = 0
+            while (folder_id := parents.get(folder_id)) is not None:
+                hops += 1
+                if hops > len(parents):
+                    raise DRFValidationError(
+                        {"parent_folder": ["errorFolderGraphMustNotContainCycles"]}
+                    )
+            return hops
+
+        return sorted(planned, key=lambda move: depth(move[0].id))
 
     def _apply_reorganisation(self, planned, planned_deletes):
         with transaction.atomic():
+            # First, as in Folder.save(): the shape checked below must be the one the
+            # moves are applied to, and the same lock order rules out a deadlock.
+            Folder._lock_folder_tree()
             # The plan was built outside this transaction, so re-read every row it
             # touches under lock: a concurrent move or delete may have invalidated it,
             # and the stale instances would write back their whole pre-read state.
@@ -10949,20 +11044,18 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             planned = [(fresh[f.id], fresh[t.id], e) for f, t, e in planned]
             planned_deletes = [fresh[f.id] for f in planned_deletes]
 
-            # Park every mover at the root first: a valid final arrangement can pass
-            # through an intermediate cycle (swapping two subtrees). Bare save, since
-            # going via the serializer would demand add permission on the root.
-            root = Folder.get_root_folder()
-            for folder, _, _ in planned:
-                folder.parent_folder = root
-                folder.save()
+            self._authorize_reorganisation(planned, planned_deletes)
 
-            for folder, target, _ in planned:
+            # Without the request the serializer skips its permission checks, done
+            # above; it still applies the edition's nesting policy.
+            context = self.get_serializer_context()
+            context.pop("request")
+            for folder, target, _ in self._parents_first(planned):
                 serializer = self.get_serializer_class(action="partial_update")(
                     folder,
                     data={"parent_folder": str(target.id)},
                     partial=True,
-                    context=self.get_serializer_context(),
+                    context=context,
                 )
                 serializer.is_valid(raise_exception=True)
                 serializer.save()
@@ -11017,6 +11110,14 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         children_by_parent, parent_of, perimeters_by_folder = build_folder_indexes(
             include_perimeters=include_perimeters
         )
+        if include_perimeters:
+            viewable_perimeters = set(
+                RoleAssignment.get_viewable_object_ids(request.user, Perimeter)
+            )
+            perimeters_by_folder = {
+                folder_id: [p for p in perimeters if p["id"] in viewable_perimeters]
+                for folder_id, perimeters in perimeters_by_folder.items()
+            }
 
         # Opt-in: one grouped query per curated content model.
         with_counts = request.query_params.get("with_counts", "").lower() in [
@@ -13294,6 +13395,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    # The summary's "expired evidences": also those the nightly job has not marked yet.
+    expired = df.BooleanFilter(method="filter_expired")
+
+    def filter_expired(self, queryset, name, value):
+        if value is None:
+            return queryset
+        expired = expired_evidences(queryset)
+        return expired if value else queryset.exclude(pk__in=expired.values("pk"))
+
     compliance_assessment = df.UUIDFilter(method="filter_compliance_assessment")
 
     def filter_compliance_assessment(self, queryset, name, value):
@@ -13411,7 +13521,9 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(methods=["post"], detail=True, url_path="upload-url")
     def upload_url(self, request, pk=None):
         """Issue a single-use upload URL (15 min) for this evidence, bound to the
-        caller and to `filename`: POST the raw file bytes to it, no credential."""
+        caller and to `filename`: POST the raw file bytes to it, no credential.
+        With `new_revision`, the file is added as a new revision instead of
+        replacing the one on the latest revision."""
         evidence = self.get_object()
         if not RoleAssignment.is_object_accessible(
             request.user, "change", Evidence, evidence.id
@@ -13439,13 +13551,38 @@ class EvidenceViewSet(BaseModelViewSet):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        # A value that is not a boolean is refused, not read as "replace".
+        try:
+            new_revision = serializers.BooleanField().to_internal_value(
+                data.get("new_revision", False)
+            )
+        except serializers.ValidationError:
+            return Response(
+                {"new_revision": "Must be a boolean."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         # A revision always exists once a token is issued (see evidence_upload_state).
         # Locked, so parallel requests do not each create a first revision and
         # invalidate each other's URL.
         with transaction.atomic():
             evidence = Evidence.objects.select_for_update().get(id=evidence.id)
-            latest_or_new_revision(evidence)
-            issued = issue_evidence_upload_url(request.user, evidence, filename)
+            revision = latest_or_new_revision(evidence)
+            if (
+                new_revision
+                and revision_in_use(revision)
+                and not RoleAssignment.is_access_allowed(
+                    user=request.user,
+                    perm=Permission.objects.get(codename="add_evidencerevision"),
+                    folder=evidence.folder,
+                )
+            ):
+                return Response(
+                    {"detail": "You do not have permission to add a revision."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            issued = issue_evidence_upload_url(
+                request.user, evidence, filename, new_revision
+            )
         return Response(issued)
 
     # --- Bulk / directory upload (experimental) -----------------------------
@@ -13971,6 +14108,14 @@ def latest_or_new_revision(evidence):
     ).first() or EvidenceRevision.objects.create(evidence=evidence)
 
 
+def revision_in_use(revision) -> bool:
+    return bool(
+        revision.attachment
+        or revision.link
+        or revision.review_status != EvidenceRevision.ReviewStatus.PENDING
+    )
+
+
 class UploadAttachmentView(APIView):
     parser_classes = (FileUploadParser,)
     serializer_class = AttachmentUploadSerializer
@@ -14021,17 +14166,19 @@ EVIDENCE_UPLOAD_MAX_AGE = 15 * 60
 
 def evidence_upload_state(evidence) -> str:
     """Fingerprint of the evidence's revisions, carried by the upload token, which
-    is accepted only while the fingerprint still matches. Built from every
-    revision's id and `updated_at`.
+    is accepted only while the fingerprint still matches. Built from the
+    evidence's `updated_at` and every revision's id and `updated_at`.
 
-    Single use: an upload saves an existing revision (the issuer makes sure one
-    exists), moving its `updated_at` forward. Nothing brings that revision back
-    to its earlier `updated_at`, and deleting it removes its id, so a used token
-    never matches again. A change that is undone before any upload (a revision
-    created then deleted) can bring the fingerprint back, which only lets the
-    still-unused token be used once, as issued."""
+    Single use: an upload either saves an existing revision (the issuer makes
+    sure one exists), moving its `updated_at` forward, or adds a revision, which
+    saves the evidence and moves its `updated_at` forward. Nothing brings either
+    back to its earlier value, and deleting a revision removes its id, so a used
+    token never matches again. Editing the evidence also voids an unused token.
+    A revision created then deleted before any upload can bring the fingerprint
+    back, which only lets the still-unused token be used once, as issued."""
     rows = evidence.revisions.order_by("id").values_list("id", "updated_at")
-    raw = ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
+    raw = evidence.updated_at.isoformat() + "|"
+    raw += ";".join(f"{rev_id}@{updated.isoformat()}" for rev_id, updated in rows)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -14045,7 +14192,7 @@ def clean_upload_filename(filename) -> str | None:
     return name
 
 
-def issue_evidence_upload_url(user, evidence, filename) -> dict:
+def issue_evidence_upload_url(user, evidence, filename, new_revision=False) -> dict:
     from django.core import signing
 
     token = signing.dumps(
@@ -14054,6 +14201,7 @@ def issue_evidence_upload_url(user, evidence, filename) -> dict:
             "e": str(evidence.id),
             "f": filename,
             "h": evidence_upload_state(evidence),
+            "n": new_revision,
         },
         salt=EVIDENCE_UPLOAD_SALT,
     )
@@ -14206,10 +14354,24 @@ class EvidenceTokenUploadView(APIView):
                 if evidence_upload_state(evidence) != claims["h"]:
                     return gone
                 revision = latest_or_new_revision(evidence)
-                refused = attach_file_to_revision(revision, upload, user)
-                if refused is not None:
-                    transaction.set_rollback(True)
-                    return refused
+                if claims.get("n") and revision_in_use(revision):
+                    serializer = EvidenceRevisionWriteSerializer(
+                        data={
+                            "evidence": str(evidence.id),
+                            "attachment": upload,
+                            "original_filename": claims["f"],
+                        },
+                        context={"request": request},
+                    )
+                    serializer.is_valid(raise_exception=True)
+                    # Saves the evidence too, which keeps the token used even
+                    # if the new revision is deleted.
+                    serializer.save()
+                else:
+                    refused = attach_file_to_revision(revision, upload, user)
+                    if refused is not None:
+                        transaction.set_rollback(True)
+                        return refused
         finally:
             # Deletes the temporary file; storage holds its own copy by now.
             upload.close()
@@ -14602,7 +14764,11 @@ class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
         duplicate_objective.metrics.set(objective.metrics.all())
 
         return Response(
-            {"results": OrganisationObjectiveReadSerializer(duplicate_objective).data}
+            {
+                "results": self._mask_related_objects(
+                    OrganisationObjectiveReadSerializer(duplicate_objective)
+                )
+            }
         )
 
 
@@ -17257,7 +17423,11 @@ class ComplianceAssessmentViewSet(
                 if uid in {str(i) for i in viewable_ra_ids}
             ]
 
-        risk_assessment_names = []
+        risk_assessment_names = list(
+            RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
+                "name", flat=True
+            )
+        )
         if risk_assessment_ids and ac_ids:
             risk_scenarios = (
                 RiskScenario.objects.filter(
@@ -17295,12 +17465,6 @@ class ComplianceAssessmentViewSet(
                 for ac in rs.existing_applied_controls.all():
                     if ac.id in ac_ids:
                         ac_to_risk_scenarios[str(ac.id)].append(rs_data)
-
-            risk_assessment_names = list(
-                RiskAssessment.objects.filter(id__in=risk_assessment_ids).values_list(
-                    "name", flat=True
-                )
-            )
 
         tree = enrich_tree_for_soa(tree, ra_lookup, ac_to_risk_scenarios)
 
@@ -17384,13 +17548,63 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
-        if request.query_params.get("export") == "xlsx":
+        export_format = request.query_params.get("export")
+        if export_format in ("xlsx", "csv", "md"):
             lang = request.user.preferences.get("lang") or "en"
-            rows = soa_rows(tree, lang)
+            include_controls = request.query_params.get("include_controls") != "false"
+            rows = soa_rows(tree, lang, include_controls)
+            # Same second table as the page. CSV holds one table, so it has rows only.
+            sections = {}
+            if include_controls and additional_controls:
+                sections[soa_labels(lang)["additional"]] = soa_additional_rows(
+                    additional_controls, lang
+                )
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+            if export_format == "md":
+                response = HttpResponse(
+                    soa_markdown(
+                        rows,
+                        f"Statement of Applicability: {compliance_assessment.name}",
+                        {
+                            "Framework": _framework.name,
+                            "Implementation groups": ", ".join(
+                                sorted(effective_groups or [])
+                            ),
+                            "Risk assessments": ", ".join(risk_assessment_names),
+                        },
+                        sections,
+                    ),
+                    content_type="text/markdown; charset=utf-8",
+                )
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.md"'
+                )
+                return response
+
+            # user-editable text: a leading = + - @ must not become a formula
+            def escaped(table):
+                return [
+                    {k: escape_excel_formula(v) for k, v in r.items()} for r in table
+                ]
+
+            rows = escaped(rows)
+            if export_format == "csv":
+                response = HttpResponse(content_type="text/csv; charset=utf-8")
+                response["Content-Disposition"] = (
+                    f'attachment; filename="{filename}.csv"'
+                )
+                response.write("\ufeff")  # BOM: Excel needs it to detect UTF-8
+                writer = csv.DictWriter(
+                    response, fieldnames=soa_columns(lang, include_controls)
+                )
+                writer.writeheader()
+                writer.writerows(rows)
+                return response
             return create_xlsx_response(
                 rows,
-                f"soa_{slugify(compliance_assessment.name) or 'audit'}.xlsx",
+                f"{filename}.xlsx",
                 wrap_columns=list(rows[0])[1:] if rows else [],
+                extra_sheets={k: escaped(v) for k, v in sections.items()},
             )
 
         return Response(
@@ -18406,7 +18620,10 @@ class ComplianceAssessmentViewSet(
                 )
             )
         return Response(
-            AppliedControlReadSerializer(chain.from_iterable(controls), many=True).data,
+            BaseModelViewSet(request=request)._mask_related_objects(
+                AppliedControlReadSerializer(chain.from_iterable(controls), many=True),
+                model=AppliedControl,
+            ),
             status=status.HTTP_200_OK,
         )
 
@@ -19404,7 +19621,9 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
             selected_reference_control_ids=selected_reference_control_ids,
         )
         return Response(
-            AppliedControlReadSerializer(controls, many=True).data,
+            BaseModelViewSet(request=request)._mask_related_objects(
+                AppliedControlReadSerializer(controls, many=True), model=AppliedControl
+            ),
             status=status.HTTP_200_OK,
         )
 

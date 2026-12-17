@@ -14,7 +14,7 @@ description: 'Pulls a file from a tool on a schedule and files it as a new revis
   answers with a JSON object carrying a numeric "value". Leave metric_uuid empty and that half is
   skipped.'
 copyright: © intuitem
-version: 6
+version: 7
 publication_date: 2026-09-17
 provider: intuitem
 packager: intuitem
@@ -25,6 +25,10 @@ translations:
       Ruft nach Zeitplan eine Datei aus einem Tool ab und speichert sie als neue Nachweisversion, um manuelles Herunterladen und Hochladen zu vermeiden. Bei einer fehlerhaften Antwort oder Nichterreichbarkeit des Tools wird das Team gewarnt. Nach dem Import: evidence_uuid (die ID in der URL des Nachweises), tool_url und warn_to festlegen und das Secret tool_token hinterlegen. Die URL muss HTTPS verwenden, da der Ablauf das Token in einem Bearer-Header sendet und Zugangsdaten nicht unverschlüsselt übertragen werden dürfen. Benötigt das Tool keine Authentifizierung, den Authorization-Header entfernen. Erwartet eine Aufgabe diesen Nachweis, wird die Datei der aktuell fälligen Ausführung zugeordnet. Damit zeigt die Aufgabe den Nachweis als vorhanden an, wird jedoch nicht als erledigt markiert; dies bleibt eine bewusste Entscheidung. Optional erfasst der Lauf zusätzlich einen Zahlenwert desselben Tools: metric_uuid und metric_url festlegen. Der Endpunkt muss ein JSON-Objekt mit einem numerischen Feld „value“ liefern. Bleibt metric_uuid leer, wird dieser Teil übersprungen.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Bizonyítékgyűjtés – bizonyítékfájl lekérése egy külső rendszerből
+    description: |-
+      Ütemezetten lekér egy fájlt egy külső rendszerből, és egy bizonyíték új revíziójaként iktatja, így senkinek sem kell kézzel letöltenie és feltöltenie. Ha a rendszer hibásan válaszol vagy nem érhető el, figyelmezteti a csapatot, ahelyett hogy csendben hibára futna. Importálás után: állítsa be az evidence_uuid (a bizonyíték URL-jében szereplő azonosító), a tool_url és a warn_to változót, és adja meg a tool_token titkot. Az URL-nek https-nek kell lennie, mert a munkafolyamat a tokent Bearer fejlécben küldi, titkosítatlan kapcsolaton pedig nem küldhetők hitelesítő adatok; ha a külső rendszer nem igényel hitelesítést, törölje az Authorization fejlécet. Ha egy feladat ezt a bizonyítékot várja, a begyűjtött fájl a feladat éppen esedékes előfordulásához kerül, így a feladatnál a bizonyíték rendelkezésre állóként jelenik meg – késznek viszont nem jelöli, az továbbra is valakinek a döntése. A futtatás igény szerint egy számot is rögzíthet, amelyet ugyanez a rendszer közzétesz: állítsa be a metric_uuid és a metric_url változót, ahol a végpont egy numerikus „value” mezőt tartalmazó JSON-objektummal válaszol. Ha a metric_uuid változót üresen hagyja, ez a rész kimarad.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-operations-evidence-collection:workflow:evidence-collection

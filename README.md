@@ -25,7 +25,7 @@ Star the project 🌟 to get releases notification and help growing the communit
 ![](gh_banner.png)
 
 ![GitHub Release](https://img.shields.io/github/v/release/intuitem/ciso-assistant-community?style=for-the-badge)
-![GitHub contributors](https://img.shields.io/github/contributors-anon/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
+![GitHub contributors](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fintuitem.github.io%2Fmetrics%2Factivity%2Fsummary.json&query=%24.trends.contributors.total&label=contributors&style=for-the-badge&color=%235D4596)
 ![GitHub Repo stars](https://img.shields.io/github/stars/intuitem/ciso-assistant-community?style=for-the-badge)
 ![GitHub forks](https://img.shields.io/github/forks/intuitem/ciso-assistant-community?style=for-the-badge&color=%235D4596)
 ![Discord](https://img.shields.io/discord/1155083727932764190?style=for-the-badge&label=Discord)
@@ -270,7 +270,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 18. OWASP Application Security Verification Standard (ASVS) 4.0.3 and 5.0.0 🐝🖥️
 19. RGS v2.0, including Annexe B2 🇫🇷
 20. AirCyber v1.5.2 ✈️🌐
-21. Cyber Resilience Act (CRA) - Annexes 🇪🇺
+21. Cyber Resilience Act (CRA) - Annexes and obligations of manufacturers (Articles 13 and 14) 🇪🇺
 22. TIBER-EU 🇪🇺
 23. NIST Privacy Framework 1.0 🇺🇸
 24. TISAX (VDA ISA) v5.1, v6.0.2 and v2027 🚘
@@ -375,7 +375,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 123. ISO/IEC 27017:2026 and ISO/IEC 27018:2025 outlines - cloud security and PII protection in public clouds ☁️🌐
 124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
-126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2, with the ANSSI evaluation grid checks 🇫🇷
+126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
 
 ### Community contributions
 
@@ -997,4 +997,4 @@ Unless otherwise noted, all files are © intuitem.
 
 ## Activity
 
-![Alt](https://repobeats.axiom.co/api/embed/02f80d1b099ffd1ae66d9cfdc3a0e13234606f35.svg "Repobeats analytics image")
+[![Project activity](https://intuitem.github.io/metrics/activity/activity.svg)](https://intuitem.github.io/metrics/activity/)

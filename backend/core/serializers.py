@@ -3560,6 +3560,11 @@ class FolderWriteSerializer(BaseModelSerializer):
             self.instance.parent_folder_id
         ):
             self._check_object_perm(self.instance, "add", folder=value)
+        else:
+            return value  # unchanged
+        # Enclaves are third-party spaces: what sits below is shared with them.
+        if value.content_type == Folder.ContentType.ENCLAVE:
+            raise serializers.ValidationError("domainCannotBeInEnclave")
         return value
 
     def validate_parent_folder(self, value):
@@ -3882,7 +3887,7 @@ class EvidenceReadSerializer(BaseModelSerializer):
     def get_attachment(self, obj):
         last_revision = obj.last_revision
         if last_revision and last_revision.attachment:
-            return last_revision.attachment.url
+            return last_revision.filename()
         return None
 
     def get_link(self, obj):
@@ -4046,7 +4051,7 @@ class EvidenceWriteSerializer(
         if latest_revision:
             data["link"] = latest_revision.link
             data["attachment"] = (
-                latest_revision.attachment.url if latest_revision.attachment else None
+                latest_revision.filename() if latest_revision.attachment else None
             )
         else:
             data["link"] = None
@@ -7465,10 +7470,6 @@ class IncidentWriteSerializer(BaseModelSerializer):
         if resolved_at and occurred_at and resolved_at < occurred_at:
             raise serializers.ValidationError(
                 {"resolved_at": "Resolution date cannot be before occurrence date."}
-            )
-        if resolved_at and reported_at and resolved_at < reported_at:
-            raise serializers.ValidationError(
-                {"resolved_at": "Resolution date cannot be before reported date."}
             )
 
         # NIS2 deadlines are clocked from awareness (reported_at)

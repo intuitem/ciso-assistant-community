@@ -4,7 +4,7 @@ import type { IExecuteFunctions, IDataObject } from "n8n-workflow";
  * Credentials interface for CISO Assistant API
  */
 export interface ICisoAssistantCredentials {
-  patKey: string;
+  patToken: string;
   baseUrl: string;
   skipTLS: boolean;
 }

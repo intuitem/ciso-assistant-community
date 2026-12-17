@@ -5,7 +5,7 @@ name: Validation requested — notify the approver
 description: 'A new validation request emails the approver with its deadline. The workflow never decides
   anything: approvals stay human.'
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-08-28
 provider: intuitem
 packager: intuitem
@@ -16,6 +16,10 @@ translations:
       Bei einem neuen Freigabeantrag erhält der Genehmiger eine E-Mail mit der Frist. Der Workflow trifft selbst keine Entscheidung; die Freigabe bleibt einer Person vorbehalten.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Validálási kérelem – a jóváhagyó értesítése
+    description: |-
+      Új validálási kérelem esetén e-mailt küld a jóváhagyónak a határidővel együtt. A munkafolyamat soha nem dönt semmiről: a jóváhagyás ember dolga marad.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-compliance-validation-requested:workflow:validation-requested

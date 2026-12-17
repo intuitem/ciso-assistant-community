@@ -3861,7 +3861,16 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def create_default_qualifications(cls):
-        cls._seed_defaults(cls.DEFAULT_QUALIFICATIONS)
+        # Same labels as frontend/messages, minus those two terms share in a language.
+        translations = json.loads(
+            (Path(__file__).parent / "qualification_translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls._seed_defaults(
+            {**item, "translations": translations[item["name"]]}
+            for item in cls.DEFAULT_QUALIFICATIONS
+        )
 
     @classmethod
     def create_default_accreditations_status(cls):
@@ -4547,8 +4556,13 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
 
     @property
     def safe_display_str(self):
-        fallback_ref = ":".join(self.urn.split(":")[5:])
-        return self.display_short if self.display_short else fallback_ref
+        if self.display_short:
+            return self.display_short
+        description = self.get_description_translated
+        description = description.strip() if isinstance(description, str) else ""
+        if description:
+            return description if len(description) <= 80 else f"{description[:79]}…"
+        return ":".join(self.urn.split(":")[5:])
 
     @property
     def get_typical_evidence_translated(self) -> str:
