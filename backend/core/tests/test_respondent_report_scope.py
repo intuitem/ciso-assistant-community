@@ -1025,26 +1025,31 @@ def test_task_import_legacy_sheet_name_ignores_access(setup, sheet, imported):
     assert "('SECRET')" not in response.content.decode()
 
 
-@pytest.mark.django_db
-def test_asset_import_does_not_link_parents_to_a_locked_asset(setup):
-    _, audit, *_ = setup
-    role = Role.objects.create(name="Asset importer", folder=audit.folder)
-    role.permissions.set(
-        Permission.objects.filter(
-            codename__in=["view_folder", "view_asset", "add_asset"]
-        )
-    )
-    user = User.objects.create_user("asset.importer@internal.test")
+def _client_with(folder, codenames):
+    role = Role.objects.create(name="Importer", folder=folder)
+    role.permissions.set(Permission.objects.filter(codename__in=codenames))
+    user = User.objects.create_user("importer@internal.test")
     assignment = RoleAssignment.objects.create(
         user=user, role=role, folder=Folder.get_root_folder()
     )
-    assignment.perimeter_folders.add(audit.folder)
+    assignment.perimeter_folders.add(folder)
     client = APIClient()
     client.force_authenticate(user=user)
+    return client
+
+
+@pytest.mark.django_db
+def test_asset_import_does_not_link_parents_to_a_locked_asset(setup):
+    _, audit, *_ = setup
+    client = _client_with(audit.folder, ["view_folder", "view_asset", "add_asset"])
     asset = Asset.objects.create(name="LOCKED", ref_id="A1", folder=audit.folder)
     Asset.objects.create(name="PARENT", ref_id="P1", folder=audit.folder)
     workbook = Workbook()
-    for row in (["ref_id", "name", "parent_assets"], ["A1", "LOCKED", "P1"]):
+    for row in (
+        ["ref_id", "name", "parent_assets"],
+        ["A1", "LOCKED", "P1"],
+        ["N1", "NEW", "P1"],
+    ):
         workbook.active.append(row)
     content = io.BytesIO()
     workbook.save(content)
@@ -1058,6 +1063,49 @@ def test_asset_import_does_not_link_parents_to_a_locked_asset(setup):
         HTTP_X_ON_CONFLICT="skip",
     )
     assert not asset.parent_assets.exists()
+    # An asset this file created takes its parent with add rights alone.
+    new = Asset.objects.get(ref_id="N1", folder=audit.folder)
+    assert list(new.parent_assets.values_list("ref_id", flat=True)) == ["P1"]
+
+
+@pytest.mark.django_db
+def test_task_import_does_not_write_occurrences_of_a_read_only_task(setup):
+    _, audit, *_ = setup
+    client = _client_with(
+        audit.folder,
+        [
+            "view_folder",
+            "view_tasktemplate",
+            "add_tasktemplate",
+            "view_tasknode",
+            "add_tasknode",
+            "change_tasknode",
+        ],
+    )
+    task = TaskTemplate.objects.create(name="READONLY", folder=audit.folder)
+    TaskNode.objects.create(
+        task_template=task,
+        folder=audit.folder,
+        due_date="2026-01-05",
+        observation="before",
+    )
+    _import_tasks(
+        client,
+        audit,
+        {
+            "Summary": [["name", "description"], ["READONLY", "x"]],
+            "1-READONLY": [
+                ["due_date", "status", "observation"],
+                ["2026-01-05", "completed", "after"],
+                ["2026-01-06", "completed", "after"],
+            ],
+        },
+    )
+    assert list(
+        TaskNode.objects.filter(task_template=task).values_list(
+            "observation", flat=True
+        )
+    ) == ["before"]
 
 
 @pytest.mark.django_db

@@ -1544,6 +1544,12 @@ class AssetRecordConsumer(RecordConsumer[list]):
         """
         Override to add second pass for parent_assets linking.
         """
+        # Assets created by this file only need add rights for their parent links.
+        preexisting = set(
+            Asset.objects.filter(
+                ref_id__in=[r["ref_id"] for r in records if r.get("ref_id")]
+            ).values_list("pk", flat=True)
+        )
         # First pass: create all assets
         results = super().process_records(records)
 
@@ -1570,8 +1576,11 @@ class AssetRecordConsumer(RecordConsumer[list]):
             asset = Asset.objects.filter(
                 ref_id=asset_ref_id, folder_id=record_folder_id
             ).first()
-            if not asset or not RoleAssignment.is_object_accessible(
-                self.request.user, "change", Asset, asset.pk
+            if not asset or (
+                asset.pk in preexisting
+                and not RoleAssignment.is_object_accessible(
+                    self.request.user, "change", Asset, asset.pk
+                )
             ):
                 continue
 
@@ -5589,9 +5598,11 @@ class LoadFileView(APIView):
         result: Result,
     ) -> None:
         """Import past TaskNode occurrences from the per-template sheets."""
-        # Matched by name or ref_id: occurrences of a task the user cannot see are
+        # Matched by name or ref_id: occurrences of a task the user cannot change are
         # neither read nor written. Computed after the summary rows were written.
-        viewable_ids = set(RoleAssignment.get_viewable_object_ids(user, TaskTemplate))
+        changeable_ids = set(
+            RoleAssignment.get_changeable_object_ids(user, TaskTemplate)
+        )
         # Build counter → TaskTemplate map resolving each row's actual folder,
         # so multi-folder imports match nodes to the correct template.
         template_map: dict[int, TaskTemplate] = {}
@@ -5658,7 +5669,7 @@ class LoadFileView(APIView):
                         folder_id=folder_id,
                     ).first()
 
-            if template is None or template.pk not in viewable_ids:
+            if template is None or template.pk not in changeable_ids:
                 result.add_error(
                     Error(
                         record={"sheet": sheet_name},
@@ -5668,7 +5679,11 @@ class LoadFileView(APIView):
                 continue
             if mismatch is not None:
                 row_name = (
-                    f" ('{mismatch.name}')" if mismatch.pk in viewable_ids else ""
+                    f" ('{mismatch.name}')"
+                    if RoleAssignment.is_object_readable(
+                        user, TaskTemplate, mismatch.pk
+                    )
+                    else ""
                 )
                 result.warnings.append(
                     Error(
