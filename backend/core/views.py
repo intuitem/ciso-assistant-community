@@ -668,6 +668,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None
     return response
 
 
+def render_soa_pdf(document, organization, client_settings=None) -> bytes:
+    """PDF of a `soa_document`, with the client logo (PRO) when there is a usable one."""
+    labels = document["labels"]
+    version = dict(document["details"]).get(labels["version"])
+    payload = {
+        **document,
+        "organization": organization,
+        "logo": None,
+        "footer": ", ".join(
+            filter(
+                None,
+                [
+                    organization,
+                    labels["title"],
+                    labels["extract"].lower() if document["extract"] else "",
+                    f"{labels['version'].lower()} {version}" if version else "",
+                ],
+            )
+        ),
+    }
+    if client_settings and client_settings.logo:
+        try:
+            with client_settings.logo.open("rb") as f:
+                logo = f.read()
+            return render_pdf(
+                "soa.typ", {**payload, "logo": "logo"}, images={"logo": logo}
+            )
+        except Exception as e:
+            logger.warning("SoA rendered without the client logo", error=e)
+    return render_pdf("soa.typ", payload)
+
+
 class _ViewableObjects(list):
     """Related objects already narrowed to what the user may view, for formatters
     written against a manager."""
@@ -17576,10 +17608,93 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
+        client_settings = None
+        if apps.is_installed("enterprise_core"):
+            client_settings = apps.get_model(
+                "enterprise_core", "ClientSettings"
+            ).objects.first()
+        organization = client_settings.name if client_settings else ""
+
         export_format = request.query_params.get("export")
+        lang = request.user.preferences.get("lang") or "en"
+        include_controls = request.query_params.get("include_controls") != "false"
+        include_metadata = request.query_params.get("include_metadata") != "false"
+        extract = request.query_params.get("extract") == "true"
+        if export_format and (
+            request.query_params.get("include_descriptions") == "false"
+        ):
+            drop_soa_descriptions(tree, additional_controls)
+        # The audit's name is metadata too: without it, keep it out of the filename.
+        filename = "soa"
+        if extract:
+            filename = "soa_public_extract"
+        elif include_metadata:
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+        if extract and export_format not in ("pdf", "xlsx"):
+            return Response(
+                {"error": "The public extract is exported as PDF or XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if export_format == "pdf" or (extract and export_format == "xlsx"):
+            standard = get_referential_translation(_framework, "name", lang)
+            if extract:
+                # Published as is: only what the user typed, no audit metadata.
+                typed = {
+                    k: request.query_params.get(k, "").strip()[:500]
+                    for k in (
+                        "organization",
+                        "standard",
+                        "scope",
+                        "version",
+                        "certificate",
+                        "contact",
+                    )
+                }
+                # A cleared field stays out of the header; the intro still names the standard.
+                standard = typed["standard"] or standard
+                details = typed
+                # The logo is the configured client's: keep it only on that client's extract.
+                if typed["organization"] != organization:
+                    client_settings = None
+                organization = typed["organization"]
+            else:
+                details = {"organization": organization, "standard": standard}
+                if include_metadata:
+                    details |= {
+                        "audit": compliance_assessment.name,
+                        "perimeter": str(compliance_assessment.perimeter or ""),
+                        "version": compliance_assessment.version,
+                        "groups": ", ".join(sorted(effective_groups or [])),
+                        "risk_assessments": ", ".join(risk_assessment_names),
+                        "date": timezone.now()
+                        .astimezone(get_report_timezone())
+                        .strftime("%Y-%m-%d"),
+                    }
+            document = soa_document(
+                tree,
+                standard,
+                lang,
+                extract=extract,
+                include_controls=include_controls,
+                details=details,
+                additional_controls=additional_controls,
+            )
+            if export_format == "xlsx":
+                response = HttpResponse(
+                    soa_extract_xlsx(document),
+                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            else:
+                response = HttpResponse(
+                    render_soa_pdf(document, organization, client_settings),
+                    content_type="application/pdf",
+                )
+            response["Content-Disposition"] = (
+                f'attachment; filename="{filename}.{export_format}"'
+            )
+            return response
+
         if export_format in ("xlsx", "csv", "md"):
-            lang = request.user.preferences.get("lang") or "en"
-            include_controls = request.query_params.get("include_controls") != "false"
             rows = soa_rows(tree, lang, include_controls)
             # Same second table as the page. CSV holds one table, so it has rows only.
             sections = {}
@@ -17587,21 +17702,19 @@ class ComplianceAssessmentViewSet(
                 sections[soa_labels(lang)["additional"]] = soa_additional_rows(
                     additional_controls, lang
                 )
-            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
             if export_format == "md":
+                title = "Statement of Applicability"
+                metadata = {"Framework": _framework.name}
+                if include_metadata:
+                    title += f": {compliance_assessment.name}"
+                    metadata |= {
+                        "Implementation groups": ", ".join(
+                            sorted(effective_groups or [])
+                        ),
+                        "Risk assessments": ", ".join(risk_assessment_names),
+                    }
                 response = HttpResponse(
-                    soa_markdown(
-                        rows,
-                        f"Statement of Applicability: {compliance_assessment.name}",
-                        {
-                            "Framework": _framework.name,
-                            "Implementation groups": ", ".join(
-                                sorted(effective_groups or [])
-                            ),
-                            "Risk assessments": ", ".join(risk_assessment_names),
-                        },
-                        sections,
-                    ),
+                    soa_markdown(rows, title, metadata, sections),
                     content_type="text/markdown; charset=utf-8",
                 )
                 response["Content-Disposition"] = (
@@ -17640,9 +17753,11 @@ class ComplianceAssessmentViewSet(
                 "tree": tree,
                 "additional_controls": additional_controls,
                 "metadata": {
+                    "organization": organization,
                     "compliance_assessment": {
                         "id": str(compliance_assessment.id),
                         "name": compliance_assessment.name,
+                        "version": compliance_assessment.version,
                         "status": compliance_assessment.status,
                         "perimeter": str(compliance_assessment.perimeter)
                         if compliance_assessment.perimeter
