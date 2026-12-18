@@ -215,6 +215,9 @@ from core.serializers import (
     ComplianceAssessmentReadSerializer,
     attestation_ready,
     full_user_view_folder_ids,
+    holds_group_only_through,
+    makes_domain_manager,
+    team_user_groups_by_user,
 )
 from core.utils import (
     DEFAULT_VISIBILITY,
@@ -231,6 +234,7 @@ from core.utils import (
     is_applicability_readable,
     is_field_visible_to,
     render_answers_cell,
+    respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
     visible_questions,
@@ -665,6 +669,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+
+def render_soa_pdf(document, organization, client_settings=None) -> bytes:
+    """PDF of a `soa_document`, with the client logo (PRO) when there is a usable one."""
+    labels = document["labels"]
+    version = dict(document["details"]).get(labels["version"])
+    payload = {
+        **document,
+        "organization": organization,
+        "logo": None,
+        "footer": ", ".join(
+            filter(
+                None,
+                [
+                    organization,
+                    labels["title"],
+                    labels["extract"].lower() if document["extract"] else "",
+                    f"{labels['version'].lower()} {version}" if version else "",
+                ],
+            )
+        ),
+    }
+    if client_settings and client_settings.logo:
+        try:
+            with client_settings.logo.open("rb") as f:
+                logo = f.read()
+            return render_pdf(
+                "soa.typ", {**payload, "logo": "logo"}, images={"logo": logo}
+            )
+        except Exception as e:
+            logger.warning("SoA rendered without the client logo", error=e)
+    return render_pdf("soa.typ", payload)
 
 
 class _ViewableObjects(list):
@@ -1394,6 +1430,11 @@ def get_optimized_object_data(queryset):
 
     return {
         "paths": path_results,
+        "enclave_ids": {
+            f.id
+            for f in folders.values()
+            if f.content_type == Folder.ContentType.ENCLAVE
+        },
     }
 
 
@@ -1737,7 +1778,15 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             try:
                 field = model._meta.get_field(part)
             except FieldDoesNotExist:
-                return None
+                # A reverse accessor ("validationflow_set") is not a field name.
+                field = next(
+                    (
+                        relation
+                        for relation in model._meta.related_objects
+                        if relation.get_accessor_name() == part
+                    ),
+                    None,
+                )
             model = getattr(field, "related_model", None)
         return model
 
@@ -1823,8 +1872,10 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             role__permissions__codename=perm_codename,
             is_recursive=True,
         )
-        can_user_view_all = view_all_role_assignments.exists()
-        return can_user_view_all
+        return (
+            view_all_role_assignments.exists()
+            and respondent_hidden_rows(user, model) is None
+        )
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.
@@ -2356,7 +2407,13 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             for fid in RoleAssignment.get_viewable_object_ids(request.user, Folder)
         }
 
+        viewable = ViewableFilter(request.user)
+
         def is_visible(obj):
+            # Sharing the folder is not enough: the role may not read this model.
+            # Deleting a whole domain still names all it destroys.
+            if not isinstance(instance, Folder) and not viewable.allows(obj):
+                return False
             folder = Folder.get_folder(obj)
             if folder is None:
                 return True
@@ -5250,6 +5307,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                 "ref_id",
                 "assets",
                 "threats",
+                "qualifications",
                 "name",
                 "description",
                 "existing_applied_controls",
@@ -5289,11 +5347,15 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                     [t.ref_id or t.name for t in viewable(scenario.threats.all())]
                 )
                 assets = ",".join([t.name for t in viewable(scenario.assets.all())])
+                qualifications = ",".join(
+                    [str(q) for q in viewable(scenario.qualifications.all())]
+                )
 
                 row = [
                     scenario.ref_id,
                     assets,
                     threats,
+                    qualifications,
                     scenario.name,
                     scenario.description,
                     existing_controls,
@@ -5348,6 +5410,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "ref_id",
             "assets",
             "threats",
+            "qualifications",
             "name",
             "description",
             "existing_applied_controls",
@@ -5375,6 +5438,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             "existing_applied_controls",
             "threats",
             "assets",
+            "qualifications",
         ).order_by("ref_id")
 
         for scenario in viewable(scenarios):
@@ -5393,11 +5457,16 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             assets = ", ".join(
                 escape_excel_formula(t.name) for t in viewable(scenario.assets.all())
             )
+            qualifications = ", ".join(
+                escape_excel_formula(str(q))
+                for q in viewable(scenario.qualifications.all())
+            )
 
             entry = {
                 "ref_id": escape_excel_formula(scenario.ref_id),
                 "assets": assets,
                 "threats": threats,
+                "qualifications": qualifications,
                 "name": escape_excel_formula(scenario.name),
                 "description": escape_excel_formula(scenario.description),
                 "existing_applied_controls": existing_controls,
@@ -5692,6 +5761,9 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
             target_models = [RiskAssessment]
             if risk_assessment.risk_scenarios.exists():
                 target_models.append(RiskScenario)
+                check_folder_view_permission(
+                    request.user, risk_assessment.folder, RiskScenario
+                )
             check_folder_add_permission(request.user, folder, *target_models)
 
             duplicate_risk_assessment = RiskAssessment.objects.create(
@@ -5741,6 +5813,7 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
                         duplicate_scenario,
                         duplicate_risk_assessment.folder,
                         field,
+                        request.user,
                     )
 
                 if duplicate_risk_assessment.folder in [risk_assessment.folder] + [
@@ -7664,7 +7737,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         )
         if data["duplicate_evidences"]:
             duplicate_related_objects(
-                applied_control, duplicate_applied_control, new_folder, "evidences"
+                applied_control,
+                duplicate_applied_control,
+                new_folder,
+                "evidences",
+                request.user,
             )
             duplicate_applied_control.save()
 
@@ -7695,6 +7772,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
             request.user, AppliedControl
         )
+        viewable = ViewableFilter(request.user)
         csf_functions_map = dict()
         categories = [{"name": "--"}]
         for i, option in enumerate(ReferenceControl.CSF_FUNCTION, 1):
@@ -7721,7 +7799,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             indexes[ac_key] = idx_cnt
             idx_cnt += 1
             # attached requirement_assessments
-            for req in RequirementAssessment.objects.filter(applied_controls__id=ac.id):
+            for req in viewable(
+                RequirementAssessment.objects.filter(applied_controls__id=ac.id)
+            ):
+                if not viewable.allows(req.compliance_assessment):
+                    continue
                 req_key = f"req-{req.id}"
                 if req_key not in indexes:
                     # Add RequirementAssessment node only if it doesn't exist
@@ -7754,7 +7836,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 links.append({"source": indexes[audit_key], "target": indexes[req_key]})
                 links.append({"source": indexes[ac_key], "target": indexes[req_key]})
 
-            for sc in RiskScenario.objects.filter(applied_controls__id=ac.id):
+            for sc in viewable(RiskScenario.objects.filter(applied_controls__id=ac.id)):
+                if not viewable.allows(sc.risk_assessment):
+                    continue
                 sc_key = f"sc-{sc.id}"
                 if sc_key not in indexes:
                     nodes.append(
@@ -9854,17 +9938,75 @@ class ActorViewSet(BaseModelViewSet):
         return queryset.order_by("type_rank", "display_name")
 
 
+class TeamFilter(GenericFilterSet):
+    user_groups = df.ModelMultipleChoiceFilter(
+        queryset=UserGroup.objects.all(), method="filter_readable_groups"
+    )
+    filter_readable_groups = UserFilter.filter_readable_groups
+    exclude_user_groups = df.UUIDFilter(method="filter_exclude_user_groups")
+    editable = df.BooleanFilter(method="filter_editable")
+
+    def filter_exclude_user_groups(self, queryset, name, value):
+        # Honoured for a group the caller can read only, as on users: otherwise
+        # it would tell which teams a hidden group is assigned to.
+        if (
+            value
+            and self.request
+            and RoleAssignment.is_object_readable(self.request.user, UserGroup, value)
+        ):
+            queryset = queryset.exclude(user_groups__id=value)
+        return queryset
+
+    def filter_editable(self, queryset, name, value):
+        if not value or self.request is None:
+            return queryset
+        return queryset.filter(
+            id__in=RoleAssignment.get_changeable_object_ids(self.request.user, Team)
+        )
+
+    class Meta:
+        model = Team
+        fields = ["name", "folder", "user_groups"]
+
+
 class TeamViewSet(BaseModelViewSet):
     model = Team
-    filterset_fields = ["name", "folder"]
+    filterset_class = TeamFilter
 
     def get_queryset(self):
+        viewable_user_group_ids = RoleAssignment.get_viewable_object_ids(
+            self.request.user, UserGroup
+        )
         return (
             super()
             .get_queryset()
             .select_related("folder", "leader")
-            .prefetch_related("members", "deputies")
+            .prefetch_related(
+                "members",
+                "deputies",
+                Prefetch(
+                    "user_groups",
+                    queryset=UserGroup.objects.filter(
+                        id__in=viewable_user_group_ids
+                    ).select_related("folder"),
+                ),
+            )
         )
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            # Save the row as it is under the lock, not as the request loaded
+            # it: that copy would write back a leader replaced since.
+            team = (
+                Team.objects.select_for_update()
+                .filter(pk=serializer.instance.pk)
+                .first()
+            )
+            if team is None:
+                raise NotFound()
+            serializer.instance = team
+            serializer.enforce_group_rights(serializer.validated_data)
+            return super().perform_update(serializer)
 
 
 class UserViewSet(BaseModelViewSet):
@@ -10039,6 +10181,14 @@ class UserViewSet(BaseModelViewSet):
             "idp_groups",
             "authenticator_set",
         )
+
+    def _get_optimized_object_data(self, queryset):
+        optimized_data = super()._get_optimized_object_data(queryset)
+        # UserReadSerializer.team_user_groups, for the page rather than per row.
+        optimized_data["team_user_groups"] = team_user_groups_by_user(
+            self.request, queryset
+        )
+        return optimized_data
 
     # Fields whose change on a direct administrator could end in a zero-admin
     # lockout: group membership (stripping BI-UG-ADM) and the lifecycle fields
@@ -10337,26 +10487,87 @@ class UserGroupViewSet(BaseModelViewSet):
 
     MEMBER_BATCH_LIMIT = BATCH_SIZE_LIMIT
 
-    def _member_ids(self, request) -> list[str]:
-        ids = request.data.get("users")
+    def _ids(self, request, field: str) -> list[str]:
+        ids = request.data.get(field)
         if isinstance(ids, str):
             ids = [i for i in ids.split(",") if i]
         ids = [i for i in (ids or []) if i]
-        if not ids:
-            raise DRFValidationError({"users": ["This field is required."]})
         if len(ids) > self.MEMBER_BATCH_LIMIT:
             raise DRFValidationError(
-                {"users": [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
+                {field: [f"Too many ids (max {self.MEMBER_BATCH_LIMIT})"]}
             )
         return ids
 
+    def _member_ids(self, request) -> tuple[list[str], list[str]]:
+        """The users and the teams the request names: at least one of either."""
+        user_ids, team_ids = self._ids(request, "users"), self._ids(request, "teams")
+        if not user_ids and not team_ids:
+            raise DRFValidationError({"users": ["This field is required."]})
+        return user_ids, team_ids
+
+    @staticmethod
+    def _teams(request, team_ids: list[str], reachable) -> list[Team]:
+        """The teams the request names, every one of which the requester must
+        reach (`reachable`: the IAM lookup giving the team ids they may). Locked
+        for the caller's transaction: see TeamViewSet.perform_update."""
+        if not team_ids:
+            return []
+        teams = list(
+            Team.objects.select_for_update().filter(
+                pk__in=team_ids, id__in=reachable(request.user, Team)
+            )
+        )
+        if {str(team.pk) for team in teams} != {str(i).lower() for i in team_ids}:
+            raise PermissionDenied({"error": "missingPermissionOnTeam"})
+        return teams
+
+    def _assign_to_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Assign the group to the teams, through the team's own write
+        serializer rather than its M2M: the team form's rules apply as they are
+        (the administrator group, PRO license seats), and so does its right. A
+        team's groups decide who may change its people, so assigning one is an
+        edit of the team, not just of the group."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_changeable_object_ids)
+        if not teams:
+            return teams
+        serializer_class = SerializerFactory(
+            self.serializers_module, MODULE_PATHS.get("serializers", [])
+        ).get_serializer(Team.__name__, "update")
+        for team in teams:
+            if not team.user_groups.filter(pk=group.pk).exists():
+                serializer_class(
+                    team, context=self.get_serializer_context()
+                ).assign_user_group(group)
+        return teams
+
+    def _take_off_teams(self, request, group, team_ids: list[str]) -> list[Team]:
+        """Take the group off the teams. Only needs to see them: this is the
+        group's manager withdrawing what the group gives, as for a user. The
+        team form asks nothing more of a removal than change_usergroup on the
+        group, which this action already requires."""
+        teams = self._teams(request, team_ids, RoleAssignment.get_viewable_object_ids)
+        for team in teams:
+            team.user_groups.remove(group)
+        return teams
+
+    @staticmethod
+    def _error_response(exc) -> Response:
+        """A refusal of the teams part, which may come from the team serializer,
+        in this endpoint's own `{"error": key}` shape: the one its callers show."""
+        detail = exc.detail
+        while isinstance(detail, (dict, list)) and detail:
+            detail = next(iter(detail.values() if isinstance(detail, dict) else detail))
+        return Response({"error": str(detail)}, status=exc.status_code)
+
     @action(detail=True, methods=["post"], url_path="add-members")
     def add_members(self, request, pk=None):
-        """Add users to this group. Only the M2M through-rows are written — no User
-        attribute is touched — so membership management is granted without leaking
-        change_user. Authorized on the group's folder (see permission_overrides)."""
+        """Add users to this group, and assign it to teams. For users only the
+        M2M through-rows are written — no User attribute is touched — so
+        membership management is granted without leaking change_user.
+        Authorized on the group's folder (see permission_overrides)."""
         group = self.get_object()
-        users = User.objects.filter(pk__in=self._member_ids(request))
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
         # Same rule as UserWriteSerializer._enforce_third_party_rules: a third
         # party holds rights through respondent groups only.
         if (
@@ -10367,79 +10578,81 @@ class UserGroupViewSet(BaseModelViewSet):
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        group.user_set.add(*users)
+        try:
+            with transaction.atomic():
+                teams = self._assign_to_teams(request, group, team_ids)
+                group.user_set.add(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
         logger.info(
             "users added to user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
-    def _blocks_domain_admin_self_removal(self, actor, group, ids) -> bool:
+    def _blocks_domain_admin_self_removal(self, actor, group, ids, team_ids=()) -> bool:
         """A user may not strip their own domain-admin entitlement by removing
-        themselves from a group that grants Domain Manager (BI-RL-DMA) — that would
-        be a self-lockout. Exempt when the actor still administers the domain from a
+        themselves from a group that grants Domain Manager (BI-RL-DMA), or by
+        taking it off every team they hold it through — that would be a
+        self-lockout. Exempt when the actor still administers the domain from a
         higher level (a global admin, or a parent-domain manager); removal by anyone
         else is unaffected."""
-        if str(actor.pk) not in {str(i) for i in ids}:
-            return False  # not removing self
-        grants_domain_admin = RoleAssignment.objects.filter(
-            user_group=group, role__name="BI-RL-DMA"
-        ).exists()
-        if not grants_domain_admin:
-            return False
-        # is_access_allowed walks up from the PARENT folder, so a match means the
-        # actor holds group-management rights at a strictly higher level (global or
-        # parent domain) — never via this group's own scope.
-        parent = group.folder.parent_folder
-        if parent is not None and RoleAssignment.is_access_allowed(
-            actor,
-            Permission.objects.get(codename="change_usergroup"),
-            parent,
-        ):
-            return False
-        return True
+        removes_self = str(actor.pk) in {str(i) for i in ids} or (
+            bool(team_ids) and holds_group_only_through(actor, group, team_ids)
+        )
+        return removes_self and makes_domain_manager(actor, group)
 
     @action(detail=True, methods=["post"], url_path="remove-members")
     def remove_members(self, request, pk=None):
-        """Remove users from this group (batch). Same authorization as add_members.
-        Protects the last direct BI-UG-ADM administrator, mirroring UserViewSet, so
-        membership management can never strip the lockout-proof admin anchor."""
+        """Remove users from this group, and take it off teams (batch). Same
+        authorization as add_members. Protects the last direct BI-UG-ADM
+        administrator, mirroring UserViewSet, so membership management can never
+        strip the lockout-proof admin anchor."""
         group = self.get_object()
-        ids = self._member_ids(request)
-        users = User.objects.filter(pk__in=ids)
+        user_ids, team_ids = self._member_ids(request)
+        users = User.objects.filter(pk__in=user_ids)
 
-        if group.name == "BI-UG-ADM":
+        try:
+            # One transaction, and both refusals below come before any write:
+            # users and teams are removed together or not at all.
             with transaction.atomic():
-                # Lock the admin group row so concurrent removals serialize; without
-                # it the last-admin check is a TOCTOU that can strip every admin.
-                UserGroup.objects.select_for_update().get(pk=group.pk)
-                direct_admin_count = User.objects.filter(
-                    user_groups__name="BI-UG-ADM"
-                ).count()
-                removing = group.user_set.filter(pk__in=ids).count()
-                if direct_admin_count - removing < 1:
+                if group.name == "BI-UG-ADM" and user_ids:
+                    # Lock the admin group row so concurrent removals serialize;
+                    # without it the last-admin check is a TOCTOU that can strip
+                    # every admin.
+                    UserGroup.objects.select_for_update().get(pk=group.pk)
+                    direct_admin_count = User.objects.filter(
+                        user_groups__name="BI-UG-ADM"
+                    ).count()
+                    removing = group.user_set.filter(pk__in=user_ids).count()
+                    if direct_admin_count - removing < 1:
+                        return Response(
+                            {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+                elif self._blocks_domain_admin_self_removal(
+                    request.user, group, user_ids, team_ids
+                ):
                     return Response(
-                        {"error": "attemptToRemoveOnlyAdminUserGroup"},
+                        {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
                         status=status.HTTP_403_FORBIDDEN,
                     )
+                teams = self._take_off_teams(request, group, team_ids)
                 group.user_set.remove(*users)
-        elif self._blocks_domain_admin_self_removal(request.user, group, ids):
-            return Response(
-                {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        else:
-            group.user_set.remove(*users)
+        except (PermissionDenied, DRFValidationError) as exc:
+            return self._error_response(exc)
 
         logger.info(
             "users removed from user group",
             user_group=group,
             users=list(users),
+            teams=teams,
             actor=request.user,
         )
-        return Response({"count": group.user_set.count()})
+        return Response({"count": group.user_set.count(), "teams": group.teams.count()})
 
 
 class IdPGroupViewSet(BaseModelViewSet):
@@ -11107,14 +11320,19 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         ]
         content_counts = folder_direct_content_counts() if with_counts else None
 
-        # Ancestors, so viewable folders aren't orphaned. In memory: against the DB
-        # this cost one query per folder per level.
-        needed_folders = set(viewable_objects)
-        for folder_id in viewable_objects:
-            current = parent_of.get(folder_id)
-            while current is not None and current not in needed_folders:
-                needed_folders.add(current)
-                current = parent_of.get(current)
+        # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
+        # In memory: against the DB this cost one query per folder per level.
+        root_folder = Folder.get_root_folder()
+        enclave_ids = {
+            f["id"]
+            for children in children_by_parent.values()
+            for f in children
+            if f["content_type"] == Folder.ContentType.ENCLAVE
+        }
+        needed_folders = folders_shown_in_tree(viewable_objects, parent_of, enclave_ids)
+        children_by_parent = children_by_shown_parent(
+            children_by_parent, parent_of, needed_folders, root_folder.id
+        )
 
         # Optional per-node writable annotation
         write_perm_codename = request.query_params.get("write_perm")
@@ -11128,8 +11346,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 )
             else:
                 writable_ids = set()
-
-        root_folder = Folder.get_root_folder()
 
         folders_list = []
         for folder in children_by_parent.get(root_folder.id, ()):
@@ -13653,6 +13869,8 @@ class EvidenceViewSet(BaseModelViewSet):
             "errors": 0,
         }
         results = []
+        # An evidence the user cannot see is neither named nor written to.
+        viewable_ids = RoleAssignment.get_viewable_object_ids(request.user, Evidence)
 
         for entry in manifest:
             field = entry.get("field")
@@ -13699,6 +13917,7 @@ class EvidenceViewSet(BaseModelViewSet):
             existing_dup = (
                 EvidenceRevision.objects.filter(
                     evidence__folder=folder,
+                    evidence__in=viewable_ids,
                     attachment_hash=file_hash,
                 )
                 .select_related("evidence")
@@ -13715,6 +13934,16 @@ class EvidenceViewSet(BaseModelViewSet):
 
             # Name-based conflict
             existing = Evidence.objects.filter(folder=folder, name=name).first()
+            if (
+                existing is not None
+                and strategy != self.BatchConflictStrategy.RENAME
+                and not viewable_ids.filter(id=existing.id).exists()
+            ):
+                result["outcome"] = "error"
+                result["error"] = "This name is already used in this folder"
+                summary["errors"] += 1
+                results.append(result)
+                continue
 
             if existing is None:
                 self._batch_create_evidence(
@@ -14727,7 +14956,11 @@ class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
         duplicate_objective.metrics.set(objective.metrics.all())
 
         return Response(
-            {"results": OrganisationObjectiveReadSerializer(duplicate_objective).data}
+            {
+                "results": self._mask_related_objects(
+                    OrganisationObjectiveReadSerializer(duplicate_objective)
+                )
+            }
         )
 
 
@@ -17507,10 +17740,93 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
+        client_settings = None
+        if apps.is_installed("enterprise_core"):
+            client_settings = apps.get_model(
+                "enterprise_core", "ClientSettings"
+            ).objects.first()
+        organization = client_settings.name if client_settings else ""
+
         export_format = request.query_params.get("export")
+        lang = request.user.preferences.get("lang") or "en"
+        include_controls = request.query_params.get("include_controls") != "false"
+        include_metadata = request.query_params.get("include_metadata") != "false"
+        extract = request.query_params.get("extract") == "true"
+        if export_format and (
+            request.query_params.get("include_descriptions") == "false"
+        ):
+            drop_soa_descriptions(tree, additional_controls)
+        # The audit's name is metadata too: without it, keep it out of the filename.
+        filename = "soa"
+        if extract:
+            filename = "soa_public_extract"
+        elif include_metadata:
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+        if extract and export_format not in ("pdf", "xlsx"):
+            return Response(
+                {"error": "The public extract is exported as PDF or XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if export_format == "pdf" or (extract and export_format == "xlsx"):
+            standard = get_referential_translation(_framework, "name", lang)
+            if extract:
+                # Published as is: only what the user typed, no audit metadata.
+                typed = {
+                    k: request.query_params.get(k, "").strip()[:500]
+                    for k in (
+                        "organization",
+                        "standard",
+                        "scope",
+                        "version",
+                        "certificate",
+                        "contact",
+                    )
+                }
+                # A cleared field stays out of the header; the intro still names the standard.
+                standard = typed["standard"] or standard
+                details = typed
+                # The logo is the configured client's: keep it only on that client's extract.
+                if typed["organization"] != organization:
+                    client_settings = None
+                organization = typed["organization"]
+            else:
+                details = {"organization": organization, "standard": standard}
+                if include_metadata:
+                    details |= {
+                        "audit": compliance_assessment.name,
+                        "perimeter": str(compliance_assessment.perimeter or ""),
+                        "version": compliance_assessment.version,
+                        "groups": ", ".join(sorted(effective_groups or [])),
+                        "risk_assessments": ", ".join(risk_assessment_names),
+                        "date": timezone.now()
+                        .astimezone(get_report_timezone())
+                        .strftime("%Y-%m-%d"),
+                    }
+            document = soa_document(
+                tree,
+                standard,
+                lang,
+                extract=extract,
+                include_controls=include_controls,
+                details=details,
+                additional_controls=additional_controls,
+            )
+            if export_format == "xlsx":
+                response = HttpResponse(
+                    soa_extract_xlsx(document),
+                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            else:
+                response = HttpResponse(
+                    render_soa_pdf(document, organization, client_settings),
+                    content_type="application/pdf",
+                )
+            response["Content-Disposition"] = (
+                f'attachment; filename="{filename}.{export_format}"'
+            )
+            return response
+
         if export_format in ("xlsx", "csv", "md"):
-            lang = request.user.preferences.get("lang") or "en"
-            include_controls = request.query_params.get("include_controls") != "false"
             rows = soa_rows(tree, lang, include_controls)
             # Same second table as the page. CSV holds one table, so it has rows only.
             sections = {}
@@ -17518,21 +17834,19 @@ class ComplianceAssessmentViewSet(
                 sections[soa_labels(lang)["additional"]] = soa_additional_rows(
                     additional_controls, lang
                 )
-            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
             if export_format == "md":
+                title = "Statement of Applicability"
+                metadata = {"Framework": _framework.name}
+                if include_metadata:
+                    title += f": {compliance_assessment.name}"
+                    metadata |= {
+                        "Implementation groups": ", ".join(
+                            sorted(effective_groups or [])
+                        ),
+                        "Risk assessments": ", ".join(risk_assessment_names),
+                    }
                 response = HttpResponse(
-                    soa_markdown(
-                        rows,
-                        f"Statement of Applicability: {compliance_assessment.name}",
-                        {
-                            "Framework": _framework.name,
-                            "Implementation groups": ", ".join(
-                                sorted(effective_groups or [])
-                            ),
-                            "Risk assessments": ", ".join(risk_assessment_names),
-                        },
-                        sections,
-                    ),
+                    soa_markdown(rows, title, metadata, sections),
                     content_type="text/markdown; charset=utf-8",
                 )
                 response["Content-Disposition"] = (
@@ -17571,9 +17885,11 @@ class ComplianceAssessmentViewSet(
                 "tree": tree,
                 "additional_controls": additional_controls,
                 "metadata": {
+                    "organization": organization,
                     "compliance_assessment": {
                         "id": str(compliance_assessment.id),
                         "name": compliance_assessment.name,
+                        "version": compliance_assessment.version,
                         "status": compliance_assessment.status,
                         "perimeter": str(compliance_assessment.perimeter)
                         if compliance_assessment.perimeter
@@ -24703,6 +25019,7 @@ def entitled_quick_form_publications(user):
         QuickFormPublication.objects.filter(enabled=True)
         .filter(
             Q(audience_groups__in=user.user_groups.all())
+            | Q(audience_groups__in=Team.inherited_user_groups(user))
             | Q(audience_groups__isnull=True)
         )
         .select_related("quick_form", "folder", "submission_folder")
