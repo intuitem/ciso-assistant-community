@@ -120,6 +120,12 @@
 		search ? [...search.matches].filter((id) => countedIds.has(id)).length : 0
 	);
 
+	// The row Tab lands on: the focused one while visible, else the first, so collapsing
+	// or searching never leaves the tree without a tab stop.
+	const tabStopId = $derived(
+		rows.some((row) => row.id === activeId) ? activeId : (rows[0]?.id ?? null)
+	);
+
 	const isOpen = (node: DomainTreeNode) => Boolean(search) || expanded.has(node.id);
 
 	function toggle(node: DomainTreeNode) {
@@ -279,7 +285,7 @@
 							aria-expanded={hasChildren ? open : undefined}
 							data-node-id={node.id}
 							data-testid="domain-tree-row"
-							tabindex={(activeId ?? rows[0]?.id) === node.id ? 0 : -1}
+							tabindex={tabStopId === node.id ? 0 : -1}
 							onfocus={() => (activeId = node.id)}
 							onkeydown={(event) => onRowKeydown(event, node, index)}
 							class="group hover:bg-surface-200-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-500"
@@ -398,9 +404,10 @@
 		</table>
 	</div>
 
-	{#if !loading && rows.length === 0}
+	<!-- A failed refresh keeps the previous rows on screen, so it must say so on its own. -->
+	{#if loadFailed || (!loading && rows.length === 0)}
 		<div class="py-8 text-center text-sm text-surface-500" data-testid="table-empty">
-			{#if loadFailed && !root}
+			{#if loadFailed}
 				<p>{m.errorLoadingData()}</p>
 				<button
 					type="button"

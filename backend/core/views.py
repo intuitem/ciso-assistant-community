@@ -971,8 +971,12 @@ class GenericFilterSet(df.FilterSet):
     genericcollection = UUIDInFilter(method="filter_genericcollection")
     # What lives in the domains asked for or anywhere below them. Its own parameter,
     # so it combines with the `folder` filter, which keeps matching one domain exactly.
+    # Only domains the requester can view: a hidden one is rejected like an unknown
+    # one, so the filter never confirms what sits below it. A lambda because the
+    # helper is defined further down this module.
     folder_subtree = df.ModelMultipleChoiceFilter(
-        queryset=Folder.objects.all(), method="filter_folder_subtree"
+        queryset=lambda request: request_viewable_folders(request),
+        method="filter_folder_subtree",
     )
     # The filter whose field says where a row lives.
     SUBTREE_FILTER = "folder"

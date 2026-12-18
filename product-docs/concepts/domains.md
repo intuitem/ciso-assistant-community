@@ -27,7 +27,7 @@ The domain list has a **List / Tree** switch. The tree shows each domain under i
 
 A parent domain you cannot read is shown greyed, by name only, so the domains you can read stay in their place.
 
-A domain's own page lists its direct sub-domains in the **Domains** tab. Tick **Include sub-domains** to make every tab list the objects of the whole sub-tree instead of the domain alone; a **Domain** column then tells where each object lives.
+A domain's own page lists its direct sub-domains in the **Domains** tab. Tick **Include sub-domains** to make every object tab list the objects of the whole sub-tree instead of the domain alone; a **Domain** column then tells where each object lives. The **Users** tab is not affected.
 
 ## Organisational-only domains — the "Create IAM groups" flag
 

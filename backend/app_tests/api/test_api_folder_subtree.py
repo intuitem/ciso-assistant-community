@@ -5,9 +5,12 @@ exactly, so the two combine.
 """
 
 import pytest
+from django.contrib.auth.models import Permission
+from knox.models import AuthToken
+from rest_framework.test import APIClient
 
 from core.models import Asset, Evidence
-from iam.models import Folder
+from iam.models import Folder, Role, RoleAssignment, User
 
 
 @pytest.fixture
@@ -87,3 +90,29 @@ class TestFolderSubtree:
         assert names(parent_folder=str(tree["plant"].id)) == ["Line 1"]
         assert names(folder_subtree=str(tree["plant"].id)) == ["Cell A", "Line 1"]
         assert names(folder_subtree=str(tree["cell"].id)) == []
+
+    def test_a_hidden_domain_is_rejected_like_an_unknown_one(self, tree):
+        for key, folder in tree.items():
+            Asset.objects.create(name=f"in {key}", folder=folder)
+        role = Role.objects.create(name="subtree assets only")
+        role.permissions.set(
+            Permission.objects.filter(codename__in=["view_folder", "view_asset"])
+        )
+        user = User.objects.create_user("subtree-reader@tests.com")
+        RoleAssignment.objects.create(
+            user=user, role=role, folder=tree["root"], is_recursive=True
+        ).perimeter_folders.add(tree["line"])
+        client = APIClient()
+        _, token = AuthToken.objects.create(user=user)
+        client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+
+        assert _names(client, "/api/assets/", folder_subtree=str(tree["line"].id)) == [
+            "in cell",
+            "in line",
+        ]
+        # Plant holds what they can read, but confirming that would place Line 1 under it.
+        for hidden in ("plant", "root"):
+            response = client.get(
+                "/api/assets/", {"folder_subtree": str(tree[hidden].id)}
+            )
+            assert response.status_code == 400
