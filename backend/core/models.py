@@ -4765,6 +4765,13 @@ class QuickForm(ReferentialObjectMixin, I18nObjectMixin):
             "an accepted review is needed before anything is written."
         ),
     )
+    # Instance-owned: disabling a form removes it from the assessment menus
+    # without unloading the library that carries it.
+    enabled = models.BooleanField(
+        default=True,
+        verbose_name=_("Enabled"),
+        help_text=_("Offer this form when assessing an object or publishing it."),
+    )
     ref_id_prefix = models.CharField(
         max_length=8,
         blank=True,
