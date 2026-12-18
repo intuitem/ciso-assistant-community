@@ -19,6 +19,7 @@ from core.serializer_fields import (
     PathField,
 )
 from core.constants import LEGACY_TTP_LIBRARIES
+from core.helpers import hide_folders_beyond_enclaves
 from core.utils import (
     get_global_currency,
     is_third_party_respondent_group,
@@ -353,12 +354,27 @@ class BaseModelSerializer(serializers.ModelSerializer):
         optimized_data = self.context.get("optimized_data")
         if optimized_data:
             # Use the pre-calculated path data if available
-            return optimized_data.get("paths", {}).get(obj.id, [])
-
-        # Fallback for single object serialization (e.g., retrieve endpoint)
-        # We manually serialize the folder objects to match the new optimized output
-        folders = obj.get_folder_full_path()
-        return [{"id": f.id, "name": f.name} for f in folders]
+            path = optimized_data.get("paths", {}).get(obj.id, [])
+            enclave_ids = optimized_data.get("enclave_ids", set())
+        else:
+            # Fallback for single object serialization (e.g., retrieve endpoint)
+            # We manually serialize the folder objects to match the new optimized output
+            folders = obj.get_folder_full_path()
+            path = [{"id": f.id, "name": f.name} for f in folders]
+            enclave_ids = {
+                f.id for f in folders if f.content_type == Folder.ContentType.ENCLAVE
+            }
+        below_enclave = (
+            isinstance(obj, Folder)
+            and obj.content_type == Folder.ContentType.ENCLAVE
+            and obj.id not in {entry["id"] for entry in path}
+        )
+        return hide_folders_beyond_enclaves(
+            path,
+            enclave_ids,
+            lambda: set(self._viewable_ids(Folder)),
+            below_enclave=below_enclave,
+        )
 
     class Meta:
         model: models.Model
