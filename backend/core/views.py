@@ -16383,6 +16383,10 @@ class ComplianceAssessmentViewSet(
             Status = RequirementAssignment.Status
             linked = "requirement_assessments"
             assignments = audit.requirement_assignments
+            if audit_reader_role(request.user, audit) == "respondent":
+                assignments = assignments.filter(
+                    actor__in=Actor.get_all_for_user(request.user)
+                )
             unsent = set(
                 assignments.filter(status=Status.DRAFT).values_list(linked, flat=True)
             ) - set(
