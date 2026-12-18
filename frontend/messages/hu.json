@@ -3811,7 +3811,7 @@
 	"useThisPreset": "Ennek a sablonnak a használata",
 	"defaultPortal": "Alapértelmezett portál",
 	"audience": "Célközönség (felhasználói csoportok)",
-	"audienceHelp": "Hagyja üresen, ha a portált mindenkinek meg szeretné jeleníteni.",
+	"audienceHelp": "Hagyja üresen, ha a portált minden bejelentkezett felhasználónak meg szeretné jeleníteni.",
 	"respondentMode": "Válaszadói mód",
 	"useOrganizationDefault": "Szervezeti alapértelmezés használata",
 	"workspaceSettings": "Munkaterület és felület",
