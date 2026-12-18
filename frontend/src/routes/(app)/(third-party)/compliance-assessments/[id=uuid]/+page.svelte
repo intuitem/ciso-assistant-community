@@ -24,7 +24,7 @@
 	import type { WeakestLinkResult } from './weakest-link';
 
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
-	import AuditTrailButton from '#lib/components/AuditTrail/AuditTrailButton.svelte';
+	import AuditTrailButton from '#enterprise/lib/components/AuditTrail/AuditTrailButton.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import ExportModal, {
 		type ExportFormat,

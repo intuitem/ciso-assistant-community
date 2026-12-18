@@ -4,9 +4,11 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
+import { enterprise } from './plugins/vite/enterprise.ts';
 
 export default defineConfig({
 	plugins: [
+		enterprise(),
 		paraglideVitePlugin({
 			project: './project.inlang',
 			outdir: './src/paraglide',

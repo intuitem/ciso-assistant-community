@@ -2,6 +2,8 @@
 	import { getRequirementTitle } from '#lib/utils/helpers.js';
 	import { getOptions } from '#lib/utils/crud.js';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
+	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	interface Props {
 		ref_id: string;
@@ -64,21 +66,35 @@
 	let classesShowInfoText = $derived((show: boolean) => (show ? 'text-primary-500' : ''));
 </script>
 
+{#snippet requirementText()}
+	<div class="max-w-[80ch]">
+		{#if title || description}
+			{#if title}
+				<span style="font-weight: 600;">{title}</span>
+			{/if}
+			{#if description}
+				<MarkdownRenderer content={description} />
+			{/if}
+		{:else if node?.questions && Object.keys(node.questions).length > 0}
+			<!-- This displays the first question's text -->
+			{Object.entries(node?.questions)[0][1].text}
+		{/if}
+	</div>
+{/snippet}
+
 <div>
 	<div class="whitespace-pre-line" style="font-weight: 300;">
-		<div class="max-w-[80ch]">
-			{#if title || description}
-				{#if title}
-					<span style="font-weight: 600;">{title}</span>
-				{/if}
-				{#if description}
-					<MarkdownRenderer content={description} />
-				{/if}
-			{:else if node?.questions && Object.keys(node.questions).length > 0}
-				<!-- This displays the first question's text -->
-				{Object.entries(node?.questions)[0][1].text}
-			{/if}
-		</div>
+		{#if IS_ENTERPRISE && node.assessable}
+			<Anchor
+				href={`/frameworks/inspect-requirement/${rest.id}`}
+				label={title}
+				class="text-primary-500 hover:text-primary-700"
+			>
+				{@render requirementText()}
+			</Anchor>
+		{:else}
+			{@render requirementText()}
+		{/if}
 	</div>
 	{#if (threats && threats.length > 0) || (reference_controls && reference_controls.length > 0)}
 		<div

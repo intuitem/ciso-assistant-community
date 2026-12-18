@@ -1,4 +1,4 @@
-import { ClientSettingsSchema } from '#lib/utils/client-settings.js';
+import { ClientSettingsSchema } from '#enterprise/lib/utils/client-settings.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
 import * as m from '#paraglide/messages.js';

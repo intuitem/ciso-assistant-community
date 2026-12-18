@@ -3,7 +3,7 @@
 	import SuperForm from '#lib/components/Forms/Form.svelte';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import HiddenInput from '#lib/components/Forms/HiddenInput.svelte';
-	import { ClientSettingsSchema } from '#lib/utils/client-settings.js';
+	import { ClientSettingsSchema } from '#enterprise/lib/utils/client-settings.js';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import FileInput from '#lib/components/Forms/FileInput.svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';

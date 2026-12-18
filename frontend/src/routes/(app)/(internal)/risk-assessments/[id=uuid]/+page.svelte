@@ -18,7 +18,7 @@
 	} from '#lib/utils/scenarioSelection.js';
 	import type { RiskMatrixJsonDefinition, RiskScenario } from '#lib/utils/types.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
-	import AuditTrailButton from '#lib/components/AuditTrail/AuditTrailButton.svelte';
+	import AuditTrailButton from '#enterprise/lib/components/AuditTrail/AuditTrailButton.svelte';
 	import RiskScenarioItem from '#lib/components/RiskMatrix/RiskScenarioItem.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';

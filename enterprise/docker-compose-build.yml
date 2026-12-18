@@ -86,11 +86,11 @@ services:
       - /tmp:rw,noexec,nosuid,nodev
     build:
       context: ../frontend
-      dockerfile: ../enterprise/frontend/Dockerfile
       additional_contexts:
-        enterprise_frontend: ./frontend
+        enterprise_frontend: ./frontend/src
       # DHI via the GHCR mirror; see frontend/Dockerfile for why not dhi.io
       args:
+        IS_ENTERPRISE: "true"
         NODE_BUILD_IMAGE: ${NODE_BUILD_IMAGE:-ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:26-dev}
         NODE_RUNTIME_IMAGE: ${NODE_RUNTIME_IMAGE:-ghcr.io/intuitem/ciso-assistant-community/mirror/dhi-node:26}
     depends_on:

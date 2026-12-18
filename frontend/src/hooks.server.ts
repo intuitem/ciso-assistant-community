@@ -204,6 +204,8 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 	// this each unmatched path costs two backend round-trips. route.id is set by now.
 	if (!event.route.id) {
 		event.locals.featureFlags = loadFeatureFlags();
+		// The root layout still runs for the 404 page, and the enterprise edition calls this there.
+		event.locals.getUser = async () => null;
 		// %lang% is an unescaped HTML attribute and LOCALE is not httpOnly, so the
 		// cookie must be validated here the way paraglide would on the normal path.
 		const locale = toLocale(event.cookies.get('LOCALE')) ?? DEFAULT_LANGUAGE;

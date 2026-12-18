@@ -2,7 +2,15 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"sourceMap": true,
-		"strict": true
+		"strict": true,
+		"paths": {
+			"#enterprise/*.js": ["../enterprise/frontend/src/*.ts"],
+			"#enterprise/*": ["../enterprise/frontend/src/*"],
+			"#lib/*.js": ["./src/lib/*.ts"],
+			"#lib/*": ["./src/lib/*"],
+			"#paraglide/*": ["./src/paraglide/*"]
+		},
+		"rootDirs": [".", "./.svelte-kit/types", "../enterprise/frontend"]
 	},
 	"exclude": [
 		"node_modules/**",

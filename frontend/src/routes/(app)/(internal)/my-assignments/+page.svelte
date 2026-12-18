@@ -6,6 +6,7 @@
 	import ActivityTracker from '#lib/components/DataViz/ActivityTracker.svelte';
 	import LoadingSpinner from '#lib/components/utils/LoadingSpinner.svelte';
 	import { listViewFields } from '#lib/utils/table.js';
+	import ActorFilter from '#enterprise/lib/components/MyAssignments/ActorFilter.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -24,18 +25,32 @@
 	}
 
 	let actorIds = $derived(data.actorIds || []);
+	let approverUserIds = $derived(data.approverUserIds || []);
 	let ownerParams = $derived(buildMultiParam('owner', actorIds));
 	let ownersParams = $derived(buildMultiParam('owners', actorIds));
 	let authorsParams = $derived(buildMultiParam('authors', actorIds));
 	let assignedToParams = $derived(buildMultiParam('assigned_to', actorIds));
+	let approverParams = $derived(buildMultiParam('approver', approverUserIds));
 
 	function toggleTeamAssignments() {
-		goto(`/my-assignments?include_teams=${!data.includeTeams}`, { refreshAll: true });
+		const params = new URLSearchParams();
+		params.set('include_teams', (!data.includeTeams).toString());
+		data.filterActorIds.forEach((id) => params.append('actor', id));
+		goto(`/my-assignments?${params.toString()}`, { refreshAll: true });
 	}
 </script>
 
 <div class="flex items-center justify-between p-2 mb-2">
-	<h2 class="text-xl font-semibold">{m.myAssignments()}</h2>
+	<div class="flex flex-col gap-2">
+		<h2 class="text-xl font-semibold">
+			{m.myAssignments()}
+			{#if data.filterActorLabels.length > 0}
+				<span class="text-base font-normal text-surface-600-400">
+					- {data.filterActorLabels.join(', ')}
+				</span>
+			{/if}
+		</h2>
+	</div>
 	<div class="flex gap-2">
 		<button
 			type="button"
@@ -56,45 +71,49 @@
 	</div>
 </div>
 
+<ActorFilter {data} />
+
 {#await data.stream.counts}
 	<div class="flex items-center justify-center p-8">
 		<LoadingSpinner />
 	</div>
 {:then counts}
 	<div class="grid grid-cols-12 gap-4 p-2">
-		<div
-			class="col-span-7 bg-linear-to-br from-pink-200 to-pink-50 dark:from-pink-900/80 dark:to-pink-900/10 p-2 rounded"
-		>
-			<div class="font-bold mb-2">
-				<i class="fa-solid fa-fire-extinguisher mr-2"></i>{m.appliedControls()}
-				{#if counts.appliedControls > 0}
-					<span class="badge preset-tonal-surface ml-2">{counts.appliedControls}</span>
-				{/if}
+		{#if showEmptySections || counts.appliedControls > 0}
+			<div
+				class="col-span-7 bg-linear-to-br from-pink-200 to-pink-50 dark:from-pink-950/40 dark:to-pink-950/10 p-2 rounded"
+			>
+				<div class="font-bold mb-2">
+					<i class="fa-solid fa-fire-extinguisher mr-2"></i>{m.appliedControls()}
+					{#if counts.appliedControls > 0}
+						<span class="badge preset-tonal-surface ml-2">{counts.appliedControls}</span>
+					{/if}
+				</div>
+				<ModelTable
+					source={{
+						head: {
+							ref_id: 'ref_id',
+							name: 'name',
+							status: 'status',
+							priority: 'priority',
+							eta: 'eta',
+							folder: 'folder'
+						},
+						body: [],
+						filters: APPLIED_CONTROL_FILTERS
+					}}
+					URLModel="applied-controls"
+					fields={['ref_id', 'name', 'status', 'priority', 'eta', 'folder']}
+					baseEndpoint="/applied-controls?{ownerParams}"
+				/>
 			</div>
-			<ModelTable
-				source={{
-					head: {
-						ref_id: 'ref_id',
-						name: 'name',
-						status: 'status',
-						priority: 'priority',
-						eta: 'eta',
-						folder: 'folder'
-					},
-					body: [],
-					filters: APPLIED_CONTROL_FILTERS
-				}}
-				URLModel="applied-controls"
-				fields={['ref_id', 'name', 'status', 'priority', 'eta', 'folder']}
-				baseEndpoint="/applied-controls?{ownerParams}"
-			/>
-		</div>
-		<div class="col-span-5 p-2 flex items-center justify-center">
-			<ActivityTracker metrics={data.data.metrics} />
-		</div>
+			<div class="col-span-5 p-2 flex items-center justify-center">
+				<ActivityTracker metrics={data.data.metrics} />
+			</div>
+		{/if}
 		{#if showEmptySections || counts.tasks > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-900/40 dark:to-violet-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-950/40 dark:to-violet-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-note-sticky mr-2"></i>{m.tasks()}
@@ -121,7 +140,7 @@
 		{/if}
 		{#if showEmptySections || counts.complianceAssessments > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-900/40 dark:to-blue-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-950/40 dark:to-blue-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-certificate mr-2"></i>{m.complianceAssessments()}
@@ -149,7 +168,7 @@
 		{/if}
 		{#if showEmptySections || counts.riskAssessments > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-900/40 dark:to-blue-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-950/40 dark:to-blue-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-magnifying-glass-chart mr-2"></i>{m.riskAssessments()}
@@ -176,7 +195,7 @@
 		{/if}
 		{#if showEmptySections || counts.riskScenarios > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-900/40 dark:to-violet-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-950/40 dark:to-violet-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-clone mr-2"></i>{m.riskScenarios()}
@@ -204,7 +223,7 @@
 		{/if}
 		{#if showEmptySections || counts.incidents > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-900/40 dark:to-violet-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-950/40 dark:to-violet-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-bug mr-2"></i>{m.incidents()}
@@ -232,7 +251,7 @@
 		{/if}
 		{#if showEmptySections || counts.securityExceptions > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-900/40 dark:to-blue-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-950/40 dark:to-blue-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-circle-exclamation mr-2"></i>{m.securityExceptions()}
@@ -260,7 +279,7 @@
 		{/if}
 		{#if showEmptySections || counts.findingsAssessments > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-900/40 dark:to-blue-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-blue-200 to-blue-50 dark:from-blue-950/40 dark:to-blue-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-clipboard-list mr-2"></i>{m.findingsAssessments()}
@@ -285,9 +304,9 @@
 				/>
 			</div>
 		{/if}
-		{#if (showEmptySections || counts.validationFlows > 0) && data.featureflags?.validation_flows}
+		{#if approverParams && (showEmptySections || counts.validationFlows > 0) && data.featureflags?.validation_flows}
 			<div
-				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-900/40 dark:to-orange-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-950/40 dark:to-orange-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-check-circle mr-2"></i>{m.validationFlows()}
@@ -309,13 +328,13 @@
 					hideFilters={true}
 					URLModel="validation-flows"
 					fields={['ref_id', 'status', 'created_at', 'requester', 'folder']}
-					baseEndpoint="/validation-flows?approver={data.user?.id}"
+					baseEndpoint="/validation-flows?{approverParams}"
 				/>
 			</div>
 		{/if}
-		{#if showEmptySections || counts.riskAcceptances > 0}
+		{#if approverParams && (showEmptySections || counts.riskAcceptances > 0)}
 			<div
-				class="col-span-6 bg-linear-to-br from-yellow-200 to-yellow-50 dark:from-yellow-900/40 dark:to-yellow-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-yellow-200 to-yellow-50 dark:from-yellow-950/40 dark:to-yellow-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-signature mr-2"></i>{m.riskAcceptances()}
@@ -335,13 +354,13 @@
 					hideFilters={true}
 					URLModel="risk-acceptances"
 					fields={['name', 'expiry_date', 'folder']}
-					baseEndpoint="/risk-acceptances?approver={data.user?.id}&state=submitted"
+					baseEndpoint="/risk-acceptances?{approverParams}&state=submitted"
 				/>
 			</div>
 		{/if}
 		{#if showEmptySections || counts.findings > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-900/40 dark:to-violet-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-violet-200 to-violet-50 dark:from-violet-950/40 dark:to-violet-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-triangle-exclamation mr-2"></i>{m.findings()}
@@ -368,7 +387,7 @@
 		{/if}
 		{#if showEmptySections || counts.organisationObjectives > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-green-200 to-green-50 dark:from-green-900/40 dark:to-green-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-green-200 to-green-50 dark:from-green-950/40 dark:to-green-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-bullseye mr-2"></i>{m.organisationObjectives()}
@@ -396,7 +415,7 @@
 		{/if}
 		{#if showEmptySections || counts.rightRequests > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-900/40 dark:to-orange-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-orange-200 to-orange-50 dark:from-orange-950/40 dark:to-orange-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-user-shield mr-2"></i>{m.rightRequests()}
@@ -424,7 +443,7 @@
 		{/if}
 		{#if showEmptySections || counts.metricInstances > 0}
 			<div
-				class="col-span-6 bg-linear-to-br from-teal-200 to-teal-50 dark:from-teal-900/40 dark:to-teal-900/10 p-2 rounded"
+				class="col-span-6 bg-linear-to-br from-teal-200 to-teal-50 dark:from-teal-950/40 dark:to-teal-950/10 p-2 rounded"
 			>
 				<div class="font-bold mb-2">
 					<i class="fa-solid fa-chart-line mr-2"></i>{m.metricInstances()}

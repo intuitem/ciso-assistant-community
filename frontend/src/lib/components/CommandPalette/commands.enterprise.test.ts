@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { User } from '#lib/utils/types.js';
 
-// The Enterprise overlay REPLACES `SideBar/navData.ts` wholesale (see
-// `enterprise/frontend/Makefile` `pre-build`), and its copy lists pages the community sidebar
-// does not — `/service-accounts` among them, which `EXTRA_DESTINATIONS` also carries. Two
+// In Enterprise (`IS_ENTERPRISE=true`) the sidebar also lists the `isEnterprise` items of
+// `SideBar/navData.ts`, pages the community sidebar hides — `/service-accounts` among them,
+// which `EXTRA_DESTINATIONS` also carries. Two
 // navigation commands with the same href collide on the palette's keyed `{#each}` and Svelte
 // throws `each_key_duplicate`, so the palette renders nothing at all in Enterprise while
 // community is fine. This file pins the Enterprise-shaped sidebar.

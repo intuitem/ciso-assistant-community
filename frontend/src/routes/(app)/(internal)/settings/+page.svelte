@@ -4,14 +4,16 @@
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
 	import GeneralSettings from '#lib/components/Settings/GeneralSettings.svelte';
 	import SSOSettings from '#lib/components/Settings/SSOSettings.svelte';
+	import SCIMSettings from '#lib/components/Settings/SCIMSettings.svelte';
 	import FeatureFlagsSettings from '#lib/components/Settings/FeatureFlagsSettings.svelte';
 	import NotificationChannelsSettings from '#lib/components/Settings/NotificationChannelsSettings.svelte';
 	import WebhooksSettings from '#lib/components/Settings/WebhooksSettings.svelte';
 	import VulnerabilitySlaSettings from '#lib/components/Settings/VulnerabilitySlaSettings.svelte';
 	import SecIntelFeedsSettings from '#lib/components/Settings/SecIntelFeedsSettings.svelte';
 	import MailerSettings from '#lib/components/Settings/MailerSettings.svelte';
-
-	import { goto } from '$app/navigation';
+	import EnterpriseSettingsTabs from '#enterprise/lib/components/Settings/EnterpriseSettingsTabs.svelte';
+	import EnterpriseSettingsPanels from '#enterprise/lib/components/Settings/EnterpriseSettingsPanels.svelte';
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	let group = $state(page.url.searchParams.get('tab') || 'general');
 
@@ -27,6 +29,9 @@
 	<Tabs.List class="flex-nowrap overflow-x-auto gap-2">
 		<Tabs.Trigger value="general"><i class="fa-solid fa-globe"></i> {m.general()}</Tabs.Trigger>
 		<Tabs.Trigger value="sso"><i class="fa-solid fa-key"></i> {m.sso()}</Tabs.Trigger>
+		{#if IS_ENTERPRISE && page.data?.featureflags?.idp_groups}
+			<Tabs.Trigger value="scim"><i class="fa-solid fa-arrows-rotate"></i> {m.scim()}</Tabs.Trigger>
+		{/if}
 		<Tabs.Trigger value="featureFlags"
 			><i class="fa-solid fa-flag"></i> {m.featureFlags()}</Tabs.Trigger
 		>
@@ -67,36 +72,27 @@
 				></Tabs.Trigger
 			>
 		{/if}
+		<EnterpriseSettingsTabs />
 		<Tabs.Indicator />
 	</Tabs.List>
-	<Tabs.Content value="general">
-		<GeneralSettings {data} />
-	</Tabs.Content>
-	<Tabs.Content value="sso">
-		<SSOSettings {data} />
-	</Tabs.Content>
-	<Tabs.Content value="featureFlags">
-		<FeatureFlagsSettings {data} />
-	</Tabs.Content>
-	<Tabs.Content value="webhooks">
-		<WebhooksSettings {data} />
-	</Tabs.Content>
+	<Tabs.Content value="general"><GeneralSettings {data} /></Tabs.Content>
+	<Tabs.Content value="sso"><SSOSettings {data} /></Tabs.Content>
+	{#if IS_ENTERPRISE && page.data?.featureflags?.idp_groups}
+		<Tabs.Content value="scim"><SCIMSettings {data} /></Tabs.Content>
+	{/if}
+	<Tabs.Content value="featureFlags"><FeatureFlagsSettings {data} /></Tabs.Content>
 	{#if page.data?.featureflags?.notification_center}
-		<Tabs.Content value="notificationChannels">
-			<NotificationChannelsSettings />
-		</Tabs.Content>
+		<Tabs.Content value="notificationChannels"><NotificationChannelsSettings /></Tabs.Content>
 	{/if}
 	{#if page.data?.featureflags?.vulnerability_sla}
-		<Tabs.Content value="vulnerabilitySla">
-			<VulnerabilitySlaSettings {data} />
-		</Tabs.Content>
+		<Tabs.Content value="vulnerabilitySla"><VulnerabilitySlaSettings {data} /></Tabs.Content>
 	{/if}
+	<Tabs.Content value="secIntelFeeds"><SecIntelFeedsSettings {data} /></Tabs.Content>
 	{#if data.mailerSettings}
-		<Tabs.Content value="mailer">
-			<MailerSettings {data} />
-		</Tabs.Content>
+		<Tabs.Content value="mailer"><MailerSettings {data} /></Tabs.Content>
 	{/if}
-	<Tabs.Content value="secIntelFeeds">
-		<SecIntelFeedsSettings {data} />
-	</Tabs.Content>
+	<Tabs.Content value="webhooks"
+		><WebhooksSettings {data} allowMultiple={IS_ENTERPRISE} /></Tabs.Content
+	>
+	<EnterpriseSettingsPanels {data} {group} />
 </Tabs>

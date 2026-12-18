@@ -1,4 +1,37 @@
-export const navData = {
+import { IS_ENTERPRISE } from '#lib/utils/constants.js';
+
+/** A sidebar entry. The visibility fields are read by `canSeeNavItem` (navVisibility.ts). */
+export interface NavbarItem {
+	/** Translation key of the label. */
+	name: string;
+	/** Distinguishes entries sharing a `name` (e.g. the two `campaigns` entries). */
+	key?: string;
+	/** Icon used(displayed) in `this` sidebar item. */
+	fa_icon: string;
+	/** May carry a query string to preselect a filter (`/campaigns?kind=internal`). */
+	href: string;
+	/** Only shown to admins. */
+	adminOnly?: boolean;
+	/** Shown if the user holds any role not listed here. Skips the permission checks below. */
+	exclude?: string[];
+	/** Like `permissions`, but held on the root folder (Global). */
+	globalPermissions?: string[];
+	/** Shown if the user holds any of these permissions in any folder. */
+	permissions?: string[];
+	/** if `true` only display `this` sidebar item if (`IS_ENTERPRISE=true`). */
+	isEnterprise?: boolean;
+}
+
+interface NavbarSection {
+	name: string;
+	items: NavbarItem[];
+}
+
+interface NavData {
+	items: NavbarSection[];
+}
+
+export const navData: NavData = {
 	items: [
 		// {
 		// 	name: 'Home',
@@ -36,6 +69,19 @@ export const navData = {
 						'view_referencecontrol',
 						'view_riskassessment'
 					]
+				},
+				{
+					name: 'domainAnalytics',
+					fa_icon: 'fa-solid fa-folder-tree',
+					href: '/domain-analytics',
+					permissions: [
+						'view_perimeter',
+						'view_riskscenario',
+						'view_referencecontrol',
+						'view_assessment',
+						'view_riskassessment'
+					],
+					isEnterprise: true
 				},
 				{
 					name: 'notifications',
@@ -83,6 +129,50 @@ export const navData = {
 			]
 		},
 		{
+			name: 'insights',
+			items: [
+				{
+					name: 'impactAnalysis',
+					fa_icon: 'fa-solid fa-hexagon-nodes',
+					href: '/insights/impact-analysis',
+					permissions: [
+						'view_perimeter',
+						'view_riskscenario',
+						'view_referencecontrol',
+						'view_assessment',
+						'view_riskassessment'
+					],
+					isEnterprise: true
+				},
+				{
+					name: 'priorityReview',
+					fa_icon: 'fa-solid fa-ranking-star',
+					href: '/insights/priority-review',
+					permissions: [
+						'view_perimeter',
+						'view_riskscenario',
+						'view_referencecontrol',
+						'view_assessment',
+						'view_riskassessment'
+					],
+					isEnterprise: true
+				},
+				{
+					name: 'timelineView',
+					fa_icon: 'fa-solid fa-table-columns',
+					href: '/insights/timeline-view',
+					permissions: [
+						'view_perimeter',
+						'view_riskscenario',
+						'view_referencecontrol',
+						'view_assessment',
+						'view_riskassessment'
+					],
+					isEnterprise: true
+				}
+			]
+		},
+		{
 			name: 'organization',
 			items: [
 				{
@@ -119,6 +209,27 @@ export const navData = {
 					name: 'idpGroups',
 					fa_icon: 'fa-solid fa-id-badge',
 					href: '/idp-groups'
+				},
+				{
+					name: 'roles',
+					fa_icon: 'fa-solid fa-shield-halved',
+					href: '/roles',
+					permissions: ['add_role'],
+					isEnterprise: true
+				},
+				{
+					name: 'serviceAccounts',
+					fa_icon: 'fa-solid fa-robot',
+					href: '/service-accounts',
+					adminOnly: true,
+					isEnterprise: true
+				},
+				{
+					name: 'identityProviders',
+					fa_icon: 'fa-solid fa-id-card',
+					href: '/identity-providers',
+					adminOnly: true,
+					isEnterprise: true
 				},
 				{
 					name: 'connectedApps',
@@ -399,6 +510,13 @@ export const navData = {
 					name: 'evidences',
 					fa_icon: 'fa-solid fa-receipt',
 					href: '/evidences'
+				},
+				{
+					name: 'campaigns',
+					key: 'campaignsInternal',
+					fa_icon: 'fa-solid fa-scale-balanced',
+					href: '/campaigns?kind=internal',
+					isEnterprise: true
 				}
 			]
 		},
@@ -464,6 +582,13 @@ export const navData = {
 					name: 'entityAssessments',
 					fa_icon: 'fa-solid fa-clipboard-list',
 					href: '/entity-assessments'
+				},
+				{
+					name: 'campaigns',
+					key: 'campaignsThirdParty',
+					fa_icon: 'fa-solid fa-scale-balanced',
+					href: '/campaigns?kind=third_party',
+					isEnterprise: true
 				}
 			]
 		},
@@ -571,16 +696,37 @@ export const navData = {
 					permissions: ['view_assetclass']
 				},
 				{
+					name: 'customFields',
+					fa_icon: 'fa-solid fa-sliders',
+					href: '/custom-fields',
+					permissions: ['view_customfielddefinition'],
+					isEnterprise: true
+				},
+				{
 					name: 'settings',
 					fa_icon: 'fa-solid fa-cog',
 					href: '/settings',
 					permissions: ['change_globalsettings']
 				},
 				{
+					name: 'dataWizard',
+					fa_icon: 'fa-solid fa-hat-wizard',
+					href: '/extra/data-wizard',
+					permissions: ['change_folder'],
+					isEnterprise: true
+				},
+				{
 					name: 'backupRestore',
 					fa_icon: 'fa-solid fa-floppy-disk',
 					href: '/backup-restore',
 					permissions: ['backup']
+				},
+				{
+					name: 'Audit log',
+					fa_icon: 'fa-solid fa-newspaper',
+					href: '/audit-log',
+					permissions: ['view_central_auditlog'],
+					isEnterprise: true
 				},
 				{
 					name: 'experimental',

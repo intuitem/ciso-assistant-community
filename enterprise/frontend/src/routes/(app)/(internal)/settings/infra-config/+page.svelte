@@ -7,7 +7,7 @@
 		normalizeIpForCompare,
 		IP_INPUT_MAXLENGTH,
 		MAX_ALLOWED_IPS
-	} from '#lib/utils/infra-config.js';
+	} from '#enterprise/lib/utils/infra-config.js';
 	import { superForm } from 'sveltekit-superforms/client';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { getFlash } from 'sveltekit-flash-message';

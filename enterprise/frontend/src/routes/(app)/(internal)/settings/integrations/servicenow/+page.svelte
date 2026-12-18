@@ -13,7 +13,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
 	import LoadingSpinner from '#lib/components/utils/LoadingSpinner.svelte';
-	import { describeTestFailure } from '#lib/utils/integration-test.js';
+	import { describeTestFailure } from '#enterprise/lib/utils/integration-test.js';
 
 	interface Props {
 		data: PageData;

@@ -5,14 +5,13 @@
 	import FileInput from '../FileInput.svelte';
 	import Checkbox from '../Checkbox.svelte';
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import EnterpriseFolderFields from '#enterprise/lib/components/Forms/EnterpriseFolderFields.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
-
-	// Props unused but referenced to avoid browser warnings because they're needed for enterprise Folderform
+	import { IS_ENTERPRISE } from '#lib/utils/constants.js';
 
 	interface Props {
 		form: SuperValidated<any>;
 		importFolder?: boolean;
-		// and there is only one ModelForm.
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
 		initialData?: Record<string, any>;
@@ -24,11 +23,14 @@
 		form,
 		importFolder = false,
 		cacheLocks = {},
-		formDataCache = {},
+		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
 		model
 	}: Props = $props();
+
+	// In the enterprise edition, the root folder form only has a default role.
+	let onlyEnterpriseFields = $derived(IS_ENTERPRISE && object.content_type === 'GL');
 
 	onMount(() => {
 		const isEdit = Boolean(object?.id);
@@ -63,22 +65,25 @@
 		helpText={m.createMissingAssetClassesHelpText()}
 	/>
 {:else}
-	<AutocompleteSelect
-		multiple
-		{form}
-		createFromSelection={true}
-		optionsEndpoint="filtering-labels"
-		optionsLabelField="label"
-		field="filtering_labels"
-		helpText={m.labelsHelpText()}
-		label={m.labels()}
-		translateOptions={false}
-		allowUserOptions="append"
-	/>
-	<Checkbox
-		{form}
-		field="create_iam_groups"
-		label={m.createIamGroups()}
-		helpText={m.whenEnabledIamGroupsAreCreatedAutomatically()}
-	/>
+	<EnterpriseFolderFields {form} {cacheLocks} {object} bind:formDataCache />
+	{#if !onlyEnterpriseFields}
+		<AutocompleteSelect
+			multiple
+			{form}
+			createFromSelection={true}
+			optionsEndpoint="filtering-labels"
+			optionsLabelField="label"
+			field="filtering_labels"
+			helpText={m.labelsHelpText()}
+			label={m.labels()}
+			translateOptions={false}
+			allowUserOptions="append"
+		/>
+		<Checkbox
+			{form}
+			field="create_iam_groups"
+			label={m.createIamGroups()}
+			helpText={m.whenEnabledIamGroupsAreCreatedAutomatically()}
+		/>
+	{/if}
 {/if}

@@ -31,7 +31,7 @@
 		type ModalSettings,
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
-	import AuditTrailModal from '#lib/components/AuditTrail/AuditTrailModal.svelte';
+	import AuditTrailModal from '#enterprise/lib/components/AuditTrail/AuditTrailModal.svelte';
 	import { isAccessAllowed } from '#lib/utils/access-control.js';
 	import { onMount } from 'svelte';
 

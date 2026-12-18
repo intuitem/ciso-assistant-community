@@ -69,8 +69,8 @@ cd frontend
 # Install dependencies
 pnpm install
 
-# Build for production
-NODE_OPTIONS="--max-old-space-size=8192" pnpm run build
+# Build for production (use IS_ENTERPRISE=true for enterprise edition)
+IS_ENTERPRISE=false NODE_OPTIONS="--max-old-space-size=8192" pnpm run build
 
 # Prune to production dependencies only
 pnpm prune
@@ -80,12 +80,8 @@ pnpm prune
 
 **For Enterprise Edition:**
 
-**Before** building, overlay the enterprise frontend files:
-
 ```bash
-# From the repository root
-cp -r enterprise/frontend/* frontend/
-# Then proceed with pnpm install and build
+IS_ENTERPRISE=true NODE_OPTIONS="--max-old-space-size=8192" pnpm run build
 ```
 
 ## Step 2: Transfer to Offline Server

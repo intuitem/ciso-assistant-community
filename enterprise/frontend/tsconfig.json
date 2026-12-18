@@ -1,0 +1,5 @@
+{
+	"extends": "../../frontend/tsconfig.json",
+	"include": ["src", "../../frontend/src/*.d.ts"],
+	"exclude": []
+}

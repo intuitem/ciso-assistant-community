@@ -14,7 +14,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
-	import AuditTrailButton from '#lib/components/AuditTrail/AuditTrailButton.svelte';
+	import AuditTrailButton from '#enterprise/lib/components/AuditTrail/AuditTrailButton.svelte';
 	import { hasRelationGraph } from '#lib/components/RelationsGraph/relations.js';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import RiskAcceptancesSection from '#lib/components/RiskAcceptances/RiskAcceptancesSection.svelte';
