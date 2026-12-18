@@ -59,6 +59,23 @@ def resolve_client_ip(request: Optional[HttpRequest]) -> Optional[str]:
     return str(x_forwarded_ip)
 
 
+class OAuthPopupCOOPMiddleware:
+    """Relax COOP to unsafe-none on the OAuth IdP's HTML pages: Django's default
+    same-origin severs the auth popup's window.opener, so M365 Copilot can't
+    return its result."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if request.path.startswith("/api/identity/o/") and response.get(
+            "Content-Type", ""
+        ).startswith("text/html"):
+            response["Cross-Origin-Opener-Policy"] = "unsafe-none"
+        return response
+
+
 # Fix the actor resolution with the custom middleware
 # Based on https://stackoverflow.com/questions/40740061/auditlog-with-django-and-drf
 #
@@ -67,21 +84,6 @@ def resolve_client_ip(request: Optional[HttpRequest]) -> Optional[str]:
 # AbstractBaseModel.get_additional_data(), and actor/actor_email are native
 # LogEntry columns. This fixes delete events (instance still in memory) and
 # covers m2m changes.
-class OAuthPopupCOOPMiddleware:
-    """POC: relax COOP to unsafe-none on the OAuth IdP endpoints. Django defaults it
-    to same-origin, which severs a popup's window.opener, so M365 Copilot's MCP
-    connector can't return the auth result ("Connection Didn't Complete")."""
-
-    def __init__(self, get_response):
-        self.get_response = get_response
-
-    def __call__(self, request):
-        response = self.get_response(request)
-        if request.path.startswith("/api/identity/o/"):
-            response["Cross-Origin-Opener-Policy"] = "unsafe-none"
-        return response
-
-
 class AuditlogMiddleware(middleware.AuditlogMiddleware):
     @staticmethod
     def _get_actor(request):
