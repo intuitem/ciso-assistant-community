@@ -1381,6 +1381,7 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                     [str(i) for i in ids],
                     user=user,
                     subject=getattr(owner, "subject", None),
+                    existing_ids=answer.value or [],
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)

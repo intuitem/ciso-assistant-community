@@ -6618,6 +6618,8 @@ class AnswerWriteSerializer(BaseModelSerializer):
                         value or [],
                         user=getattr(request, "user", None),
                         subject=getattr(owner, "subject", None),
+                        existing_ids=(self.instance.value if self.instance else None)
+                        or [],
                     )
                 except ReferenceError_ as e:
                     # The code, not the exception text: the response is translatable and
