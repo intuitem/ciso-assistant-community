@@ -296,6 +296,46 @@ class TestQuickFormImport:
         form.refresh_from_db()
         assert form.always_review is True
 
+    def test_enabled_is_instance_owned_and_switched_by_action(self, app_config):
+        form = _load(LIBRARY_V1)
+        assert form.enabled is True
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/enabled/"
+        assert client.post(url, {"enabled": "no"}, format="json").status_code == 400
+        assert client.post(url, {"enabled": False}, format="json").json() == {
+            "enabled": False
+        }
+        form.refresh_from_db()
+        assert form.enabled is False
+
+        # Updating the library keeps the instance's choice.
+        _load(LIBRARY_V1.replace("version: 1", "version: 2"))
+        form.refresh_from_db()
+        assert form.enabled is False
+
+    def test_enabled_needs_only_the_change_right(self, app_config):
+        form = _load(LIBRARY_V1)
+        user = User.objects.create_user(email="qf-enabler@test.local", is_published=True)
+        role = Role.objects.create(name="QuickFormEnabler", folder=form.folder)
+        role.permissions.set(
+            Permission.objects.filter(
+                codename__in=["view_quickform", "change_quickform"]
+            )
+        )
+        group = UserGroup.objects.create(name="QuickFormEnablers", folder=form.folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=form.folder, is_recursive=True
+        )
+        assignment.perimeter_folders.add(form.folder)
+        client = APIClient()
+        client.force_authenticate(user=user)
+        url = f"/api/quick-forms/{form.id}/enabled/"
+        assert client.post(url, {"enabled": False}, format="json").status_code == 200
+        form.refresh_from_db()
+        assert form.enabled is False
+
     def test_answered_questions_and_choices_cannot_be_deleted(self, app_config):
         _user, client = _admin_client()
         form = _load(LIBRARY_V1)
