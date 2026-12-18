@@ -411,6 +411,14 @@ export function clampPaneWidth(width: number): number {
 	return Math.min(PANE_WIDTH.max, Math.max(PANE_WIDTH.min, Math.round(width)));
 }
 
+/**
+ * Width of the task pane on screen: the width asked for, brought within the
+ * limits and within what the window allows (paneMax).
+ */
+export function shownPaneWidth(asked: number, paneMax: number): number {
+	return Math.min(paneMax, clampPaneWidth(asked));
+}
+
 /** The name keeps the room it needs to be read; the other columns can go narrower. */
 export const COLUMN_WIDTH = { min: 40, nameMin: 120, max: PANE_WIDTH.max } as const;
 
@@ -431,7 +439,7 @@ export interface ColumnResize {
 	width: number;
 	/** Width of the column and of the name, on screen, when the resize starts. */
 	shown: Partial<Record<ColumnId, number>>;
-	/** Width of the task pane, on screen, when the resize starts. */
+	/** Width of the task pane, on screen, when the resize starts (shownPaneWidth). */
 	pane: number;
 	/**
 	 * Width asked for the task pane (ViewSettings.paneWidth), which the window or
@@ -450,7 +458,11 @@ export interface ColumnResize {
  * the name itself only moves the pane, so it stops with it.
  *
  * The width asked for the pane moves as much as the pane does on screen, so a
- * window too narrow for it does not shrink it for good.
+ * window too narrow for it does not shrink it for good. While the window holds
+ * the pane narrower than asked, a column that shrinks gives its room to the
+ * name: the pane narrows only once the hidden part is used up. Where keeping
+ * the hidden part would stop the pane from moving as computed, the width asked
+ * becomes the width shown.
  */
 export function resizeColumn(
 	widths: ColumnWidths,
@@ -462,13 +474,19 @@ export function resizeColumn(
 	const min = Math.min(start, column === 'name' ? COLUMN_WIDTH.nameMin : COLUMN_WIDTH.min);
 	const max = Math.max(start, COLUMN_WIDTH.max);
 	const asked = Math.min(max, Math.max(min, Math.round(width)));
-	const paneMoved =
+	let paneMoved =
 		Math.round(
 			Math.min(
 				Math.max(pane, paneMax),
 				Math.max(Math.min(pane, PANE_WIDTH.min), pane + asked - start)
 			)
 		) - pane;
+	if (column !== 'name' && paneMoved < 0 && paneAsked > pane) {
+		paneMoved = Math.min(
+			0,
+			Math.max(paneMoved, shownPaneWidth(paneAsked + paneMoved, paneMax) - pane)
+		);
+	}
 
 	const columnWidths: ColumnWidths = { ...widths };
 	if (column !== 'name') {
@@ -476,7 +494,9 @@ export function resizeColumn(
 		const fromName = Math.min(nameRoom, asked - start - paneMoved);
 		columnWidths[column] = Math.round(start + paneMoved + fromName);
 	}
-	return { columnWidths, paneWidth: Math.round(paneAsked + paneMoved) };
+	const kept = Math.round(paneAsked + paneMoved);
+	const paneWidth = shownPaneWidth(kept, paneMax) === pane + paneMoved ? kept : pane + paneMoved;
+	return { columnWidths, paneWidth };
 }
 
 /** How the grid is laid out; kept per browser, not in the URL. */

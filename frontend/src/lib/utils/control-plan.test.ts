@@ -8,6 +8,7 @@ import {
 	parseViewSettings,
 	resizeColumn,
 	schedulePeriodDays,
+	shownPaneWidth,
 	sortRows,
 	type ReviewTask,
 	type TaskRow,
@@ -522,15 +523,35 @@ describe('resizeColumn', () => {
 			asked: 624,
 			paneMax: 494
 		};
-		expect(resizeColumn({}, { ...narrow, column: 'ref', width: 54 })).toEqual({
-			columnWidths: { ref: 54 },
-			paneWidth: 614
-		});
+		// The pane stays as the window holds it: the name takes the room.
+		const narrower = resizeColumn({}, { ...narrow, column: 'ref', width: 54 });
+		expect(narrower).toEqual({ columnWidths: { ref: 54 }, paneWidth: 624 });
+		expect(shownPaneWidth(narrower.paneWidth, narrow.paneMax)).toBe(494);
 		// No room to grow: nothing changes, and the pane keeps its asked width.
 		expect(resizeColumn({}, { ...narrow, column: 'ref', width: 84 })).toEqual({
 			columnWidths: { ref: 64 },
 			paneWidth: 624
 		});
+	});
+
+	it('moves the pane on screen as it computes, whatever part of it is hidden', () => {
+		// The name's edge follows the drag even when the window hides part of the
+		// pane: what shows becomes what is asked.
+		const narrow = { ...start, pane: 494, asked: 624, paneMax: 494 };
+		const name = resizeColumn({}, { ...narrow, column: 'name', width: 147 });
+		expect(shownPaneWidth(name.paneWidth, narrow.paneMax)).toBe(484);
+		// Asked narrower than the pane can go, with the name at its minimum: a
+		// column still grows, and the pane with it.
+		const squeezed = {
+			...start,
+			shown: { ...shown, name: 120 },
+			pane: 220,
+			asked: 175,
+			paneMax: 1000
+		};
+		const ref = resizeColumn({}, { ...squeezed, column: 'ref', width: 74 });
+		expect(ref.columnWidths).toEqual({ ref: 74 });
+		expect(shownPaneWidth(ref.paneWidth, squeezed.paneMax)).toBe(230);
 	});
 });
 

@@ -15,7 +15,7 @@
 		OPTIONAL_COLUMNS,
 		moveColumn,
 		PANE_WIDTH,
-		clampPaneWidth,
+		shownPaneWidth,
 		resizeColumn,
 		defaultViewSettings,
 		flattenTasks,
@@ -250,7 +250,7 @@
 			: PANE_WIDTH.max
 	);
 	// What is shown: the width asked for, brought within the limits.
-	const paneWidth = $derived(Math.min(paneMax, clampPaneWidth(view.paneWidth)));
+	const paneWidth = $derived(shownPaneWidth(view.paneWidth, paneMax));
 
 	// Column resizing: drag the handle on the right edge of a header, the edge of
 	// the last one being the pane's own. The column takes the new width and the
