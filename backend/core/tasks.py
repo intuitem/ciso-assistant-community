@@ -1400,6 +1400,7 @@ def send_object_assignment_notification(
 
     from .email_utils import (
         get_locale_for_email,
+        is_email_template_enabled,
         localize_model_name,
         object_url,
         paraglide_model_key,
@@ -1410,7 +1411,22 @@ def send_object_assignment_notification(
     if not obj:
         return
 
-    emails = sorted(_actor_emails(getattr(obj, field).filter(id__in=actor_ids)))
+    actors = list(
+        getattr(obj, field)
+        .filter(id__in=actor_ids)
+        .select_related("user", "team", "entity")
+    )
+    direct_emails: set[str] = set()
+    team_names_by_email: dict[str, set[str]] = defaultdict(set)
+    for actor in actors:
+        actor_emails = [email for email in actor.get_emails() if email]
+        if actor.team_id is not None:
+            for email in actor_emails:
+                team_names_by_email[email].add(actor.team.name)
+        else:
+            direct_emails.update(actor_emails)
+
+    emails = sorted(direct_emails | set(team_names_by_email))
     if not emails:
         return
 
@@ -1423,6 +1439,9 @@ def send_object_assignment_notification(
         {"object_name": object_name, "object_type_key": type_key},
     )
 
+    if not is_email_template_enabled(notification_type):
+        return
+
     folder = getattr(obj, "folder", None)
     context = {
         "object_name": object_name,
@@ -1432,12 +1451,18 @@ def send_object_assignment_notification(
     for email in emails:
         if check_email_configuration(email):
             locale = get_locale_for_email(email)
-            _send_rendered(
-                notification_type,
-                {**context, "object_type": localize_model_name(type_key, locale)},
-                email,
-                locale,
-            )
+            email_context = {
+                **context,
+                "object_type": localize_model_name(type_key, locale),
+            }
+            if notification_type == "object_assignment" and email not in direct_emails:
+                template_name = "object_assignment_team"
+                email_context["team_name"] = ", ".join(
+                    sorted(team_names_by_email[email])
+                )
+            else:
+                template_name = notification_type
+            _send_rendered(template_name, email_context, email, locale)
 
 
 def _document_revision(revision_id):
