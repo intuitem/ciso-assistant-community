@@ -8884,5 +8884,12 @@
 	"domainBoardApplyTitle": "Módosítások alkalmazása ({count})",
 	"domainBoardCarried": "A tartományokkal együtt áthelyeződő objektumok: {count}",
 	"domainBoardAccessWarning": "Ez megváltoztatja, hogy ki mihez férhet hozzá. Az új szülőtartományokon meglévő szerepkörök az áthelyezett tartományokra is érvényesek lesznek, a régi szülőtartományoktól örökölt hozzáférés pedig megszűnik. Minden módosítás egyszerre lép érvénybe, és automatikusan nem vonható vissza.",
-	"domainBoardDeleteWarning": "A törölt tartományok nem állíthatók helyre. A kiszolgáló a törlés előtt újra ellenőrzi, hogy üresek-e."
+	"domainBoardDeleteWarning": "A törölt tartományok nem állíthatók helyre. A kiszolgáló a törlés előtt újra ellenőrzi, hogy üresek-e.",
+	"teamUserGroupsHelpText": "A csapatban mindenki (a vezető, a helyettesek és a tagok) megkapja ezeknek a felhasználói csoportoknak a szerepköreit. Az adminisztrátori csoport nem rendelhető csapathoz.",
+	"administratorGroupCannotBeAssignedToTeam": "Az adminisztrátori csoport nem rendelhető csapathoz. Az adminisztrátorokat közvetlenül adja hozzá a csoporthoz.",
+	"teamHasUserGroupsYouCannotManage": "A csapatnak olyan felhasználói csoportjai vannak, amelyeket Ön nem kezelhet.",
+	"teamUserGroups": "Csapatok felhasználói csoportjai",
+	"missingPermissionOnTeam": "Az egyik csapaton nincs meg a szükséges jogosultsága.",
+	"teamsAdded": "Csapatok hozzáadva",
+	"teamsRemoved": "Csapatok eltávolítva"
 }
