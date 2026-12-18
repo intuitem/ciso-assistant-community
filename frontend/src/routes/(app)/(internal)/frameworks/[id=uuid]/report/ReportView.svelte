@@ -573,6 +573,12 @@
 	let optionName = $derived(
 		new Map([...labelOptions, ...authorOptions, ...auditOptions].map((o) => [o.id, o.name]))
 	);
+	// A ticked audit that stops being counted (status filter) would filter invisibly.
+	$effect(() => {
+		const ids = new Set(auditOptions.map((o) => o.id));
+		if ([...selectedAudits].some((id) => !ids.has(id)))
+			selectedAudits = new Set([...selectedAudits].filter((id) => ids.has(id)));
+	});
 	function toggleIn(set: Set<string>, id: string): Set<string> {
 		const next = new Set(set);
 		if (next.has(id)) next.delete(id);
@@ -1224,7 +1230,7 @@
 				ca.progress ?? null,
 				row_count,
 				...(showCompliance ? [compliance === null ? null : Math.round(compliance * 10) / 10] : []),
-				...levelExportCells(rs),
+				...(ca.result_visible ? levelExportCells(rs) : levelColumns.map(() => null)),
 				...scoreValues(auditScoresById.get(ca.id)?.total),
 				...outcomeRollup.map((o) => outcomeExportValue(ca, o.def))
 			]);
