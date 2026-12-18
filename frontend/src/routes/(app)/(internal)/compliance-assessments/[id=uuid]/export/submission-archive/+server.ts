@@ -14,7 +14,8 @@ export const GET: RequestHandler = async ({ fetch, params }) => {
 	return new Response(res.body, {
 		headers: {
 			'Content-Type': 'application/zip',
-			'Content-Disposition': res.headers.get('Content-Disposition') ?? 'attachment'
+			'Content-Disposition': res.headers.get('Content-Disposition') ?? 'attachment',
+			'Cache-Control': 'no-store'
 		}
 	});
 };

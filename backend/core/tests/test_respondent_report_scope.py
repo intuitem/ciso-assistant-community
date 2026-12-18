@@ -5,6 +5,7 @@ import io
 import json
 import zipfile
 
+import openpyxl
 import pytest
 from pypdf import PdfReader
 from rest_framework.test import APIClient
@@ -577,6 +578,29 @@ def test_submission_archive_holds_only_what_the_respondent_may_read(setup):
 
 
 @pytest.mark.django_db
+def test_submission_archive_leaves_out_unsent_assignments(setup):
+    client, audit, ra1, ra2, _, a1 = setup
+    for ra, name in ((ra1, "sent"), (ra2, "unsent")):
+        evidence = Evidence.objects.create(name=name, folder=audit.folder)
+        EvidenceRevision.objects.create(
+            evidence=evidence, folder=audit.folder, link=f"https://{name}.test"
+        )
+        ra.evidences.add(evidence)
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    unsent = RequirementAssignment.objects.create(
+        compliance_assessment=audit,
+        folder=audit.folder,
+        status=RequirementAssignment.Status.DRAFT,
+    )
+    unsent.actor.set([a1.actor])
+    unsent.requirement_assessments.set([ra2])
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
+
+@pytest.mark.django_db
 def test_submission_archive_fails_when_a_file_is_missing(setup):
     client, audit, ra1, *_, a1 = setup
     evidence = Evidence.objects.create(name="own", folder=audit.folder)
@@ -609,6 +633,7 @@ def test_hidden_annotation_is_not_served_to_respondents(setup):
         f"/api/requirement-assignments/{assignment.id}/requirements_list/",
         _url(audit, "requirements_list"),
         f"/api/requirement-assessments/{ra1.id}/",
+        _url(audit, "compliance_assessment_csv"),
     ]
 
     assert all("Reviewer note" in client.get(url).content.decode() for url in urls)
@@ -620,6 +645,15 @@ def test_hidden_annotation_is_not_served_to_respondents(setup):
         assert response.status_code == 200
         assert "Reviewer note" not in response.content.decode()
         assert "Reviewer note" in auditor.get(url).content.decode()
+    xlsx = lambda c: str(
+        [
+            *openpyxl.load_workbook(
+                io.BytesIO(c.get(_url(audit, "xlsx")).content)
+            ).active.values
+        ]
+    )
+    assert "Reviewer note" not in xlsx(client)
+    assert "Reviewer note" in xlsx(auditor)
 
 
 @pytest.mark.django_db

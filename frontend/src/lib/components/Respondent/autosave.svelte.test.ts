@@ -80,6 +80,33 @@ describe('Autosave', () => {
 		expect(autosave.unsaved).toBe(false);
 	});
 
+	it('forgets a refusal once a later edit of the same answer is saved', async () => {
+		let release = (_: Outcome) => {};
+		send
+			.mockResolvedValueOnce('refused')
+			.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
+		autosave.save(answer('a'));
+		autosave.save(answer('x', { urn: 'q2' }));
+		const done = autosave.flush();
+		while (send.mock.calls.length < 2) await Promise.resolve();
+		autosave.save(answer('b'));
+		release('saved');
+		await done;
+		expect(send).toHaveBeenLastCalledWith('ra', { answers: { q1: 'b' } });
+		expect(settled).toHaveBeenCalledExactlyOnceWith([]);
+	});
+
+	it('waits for the reload after a save before the flush ends', async () => {
+		let reloaded = false;
+		settled.mockImplementation(async () => {
+			await Promise.resolve();
+			reloaded = true;
+		});
+		autosave.save(answer('a'));
+		await autosave.flush();
+		expect(reloaded).toBe(true);
+	});
+
 	it('sends a delayed change once, with its last value', async () => {
 		autosave.save({ id: 'ra', field: 'score', value: 1 }, 500);
 		autosave.save({ id: 'ra', field: 'score', value: 3 }, 500);

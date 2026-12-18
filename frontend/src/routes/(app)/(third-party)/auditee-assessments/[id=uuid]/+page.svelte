@@ -332,9 +332,7 @@
 				});
 			} else {
 				toastStore.trigger({
-					message:
-						(result.type === 'failure' && (result.data as any)?.submitBody?.error) ||
-						m.submissionFailed(),
+					message: (result as any).data?.submitBody?.error || m.submissionFailed(),
 					background: 'preset-filled-error-500',
 					timeout: 5000
 				});
@@ -629,7 +627,10 @@
 				text: question.text
 			}));
 		}
-		const answerable = showRespondentAlignment || showResult || showScore;
+		const answerable =
+			(showRespondentAlignment && isFieldEditable('respondent_alignment')) ||
+			canEditResult ||
+			canEditScore;
 		return answerable && !isUnitDone(ra) ? [{ text: getTitle(ra) }] : [];
 	}
 
@@ -878,6 +879,7 @@
 	}
 
 	beforeNavigate(async (navigation) => {
+		(document.activeElement as HTMLElement | null)?.blur();
 		if (navigation.willUnload || !autosave.unsaved || !navigation.to) return;
 		if (navigation.to.url.pathname === page.url.pathname) return;
 		navigation.cancel();
@@ -1180,6 +1182,23 @@
 		if (window.matchMedia('(min-width: 64rem)').matches) tocCollapsed = !tocCollapsed;
 		else tocPanelOpen = true;
 	}
+	let tocDrawer = $state<HTMLElement | null>(null);
+	$effect(() => {
+		if (!tocDrawer) return;
+		const opener = document.activeElement as HTMLElement | null;
+		tocDrawer.querySelector<HTMLElement>('input, button')?.focus();
+		return () => opener?.focus();
+	});
+	function trapFocus(event: KeyboardEvent) {
+		if (event.key !== 'Tab' || !tocDrawer) return;
+		const items = [...tocDrawer.querySelectorAll<HTMLElement>('a[href], button, input')].filter(
+			(item) => !item.hasAttribute('disabled')
+		);
+		const edge = event.shiftKey ? items[0] : items.at(-1);
+		if (document.activeElement !== edge) return;
+		event.preventDefault();
+		(event.shiftKey ? items.at(-1) : items[0])?.focus();
+	}
 	let tocFilterResult = $state<string | null>(null);
 	let tocFilterReview = $state<string | null>(null);
 	let tocSearch = $state('');
@@ -1204,7 +1223,7 @@
 		tocSections.filter(
 			(s) =>
 				(!tocFilterResult || s.result === tocFilterResult) &&
-				(!tocFilterReview || s.reviewState === tocFilterReview) &&
+				(!tocFilterReview || !showReviewFlags || s.reviewState === tocFilterReview) &&
 				normalize(s.text ?? s.title).includes(normalize(tocSearch.trim()))
 		)
 	);
@@ -1605,7 +1624,9 @@
 			<div class="flex items-center gap-4 flex-wrap border-t border-surface-100-900 pt-2">
 				<button
 					type="button"
-					class="btn btn-sm shrink-0 border font-medium preset-tonal-surface border-surface-300-700"
+					class="btn btn-sm shrink-0 border font-medium preset-tonal-surface border-surface-300-700 {reviewing
+						? 'lg:hidden'
+						: ''}"
 					onclick={toggleToc}
 				>
 					<i class="fa-solid {tocCollapsed ? 'fa-list-ul' : 'fa-angles-left'} mr-2"></i>
@@ -1675,7 +1696,9 @@
 			>
 				<p class="flex-1">
 					<strong>{m.changesNotSaved({ count: autosave.failed.length })}</strong>
-					{m.keepPageOpen()}
+					{#if autosave.failed.some((change) => change.error === 'network')}
+						{m.keepPageOpen()}
+					{/if}
 				</p>
 				<button
 					type="button"
@@ -2563,10 +2586,13 @@
 			onclick={() => (tocPanelOpen = false)}
 		></button>
 		<div
+			bind:this={tocDrawer}
 			class="absolute inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto bg-surface-50-950 p-2 shadow-xl"
 			role="dialog"
 			aria-modal="true"
 			aria-label={m.tableOfContents()}
+			tabindex="-1"
+			onkeydown={trapFocus}
 		>
 			<div class="flex items-center justify-between px-2 py-1 font-semibold">
 				{m.tableOfContents()}

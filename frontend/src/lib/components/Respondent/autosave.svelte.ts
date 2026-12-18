@@ -24,13 +24,13 @@ export class Autosave {
 	failed = $derived(Object.values(this.changes).filter((change) => change.error));
 
 	#send: (id: string, patch: Record<string, unknown>) => Promise<Outcome>;
-	#settled: (refused: Change[]) => void;
+	#settled: (refused: Change[]) => void | Promise<void>;
 	#running: Promise<void> | null = null;
 	#timer: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(
 		send: (id: string, patch: Record<string, unknown>) => Promise<Outcome>,
-		settled: (refused: Change[]) => void
+		settled: (refused: Change[]) => void | Promise<void>
 	) {
 		this.#send = send;
 		this.#settled = settled;
@@ -67,7 +67,7 @@ export class Autosave {
 
 	async #run() {
 		await null;
-		const refused: Change[] = [];
+		let refused: Change[] = [];
 		let saved = false;
 		let entry;
 		while ((entry = this.#next())) {
@@ -82,6 +82,7 @@ export class Autosave {
 			if (outcome === 'saved') {
 				saved = true;
 				this.savedAt = new Date();
+				refused = refused.filter((old) => changeKey(old) !== key);
 			}
 			// Edited again while it was being sent: the newer value goes next.
 			if (this.changes[key] !== change) continue;
@@ -89,7 +90,9 @@ export class Autosave {
 			if (outcome === 'refused' && change.keep) change.error = 'refused';
 			else delete this.changes[key];
 		}
+		// Awaited so that a flush also covers the reload that follows a save.
+		if (saved || refused.length) await this.#settled(refused);
 		this.#running = null;
-		if (saved || refused.length) this.#settled(refused);
+		if (Object.values(this.changes).some((change) => !change.error)) this.flush();
 	}
 }

@@ -15739,7 +15739,7 @@ class ComplianceAssessmentViewSet(
                     req_node.get_name_translated,
                     req_node.get_description_translated,
                     req_node.get_typical_evidence_translated,
-                    req_node.get_annotation_translated,
+                    shown("annotation", req_node.get_annotation_translated),
                 ]
                 if req_node.assessable:
                     row += [
@@ -15831,7 +15831,10 @@ class ComplianceAssessmentViewSet(
                 "typical_evidence": escape_excel_formula(
                     req_node.get_typical_evidence_translated
                 ),
-                "annotation": escape_excel_formula(req_node.get_annotation_translated),
+                "annotation": shown(
+                    "annotation",
+                    escape_excel_formula(req_node.get_annotation_translated),
+                ),
                 "compliance_result": shown("result", req.result),
                 "extended_result": shown("extended_result", req.extended_result),
                 "requirement_progress": shown("status", req.status),
@@ -16165,12 +16168,15 @@ class ComplianceAssessmentViewSet(
 
         audit = self.get_object()
         evidences = []
-        if is_field_visible_to(
-            audit, "evidences", audit_reader_role(request.user, audit)
-        ):
+        role = report_reader_role(audit_reader_role(request.user, audit), "attestation")
+        if is_field_visible_to(audit, "evidences", role):
             assessments, _ = scoped_requirement_assessments(audit, request.user)
+            unsent = audit.requirement_assignments.filter(
+                status=RequirementAssignment.Status.DRAFT
+            ).values("requirement_assessments")
             evidences = ViewableFilter(request.user)(
                 Evidence.objects.filter(requirement_assessments__in=assessments)
+                .exclude(requirement_assessments__in=unsent)
                 .distinct()
                 .prefetch_related("revisions")
                 .order_by("name")
