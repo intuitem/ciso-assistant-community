@@ -3871,7 +3871,16 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def create_default_qualifications(cls):
-        cls._seed_defaults(cls.DEFAULT_QUALIFICATIONS)
+        # Same labels as frontend/messages, minus those two terms share in a language.
+        translations = json.loads(
+            (Path(__file__).parent / "qualification_translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls._seed_defaults(
+            {**item, "translations": translations[item["name"]]}
+            for item in cls.DEFAULT_QUALIFICATIONS
+        )
 
     @classmethod
     def create_default_accreditations_status(cls):
@@ -7567,7 +7576,8 @@ class Comment(AbstractBaseModel, FolderMixin):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.created_at}"
+        # No author: readers who cannot view them still get this string.
+        return f"Comment on {self.created_at}"
 
 
 class Commitment(AbstractBaseModel, FolderMixin):

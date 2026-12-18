@@ -32,7 +32,9 @@
 		validationFlows: ValidationFlow[];
 	}
 
-	let { validationFlows }: Props = $props();
+	let { validationFlows: allValidationFlows }: Props = $props();
+	// The API masks the flows the user cannot view as empty objects.
+	let validationFlows = $derived(allValidationFlows?.filter((flow) => flow.id) ?? []);
 
 	// Scroll container: track the adjacent detail card so the validations panel grows
 	// and shrinks with the "view more / view less" toggle instead of a fixed height.
