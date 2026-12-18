@@ -44,6 +44,7 @@
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { domainIncludeSubdomains } from '#lib/utils/stores.js';
 
 	const modalStore: ModalStore = getModalStore();
 	const toastStore = getToastStore();
@@ -501,6 +502,89 @@
 			visitedTabs = new Set(firstTab ? [firstTab] : []);
 		}
 	});
+
+	// A domain page can also list what lives in its sub-domains. The choice is a
+	// browser preference, so it is only known once mounted.
+	const SUBDOMAINS_PARAM = 'include_subfolders=true';
+	let subdomainsPreferenceReady = $state(false);
+	onMount(() => {
+		subdomainsPreferenceReady = true;
+	});
+	const isDomainPage = $derived(data.urlModel === 'folders');
+	// Sub-domains at any depth: without any, there is nothing to include.
+	let subdomainCount: number | undefined = $state(undefined);
+	const hasSubdomains = $derived(isDomainPage && (subdomainCount ?? 0) > 0);
+	const includeSubdomains = $derived(
+		hasSubdomains && subdomainsPreferenceReady && $domainIncludeSubdomains
+	);
+	// Tab counts across the sub-domains, by url model; the page load only counts direct objects.
+	let subdomainTabCounts: Record<string, number | undefined> = $state({});
+
+	function reverseField(urlmodel: string): ReverseForeignKeyField | undefined {
+		return data.model.reverseForeignKeyFields?.find(
+			(item: ReverseForeignKeyField) => item.urlModel === urlmodel
+		);
+	}
+	/** A tab with its own endpoint (the users of a domain) is not a list of the domain's objects. */
+	const listsDomainObjects = (field?: ReverseForeignKeyField) => !!field && !field.endpointUrl;
+
+	async function countAcrossSubdomains(urlmodel: string, field: ReverseForeignKeyField) {
+		const res = await fetch(
+			`/${urlmodel}?${field.field}=${data.data.id}&${SUBDOMAINS_PARAM}&limit=1`
+		).catch(() => null);
+		if (!res?.ok) return undefined;
+		const body = await res.json().catch(() => null);
+		return typeof body?.count === 'number' ? (body.count as number) : undefined;
+	}
+
+	let latestSubdomainCount = 0;
+	$effect(() => {
+		if (!isDomainPage || !subdomainsPreferenceReady) return;
+		// `relatedModels` follows the page data, so a create or a delete recounts.
+		const tabs = relatedModels
+			.map(([urlmodel]) => [urlmodel, reverseField(urlmodel)] as const)
+			.filter(([urlmodel, field]) => listsDomainObjects(field) && urlmodel !== 'folders');
+		const wanted = $domainIncludeSubdomains;
+		const foldersField = reverseField('folders');
+		const request = ++latestSubdomainCount;
+		void (async () => {
+			const count = foldersField ? await countAcrossSubdomains('folders', foldersField) : 0;
+			if (request !== latestSubdomainCount) return;
+			subdomainCount = count;
+			if (!wanted || !count) return;
+			const counts = await Promise.all(
+				tabs.map(
+					async ([urlmodel, field]) =>
+						[urlmodel, await countAcrossSubdomains(urlmodel, field!)] as const
+				)
+			);
+			if (request !== latestSubdomainCount) return;
+			subdomainTabCounts = { ...Object.fromEntries(counts), folders: count };
+		})();
+	});
+
+	function tabCount(urlmodel: string, model: any): number | undefined {
+		return includeSubdomains && listsDomainObjects(reverseField(urlmodel))
+			? subdomainTabCounts[urlmodel]
+			: model.count;
+	}
+
+	/** Rows from several domains must say where they live: put back the column a tab
+	 *  drops because all its rows share the same parent. */
+	function withParentColumn(urlmodel: string, table: any, field: ReverseForeignKeyField) {
+		const listFields = getListViewFields({
+			key: urlmodel,
+			featureFlags: page.data?.featureflags
+		});
+		if (!listFields.body.includes(field.field) || field.field in table.head) return table;
+		const head: Record<string, string> = {};
+		listFields.body.forEach((key: string, index: number) => {
+			if (key === field.field) head[key] = listFields.head[index];
+			else if (key in table.head) head[key] = table.head[key];
+		});
+		// Columns outside the list view (optional, custom) keep their place after it.
+		return { ...table, head: { ...head, ...table.head } };
+	}
 
 	function truncateString(str: string, maxLength: number = 50): string {
 		return str.length > maxLength ? str.slice(0, maxLength) + '...' : str;
@@ -1084,6 +1168,19 @@
 
 {#if relatedModels.length > 0 && displayModelTable}
 	<div class="card shadow-lg mt-8 bg-surface-50-950 px-2 py-6">
+		{#if hasSubdomains}
+			<div class="flex justify-end px-2 pb-4">
+				<label class="flex items-center gap-2 text-sm cursor-pointer">
+					<input
+						type="checkbox"
+						class="checkbox"
+						bind:checked={$domainIncludeSubdomains}
+						data-testid="domain-include-subdomains"
+					/>
+					{m.domainDetailIncludeSubdomains()}
+				</label>
+			</div>
+		{/if}
 		<Tabs
 			value={group}
 			onValueChange={(e) => (group = e.value)}
@@ -1099,13 +1196,14 @@
 			       "
 						data-testid="tabs-control"
 					>
+						{@const count = tabCount(urlmodel, model)}
 						{safeTranslate(model.info.localNamePlural)}
-						{#if model.count !== undefined && model.count > 0}
+						{#if count !== undefined && count > 0}
 							<span
 								class="ml-2 rounded-full px-2 py-0.5 text-xs
 						   preset-tonal-secondary text-surface-700-300"
 							>
-								{model.count}
+								{count}
 							</span>
 						{/if}
 					</Tabs.Trigger>
@@ -1114,7 +1212,9 @@
 			{#each relatedModels as [urlmodel, model]}
 				<Tabs.Content value={urlmodel} class="flex-1 min-w-0">
 					{#if visitedTabs.has(urlmodel)}
-						{#key `${data?.data?.id}:${urlmodel}`}
+						{@const acrossSubdomains =
+							includeSubdomains && listsDomainObjects(reverseField(urlmodel))}
+						{#key `${data?.data?.id}:${urlmodel}:${acrossSubdomains}`}
 							{@const field = data.model.reverseForeignKeyFields.find(
 								(item) => item.urlModel === urlmodel
 							)}
@@ -1123,7 +1223,7 @@
 								getListViewFields({
 									key: urlmodel,
 									featureFlags: page.data?.featureflags
-								}).body.filter((v) => v !== field.field)}
+								}).body.filter((v) => acrossSubdomains || v !== field.field)}
 							{#if model.table}
 								<ModelTable
 									baseEndpoint={getReverseForeignKeyEndpoint({
@@ -1133,7 +1233,10 @@
 										id: data.data.id,
 										endpointUrl: field.endpointUrl
 									})}
-									source={model.table}
+									source={acrossSubdomains
+										? withParentColumn(urlmodel, model.table, field)
+										: model.table}
+									extraParams={acrossSubdomains ? SUBDOMAINS_PARAM : ''}
 									disableCreate={disableCreate || model.disableCreate}
 									disableEdit={disableEdit || model.disableEdit || Boolean(data.data.is_locked)}
 									disableDelete={disableDelete ||
@@ -1142,7 +1245,7 @@
 									deleteForm={model.deleteForm}
 									URLModel={urlmodel}
 									expectedCount={getExpectedCount(urlmodel, field)}
-									columnStateKey={`${data.urlModel}:${urlmodel}`}
+									columnStateKey={`${data.urlModel}:${urlmodel}${acrossSubdomains ? ':subdomains' : ''}`}
 									fields={fieldsToUse}
 									defaultFilters={field.defaultFilters || {}}
 									extraBatchActions={tableBatchActions(field)}

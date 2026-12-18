@@ -8999,5 +8999,32 @@
 	"teamUserGroups": "Team user groups",
 	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
 	"teamsAdded": "Teams added",
-	"teamsRemoved": "Teams removed"
+	"teamsRemoved": "Teams removed",
+	"domainTreeListView": "List",
+	"domainTreeTreeView": "Tree",
+	"domainTreeObjects": "Objects",
+	"domainTreeObjectsBelow": "+{count} below",
+	"domainTreeNoAccess": "You have no access to this domain. It is shown to place the domains below it.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain below",
+				"countPlural=other": "{count} domains below"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain",
+				"countPlural=other": "{count} domains"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} of {total} domains match",
+	"domainDetailIncludeSubdomains": "Include sub-domains"
 }

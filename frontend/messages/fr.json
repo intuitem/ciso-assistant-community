@@ -9004,5 +9004,32 @@
 	"teamUserGroups": "Groupes hérités des équipes",
 	"missingPermissionOnTeam": "Vous n'avez pas la permission requise sur l'une de ces équipes.",
 	"teamsAdded": "Équipes ajoutées",
-	"teamsRemoved": "Équipes retirées"
+	"teamsRemoved": "Équipes retirées",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Arborescence",
+	"domainTreeObjects": "Objets",
+	"domainTreeObjectsBelow": "+{count} en dessous",
+	"domainTreeNoAccess": "Vous n'avez pas accès à ce domaine. Il est affiché pour situer les domaines qu'il contient.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domaine en dessous",
+				"countPlural=other": "{count} domaines en dessous"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domaine",
+				"countPlural=other": "{count} domaines"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} domaines correspondent sur {total}",
+	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
 }
