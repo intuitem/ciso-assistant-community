@@ -256,6 +256,28 @@ def test_changes_made_during_a_sync_are_kept(
     assert copy.source_version is None
 
 
+def test_first_publication_checks_again_after_rendering(
+    authenticated_client, document, monkeypatch
+):
+    release(document)
+    render = publication._public_file
+
+    def release_meanwhile(*args):
+        release(document, 2)
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", release_meanwhile)
+    assert publish(authenticated_client, document).status_code == 400
+
+    def unreadable_meanwhile(*args):
+        monkeypatch.setattr(publication, "readable_ids", lambda *a: set())
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", unreadable_meanwhile)
+    assert publish(authenticated_client, document, 2).status_code == 400
+    assert not PublicDocument.objects.exists()
+
+
 def test_uploaded_file_is_copied(authenticated_client, document):
     revision = release(
         document,

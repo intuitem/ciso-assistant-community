@@ -57,9 +57,13 @@ def publish_version(public_document, document, version, user):
         return False
     filename, content = copy
     with transaction.atomic():
+        # Rendering takes time: the version in force, the source's readability, the file
+        # or its domain may have changed.
+        if version_in_force(document) != revision or document.id not in readable_ids(
+            user, ManagedDocument
+        ):
+            return False
         if not public_document._state.adding:
-            # Rendering takes time: the file, its domain or the version in force may
-            # have changed.
             folder_id = public_document.folder_id
             public_document.refresh_from_db(
                 from_queryset=PublicDocument.objects.select_for_update()
@@ -67,7 +71,6 @@ def publish_version(public_document, document, version, user):
             if (
                 public_document.source_document_id != document.id
                 or public_document.folder_id != folder_id
-                or version_in_force(document) != revision
             ):
                 return False
         if public_document.file:
