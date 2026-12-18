@@ -522,6 +522,45 @@ class TestCustomFieldsAPI:
         detail = authenticated_client.get(f"/api/applied-controls/{cid}/")
         assert detail.json()["custom_fields"] == {"vendor": "acme"}
 
+    @pytest.mark.parametrize("url", ["/api/applied-controls/", "/api/policies/"])
+    def test_applied_control_list_returns_custom_fields(
+        self, authenticated_client, url
+    ):
+        # The list endpoint has its own lightweight serializer: table columns
+        # read custom field values from it, not from the detail payload.
+        root = Folder.get_root_folder()
+        definition = authenticated_client.post(
+            CF_URL,
+            {
+                "model": "core.appliedcontrol",
+                "key": "review_state",
+                "label": "Review state",
+                "field_type": "choice",
+                "folder": str(root.id),
+                "choices": [
+                    {"value": "in_review", "label": "In review"},
+                    {"value": "done", "label": "Done"},
+                ],
+            },
+            format="json",
+        )
+        assert definition.status_code == status.HTTP_201_CREATED, definition.content
+        create = authenticated_client.post(
+            url,
+            {
+                "name": "AC",
+                "folder": str(root.id),
+                "custom_fields": {"review_state": "in_review"},
+            },
+            format="json",
+        )
+        assert create.status_code == status.HTTP_201_CREATED, create.content
+        cid = create.json()["id"]
+
+        rows = authenticated_client.get(url).json()["results"]
+        row = next(r for r in rows if r["id"] == cid)
+        assert row["custom_fields"] == {"review_state": "in_review"}
+
     def test_for_folder_resolution(self, authenticated_client):
         root = Folder.get_root_folder()
         domain = Folder.objects.create(name="Domain A", parent_folder=root)

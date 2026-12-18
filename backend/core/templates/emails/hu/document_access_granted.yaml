@@ -1,0 +1,11 @@
+subject: "${portal_name}: hozzáférés a dokumentumokhoz"
+body: |
+  Tisztelt Címzett!
+
+  Az alábbi dokumentumokat kérte itt: ${portal_name}.
+
+  ${document_links}
+
+  A hivatkozások személyre szólnak, és eddig a napig működnek: ${expiry_date}.
+
+  Ha nem Ön küldte ezt a kérést, hagyja figyelmen kívül ezt az e-mailt.

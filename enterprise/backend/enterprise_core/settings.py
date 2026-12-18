@@ -83,6 +83,7 @@ higher value still results in 30 days.
 """
 BACKUP_RESTORE_VALIDATORS.append("enterprise_core.license.check_restored_seats")  # noqa: F405
 INSTANCE_STATUS_EXTENSIONS.append("enterprise_core.instance_status")  # noqa: F405
+DOCUMENT_ACCESS_HANDLERS.append("enterprise_core.document_access.can_email_links")  # noqa: F405
 
 # --- Startup banner ---
 logger.info("Launching CISO Assistant Enterprise")

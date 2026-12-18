@@ -1,3 +1,4 @@
+import { m } from '#paraglide/messages.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { fetchAllPages } from '#lib/utils/pagination.js';
 import { del, postJSON } from '#lib/utils/portalApi.js';
@@ -6,13 +7,16 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, locals }) => {
 	if (!(await locals.getFeatureFlags())?.custom_portals) redirect(302, '/');
-	const [portals, presets] = await Promise.all([
+	const [portals, presets, pendingRes] = await Promise.all([
 		fetchAllPages(fetch, `${BASE_API_URL}/portals/`),
-		fetchAllPages(fetch, `${BASE_API_URL}/portal-presets/`)
+		fetchAllPages(fetch, `${BASE_API_URL}/portal-presets/`),
+		fetch(`${BASE_API_URL}/document-access-requests/?status=pending&limit=1`)
 	]).catch((e) => {
 		error(e?.status ?? 500, 'Failed to load portals');
 	});
-	return { portals, presets };
+	// Null where nobody can request documents.
+	const pendingRequests: number | null = pendingRes.ok ? (await pendingRes.json()).count : null;
+	return { portals, presets, pendingRequests, title: m.managePortals() };
 };
 
 export const actions: Actions = {

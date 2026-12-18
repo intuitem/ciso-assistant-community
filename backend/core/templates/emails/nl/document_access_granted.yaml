@@ -1,0 +1,11 @@
+subject: "${portal_name}: uw toegang tot documenten"
+body: |
+  Hallo,
+
+  Hier zijn de documenten die u via ${portal_name} hebt aangevraagd:
+
+  ${document_links}
+
+  Deze links zijn persoonlijk en werken tot ${expiry_date}.
+
+  Als u deze aanvraag niet hebt gedaan, kunt u deze e-mail negeren.
