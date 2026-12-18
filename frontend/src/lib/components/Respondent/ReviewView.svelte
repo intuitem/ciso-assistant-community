@@ -20,7 +20,7 @@
 		submitting: boolean;
 		onOpen: (id: string, anchor?: string) => void;
 		onSubmit: () => void;
-		receipt: Snippet;
+		receipt?: Snippet;
 	}
 
 	let { groups, readOnly, unsaved, submitting, onOpen, onSubmit, receipt }: Props = $props();
@@ -45,7 +45,7 @@
 
 <div class="flex flex-col gap-6" data-testid="review-view">
 	{#if readOnly}
-		{@render receipt()}
+		{@render receipt?.()}
 	{:else}
 		<section class="card border border-surface-200-800 p-5 space-y-3">
 			<h2 class="text-xl font-semibold">{m.checkAnswersBeforeSubmission()}</h2>

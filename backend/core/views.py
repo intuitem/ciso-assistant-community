@@ -16171,12 +16171,17 @@ class ComplianceAssessmentViewSet(
         role = report_reader_role(audit_reader_role(request.user, audit), "attestation")
         if is_field_visible_to(audit, "evidences", role):
             assessments, _ = scoped_requirement_assessments(audit, request.user)
-            unsent = audit.requirement_assignments.filter(
-                status=RequirementAssignment.Status.DRAFT
-            ).values("requirement_assessments")
+            unsent = set(
+                audit.requirement_assignments.filter(
+                    status=RequirementAssignment.Status.DRAFT
+                ).values_list("requirement_assessments", flat=True)
+            )
             evidences = ViewableFilter(request.user)(
-                Evidence.objects.filter(requirement_assessments__in=assessments)
-                .exclude(requirement_assessments__in=unsent)
+                Evidence.objects.filter(
+                    requirement_assessments__in=[
+                        ra for ra in assessments if ra.id not in unsent
+                    ]
+                )
                 .distinct()
                 .prefetch_related("revisions")
                 .order_by("name")
@@ -16197,12 +16202,13 @@ class ComplianceAssessmentViewSet(
                 for evidence in evidences:
                     if evidence.id not in names:
                         continue
-                    with default_storage.open(
-                        evidence.last_revision.attachment.name
-                    ) as attachment:
-                        zipf.writestr(
-                            f"evidences/{names[evidence.id]}", attachment.read()
-                        )
+                    with (
+                        default_storage.open(
+                            evidence.last_revision.attachment.name
+                        ) as attachment,
+                        zipf.open(f"evidences/{names[evidence.id]}", "w") as target,
+                    ):
+                        shutil.copyfileobj(attachment, target)
         except Exception as e:
             # The archive serves as proof: an incomplete one is worse than none.
             temp_file.close()

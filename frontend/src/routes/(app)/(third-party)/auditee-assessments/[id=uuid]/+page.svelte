@@ -1764,7 +1764,7 @@
 						submitting={isSubmitting}
 						onOpen={open}
 						onSubmit={submitForReview}
-						{receipt}
+						receipt={['submitted', 'closed'].includes(assignmentStatus) ? receipt : undefined}
 					/>
 				{:else if currentSplashNode}
 					<SplashCard

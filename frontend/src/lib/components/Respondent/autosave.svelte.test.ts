@@ -107,6 +107,30 @@ describe('Autosave', () => {
 		expect(reloaded).toBe(true);
 	});
 
+	it('keeps retrying after a slow reload', async () => {
+		settled.mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 15_000)));
+		send.mockResolvedValueOnce('saved').mockResolvedValueOnce('network');
+		autosave.save(answer('a'));
+		autosave.save(answer('b', { urn: 'q2' }));
+		autosave.flush();
+		await vi.advanceTimersByTimeAsync(15_000);
+		await vi.advanceTimersByTimeAsync(10_000);
+		expect(send).toHaveBeenCalledTimes(3);
+	});
+
+	it('waits for an edit made during the reload', async () => {
+		let reloaded = () => {};
+		settled.mockReturnValueOnce(new Promise<void>((resolve) => (reloaded = resolve)));
+		autosave.save(answer('a'));
+		const done = autosave.flush();
+		while (!settled.mock.calls.length) await Promise.resolve();
+		autosave.save(answer('b', { urn: 'q2' }));
+		reloaded();
+		await done;
+		expect(send).toHaveBeenLastCalledWith('ra', { answers: { q2: 'b' } });
+		expect(autosave.unsaved).toBe(false);
+	});
+
 	it('sends a delayed change once, with its last value', async () => {
 		autosave.save({ id: 'ra', field: 'score', value: 1 }, 500);
 		autosave.save({ id: 'ra', field: 'score', value: 3 }, 500);

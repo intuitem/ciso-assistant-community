@@ -69,6 +69,7 @@ export class Autosave {
 		await null;
 		let refused: Change[] = [];
 		let saved = false;
+		let offline = false;
 		let entry;
 		while ((entry = this.#next())) {
 			const [key, change] = entry;
@@ -76,7 +77,7 @@ export class Autosave {
 			const outcome = await this.#send(id, { [field]: urn ? { [urn]: value } : value });
 			if (outcome === 'network') {
 				for (const other of Object.values(this.changes)) other.error ??= 'network';
-				this.#schedule(RETRY_DELAY);
+				offline = true;
 				break;
 			}
 			if (outcome === 'saved') {
@@ -93,6 +94,7 @@ export class Autosave {
 		// Awaited so that a flush also covers the reload that follows a save.
 		if (saved || refused.length) await this.#settled(refused);
 		this.#running = null;
-		if (Object.values(this.changes).some((change) => !change.error)) this.flush();
+		if (offline) this.#schedule(RETRY_DELAY);
+		else if (Object.values(this.changes).some((change) => !change.error)) await this.flush();
 	}
 }
