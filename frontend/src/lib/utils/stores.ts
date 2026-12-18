@@ -41,7 +41,9 @@ export const getStartedTrigger = writable(false);
 export const pageTitle = writable('');
 export const modelName = writable('');
 export const modelDescription = writable('');
-export const clientSideToast = writable(undefined);
+export const clientSideToast = writable<
+	{ message: string; type: 'success' | 'error' | 'warning' | 'info' } | undefined
+>(undefined);
 
 const requirementAssessmentsList: string[] = [];
 

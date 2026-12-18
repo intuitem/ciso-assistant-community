@@ -18,7 +18,8 @@
 		modelDescription,
 		getStartedTrigger,
 		clearFocusMode,
-		focusMode
+		focusMode,
+		clientSideToast
 	} from '#lib/utils/stores.js';
 	import { getCookie } from '#lib/utils/cookies.js';
 	import { browser } from '$app/env';
@@ -159,6 +160,21 @@
 		}
 	});
 
+	$effect(() => {
+		const pendingRiskAcceptanceCount = data.pendingRiskAcceptanceCount;
+
+		if (pendingRiskAcceptanceCount > 0) {
+			clientSideToast.set({
+				message: m.waitingRiskAcceptances({
+					number: pendingRiskAcceptanceCount,
+					s: pendingRiskAcceptanceCount > 1 ? 's' : '',
+					itPlural: pendingRiskAcceptanceCount > 1 ? 'i' : 'e'
+				}),
+				type: 'info'
+			});
+		}
+	});
+
 	// Apply the theme persisted in the user's server-side preferences (ui.theme).
 	// Falls back to localStorage / system preference when no server value is set.
 	onMount(() => {
@@ -185,9 +201,7 @@
 		{@render children?.()}
 	</RespondentShell>
 {:else}
-	<div
-		class="overflow-x-clip min-h-dvh bg-linear-to-br from-violet-100 to-slate-200 dark:from-surface-900 dark:to-surface-950"
-	>
+	<div class="overflow-x-clip min-h-dvh bg-linear-to-br from-surface-200-800 to-surface-150-850">
 		<SideBar bind:open={sidebarOpen} {sideBarVisibleItems} />
 
 		<!-- Sticky wrapper so the license banner stays on top of the app bar. -->
@@ -212,7 +226,7 @@
 							</div>
 						{/if}
 						{#if displayModelDescription}
-							<div class="text-xs text-surface-500 italic">
+							<div class="text-xs text-surface-600-400 italic">
 								{safeTranslate(displayModelDescription)}
 							</div>
 						{/if}
