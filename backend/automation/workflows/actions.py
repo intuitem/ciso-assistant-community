@@ -73,7 +73,7 @@ from privacy.models import (
     RightRequest,
 )
 from resilience.models import AssetAssessment, BusinessImpactAnalysis
-from tprm.models import Entity, EntityAssessment, EntityScore
+from tprm.models import Entity, EntityAssessment, EntityScore, Solution
 
 from .context import RESERVED_VARIABLE_KEYS, VARIABLE_KEY_RE, temporal_seeds
 from core.expressions import ExpressionError, compile_expression, evaluate
@@ -1612,6 +1612,8 @@ _CONTROLS = (AppliedControl, "applied-controls")
 _EVIDENCES = (Evidence, "evidences")
 _ASSETS = (Asset, "assets")
 _EXCEPTIONS = (SecurityException, "security-exceptions")
+_RELATIONSHIPS = (Terminology, "terminologies")
+_SOLUTIONS = (Solution, "solutions")
 
 # Lifecycle only; the verdict lives in the results, which are not writable.
 _ASSESSMENT_STATUSES = frozenset(
@@ -1757,7 +1759,10 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
     "entity": UpdateEntry(
         model=Entity,
         fields=["description", "ref_id", "mission", "reference_link"],
-        m2m_fields={"filtering_labels": _LABELS},
+        m2m_fields={
+            "relationship": _RELATIONSHIPS,
+            "filtering_labels": _LABELS,
+        },
     ),
     "findings_assessment": UpdateEntry(
         model=FindingsAssessment,
@@ -1800,6 +1805,7 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         # No `conclusion`: that is the reviewer's verdict on the third party.
         fields=["status", "eta", "due_date", "description", "observation"],
         allowed_values={"status": _ASSESSMENT_STATUSES},
+        m2m_fields={"reviewers": _ACTOR, "solutions": _SOLUTIONS},
         after_save=_sync_entity_assessment_audit,
     ),
     "task_node": UpdateEntry(
