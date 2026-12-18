@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Zugriffsanfragen warten auf '${portal_name}'"
+body: |
+  Hallo,
+
+  Ein Besucher des Trust Centers '${portal_name}' hat ein Dokument angefordert, das Ihre Genehmigung erfordert.
+
+  Melden Sie sich in CISO Assistant an, um die Anfrage zu genehmigen oder abzulehnen: [Zugriffsanfragen öffnen](${ciso_assistant_url}/portal-editor/requests)
+
+  Sie erhalten für dieses Trust Center höchstens eine E-Mail pro Tag.
+
+  Vielen Dank.

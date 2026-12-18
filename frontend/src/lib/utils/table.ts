@@ -70,7 +70,13 @@ interface ListViewFieldsConfig {
 		// Send a row click somewhere other than this model's own detail page.
 		// `modelField` holds the target's Django model name, `idField` its id, and the
 		// optional `markField` is a boolean PATCHed to true on open.
-		rowNavigation?: { modelField: string; idField: string; markField?: string };
+		rowNavigation?: {
+			modelField: string;
+			idField: string;
+			markField?: string;
+			/** Row `type` -> page to open when the target has no detail page. */
+			pathByType?: Record<string, string>;
+		};
 		filters?: {
 			[key: string]: ListViewFilterConfig | undefined;
 		};
@@ -3417,7 +3423,12 @@ export const listViewFields = {
 		body: ['is_read', 'category', 'title', 'created_at'],
 		hasDescription: false,
 		rowEmphasis: { field: 'is_read', equals: false },
-		rowNavigation: { modelField: 'target_model', idField: 'object_id', markField: 'is_read' },
+		rowNavigation: {
+			modelField: 'target_model',
+			idField: 'object_id',
+			markField: 'is_read',
+			pathByType: { document_access_requested: '/portal-editor/requests' }
+		},
 		// `target_folder` is the target's domain, not this row's IAM scope: derived, so
 		// it filters but never sorts -- a GenericForeignKey cannot be joined.
 		optionalFields: {
