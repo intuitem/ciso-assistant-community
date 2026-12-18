@@ -973,7 +973,8 @@ def soa_document(
     """Content of the SoA document: the payload of `typst/soa.typ` and of `soa_extract_xlsx`.
 
     `extract` is the copy meant to be published: it never carries applied controls,
-    additional controls or requirement descriptions. `details` holds the header lines,
+    additional controls or requirement descriptions, except as the title of a node
+    that has no name (framework text, without it the row would be blank). `details` holds the header lines,
     keyed by label; empty ones are skipped."""
     labels = soa_labels(lang)
     if extract:

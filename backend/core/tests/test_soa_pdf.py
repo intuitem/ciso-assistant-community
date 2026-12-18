@@ -196,3 +196,11 @@ def test_additional_controls_follow_the_applied_controls_option():
             {}, "ISO", include_controls=include, additional_controls=additional
         )
         assert len(document["additional"]) == expected
+
+
+def test_a_tall_row_breaks_across_pages():
+    row = {"assessable": True, "ra_id": "x", "name": "Tall"}
+    tree = {"a": {**row, "observation": "line\n" * 150 + "END"}}
+    pdf = render_soa_pdf(soa_document(tree, "ISO", extract=True), "")
+    # Kept whole, the row would sit on page 2 and run off its bottom.
+    assert len(PdfReader(BytesIO(pdf)).pages) >= 3

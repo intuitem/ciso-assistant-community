@@ -81,9 +81,10 @@
     if c.status != "" { [ ] + box(text(7.5pt, fill: muted)[· #c.status]) }
   }),
 )
-// Rows stay whole, except those long enough to outgrow a page.
+// Rows stay whole, except those long enough to outgrow a page. A line break weighs a line of text.
 #let cells(row, ..contents) = {
-  let size = (row.name + row.description + row.justification).len() + row.controls.map(c => c.name.len()).sum(default: 0)
+  let text = row.name + row.description + row.justification
+  let size = text.len() + 100 * text.matches("\n").len() + row.controls.map(c => c.name.len() + 100).sum(default: 0)
   contents.pos().map(c => table.cell(breakable: size > 900, c))
 }
 #let rules = (
