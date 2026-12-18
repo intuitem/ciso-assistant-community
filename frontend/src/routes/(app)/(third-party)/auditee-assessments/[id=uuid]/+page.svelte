@@ -317,6 +317,15 @@
 	async function transitionAssignment(status: string, reviewerObservation = '') {
 		isSubmitting = true;
 		try {
+			await autosave.flush();
+			if (autosave.unsaved) {
+				toastStore.trigger({
+					message: m.changesNotSaved({ count: Object.keys(autosave.changes).length }),
+					background: 'preset-filled-error-500',
+					timeout: 5000
+				});
+				return;
+			}
 			const body = new FormData();
 			body.set('status', status);
 			body.set('reviewer_observation', reviewerObservation);
@@ -770,10 +779,23 @@
 	}
 
 	let left = false;
+	let reloading = $state(false);
 	const autosave = new Autosave(send, async (refused) => {
-		if (left || (!refused.length && !autosave.failed.length && autosave.unsaved)) return;
-		await refreshAll();
-		refused.filter((change) => !change.keep).forEach(revert);
+		if (left) return;
+		const pending = Object.values(autosave.changes).some((change) => change.error !== 'refused');
+		if (!refused.length && pending) return;
+		// A failed reload replaces the page, losing the edits that wait for the network.
+		if (!autosave.failed.some((change) => change.error === 'network')) {
+			reloading = true;
+			try {
+				await refreshAll();
+			} finally {
+				reloading = false;
+			}
+		}
+		refused
+			.filter((change) => !change.keep && !(changeKey(change) in autosave.changes))
+			.forEach(revert);
 	});
 
 	let refusals = $state<Record<string, boolean>>({});
@@ -1760,7 +1782,7 @@
 					<ReviewView
 						groups={reviewGroups}
 						readOnly={!canSubmit}
-						unsaved={Object.keys(autosave.changes).length}
+						unsaved={Object.keys(autosave.changes).length || Number(reloading)}
 						submitting={isSubmitting}
 						onOpen={open}
 						onSubmit={submitForReview}

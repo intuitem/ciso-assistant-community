@@ -672,6 +672,10 @@ def test_submission_archive_leaves_out_unsent_assignments(setup):
     with _archive(client, audit) as z:
         assert z.read("evidences.txt").decode() == "sent: https://sent.test"
 
+    unsent.requirement_assessments.add(ra1)
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
 
 @pytest.mark.django_db
 def test_submission_archive_fails_when_a_file_is_missing(setup):

@@ -16380,10 +16380,15 @@ class ComplianceAssessmentViewSet(
         role = report_reader_role(audit_reader_role(request.user, audit), "attestation")
         if is_field_visible_to(audit, "evidences", role):
             assessments, _ = scoped_requirement_assessments(audit, request.user)
+            Status = RequirementAssignment.Status
+            linked = "requirement_assessments"
+            assignments = audit.requirement_assignments
             unsent = set(
-                audit.requirement_assignments.filter(
-                    status=RequirementAssignment.Status.DRAFT
-                ).values_list("requirement_assessments", flat=True)
+                assignments.filter(status=Status.DRAFT).values_list(linked, flat=True)
+            ) - set(
+                assignments.filter(
+                    status__in=[Status.SUBMITTED, Status.CLOSED]
+                ).values_list(linked, flat=True)
             )
             evidences = ViewableFilter(request.user)(
                 Evidence.objects.filter(
