@@ -281,6 +281,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'subjects_notified_on',
 	'target_treatment_date',
 	'timestamp',
+	'timestamped_at',
 	'updated_at',
 	'validation_deadline'
 ];

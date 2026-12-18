@@ -1634,6 +1634,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'attachment' },
 			{ field: 'size' },
 			{ field: 'attachment_hash' },
+			{ field: 'timestamped_at', type: 'datetime' },
 			{ field: 'link' },
 			{ field: 'observation' },
 			{ field: 'task_node' },
