@@ -8800,6 +8800,7 @@
 	"dataImportMappingSaved": "A(z) „{name}” leképezés mentve.",
 	"dataImportCouldNotDelete": "Nem sikerült törölni ezt a leképezést.",
 	"dataImportNotAllowedHere": "Nincs jogosultsága ezeket ide importálni",
+	"timelineScenarioFilterHelpText": "Csak az ezekhez a forgatókönyvekhez kapcsolódó alkalmazott kontrollok jelennek meg.",
 	"prereadRunSolid": "Meggyőző",
 	"prereadRunShaky": "Bizonytalan",
 	"prereadRunNcRisk": "Nemmegfelelőséget vonna maga után",
