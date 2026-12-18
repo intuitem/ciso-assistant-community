@@ -34,6 +34,8 @@ The intent behind the two exceptions is narrow: the seat count tracks **internal
 
 The instance compares the number of contributors against the seat allowance carried by your license. The current count is visible from **About CISO Assistant**, opened via the three-dot menu next to your name in the sidebar footer — so you can see at any time how many seats are used and how many are available.
 
+A deactivated user takes no seat. Reactivating a user who holds write rights, directly or through a team, is refused when no seat is left.
+
 ## Where PRO runs
 
 PRO is **available on both deployment models**, and the feature set is identical between them:

@@ -13,7 +13,17 @@ from functools import reduce
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
-from typing import Self, Union, List, Optional, Literal, Tuple, Final, Iterable
+from typing import (
+    ClassVar,
+    Self,
+    Union,
+    List,
+    Optional,
+    Literal,
+    Tuple,
+    Final,
+    Iterable,
+)
 import statistics
 
 from django.contrib.contenttypes.models import ContentType
@@ -47,7 +57,7 @@ from django.utils.translation import gettext_lazy as _
 from structlog import get_logger
 from django.utils.timezone import now
 
-from iam.models import Folder, FolderMixin, User
+from iam.models import Folder, FolderMixin, User, UserGroup
 from custom_fields.host import CustomFieldsMixin
 
 from library.helpers import (
@@ -57,7 +67,7 @@ from library.helpers import (
     update_translations_in_object,
 )
 
-from core.utils import duration_day_unit
+from core.utils import UserGroupCodename, duration_day_unit
 from core.utils import format_currency as _fmt_currency
 from core.utils import get_global_currency
 from core.quick_form_scoring import (
@@ -14409,6 +14419,69 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         help_text="The members of the team",
     )
     team_email = models.EmailField(verbose_name="Team Email", blank=True, null=True)
+    user_groups = models.ManyToManyField(
+        UserGroup,
+        related_name="teams",
+        blank=True,
+        verbose_name="User groups",
+        help_text="The leader, deputies and members of the team get the permissions "
+        "of these user groups.",
+    )
+
+    # Cannot be assigned to a team: administration stays an explicit, direct
+    # membership, which every admin-only check and last-admin guard reads.
+    UNASSIGNABLE_USER_GROUP: ClassVar[Final[str]] = (
+        UserGroupCodename.ADMINISTRATOR.value
+    )
+
+    @classmethod
+    def for_user(cls, user: User) -> QuerySet[Team]:
+        """The teams `user` leads, deputises or belongs to."""
+        return cls.objects.filter(
+            Q(leader=user)
+            | Q(id__in=cls.deputies.through.objects.filter(user=user).values("team"))
+            | Q(id__in=cls.members.through.objects.filter(user=user).values("team"))
+        )
+
+    @classmethod
+    def inherited_user_groups(cls, user: User) -> QuerySet[UserGroup]:
+        """The user groups `user` inherits from the teams they are in. A third
+        party inherits none, whatever the team: its rights come from respondent
+        groups only."""
+        if user.is_third_party:
+            return UserGroup.objects.none()
+        return UserGroup.objects.filter(cls.inheritable(), teams__in=cls.for_user(user))
+
+    @classmethod
+    def inheritable(cls, path: str = "") -> Q:
+        """Keeps the user groups a team passes on: all but the administrator
+        group. `path` is the lookup leading to the user group, when the
+        queryset is not on user groups itself."""
+        prefix = f"{path}__" if path else ""
+        return ~Q(
+            **{
+                f"{prefix}builtin": True,
+                f"{prefix}name": cls.UNASSIGNABLE_USER_GROUP,
+            }
+        )
+
+    @classmethod
+    def inherited_user_group_ids(
+        cls, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, set[uuid.UUID]]:
+        user_ids = list(user_ids)
+        assigned = cls.user_groups.through.objects.filter(cls.inheritable("usergroup"))
+        group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+        for person in ("leader", "deputies", "members"):
+            rows = assigned.filter(
+                **{
+                    f"team__{person}__in": user_ids,
+                    f"team__{person}__is_third_party": False,
+                }
+            ).values_list(f"team__{person}", "usergroup_id")
+            for user_id, group_id in rows:
+                group_ids[user_id].add(group_id)
+        return dict(group_ids)
 
     def get_emails(self) -> list[str]:
         emails = []
@@ -14505,12 +14578,7 @@ class Actor(AbstractBaseModel):
             actors.append(user.actor)
 
         group_actors = cls.objects.filter(
-            Q(
-                team__in=Team.objects.filter(
-                    Q(leader=user) | Q(deputies=user) | Q(members=user)
-                )
-            )
-            | Q(entity__representatives__user=user)
+            Q(team__in=Team.for_user(user)) | Q(entity__representatives__user=user)
         ).distinct()
 
         return actors + list(group_actors)
@@ -14892,7 +14960,7 @@ class DemoManifest(models.Model):
 
 auditlog.register(
     Team,
-    m2m_fields={"members", "deputies"},
+    m2m_fields={"members", "deputies", "user_groups"},
     exclude_fields=common_exclude,
 )
 auditlog.register(
