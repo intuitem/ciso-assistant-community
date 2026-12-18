@@ -5,4 +5,4 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-<TrustPortal portal={data.portal} />
+<TrustPortal portal={data.portal} token={data.token} />
