@@ -771,6 +771,8 @@ class EntityAssessmentWriteSerializer(
         if instance.compliance_assessment:
             enclave = instance.compliance_assessment.folder
             respondents = grant_respondent_access(instance, third_party_users)
+            if respondents is None:
+                return
             # Never revoke someone the defaults just put back.
             for user in old_third_party_users - third_party_users:
                 if not user.is_third_party:
@@ -806,6 +808,10 @@ class EntityAssessmentWriteSerializer(
 
         with transaction.atomic():
             instance = super().update(instance, validated_data)
+            from tprm.services import detach_audit_outside_workspace
+
+            # Before anything syncs the audit with the third party's representatives.
+            detach_audit_outside_workspace(instance)
             self._create_or_update_audit(instance, audit_data)
             newly_audited = bool(
                 audit_data["create_audit"] or audit_data.get("link_audit")

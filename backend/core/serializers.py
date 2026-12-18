@@ -4676,6 +4676,18 @@ class ComplianceAssessmentWriteSerializer(
 
         return validate_field_visibility(value)
 
+    def validate_folder(self, folder):
+        folder = super().validate_folder(folder)
+        # Moved into a third-party workspace, an audit is shared with its
+        # respondents: that goes through linking it to an entity assessment.
+        if (
+            self.instance is not None
+            and folder.id != self.instance.folder_id
+            and folder.content_type == Folder.ContentType.ENCLAVE
+        ):
+            raise serializers.ValidationError("auditCannotEnterThirdPartyWorkspace")
+        return folder
+
     def validate(self, attrs):
         # Drop implementation groups that don't exist in the framework.
         if "selected_implementation_groups" in attrs or (

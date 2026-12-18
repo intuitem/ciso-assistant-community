@@ -1836,6 +1836,7 @@
 	"linkExistingAudit": "Rattacher un audit existant",
 	"linkExistingAuditHelpText": "Seuls les audits non encore rattachés à un tiers sont proposés. L'audit est déplacé dans l'espace de ce tiers, quitte son domaine actuel et perd son périmètre.",
 	"linkAuditOtherDomainForbidden": "Rattacher cet audit le sort de son domaine, ce qui demande le droit d'y supprimer des audits.",
+	"auditCannotEnterThirdPartyWorkspace": "Un audit ne peut pas être déplacé dans un espace tiers. Liez-le plutôt à une évaluation de l'entité.",
 	"questionnaire": "Questionnaire",
 	"conclusion": "Conclusion",
 	"blocker": "Bloqueur",

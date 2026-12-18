@@ -232,15 +232,19 @@ class TestObjectLevelPermissions:
 
     @pytest.fixture
     def respondent(self, domain):
-        """Third-party respondent: holds view_folder on the domain, but no
+        """A user holding view_folder on the domain, but no
         view_riskscenario / view_appliedcontrol / view_solution."""
+        from django.contrib.auth.models import Permission
+
         from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 
         user = User.objects.create(email="scoping-respondent@test.local")
         group = UserGroup.objects.create(folder=domain, name="scoping-respondents")
+        folder_viewer = Role.objects.create(name="Folder viewer")
+        folder_viewer.permissions.set(Permission.objects.filter(codename="view_folder"))
         assignment = RoleAssignment.objects.create(
             user_group=group,
-            role=Role.objects.get(name="BI-RL-TPR"),
+            role=folder_viewer,
             folder=Folder.get_root_folder(),
             is_recursive=True,
         )

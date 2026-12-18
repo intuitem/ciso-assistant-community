@@ -318,9 +318,14 @@ class UserGroupCodename(Enum):
 
 def is_third_party_respondent_group(group) -> bool:
     """The only kind of user group a third-party user may join. Builtin too: the
-    name alone can be given to a custom group."""
+    name alone can be given to a custom group. And in a third-party workspace: its
+    role is recursive, so anywhere else it would open a domain."""
+    from iam.models import Folder
+
     return (
-        group.builtin and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        group.builtin
+        and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        and group.folder.content_type == Folder.ContentType.ENCLAVE
     )
 
 
