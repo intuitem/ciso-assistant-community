@@ -26,6 +26,7 @@
 		created: Date;
 		due: Date | null;
 		progress: { answered_count: number; total_count: number };
+		hasActions: boolean;
 	};
 
 	const COLORS: Record<string, string> = {
@@ -85,7 +86,8 @@
 			resolution: r.resolution ?? '',
 			created: new Date(r.created_at),
 			due: r.due_date ? new Date(r.due_date) : null,
-			progress: r.progress ?? { answered_count: 0, total_count: 0 }
+			progress: r.progress ?? { answered_count: 0, total_count: 0 },
+			hasActions: !!r.has_suggested_actions
 		}))
 	);
 
@@ -132,7 +134,7 @@
 			.filter((r) => r.status !== 'draft')
 			.filter((r) => !formFilter || r.form === formFilter)
 			.filter((r) => !domainFilter || r.domain === domainFilter)
-			.filter((r) => !hideClosed || r.status !== 'closed')
+			.filter((r) => !hideClosed || r.status !== 'closed' || r.hasActions)
 			.filter((r) => !mineOnly || isMine(r))
 	);
 
@@ -304,6 +306,17 @@
 	</span>
 {/snippet}
 
+{#snippet actionBadge(row: Row)}
+	{#if row.hasActions}
+		<span
+			class="inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-900 ring-1 ring-inset ring-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-800"
+			title={m.actions()}
+		>
+			<i class="fa-solid fa-bolt"></i>
+		</span>
+	{/if}
+{/snippet}
+
 {#if view === 'triage'}
 	<div class="space-y-6">
 		{#each bucketed as group (group.label)}
@@ -327,6 +340,7 @@
 									{/if}
 									<span class="truncate font-semibold text-surface-900-100">{row.name}</span>
 									{@render formBadge(row)}
+									{@render actionBadge(row)}
 								</div>
 								<div class="mt-1.5">{@render outcomeChips(row)}</div>
 							</div>
@@ -376,7 +390,10 @@
 									<span class="shrink-0 font-mono text-xs text-surface-500">{row.score}</span>
 								{/if}
 							</div>
-							{@render formBadge(row)}
+							<div class="flex items-center gap-1.5">
+								{@render formBadge(row)}
+								{@render actionBadge(row)}
+							</div>
 							<div class="mt-2">{@render outcomeChips(row)}</div>
 							<div class="mt-2 flex items-center justify-between text-[11px] text-surface-400">
 								<span>{row.assignee ? row.assignee.str : row.respondent}</span>
@@ -474,6 +491,7 @@
 							<span class="inline-flex items-center gap-1.5 text-xs text-surface-600-400">
 								<span class="h-1.5 w-1.5 rounded-full {STATUS_META[row.status]?.dot}"></span>
 								{STATUS_META[row.status]?.label}
+								{@render actionBadge(row)}
 							</span>
 						</td>
 						<td class="p-3 text-right font-mono text-xs">{row.score ?? '—'}</td>
