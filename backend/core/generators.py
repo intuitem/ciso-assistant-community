@@ -2130,16 +2130,56 @@ def _implementation_only(entry):
 # A cover logo needs only a few hundred pixels; cap it so Typst never rasterises a
 # huge bitmap (a 4K logo can cost gigabytes of RAM).
 _LOGO_MAX_PX = 1024
-# Downscaling must decode the whole source first (~25 bytes/pixel), so a tiny but
-# huge-resolution file would blow up RAM before we shrink it: drop it from the header.
+# Downscaling decodes the whole source, so drop a logo past this pixel cap first.
 _LOGO_MAX_SOURCE_PIXELS = 4_000_000
+
+
+def _header_dimensions(data: bytes) -> tuple[int, int] | None:
+    """``(width, height)`` without decoding pixels, or ``None``. WebP is sized from its
+    header (Pillow allocates its canvas on open); the rest via a lazy ``Image.open``."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        from PIL.WebPImagePlugin import _get_size
+
+        return _get_size(data[:30])
+    try:
+        with Image.open(BytesIO(data)) as img:
+            return img.size
+    except Exception:
+        return None
+
+
+def _oversized(dims: tuple[int, int] | None) -> bool:
+    return dims is not None and dims[0] * dims[1] > _LOGO_MAX_SOURCE_PIXELS
+
+
+def _fit_svg_for_typst(data: bytes) -> tuple[bytes, str] | None:
+    """Pass an SVG through, unless it embeds a raster past the cap that Typst would
+    draw at full size."""
+    import base64
+    import re
+
+    for match in re.finditer(rb"data:image/[\w.+-]+;base64,([A-Za-z0-9+/=]+)", data):
+        try:
+            raw = base64.b64decode(match.group(1), validate=False)
+        except Exception:
+            continue
+        if _oversized(_header_dimensions(raw)):
+            return None
+    return data, "svg"
 
 
 def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
     """Downscale an oversized raster logo (to PNG) so Typst renders a bounded
     bitmap; SVG and small images pass through, and ``None`` drops an unusable one."""
     if ext == "svg":
-        return data, ext
+        return _fit_svg_for_typst(data)
+    # Over the cap, dropped from the header so a WebP never allocates its canvas.
+    if _oversized(_header_dimensions(data)):
+        return None
     from io import BytesIO
 
     from PIL import Image
@@ -2149,8 +2189,6 @@ def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
             width, height = img.size
             if max(width, height) <= _LOGO_MAX_PX:
                 return data, ext
-            if width * height > _LOGO_MAX_SOURCE_PIXELS:
-                return None
             img = img.convert("RGBA")
             img.thumbnail((_LOGO_MAX_PX, _LOGO_MAX_PX))
             buffer = BytesIO()

@@ -1130,3 +1130,52 @@ def test_high_resolution_logo_is_dropped_without_decoding():
     Image.new("RGBA", (3000, 3000)).save(buf, format="PNG")
     assert 3000 * 3000 > _LOGO_MAX_SOURCE_PIXELS
     assert _fit_logo_for_typst(buf.getvalue(), "png") is None
+
+
+def _webp_vp8x(width: int, height: int) -> bytes:
+    body = (
+        b"VP8X"
+        + (10).to_bytes(4, "little")
+        + b"\x00" * 4
+        + (width - 1).to_bytes(3, "little")
+        + (height - 1).to_bytes(3, "little")
+    )
+    return b"RIFF" + (len(body) + 4).to_bytes(4, "little") + b"WEBP" + body
+
+
+def _real_png(width: int, height: int) -> bytes:
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (width, height)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_oversized_webp_logo_is_dropped_from_its_header():
+    # Tiny bytes claiming 8000x8000: dropped before Image.open builds a WebP decoder.
+    from core.generators import _fit_logo_for_typst
+
+    assert _fit_logo_for_typst(_webp_vp8x(8000, 8000), "webp") is None
+
+
+def test_svg_with_oversized_embedded_raster_is_dropped():
+    import base64
+
+    from core.generators import _fit_logo_for_typst
+
+    def svg_with(mime: bytes, raster: bytes) -> bytes:
+        b64 = base64.b64encode(raster)
+        return (
+            b'<svg xmlns="http://www.w3.org/2000/svg"><image href="data:'
+            + mime
+            + b";base64,"
+            + b64
+            + b'"/></svg>'
+        )
+
+    oversized = svg_with(b"image/webp", _webp_vp8x(8000, 8000))
+    assert _fit_logo_for_typst(oversized, "svg") is None
+    small = svg_with(b"image/png", _real_png(64, 64))
+    assert _fit_logo_for_typst(small, "svg") == (small, "svg")
