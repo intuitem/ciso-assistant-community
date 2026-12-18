@@ -7448,17 +7448,13 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    # Not __str__: it names the author, who is masked from readers who cannot view them.
-    str = serializers.SerializerMethodField()
+    str = serializers.CharField(source="__str__")
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
-
-    def get_str(self, obj):
-        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment
