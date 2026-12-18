@@ -21,6 +21,7 @@ from core.models import (
     TaskTemplate,
 )
 from iam.models import Folder
+from tprm.models import Entity, EntityAssessment
 from automation.workflows.actions import (
     UPDATABLE_MODELS,
     required_permissions,
@@ -183,6 +184,105 @@ class TestSimpleFieldWrites:
         start_instance(version, payload={"object_id": str(control.id)})
         control.refresh_from_db()
         assert control.status == "active"
+
+
+@pytest.mark.django_db
+class TestEntityAssessmentSchedule:
+    def make_assessment(self, domain, **kwargs):
+        entity = Entity.objects.create(
+            name=f"Vendor {uuid.uuid4().hex[:6]}", folder=domain
+        )
+        return EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain, **kwargs
+        )
+
+    def make_audit(self, domain, due_date, eta):
+        framework = Framework.objects.create(
+            name="FW", urn=f"urn:test:{uuid.uuid4()}", folder=Folder.get_root_folder()
+        )
+        perimeter = Perimeter.objects.create(name="P", folder=domain)
+        return ComplianceAssessment.objects.create(
+            name="Questionnaire",
+            framework=framework,
+            perimeter=perimeter,
+            folder=domain,
+            due_date=due_date,
+            eta=eta,
+        )
+
+    def test_moving_the_assessment_moves_the_questionnaire(self):
+        domain = make_domain("Entity schedule")
+        old_due = timezone.localdate()
+        old_eta = old_due - timedelta(days=5)
+        audit = self.make_audit(domain, old_due, old_eta)
+        assessment = self.make_assessment(
+            domain, compliance_assessment=audit, due_date=old_due, eta=old_eta
+        )
+        new_due = (old_due + timedelta(days=60)).isoformat()
+        new_eta = (old_due + timedelta(days=30)).isoformat()
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"due_date": new_due, "eta": new_eta},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        audit.refresh_from_db()
+        assert assessment.due_date.isoformat() == new_due
+        assert assessment.eta.isoformat() == new_eta
+        assert audit.due_date.isoformat() == new_due
+        assert audit.eta.isoformat() == new_eta
+
+    def test_other_writes_leave_the_questionnaire_dates_alone(self):
+        domain = make_domain("Entity note")
+        today = timezone.localdate()
+        assessment_due = today + timedelta(days=10)
+        assessment_eta = today + timedelta(days=5)
+        audit_due = today + timedelta(days=20)
+        audit_eta = today + timedelta(days=15)
+        audit = self.make_audit(domain, audit_due, audit_eta)
+        assessment = self.make_assessment(
+            domain,
+            compliance_assessment=audit,
+            due_date=assessment_due,
+            eta=assessment_eta,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"observation": "waiting on vendor"},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        audit.refresh_from_db()
+        assert assessment.observation == "waiting on vendor"
+        assert audit.due_date == audit_due
+        assert audit.eta == audit_eta
+
+    def test_assessment_without_audit_still_takes_the_date(self):
+        domain = make_domain("Entity alone")
+        assessment = self.make_assessment(domain)
+        new_due = (timezone.localdate() + timedelta(days=45)).isoformat()
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"due_date": new_due},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        assert assessment.due_date.isoformat() == new_due
 
 
 @pytest.mark.django_db

@@ -2665,6 +2665,61 @@ def build_folder_indexes(*, include_perimeters: bool):
     return children_by_parent, parent_of, perimeters_by_folder
 
 
+def folders_shown_in_tree(viewable_ids, parent_of, enclave_ids) -> set:
+    """The viewable folders and the ancestors that connect them to the root.
+
+    Enclave members are outsiders: an ancestor is never revealed through an
+    enclave, so the climb stops at the first enclave it reaches.
+    """
+    shown = set(viewable_ids)
+    for folder_id in viewable_ids:
+        current = folder_id
+        while current not in enclave_ids:
+            current = parent_of.get(current)
+            if current is None or current in shown:
+                break
+            shown.add(current)
+    return shown
+
+
+def children_by_shown_parent(children_by_parent, parent_of, shown, root_id) -> dict:
+    """Index the shown folders under their nearest shown ancestor (the root if none)"""
+    rows = [f for children in children_by_parent.values() for f in children]
+    index = defaultdict(list)
+    for f in rows:
+        if f["id"] not in shown or f["id"] == root_id:
+            continue
+        parent = parent_of.get(f["id"])
+        while parent is not None and parent != root_id and parent not in shown:
+            parent = parent_of.get(parent)
+        index[root_id if parent is None else parent].append(f)
+    return index
+
+
+def hide_folders_beyond_enclaves(
+    path, enclave_ids, viewable_ids, *, below_enclave=False
+) -> list:
+    """Drop from a root-to-leaf folder path the entries above an enclave that the
+    user cannot view. `viewable_ids` is a callable, only called when a path
+    crosses an enclave. `below_enclave`: the path's owner is itself an enclave
+    left out of its own path, as folder list paths start at the parent."""
+    if not enclave_ids and not below_enclave:
+        return path
+    kept = []
+    crossed = below_enclave
+    viewable = None
+    for entry in reversed(path):
+        if crossed:
+            if viewable is None:
+                viewable = viewable_ids()
+            if entry["id"] not in viewable:
+                continue
+        kept.append(entry)
+        if entry["id"] in enclave_ids:
+            crossed = True
+    return kept[::-1]
+
+
 def get_folder_content(
     folder_id,
     *,
@@ -2784,7 +2839,9 @@ def resolve_related_object(
     sub_folders: list[Folder],
     model_class: type[models.Model] | None = None,
     before_copy=None,
-) -> tuple[models.Model, bool]:
+    *,
+    viewable: bool,
+) -> tuple[models.Model | None, bool]:
     """
     What a copy placed in `target_folder` should point at instead of `obj`.
 
@@ -2793,10 +2850,19 @@ def resolve_related_object(
     never duplicated), and otherwise `obj` is copied into the target folder
     (`before_copy(model)` runs first, e.g. to check the add permission).
     Returns `(object, created)`.
+
+    `viewable` is whether the requester can view `obj`. If not, it is neither copied
+    nor matched by name: the object is None unless the target folder can see `obj`.
     """
     model_class = model_class or type(obj)
     if getattr(obj, "builtin", False):
         return obj, False
+
+    if not viewable:
+        visible = is_visible_from_folder(
+            obj, target_folder, target_parent_folders, sub_folders, model_class
+        )
+        return (obj if visible else None), False
 
     existing_obj = model_class.objects.filter(
         name=obj.name, folder=target_folder
@@ -2826,15 +2892,18 @@ def duplicate_related_objects(
     duplicate_object: models.Model,
     target_folder: Folder,
     field_name: str,
+    user,
 ):
     """
     Duplicates related objects from a source object to a duplicate object, avoiding duplicates in the target folder.
+    Those `user` cannot view are left out, unless the target folder can see them.
 
     Parameters:
     - source_object (object): The source object containing related objects to duplicate.
     - duplicate_object (object): The object where duplicated objects will be linked.
     - target_folder (Folder): The folder where duplicated objects will be stored.
     - field_name (str): The field name representing the related objects in the source
+    - user (User): The user duplicating the object.
     """
     model_class = getattr(type(source_object), field_name).field.related_model
 
@@ -2842,11 +2911,23 @@ def duplicate_related_objects(
     target_parent_folders = list(target_folder.get_parent_folders())
     sub_folders = list(target_folder.get_sub_folders())
 
-    for obj in getattr(source_object, field_name).all():
-        target_obj, _ = resolve_related_object(
-            obj, target_folder, target_parent_folders, sub_folders, model_class
+    related_objects = list(getattr(source_object, field_name).all())
+    viewable_ids = set(
+        RoleAssignment.get_viewable_object_ids(user, model_class).filter(
+            id__in=[obj.pk for obj in related_objects]
         )
-        getattr(duplicate_object, field_name).add(target_obj)
+    )
+    for obj in related_objects:
+        target_obj, _ = resolve_related_object(
+            obj,
+            target_folder,
+            target_parent_folders,
+            sub_folders,
+            model_class,
+            viewable=obj.pk in viewable_ids,
+        )
+        if target_obj is not None:
+            getattr(duplicate_object, field_name).add(target_obj)
 
 
 def scoped_requirement_assessments(

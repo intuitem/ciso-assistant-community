@@ -2088,8 +2088,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['assets', 'createdAt', 'updatedAt'],
-			body: ['assets', 'created_at', 'updated_at']
+			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
+			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,

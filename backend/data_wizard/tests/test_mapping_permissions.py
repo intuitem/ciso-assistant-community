@@ -9,9 +9,10 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
-from core.models import AppliedControl
+from core.models import AppliedControl, Framework, RequirementNode
 from data_wizard.models import ImportMapping
 from iam.models import Folder, User, UserGroup
+from tprm.models import Entity, EntityAssessment, Representative
 
 SAMPLES = Path(__file__).parent / "samples"
 TRACKER = "02_isms_controls_tracker_EN.xlsx"
@@ -141,3 +142,102 @@ class TestSavedMappings:
     def test_admin_can_delete(self, knox_admin_client, saved):
         assert knox_admin_client.delete(f"{MAPPINGS_URL}{saved.id}/").status_code == 204
         assert not ImportMapping.objects.exists()
+
+
+@pytest.mark.django_db
+class TestVendorAnswers:
+    @pytest.fixture
+    def framework(self, app_ready):
+        framework = Framework.objects.create(
+            name="Vendor questionnaire", folder=app_ready
+        )
+        RequirementNode.objects.create(
+            framework=framework,
+            urn="urn:test:vendor:req:q1",
+            ref_id="Q1",
+            assessable=True,
+            folder=app_ready,
+        )
+        return framework
+
+    @pytest.fixture
+    def manager_client(self, domains):
+        user = User.objects.create_user("manager@datawizard.test")
+        UserGroup.objects.get(name="BI-UG-DMA", folder=domains[0]).user_set.add(user)
+        return _client(user)
+
+    def _vendor(self, folder):
+        vendor = Entity.objects.create(name="Northwind", folder=folder)
+        contact = User.objects.create_user("contact@northwind.test")
+        contact.is_third_party = True
+        contact.save()
+        Representative.objects.create(entity=vendor, email=contact.email, user=contact)
+        return vendor, contact
+
+    def _run(self, client, folder, vendor, framework, dry_run=False):
+        step = {
+            "model_type": "ComplianceAssessment",
+            "options": {
+                "entity_id": str(vendor.id),
+                "framework_id": str(framework.id) if framework else "",
+                "container_name": "Review 2026",
+            },
+            "sheets": [
+                {
+                    "source": "CSV",
+                    "target": "Requirements",
+                    "header_row": 1,
+                    "columns": {"code": "ref_id", "comment": "observations"},
+                }
+            ],
+        }
+        resp = client.post(
+            IMPORT_URL,
+            {
+                "file": SimpleUploadedFile("a.csv", b"code|comment\nQ1|In place\n"),
+                "mapping": json.dumps({"steps": [step]}),
+                "options": json.dumps({"folder_id": str(folder.id)}),
+                "dry_run": str(dry_run).lower(),
+            },
+            format="multipart",
+        )
+        return resp.json()["steps"][0]
+
+    def test_answers_create_the_vendor_assessment(
+        self, manager_client, domains, framework
+    ):
+        vendor, contact = self._vendor(domains[0])
+
+        dry = self._run(manager_client, domains[0], vendor, framework, dry_run=True)
+        assert dry["results"]["successful"] == 1, dry
+        assert not EntityAssessment.objects.exists()
+
+        done = self._run(manager_client, domains[0], vendor, framework)
+        assert done["results"]["successful"] == 1, done
+        assessment = EntityAssessment.objects.get(entity=vendor)
+        audit = assessment.compliance_assessment
+        assert (assessment.name, audit.name) == ("Review 2026", "Review 2026")
+        assert done["results"]["compliance_assessment"] == str(audit.id)
+        assert audit.folder.content_type == Folder.ContentType.ENCLAVE
+        assert audit.requirement_assessments.get().observation == "In place"
+        assert not assessment.representatives.exists()
+        assert not audit.authors.exists()
+        assert not contact.user_groups.exists()
+
+    def test_vendor_out_of_reach_or_missing_framework(
+        self, manager_client, domains, framework
+    ):
+        hidden, _ = self._vendor(domains[1])
+        mine = Entity.objects.create(name="Mine", folder=domains[0])
+        for vendor, chosen in ((hidden, framework), (mine, None)):
+            step = self._run(manager_client, domains[0], vendor, chosen)
+            assert step["results"]["failed"] == 1
+        assert not EntityAssessment.objects.exists()
+
+    def test_analyst_cannot_create_a_vendor_assessment(
+        self, analyst_client, domains, framework
+    ):
+        vendor, _ = self._vendor(domains[0])
+        step = self._run(analyst_client, domains[0], vendor, framework)
+        assert "permission" in json.dumps(step["results"]["errors"])
+        assert not EntityAssessment.objects.exists()

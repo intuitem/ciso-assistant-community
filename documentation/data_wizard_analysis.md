@@ -299,6 +299,7 @@ For frameworks using dynamic questionnaires, the export/import supports flattene
 | `filtering_labels` | No | Pipe- or comma-separated label names (created if missing, set post-save) |
 | `justification` | No | Free text (max 2000 chars) |
 | `assets` | No | Pipe-, newline-, semicolon- or comma-separated asset names. Missing assets are auto-created in the domain folder with the default type **Support**; users can re-classify them afterward from the UI. |
+| `qualifications` | No | Pipe-, newline-, semicolon- or comma-separated Terminology names or translations; unknown or ambiguous ones are reported as a warning, and an updated scenario then keeps its current ones. Alias: `risk_categories`. |
 
 **Missing RiskScenario Fields:**
 | Field | Type | Priority |
