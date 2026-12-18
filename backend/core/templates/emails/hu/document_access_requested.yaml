@@ -1,0 +1,11 @@
+subject: "CISO Assistant: hozzáférési kérelmek várnak itt: '${portal_name}'"
+body: |
+  Tisztelt Felhasználó!
+
+  A(z) '${portal_name}' bizalmi központ egyik látogatója olyan dokumentumot kért, amelyhez az Ön jóváhagyása szükséges.
+
+  A kérelem jóváhagyásához vagy elutasításához jelentkezzen be a CISO Assistantba: [Hozzáférési kérelmek megnyitása](${ciso_assistant_url}/portal-editor/requests)
+
+  Ehhez a bizalmi központhoz naponta legfeljebb egy e-mailt küldünk.
+
+  Köszönjük.

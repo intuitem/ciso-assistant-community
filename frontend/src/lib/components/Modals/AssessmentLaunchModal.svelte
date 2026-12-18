@@ -16,6 +16,8 @@
 		showName?: boolean;
 		defaultName?: string;
 		showDomain?: boolean;
+		/** Permission the launch requires on the chosen domain; it filters the domain picker. */
+		writePermission: string;
 	}
 
 	let {
@@ -23,7 +25,8 @@
 		action = '?/launchAssessment',
 		showName = false,
 		defaultName = '',
-		showDomain = false
+		showDomain = false,
+		writePermission
 	}: Props = $props();
 	const modalStore: ModalStore = getModalStore();
 
@@ -35,7 +38,7 @@
 	// Standalone SPA form backing the hierarchical domain picker (FolderTreeSelect requires
 	// a SuperForm); we mirror its value into `folder`. Using field="folder" surfaces the
 	// personal "My space" option, and the write-perm filter limits the tree to domains where
-	// the user may actually create the assessment.
+	// the user may actually create what the tile launches.
 	const folderSchema = z.object({ folder: z.string() });
 	const _form = superForm(defaults({ folder: '' }, zod(folderSchema)), {
 		dataType: 'json',
@@ -85,12 +88,7 @@
 			</label>
 		{/if}
 		{#if showDomain}
-			<FolderTreeSelect
-				form={_form}
-				field="folder"
-				label={m.domain()}
-				writePermission="add_complianceassessment"
-			/>
+			<FolderTreeSelect form={_form} field="folder" label={m.domain()} {writePermission} />
 		{/if}
 		{#if error}<p class="text-sm text-error-500">{error}</p>{/if}
 		<footer class="flex justify-end gap-2">

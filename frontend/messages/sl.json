@@ -3167,8 +3167,6 @@
 	"group": "Skupina",
 	"descriptionMarkdown": "Opis (Markdown)",
 	"groupTitle": "Naslov skupine",
-	"newGroup": "Nova skupina",
-	"newItem": "Nov element",
 	"moveItemUp": "Premakni element gor",
 	"moveItemDown": "Premakni element dol",
 	"moveGroupUp": "Premakni skupino gor",

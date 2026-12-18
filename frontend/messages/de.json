@@ -4616,8 +4616,6 @@
 	"group": "Gruppe",
 	"descriptionMarkdown": "Beschreibung (Markdown)",
 	"groupTitle": "Gruppentitel",
-	"newGroup": "Neue Gruppe",
-	"newItem": "Neuer Artikel",
 	"moveItemUp": "Element nach oben verschieben",
 	"moveItemDown": "Element nach unten verschieben",
 	"moveGroupUp": "Gruppe nach oben verschieben",
@@ -6424,8 +6422,6 @@
 	"quickFormTileNoPublication": "Auf dieser Kachel konfigurieren – erfordert Rechte für den Bereich",
 	"quickFormTileSource": "Formularquelle",
 	"portalTileDomainHint": "Leer lassen, damit die Person beim Öffnen der Kachel den Bereich auswählt.",
-	"portalTileMissing": "{field} auswählen – ohne diese Angabe schlägt die Kachel beim Öffnen fehl.",
-	"portalTileIncompleteCount": "Unvollständige Kacheln: {count}. Jede Kachel benötigt ein Ziel, bevor dieses Portal gespeichert werden kann.",
 	"quickFormTileSelectForm": "Formular auswählen…",
 	"quickFormTileInlineHint": "Die Person benötigt Erstellrechte für den unten ausgewählten Bereich. Mit einer Veröffentlichung kann das Formular auch für Personen ohne Bereichszugriff geöffnet werden.",
 	"quickFormTilePublicationHint": "Bereich, Prüfer und Entwurfsregeln stammen aus der Veröffentlichung.",
@@ -8550,5 +8546,10 @@
 	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
 	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
 	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
-	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren",
+	"notificationTitleDocumentAccessRequested": "Zugriffsanfragen für das Trust Center „{portal_name}“ warten auf Ihre Genehmigung",
+	"templateDocumentAccessRequestedName": "Dokumentzugriff angefordert",
+	"templateDocumentAccessRequestedDescription": "Wird an die Personen gesendet, die den Zugriff genehmigen können, wenn ein Besucher des Trust Centers ein Dokument anfordert",
+	"templateDocumentAccessGrantedName": "Dokumentzugriff gewährt",
+	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet"
 }

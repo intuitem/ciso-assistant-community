@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0213_terminology_hexcolor_order"),
+        ("core", "0214_team_user_groups"),
     ]
 
     operations = [

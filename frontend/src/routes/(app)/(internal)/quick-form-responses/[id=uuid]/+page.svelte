@@ -288,9 +288,24 @@
 					· {response.folder?.str}
 				</p>
 			</div>
-			<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
-				{safeTranslate(response.status)}
-			</span>
+			<div class="flex items-center gap-2 shrink-0">
+				<!-- Requester-only viewers are served by /my-requests/, which has no
+				     report action, so the export would 404 for them: hide it. -->
+				{#if !data.viewerIsRequester}
+					<a
+						class="btn btn-sm preset-tonal-primary"
+						href="{page.url.pathname}/report"
+						data-sveltekit-preload-data="off"
+						title={m.exportWord()}
+					>
+						<i class="fa-solid fa-file-word mr-1"></i>
+						{m.exportWord()}
+					</a>
+				{/if}
+				<span class="badge {statusColor[response.status] ?? 'preset-tonal'}">
+					{safeTranslate(response.status)}
+				</span>
+			</div>
 		</div>
 
 		{#if content.quick_form?.description}
