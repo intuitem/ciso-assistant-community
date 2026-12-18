@@ -19,6 +19,7 @@ from core.serializer_fields import (
     PathField,
 )
 from core.constants import LEGACY_TTP_LIBRARIES
+from core.helpers import hide_folders_beyond_enclaves
 from core.utils import (
     get_global_currency,
     is_third_party_respondent_group,
@@ -353,12 +354,27 @@ class BaseModelSerializer(serializers.ModelSerializer):
         optimized_data = self.context.get("optimized_data")
         if optimized_data:
             # Use the pre-calculated path data if available
-            return optimized_data.get("paths", {}).get(obj.id, [])
-
-        # Fallback for single object serialization (e.g., retrieve endpoint)
-        # We manually serialize the folder objects to match the new optimized output
-        folders = obj.get_folder_full_path()
-        return [{"id": f.id, "name": f.name} for f in folders]
+            path = optimized_data.get("paths", {}).get(obj.id, [])
+            enclave_ids = optimized_data.get("enclave_ids", set())
+        else:
+            # Fallback for single object serialization (e.g., retrieve endpoint)
+            # We manually serialize the folder objects to match the new optimized output
+            folders = obj.get_folder_full_path()
+            path = [{"id": f.id, "name": f.name} for f in folders]
+            enclave_ids = {
+                f.id for f in folders if f.content_type == Folder.ContentType.ENCLAVE
+            }
+        below_enclave = (
+            isinstance(obj, Folder)
+            and obj.content_type == Folder.ContentType.ENCLAVE
+            and obj.id not in {entry["id"] for entry in path}
+        )
+        return hide_folders_beyond_enclaves(
+            path,
+            enclave_ids,
+            lambda: set(self._viewable_ids(Folder)),
+            below_enclave=below_enclave,
+        )
 
     class Meta:
         model: models.Model
@@ -2183,7 +2199,9 @@ class AppliedControlBulkReadSerializer(AppliedControlReadSerializer):
         return BaseModelSerializer.to_representation(self, instance)
 
 
-class AppliedControlListSerializer(CommitmentSerializerMixin, BaseModelSerializer):
+class AppliedControlListSerializer(
+    CommitmentSerializerMixin, CustomFieldsSerializerMixin, BaseModelSerializer
+):
     """
     Lightweight serializer for the applied controls list view.
 
@@ -2249,6 +2267,7 @@ class AppliedControlListSerializer(CommitmentSerializerMixin, BaseModelSerialize
             "findings",
             "is_assigned",
             "linked_models",
+            "custom_fields",
             "created_at",
             "updated_at",
         ]
@@ -7441,17 +7460,13 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    # Not __str__: it names the author, who is masked from readers who cannot view them.
-    str = serializers.SerializerMethodField()
+    str = serializers.CharField(source="__str__")
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
-
-    def get_str(self, obj):
-        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment

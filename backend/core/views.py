@@ -231,6 +231,7 @@ from core.utils import (
     is_applicability_readable,
     is_field_visible_to,
     render_answers_cell,
+    respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
     visible_questions,
@@ -665,6 +666,38 @@ def create_xlsx_response(entries, filename, wrap_columns=None, extra_sheets=None
     )
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
+
+
+def render_soa_pdf(document, organization, client_settings=None) -> bytes:
+    """PDF of a `soa_document`, with the client logo (PRO) when there is a usable one."""
+    labels = document["labels"]
+    version = dict(document["details"]).get(labels["version"])
+    payload = {
+        **document,
+        "organization": organization,
+        "logo": None,
+        "footer": ", ".join(
+            filter(
+                None,
+                [
+                    organization,
+                    labels["title"],
+                    labels["extract"].lower() if document["extract"] else "",
+                    f"{labels['version'].lower()} {version}" if version else "",
+                ],
+            )
+        ),
+    }
+    if client_settings and client_settings.logo:
+        try:
+            with client_settings.logo.open("rb") as f:
+                logo = f.read()
+            return render_pdf(
+                "soa.typ", {**payload, "logo": "logo"}, images={"logo": logo}
+            )
+        except Exception as e:
+            logger.warning("SoA rendered without the client logo", error=e)
+    return render_pdf("soa.typ", payload)
 
 
 class _ViewableObjects(list):
@@ -1394,6 +1427,11 @@ def get_optimized_object_data(queryset):
 
     return {
         "paths": path_results,
+        "enclave_ids": {
+            f.id
+            for f in folders.values()
+            if f.content_type == Folder.ContentType.ENCLAVE
+        },
     }
 
 
@@ -1737,7 +1775,15 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             try:
                 field = model._meta.get_field(part)
             except FieldDoesNotExist:
-                return None
+                # A reverse accessor ("validationflow_set") is not a field name.
+                field = next(
+                    (
+                        relation
+                        for relation in model._meta.related_objects
+                        if relation.get_accessor_name() == part
+                    ),
+                    None,
+                )
             model = getattr(field, "related_model", None)
         return model
 
@@ -1823,8 +1869,10 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             role__permissions__codename=perm_codename,
             is_recursive=True,
         )
-        can_user_view_all = view_all_role_assignments.exists()
-        return can_user_view_all
+        return (
+            view_all_role_assignments.exists()
+            and respondent_hidden_rows(user, model) is None
+        )
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.
@@ -2356,7 +2404,13 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             for fid in RoleAssignment.get_viewable_object_ids(request.user, Folder)
         }
 
+        viewable = ViewableFilter(request.user)
+
         def is_visible(obj):
+            # Sharing the folder is not enough: the role may not read this model.
+            # Deleting a whole domain still names all it destroys.
+            if not isinstance(instance, Folder) and not viewable.allows(obj):
+                return False
             folder = Folder.get_folder(obj)
             if folder is None:
                 return True
@@ -7715,6 +7769,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         viewable_controls_ids = RoleAssignment.get_viewable_object_ids(
             request.user, AppliedControl
         )
+        viewable = ViewableFilter(request.user)
         csf_functions_map = dict()
         categories = [{"name": "--"}]
         for i, option in enumerate(ReferenceControl.CSF_FUNCTION, 1):
@@ -7741,7 +7796,11 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
             indexes[ac_key] = idx_cnt
             idx_cnt += 1
             # attached requirement_assessments
-            for req in RequirementAssessment.objects.filter(applied_controls__id=ac.id):
+            for req in viewable(
+                RequirementAssessment.objects.filter(applied_controls__id=ac.id)
+            ):
+                if not viewable.allows(req.compliance_assessment):
+                    continue
                 req_key = f"req-{req.id}"
                 if req_key not in indexes:
                     # Add RequirementAssessment node only if it doesn't exist
@@ -7774,7 +7833,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 links.append({"source": indexes[audit_key], "target": indexes[req_key]})
                 links.append({"source": indexes[ac_key], "target": indexes[req_key]})
 
-            for sc in RiskScenario.objects.filter(applied_controls__id=ac.id):
+            for sc in viewable(RiskScenario.objects.filter(applied_controls__id=ac.id)):
+                if not viewable.allows(sc.risk_assessment):
+                    continue
                 sc_key = f"sc-{sc.id}"
                 if sc_key not in indexes:
                     nodes.append(
@@ -11127,14 +11188,19 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         ]
         content_counts = folder_direct_content_counts() if with_counts else None
 
-        # Ancestors, so viewable folders aren't orphaned. In memory: against the DB
-        # this cost one query per folder per level.
-        needed_folders = set(viewable_objects)
-        for folder_id in viewable_objects:
-            current = parent_of.get(folder_id)
-            while current is not None and current not in needed_folders:
-                needed_folders.add(current)
-                current = parent_of.get(current)
+        # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
+        # In memory: against the DB this cost one query per folder per level.
+        root_folder = Folder.get_root_folder()
+        enclave_ids = {
+            f["id"]
+            for children in children_by_parent.values()
+            for f in children
+            if f["content_type"] == Folder.ContentType.ENCLAVE
+        }
+        needed_folders = folders_shown_in_tree(viewable_objects, parent_of, enclave_ids)
+        children_by_parent = children_by_shown_parent(
+            children_by_parent, parent_of, needed_folders, root_folder.id
+        )
 
         # Optional per-node writable annotation
         write_perm_codename = request.query_params.get("write_perm")
@@ -11148,8 +11214,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 )
             else:
                 writable_ids = set()
-
-        root_folder = Folder.get_root_folder()
 
         folders_list = []
         for folder in children_by_parent.get(root_folder.id, ()):
@@ -13673,6 +13737,8 @@ class EvidenceViewSet(BaseModelViewSet):
             "errors": 0,
         }
         results = []
+        # An evidence the user cannot see is neither named nor written to.
+        viewable_ids = RoleAssignment.get_viewable_object_ids(request.user, Evidence)
 
         for entry in manifest:
             field = entry.get("field")
@@ -13719,6 +13785,7 @@ class EvidenceViewSet(BaseModelViewSet):
             existing_dup = (
                 EvidenceRevision.objects.filter(
                     evidence__folder=folder,
+                    evidence__in=viewable_ids,
                     attachment_hash=file_hash,
                 )
                 .select_related("evidence")
@@ -13735,6 +13802,16 @@ class EvidenceViewSet(BaseModelViewSet):
 
             # Name-based conflict
             existing = Evidence.objects.filter(folder=folder, name=name).first()
+            if (
+                existing is not None
+                and strategy != self.BatchConflictStrategy.RENAME
+                and not viewable_ids.filter(id=existing.id).exists()
+            ):
+                result["outcome"] = "error"
+                result["error"] = "This name is already used in this folder"
+                summary["errors"] += 1
+                results.append(result)
+                continue
 
             if existing is None:
                 self._batch_create_evidence(
@@ -17604,10 +17681,93 @@ class ComplianceAssessmentViewSet(
 
             additional_controls = sorted(controls_map.values(), key=_sort_key)
 
+        client_settings = None
+        if apps.is_installed("enterprise_core"):
+            client_settings = apps.get_model(
+                "enterprise_core", "ClientSettings"
+            ).objects.first()
+        organization = client_settings.name if client_settings else ""
+
         export_format = request.query_params.get("export")
+        lang = request.user.preferences.get("lang") or "en"
+        include_controls = request.query_params.get("include_controls") != "false"
+        include_metadata = request.query_params.get("include_metadata") != "false"
+        extract = request.query_params.get("extract") == "true"
+        if export_format and (
+            request.query_params.get("include_descriptions") == "false"
+        ):
+            drop_soa_descriptions(tree, additional_controls)
+        # The audit's name is metadata too: without it, keep it out of the filename.
+        filename = "soa"
+        if extract:
+            filename = "soa_public_extract"
+        elif include_metadata:
+            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+        if extract and export_format not in ("pdf", "xlsx"):
+            return Response(
+                {"error": "The public extract is exported as PDF or XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if export_format == "pdf" or (extract and export_format == "xlsx"):
+            standard = get_referential_translation(_framework, "name", lang)
+            if extract:
+                # Published as is: only what the user typed, no audit metadata.
+                typed = {
+                    k: request.query_params.get(k, "").strip()[:500]
+                    for k in (
+                        "organization",
+                        "standard",
+                        "scope",
+                        "version",
+                        "certificate",
+                        "contact",
+                    )
+                }
+                # A cleared field stays out of the header; the intro still names the standard.
+                standard = typed["standard"] or standard
+                details = typed
+                # The logo is the configured client's: keep it only on that client's extract.
+                if typed["organization"] != organization:
+                    client_settings = None
+                organization = typed["organization"]
+            else:
+                details = {"organization": organization, "standard": standard}
+                if include_metadata:
+                    details |= {
+                        "audit": compliance_assessment.name,
+                        "perimeter": str(compliance_assessment.perimeter or ""),
+                        "version": compliance_assessment.version,
+                        "groups": ", ".join(sorted(effective_groups or [])),
+                        "risk_assessments": ", ".join(risk_assessment_names),
+                        "date": timezone.now()
+                        .astimezone(get_report_timezone())
+                        .strftime("%Y-%m-%d"),
+                    }
+            document = soa_document(
+                tree,
+                standard,
+                lang,
+                extract=extract,
+                include_controls=include_controls,
+                details=details,
+                additional_controls=additional_controls,
+            )
+            if export_format == "xlsx":
+                response = HttpResponse(
+                    soa_extract_xlsx(document),
+                    content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            else:
+                response = HttpResponse(
+                    render_soa_pdf(document, organization, client_settings),
+                    content_type="application/pdf",
+                )
+            response["Content-Disposition"] = (
+                f'attachment; filename="{filename}.{export_format}"'
+            )
+            return response
+
         if export_format in ("xlsx", "csv", "md"):
-            lang = request.user.preferences.get("lang") or "en"
-            include_controls = request.query_params.get("include_controls") != "false"
             rows = soa_rows(tree, lang, include_controls)
             # Same second table as the page. CSV holds one table, so it has rows only.
             sections = {}
@@ -17615,21 +17775,19 @@ class ComplianceAssessmentViewSet(
                 sections[soa_labels(lang)["additional"]] = soa_additional_rows(
                     additional_controls, lang
                 )
-            filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
             if export_format == "md":
+                title = "Statement of Applicability"
+                metadata = {"Framework": _framework.name}
+                if include_metadata:
+                    title += f": {compliance_assessment.name}"
+                    metadata |= {
+                        "Implementation groups": ", ".join(
+                            sorted(effective_groups or [])
+                        ),
+                        "Risk assessments": ", ".join(risk_assessment_names),
+                    }
                 response = HttpResponse(
-                    soa_markdown(
-                        rows,
-                        f"Statement of Applicability: {compliance_assessment.name}",
-                        {
-                            "Framework": _framework.name,
-                            "Implementation groups": ", ".join(
-                                sorted(effective_groups or [])
-                            ),
-                            "Risk assessments": ", ".join(risk_assessment_names),
-                        },
-                        sections,
-                    ),
+                    soa_markdown(rows, title, metadata, sections),
                     content_type="text/markdown; charset=utf-8",
                 )
                 response["Content-Disposition"] = (
@@ -17668,9 +17826,11 @@ class ComplianceAssessmentViewSet(
                 "tree": tree,
                 "additional_controls": additional_controls,
                 "metadata": {
+                    "organization": organization,
                     "compliance_assessment": {
                         "id": str(compliance_assessment.id),
                         "name": compliance_assessment.name,
+                        "version": compliance_assessment.version,
                         "status": compliance_assessment.status,
                         "perimeter": str(compliance_assessment.perimeter)
                         if compliance_assessment.perimeter
