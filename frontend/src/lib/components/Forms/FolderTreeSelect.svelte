@@ -5,7 +5,8 @@
 	import { page } from '$app/state';
 	import type { CacheLock } from '#lib/utils/types.js';
 	import FolderTreeNode, { type TreeNode } from '../FocusMode/FolderTreeNode.svelte';
-	import { keepOnlyEnclaveOf } from './folder-tree';
+	import { focusDefault, keepOnlyEnclaveOf } from './folder-tree';
+	import { focusMode } from '#lib/utils/stores.js';
 
 	const PERSONAL_SENTINEL = '__personal__';
 
@@ -259,6 +260,16 @@
 		onChange($value);
 	}
 
+	// In focus mode an object's own domain starts on the focused one. Only a required
+	// field that is still empty: an optional picker left empty means something (a
+	// portal tile then lets the clicker choose), and a value the form already holds
+	// (edit, preset, cache) stands.
+	function applyFocusDefault() {
+		if (field !== 'folder' || nullable || disabled || $value || !shownTree) return;
+		const choice = focusDefault(shownTree, $focusMode.id, contentTypes, excluded);
+		if (choice) handleSelect(choice.id, choice.name, choice.path);
+	}
+
 	function handleClear(e: MouseEvent) {
 		e.stopPropagation();
 		$value = null;
@@ -360,6 +371,7 @@
 			.then((data) => {
 				if (!data) return;
 				orgTree = onlyCurrentEnclave ? (keepOnlyEnclaveOf(data, $value) ?? undefined) : data;
+				applyFocusDefault();
 			})
 			.catch((e) => console.error('FolderTreeSelect: failed to fetch org_tree', e))
 			.finally(() => (isLoading = false));

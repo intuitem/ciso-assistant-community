@@ -19,6 +19,7 @@ from core.models import (
     QuickFormResponse,
     RequirementAssessment,
     RequirementAssignment,
+    Team,
 )
 from core.permissions import FeatureFlagRequired
 from core.serializers import (
@@ -174,11 +175,11 @@ class PortalViewSet(CustomPortalsViewSet):
         if request.user.is_third_party:
             # Vendors have their own dashboard: an untargeted portal is for staff.
             return Portal.objects.none()
-        groups = request.user.user_groups.all()
         return (
             Portal.objects.filter(enabled=True, status=Portal.Status.PUBLISHED)
             .filter(
-                Q(audience_groups__in=groups)
+                Q(audience_groups__in=request.user.user_groups.all())
+                | Q(audience_groups__in=Team.inherited_user_groups(request.user))
                 | Q(audience_groups__isnull=True)
                 | Q(is_public=True)
                 | Q(is_default=True)

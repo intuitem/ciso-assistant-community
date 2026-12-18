@@ -8991,5 +8991,12 @@
 	"showRequirementsHelp": "Visitors can open the result of each requirement and export the list. When off, they only see the totals.",
 	"summaryOnly": "Summary only",
 	"controlsBecomePublic": "These control names become public",
-	"controlsBecomePublicHelp": "Check that they do not reveal a product, a supplier or a gap. Cancel to rename them."
+	"controlsBecomePublicHelp": "Check that they do not reveal a product, a supplier or a gap. Cancel to rename them.",
+	"teamUserGroupsHelpText": "Everyone in the team (leader, deputies and members) gets the roles of these user groups. The administrator group cannot be assigned to a team.",
+	"administratorGroupCannotBeAssignedToTeam": "The administrator group cannot be assigned to a team. Add administrators to it directly.",
+	"teamHasUserGroupsYouCannotManage": "This team has user groups you are not allowed to manage.",
+	"teamUserGroups": "Team user groups",
+	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
+	"teamsAdded": "Teams added",
+	"teamsRemoved": "Teams removed"
 }

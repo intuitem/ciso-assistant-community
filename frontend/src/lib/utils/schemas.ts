@@ -2247,7 +2247,8 @@ export const teamSchema = z.object({
 	folder: z.string(),
 	members: z.array(z.string().uuid().optional()).optional(),
 	leader: z.string().uuid().optional().nullable(),
-	deputies: z.array(z.string().uuid().optional()).optional()
+	deputies: z.array(z.string().uuid().optional()).optional(),
+	user_groups: z.array(z.string().uuid().optional()).optional()
 });
 
 export const DocumentContainerSchema = z.object({

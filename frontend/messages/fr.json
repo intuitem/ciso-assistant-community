@@ -8996,5 +8996,12 @@
 	"showRequirementsHelp": "Les visiteurs peuvent ouvrir le résultat de chaque exigence et exporter la liste. Sinon, ils ne voient que les totaux.",
 	"summaryOnly": "Totaux uniquement",
 	"controlsBecomePublic": "Ces noms de mesures deviennent publics",
-	"controlsBecomePublicHelp": "Vérifiez qu'ils ne révèlent ni produit, ni fournisseur, ni lacune. Annulez pour les renommer."
+	"controlsBecomePublicHelp": "Vérifiez qu'ils ne révèlent ni produit, ni fournisseur, ni lacune. Annulez pour les renommer.",
+	"teamUserGroupsHelpText": "Toutes les personnes de l'équipe (responsable, adjoints et membres) reçoivent les rôles de ces groupes d'utilisateurs. Le groupe administrateur ne peut pas être assigné à une équipe.",
+	"administratorGroupCannotBeAssignedToTeam": "Le groupe administrateur ne peut pas être assigné à une équipe. Ajoutez-y les administrateurs directement.",
+	"teamHasUserGroupsYouCannotManage": "Cette équipe a des groupes d'utilisateurs que vous n'êtes pas autorisé à gérer.",
+	"teamUserGroups": "Groupes hérités des équipes",
+	"missingPermissionOnTeam": "Vous n'avez pas la permission requise sur l'une de ces équipes.",
+	"teamsAdded": "Équipes ajoutées",
+	"teamsRemoved": "Équipes retirées"
 }
