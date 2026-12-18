@@ -25590,14 +25590,19 @@ class QuickFormResponseViewSet(BaseModelViewSet):
     def content(self, request, pk):
         return quick_form_response_content(self.get_object(), request.user)
 
-    @action(detail=True, methods=["get"], url_path="report", name="Quick form response report")
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="report",
+        name="Quick form response report",
+    )
     def report(self, request, pk):
         """Word (.docx) export of one response: questions, resolved answers and the
         review decision. Mirrors the audit report path (docxtpl + render_docx_report)."""
         import io
         import re
         from pathlib import Path
-        from django.http import StreamingHttpResponse
+        from django.http import HttpResponse
         from django.utils import translation
         from docxtpl import DocxTemplate
         from core.generators import render_docx_report
@@ -25605,7 +25610,9 @@ class QuickFormResponseViewSet(BaseModelViewSet):
 
         obj = self.get_object()
 
-        core_templates = (Path(__file__).resolve().parent / "templates" / "core").resolve()
+        core_templates = (
+            Path(__file__).resolve().parent / "templates" / "core"
+        ).resolve()
         # `lang` is user-controlled (a profile preference): keep it a bare locale
         # code, then confirm the resolved path stays inside the templates directory
         # so it can never load an arbitrary file (path traversal defence-in-depth).
@@ -25626,12 +25633,11 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             render_docx_report(doc, context)
             buf = io.BytesIO()
             doc.save(buf)
-        buf.seek(0)
         # ref_id is system-generated, but sanitise before it reaches a response
         # header anyway (no CR/LF or quote injection into Content-Disposition).
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", obj.ref_id or "derogation")
-        resp = StreamingHttpResponse(
-            buf,
+        resp = HttpResponse(
+            buf.getvalue(),
             content_type=(
                 "application/vnd.openxmlformats-officedocument."
                 "wordprocessingml.document"
