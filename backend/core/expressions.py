@@ -338,6 +338,46 @@ def _abs(value):
     return _wrap(abs(value), kind)
 
 
+def _text(value, name):
+    if _kind(value) != "string":
+        raise ValueError(f"{name}() takes a string")
+    return str(value)
+
+
+def _upper(value):
+    return celtypes.StringType(_text(value, "upper").upper())
+
+
+def _lower(value):
+    return celtypes.StringType(_text(value, "lower").lower())
+
+
+def _substring(value, start, length=None):
+    text = _text(value, "substring")
+    if _kind(start) != "int":
+        raise ValueError("substring() start must be an int")
+    start = int(start)
+    if start < 0:
+        raise ValueError("substring() start must be zero or positive")
+    if length is None:
+        return celtypes.StringType(text[start:])
+    if _kind(length) != "int":
+        raise ValueError("substring() length must be an int")
+    length = int(length)
+    if length < 0:
+        raise ValueError("substring() length must be zero or positive")
+    return celtypes.StringType(text[start : start + length])
+
+
+def _replace(value, old, new):
+    text = _text(value, "replace")
+    old = _text(old, "replace")
+    new = _text(new, "replace")
+    if not old:
+        raise ValueError("replace() old text must not be empty")
+    return celtypes.StringType(text.replace(old, new))
+
+
 FUNCTIONS = {
     "sum": _sum,
     "avg": _avg,
@@ -347,6 +387,10 @@ FUNCTIONS = {
     "floor": _floor,
     "ceil": _ceil,
     "abs": _abs,
+    "upper": _upper,
+    "lower": _lower,
+    "substring": _substring,
+    "replace": _replace,
 }
 
 _env = None

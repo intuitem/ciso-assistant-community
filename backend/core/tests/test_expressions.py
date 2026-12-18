@@ -105,6 +105,10 @@ class TestEvaluate:
             "floor",
             "ceil",
             "abs",
+            "upper",
+            "lower",
+            "substring",
+            "replace",
         }
 
     def test_helpers_refuse_non_lists_and_non_numbers(self):
@@ -131,6 +135,37 @@ class TestEvaluate:
             evaluate("max(['a', 1])", {})
         with pytest.raises(ExpressionError, match="takes a list of numbers"):
             evaluate("sum(['a', 'b'])", {})
+
+    def test_text_functions(self):
+        assert evaluate("upper('Acme')", {}) == "ACME"
+        assert evaluate("lower('Acme')", {}) == "acme"
+        assert evaluate("substring('Acme corp', 0, 4)", {}) == "Acme"
+        assert evaluate("substring('Acme corp', 5)", {}) == "corp"
+        assert evaluate("substring('Acme', 99)", {}) == ""
+        assert evaluate("replace('a-b-c', '-', '_')", {}) == "a_b_c"
+        with pytest.raises(ExpressionError, match=r"upper\(\) takes a string"):
+            evaluate("upper(3)", {})
+        with pytest.raises(ExpressionError, match=r"substring\(\) start"):
+            evaluate("substring('Acme', -1)", {})
+        with pytest.raises(ExpressionError, match=r"substring\(\) length"):
+            evaluate("substring('Acme', 1, -1)", {})
+        with pytest.raises(ExpressionError, match=r"replace\(\) old text"):
+            evaluate("replace('Acme', '', 'x')", {})
+        assert evaluate("upper('éàü')", {}) == "ÉÀÜ"
+        assert evaluate("lower('ÉÀÜ')", {}) == "éàü"
+        assert evaluate("substring('Acme', 4)", {}) == ""
+        assert evaluate("substring('Acme', 0, 99)", {}) == "Acme"
+        assert evaluate("replace('Acme', 'X', 'Y')", {}) == "Acme"
+        with pytest.raises(ExpressionError):
+            evaluate("lower(3)", {})
+        with pytest.raises(ExpressionError):
+            evaluate("substring('Acme', '0')", {})
+        with pytest.raises(ExpressionError):
+            evaluate("substring('Acme', 0, '2')", {})
+        with pytest.raises(ExpressionError):
+            evaluate("replace('Acme', 'A', 3)", {})
+        with pytest.raises(ExpressionError):
+            evaluate("upper()", {})
 
     def test_rounding_helpers(self):
         assert evaluate("round(2.567, 2)", {}) == 2.57
