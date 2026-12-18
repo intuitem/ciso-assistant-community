@@ -13,12 +13,13 @@ from automation.workflows.models import Workflow, WorkflowInstance, WorkflowVers
 from automation.workflows.tests.helpers import publisher_user
 from automation.workflows.tests.test_unreachable_tool import edge, make_domain, node
 from core.models import Asset, round_score
+from iam.models import Folder
 
 FIELDS = {"name": "{{item.host}}", "ref_id": "{{item.id}}", "type": "SP"}
 
 
-def upsert_flow(folder, **extra):
-    workflow = Workflow.objects.create(name=f"Upsert {uuid.uuid4()}", folder=folder)
+def upsert_flow(domain, **extra):
+    workflow = Workflow.objects.create(name=f"Upsert {uuid.uuid4()}", folder=domain)
     version = WorkflowVersion.objects.create(workflow=workflow, run_as=publisher_user())
     start = node("trigger", "start", trigger_config={"type": "manual"})
     keep = node(
@@ -69,6 +70,17 @@ class TestUpsertObjects:
             ("b", "id-b"),
             ("c", "id-c"),
         ]
+
+    def test_items_land_in_the_chosen_folder(self):
+        domain = make_domain("Bulk target")
+        target = Folder.objects.create(
+            name="Target domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = run(upsert_flow(domain, folder=str(target.id)), devices("a", "b"))
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Asset.objects.filter(folder=target).count() == 2
 
     def test_a_bad_item_is_counted_and_the_rest_land(self):
         domain = make_domain("Partial")

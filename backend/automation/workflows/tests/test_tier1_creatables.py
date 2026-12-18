@@ -52,7 +52,7 @@ def make_domain(name):
     )
 
 
-def action_flow(folder, config, label="Open it"):
+def action_flow(folder, config, label="Open it", variables=None):
     workflow = Workflow.objects.create(name=f"Flow {uuid.uuid4()}", folder=folder)
     version = WorkflowVersion.objects.create(workflow=workflow, run_as=publisher_user())
     start = node("trigger", trigger_config={"type": "manual"})
@@ -60,7 +60,13 @@ def action_flow(folder, config, label="Open it"):
     end = node("end")
     save_graph(
         version,
-        {"nodes": [start, act, end], "edges": [edge(start, act), edge(act, end)]},
+        {
+            "nodes": [start, act, end],
+            "edges": [edge(start, act), edge(act, end)],
+            "variables": [
+                {"id": str(uuid.uuid4()), **variable} for variable in (variables or [])
+            ],
+        },
     )
     return version
 
@@ -72,6 +78,149 @@ def make_provider(name="Ratings Inc"):
         field_path=Terminology.FieldPath.ENTITY_SCORE_PROVIDER,
         is_visible=True,
     )
+
+
+@pytest.mark.django_db
+class TestCreateObjectFolder:
+    def test_an_object_lands_in_the_chosen_folder(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target domain",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": str(target.id),
+                    "fields": {"name": "Acme"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert Entity.objects.get(name="Acme").folder == target
+
+    def test_a_foreign_folder_is_refused(self):
+        domain = make_domain("Workflow domain")
+        foreign = make_domain("Foreign domain")
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": str(foreign.id),
+                    "fields": {"name": "Acme"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.FAILED
+        assert not Entity.objects.filter(name="Acme").exists()
+
+    def test_a_bad_folder_reference_is_refused_at_publish(self):
+        codes = {
+            code
+            for code, _ in validate_create_config(
+                WorkflowNode(
+                    action_config={
+                        "type": "create_object",
+                        "model": "entity",
+                        "folder": "not-a-uuid",
+                        "fields": {"name": "Acme"},
+                    }
+                )
+            )
+        }
+        assert "action_create_bad_folder" in codes
+
+
+    def test_a_folder_name_is_resolved(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target by name",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": target.name,
+                    "fields": {"name": "Acme"},
+                },
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Entity.objects.get(name="Acme").folder == target
+
+    def test_a_folder_template_variable_is_rendered(self):
+        domain = make_domain("Workflow domain")
+        target = Folder.objects.create(
+            name="Target from variable",
+            parent_folder=domain,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{target_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {
+                        "key": "target_folder",
+                        "type": "string",
+                        "default_value": str(target.id),
+                    }
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Entity.objects.get(name="Acme").folder == target
+
+    def test_an_empty_folder_template_keeps_the_trigger_folder(self):
+        domain = make_domain("Workflow domain")
+        instance = start_instance(
+            action_flow(
+                domain,
+                {
+                    "type": "create_object",
+                    "model": "entity",
+                    "folder": "{{missing_folder}}",
+                    "fields": {"name": "Acme"},
+                },
+                variables=[
+                    {"key": "missing_folder", "type": "string", "default_value": ""}
+                ],
+            )
+        )
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert Entity.objects.get(name="Acme").folder == domain
+
+    def test_a_literal_folder_uuid_is_accepted_at_publish(self):
+        folder = make_domain("Workflow domain")
+        codes = {
+            code
+            for code, _ in validate_create_config(
+                WorkflowNode(
+                    action_config={
+                        "type": "create_object",
+                        "model": "entity",
+                        "folder": str(folder.id),
+                        "fields": {"name": "Acme"},
+                    }
+                )
+            )
+        }
+        assert "action_create_bad_folder" not in codes
 
 
 @pytest.mark.django_db
