@@ -1,4 +1,5 @@
 import math
+import re
 from collections import defaultdict
 from datetime import date, timedelta
 from huey import crontab
@@ -1399,6 +1400,7 @@ def send_object_assignment_notification(
     from django.apps import apps
 
     from .email_utils import (
+        MarkdownPlainText,
         get_locale_for_email,
         is_email_template_enabled,
         localize_model_name,
@@ -1421,8 +1423,9 @@ def send_object_assignment_notification(
     for actor in actors:
         actor_emails = [email for email in actor.get_emails() if email]
         if actor.team_id is not None:
+            team_name = re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", actor.team.name).strip()
             for email in actor_emails:
-                team_names_by_email[email].add(actor.team.name)
+                team_names_by_email[email].add(team_name)
         else:
             direct_emails.update(actor_emails)
 
@@ -1457,8 +1460,8 @@ def send_object_assignment_notification(
             }
             if notification_type == "object_assignment" and email not in direct_emails:
                 template_name = "object_assignment_team"
-                email_context["team_name"] = ", ".join(
-                    sorted(team_names_by_email[email])
+                email_context["team_name"] = MarkdownPlainText(
+                    ", ".join(sorted(team_names_by_email[email]))
                 )
             else:
                 template_name = notification_type

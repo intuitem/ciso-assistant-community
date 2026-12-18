@@ -318,3 +318,45 @@ def test_disabled_object_assignment_skips_team_email(
 
     notify.assert_called_once()
     send_email.assert_not_called()
+
+
+def test_team_name_markdown_link_is_escaped_in_html_email(
+    folder, alice, django_capture_on_commit_callbacks
+):
+    team = Team.objects.create(
+        name="[Review item](https://evil.example)", folder=folder, leader=alice
+    )
+    with _producer(django_capture_on_commit_callbacks) as (_notify, send_email):
+        _save(
+            AssetWriteSerializer,
+            {
+                "name": "Payroll DB",
+                "folder": str(folder.id),
+                "owner": [str(team.actor.id)],
+            },
+        )
+
+    _subject, body, _recipient, html_body = send_email.call_args.args
+    assert "[Review item](https://evil.example)" in body
+    assert 'href="https://evil.example"' not in html_body
+    assert "&#91;Review item&#93;&#40;https://evil.example&#41;" in html_body
+
+
+def test_team_name_newline_is_stripped_from_subject(
+    folder, alice, django_capture_on_commit_callbacks
+):
+    team = Team.objects.create(name="ISMS\r\nTeam", folder=folder, leader=alice)
+    with _producer(django_capture_on_commit_callbacks) as (_notify, send_email):
+        _save(
+            AssetWriteSerializer,
+            {
+                "name": "Payroll DB",
+                "folder": str(folder.id),
+                "owner": [str(team.actor.id)],
+            },
+        )
+
+    subject, body, _recipient, _html = send_email.call_args.args
+    assert "\r" not in subject and "\n" not in subject
+    assert "Assigned to team ISMS Team" in subject
+    assert "Assigned team: ISMS Team" in body

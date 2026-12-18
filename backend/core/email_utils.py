@@ -29,6 +29,24 @@ class MarkdownSafe(str):
     pass
 
 
+class MarkdownPlainText(str):
+    """
+    A string subclass for untrusted plain text: HTML-escaped and with
+    Markdown inline metacharacters encoded as HTML character references
+    before Markdown conversion so it cannot inject links or formatting.
+    """
+
+    pass
+
+
+_MARKDOWN_INLINE_RE = re.compile(r"[\\\[\]()*_`!~]|(?<!&)#")
+
+
+def _escape_markdown_inline(value: str) -> str:
+    escaped = html_escape(value)
+    return _MARKDOWN_INLINE_RE.sub(lambda m: f"&#{ord(m.group(0))};", escaped)
+
+
 TEMPLATE_BASE_PATH = Path(__file__).parent / "templates" / "emails"
 
 _DAY_UNITS = {
@@ -661,7 +679,13 @@ def render_email_template(
         # MarkdownSafe values are already formatted Markdown (e.g. links)
         # and must NOT be escaped, so the Markdown->HTML pass can convert them.
         html_context = {
-            k: str(v) if isinstance(v, MarkdownSafe) else html_escape(str(v))
+            k: (
+                str(v)
+                if isinstance(v, MarkdownSafe)
+                else _escape_markdown_inline(str(v))
+                if isinstance(v, MarkdownPlainText)
+                else html_escape(str(v))
+            )
             for k, v in full_context.items()
         }
 
