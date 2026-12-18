@@ -58,12 +58,15 @@ def publish_version(public_document, document, version, user):
     filename, content = copy
     with transaction.atomic():
         if not public_document._state.adding:
-            # Rendering takes time: the file or the version in force may have changed.
+            # Rendering takes time: the file, its domain or the version in force may
+            # have changed.
+            folder_id = public_document.folder_id
             public_document.refresh_from_db(
                 from_queryset=PublicDocument.objects.select_for_update()
             )
             if (
                 public_document.source_document_id != document.id
+                or public_document.folder_id != folder_id
                 or version_in_force(document) != revision
             ):
                 return False

@@ -237,6 +237,15 @@ def test_changes_made_during_a_sync_are_kept(
     copy.refresh_from_db()
     assert copy.source_version == 2
 
+    def move_meanwhile(*args):
+        PublicDocument.objects.update(folder=document.folder)
+        return render(*args)
+
+    monkeypatch.setattr(publication, "_public_file", move_meanwhile)
+    assert sync(authenticated_client, pk, 4).status_code == 400
+    copy.refresh_from_db()
+    assert copy.source_version == 2
+
     def detach_meanwhile(*args):
         PublicDocument.objects.update(source_document=None, source_version=None)
         return render(*args)
