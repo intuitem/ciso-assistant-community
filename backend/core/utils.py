@@ -1997,7 +1997,8 @@ def _linked_only_to_unreadable(user, model):
             # An occurrence is read through its task.
             parent, lookup = TaskTemplate, f"{lookup}__task_template"
         if f"view_{parent._meta.model_name}" in granted:
-            viewable = RoleAssignment.get_viewable_object_ids(user, parent)
+            # Evaluated here: nested as a subquery, older SQLite fails to parse it.
+            viewable = list(RoleAssignment.get_viewable_object_ids(user, parent))
             kept.append(Q(**{f"{lookup}__in": viewable}))
     for condition in kept:
         linked &= ~Q(id__in=model.objects.filter(condition).values("id"))

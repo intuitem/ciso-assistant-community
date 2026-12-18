@@ -231,6 +231,7 @@ from core.utils import (
     is_applicability_readable,
     is_field_visible_to,
     render_answers_cell,
+    respondent_hidden_rows,
     respondent_progress_counts,
     restrict_to_respondent_assignments,
     visible_questions,
@@ -1831,8 +1832,10 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             role__permissions__codename=perm_codename,
             is_recursive=True,
         )
-        can_user_view_all = view_all_role_assignments.exists()
-        return can_user_view_all
+        return (
+            view_all_role_assignments.exists()
+            and respondent_hidden_rows(user, model) is None
+        )
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.

@@ -5587,10 +5587,15 @@ class LoadFileView(APIView):
         # Build counter → TaskTemplate map resolving each row's actual folder,
         # so multi-folder imports match nodes to the correct template.
         template_map: dict[int, TaskTemplate] = {}
+        denied_rows: set[int] = set()
         for idx, rec in enumerate(summary_records, start=1):
             tmpl = self._resolve_summary_row_template(rec, folders_map, folder_id)
-            if tmpl is not None and tmpl.pk in viewable_ids:
+            if tmpl is None:
+                continue
+            if tmpl.pk in viewable_ids:
                 template_map[idx] = tmpl
+            else:
+                denied_rows.add(idx)
 
         today = timezone.localdate()
         collision_suffix = re.compile(r" \(\d+\)$")
@@ -5643,7 +5648,7 @@ class LoadFileView(APIView):
                         )
                     )
                     template = by_name
-            elif template is None:
+            elif template is None and counter not in denied_rows:
                 if name_hint:
                     template = next(
                         (

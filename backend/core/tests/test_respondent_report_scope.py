@@ -6,10 +6,12 @@ import json
 import zipfile
 
 import pytest
+from django.contrib.auth.models import Permission
+from django.core.files.base import ContentFile
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from openpyxl import Workbook
 from rest_framework.test import APIClient
-
-from django.core.files.base import ContentFile
 
 from core.models import (
     Answer,
@@ -19,8 +21,9 @@ from core.models import (
     CustomWordTemplate,
     Evidence,
     EvidenceRevision,
-    Question,
+    FindingsAssessment,
     Framework,
+    Question,
     RequirementAssignment,
     RiskAssessment,
     RiskMatrix,
@@ -33,7 +36,7 @@ from core.models import (
 from core.startup import startup
 from core.utils import UserGroupCodename
 from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
-from iam.models import Folder, User, UserGroup
+from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from tprm.models import Entity, EntityAssessment, Representative
 from tprm.services import create_enclave_audit, grant_respondent_access
 
@@ -928,3 +931,81 @@ def test_evidence_filed_for_a_hidden_occurrence_is_hidden(setup):
     assert client.get(url).status_code == 404
     task.assigned_to.add(user.actor)
     assert client.get(url).status_code == 200
+
+
+def test_evidence_query_stays_flat_for_a_vendor(setup):
+    # Each nested visibility query used to be inlined: older SQLite overflows parsing it.
+    client, audit, *_ = setup
+    task = TaskTemplate.objects.create(name="T", folder=audit.folder)
+    node = TaskNode.objects.create(
+        task_template=task, folder=audit.folder, due_date="2026-01-05"
+    )
+    evidence = Evidence.objects.create(name="E", folder=audit.folder)
+    evidence.task_templates.add(task)
+    EvidenceRevision.objects.create(evidence=evidence, task_node=node)
+    with CaptureQueriesContext(connection) as ctx:
+        client.get(f"/api/evidences/{evidence.id}/")
+    assert max(q["sql"].count("SELECT") for q in ctx.captured_queries) < 60
+
+
+@pytest.mark.django_db
+def test_task_import_does_not_redirect_a_hidden_task_sheet(setup):
+    client, audit, _, ra2, *_ = setup
+    hidden = TaskTemplate.objects.create(name="SHARED HIDDEN", folder=audit.folder)
+    hidden.requirement_assessments.add(ra2)
+    own = TaskTemplate.objects.create(name="SHARED OWN", folder=audit.folder)
+    for task in (hidden, own):
+        TaskNode.objects.create(
+            task_template=task,
+            folder=audit.folder,
+            due_date="2026-01-05",
+            observation="before",
+        )
+    _import_tasks(
+        client,
+        audit,
+        {
+            "Summary": [
+                ["name", "description"],
+                ["SHARED HIDDEN", "x"],
+                ["SHARED OWN", "x"],
+            ],
+            "1-SHARED": [
+                ["due_date", "status", "observation"],
+                ["2026-01-05", "completed", "after"],
+            ],
+        },
+    )
+    for task in (hidden, own):
+        assert "after" not in TaskNode.objects.filter(task_template=task).values_list(
+            "observation", flat=True
+        )
+
+
+@pytest.mark.django_db
+def test_root_respondent_does_not_see_unassigned_audit_names(setup):
+    _, audit, *_ = setup
+    root = Folder.get_root_folder()
+    role = Role.objects.create(name="Root respondent", folder=root)
+    role.permissions.set(
+        Permission.objects.filter(
+            codename__in=[
+                "view_folder",
+                "view_complianceassessment",
+                "view_findingsassessment",
+            ]
+        )
+    )
+    user = User.objects.create_user("root.respondent@internal.test")
+    assignment = RoleAssignment.objects.create(
+        user=user, role=role, folder=root, is_recursive=True
+    )
+    assignment.perimeter_folders.add(root)
+    findings = FindingsAssessment.objects.create(
+        name="F", folder=audit.folder, compliance_assessment=audit
+    )
+    client = APIClient()
+    client.force_authenticate(user=user)
+    response = client.get(f"/api/findings-assessments/{findings.id}/")
+    assert response.status_code == 200
+    assert str(audit.id) not in response.content.decode()
