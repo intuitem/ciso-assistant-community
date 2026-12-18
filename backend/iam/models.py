@@ -1426,6 +1426,14 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         )
 
     @property
+    def has_restore_permission(self) -> bool:
+        return RoleAssignment.is_access_allowed(
+            user=self,
+            perm=Permission.objects.get(codename="restore"),
+            folder=Folder.get_root_folder(),
+        )
+
+    @property
     def edit_url(self) -> str:
         """get the edit url of the user"""
         return str(
