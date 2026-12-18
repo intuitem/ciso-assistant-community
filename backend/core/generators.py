@@ -2130,6 +2130,9 @@ def _implementation_only(entry):
 # A cover logo needs only a few hundred pixels; cap it so Typst never rasterises a
 # huge bitmap (a 4K logo can cost gigabytes of RAM).
 _LOGO_MAX_PX = 1024
+# Downscaling must decode the whole source first (~25 bytes/pixel), so a tiny but
+# huge-resolution file would blow up RAM before we shrink it: drop it from the header.
+_LOGO_MAX_SOURCE_PIXELS = 4_000_000
 
 
 def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
@@ -2143,8 +2146,11 @@ def _fit_logo_for_typst(data: bytes, ext: str) -> tuple[bytes, str] | None:
 
     try:
         with Image.open(BytesIO(data)) as img:
-            if max(img.size) <= _LOGO_MAX_PX:
+            width, height = img.size
+            if max(width, height) <= _LOGO_MAX_PX:
                 return data, ext
+            if width * height > _LOGO_MAX_SOURCE_PIXELS:
+                return None
             img = img.convert("RGBA")
             img.thumbnail((_LOGO_MAX_PX, _LOGO_MAX_PX))
             buffer = BytesIO()

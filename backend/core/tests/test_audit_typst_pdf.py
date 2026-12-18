@@ -1117,3 +1117,16 @@ def test_unprocessable_logo_is_dropped():
     from core.generators import _fit_logo_for_typst
 
     assert _fit_logo_for_typst(b"not-an-image", "png") is None
+
+
+def test_high_resolution_logo_is_dropped_without_decoding():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _LOGO_MAX_SOURCE_PIXELS, _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGBA", (3000, 3000)).save(buf, format="PNG")
+    assert 3000 * 3000 > _LOGO_MAX_SOURCE_PIXELS
+    assert _fit_logo_for_typst(buf.getvalue(), "png") is None
