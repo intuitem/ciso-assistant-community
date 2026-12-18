@@ -27,6 +27,7 @@ export class Autosave {
 	#settled: (refused: Change[]) => void | Promise<void>;
 	#running: Promise<void> | null = null;
 	#timer: ReturnType<typeof setTimeout> | undefined;
+	#stopped = false;
 
 	constructor(
 		send: (id: string, patch: Record<string, unknown>) => Promise<Outcome>,
@@ -53,6 +54,7 @@ export class Autosave {
 	}
 
 	stop() {
+		this.#stopped = true;
 		clearTimeout(this.#timer);
 	}
 
@@ -94,6 +96,7 @@ export class Autosave {
 		// Awaited so that a flush also covers the reload that follows a save.
 		if (saved || refused.length) await this.#settled(refused);
 		this.#running = null;
+		if (this.#stopped) return;
 		if (offline) this.#schedule(RETRY_DELAY);
 		else if (Object.values(this.changes).some((change) => !change.error)) await this.flush();
 	}

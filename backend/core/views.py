@@ -16415,7 +16415,9 @@ class ComplianceAssessmentViewSet(
                         default_storage.open(
                             evidence.last_revision.attachment.name
                         ) as attachment,
-                        zipf.open(f"evidences/{names[evidence.id]}", "w") as target,
+                        zipf.open(
+                            f"evidences/{names[evidence.id]}", "w", force_zip64=True
+                        ) as target,
                     ):
                         shutil.copyfileobj(attachment, target)
         except Exception as e:
@@ -24237,19 +24239,19 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Apply transition
-        assignment.status = target
-        assignment.save(update_fields=["status"])
-        self._advance_review_states(assignment, key)
-
-        # Create event for traceability
-        RequirementAssignmentEvent.objects.create(
-            assignment=assignment,
-            event_type=target,
-            event_actor=request.user,
-            event_notes=observation if obs_rule in ("required", "optional") else None,
-            folder=assignment.folder,
-        )
+        with transaction.atomic():
+            assignment.status = target
+            assignment.save(update_fields=["status"])
+            self._advance_review_states(assignment, key)
+            RequirementAssignmentEvent.objects.create(
+                assignment=assignment,
+                event_type=target,
+                event_actor=request.user,
+                event_notes=observation
+                if obs_rule in ("required", "optional")
+                else None,
+                folder=assignment.folder,
+            )
 
         # Send notification
         try:

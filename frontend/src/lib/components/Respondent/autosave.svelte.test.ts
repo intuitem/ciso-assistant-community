@@ -118,6 +118,16 @@ describe('Autosave', () => {
 		expect(send).toHaveBeenCalledTimes(3);
 	});
 
+	it('stops retrying once the page is left', async () => {
+		send.mockResolvedValue('network');
+		autosave.save(answer('a'));
+		const flushing = autosave.flush();
+		autosave.stop();
+		await flushing;
+		await vi.advanceTimersByTimeAsync(30_000);
+		expect(send).toHaveBeenCalledTimes(1);
+	});
+
 	it('waits for an edit made during the reload', async () => {
 		let reloaded = () => {};
 		settled.mockReturnValueOnce(new Promise<void>((resolve) => (reloaded = resolve)));
