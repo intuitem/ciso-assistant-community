@@ -77,7 +77,7 @@ async function fetchDefaultLanguage(): Promise<string> {
 
 // shortcut: the languages with every trust center text, others would mix with English.
 // Add one here once its messages file is complete.
-const TRUST_LOCALES = ['en', 'fr'];
+const TRUST_LOCALES = ['en', 'fr', 'hu'];
 
 async function ensureDefaultLocale(event: RequestEvent): Promise<string> {
 	const existingLocale = event.cookies.get('LOCALE');

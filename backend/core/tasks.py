@@ -2486,28 +2486,34 @@ def notify_campaign_assignees(campaign_id):
 # ---------------------------------------------------------------------------
 
 
-def _quick_form_context(response) -> dict:
+def _quick_form_context(response, locale="en", date_format="auto") -> dict:
+    from .email_utils import format_email_date_or_not_set
+
     return {
         "response_name": response.name,
         "quick_form_name": response.quick_form.name,
-        "due_date": response.due_date.strftime("%Y-%m-%d")
-        if response.due_date
-        else "Not set",
+        "due_date": format_email_date_or_not_set(
+            response.due_date, locale, date_format
+        ),
         "response_id": str(response.id),
         "observation": response.observation or "",
     }
 
 
-def _notify_actors(actors, template_name, context, response) -> None:
-    from .email_utils import render_email_template
+def _notify_actors(actors, template_name, response) -> None:
+    from .email_utils import get_email_preferences, render_email_template
 
     recipient_emails = _actor_emails(actors)
-    notify(template_name, recipient_emails, response, context)
+    notify(template_name, recipient_emails, response, _quick_form_context(response))
 
     for email in sorted(recipient_emails):
         if check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                template_name, context, recipient_email=email
+                template_name,
+                _quick_form_context(response, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -2537,7 +2543,6 @@ def send_quick_form_started_notification(response_id):
     _notify_actors(
         response.respondents.all(),
         "quick_form_started",
-        _quick_form_context(response),
         response,
     )
 
@@ -2551,7 +2556,6 @@ def send_quick_form_submitted_notification(response_id):
     _notify_actors(
         response.reviewers.all(),
         "quick_form_submitted",
-        _quick_form_context(response),
         response,
     )
 
@@ -2565,6 +2569,5 @@ def send_quick_form_reopened_notification(response_id):
     _notify_actors(
         response.respondents.all(),
         "quick_form_reopened",
-        _quick_form_context(response),
         response,
     )

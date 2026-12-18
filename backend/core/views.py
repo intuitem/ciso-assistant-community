@@ -6349,6 +6349,23 @@ def request_viewable_folders(request):
     )
 
 
+def request_viewable_choices(model):
+    """
+    Filter choices limited to the objects of `model` the requester can view.
+    A hidden object is rejected like an unknown one, so filtering by it never
+    reveals what it is linked to. Without a request nothing is a valid choice.
+    """
+
+    def queryset(request):
+        if request is None:
+            return model.objects.none()
+        return model.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, model)
+        )
+
+    return queryset
+
+
 class AppliedControlFilterSet(GenericFilterSet):
     folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
     reference_control = df.ModelMultipleChoiceFilter(
@@ -6369,6 +6386,24 @@ class AppliedControlFilterSet(GenericFilterSet):
         method="filter_findings_assessments",
         queryset=FindingsAssessment.objects.all(),
     )
+    risk_scenarios = df.ModelMultipleChoiceFilter(queryset=RiskScenario.objects.all())
+    risk_scenarios_e = df.ModelMultipleChoiceFilter(queryset=RiskScenario.objects.all())
+    # A control linked to a scenario as an existing or an additional measure.
+    linked_risk_scenarios = df.ModelMultipleChoiceFilter(
+        method="filter_linked_risk_scenarios",
+        queryset=RiskScenario.objects.all(),
+        label="Linked risk scenarios",
+    )
+    # These filters only take objects the requester can view. Working that out
+    # costs queries, so only the filters present in the request are scoped.
+    VIEWABLE_CHOICES = {
+        "compliance_assessments": ComplianceAssessment,
+        "risk_assessments": RiskAssessment,
+        "findings_assessments": FindingsAssessment,
+        "risk_scenarios": RiskScenario,
+        "risk_scenarios_e": RiskScenario,
+        "linked_risk_scenarios": RiskScenario,
+    }
     status = df.MultipleChoiceFilter(
         choices=AppliedControl.Status.choices, lookup_expr="icontains"
     )
@@ -6405,6 +6440,14 @@ class AppliedControlFilterSet(GenericFilterSet):
     effort = NullableChoiceFilter(choices=AppliedControl.EFFORT)
     control_impact = NullableChoiceFilter(choices=AppliedControl.IMPACT)
 
+    def __init__(self, data=None, *args, **kwargs):
+        super().__init__(data, *args, **kwargs)
+        if data is None:
+            return
+        for name, model in self.VIEWABLE_CHOICES.items():
+            if name in data:
+                self.filters[name].queryset = request_viewable_choices(model)
+
     def filter_findings_assessments(self, queryset, name, value):
         if value:
             findings_assessments = FindingsAssessment.objects.filter(
@@ -6417,6 +6460,17 @@ class AppliedControlFilterSet(GenericFilterSet):
             )
             return queryset.filter(findings__in=findings).distinct()
         return queryset
+
+    def filter_linked_risk_scenarios(self, queryset, name, value):
+        if not value:
+            return queryset
+        additional = RiskScenario.applied_controls.through.objects.filter(
+            riskscenario__in=value
+        ).values("appliedcontrol_id")
+        existing = RiskScenario.existing_applied_controls.through.objects.filter(
+            riskscenario__in=value
+        ).values("appliedcontrol_id")
+        return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
 
     def filter_risk_assessments(self, queryset, name, value):
         if value:
@@ -6575,8 +6629,6 @@ class AppliedControlFilterSet(GenericFilterSet):
             "control_impact": ["exact"],
             # category, csf_function, priority, effort, control_impact use NullableChoiceFilter (defined above)
             "filtering_labels": ["exact"],
-            "risk_scenarios": ["exact"],
-            "risk_scenarios_e": ["exact"],
             "requirement_assessments": ["exact"],
             "evidences": ["exact"],
             "objectives": ["exact"],
