@@ -7259,6 +7259,17 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Збігаються {count} з {total} доменів",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Збігається {count} з {total} доменів",
+				"countPlural=few": "Збігаються {count} з {total} доменів",
+				"countPlural=many": "Збігаються {count} з {total} доменів",
+				"countPlural=other": "Збігаються {count} з {total} доменів"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Включити піддомени"
 }

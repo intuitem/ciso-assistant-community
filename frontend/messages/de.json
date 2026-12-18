@@ -8578,6 +8578,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} von {total} Bereichen stimmen überein",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} von {total} Bereichen stimmt überein",
+				"countPlural=other": "{count} von {total} Bereichen stimmen überein"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen"
 }

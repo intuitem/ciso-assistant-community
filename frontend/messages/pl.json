@@ -7037,6 +7037,17 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Pasuje {count} z {total} domen",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Pasuje {count} z {total} domen",
+				"countPlural=few": "Pasują {count} z {total} domen",
+				"countPlural=many": "Pasuje {count} z {total} domen",
+				"countPlural=other": "Pasuje {count} z {total} domen"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny"
 }

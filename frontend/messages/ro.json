@@ -2324,6 +2324,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} din {total} domenii corespund",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} din {total} domenii corespunde",
+				"countPlural=few": "{count} din {total} domenii corespund",
+				"countPlural=other": "{count} din {total} domenii corespund"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Include subdomeniile"
 }

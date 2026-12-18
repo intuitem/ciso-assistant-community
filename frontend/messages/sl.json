@@ -5769,6 +5769,17 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Ujema se {count} od {total} domen",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ujema se {count} od {total} domen",
+				"countPlural=two": "Ujemata se {count} od {total} domen",
+				"countPlural=few": "Ujemajo se {count} od {total} domen",
+				"countPlural=other": "Ujema se {count} od {total} domen"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Vključi poddomene"
 }

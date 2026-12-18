@@ -5928,6 +5928,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} domini su {total} corrispondono",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio su {total} corrisponde",
+				"countPlural=many": "{count} domini su {total} corrispondono",
+				"countPlural=other": "{count} domini su {total} corrispondono"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Includi sottodomini"
 }

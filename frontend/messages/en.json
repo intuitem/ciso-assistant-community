@@ -9025,6 +9025,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} of {total} domains match",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of {total} domains matches",
+				"countPlural=other": "{count} of {total} domains match"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Include sub-domains"
 }

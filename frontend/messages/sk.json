@@ -5863,6 +5863,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Zodpovedá {count} z {total} oblastí",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Zodpovedá {count} z {total} oblastí",
+				"countPlural=few": "Zodpovedajú {count} z {total} oblastí",
+				"countPlural=other": "Zodpovedá {count} z {total} oblastí"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Zahrnúť subdomény"
 }

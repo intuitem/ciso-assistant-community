@@ -2300,6 +2300,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{total} میں سے {count} ڈومینز مماثل ہیں",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{total} میں سے {count} ڈومین مماثل ہے",
+				"countPlural=other": "{total} میں سے {count} ڈومینز مماثل ہیں"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں"
 }

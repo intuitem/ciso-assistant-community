@@ -7321,6 +7321,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} de {total} domínios correspondem",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} de {total} domínios corresponde",
+				"countPlural=other": "{count} de {total} domínios correspondem"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Incluir subdomínios"
 }

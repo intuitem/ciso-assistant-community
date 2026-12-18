@@ -4358,6 +4358,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Odgovara {count} od {total} domena",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odgovara {count} od {total} domena",
+				"countPlural=few": "Odgovaraju {count} od {total} domena",
+				"countPlural=other": "Odgovara {count} od {total} domena"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Uključi poddomene"
 }

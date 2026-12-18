@@ -9030,6 +9030,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} domaines correspondent sur {total}",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domaine correspond sur {total}",
+				"countPlural=other": "{count} domaines correspondent sur {total}"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
 }

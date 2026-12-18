@@ -2290,6 +2290,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{total} में से {count} डोमेन मेल खाते हैं",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{total} में से {count} डोमेन मेल खाता है",
+				"countPlural=other": "{total} में से {count} डोमेन मेल खाते हैं"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "उप-डोमेन शामिल करें"
 }

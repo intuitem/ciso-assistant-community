@@ -2876,6 +2876,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} από {total} τομείς ταιριάζουν",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} από {total} τομείς ταιριάζει",
+				"countPlural=other": "{count} από {total} τομείς ταιριάζουν"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων"
 }

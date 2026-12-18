@@ -6297,6 +6297,15 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "{count} van {total} domeinen komen overeen",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} van {total} domeinen komt overeen",
+				"countPlural=other": "{count} van {total} domeinen komen overeen"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
 }

@@ -6808,6 +6808,16 @@
 			}
 		}
 	],
-	"domainTreeMatchCount": "Odpovídá {count} z {total} domén",
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odpovídá {count} z {total} domén",
+				"countPlural=few": "Odpovídají {count} z {total} domén",
+				"countPlural=other": "Odpovídá {count} z {total} domén"
+			}
+		}
+	],
 	"domainDetailIncludeSubdomains": "Zahrnout subdomény"
 }
