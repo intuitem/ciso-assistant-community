@@ -361,6 +361,27 @@ class RoleViewSet(BaseModelViewSet):
     def _ensure_default_permissions(self, role):
         role.permissions.add(*self._get_default_permissions())
 
+    @staticmethod
+    def _own_groups(role):
+        """The groups made for `role`: built in, and granting no other role. A group
+        that also grants another role belongs to someone else."""
+        return UserGroup.objects.filter(
+            builtin=True, roleassignment__role=role
+        ).exclude(
+            id__in=RoleAssignment.objects.exclude(role=role)
+            .filter(user_group__isnull=False)
+            .values("user_group_id")
+        )
+
+    @staticmethod
+    def _refuse_name_taken(name, folders, own_group_ids=()):
+        if (
+            UserGroup.objects.filter(name=name, folder__in=folders)
+            .exclude(id__in=own_group_ids)
+            .exists()
+        ):
+            raise serializers.ValidationError({"name": "roleNameTakenByUserGroup"})
+
     def perform_create(self, serializer):
         """
         Create per-folder UserGroups and RoleAssignments for the new role.
@@ -371,6 +392,9 @@ class RoleViewSet(BaseModelViewSet):
 
             root_folder = Folder.get_root_folder()
             folders = Folder.objects.exclude(content_type="EN")
+            # Never reuse an existing group: its members would get this role, and a
+            # later rename would rename that group too.
+            self._refuse_name_taken(role.name, folders)
 
             user_groups = []
             role_assignments = []
@@ -383,10 +407,8 @@ class RoleViewSet(BaseModelViewSet):
                 ):
                     continue
 
-                ug, _ = UserGroup.objects.get_or_create(
-                    folder=folder,
-                    name=role.name,
-                    defaults={"builtin": True},
+                ug = UserGroup.objects.create(
+                    folder=folder, name=role.name, builtin=True
                 )
                 user_groups.append(ug)
                 processed_folders.append(folder)
@@ -417,6 +439,17 @@ class RoleViewSet(BaseModelViewSet):
             if check_seats:
                 editors_before = get_editors().count()
 
+            own_group_ids = list(
+                self._own_groups(serializer.instance).values_list("id", flat=True)
+            )
+            new_name = serializer.validated_data.get("name")
+            if new_name is not None and new_name != serializer.instance.name:
+                self._refuse_name_taken(
+                    new_name,
+                    Folder.objects.filter(usergroup_folder__id__in=own_group_ids),
+                    own_group_ids,
+                )
+
             role = serializer.save()
             self._ensure_default_permissions(role)
 
@@ -430,18 +463,8 @@ class RoleViewSet(BaseModelViewSet):
                         {"permissions": "errorLicenseSeatsExceeded"}
                     )
 
-            ug_ids = (
-                RoleAssignment.objects.filter(
-                    role=role,
-                    user_group__isnull=False,
-                    user_group__builtin=True,
-                )
-                .values_list("user_group_id", flat=True)
-                .distinct()
-            )
-
-            if ug_ids:
-                UserGroup.objects.filter(id__in=ug_ids).update(name=role.name)
+            if own_group_ids:
+                UserGroup.objects.filter(id__in=own_group_ids).update(name=role.name)
 
     def perform_destroy(self, instance):
         """

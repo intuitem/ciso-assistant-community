@@ -87,6 +87,7 @@
 	"defaultRoleMustContainOnlyViewPermissions": "Un rôle par défaut ne peut contenir que des permissions de lecture.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ce rôle est utilisé comme rôle par défaut et ne peut contenir que des permissions de lecture.",
 	"roleNamePrefixReserved": "Les noms de rôle commençant par BI- sont réservés aux rôles intégrés.",
+	"roleNameTakenByUserGroup": "Un groupe d'utilisateurs porte déjà ce nom. Choisissez un autre nom de rôle.",
 	"addPerimeter": "Ajouter un périmètre",
 	"addUser": "Ajouter un utilisateur",
 	"addPolicy": "Ajouter une politique",

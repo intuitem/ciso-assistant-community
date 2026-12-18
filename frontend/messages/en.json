@@ -48,6 +48,7 @@
 	"defaultRoleMustContainOnlyViewPermissions": "A default role may only contain view permissions.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "This role is used as a default role and may only contain view permissions.",
 	"roleNamePrefixReserved": "Role names starting with BI- are reserved for built-in roles.",
+	"roleNameTakenByUserGroup": "A user group with this name already exists. Choose another role name.",
 	"addPerimeter": "Add perimeter",
 	"CatalogDescription": "The catalog is the place where you import repositories, threats, matrices and other predefined objects",
 	"securityAdvisoriesDescription": "Security advisories are notifications regarding vulnerabilities",
