@@ -17585,12 +17585,17 @@ class ComplianceAssessmentViewSet(
             filename = "soa_public_extract"
         elif include_metadata:
             filename = f"soa_{slugify(compliance_assessment.name) or 'audit'}"
+        if extract and export_format not in ("pdf", "xlsx"):
+            return Response(
+                {"error": "The public extract is exported as PDF or XLSX."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if export_format == "pdf" or (extract and export_format == "xlsx"):
             standard = get_referential_translation(_framework, "name", lang)
             if extract:
                 # Published as is: only what the user typed, no audit metadata.
                 typed = {
-                    k: request.query_params.get(k, "").strip()
+                    k: request.query_params.get(k, "").strip()[:500]
                     for k in (
                         "organization",
                         "standard",
@@ -17600,9 +17605,13 @@ class ComplianceAssessmentViewSet(
                         "contact",
                     )
                 }
-                organization = typed["organization"]
+                # A cleared field stays out of the header; the intro still names the standard.
                 standard = typed["standard"] or standard
-                details = {**typed, "standard": standard}
+                details = typed
+                # The logo is the configured client's: keep it only on that client's extract.
+                if typed["organization"] != organization:
+                    client_settings = None
+                organization = typed["organization"]
             else:
                 details = {"organization": organization, "standard": standard}
                 if include_metadata:

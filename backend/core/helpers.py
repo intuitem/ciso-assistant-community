@@ -977,7 +977,9 @@ def soa_document(
     keyed by label; empty ones are skipped."""
     labels = soa_labels(lang)
     if extract:
-        include_controls, additional_controls = False, None
+        include_controls = False
+    if not include_controls:
+        additional_controls = None
 
     def controls(items):
         return [

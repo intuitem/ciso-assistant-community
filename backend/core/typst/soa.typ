@@ -83,7 +83,7 @@
 )
 // Rows stay whole, except those long enough to outgrow a page.
 #let cells(row, ..contents) = {
-  let size = (row.description + row.justification).len() + row.controls.map(c => c.name.len()).sum(default: 0)
+  let size = (row.name + row.description + row.justification).len() + row.controls.map(c => c.name.len()).sum(default: 0)
   contents.pos().map(c => table.cell(breakable: size > 900, c))
 }
 #let rules = (

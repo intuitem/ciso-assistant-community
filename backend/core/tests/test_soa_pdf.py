@@ -156,3 +156,43 @@ def test_empty_and_unusable_logo_still_render():
 
     document = soa_document({}, "ISO", "en", extract=True)
     assert render_soa_pdf(document, "ACME", Broken).startswith(b"%PDF")
+
+
+@pytest.mark.django_db
+def test_extract_refuses_other_formats_and_keeps_cleared_fields_out(
+    soa,
+    admin_client,  # noqa: F811
+    audit,  # noqa: F811
+):
+    for export in ("csv", "md"):
+        response = admin_client.get(
+            f"/api/compliance-assessments/{audit.id}/soa/",
+            {"export": export, "extract": "true"},
+        )
+        assert response.status_code == 400
+    cells = [
+        list(r)
+        for r in load_workbook(
+            BytesIO(soa(export="xlsx", extract="true", standard="").content)
+        )
+        .worksheets[1]
+        .values
+    ]
+    assert not any(r[0] == "Standard" for r in cells)
+
+
+def test_additional_controls_follow_the_applied_controls_option():
+    additional = [
+        {
+            "name": "EDR",
+            "status": "active",
+            "reference_control": None,
+            "observation": "",
+            "risk_scenarios": [],
+        }
+    ]
+    for include, expected in ((True, 1), (False, 0)):
+        document = soa_document(
+            {}, "ISO", include_controls=include, additional_controls=additional
+        )
+        assert len(document["additional"]) == expected
