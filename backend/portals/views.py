@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, HttpResponse
 from django.utils import timezone
+from django.utils.cache import patch_cache_control
 from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -201,12 +202,42 @@ class PortalViewSet(CustomPortalsViewSet):
         portal = self._entitled_queryset(request).filter(pk=pk).first()
         if portal is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
+        sections = (portal.content or {}).get("sections", [])
+        gated = set(
+            PublicDocument.objects.filter(
+                token__in={
+                    (item.get("target") or {}).get("token")
+                    for section in sections
+                    for item in section.get("items", [])
+                }
+                - {None}
+            )
+            .exclude(access_mode=PublicDocument.AccessMode.PUBLIC)
+            .values_list("token", flat=True)
+        )
+        sections = [
+            {
+                **section,
+                "items": [
+                    {
+                        **item,
+                        "target": {
+                            k: v for k, v in item["target"].items() if k != "token"
+                        },
+                    }
+                    if (item.get("target") or {}).get("token") in gated
+                    else item
+                    for item in section.get("items", [])
+                ],
+            }
+            for section in sections
+        ]
         return Response(
             {
                 "id": str(portal.id),
                 "name": portal.name,
                 "branding": portal.branding,
-                "sections": (portal.content or {}).get("sections", []),
+                "sections": sections,
             }
         )
 
@@ -735,7 +766,7 @@ def _document_response(doc):
         handle = None
     if handle is None:
         return Response(status=status.HTTP_404_NOT_FOUND)
-    return FileResponse(
+    response = FileResponse(
         handle,
         content_type=doc.mime_type or "application/octet-stream",
         as_attachment=True,
@@ -743,6 +774,8 @@ def _document_response(doc):
             doc.filename or doc.file.name.rsplit("/", 1)[-1] or doc.name
         ),
     )
+    patch_cache_control(response, no_store=True)
+    return response
 
 
 def _portal_snapshot_map(portal):

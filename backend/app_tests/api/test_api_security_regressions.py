@@ -451,11 +451,12 @@ def test_instance_wide_portal_flags_need_an_administrator(
     assert (
         authenticated_client.patch(url, {flag: True}, format="json").status_code == 200
     )
-    # The analyst still edits the portal, and can only give the flag up.
+    # The analyst still edits the portal, but cannot take the flag off either.
     body = {"name": "renamed", flag: True}
     assert analyst.patch(url, body, format="json").status_code == 200
-    assert analyst.patch(url, {flag: False}, format="json").status_code == 200
-    assert analyst.patch(url, {flag: True}, format="json").status_code == 400
+    assert analyst.patch(url, {flag: False}, format="json").status_code == 400
+    portal.refresh_from_db()
+    assert getattr(portal, flag)
 
 
 @pytest.mark.django_db

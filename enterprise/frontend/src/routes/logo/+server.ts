@@ -9,6 +9,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 	const { data, mime_type } = await res.json();
 	return new Response(Buffer.from(data, 'base64'), {
 		headers: {
+			'Cache-Control': 'private',
 			'Content-Security-Policy': 'sandbox',
 			'X-Content-Type-Options': 'nosniff',
 			'Content-Type': mime_type

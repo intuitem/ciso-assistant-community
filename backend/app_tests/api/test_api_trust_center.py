@@ -521,6 +521,34 @@ def test_third_party_accounts_get_no_internal_portal(portal):
         assert client.get(url).status_code == expected
 
 
+def test_internal_portals_keep_the_token_of_documents_on_request(
+    authenticated_client, portal
+):
+    def document(mode):
+        return PublicDocument.objects.create(
+            name=mode,
+            folder=portal.folder,
+            file=ContentFile(b"x", name="d.pdf"),
+            access_mode=mode,
+        )
+
+    tiles = [
+        {"kind": "certificationDocument", "target": {"token": d.token}}
+        for d in (document("public"), document("approval"))
+    ]
+    internal = Portal.objects.create(
+        name="Staff",
+        folder=portal.folder,
+        status=Portal.Status.PUBLISHED,
+        content={"sections": [{"items": tiles}]},
+    )
+    items = authenticated_client.get(f"/api/portals/{internal.id}/content/").json()[
+        "sections"
+    ][0]["items"]
+    assert items[0]["target"] == tiles[0]["target"]
+    assert items[1]["target"] == {}
+
+
 def test_uploaded_files_are_checked(authenticated_client, portal, settings, tmp_path):
     settings.MEDIA_ROOT = str(tmp_path)
 

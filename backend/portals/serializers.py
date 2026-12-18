@@ -284,7 +284,7 @@ class PortalWriteSerializer(BaseModelSerializer):
         claimed = [
             flag
             for flag in ("is_primary", "is_default")
-            if data.get(flag) and not getattr(portal, flag, False)
+            if flag in data and bool(data[flag]) != bool(getattr(portal, flag, False))
         ]
         if not claimed:
             return
@@ -296,7 +296,7 @@ class PortalWriteSerializer(BaseModelSerializer):
         ):
             raise serializers.ValidationError(
                 {
-                    flag: f"Only an administrator can set the {flag[3:]} portal."
+                    flag: f"Only an administrator can change the {flag[3:]} portal."
                     for flag in claimed
                 }
             )
