@@ -411,8 +411,7 @@ def test_quick_form_started_localizes_each_recipient(monkeypatch):
         user.preferences = {"lang": lang, "date_format": date_format}
         user.save(update_fields=["preferences"])
     actors = [
-        SimpleNamespace(get_emails=lambda email=email: [email])
-        for email in preferences
+        SimpleNamespace(get_emails=lambda email=email: [email]) for email in preferences
     ]
     response = SimpleNamespace(
         id=uuid.uuid4(),
