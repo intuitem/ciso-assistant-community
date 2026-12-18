@@ -229,7 +229,7 @@
 		<div class="overflow-x-auto">
 			<table class="w-full table-fixed border-collapse">
 				<colgroup>
-					<col class="w-[8%]" /><!-- Ref -->
+					<col class="w-28" /><!-- Ref: fixed width, fits refs such as A.5.10 -->
 					<col class={includeControls ? 'w-[22%]' : 'w-[37%]'} /><!-- Requirement -->
 					<col class="w-[9%]" /><!-- Applicable -->
 					<col class={includeControls ? 'w-[25%]' : 'w-[46%]'} /><!-- Observation -->
