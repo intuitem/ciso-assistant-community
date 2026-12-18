@@ -97,14 +97,20 @@ class ViewableFilter:
 
     def ids(self, model) -> set | None:
         """Viewable ids of `model`, or None when it is not filtered: models outside
-        IAM, and people, whose names the app shows wherever they are linked."""
+        IAM, and people, whose names the app shows wherever they are linked, except
+        to third parties."""
         from core.models import Actor, Team
         from iam.models import RoleAssignment, User
         from tprm.models import Entity
 
         model = model._meta.concrete_model
-        if model in (Team, User):
+        third_party = getattr(self.user, "is_third_party", False)
+        if model in (Team, User) and not third_party:
             return None
+        if model is Actor and third_party and Actor not in self._ids:
+            self._ids[Actor] = set(
+                RoleAssignment.get_viewable_object_ids(self.user, Actor)
+            ) | {actor.id for actor in Actor.get_all_for_user(self.user)}
         if model is Actor and Actor not in self._ids:
             # people stay listed; an actor standing for a third party follows its entity
             self._ids[Actor] = set(

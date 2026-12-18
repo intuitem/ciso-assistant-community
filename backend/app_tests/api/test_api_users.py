@@ -11,7 +11,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 from core.serializers import UserReadSerializer, UserWriteSerializer
 from core.startup import ensure_user_creator_group
-from core.models import Actor
+from core.models import Actor, Team
 from core.views import UserFilter, UserViewSet
 from iam.models import Folder, IdPGroup, Role, RoleAssignment, User, UserGroup
 
@@ -717,6 +717,35 @@ class TestUserPrivilegeEscalationGuards:
         )
         target.refresh_from_db()
         assert target.email == "reader@tests.com"
+
+    @pytest.mark.parametrize("position", ["leader", "deputies", "members"])
+    def test_user_manager_cannot_change_email_of_user_grouped_through_a_team(
+        self, escalation_env, position
+    ):
+        """A group held through a team gives the same roles as a direct one, so
+        the account holding it is guarded against re-binding the same way."""
+        env = escalation_env
+        target = User.objects.create_user("team.reader@tests.com", is_published=True)
+        team = Team.objects.create(name="readers", folder=Folder.get_root_folder())
+        team.user_groups.add(env.reader_group)
+        if position == "leader":
+            team.leader = target
+            team.save()
+        else:
+            getattr(team, position).add(target)
+
+        response = env.manager_client.patch(
+            reverse("users-detail", args=[target.id]),
+            {"email": "hijacked@tests.com"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert (
+            "emailChangeRequiresUserGroupManagementRights" in response.json()["email"]
+        )
+        target.refresh_from_db()
+        assert target.email == "team.reader@tests.com"
 
     def test_admin_can_change_email_of_grouped_user(self, escalation_env):
         env = escalation_env

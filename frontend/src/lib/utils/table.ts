@@ -2384,6 +2384,7 @@ export const listViewFields = {
 			'lastName',
 			'userGroups',
 			'idpGroups',
+			'teamUserGroups',
 			'isActive',
 			'expiryDate',
 			'keep_local_login',
@@ -2398,6 +2399,7 @@ export const listViewFields = {
 			'last_name',
 			'user_groups',
 			'idp_groups',
+			'team_user_groups',
 			'is_active',
 			'expiry_date',
 			'keep_local_login',
@@ -2414,8 +2416,8 @@ export const listViewFields = {
 		}
 	},
 	teams: {
-		head: ['name', 'description', 'teamEmail'],
-		body: ['name', 'description', 'team_email']
+		head: ['name', 'description', 'teamEmail', 'userGroups'],
+		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
 		head: ['name'],
