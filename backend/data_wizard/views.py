@@ -1570,7 +1570,9 @@ class AssetRecordConsumer(RecordConsumer[list]):
             asset = Asset.objects.filter(
                 ref_id=asset_ref_id, folder_id=record_folder_id
             ).first()
-            if not asset:
+            if not asset or not RoleAssignment.is_object_accessible(
+                self.request.user, "change", Asset, asset.pk
+            ):
                 continue
 
             # Parse parent ref_ids (comma or pipe separated)
@@ -1588,7 +1590,13 @@ class AssetRecordConsumer(RecordConsumer[list]):
                 parent_asset = Asset.objects.filter(
                     ref_id=parent_ref_id, folder_id=record_folder_id
                 ).first()
-                if parent_asset and parent_asset.id != asset.id:
+                if (
+                    parent_asset
+                    and parent_asset.id != asset.id
+                    and RoleAssignment.is_object_readable(
+                        self.request.user, Asset, parent_asset.pk
+                    )
+                ):
                     asset.parent_assets.add(parent_asset)
 
         return results
@@ -5587,15 +5595,10 @@ class LoadFileView(APIView):
         # Build counter → TaskTemplate map resolving each row's actual folder,
         # so multi-folder imports match nodes to the correct template.
         template_map: dict[int, TaskTemplate] = {}
-        denied_rows: set[int] = set()
         for idx, rec in enumerate(summary_records, start=1):
             tmpl = self._resolve_summary_row_template(rec, folders_map, folder_id)
-            if tmpl is None:
-                continue
-            if tmpl.pk in viewable_ids:
+            if tmpl is not None:
                 template_map[idx] = tmpl
-            else:
-                denied_rows.add(idx)
 
         today = timezone.localdate()
         collision_suffix = re.compile(r" \(\d+\)$")
@@ -5622,6 +5625,7 @@ class LoadFileView(APIView):
 
             mapped = template_map.get(counter)
             template = mapped
+            mismatch = None
             if (
                 template is not None
                 and name_hint
@@ -5636,19 +5640,9 @@ class LoadFileView(APIView):
                     None,
                 )
                 if by_name is not None and by_name.pk != template.pk:
-                    result.warnings.append(
-                        Error(
-                            record={"sheet": sheet_name},
-                            error=(
-                                f"Sheet '{sheet_name}' does not match summary row"
-                                f" #{counter} ('{template.name}'); its task nodes were"
-                                f" imported into '{by_name.name}' based on the sheet name."
-                            ),
-                            is_warning=True,
-                        )
-                    )
+                    mismatch = template
                     template = by_name
-            elif template is None and counter not in denied_rows:
+            elif template is None:
                 if name_hint:
                     template = next(
                         (
@@ -5662,10 +5656,9 @@ class LoadFileView(APIView):
                     template = TaskTemplate.objects.filter(
                         name__istartswith=sheet_name[dash_pos + 1 :].strip(),
                         folder_id=folder_id,
-                        id__in=viewable_ids,
                     ).first()
 
-            if template is None:
+            if template is None or template.pk not in viewable_ids:
                 result.add_error(
                     Error(
                         record={"sheet": sheet_name},
@@ -5673,6 +5666,21 @@ class LoadFileView(APIView):
                     )
                 )
                 continue
+            if mismatch is not None:
+                row_name = (
+                    f" ('{mismatch.name}')" if mismatch.pk in viewable_ids else ""
+                )
+                result.warnings.append(
+                    Error(
+                        record={"sheet": sheet_name},
+                        error=(
+                            f"Sheet '{sheet_name}' does not match summary row"
+                            f" #{counter}{row_name}; its task nodes were"
+                            f" imported into '{template.name}' based on the sheet name."
+                        ),
+                        is_warning=True,
+                    )
+                )
 
             row_idx = next(
                 (i for i, t in template_map.items() if t.pk == template.pk), None

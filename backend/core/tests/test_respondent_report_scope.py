@@ -16,6 +16,7 @@ from rest_framework.test import APIClient
 from core.models import (
     Answer,
     AppliedControl,
+    Asset,
     Comment,
     ComplianceAssessment,
     CustomWordTemplate,
@@ -980,6 +981,83 @@ def test_task_import_does_not_redirect_a_hidden_task_sheet(setup):
         assert "after" not in TaskNode.objects.filter(task_template=task).values_list(
             "observation", flat=True
         )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("sheet, imported", [("2-SECRET", False), ("1-OWN", True)])
+def test_task_import_legacy_sheet_name_ignores_access(setup, sheet, imported):
+    # Legacy numbering: the sheet name wins over the row number, whoever can read it.
+    client, audit, _, ra2, *_ = setup
+    hidden = TaskTemplate.objects.create(
+        name="SECRET", ref_id="H1", folder=audit.folder
+    )
+    hidden.requirement_assessments.add(ra2)
+    own = TaskTemplate.objects.create(name="OWN", folder=audit.folder)
+    for task in (hidden, own):
+        TaskNode.objects.create(
+            task_template=task,
+            folder=audit.folder,
+            due_date="2026-01-05",
+            observation="before",
+        )
+    rows = [["ref_id", "name", "description"], ["H1", "ROW", "x"], ["", "OWN", "x"]]
+    response = _import_tasks(
+        client,
+        audit,
+        {
+            "Summary": rows,
+            sheet: [
+                ["due_date", "status", "observation"],
+                ["2026-01-05", "completed", "after"],
+            ],
+        },
+    )
+
+    def observations(task):
+        return list(
+            TaskNode.objects.filter(task_template=task).values_list(
+                "observation", flat=True
+            )
+        )
+
+    assert "after" not in observations(hidden)
+    assert ("after" in observations(own)) == imported
+    assert "('SECRET')" not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_asset_import_does_not_link_parents_to_a_locked_asset(setup):
+    _, audit, *_ = setup
+    role = Role.objects.create(name="Asset importer", folder=audit.folder)
+    role.permissions.set(
+        Permission.objects.filter(
+            codename__in=["view_folder", "view_asset", "add_asset"]
+        )
+    )
+    user = User.objects.create_user("asset.importer@internal.test")
+    assignment = RoleAssignment.objects.create(
+        user=user, role=role, folder=Folder.get_root_folder()
+    )
+    assignment.perimeter_folders.add(audit.folder)
+    client = APIClient()
+    client.force_authenticate(user=user)
+    asset = Asset.objects.create(name="LOCKED", ref_id="A1", folder=audit.folder)
+    Asset.objects.create(name="PARENT", ref_id="P1", folder=audit.folder)
+    workbook = Workbook()
+    for row in (["ref_id", "name", "parent_assets"], ["A1", "LOCKED", "P1"]):
+        workbook.active.append(row)
+    content = io.BytesIO()
+    workbook.save(content)
+    client.post(
+        "/api/data-wizard/load-file/",
+        content.getvalue(),
+        content_type="application/octet-stream",
+        HTTP_CONTENT_DISPOSITION="attachment; filename=import.xlsx",
+        HTTP_X_MODEL_TYPE="Asset",
+        HTTP_X_FOLDER_ID=str(audit.folder_id),
+        HTTP_X_ON_CONFLICT="skip",
+    )
+    assert not asset.parent_assets.exists()
 
 
 @pytest.mark.django_db
