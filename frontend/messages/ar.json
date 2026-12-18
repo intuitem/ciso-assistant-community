@@ -6661,5 +6661,40 @@
 	"commandKeywordAsk": "اسأل",
 	"commandKeywordSearch": "ابحث",
 	"briefingOfAssessedRequirements": "من أصل {total} متطلبًا مُقيّمًا",
-	"briefingPartialCount": "{count} جزئيًا"
+	"briefingPartialCount": "{count} جزئيًا",
+	"domainTreeListView": "قائمة",
+	"domainTreeTreeView": "شجرة",
+	"domainTreeObjects": "الكائنات",
+	"domainTreeObjectsBelow": "+{count} أدناه",
+	"domainTreeNoAccess": "ليس لديك صلاحية الوصول إلى هذا النطاق. يظهر لتحديد موضع النطاقات التابعة له.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا نطاقات أدناه",
+				"countPlural=one": "نطاق واحد أدناه",
+				"countPlural=two": "نطاقان أدناه",
+				"countPlural=few": "{count} نطاقات أدناه",
+				"countPlural=many": "{count} نطاقًا أدناه",
+				"countPlural=other": "{count} نطاق أدناه"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا نطاقات",
+				"countPlural=one": "نطاق واحد",
+				"countPlural=two": "نطاقان",
+				"countPlural=few": "{count} نطاقات",
+				"countPlural=many": "{count} نطاقًا",
+				"countPlural=other": "{count} نطاق"
+			}
+		}
+	],
+	"domainTreeMatchCount": "يطابق {count} من أصل {total} من النطاقات",
+	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية"
 }

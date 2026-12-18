@@ -2850,5 +2850,32 @@
 	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της",
 	"actionPlanProgress": "Πρόοδος σχεδίου δράσης",
 	"actionPlanProgressHint": "Μέση πρόοδος των ελέγχων αυτού του σχεδίου δράσης.",
-	"addEbiosRMStudy": "Προσθήκη μελέτης Ebios RM"
+	"addEbiosRMStudy": "Προσθήκη μελέτης Ebios RM",
+	"domainTreeListView": "Λίστα",
+	"domainTreeTreeView": "Δέντρο",
+	"domainTreeObjects": "Αντικείμενα",
+	"domainTreeObjectsBelow": "+{count} παρακάτω",
+	"domainTreeNoAccess": "Δεν έχετε πρόσβαση σε αυτόν τον τομέα. Εμφανίζεται για να τοποθετηθούν οι τομείς που βρίσκονται κάτω από αυτόν.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} τομέας παρακάτω",
+				"countPlural=other": "{count} τομείς παρακάτω"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} τομέας",
+				"countPlural=other": "{count} τομείς"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} από {total} τομείς ταιριάζουν",
+	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων"
 }

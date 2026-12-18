@@ -33,6 +33,8 @@ List endpoints accept their filters as query parameters. Date and number filters
 
 Add `__date` to compare a timestamp by its day only. Most list endpoints also accept `search` for free-text search and `ordering` to sort, with a leading `-` for descending order (`ordering=-created_at`).
 
+A `folder` filter matches the objects of that domain only. Add `include_subfolders=true` to also match the objects of its sub-domains (`folder=<id>&include_subfolders=true`); on `/api/folders/`, the same flag turns `parent_folder=<id>` into every domain below that parent.
+
 ### Sparse fields
 
 `?fields=a,b,c` trims a `GET` response to the listed fields, which keeps large lists light. An unknown field name is rejected with HTTP 400.

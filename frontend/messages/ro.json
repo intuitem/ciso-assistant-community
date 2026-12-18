@@ -2296,5 +2296,34 @@
 	"onlyTheReviewerCanDoThis": "Doar evaluatorul poate efectua acest pas",
 	"commitmentChangedMeanwhile": "Acest angajament s-a schimbat între timp: reîncărcați pagina pentru a vedea starea actuală",
 	"actionPlanProgress": "Progresul planului de acțiune",
-	"actionPlanProgressHint": "Progresul mediu al controalelor din acest plan de acțiune."
+	"actionPlanProgressHint": "Progresul mediu al controalelor din acest plan de acțiune.",
+	"domainTreeListView": "Listă",
+	"domainTreeTreeView": "Arbore",
+	"domainTreeObjects": "Obiecte",
+	"domainTreeObjectsBelow": "+{count} dedesubt",
+	"domainTreeNoAccess": "Nu aveți acces la acest domeniu. Este afișat pentru a situa domeniile de sub el.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domeniu dedesubt",
+				"countPlural=few": "{count} domenii dedesubt",
+				"countPlural=other": "{count} de domenii dedesubt"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domeniu",
+				"countPlural=few": "{count} domenii",
+				"countPlural=other": "{count} de domenii"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} din {total} domenii corespund",
+	"domainDetailIncludeSubdomains": "Include subdomeniile"
 }

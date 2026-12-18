@@ -6271,5 +6271,32 @@
 	"templateDocumentAccessRequestedName": "Documenttoegang aangevraagd",
 	"templateDocumentAccessRequestedDescription": "Verzonden aan de personen die toegang kunnen goedkeuren wanneer een bezoeker van het vertrouwenscentrum een document aanvraagt",
 	"templateDocumentAccessGrantedName": "Documenttoegang verleend",
-	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten"
+	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten",
+	"domainTreeListView": "Lijst",
+	"domainTreeTreeView": "Boom",
+	"domainTreeObjects": "Objecten",
+	"domainTreeObjectsBelow": "+{count} daaronder",
+	"domainTreeNoAccess": "Je hebt geen toegang tot dit domein. Het wordt getoond om de onderliggende domeinen te plaatsen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} onderliggend domein",
+				"countPlural=other": "{count} onderliggende domeinen"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domein",
+				"countPlural=other": "{count} domeinen"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} van {total} domeinen komen overeen",
+	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
 }

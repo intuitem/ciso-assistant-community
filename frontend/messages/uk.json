@@ -7229,5 +7229,36 @@
 	"briefingDeltaSince": "{delta} з {date}",
 	"briefingNoChangeSince": "Без змін з {date}",
 	"briefingOfAssessedRequirements": "з {total} оцінених вимог",
-	"briefingPartialCount": "{count} частково"
+	"briefingPartialCount": "{count} частково",
+	"domainTreeListView": "Список",
+	"domainTreeTreeView": "Дерево",
+	"domainTreeObjects": "Об'єкти",
+	"domainTreeObjectsBelow": "+{count} нижче",
+	"domainTreeNoAccess": "У вас немає доступу до цього домену. Його показано, щоб розмістити домени під ним.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} домен нижче",
+				"countPlural=few": "{count} домени нижче",
+				"countPlural=many": "{count} доменів нижче",
+				"countPlural=other": "{count} домену нижче"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} домен",
+				"countPlural=few": "{count} домени",
+				"countPlural=many": "{count} доменів",
+				"countPlural=other": "{count} домену"
+			}
+		}
+	],
+	"domainTreeMatchCount": "Збігаються {count} з {total} доменів",
+	"domainDetailIncludeSubdomains": "Включити піддомени"
 }
