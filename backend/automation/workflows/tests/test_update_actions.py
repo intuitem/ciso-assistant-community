@@ -8,6 +8,7 @@ import pytest
 from django.utils import timezone
 
 from core.models import (
+    Actor,
     AppliedControl,
     ComplianceAssessment,
     Evidence,
@@ -19,9 +20,10 @@ from core.models import (
     SecurityException,
     TaskNode,
     TaskTemplate,
+    Terminology,
 )
 from iam.models import Folder
-from tprm.models import Entity, EntityAssessment
+from tprm.models import Entity, EntityAssessment, Solution
 from automation.workflows.actions import (
     UPDATABLE_MODELS,
     required_permissions,
@@ -623,6 +625,53 @@ class TestRelationWrites:
         )
         assert start_instance(version).status == WorkflowInstance.Status.FAILED
         assert assessment.applied_controls.count() == 0
+
+    def test_entity_relationship_can_be_written(self):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        relationship = Terminology.objects.create(
+            name="Supplier",
+            folder=domain,
+            field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+            is_visible=True,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {
+                    "relationship": {"op": "add", "values": str(relationship.id)}
+                },
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert list(entity.relationship.all()) == [relationship]
+
+    def test_assessment_solutions_and_reviewers_can_be_written(self):
+        domain = make_domain("Assessment relations")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        solution = Solution.objects.create(name="Support", provider_entity=entity)
+        reviewer = Actor.objects.get(user=publisher_user())
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "m2m": {
+                    "solutions": {"op": "add", "values": str(solution.id)},
+                    "reviewers": {"op": "add", "values": str(reviewer.id)},
+                },
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert list(assessment.solutions.all()) == [solution]
+        assert list(assessment.reviewers.all()) == [reviewer]
 
 
 @pytest.mark.django_db
