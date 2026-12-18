@@ -7566,7 +7566,8 @@ class Comment(AbstractBaseModel, FolderMixin):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.created_at}"
+        # No author: readers who cannot view them still get this string.
+        return f"Comment on {self.created_at}"
 
 
 class Commitment(AbstractBaseModel, FolderMixin):
