@@ -8,7 +8,7 @@
 export interface OrgTreeFolder {
 	uuid: string;
 	name: string;
-	/** `GL`, `DO` or `EN`. Perimeters, when the endpoint includes them, are `PERIMETER`. */
+	/** `GL`, `DO`, `PE` or `EN`. Perimeters, when the endpoint includes them, are `PERIMETER`. */
 	content_type: string;
 	/** Absent on the root, which the endpoint always returns. */
 	viewable?: boolean;
@@ -35,9 +35,9 @@ export interface DomainTreeNode {
 	subtreeCount: number;
 }
 
-const FOLDER_TYPES = new Set(['GL', 'DO', 'EN']);
-/** Sub-domains first, third-party workspaces after them. */
-const TYPE_ORDER: Record<string, number> = { GL: 0, DO: 1, EN: 2 };
+const FOLDER_TYPES = new Set(['GL', 'DO', 'PE', 'EN']);
+/** Sub-domains first, then personal domains, third-party workspaces last. */
+const TYPE_ORDER: Record<string, number> = { GL: 0, DO: 1, PE: 2, EN: 3 };
 
 const byTypeThenName = (a: DomainTreeNode, b: DomainTreeNode) =>
 	(TYPE_ORDER[a.contentType] ?? 9) - (TYPE_ORDER[b.contentType] ?? 9) ||

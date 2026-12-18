@@ -2911,8 +2911,9 @@ FOLDER_CONTENT_MODELS = (
 )
 
 
-def folder_direct_content_counts() -> dict:
-    """{folder_id: curated content objects directly in it}. Callers roll subtrees up."""
+def folder_direct_content_counts(user) -> dict:
+    """{folder_id: curated content objects directly in it that `user` may view}.
+    Callers roll subtrees up."""
     from django.apps import apps
     from django.db.models import Count
 
@@ -2922,7 +2923,10 @@ def folder_direct_content_counts() -> dict:
             model = apps.get_model(label)
         except LookupError:
             continue
-        for row in model.objects.values("folder").annotate(n=Count("id")):
+        # Counted as the lists show them: a total must not reveal hidden objects.
+        viewable = RoleAssignment.get_viewable_object_ids(user, model)
+        rows = model.objects.filter(id__in=viewable)
+        for row in rows.values("folder").annotate(n=Count("id")):
             if row["folder"] is not None:
                 totals[row["folder"]] = totals.get(row["folder"], 0) + row["n"]
     return totals

@@ -5,10 +5,13 @@ this endpoint used to have.
 """
 
 import pytest
+from django.contrib.auth.models import Permission
+from knox.models import AuthToken
 from rest_framework import status
+from rest_framework.test import APIClient
 
-from core.models import Perimeter
-from iam.models import Folder
+from core.models import Asset, Evidence, Perimeter
+from iam.models import Folder, Role, RoleAssignment, User
 
 ENDPOINT = "/api/folders/org_tree/"
 
@@ -117,3 +120,29 @@ class TestFolderOrgTree:
             )
         assert response.status_code == status.HTTP_200_OK
         assert _find(response.json(), "deep 5") is not None
+
+    def test_counts_only_what_the_user_may_view(self, authenticated_client):
+        root, a, _, _, _ = _tree()
+        Asset.objects.create(name="tree asset", folder=a)
+        Evidence.objects.create(name="tree evidence", folder=a)
+
+        def count(client):
+            body = client.get(f"{ENDPOINT}?with_counts=true").json()
+            return _find(body, "tree A")["content_count"]
+
+        # The perimeter of the fixture, the asset and the evidence.
+        assert count(authenticated_client) == 3
+
+        role = Role.objects.create(name="tree assets only")
+        role.permissions.set(
+            Permission.objects.filter(codename__in=["view_folder", "view_asset"])
+        )
+        user = User.objects.create_user("tree-assets-only@tests.com")
+        RoleAssignment.objects.create(
+            user=user, role=role, folder=root, is_recursive=True
+        ).perimeter_folders.add(a)
+        client = APIClient()
+        _, token = AuthToken.objects.create(user=user)
+        client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        # The total says nothing of the perimeter and the evidence they cannot open.
+        assert count(client) == 1

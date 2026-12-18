@@ -53,6 +53,15 @@ describe('buildDomainTree', () => {
 		expect(ids(tree().children[1].children)).toEqual(['france', 'germany']);
 	});
 
+	it('keeps personal domains, between the domains and the workspaces', () => {
+		const withPersonal: OrgTreeFolder = {
+			...orgTree,
+			children: [folder('ps-alice', { content_type: 'PE' }), ...orgTree.children!]
+		};
+		const root = buildDomainTree(withPersonal, { rootViewable: true })!;
+		expect(ids(root.children)).toEqual(['asia', 'europe', 'ps-alice', 'vendors']);
+	});
+
 	it('sets depth and parent on every node', () => {
 		const paris = allNodes(tree()).find((node) => node.id === 'paris')!;
 		expect(paris.depth).toBe(3);

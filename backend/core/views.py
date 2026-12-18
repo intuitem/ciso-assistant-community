@@ -969,10 +969,13 @@ class GenericFilterSet(df.FilterSet):
 
     id = UUIDInFilter(field_name="id", lookup_expr="in")
     genericcollection = UUIDInFilter(method="filter_genericcollection")
-    # With include_subfolders=true, the domain filter below also matches what
-    # lives in the sub-domains of the domains asked for.
-    include_subfolders = df.BooleanFilter(method="filter_noop")
-    SUBFOLDERS_FILTER = "folder"
+    # What lives in the domains asked for or anywhere below them. Its own parameter,
+    # so it combines with the `folder` filter, which keeps matching one domain exactly.
+    folder_subtree = df.ModelMultipleChoiceFilter(
+        queryset=Folder.objects.all(), method="filter_folder_subtree"
+    )
+    # The filter whose field says where a row lives.
+    SUBTREE_FILTER = "folder"
 
     # Range lookups every date column gets, so listing a date in filterset_fields is
     # enough to make it filterable from the table UI. On a DateTimeField the `date`
@@ -1013,34 +1016,24 @@ class GenericFilterSet(df.FilterSet):
             fields[name] = list(dict.fromkeys([*fields.get(name, []), *extra]))
         return fields
 
-    def filter_noop(self, queryset, name, value):
-        # Read by filter_queryset; filters nothing by itself.
-        return queryset
+    @classmethod
+    def get_filters(cls):
+        filters = super().get_filters()
+        # A list without a domain filter has no subtree to offer.
+        if cls.SUBTREE_FILTER not in filters:
+            filters.pop("folder_subtree", None)
+        return filters
 
-    def filter_queryset(self, queryset):
-        cleaned = self.form.cleaned_data
-        name = self.SUBFOLDERS_FILTER
-        domain_filter = self.filters.get(name)
-        value = cleaned.get(name)
-        if (
-            not cleaned.get("include_subfolders")
-            or not value
-            or domain_filter is None
-            # A filter with its own method decides what a domain means for it.
-            or domain_filter.method is not None
-        ):
-            return super().filter_queryset(queryset)
-        # One folder, a queryset of them, or a list of ids, depending on the filter.
-        values = [value] if isinstance(value, (Folder, UUID, str)) else value
-        folder_ids = [getattr(folder, "pk", folder) for folder in values]
+    def filter_folder_subtree(self, queryset, name, value):
+        folder_ids = [folder.pk for folder in value]
+        if not folder_ids:
+            return queryset
+        field_name = self.filters[self.SUBTREE_FILTER].field_name
         # One subquery on the folder closure table, whatever the size of the tree.
         subtree = Folder.objects.filter(
             Q(id__in=folder_ids) | Q(ancestors__in=folder_ids)
         ).values("id")
-        queryset = queryset.filter(**{f"{domain_filter.field_name}__in": subtree})
-        # The subtree stands in for the exact match the filter would apply.
-        cleaned[name] = None
-        return super().filter_queryset(queryset)
+        return queryset.filter(**{f"{field_name}__in": subtree})
 
     def filter_genericcollection(self, queryset, name, value):
         allowed = next(
@@ -10717,8 +10710,8 @@ class RoleAssignmentViewSet(BaseModelViewSet):
 
 class FolderFilter(GenericFilterSet):
     parent_folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
-    # With include_subfolders=true: every domain below the parent, not only its children.
-    SUBFOLDERS_FILTER = "parent_folder"
+    # folder_subtree: every domain below the ones asked for, not only their children.
+    SUBTREE_FILTER = "parent_folder"
     # ref_id is unique across folders: an exact lookup returns one folder at most.
     # Not stripped here: filter_by_ref_id trims exactly as the unique index does.
     ref_id = df.CharFilter(method="filter_ref_id", strip=False)
@@ -11353,7 +11346,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             "1",
             "yes",
         ]
-        content_counts = folder_direct_content_counts() if with_counts else None
+        content_counts = (
+            folder_direct_content_counts(request.user) if with_counts else None
+        )
 
         # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
         # In memory: against the DB this cost one query per folder per level.

@@ -21,6 +21,7 @@
 		type DomainTreeNode,
 		type OrgTreeFolder
 	} from '#lib/utils/domain-tree.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { fetchAllPages } from '#lib/utils/pagination.js';
 	import type { FormDataShape } from '#lib/utils/schemas.js';
 	import { m } from '#paraglide/messages.js';
@@ -60,7 +61,7 @@
 				),
 				fetchAllPages<FolderDetails>(
 					fetch,
-					`/folders?content_type=DO&content_type=GL${enclaves ? '&content_type=EN' : ''}`
+					`/folders?content_type=DO&content_type=GL&content_type=PE${enclaves ? '&content_type=EN' : ''}`
 				)
 			]);
 			if (!treeResponse.ok) throw new Error(`org_tree: ${treeResponse.status}`);
@@ -178,6 +179,7 @@
 		if (!node.viewable) return 'fa-lock';
 		if (node.contentType === 'GL') return 'fa-globe';
 		if (node.contentType === 'EN') return 'fa-handshake';
+		if (node.contentType === 'PE') return 'fa-user';
 		return node.children.length && isOpen(node) ? 'fa-folder-open' : 'fa-folder';
 	}
 
@@ -311,7 +313,11 @@
 													? 'text-indigo-500'
 													: 'text-primary-500'
 												: 'text-surface-400-600'}"
-											title={node.contentType === 'EN' ? m.enclave() : undefined}
+											title={node.contentType === 'EN'
+												? m.enclave()
+												: node.contentType === 'PE'
+													? safeTranslate('PERSONAL')
+													: undefined}
 											aria-hidden="true"
 										></i>
 										{#if node.viewable}
