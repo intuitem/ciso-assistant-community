@@ -2276,3 +2276,40 @@ class TestRemovedQuestions:
 
         assert res.status_code == 400, res.json()
         assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
+
+
+@pytest.mark.django_db
+def test_report_exports_an_escaped_docx_and_is_logged(app_config):
+    import io
+    import zipfile
+
+    from auditlog.models import LogEntry
+
+    from iam.signals import EXPORT_ACTION
+
+    _admin, client = _admin_client()
+    form = _load(LIBRARY_V1)
+    # Jinja and OOXML payloads in user text must come out as literal text.
+    evil = '{{ 7*7 }}</w:t></w:r><w:fldSimple w:instr="DDEAUTO cmd"/>'
+    response = QuickFormResponse.objects.create(
+        name=evil, quick_form=form, folder=Folder.get_root_folder()
+    )
+
+    res = client.get(f"/api/quick-form-responses/{response.id}/report/")
+    assert res.status_code == 200
+    assert res["Content-Disposition"].startswith("attachment;")
+    xml = zipfile.ZipFile(io.BytesIO(res.content)).read("word/document.xml").decode()
+    assert "{{ 7*7 }}&lt;/w:t&gt;" in xml
+    assert "<w:fldSimple" not in xml
+
+    entry = LogEntry.objects.get(action=EXPORT_ACTION)
+    assert entry.object_pk == str(response.id)
+
+    folder = Folder.objects.create(
+        name="qf-elsewhere", parent_folder=Folder.get_root_folder()
+    )
+    _outsider, outsider = _role_client("qf-outsider@test.local", "BI-RL-ANA", folder)
+    assert (
+        outsider.get(f"/api/quick-form-responses/{response.id}/report/").status_code
+        == 404
+    )

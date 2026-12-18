@@ -766,6 +766,7 @@
 	"composerDescription2": "vous êtes intéressé par l'évaluation des risques d'un système spécifique, pour lequel vous avez besoin de l'évaluation des risques des composants sous-jacents",
 	"overallCompliance": "Conformité globale",
 	"exportButton": "Exporter",
+	"exportWord": "Exporter Word",
 	"exportOptionsTitle": "Choisir un format d'export",
 	"exportRequirementsData": "Tableau des exigences",
 	"exportRequirementsDataDesc": "Exigences avec leurs scores et observations",
