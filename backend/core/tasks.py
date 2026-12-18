@@ -1418,18 +1418,23 @@ def send_object_assignment_notification(
         .filter(id__in=actor_ids)
         .select_related("user", "team", "entity")
     )
-    direct_emails: set[str] = set()
+    direct_emails: dict[str, str] = {}
+    team_emails: dict[str, str] = {}
     team_names_by_email: dict[str, set[str]] = defaultdict(set)
     for actor in actors:
         actor_emails = [email for email in actor.get_emails() if email]
         if actor.team_id is not None:
             team_name = re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", actor.team.name).strip()
             for email in actor_emails:
-                team_names_by_email[email].add(team_name)
+                key = email.lower()
+                team_emails.setdefault(key, email)
+                team_names_by_email[key].add(team_name)
         else:
-            direct_emails.update(actor_emails)
+            for email in actor_emails:
+                direct_emails.setdefault(email.lower(), email)
 
-    emails = sorted(direct_emails | set(team_names_by_email))
+    email_by_key = {**team_emails, **direct_emails}
+    emails = sorted(email_by_key.values())
     if not emails:
         return
 
@@ -1451,17 +1456,17 @@ def send_object_assignment_notification(
         "folder_name": folder.name if folder else "Default",
         "object_url": object_url(obj),
     }
-    for email in emails:
+    for key, email in sorted(email_by_key.items(), key=lambda item: item[1]):
         if check_email_configuration(email):
             locale = get_locale_for_email(email)
             email_context = {
                 **context,
                 "object_type": localize_model_name(type_key, locale),
             }
-            if notification_type == "object_assignment" and email not in direct_emails:
+            if notification_type == "object_assignment" and key not in direct_emails:
                 template_name = "object_assignment_team"
                 email_context["team_name"] = MarkdownPlainText(
-                    ", ".join(sorted(team_names_by_email[email]))
+                    ", ".join(sorted(team_names_by_email[key]))
                 )
             else:
                 template_name = notification_type

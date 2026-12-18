@@ -360,3 +360,25 @@ def test_team_name_newline_is_stripped_from_subject(
     assert "\r" not in subject and "\n" not in subject
     assert "Assigned to team ISMS Team" in subject
     assert "Assigned team: ISMS Team" in body
+
+
+def test_direct_and_team_deduplicates_case_insensitively(
+    folder, django_capture_on_commit_callbacks
+):
+    direct_bob = User.objects.create(email="Bob@test.local")
+    team = Team.objects.create(name="ISMS", folder=folder, team_email="bob@test.local")
+    with _producer(django_capture_on_commit_callbacks) as (notify, send_email):
+        _save(
+            AssetWriteSerializer,
+            {
+                "name": "Payroll DB",
+                "folder": str(folder.id),
+                "owner": [str(direct_bob.actor.id), str(team.actor.id)],
+            },
+        )
+
+    assert notify.call_args.args[1] == ["Bob@test.local"]
+    send_email.assert_called_once()
+    subject, _body, recipient, _html = send_email.call_args.args
+    assert recipient == "Bob@test.local"
+    assert "Assigned to you:" in subject
