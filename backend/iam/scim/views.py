@@ -697,7 +697,7 @@ def _would_orphan_admins(user) -> bool:
     """
     if not user.is_admin():
         return False
-    UserGroup.objects.filter(name="BI-UG-ADM").select_for_update().first()
+    UserGroup.admin_groups().select_for_update().first()
     return (
         not User.get_admin_users().filter(is_active=True).exclude(pk=user.pk).exists()
     )

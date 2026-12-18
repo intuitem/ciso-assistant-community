@@ -2258,11 +2258,9 @@ def ensure_admin_user():
     - Admin group empty + email + user doesn't exist: create superuser
     - Always: sync all is_superuser users into the admin group
     """
-    from iam.models import Folder, User, UserGroup
+    from iam.models import User, UserGroup
 
-    administrators = UserGroup.objects.get(
-        name="BI-UG-ADM", folder=Folder.get_root_folder()
-    )
+    administrators = UserGroup.admin_groups().get()
     admin_group_empty = (
         User.objects.filter(user_groups=administrators).distinct().count() == 0
     )
