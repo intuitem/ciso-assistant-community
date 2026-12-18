@@ -412,6 +412,7 @@
 			<ModelTable
 				source={data.table}
 				{tableFilters}
+				customFields={data.customFields}
 				deleteForm={data.deleteForm}
 				{URLModel}
 				disableEdit={['user-groups', 'validation-flows', 'commitments', 'notifications'].includes(

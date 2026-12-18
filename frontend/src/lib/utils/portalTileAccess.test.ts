@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canUseTile, type TileAccess } from './portalTileAccess';
+import { canUseTile, launchPermission, type TileAccess } from './portalTileAccess';
 
 const access = (codenames: string[], docs: string[] = []): TileAccess => ({
 	has: (c) => codenames.includes(c),
@@ -37,5 +37,12 @@ describe('canUseTile', () => {
 		const tile = { kind: 'navigate', target: { model: 'documents', document: 'd1' } };
 		expect(canUseTile(tile, access(['view_documentcontainer'], ['d2']))).toBe(false);
 		expect(canUseTile(tile, access([], ['d1']))).toBe(true);
+	});
+});
+
+describe('launchPermission', () => {
+	it('matches what the backend checks for each launchable kind', () => {
+		expect(launchPermission('quickForm')).toBe('add_quickformresponse');
+		expect(launchPermission('assessment')).toBe('add_complianceassessment');
 	});
 });

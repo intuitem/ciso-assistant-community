@@ -56,6 +56,7 @@
 	import ColumnSelector from './ColumnSelector.svelte';
 	import HexColorPill from './HexColorPill.svelte';
 	import type { urlModel } from '#lib/utils/types.js';
+	import type { CustomFieldDef } from '#lib/utils/customFields.js';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -150,6 +151,8 @@
 		defaultFilters?: { [key: string]: any[] };
 		hideFilters?: boolean;
 		tableFilters?: Record<string, ListViewFilterConfig>;
+		/** Custom field definitions of the listed model: `cf__` columns show choice labels from them. */
+		customFields?: CustomFieldDef[];
 		/** Page-specific filters added to the table's own. */
 		extraFilters?: Record<string, ListViewFilterConfig>;
 		folderId?: string;
@@ -223,6 +226,7 @@
 		Object.hasOwn(listViewFields[URLModel], 'filters')
 			? filtersForActiveFlags(URLModel)
 			: {},
+		customFields = [],
 		extraFilters = {},
 		folderId = '',
 		forcePreventDelete = false,
@@ -367,7 +371,10 @@
 
 		const targetModel = urlModelForDjangoName(rowMetaData[nav.modelField]);
 		const targetId = rowMetaData[nav.idField];
-		if (!targetModel || !targetId) {
+		const path =
+			nav.pathByType?.[rowMetaData.type] ??
+			(targetModel && targetId ? `/${targetModel}/${targetId}` : undefined);
+		if (!path) {
 			// Unmapped model, or a target deleted under the row: still counts as read, so
 			// only the navigation is skipped. Refetching before the PATCH lands would
 			// bring the row back unread.
@@ -376,9 +383,9 @@
 		}
 
 		if (newTab) {
-			window.open(`/${targetModel}/${targetId}`, '_blank', 'noopener');
+			window.open(path, '_blank', 'noopener');
 			marked.finally(() => handler.invalidate());
-		} else goto(`/${targetModel}/${targetId}`, { breadcrumbAction: 'push' });
+		} else goto(path, { breadcrumbAction: 'push' });
 		return true;
 	}
 
@@ -544,6 +551,7 @@
 											: Object.keys(tableSource.body)
 								},
 				featureFlags: page.data?.featureflags,
+				customFields,
 				onError: (error) => {
 					failed = true;
 					console.error(error);
@@ -1484,7 +1492,7 @@
 																					{/if}
 																				{:else if val.str}
 																					{safeTranslate(val.str)}
-																				{:else if typeof val === 'string' && val.includes(':') && unsafeTranslate(val.split(':')[0])}
+																				{:else if typeof val === 'string' && !key.startsWith('cf__') && val.includes(':') && unsafeTranslate(val.split(':')[0])}
 																					{@const [labelKey, ...valueParts] = val.split(':')}
 																					<span class="text"
 																						>{unsafeTranslate(labelKey + 'Colon') ??
@@ -1564,7 +1572,7 @@
 																			: bd.colorClass}"
 																	></i></span
 																>
-															{:else if value === 'YES' || value === 'NO'}
+															{:else if (value === 'YES' || value === 'NO') && !key.startsWith('cf__')}
 																{@const bd = booleanDisplay(value === 'YES', key, URLModel)}
 																<span class="ml-4"><i class="{bd.icon} {bd.colorClass}"></i></span>
 															{:else if key === 'status' && typeof value === 'string' && !(URLModel == 'document-containers' && row.meta?.pending_revision)}

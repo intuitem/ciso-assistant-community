@@ -4722,9 +4722,7 @@
 	"networkErrorWithMessage": "Netwerkfout: {message}",
 	"newAssignment": "Nieuwe opdracht",
 	"newDocumentSubtitle": "Schrijf het, upload een bestand of link naar een externe bron.",
-	"newGroup": "Nieuwe groep",
 	"newInternalPortal": "Nieuw intern portaal",
-	"newItem": "Nieuw item",
 	"newManualRun": "Nieuwe handmatige uitvoering",
 	"newManualRunHelp": "Stel de waargenomen resultaten voor dit object in; het opslaan ervan registreert ze als één nieuwe uitvoering.",
 	"newMatrix": "Nieuwe matrix",
@@ -6268,5 +6266,10 @@
 	"briefingOfAssessedRequirements": "van {total} beoordeelde eisen",
 	"briefingPartialCount": "{count} gedeeltelijk",
 	"onlyTheReviewerCanDoThis": "Alleen de beoordelaar kan deze stap uitvoeren",
-	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien"
+	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien",
+	"notificationTitleDocumentAccessRequested": "Toegangsaanvragen voor vertrouwenscentrum '{portal_name}' wachten op uw goedkeuring",
+	"templateDocumentAccessRequestedName": "Documenttoegang aangevraagd",
+	"templateDocumentAccessRequestedDescription": "Verzonden aan de personen die toegang kunnen goedkeuren wanneer een bezoeker van het vertrouwenscentrum een document aanvraagt",
+	"templateDocumentAccessGrantedName": "Documenttoegang verleend",
+	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten"
 }

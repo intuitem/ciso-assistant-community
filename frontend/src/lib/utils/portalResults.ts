@@ -19,3 +19,16 @@ export const donutValues = (summary: Record<string, any> | undefined) =>
 		value: summary?.[r.key] ?? 0,
 		itemStyle: { color: r.color }
 	})).filter((v) => v.value > 0);
+
+/** Share of compliant requirements, leaving out the ones that are not applicable. */
+export const applicableCompliance = (summary: Record<string, any> | undefined) => {
+	const compliant: number = summary?.compliant ?? 0;
+	const total = RESULT_META.filter((r) => r.key !== 'not_applicable').reduce(
+		(n, r) => n + (summary?.[r.key] ?? 0),
+		0
+	);
+	if (!total) return null;
+	const percent = Math.round((compliant / total) * 100);
+	// Never round up to 100% while a requirement is missing.
+	return { compliant, total, percent: compliant < total ? Math.min(percent, 99) : 100 };
+};
