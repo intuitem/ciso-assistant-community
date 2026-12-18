@@ -679,6 +679,21 @@ EMAIL_TEMPLATE_REGISTRY = {
             "response_name",
         ],
     },
+    "document_access_requested": {
+        "description": "Sent to the people who can approve document access when a trust center visitor is waiting",
+        "category": "notification",
+        "variables": ["ciso_assistant_url", "portal_name"],
+    },
+    "document_access_granted": {
+        "description": "Sent to a trust center visitor with their personal links to documents",
+        "category": "notification",
+        "variables": [
+            "ciso_assistant_url",
+            "document_links",
+            "expiry_date",
+            "portal_name",
+        ],
+    },
 }
 
 
