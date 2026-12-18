@@ -10,11 +10,13 @@
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
 	import {
+		COLUMN_WIDTH,
 		GROUPINGS,
 		OPTIONAL_COLUMNS,
 		moveColumn,
 		PANE_WIDTH,
 		clampPaneWidth,
+		resizeColumn,
 		defaultViewSettings,
 		flattenTasks,
 		groupRows,
@@ -117,7 +119,8 @@
 		// Not clamped: view.paneWidth is the width asked for and may pass the limits,
 		// so hiding columns then showing them again ends where it started. Only
 		// what is shown is clamped (see paneWidth).
-		const width = COLUMNS[column].width * (showing ? 1 : -1);
+		const width =
+			((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) * (showing ? 1 : -1);
 		updateView({
 			columns: OPTIONAL_COLUMNS.filter((name) => shown.has(name)),
 			paneWidth: view.paneWidth + width
@@ -136,51 +139,39 @@
 		sortKey: SortKey;
 		label: () => string;
 		/**
-		 * Grid track: free text shares the room, short values are capped. The name
-		 * keeps a floor, so a narrow pane squeezes the other columns first.
+		 * Initial width. The name takes the room the other columns leave: its width
+		 * is the one it has at first, given back by a double-click on its edge. Any
+		 * other column keeps its width, the one given by hand or this one, and the
+		 * task pane grows by as much when it is shown, so the name keeps its room.
 		 */
-		track: string;
-		/** Added to the task pane when the column is shown, so the name keeps its room. */
 		width: number;
 	}
 
+	/**
+	 * Between two columns (gap-x-6): the line between them, with the same room as
+	 * the pane's padding on either side.
+	 */
+	const COLUMN_GAP = 24;
+
+	// With the padding and the gaps, the columns shown at first add up to the
+	// initial width of the task pane (PANE_WIDTH.initial).
 	const COLUMNS: Record<ColumnId, Omit<Column, 'id'>> = {
-		ref: { sortKey: 'ref', label: m.refId, track: 'minmax(0, 64px)', width: 64 },
-		name: { sortKey: 'name', label: m.name, track: 'minmax(120px, 3fr)', width: 0 },
-		frequency: {
-			sortKey: 'frequency',
-			label: m.frequency,
-			track: 'minmax(0, 100px)',
-			width: 100
-		},
-		assignee: {
-			sortKey: 'assignee',
-			label: m.assignedTo,
-			track: 'minmax(0, 1.5fr)',
-			width: 140
-		},
-		appliedControl: {
-			sortKey: 'appliedControl',
-			label: m.appliedControl,
-			track: 'minmax(0, 2fr)',
-			width: 180
-		},
-		nextDue: {
-			sortKey: 'nextDue',
-			label: m.nextOccurrence,
-			track: 'minmax(0, 136px)',
-			width: 136
-		},
-		domain: { sortKey: 'domain', label: m.domain, track: 'minmax(0, 1.5fr)', width: 140 }
+		ref: { sortKey: 'ref', label: m.refId, width: 64 },
+		name: { sortKey: 'name', label: m.name, width: 156 },
+		frequency: { sortKey: 'frequency', label: m.frequency, width: 100 },
+		assignee: { sortKey: 'assignee', label: m.assignedTo, width: 80 },
+		appliedControl: { sortKey: 'appliedControl', label: m.appliedControl, width: 104 },
+		nextDue: { sortKey: 'nextDue', label: m.nextOccurrence, width: 136 },
+		domain: { sortKey: 'domain', label: m.domain, width: 80 }
 	};
 
 	// Every column, shown or not, in the order the user gave them.
 	const orderedColumns: Column[] = $derived(view.columnOrder.map((id) => ({ id, ...COLUMNS[id] })));
 
 	function resetColumns() {
-		// The width too: it follows the columns shown.
-		const { columns, columnOrder, paneWidth } = defaultViewSettings();
-		updateView({ columns, columnOrder, paneWidth });
+		// The widths too: the pane follows the columns shown.
+		const { columns, columnOrder, columnWidths, paneWidth } = defaultViewSettings();
+		updateView({ columns, columnOrder, columnWidths, paneWidth });
 	}
 
 	// Reordering: drag a header onto another one to take its place. Pointer
@@ -192,7 +183,7 @@
 	function startColumnDrag(event: PointerEvent, column: ColumnId) {
 		if (event.button !== 0) return;
 		const header = event.currentTarget as HTMLElement;
-		const headers = header.parentElement as HTMLElement;
+		const headers = header.closest('[data-column-headers]') as HTMLElement;
 		const startX = event.clientX;
 		header.setPointerCapture(event.pointerId);
 
@@ -250,31 +241,56 @@
 		else collapsedGroups.add(id);
 	}
 
-	// Task pane resizing: drag the handle on its right edge.
+	// The task pane is as wide as its columns ask, within limits.
 	let containerWidth = $state(0);
-	// What is shown: the width asked for, brought within the limits, and always
-	// leaving some of the calendar visible.
-	const paneWidth = $derived.by(() => {
-		const wanted = clampPaneWidth(view.paneWidth);
-		return containerWidth
-			? Math.max(PANE_WIDTH.min, Math.min(wanted, containerWidth - 160))
-			: wanted;
-	});
+	// Always leave some of the calendar visible.
+	const paneMax = $derived(
+		containerWidth
+			? Math.max(PANE_WIDTH.min, Math.min(PANE_WIDTH.max, containerWidth - 160))
+			: PANE_WIDTH.max
+	);
+	// What is shown: the width asked for, brought within the limits.
+	const paneWidth = $derived(Math.min(paneMax, clampPaneWidth(view.paneWidth)));
 
-	function startResize(event: PointerEvent) {
+	// Column resizing: drag the handle on the right edge of a header, the edge of
+	// the last one being the pane's own. The column takes the new width and the
+	// pane follows, so the others stay as they are.
+	let headerWidths: Partial<Record<ColumnId, number>> = $state({});
+	let resizingColumn: ColumnId | null = $state(null);
+
+	/** Resize from the layout as it is now, wherever the drag then goes. */
+	function sizeColumn(column: ColumnId) {
+		const shown: Partial<Record<ColumnId, number>> = {};
+		for (const { id } of visibleColumns) {
+			// A column shown a moment ago may not be measured yet.
+			const width = headerWidths[id];
+			if (width !== undefined) shown[id] = width;
+		}
+		const widths = view.columnWidths;
+		const start = { column, shown, pane: paneWidth, asked: view.paneWidth, paneMax };
+		return {
+			width: shown[column] ?? 0,
+			to: (width: number) => resizeColumn(widths, { ...start, width })
+		};
+	}
+
+	function startColumnResize(event: PointerEvent, column: ColumnId) {
+		if (event.button !== 0) return;
 		const handle = event.currentTarget as HTMLElement;
 		const startX = event.clientX;
-		const startWidth = paneWidth;
+		const sizing = sizeColumn(column);
 		handle.setPointerCapture(event.pointerId);
 		event.preventDefault();
+		resizingColumn = column;
 
 		const move = (moveEvent: PointerEvent) => {
-			view = { ...view, paneWidth: clampPaneWidth(startWidth + moveEvent.clientX - startX) };
+			view = { ...view, ...sizing.to(sizing.width + moveEvent.clientX - startX) };
 		};
 		const stop = () => {
 			handle.removeEventListener('pointermove', move);
 			handle.removeEventListener('pointerup', stop);
 			handle.removeEventListener('pointercancel', stop);
+			resizingColumn = null;
 			saveView();
 		};
 		handle.addEventListener('pointermove', move);
@@ -282,11 +298,12 @@
 		handle.addEventListener('pointercancel', stop);
 	}
 
-	function resizeWithKeyboard(event: KeyboardEvent) {
+	function resizeColumnWithKeyboard(event: KeyboardEvent, column: ColumnId) {
 		const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
 		if (!step) return;
 		event.preventDefault();
-		updateView({ paneWidth: clampPaneWidth(paneWidth + step) });
+		const sizing = sizeColumn(column);
+		updateView(sizing.to(sizing.width + step));
 	}
 
 	const now = new Date();
@@ -643,7 +660,17 @@
 			return true;
 		})
 	);
-	const gridTemplate = $derived(visibleColumns.map((column) => column.track).join(' '));
+	// The name takes the room left, never less than its minimum: a pane too narrow
+	// for the other columns squeezes them instead.
+	const gridTemplate = $derived(
+		visibleColumns
+			.map(({ id, width }) =>
+				id === 'name'
+					? `minmax(${COLUMN_WIDTH.nameMin}px, 1fr)`
+					: `minmax(0, ${view.columnWidths[id] ?? width}px)`
+			)
+			.join(' ')
+	);
 
 	// Period columns share the room left by the task pane, down to a minimum
 	// width below which the calendar scrolls sideways instead.
@@ -721,7 +748,8 @@
 		class="sticky left-0 z-30 p-0 align-bottom bg-surface-50-950 border-b border-r border-surface-200-800"
 	>
 		<div
-			class="grid items-center gap-x-2 px-3 {view.compact ? 'py-1' : 'py-2.5'}"
+			data-column-headers
+			class="grid items-center gap-x-6 px-3 {view.compact ? 'py-1' : 'py-2.5'}"
 			class:cursor-grabbing={columnDrag}
 			style:grid-template-columns={gridTemplate}
 		>
@@ -730,53 +758,86 @@
 				{@const dragged = columnDrag?.column === column.id}
 				{@const landing = columnDrag?.target === column.id}
 				{@const draggedIndex = visibleColumns.findIndex((other) => other.id === columnDrag?.column)}
-				<button
-					type="button"
-					data-testid="control-plan-sort-{column.id}"
-					data-column={column.id}
-					class="relative flex items-center gap-1 min-w-0 text-left text-[11px] font-semibold uppercase tracking-wider transition-colors hover:text-violet-700
-						{sorted ? 'text-violet-700' : 'text-surface-500'}
-						{columnDrag ? 'cursor-grabbing' : ''}
-						{dragged ? 'opacity-40' : ''}"
-					title="{m.sortBy()} {column.label()} · {m.dragToReorder()}"
-					onpointerdown={(event) => startColumnDrag(event, column.id)}
-					onclick={() => {
-						if (!columnDragEnded) toggleSort(column.sortKey);
-					}}
-				>
-					<span class="truncate">{column.label()}</span>
-					{#if sorted}
-						<i class="fa-solid {view.sort.descending ? 'fa-arrow-down' : 'fa-arrow-up'} text-[9px]"
-						></i>
-					{/if}
-					{#if landing}
-						<!-- Where the dragged column will land: on the far side of this one -->
-						<span
-							data-testid="control-plan-column-landing"
-							class="absolute -inset-y-1 w-0.5 rounded bg-violet-500
-								{index > draggedIndex ? '-right-1' : '-left-1'}"
-						></span>
-					{/if}
-				</button>
+				<div class="min-w-0" bind:clientWidth={headerWidths[column.id]}>
+					<button
+						type="button"
+						data-testid="control-plan-sort-{column.id}"
+						data-column={column.id}
+						class="relative flex w-full items-center gap-1 min-w-0 text-left text-[11px] font-semibold uppercase tracking-wider transition-colors hover:text-violet-700
+							{sorted ? 'text-violet-700' : 'text-surface-500'}
+							{columnDrag ? 'cursor-grabbing' : ''}
+							{dragged ? 'opacity-40' : ''}"
+						title="{m.sortBy()} {column.label()} · {m.dragToReorder()}"
+						onpointerdown={(event) => startColumnDrag(event, column.id)}
+						onclick={() => {
+							if (!columnDragEnded) toggleSort(column.sortKey);
+						}}
+					>
+						<span class="truncate">{column.label()}</span>
+						{#if sorted}
+							<i
+								class="fa-solid {view.sort.descending ? 'fa-arrow-down' : 'fa-arrow-up'} text-[9px]"
+							></i>
+						{/if}
+						{#if landing}
+							<!-- Where the dragged column will land: on the far side of this one -->
+							<span
+								data-testid="control-plan-column-landing"
+								class="absolute -inset-y-1 w-0.5 rounded bg-violet-500
+									{index > draggedIndex ? '-right-[13px]' : '-left-[13px]'}"
+							></span>
+						{/if}
+					</button>
+				</div>
 			{/each}
 		</div>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<!-- The edges between columns, over the whole height of the header as the
+		     border with the calendar is: a layer laid out like the headers, so its
+		     columns fall where theirs do. -->
 		<div
-			role="separator"
-			aria-orientation="vertical"
-			aria-label={m.controlPlanResizeTaskPane()}
-			aria-valuemin={PANE_WIDTH.min}
-			aria-valuemax={PANE_WIDTH.max}
-			aria-valuenow={paneWidth}
-			tabindex="0"
-			data-testid="control-plan-pane-resizer"
-			title={m.controlPlanResizeTaskPane()}
-			class="absolute inset-y-0 -right-1 w-2 cursor-col-resize touch-none transition-colors hover:bg-violet-400/60 focus-visible:bg-violet-400/60 focus:outline-none"
-			onpointerdown={startResize}
-			ondblclick={() => updateView({ paneWidth: PANE_WIDTH.initial })}
-			onkeydown={resizeWithKeyboard}
-		></div>
+			class="pointer-events-none absolute inset-0 grid gap-x-6 px-3"
+			style:grid-template-columns={gridTemplate}
+		>
+			{#each visibleColumns.slice(0, -1) as column (column.id)}
+				<div class="relative">
+					{@render columnResizer(column)}
+				</div>
+			{/each}
+		</div>
+		{@render columnResizer(visibleColumns[visibleColumns.length - 1])}
 	</th>
+{/snippet}
+
+<!-- The handle on a column's right edge, over the whole height of the header. The
+     last column's is the border with the calendar, one edge rather than two side by
+     side; the others draw the same line in the middle of the gap before the next
+     column, which leaves the same room as the pane's padding on either side, so
+     every edge looks and works alike. -->
+{#snippet columnResizer(column: Column)}
+	{@const label = m.controlPlanResizeColumn({ column: column.label() })}
+	{@const onBorder = column.id === visibleColumns[visibleColumns.length - 1]?.id}
+	{#if !onBorder}
+		<!-- The border's line, at the same place in the handle and under it, as the border is -->
+		<span class="absolute inset-y-0 -right-[13px] w-px bg-surface-200-800"></span>
+	{/if}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+	<div
+		role="separator"
+		aria-orientation="vertical"
+		aria-label={label}
+		aria-valuemin={column.id === 'name' ? COLUMN_WIDTH.nameMin : COLUMN_WIDTH.min}
+		aria-valuemax={COLUMN_WIDTH.max}
+		aria-valuenow={headerWidths[column.id]}
+		tabindex="0"
+		data-testid="control-plan-column-resizer-{column.id}"
+		title={label}
+		class="pointer-events-auto absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none transition-colors hover:bg-violet-400/60 focus-visible:bg-violet-400/60 focus:outline-none
+			{onBorder ? '-right-1' : '-right-4'}
+			{resizingColumn === column.id ? 'bg-violet-400/60' : ''}"
+		onpointerdown={(event) => startColumnResize(event, column.id)}
+		ondblclick={() => updateView(sizeColumn(column.id).to(COLUMNS[column.id].width))}
+		onkeydown={(event) => resizeColumnWithKeyboard(event, column.id)}
+	></div>
 {/snippet}
 
 <div class="space-y-5 p-6">
@@ -1301,7 +1362,7 @@
 												class="sticky left-0 z-10 p-0 bg-surface-50-950 border-b border-r border-surface-200-800 group-hover/row:bg-surface-100-900"
 											>
 												<div
-													class="grid items-center gap-x-2 px-3 {view.compact
+													class="grid items-center gap-x-6 px-3 {view.compact
 														? 'h-7 text-xs'
 														: 'h-10 text-[13px]'}"
 													style:grid-template-columns={gridTemplate}

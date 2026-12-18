@@ -6,6 +6,7 @@ import {
 	groupRows,
 	moveColumn,
 	parseViewSettings,
+	resizeColumn,
 	schedulePeriodDays,
 	sortRows,
 	type ReviewTask,
@@ -374,6 +375,7 @@ describe('parseViewSettings', () => {
 			sort: { key: 'name', descending: true },
 			columns: ['domain', 'ref'],
 			columnOrder: ['name', 'domain', 'ref', 'frequency', 'assignee', 'appliedControl', 'nextDue'],
+			columnWidths: { ref: 150, appliedControl: 90 },
 			paneWidth: 480
 		};
 		expect(parseViewSettings(JSON.stringify(stored))).toEqual({
@@ -425,6 +427,110 @@ describe('parseViewSettings', () => {
 
 	it('accepts an empty column list', () => {
 		expect(parseViewSettings(JSON.stringify({ columns: [] })).columns).toEqual([]);
+	});
+
+	it('keeps the usable column widths, within bounds', () => {
+		const widths = (columnWidths: unknown) =>
+			parseViewSettings(JSON.stringify({ columnWidths })).columnWidths;
+
+		// The name takes the room left: a width stored for it is dropped.
+		expect(
+			widths({ ref: 150.4, domain: 5, assignee: 99999, frequency: '90', name: 300, bogus: 80 })
+		).toEqual({ ref: 150, domain: 40, assignee: 1200 });
+		expect(widths([120])).toEqual({});
+		expect(widths(null)).toEqual({});
+	});
+});
+
+describe('resizeColumn', () => {
+	// A layout like the default one, Assigned to squeezed by a narrow window.
+	const shown = { ref: 64, name: 157, frequency: 100, assignee: 38, appliedControl: 105 };
+	const start = { shown, pane: 560, asked: 560, paneMax: 1000 };
+
+	it('grows the pane with the column, the other columns keeping their own width', () => {
+		// Not the width they have on screen: a squeezed column gets its room back
+		// when the window allows.
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 150 })).toEqual({
+			columnWidths: { ref: 150 },
+			paneWidth: 646
+		});
+	});
+
+	it('moves only the pane for the name, which takes the room the others leave', () => {
+		expect(resizeColumn({}, { ...start, column: 'name', width: 217 })).toEqual({
+			columnWidths: {},
+			paneWidth: 620
+		});
+	});
+
+	it('keeps the widths already given, hidden columns included', () => {
+		const widths = { assignee: 120, domain: 200 };
+		expect(resizeColumn(widths, { ...start, column: 'frequency', width: 80 }).columnWidths).toEqual(
+			{ frequency: 80, assignee: 120, domain: 200 }
+		);
+	});
+
+	it('takes the room the pane cannot give from the name, down to its minimum', () => {
+		// The pane goes to 1000 (+440), the name gives 37 (157 down to 120).
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 900 })).toMatchObject({
+			columnWidths: { ref: 541 },
+			paneWidth: 1000
+		});
+		// The pane at its widest already: the name alone makes room.
+		expect(resizeColumn({}, { ...start, paneMax: 560, column: 'ref', width: 84 })).toMatchObject({
+			columnWidths: { ref: 84 },
+			paneWidth: 560
+		});
+		// The pane at its narrowest: the name takes what the column hands back.
+		expect(
+			resizeColumn({}, { ...start, pane: 240, asked: 240, column: 'appliedControl', width: 40 })
+		).toMatchObject({ columnWidths: { appliedControl: 40 }, paneWidth: 220 });
+	});
+
+	it('stops the name where the pane stops', () => {
+		expect(resizeColumn({}, { ...start, column: 'name', width: 900 }).paneWidth).toBe(1000);
+	});
+
+	it('keeps the column and the name readable', () => {
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 3 })).toMatchObject({
+			columnWidths: { ref: 40 },
+			paneWidth: 536
+		});
+		expect(resizeColumn({}, { ...start, column: 'name', width: 10 }).paneWidth).toBe(523);
+	});
+
+	it('never pushes a column or the pane against the drag', () => {
+		// Squeezed below the minimum, a column only grows.
+		expect(
+			resizeColumn({}, { ...start, shown: { ...shown, ref: 30 }, column: 'ref', width: 35 })
+		).toMatchObject({ columnWidths: { ref: 35 }, paneWidth: 565 });
+		// A pane wider than the window now allows only shrinks: the name makes room.
+		const wide = { ...start, pane: 1100, asked: 1100 };
+		expect(resizeColumn({}, { ...wide, column: 'ref', width: 74 })).toMatchObject({
+			columnWidths: { ref: 74 },
+			paneWidth: 1100
+		});
+		expect(resizeColumn({}, { ...wide, column: 'ref', width: 54 }).paneWidth).toBe(1090);
+	});
+
+	it('keeps the width asked for the pane that the window does not allow', () => {
+		// The window allows 494 of the 624 asked; the name is at its minimum.
+		const narrow = {
+			...start,
+			shown: { ...shown, name: 120 },
+			pane: 494,
+			asked: 624,
+			paneMax: 494
+		};
+		expect(resizeColumn({}, { ...narrow, column: 'ref', width: 54 })).toEqual({
+			columnWidths: { ref: 54 },
+			paneWidth: 614
+		});
+		// No room to grow: nothing changes, and the pane keeps its asked width.
+		expect(resizeColumn({}, { ...narrow, column: 'ref', width: 84 })).toEqual({
+			columnWidths: { ref: 64 },
+			paneWidth: 624
+		});
 	});
 });
 

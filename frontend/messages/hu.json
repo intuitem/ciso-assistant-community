@@ -5141,7 +5141,7 @@
 	"controlPlanGroupBy": "Csoportosítás",
 	"controlPlanNoGrouping": "Nincs csoportosítás",
 	"controlPlanColumns": "Oszlopok",
-	"controlPlanResizeTaskPane": "Húzással átméretezhetők a feladatoszlopok, dupla kattintással visszaállíthatók",
+	"controlPlanResizeColumn": "Húzással átméretezhető a(z) {column} oszlop, dupla kattintással visszaállítható",
 	"controlPlanIncludeSubdomains": "Altartományokkal együtt",
 	"aggregatedStatus": "Állapot",
 	"allStatuses": "Minden állapot",
