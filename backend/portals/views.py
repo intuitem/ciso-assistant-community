@@ -11,7 +11,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.models import Actor, QuickFormResponse, RequirementAssignment
+from core.models import Actor, QuickFormResponse, RequirementAssignment, Team
 from core.permissions import FeatureFlagRequired
 from core.serializers import (
     ComplianceAssessmentWriteSerializer,
@@ -149,11 +149,11 @@ class PortalViewSet(CustomPortalsViewSet):
         the user's groups, untargeted (visible to all), public, or the default.
         Audience entitlement is the access control here, so this intentionally
         bypasses IAM folder scoping (like the dashboard endpoints)."""
-        groups = request.user.user_groups.all()
         return (
             Portal.objects.filter(enabled=True, status=Portal.Status.PUBLISHED)
             .filter(
-                Q(audience_groups__in=groups)
+                Q(audience_groups__in=request.user.user_groups.all())
+                | Q(audience_groups__in=Team.inherited_user_groups(request.user))
                 | Q(audience_groups__isnull=True)
                 | Q(is_public=True)
                 | Q(is_default=True)
