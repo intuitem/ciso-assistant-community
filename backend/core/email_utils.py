@@ -472,6 +472,15 @@ def get_locale_for_email(email: str) -> str:
     return locale
 
 
+def format_email_date_or_not_set(
+    value, locale: str | None, preference: str = "auto"
+) -> str:
+    """Format a date for an email, or its language's wording when there is none."""
+    if value is None:
+        return _TASK_LIST_LABELS[_language_code(locale)]["not_set"]
+    return format_email_date(value, locale, preference)
+
+
 def format_email_date(value, locale: Optional[str], preference: str = "auto") -> str:
     """Format a date for an email using the recipient's UI preference."""
     if preference not in User.DATE_FORMATS:
