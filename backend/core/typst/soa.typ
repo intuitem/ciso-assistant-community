@@ -83,8 +83,8 @@
 )
 // Rows stay whole, except those long enough to outgrow a page. A line break weighs a line of text.
 #let cells(row, ..contents) = {
-  let text = row.name + row.description + row.justification
-  let size = text.len() + 100 * text.matches("\n").len() + row.controls.map(c => c.name.len() + 100).sum(default: 0)
+  let text = (row.name, row.description, row.justification, ..row.controls.map(c => "\n" + c.name)).join(" ")
+  let size = text.len() + 100 * text.matches("\n").len()
   contents.pos().map(c => table.cell(breakable: size > 900, c))
 }
 #let rules = (
