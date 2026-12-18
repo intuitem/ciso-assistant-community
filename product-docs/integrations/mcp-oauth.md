@@ -8,7 +8,7 @@ description: >-
 
 Compatible with: SaaS or on-premises, CE or Pro
 
-Tested MCP clients: Microsoft Copilot Studio, Claude Code, MCP Inspector
+Tested MCP clients: Microsoft Copilot Studio, Microsoft 365 Copilot, Claude Code, MCP Inspector
 
 With OAuth sign-in, a user adds the CISO Assistant MCP URL to their AI assistant
 and signs in with their normal CISO Assistant account. They don't need to create
@@ -269,6 +269,26 @@ agent and add it again.
 
 Copilot Studio runs in Microsoft's cloud, so it must reach your instance over
 HTTPS from the internet. See [Making it reachable](mcp.md#making-it-reachable).
+
+#### Microsoft 365 Copilot
+
+Microsoft 365 Copilot connects to CISO Assistant as a federated MCP connector,
+set up by an administrator in the Microsoft 365 admin center. It is a separate
+app from Copilot Studio above.
+
+1. In the [Microsoft 365 admin center](https://admin.cloud.microsoft), go to
+   **Copilot** > **Connectors** > **Add** > **Create a connector**, then choose
+   **Connect to MCP server**.
+2. Enter a name, the URL ending in `/mcp`, and the developer, website, privacy
+   and terms details.
+3. For the authentication type, choose **DCR (OAuth 2.0)**, then click
+   **Authorize**. A browser window opens on CISO Assistant. Sign in, choose what
+   the app may do, then click **Authorize**.
+4. Microsoft reads the tool list from the server. Tick the notification box and
+   click **Create**. The connector then shows as ready.
+
+Microsoft 365 Copilot runs in Microsoft's cloud, so it must reach your instance
+over HTTPS from the internet. See [Making it reachable](mcp.md#making-it-reachable).
 
 #### Claude Code
 
