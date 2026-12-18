@@ -783,11 +783,8 @@ class Folder(NameDescriptionMixin):
         team_perms_qs = [
             RoleAssignment.objects.filter(
                 role_assignment_filter,
+                Team.inheritable("user_group"),
                 **{f"user_group__teams__{person}__is_third_party": False},
-            )
-            .exclude(
-                user_group__builtin=True,
-                user_group__name=Team.UNASSIGNABLE_USER_GROUP,
             )
             .annotate(user_pk=F(f"user_group__teams__{person}__id"))
             .order_by()
@@ -2314,9 +2311,7 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
             )
 
         # Same filters as Team.inherited_user_groups, from the user side.
-        team_groups = UserGroup.objects.exclude(
-            builtin=True, name=Team.UNASSIGNABLE_USER_GROUP
-        )
+        team_groups = UserGroup.objects.filter(Team.inheritable())
         team_groups_with_permission = (
             team_groups.filter(roleassignment__role__in=roles),
             team_groups.filter(

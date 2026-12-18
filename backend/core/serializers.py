@@ -2577,6 +2577,34 @@ class ActorReadSerializer(BaseModelSerializer):
         fields = ["id", "str", "type", "specific"]
 
 
+def makes_domain_manager(actor: User, group: UserGroup) -> bool:
+    """Whether `group` is what makes `actor` a domain manager: it grants Domain
+    Manager (BI-RL-DMA) and the actor does not administer the domain from a
+    higher level (a global admin, or a parent-domain manager)."""
+    if not RoleAssignment.objects.filter(
+        user_group=group, role__name="BI-RL-DMA"
+    ).exists():
+        return False
+    # is_access_allowed walks up from the PARENT folder, so a match means the
+    # actor holds group-management rights at a strictly higher level (global or
+    # parent domain) — never via this group's own scope.
+    parent = group.folder.parent_folder
+    return parent is None or not RoleAssignment.is_access_allowed(
+        actor, Permission.objects.get(codename="change_usergroup"), parent
+    )
+
+
+def holds_group_only_through(actor: User, group: UserGroup, team_ids) -> bool:
+    """Whether `actor` holds `group` through these teams and nothing else: no
+    direct membership, and no other team passing it on."""
+    holding_teams = Team.for_user(actor).filter(user_groups=group)
+    return (
+        not group.user_set.filter(pk=actor.pk).exists()
+        and holding_teams.exists()
+        and not holding_teams.exclude(pk__in=team_ids).exists()
+    )
+
+
 class TeamWriteSerializer(BaseModelSerializer):
     PEOPLE_FIELDS = ("leader", "deputies", "members")
     _kept_unseen: frozenset = frozenset()
@@ -2627,6 +2655,43 @@ class TeamWriteSerializer(BaseModelSerializer):
                     for field in changed_people
                 },
             )
+        if self.instance is not None and current:
+            leaves = not self._stays_in_team(request.user, attrs)
+            self._refuse_self_lockout(
+                request.user,
+                self.instance,
+                current if leaves else current - assigned,
+                {
+                    field: ["attemptToRemoveSelfFromDomainAdminGroup"]
+                    for field in (changed_people if leaves else ["user_groups"])
+                },
+            )
+
+    def _stays_in_team(self, user: User, attrs) -> bool:
+        leader = attrs["leader"] if "leader" in attrs else self.instance.leader
+        if leader is not None and leader.pk == user.pk:
+            return True
+        for field in ("deputies", "members"):
+            if field in attrs:
+                if any(person.pk == user.pk for person in attrs[field] or []):
+                    return True
+            elif getattr(self.instance, field).filter(pk=user.pk).exists():
+                return True
+        return False
+
+    def _refuse_self_lockout(
+        self, requester: User, team: Team, lost_groups, errors
+    ) -> None:
+        # The rule of UserGroupViewSet.remove_members, for the same loss
+        # reached from the team: dropping the group, leaving, deleting.
+        if not lost_groups or not Team.for_user(requester).filter(pk=team.pk).exists():
+            return
+        if any(
+            holds_group_only_through(requester, group, [team.pk])
+            and makes_domain_manager(requester, group)
+            for group in lost_groups
+        ):
+            self._deny("team_self_lockout", errors)
 
     def assign_user_group(self, group: UserGroup) -> Team:
         # One link, for the group's add-members: writing the team's whole list
@@ -2654,6 +2719,13 @@ class TeamWriteSerializer(BaseModelSerializer):
         )
         if request is not None and not self._may_manage(request.user, assigned):
             self._deny("team_delete", {"error": "teamHasUserGroupsYouCannotManage"})
+        if request is not None:
+            self._refuse_self_lockout(
+                request.user,
+                instance,
+                assigned,
+                {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
+            )
         super().delete(instance)
 
     def to_representation(self, instance):

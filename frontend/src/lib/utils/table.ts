@@ -2416,8 +2416,8 @@ export const listViewFields = {
 		}
 	},
 	teams: {
-		head: ['name', 'description', 'teamEmail'],
-		body: ['name', 'description', 'team_email']
+		head: ['name', 'description', 'teamEmail', 'userGroups'],
+		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
 		head: ['name'],

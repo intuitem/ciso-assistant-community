@@ -345,6 +345,61 @@ class TestAssignmentRights:
         assert (team.name, team.leader) == ("renamed", new_leader)
         assert not _allowed(old_leader, domains["a"])
 
+    @pytest.mark.parametrize("how", ["drops the group", "leaves the team", "deletes"])
+    def test_domain_manager_cannot_lock_themselves_out_from_the_team(
+        self, domains, how
+    ):
+        """The self-lockout guard of the group page, from the team form."""
+        managers = UserGroup.objects.get(
+            folder=domains["a"], name="BI-UG-DMA", builtin=True
+        )
+        through_team = User.objects.create_user(email="through-team@tests.com")
+        other = User.objects.create_user(email="other@tests.com")
+        team = Team.objects.create(name="managers", folder=domains["a"])
+        team.user_groups.add(managers)
+        team.members.add(through_team, other)
+        client = APIClient()
+        client.force_authenticate(user=through_team)
+
+        if how == "deletes":
+            response = client.delete(_team_url(team))
+            refusal = {"error": "attemptToRemoveSelfFromDomainAdminGroup"}
+        elif how == "drops the group":
+            response = client.patch(_team_url(team), {"user_groups": []}, format="json")
+            refusal = {"user_groups": ["attemptToRemoveSelfFromDomainAdminGroup"]}
+        else:
+            response = client.patch(
+                _team_url(team), {"members": [str(other.id)]}, format="json"
+            )
+            refusal = {"members": ["attemptToRemoveSelfFromDomainAdminGroup"]}
+
+        assert response.status_code == 403
+        assert response.json() == refusal
+        team.refresh_from_db()
+        assert managers in team.user_groups.all()
+        assert through_team in team.members.all()
+
+    def test_domain_manager_keeping_the_group_another_way_may_change_the_team(
+        self, domains
+    ):
+        managers = UserGroup.objects.get(
+            folder=domains["a"], name="BI-UG-DMA", builtin=True
+        )
+        manager = User.objects.get(email="manager@tests.com")
+        team = Team.objects.create(name="managers", folder=domains["a"])
+        team.user_groups.add(managers)
+        team.members.add(manager)
+
+        # A direct member of the group: leaving the team costs them nothing.
+        response = domains["manager"].patch(
+            _team_url(team), {"members": []}, format="json"
+        )
+        assert response.status_code == 200, response.json()
+        response = domains["manager"].patch(
+            _team_url(team), {"user_groups": []}, format="json"
+        )
+        assert response.status_code == 200, response.json()
+
     def test_hidden_groups_survive_a_full_echo(self, domains):
         team = Team.objects.create(name="team", folder=domains["a"])
         team.user_groups.add(domains["group_a"], domains["group_c"])

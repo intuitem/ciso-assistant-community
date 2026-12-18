@@ -215,6 +215,8 @@ from core.serializers import (
     ComplianceAssessmentReadSerializer,
     attestation_ready,
     full_user_view_folder_ids,
+    holds_group_only_through,
+    makes_domain_manager,
     team_user_groups_by_user,
 )
 from core.utils import (
@@ -10517,33 +10519,10 @@ class UserGroupViewSet(BaseModelViewSet):
         self-lockout. Exempt when the actor still administers the domain from a
         higher level (a global admin, or a parent-domain manager); removal by anyone
         else is unaffected."""
-        removes_self = str(actor.pk) in {str(i) for i in ids}
-        if not removes_self and team_ids:
-            # Through teams: when no direct membership and no other team keeps it.
-            holding_teams = Team.for_user(actor).filter(user_groups=group)
-            removes_self = (
-                not group.user_set.filter(pk=actor.pk).exists()
-                and holding_teams.exists()
-                and not holding_teams.exclude(pk__in=team_ids).exists()
-            )
-        if not removes_self:
-            return False
-        grants_domain_admin = RoleAssignment.objects.filter(
-            user_group=group, role__name="BI-RL-DMA"
-        ).exists()
-        if not grants_domain_admin:
-            return False
-        # is_access_allowed walks up from the PARENT folder, so a match means the
-        # actor holds group-management rights at a strictly higher level (global or
-        # parent domain) — never via this group's own scope.
-        parent = group.folder.parent_folder
-        if parent is not None and RoleAssignment.is_access_allowed(
-            actor,
-            Permission.objects.get(codename="change_usergroup"),
-            parent,
-        ):
-            return False
-        return True
+        removes_self = str(actor.pk) in {str(i) for i in ids} or (
+            bool(team_ids) and holds_group_only_through(actor, group, team_ids)
+        )
+        return removes_self and makes_domain_manager(actor, group)
 
     @action(detail=True, methods=["post"], url_path="remove-members")
     def remove_members(self, request, pk=None):

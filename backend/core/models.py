@@ -14440,8 +14440,19 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         groups only."""
         if user.is_third_party:
             return UserGroup.objects.none()
-        return UserGroup.objects.filter(teams__in=cls.for_user(user)).exclude(
-            builtin=True, name=cls.UNASSIGNABLE_USER_GROUP
+        return UserGroup.objects.filter(cls.inheritable(), teams__in=cls.for_user(user))
+
+    @classmethod
+    def inheritable(cls, path: str = "") -> Q:
+        """Keeps the user groups a team passes on: all but the administrator
+        group. `path` is the lookup leading to the user group, when the
+        queryset is not on user groups itself."""
+        prefix = f"{path}__" if path else ""
+        return ~Q(
+            **{
+                f"{prefix}builtin": True,
+                f"{prefix}name": cls.UNASSIGNABLE_USER_GROUP,
+            }
         )
 
     @classmethod
@@ -14449,9 +14460,7 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         cls, user_ids: Iterable[uuid.UUID]
     ) -> dict[uuid.UUID, set[uuid.UUID]]:
         user_ids = list(user_ids)
-        assigned = cls.user_groups.through.objects.exclude(
-            usergroup__builtin=True, usergroup__name=cls.UNASSIGNABLE_USER_GROUP
-        )
+        assigned = cls.user_groups.through.objects.filter(cls.inheritable("usergroup"))
         group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
         for person in ("leader", "deputies", "members"):
             rows = assigned.filter(
