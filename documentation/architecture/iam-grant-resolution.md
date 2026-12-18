@@ -126,7 +126,7 @@ flowchart TB
   GSRC -- "virtual assignments:<br/>the audience rule" --> DRF
   GSRC -- "role holds the permission?" --> FDR
 
-  RAU -- "direct ∪ group ∪ IdP" --> RATBL
+  RAU -- "direct ∪ group ∪ team ∪ IdP" --> RATBL
 
   DRF -- "builtin-group grants only" --> RAU
   DRF -- "perimeters, self ∪ ancestors" --> CLO
@@ -225,7 +225,7 @@ real, `materialize_virtual_assignments` is the projector's specification.
 | `_get_grant_folder_set` | Verdict projection: flat folder-id lists split by recursion kind, fetched in one round trip (top-level union of (folder id, is_recursive) pairs); virtual folders join the non-recursive bucket (invariant 2). Materialized — the verdict path carries no querysets. | `_resolve_permission` · `_get_permission_grant_sources` |
 | `_get_directly_granted_permissions` | Listing projection: one row per (folder, codename, name, is_recursive) a grant names, unexpanded; NULL-perimeter rows preserved for parity. The permission-filtered form is for existence checks, not projection. | `_get_permission_grant_sources` |
 | **The stored branch — explicit assignments** | | |
-| `get_role_assignments_from_user` | Effective assignments: direct ∪ group-carried ∪ IdP-mapped; inactive users get none. | — |
+| `get_role_assignments_from_user` | Effective assignments: direct ∪ group-carried ∪ team-carried ∪ IdP-mapped; inactive users get none. Team-carried: the groups assigned to a team the user leads, deputises or belongs to (`Team.inherited_user_groups`), never for a third party and never the administrator group. | — |
 | **The virtual branch — ambient default roles** | | |
 | `_get_default_role_folder_ids` | The audience rule: builtin-group-carried grants → non-enclaved perimeters → self ∪ ancestors carrying a default role. The third-party backstop lives here; service accounts never reach it (their assignments carry no builtin group). | `get_role_assignments_from_user` |
 | **Object-id layer** | | |
