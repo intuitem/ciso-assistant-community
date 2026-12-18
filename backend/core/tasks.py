@@ -2167,8 +2167,9 @@ def deactivate_expired_users():
         # (UserWriteSerializer._enforce_last_active_admin) for expiry dates
         # that predate it.
         if (
-            user.user_groups.filter(name="BI-UG-ADM").exists()
-            and not User.objects.filter(user_groups__name="BI-UG-ADM", is_active=True)
+            user.is_direct_admin()
+            and not User.direct_admins()
+            .filter(is_active=True)
             .exclude(pk=user.pk)
             .exists()
         ):

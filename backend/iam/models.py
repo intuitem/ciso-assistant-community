@@ -903,6 +903,24 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
     def get_name_display(self) -> str:
         return self.name
 
+    @classmethod
+    def admin_groups(cls) -> QuerySet["UserGroup"]:
+        """The administrator group (one row), to filter and join on. The name alone
+        is not enough: a custom role or group can carry the same one."""
+        return cls.objects.filter(
+            name=UserGroupCodename.ADMINISTRATOR.value,
+            builtin=True,
+            folder__content_type=Folder.ContentType.ROOT,
+        )
+
+    @property
+    def is_admin_group(self) -> bool:
+        return (
+            self.builtin
+            and self.name == UserGroupCodename.ADMINISTRATOR.value
+            and self.folder.content_type == Folder.ContentType.ROOT
+        )
+
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
 
@@ -1058,7 +1076,7 @@ class UserManager(BaseUserManager):
             email=email,
             password=password,
             mailing=(not password) and mailer.mailing_enabled(),
-            initial_group=UserGroup.objects.get(name="BI-UG-ADM"),
+            initial_group=UserGroup.admin_groups().get(),
             keep_local_login=True,
             **extra_fields,
         )
@@ -1419,22 +1437,33 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
     def get_admin_users() -> QuerySet["User"]:
         from global_settings.utils import idp_group_role_inheritance_enabled
 
-        q = Q(user_groups__name="BI-UG-ADM")
+        admin_groups = UserGroup.admin_groups()
+        q = Q(user_groups__in=admin_groups)
         if idp_group_role_inheritance_enabled():
-            q |= Q(idp_groups__user_groups__name="BI-UG-ADM")
+            q |= Q(idp_groups__user_groups__in=admin_groups)
         return User.objects.filter(q).distinct()
+
+    @staticmethod
+    def direct_admins() -> QuerySet["User"]:
+        """Members of the administrator group itself, not through an IdP group."""
+        return User.objects.filter(user_groups__in=UserGroup.admin_groups())
+
+    def is_direct_admin(self) -> bool:
+        # UserGroup.objects, not self.user_groups: the related manager inherits
+        # the viewset's visibility-filtered prefetch, which would hide exactly
+        # the membership this answer is about.
+        return UserGroup.admin_groups().filter(user=self).exists()
 
     def is_admin(self) -> bool:
         from global_settings.utils import idp_group_role_inheritance_enabled
 
-        # UserGroup.objects, not self.user_groups: the related manager inherits
-        # the viewset's visibility-filtered prefetch, which would hide exactly
-        # the membership this answer is about.
-        if UserGroup.objects.filter(user=self, name="BI-UG-ADM").exists():
+        if self.is_direct_admin():
             return True
         return (
             idp_group_role_inheritance_enabled()
-            and self.idp_groups.filter(user_groups__name="BI-UG-ADM").exists()
+            and self.idp_groups.filter(
+                user_groups__in=UserGroup.admin_groups()
+            ).exists()
         )
 
     @property
