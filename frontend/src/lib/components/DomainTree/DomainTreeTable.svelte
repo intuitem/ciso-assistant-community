@@ -50,10 +50,12 @@
 
 	let latestLoad = 0;
 	let firstLoadDone = false;
-	// What the load that failed was asked to reveal, so that Retry asks for it again.
-	let failedReveal = false;
+	// The workspace option was ticked and no load has shown the result yet. Whichever
+	// load succeeds next opens the path to each workspace: this one, a retry, or the
+	// refresh that superseded it.
+	let revealPending = false;
 
-	async function load({ revealEnclaves = false } = {}) {
+	async function load() {
 		const request = ++latestLoad;
 		const enclaves = includeEnclaves;
 		try {
@@ -77,7 +79,8 @@
 				for (const id of initiallyExpanded(root)) expanded.add(id);
 			}
 			// Switched on to see them: open the path to each workspace.
-			if (revealEnclaves) {
+			if (revealPending) {
+				revealPending = false;
 				const byId = new Map(allNodes(root).map((node) => [node.id, node]));
 				for (const node of byId.values()) {
 					if (node.contentType !== 'EN') continue;
@@ -88,7 +91,6 @@
 			if (request !== latestLoad) return;
 			console.error('DomainTreeTable: failed to load the domain tree', error);
 			loadFailed = true;
-			failedReveal = revealEnclaves;
 		} finally {
 			if (request === latestLoad) loading = false;
 		}
@@ -235,7 +237,10 @@
 				type="checkbox"
 				class="checkbox"
 				bind:checked={includeEnclaves}
-				onchange={() => void load({ revealEnclaves: includeEnclaves })}
+				onchange={() => {
+					revealPending = includeEnclaves;
+					void load();
+				}}
 				data-testid="domain-tree-include-enclaves"
 			/>
 			{m.includeEnclaves()}
@@ -416,7 +421,7 @@
 				<button
 					type="button"
 					class="btn btn-sm preset-tonal-primary mt-2"
-					onclick={() => void load({ revealEnclaves: failedReveal })}
+					onclick={() => void load()}
 				>
 					<i class="fa-solid fa-rotate-right"></i>
 					{m.retry()}

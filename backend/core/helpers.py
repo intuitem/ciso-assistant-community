@@ -2898,6 +2898,7 @@ def qualifications_count_per_name(user: User, folder_id=None) -> Dict[str, List]
 # Curated, not every folder-FK model: there are 151 of those, ~150 queries. Deletion
 # emptiness is checked exhaustively instead (FolderViewSet._folder_emptiness_blocker).
 # No proxy model: Policy rows are AppliedControl rows and would be counted twice.
+# Their own view permission is taken into account through FOLDER_CONTENT_PROXIES.
 FOLDER_CONTENT_MODELS = (
     "core.Perimeter",
     "core.Asset",
@@ -2909,13 +2910,15 @@ FOLDER_CONTENT_MODELS = (
     "core.RiskScenario",
     "tprm.Entity",
 )
+# Proxies with a view permission of their own: it is enough to see, and count, their rows.
+FOLDER_CONTENT_PROXIES = {"core.AppliedControl": ("core.Policy",)}
 
 
 def folder_direct_content_counts(user) -> dict:
     """{folder_id: curated content objects directly in it that `user` may view}.
     Callers roll subtrees up."""
     from django.apps import apps
-    from django.db.models import Count
+    from django.db.models import Count, Q
 
     totals: dict = {}
     for label in FOLDER_CONTENT_MODELS:
@@ -2924,8 +2927,11 @@ def folder_direct_content_counts(user) -> dict:
         except LookupError:
             continue
         # Counted as the lists show them: a total must not reveal hidden objects.
-        viewable = RoleAssignment.get_viewable_object_ids(user, model)
-        rows = model.objects.filter(id__in=viewable)
+        viewable = Q(id__in=RoleAssignment.get_viewable_object_ids(user, model))
+        for proxy_label in FOLDER_CONTENT_PROXIES.get(label, ()):
+            proxy = apps.get_model(proxy_label)
+            viewable |= Q(id__in=RoleAssignment.get_viewable_object_ids(user, proxy))
+        rows = model.objects.filter(viewable)
         for row in rows.values("folder").annotate(n=Count("id")):
             if row["folder"] is not None:
                 totals[row["folder"]] = totals.get(row["folder"], 0) + row["n"]

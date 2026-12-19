@@ -37,6 +37,20 @@ def _find(node, name):
     return None
 
 
+def _client_with(codenames, root, folder):
+    """A client whose user holds only `codenames`, on `folder` and below."""
+    role = Role.objects.create(name=f"tree {' '.join(codenames)}")
+    role.permissions.set(Permission.objects.filter(codename__in=codenames))
+    user = User.objects.create_user(f"tree-{len(codenames)}-{codenames[-1]}@tests.com")
+    RoleAssignment.objects.create(
+        user=user, role=role, folder=root, is_recursive=True
+    ).perimeter_folders.add(folder)
+    client = APIClient()
+    _, token = AuthToken.objects.create(user=user)
+    client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+    return client
+
+
 @pytest.mark.django_db
 class TestFolderOrgTree:
     def test_returns_the_hierarchy_nested(self, authenticated_client):
@@ -133,17 +147,7 @@ class TestFolderOrgTree:
         # The perimeter of the fixture, the asset and the evidence.
         assert count(authenticated_client) == 3
 
-        role = Role.objects.create(name="tree assets only")
-        role.permissions.set(
-            Permission.objects.filter(codename__in=["view_folder", "view_asset"])
-        )
-        user = User.objects.create_user("tree-assets-only@tests.com")
-        RoleAssignment.objects.create(
-            user=user, role=role, folder=root, is_recursive=True
-        ).perimeter_folders.add(a)
-        client = APIClient()
-        _, token = AuthToken.objects.create(user=user)
-        client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        client = _client_with(["view_folder", "view_asset"], root, a)
         # The total says nothing of the perimeter and the evidence they cannot open.
         assert count(client) == 1
 
@@ -156,3 +160,21 @@ class TestFolderOrgTree:
         body = authenticated_client.get(f"{ENDPOINT}?with_counts=true").json()
         # The perimeter of the fixture, the policy and the control.
         assert _find(body, "tree A")["content_count"] == 3
+
+    @pytest.mark.parametrize(
+        "codename, expected",
+        [
+            # Policies have a view permission of their own: it is enough to count one.
+            ("view_policy", 1),
+            # The applied controls list shows policies too.
+            ("view_appliedcontrol", 2),
+        ],
+    )
+    def test_a_policy_counts_under_either_permission(self, codename, expected):
+        root, a, _, _, _ = _tree()
+        Policy.objects.create(name="tree policy", folder=a)
+        AppliedControl.objects.create(name="tree control", folder=a)
+
+        client = _client_with(["view_folder", codename], root, a)
+        body = client.get(f"{ENDPOINT}?with_counts=true").json()
+        assert _find(body, "tree A")["content_count"] == expected
