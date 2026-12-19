@@ -128,6 +128,8 @@
 	bind:cachedValue={formDataCache['entity']}
 	label={m.entity()}
 	hidden={initialData.entity}
+	disabled={Boolean(object.compliance_assessment)}
+	helpText={object.compliance_assessment ? m.entityAssessmentEntityLockedByAudit() : undefined}
 	onChange={handleEntityChange}
 />
 <FolderTreeSelect

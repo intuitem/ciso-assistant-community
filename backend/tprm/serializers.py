@@ -16,6 +16,7 @@ from core.models import (
     Framework,
     RequirementAssessment,
     RequirementAssignment,
+    RequirementAssignmentEvent,
     Terminology,
 )
 from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
@@ -628,6 +629,17 @@ class EntityAssessmentWriteSerializer(
             )
         entity = attrs.get("entity", getattr(instance, "entity", None))
         entity_changed = instance is None or entity != instance.entity
+        if (
+            instance is not None
+            and entity_changed
+            and instance.compliance_assessment_id is not None
+        ):
+            # The audit sits in the workspace of the entity it was sent to, with
+            # that entity's other rounds: another entity's contacts would be let
+            # into it.
+            raise serializers.ValidationError(
+                {"entity": ["entityAssessmentEntityLockedByAudit"]}
+            )
         representatives = attrs.get("representatives")
         if representatives is None and entity_changed and instance is not None:
             representatives = list(instance.representatives.all())
@@ -749,6 +761,14 @@ class EntityAssessmentWriteSerializer(
             )
             Answer.objects.filter(
                 requirement_assessment__compliance_assessment=audit
+            ).update(folder=enclave)
+            # And its assignments: left behind, they are out of reach of the
+            # respondents, whose rights stop at the workspace.
+            RequirementAssignment.objects.filter(compliance_assessment=audit).update(
+                folder=enclave
+            )
+            RequirementAssignmentEvent.objects.filter(
+                assignment__compliance_assessment=audit
             ).update(folder=enclave)
 
             self._finalize_linked_audit(instance, audit)

@@ -361,6 +361,10 @@ class TestUnlinkIsExplicit:
         workspace = assessment.compliance_assessment.folder
         assert workspace.content_type == Folder.ContentType.ENCLAVE
         assert _respondent_groups(vendor).filter(folder=workspace).exists()
+        # The assignment comes along: it is what the emailed link opens, and a
+        # respondent's rights stop at the workspace.
+        assignment = RequirementAssignment.objects.get(compliance_assessment=audit_id)
+        assert assignment.folder == workspace
         assert (
             _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
             == 200
@@ -535,3 +539,32 @@ def test_a_service_account_can_still_hold_the_respondent_role(setup):
     assignment = RoleAssignment.objects.get(user=account.user)
     assert assignment.folder == Folder.get_root_folder()
     assert list(assignment.perimeter_folders.all()) == [workspace]
+
+
+@pytest.mark.django_db
+def test_entity_cannot_change_while_an_audit_is_linked(setup):
+    domain, client, _, assessment = setup
+    workspace = assessment.compliance_assessment.folder
+    other_id = client.post(
+        "/api/entities/", {"name": "Other vendor", "folder": str(domain.id)}, "json"
+    ).json()["id"]
+    client.post(
+        "/api/representatives/",
+        {"entity": other_id, "email": "contact@other.test", "create_user": True},
+        format="json",
+    )
+    other = User.objects.get(email="contact@other.test")
+
+    response = client.patch(
+        f"/api/entity-assessments/{assessment.id}/",
+        {"entity": other_id, "representatives": [str(other.id)]},
+        format="json",
+    )
+
+    # The audit sits in the first vendor's workspace: the other vendor's contact
+    # must not be let into it.
+    assert response.status_code == 400, response.content
+    assert "entityAssessmentEntityLockedByAudit" in str(response.json())
+    assert not _respondent_groups(other).filter(folder=workspace).exists()
+    assessment.refresh_from_db()
+    assert str(assessment.entity_id) != other_id

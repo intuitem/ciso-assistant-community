@@ -1839,6 +1839,7 @@
 	"auditCannotEnterThirdPartyWorkspace": "Un audit ne peut pas être placé directement dans un espace tiers. Rattachez-le plutôt à une évaluation de l'entité.",
 	"auditOutsideThirdPartyWorkspace": "Cet audit a quitté son espace tiers : le tiers ne peut plus l'ouvrir. Détachez-le, puis créez un audit ou rattachez de nouveau celui-ci.",
 	"campaignAuditsOutsideThirdPartyWorkspace": "{count} questionnaire(s) non lancé(s) : ils ont quitté leur espace tiers.",
+	"entityAssessmentEntityLockedByAudit": "L'entité ne peut pas être modifiée tant qu'un audit est rattaché : cet audit se trouve dans l'espace tiers de cette entité.",
 	"unlinkAudit": "Détacher cet audit",
 	"unlinkAuditHelpText": "L'audit et ses réponses restent où ils sont. Après l'enregistrement, cette évaluation pourra créer un audit ou en rattacher un.",
 	"unlinkAuditOnlyOutsideThirdPartyWorkspace": "Seul un audit qui a quitté son espace tiers peut être détaché.",
