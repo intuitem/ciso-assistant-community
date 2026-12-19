@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CISO Assistant · Core objects</title>
+  <!-- Source of core_objects.png. Edit here, then re-export the PNG. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #0f172b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1232px; width: 100%; min-width: 0; }
+    .eyebrow {
+      font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #45556c;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1232px; display: block; }
+    @media print {
+      .diagram-container { overflow: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data model · CISO Assistant</p>
+    <h1>Core objects</h1>
+    <div class="diagram-container">
+    <svg viewBox="0 0 1232 744" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="core-objects-title core-objects-desc">
+      <title id="core-objects-title">CISO Assistant core objects</title>
+      <desc id="core-objects-desc">Library content (matrices, threats, frameworks, reference controls) feeds risk assessments and audits on a perimeter of a domain; applied controls are shared between risk levels and compliance requirements and are proven by evidence.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#45556c"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f46e5"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2158d4"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f8fafc"/>
+<rect x="24" y="24" width="1016" height="192" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="36" y="28" width="58" height="12" rx="2" fill="#f8fafc"/>
+<text x="65" y="37" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">LIBRARY</text>
+<rect x="24" y="248" width="592" height="232" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="36" y="252" width="40" height="12" rx="2" fill="#f8fafc"/>
+<text x="56" y="261" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">RISK</text>
+<rect x="848" y="248" width="360" height="208" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="860" y="252" width="82" height="12" rx="2" fill="#f8fafc"/>
+<text x="901" y="261" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">ACTION PLAN</text>
+<rect x="24" y="504" width="592" height="144" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="36" y="508" width="88" height="12" rx="2" fill="#f8fafc"/>
+<text x="80" y="517" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">ORGANISATION</text>
+<rect x="640" y="528" width="400" height="120" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="652" y="532" width="76" height="12" rx="2" fill="#f8fafc"/>
+<text x="690" y="541" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">COMPLIANCE</text>
+<rect x="40" y="532" width="376" height="104" rx="6" fill="#f8fafc"/>
+<rect x="40" y="532" width="376" height="104" rx="6" fill="rgba(15,23,43,0.03)" stroke="rgba(15,23,43,0.30)" stroke-width="1"/>
+<rect x="48" y="540" width="52" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="74" y="549" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">DOMAIN</text>
+<text x="108" y="550" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Domain</text>
+<text x="164" y="550" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">e.g. department</text>
+<path d="M 120,104 V 144" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 520,104 V 144" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 736,104 V 144" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 936,104 V 144" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 120,192 V 296" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 352,296 V 240 Q 352,232 360,232 H 512 Q 520,232 520,224 V 192" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 192,320 H 248" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 392,320 H 448" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 392,408 H 448" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 320,440 V 568" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 120,344 V 568" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 736,192 V 312 a 8,8 0 0,0 0,16 V 400 a 8,8 0 0,0 0,16 V 568" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 936,192 V 296" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 872,320 H 592" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 872,408 H 592" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 1000,320 H 1080" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 936,432 V 568" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 808,592 H 864" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 736,616 V 656 Q 736,664 728,664 H 128 Q 120,664 120,656 V 616" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="130" y="256" width="92" height="12" rx="2" fill="#f8fafc"/>
+<text x="176" y="265" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">SCALE · FORMAT</text>
+<rect x="414" y="214" width="44" height="12" rx="2" fill="#f8fafc"/>
+<text x="436" y="223" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">THREAT</text>
+<rect x="342" y="484" width="44" height="12" rx="2" fill="#f8fafc"/>
+<text x="364" y="493" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">ASSETS</text>
+<rect x="600" y="302" width="56" height="12" rx="2" fill="#f8fafc"/>
+<text x="628" y="311" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">EXISTING</text>
+<rect x="608" y="390" width="40" height="12" rx="2" fill="#f8fafc"/>
+<text x="628" y="399" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">EXTRA</text>
+<rect x="1008" y="302" width="64" height="12" rx="2" fill="#f8fafc"/>
+<text x="1040" y="311" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">PROVEN BY</text>
+<rect x="952" y="484" width="56" height="12" rx="2" fill="#f8fafc"/>
+<text x="980" y="493" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">CONTROLS</text>
+<rect x="404" y="646" width="56" height="12" rx="2" fill="#f8fafc"/>
+<text x="432" y="655" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">ASSESSES</text>
+<rect x="48" y="56" width="968" height="48" rx="6" fill="#f8fafc"/>
+<rect x="48" y="56" width="968" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="56" y="64" width="47" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="79.5" y="73" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CATALOG</text>
+<text x="532" y="86" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Library catalog</text>
+<text x="532" y="100" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">frameworks · threats · controls · matrices</text>
+<rect x="48" y="144" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="48" y="144" width="144" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="56" y="152" width="27" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="69.5" y="161" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+<text x="120" y="174" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Risk matrix</text>
+<text x="120" y="188" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">scales</text>
+<rect x="448" y="144" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="448" y="144" width="144" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="456" y="152" width="27" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="469.5" y="161" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+<text x="520" y="174" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Threat</text>
+<text x="520" y="188" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">catalog entry</text>
+<rect x="664" y="144" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="664" y="144" width="144" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="672" y="152" width="27" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="685.5" y="161" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+<text x="736" y="174" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Framework</text>
+<text x="736" y="188" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">requirements</text>
+<rect x="872" y="144" width="128" height="48" rx="6" fill="#f8fafc"/>
+<rect x="872" y="144" width="128" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="880" y="152" width="27" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="893.5" y="161" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+<text x="936" y="174" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Ref. control</text>
+<text x="936" y="188" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">catalog entry</text>
+<rect x="48" y="296" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="48" y="296" width="144" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="56" y="304" width="22" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="67" y="313" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">RA</text>
+<text x="120" y="326" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Risk assessment</text>
+<text x="120" y="340" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">study</text>
+<rect x="248" y="296" width="144" height="144" rx="6" fill="#f8fafc"/>
+<rect x="248" y="296" width="144" height="144" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="256" y="304" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="269.5" y="313" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCN</text>
+<text x="320" y="374" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Risk scenario</text>
+<text x="320" y="388" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">threat × asset</text>
+<rect x="448" y="296" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="448" y="296" width="144" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="456" y="304" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="469.5" y="313" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LVL</text>
+<text x="520" y="326" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Current level</text>
+<text x="520" y="340" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">existing controls</text>
+<rect x="448" y="384" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="448" y="384" width="144" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="456" y="392" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="469.5" y="401" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LVL</text>
+<text x="520" y="414" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Residual level</text>
+<text x="520" y="428" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">with extra controls</text>
+<rect x="864" y="296" width="136" height="136" rx="6" fill="#f8fafc"/>
+<rect x="864" y="296" width="136" height="136" rx="6" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/>
+<rect x="872" y="304" width="32" height="12" rx="2" fill="transparent" stroke="rgba(79,70,229,0.50)" stroke-width="0.8"/>
+<text x="888" y="313" fill="#4f46e5" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CTRL</text>
+<text x="932" y="370" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Applied control</text>
+<text x="932" y="384" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">technical · policy</text>
+<rect x="1080" y="296" width="112" height="48" rx="6" fill="#f8fafc"/>
+<rect x="1080" y="296" width="112" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="1088" y="304" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="1101.5" y="313" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EVD</text>
+<text x="1136" y="326" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Evidence</text>
+<text x="1136" y="340" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">proof</text>
+<rect x="664" y="568" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="664" y="568" width="144" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="672" y="576" width="37" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="690.5" y="585" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">AUDIT</text>
+<text x="736" y="598" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Audit</text>
+<text x="736" y="612" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">scope × framework</text>
+<rect x="864" y="568" width="136" height="48" rx="6" fill="#f8fafc"/>
+<rect x="864" y="568" width="136" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="872" y="576" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="885.5" y="585" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">REQ</text>
+<text x="932" y="598" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Requirements</text>
+<text x="932" y="612" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">per-item status</text>
+<rect x="48" y="568" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="48" y="568" width="144" height="48" rx="6" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/>
+<rect x="56" y="576" width="37" height="12" rx="2" fill="transparent" stroke="rgba(79,70,229,0.50)" stroke-width="0.8"/>
+<text x="74.5" y="585" fill="#4f46e5" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">SCOPE</text>
+<text x="120" y="598" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Perimeter</text>
+<text x="120" y="612" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">project · product</text>
+<rect x="248" y="568" width="144" height="48" rx="6" fill="#f8fafc"/>
+<rect x="248" y="568" width="144" height="48" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="256" y="576" width="37" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="274.5" y="585" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">ASSET</text>
+<text x="320" y="598" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Assets</text>
+<text x="320" y="612" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">primary · supporting</text>
+<rect x="24" y="704" width="16" height="12" rx="2" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/><text x="48" y="713" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Highlighted</text>
+<rect x="142" y="704" width="16" height="12" rx="2" fill="#ffffff" stroke="#0f172b" stroke-width="1"/><text x="166" y="713" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Object</text>
+<rect x="230" y="704" width="16" height="12" rx="2" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/><text x="254" y="713" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Library object</text>
+<line x1="366" y1="710" x2="390" y2="710" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/><text x="398" y="713" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Uses / links to</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>
