@@ -5755,5 +5755,47 @@
 	"briefingOfAssessedRequirements": "od {total} ocenjenih zahtev",
 	"briefingPartialCount": "{count} delno",
 	"onlyTheReviewerCanDoThis": "Ta korak lahko izvede samo pregledovalec",
-	"commitmentChangedMeanwhile": "Ta zaveza se je medtem spremenila: znova naložite stran, da vidite njeno trenutno stanje"
+	"commitmentChangedMeanwhile": "Ta zaveza se je medtem spremenila: znova naložite stran, da vidite njeno trenutno stanje",
+	"domainTreeListView": "Seznam",
+	"domainTreeTreeView": "Drevo",
+	"domainTreeObjects": "Objekti",
+	"domainTreeObjectsBelow": "+{count} spodaj",
+	"domainTreeNoAccess": "Do te domene nimate dostopa. Prikazana je zaradi umestitve domen pod njo.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena spodaj",
+				"countPlural=two": "{count} domeni spodaj",
+				"countPlural=few": "{count} domene spodaj",
+				"countPlural=other": "{count} domen spodaj"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena",
+				"countPlural=two": "{count} domeni",
+				"countPlural=few": "{count} domene",
+				"countPlural=other": "{count} domen"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ujema se {count} od {total} domen",
+				"countPlural=two": "Ujemata se {count} od {total} domen",
+				"countPlural=few": "Ujemajo se {count} od {total} domen",
+				"countPlural=other": "Ujema se {count} od {total} domen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Vključi poddomene"
 }

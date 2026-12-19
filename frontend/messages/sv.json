@@ -2331,5 +2331,32 @@
 	"onlyTheReviewerCanDoThis": "Endast granskaren kan utföra detta steg",
 	"commitmentChangedMeanwhile": "Det här åtagandet har ändrats under tiden: läs in sidan igen för att se aktuell status",
 	"actionPlanProgress": "Handlingsplanens framsteg",
-	"actionPlanProgressHint": "Genomsnittliga framsteg för kontrollerna i denna handlingsplan."
+	"actionPlanProgressHint": "Genomsnittliga framsteg för kontrollerna i denna handlingsplan.",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Träd",
+	"domainTreeObjects": "Objekt",
+	"domainTreeObjectsBelow": "+{count} under",
+	"domainTreeNoAccess": "Du har inte åtkomst till den här domänen. Den visas för att placera domänerna under den.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domän under",
+				"countPlural=other": "{count} domäner under"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domän",
+				"countPlural=other": "{count} domäner"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} av {total} domäner matchar",
+	"domainDetailIncludeSubdomains": "Inkludera underdomäner"
 }

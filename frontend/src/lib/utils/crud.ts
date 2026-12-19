@@ -320,6 +320,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'default_role', urlModel: 'roles' }
 		],
 		reverseForeignKeyFields: [
+			// The domains directly below. No create button: the domain form has no parent field.
+			{ field: 'parent_folder', urlModel: 'folders', disableCreate: true },
 			{ field: 'folder', urlModel: 'perimeters' },
 			{ field: 'folder', urlModel: 'compliance-assessments' },
 			{ field: 'folder', urlModel: 'risk-assessments' },

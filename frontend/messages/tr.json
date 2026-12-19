@@ -7710,5 +7710,32 @@
 	"briefingDeltaSince": "{date} tarihinden bu yana {delta}",
 	"briefingNoChangeSince": "{date} tarihinden bu yana değişiklik yok",
 	"briefingOfAssessedRequirements": "değerlendirilen {total} gereklilikten",
-	"briefingPartialCount": "{count} kısmen"
+	"briefingPartialCount": "{count} kısmen",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Ağaç",
+	"domainTreeObjects": "Nesneler",
+	"domainTreeObjectsBelow": "+{count} altında",
+	"domainTreeNoAccess": "Bu etki alanına erişiminiz yok. Altındaki etki alanlarının yerini göstermek için görüntülenir.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Altında {count} etki alanı",
+				"countPlural=other": "Altında {count} etki alanı"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} etki alanı",
+				"countPlural=other": "{count} etki alanı"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} etki alanından {count} tanesi eşleşiyor",
+	"domainDetailIncludeSubdomains": "Alt etki alanlarını dahil et"
 }

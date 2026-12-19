@@ -1410,6 +1410,8 @@
 	"notApplicableScore": "You cannot score if the requirement assessment is not applicable",
 	"maturity": "Maturity",
 	"progress": "Progress",
+	"auditProgressTooltip": "Progress of the whole audit, regardless of report filters",
+	"progressWholeAudit": "Progress (whole audit)",
 	"back": "Back",
 	"backToTable": "Back to table",
 	"backToWorkshop": "Back to EBIOS RM study / Ecosystem",
@@ -6066,7 +6068,7 @@
 	"allButDeprecated": "All but deprecated",
 	"noEvidenceToExport": "The selection has no evidence to export.",
 	"onlyStatusesCounted": "Only audits with status {statuses} are counted.",
-	"detectedComplianceAssessments": "Detected {total} audits ({counted} counted, {excluded} excluded):",
+	"detectedComplianceAssessments": "Detected {total} audits ({counted} counted, {excluded} not counted by status):",
 	"backToFramework": "Back to framework",
 	"compliancePercentage": "Compliance %",
 	"complianceFormulaShort": "compliant + ½·partial, excl. N/A & not-assessed",
@@ -6098,7 +6100,7 @@
 	"showList": "Show list",
 	"hideList": "Hide list",
 	"countedInReport": "Counted in this report",
-	"excludedFromReport": "Excluded from this report",
+	"excludedFromReport": "Not counted (status)",
 	"openRequirementAssessmentIn": "Open the requirement assessment in {name}",
 	"refLabel": "Ref",
 	"assessment": "Assessment",
@@ -8113,6 +8115,12 @@
 	"domainsSelected": "{count} domains",
 	"searchDomains": "Search domains",
 	"byAudit": "By audit",
+	"perLevelBreakdown": "Per-level breakdown",
+	"perLevelComplianceTooltip": "Compliance of the requirements introduced at this level",
+	"introductionLevel": "Introduction level",
+	"introducedRequirementsCount": "{count} requirements introduced",
+	"showAuditRequirements": "Show this audit's requirements",
+	"alphabetical": "Alphabetical",
 	"selectForEvidenceExport": "Select for the evidence export",
 	"exportSelectedRequirementsEvidences": "Export evidences ({count} requirements)",
 	"exportEvidences": "Export evidences",
@@ -9000,5 +9008,41 @@
 	"teamUserGroups": "Team user groups",
 	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
 	"teamsAdded": "Teams added",
-	"teamsRemoved": "Teams removed"
+	"teamsRemoved": "Teams removed",
+	"domainTreeListView": "List",
+	"domainTreeTreeView": "Tree",
+	"domainTreeObjects": "Objects",
+	"domainTreeObjectsBelow": "+{count} below",
+	"domainTreeNoAccess": "You have no access to this domain. It is shown to place the domains below it.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain below",
+				"countPlural=other": "{count} domains below"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain",
+				"countPlural=other": "{count} domains"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of {total} domains matches",
+				"countPlural=other": "{count} of {total} domains match"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Include sub-domains"
 }

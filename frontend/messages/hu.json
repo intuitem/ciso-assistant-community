@@ -9000,5 +9000,32 @@
 	"teamUserGroups": "Csapatok felhasználói csoportjai",
 	"missingPermissionOnTeam": "Az egyik csapaton nincs meg a szükséges jogosultsága.",
 	"teamsAdded": "Csapatok hozzáadva",
-	"teamsRemoved": "Csapatok eltávolítva"
+	"teamsRemoved": "Csapatok eltávolítva",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Fa",
+	"domainTreeObjects": "Objektumok",
+	"domainTreeObjectsBelow": "+{count} alatta",
+	"domainTreeNoAccess": "Nincs hozzáférése ehhez a tartományhoz. Azért jelenik meg, hogy az alatta lévő tartományok elhelyezhetők legyenek.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} tartomány alatta",
+				"countPlural=other": "{count} tartomány alatta"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} tartomány",
+				"countPlural=other": "{count} tartomány"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} tartományból {count} egyezik",
+	"domainDetailIncludeSubdomains": "Altartományokkal együtt"
 }

@@ -8553,5 +8553,41 @@
 	"templateDocumentAccessRequestedName": "Dokumentzugriff angefordert",
 	"templateDocumentAccessRequestedDescription": "Wird an die Personen gesendet, die den Zugriff genehmigen können, wenn ein Besucher des Trust Centers ein Dokument anfordert",
 	"templateDocumentAccessGrantedName": "Dokumentzugriff gewährt",
-	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet"
+	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Baum",
+	"domainTreeObjects": "Objekte",
+	"domainTreeObjectsBelow": "+{count} darunter",
+	"domainTreeNoAccess": "Sie haben keinen Zugriff auf diesen Bereich. Er wird angezeigt, um die darunterliegenden Bereiche einzuordnen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich darunter",
+				"countPlural=other": "{count} Bereiche darunter"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich",
+				"countPlural=other": "{count} Bereiche"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} von {total} Bereichen stimmt überein",
+				"countPlural=other": "{count} von {total} Bereichen stimmen überein"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen"
 }

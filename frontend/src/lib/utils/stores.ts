@@ -90,6 +90,15 @@ export const createModalCache = {
 
 export const driverInstance = writable<Driver | null>(null);
 
+/** How the domains page shows its folders: the paginated table or the hierarchy. */
+export const domainsView: Persisted<'list' | 'tree'> = persisted('domainsView', 'list');
+
+/** Whether a domain page also lists the objects living in its sub-domains. */
+export const domainIncludeSubdomains: Persisted<boolean> = persisted(
+	'domainIncludeSubdomains',
+	false
+);
+
 export const tableHandlers = writable<Record<string, DataHandler>>({});
 // Promise-returning refetch per table endpoint: DataHandler.invalidate() itself
 // returns void, so callers that need to wait for the rows use this instead.

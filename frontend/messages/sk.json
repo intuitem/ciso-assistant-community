@@ -5851,5 +5851,44 @@
 	"briefingOfAssessedRequirements": "z {total} posúdených požiadaviek",
 	"briefingPartialCount": "{count} čiastočne",
 	"onlyTheReviewerCanDoThis": "Tento krok môže vykonať iba posudzovateľ",
-	"commitmentChangedMeanwhile": "Tento záväzok sa medzitým zmenil: znova načítajte stránku a zobrazte jeho aktuálny stav"
+	"commitmentChangedMeanwhile": "Tento záväzok sa medzitým zmenil: znova načítajte stránku a zobrazte jeho aktuálny stav",
+	"domainTreeListView": "Zoznam",
+	"domainTreeTreeView": "Strom",
+	"domainTreeObjects": "Objekty",
+	"domainTreeObjectsBelow": "+{count} nižšie",
+	"domainTreeNoAccess": "K tejto organizačnej oblasti nemáte prístup. Zobrazuje sa kvôli umiestneniu oblastí pod ňou.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} oblasť nižšie",
+				"countPlural=few": "{count} oblasti nižšie",
+				"countPlural=other": "{count} oblastí nižšie"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} oblasť",
+				"countPlural=few": "{count} oblasti",
+				"countPlural=other": "{count} oblastí"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Zodpovedá {count} z {total} oblastí",
+				"countPlural=few": "Zodpovedajú {count} z {total} oblastí",
+				"countPlural=other": "Zodpovedá {count} z {total} oblastí"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Zahrnúť subdomény"
 }

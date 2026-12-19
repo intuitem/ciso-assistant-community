@@ -4030,5 +4030,30 @@
 	"commitmentChangedMeanwhile": "此承诺在此期间已发生变化：请重新加载以查看其当前状态",
 	"actionPlanProgress": "行动计划进度",
 	"actionPlanProgressHint": "此行动计划中控制措施的平均进度。",
-	"addEbiosRMStudy": "添加EBIOS RM研究"
+	"addEbiosRMStudy": "添加EBIOS RM研究",
+	"domainTreeListView": "列表",
+	"domainTreeTreeView": "树",
+	"domainTreeObjects": "对象",
+	"domainTreeObjectsBelow": "下级 +{count}",
+	"domainTreeNoAccess": "您无权访问此域。显示它是为了标明其下级域的位置。",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} 个下级域"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} 个域"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} 个域中有 {count} 个匹配",
+	"domainDetailIncludeSubdomains": "包含子域"
 }
