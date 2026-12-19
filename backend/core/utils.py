@@ -318,9 +318,14 @@ class UserGroupCodename(Enum):
 
 def is_third_party_respondent_group(group) -> bool:
     """The only kind of user group a third-party user may join. Builtin too: the
-    name alone can be given to a custom group."""
+    name alone can be given to a custom group. And in a third-party workspace: its
+    role is recursive, so anywhere else it would open a domain."""
+    from iam.models import Folder
+
     return (
-        group.builtin and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        group.builtin
+        and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        and group.folder.content_type == Folder.ContentType.ENCLAVE
     )
 
 
@@ -2565,9 +2570,11 @@ def assign_audit_to(audit, actors):
 
 
 def ensure_audit_assignment(audit):
-    """Wire an audit to whoever answers for it, when nothing is wired yet.
+    """Wire an audit to whoever answers for it, when nobody holds it yet.
 
-    Only ever fills a gap: an existing assignment is left alone, its actors included.
+    Only ever fills a gap: no assignment, or assignments nobody is on. An
+    assignment somebody holds is left alone, its actors included, and a refilled
+    one keeps its status.
     """
     from tprm.models import EntityAssessment
     from tprm.services import (
@@ -2575,7 +2582,7 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.exists():
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
         return None
 
     entity_assessment = EntityAssessment.objects.filter(
@@ -2586,8 +2593,10 @@ def ensure_audit_assignment(audit):
         # which is exactly the "I added the missing representative" case.
         default_representatives_from_entity(entity_assessment)
         # And lets them into the workspace: whoever is about to be emailed a link
-        # must be able to open it.
-        grant_respondent_access(entity_assessment)
+        # must be able to open it. Refused outside a third-party workspace:
+        # nobody is assigned an audit they cannot open.
+        if grant_respondent_access(entity_assessment) is None:
+            return None
         actors = [
             rep.actor
             for rep in entity_assessment.representatives.all()
@@ -2600,7 +2609,13 @@ def ensure_audit_assignment(audit):
         return None
     # add, not set: never remove an author the audit already had.
     audit.authors.add(*actors)
-    return assign_audit_to(audit, actors)
+    assignment = assign_audit_to(audit, actors)
+    if assignment is not None:
+        # Nobody held any of them: an audit split in several assignments gets its
+        # holders on each, or the requirements of the others stay out of reach.
+        for other in audit.requirement_assignments.exclude(pk=assignment.pk):
+            other.actor.set(actors)
+    return assignment
 
 
 def escape_excel_formula(value):

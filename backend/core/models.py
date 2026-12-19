@@ -10284,6 +10284,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         baseline_assessment.is_score_overridden
                     )
                     assessment.observation = baseline_assessment.observation
+                    # What the respondent answered, which the result was drawn from.
+                    assessment.respondent_alignment = (
+                        baseline_assessment.respondent_alignment
+                    )
                     updates.append(assessment)
 
                     # Store M2M operations for later
@@ -10307,6 +10311,7 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         "is_scored",
                         "is_score_overridden",
                         "observation",
+                        "respondent_alignment",
                     ],
                     batch_size=1000,
                 )

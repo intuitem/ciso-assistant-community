@@ -82,6 +82,9 @@ class World:
     def descendants(self, folder_id):
         return {f for f in self.parent if folder_id in self.ancestors(f)}
 
+    def only_enclaves(self, perimeters):
+        return all(p in self.enclaves for p in perimeters)
+
     def under_enclave(self, folder_id):
         return folder_id in self.enclaves or any(
             a in self.enclaves for a in self.ancestors(folder_id)
@@ -91,11 +94,13 @@ class World:
 
     def user_assignments(self, user_id):
         """Yield (role_id, perimeters, is_recursive, carrier_group_id | None)."""
-        _is_third_party, is_active = self.user_flags[user_id]
+        is_third_party, is_active = self.user_flags[user_id]
         if not is_active:
             return []
         result = []
         for kind, principal_id, role_id, perimeters, recursive in self.assignments:
+            if is_third_party and not self.only_enclaves(perimeters):
+                continue  # a third party works in third-party workspaces only
             if kind == "user" and principal_id == user_id:
                 result.append((role_id, perimeters, recursive, None))
             elif kind == "group" and principal_id in self.memberships[user_id]:
@@ -573,7 +578,11 @@ def materialized_covered_folders(world, user_id, codename, *, with_backstop):
     is_third_party, is_active = world.user_flags[user_id]
     if not is_active:
         return set()
-    rows = list(world.assignments)
+    rows = [
+        row
+        for row in world.assignments
+        if not is_third_party or world.only_enclaves(row[3])
+    ]
     if not (with_backstop and is_third_party):
         rows += list(materialize_virtual_assignments(world))
     covered = set()
