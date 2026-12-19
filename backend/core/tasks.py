@@ -1401,6 +1401,7 @@ def send_object_assignment_notification(
 
     from .email_utils import (
         MarkdownPlainText,
+        _load_custom_email_template,
         get_locale_for_email,
         is_email_template_enabled,
         localize_model_name,
@@ -1452,8 +1453,8 @@ def send_object_assignment_notification(
 
     folder = getattr(obj, "folder", None)
     context = {
-        "object_name": object_name,
-        "folder_name": folder.name if folder else "Default",
+        "object_name": MarkdownPlainText(object_name),
+        "folder_name": MarkdownPlainText(folder.name if folder else "Default"),
         "object_url": object_url(obj),
     }
     for key, email in sorted(email_by_key.items(), key=lambda item: item[1]):
@@ -1463,7 +1464,15 @@ def send_object_assignment_notification(
                 **context,
                 "object_type": localize_model_name(type_key, locale),
             }
-            if notification_type == "object_assignment" and key not in direct_emails:
+            # An admin's object_assignment override wins until the team one is customised too.
+            if (
+                notification_type == "object_assignment"
+                and key not in direct_emails
+                and (
+                    _load_custom_email_template("object_assignment_team", locale)
+                    or not _load_custom_email_template("object_assignment", locale)
+                )
+            ):
                 template_name = "object_assignment_team"
                 email_context["team_name"] = MarkdownPlainText(
                     ", ".join(sorted(team_names_by_email[key]))

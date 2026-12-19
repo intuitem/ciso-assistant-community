@@ -382,3 +382,48 @@ def test_direct_and_team_deduplicates_case_insensitively(
     subject, _body, recipient, _html = send_email.call_args.args
     assert recipient == "Bob@test.local"
     assert "Assigned to you:" in subject
+
+
+def test_team_falls_back_to_custom_direct_template(
+    folder, alice, django_capture_on_commit_callbacks
+):
+    from core.models import CustomEmailTemplate
+
+    CustomEmailTemplate.objects.create(
+        template_key="object_assignment",
+        language="en",
+        subject="Custom: ${object_name}",
+        body="Custom body",
+    )
+    team = Team.objects.create(name="SecOps", folder=folder, leader=alice)
+    with _producer(django_capture_on_commit_callbacks) as (_notify, send_email):
+        _save(
+            AssetWriteSerializer,
+            {
+                "name": "Payroll DB",
+                "folder": str(folder.id),
+                "owner": [str(team.actor.id)],
+            },
+        )
+
+    subject, body, _recipient, _html = send_email.call_args.args
+    assert subject == "Custom: Payroll DB"
+    assert body == "Custom body"
+
+
+def test_object_name_markdown_link_is_escaped_in_html_email(
+    folder, alice, django_capture_on_commit_callbacks
+):
+    with _producer(django_capture_on_commit_callbacks) as (_notify, send_email):
+        _save(
+            AssetWriteSerializer,
+            {
+                "name": "[Reset](https://evil.example)",
+                "folder": str(folder.id),
+                "owner": _actors(alice),
+            },
+        )
+
+    _subject, body, _recipient, html_body = send_email.call_args.args
+    assert "[Reset](https://evil.example)" in body
+    assert 'href="https://evil.example"' not in html_body
