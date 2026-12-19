@@ -527,7 +527,11 @@ export interface ColumnReset {
 	column: ColumnId;
 	/** The column's initial width. */
 	initial: number;
-	/** Width asked for the task pane, at least paneFloor. */
+	/**
+	 * Width asked for the task pane, as saved (ViewSettings.paneWidth): the floor
+	 * that may widen it on screen is not saved, so it is no wider for good once
+	 * the columns that raised it are hidden.
+	 */
 	asked: number;
 	/** paneFloor of the columns shown. */
 	floor: number;

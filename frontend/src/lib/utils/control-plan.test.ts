@@ -474,6 +474,17 @@ describe('resetColumn', () => {
 		});
 	});
 
+	it('keeps the saved width when the floor widens the pane', () => {
+		// Saved 625, shown at the floor of 709 (No grouping, applied control at
+		// 120): the reset changes the saved width only by the column's difference.
+		expect(
+			resetColumn(
+				{ appliedControl: 120 },
+				{ column: 'appliedControl', initial: 104, asked: 625, floor: 709 }
+			)
+		).toEqual({ columnWidths: {}, paneWidth: 609 });
+	});
+
 	it('gives the name its width through the pane', () => {
 		expect(
 			resetColumn({ ref: 90 }, { column: 'name', initial: 156, asked: 900, floor: 588 })

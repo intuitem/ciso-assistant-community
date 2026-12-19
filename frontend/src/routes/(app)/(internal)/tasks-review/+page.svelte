@@ -119,14 +119,14 @@
 		if (showing) shown.add(column);
 		else shown.delete(column);
 		// The pane grows with its columns rather than squeezing the task names.
-		// Not clamped: the width asked for may pass the limits, so hiding columns
-		// then showing them again ends where it started. Only what is shown is
-		// clamped (see paneWidth).
+		// From the width saved, neither clamped nor raised to the columns' floor:
+		// it may pass the limits, so hiding columns then showing them again ends
+		// where it started. Only what is shown is (see paneAsked and paneWidth).
 		const width =
 			((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) * (showing ? 1 : -1);
 		updateView({
 			columns: OPTIONAL_COLUMNS.filter((name) => shown.has(name)),
-			paneWidth: paneAsked + width
+			paneWidth: view.paneWidth + width
 		});
 	}
 
@@ -848,7 +848,7 @@
 				resetColumn(view.columnWidths, {
 					column: column.id,
 					initial: COLUMNS[column.id].width,
-					asked: paneAsked,
+					asked: view.paneWidth,
 					floor: columnsFloor
 				})
 			)}
