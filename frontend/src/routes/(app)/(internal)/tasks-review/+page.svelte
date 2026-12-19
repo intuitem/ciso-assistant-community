@@ -268,6 +268,8 @@
 			pane: paneWidth,
 			saved: view.paneWidth,
 			asked: paneAsked,
+			floor: columnsFloor,
+			initial: COLUMNS[column].width,
 			paneMax
 		};
 		return {

@@ -495,7 +495,8 @@ describe('resetColumn', () => {
 describe('resizeColumn', () => {
 	// A layout like the default one, Assigned to squeezed by a narrow window.
 	const shown = { ref: 64, name: 157, frequency: 100, assignee: 38, appliedControl: 105 };
-	const start = { shown, pane: 560, saved: 560, asked: 560, paneMax: 1000 };
+	// Nothing raised by the floor: the floor and the initial width play no part.
+	const start = { shown, pane: 560, saved: 560, asked: 560, floor: 0, initial: 0, paneMax: 1000 };
 
 	it('grows the pane with the column, the other columns keeping their own width', () => {
 		// Not the width they have on screen: a squeezed column gets its room back
@@ -617,6 +618,8 @@ describe('resizeColumn', () => {
 			pane: 693,
 			saved: 625,
 			asked: 693,
+			floor: 693,
+			initial: 64,
 			paneMax: 1400
 		};
 		const ref = resizeColumn({}, { ...raised, column: 'ref', width: 80 });
@@ -626,6 +629,24 @@ describe('resizeColumn', () => {
 		expect(shownPaneWidth(Math.max(ref.paneWidth, floor), raised.paneMax)).toBe(709);
 		// The name has no width of its own: its resize saves the pane it asks.
 		expect(resizeColumn({}, { ...raised, column: 'name', width: 150 }).paneWidth).toBe(723);
+	});
+
+	it('saves what the floor adds when the new floor would not show the pane as computed', () => {
+		// Ref alone, at 40: the floor of 209 raises the 152 saved, and the pane
+		// shows at its narrowest, 220, the name at 131.
+		const narrowest = {
+			shown: { ref: 40, name: 131 },
+			pane: 220,
+			saved: 152,
+			asked: 209,
+			floor: 209,
+			initial: 64,
+			paneMax: 1400
+		};
+		// The floor of 225 after it would show the pane at 225, not 236.
+		const ref = resizeColumn({ ref: 40 }, { ...narrowest, column: 'ref', width: 56 });
+		expect(ref).toEqual({ columnWidths: { ref: 56 }, paneWidth: 236 });
+		expect(shownPaneWidth(Math.max(ref.paneWidth, paneFloor([56])), 1400)).toBe(236);
 	});
 });
 

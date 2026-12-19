@@ -471,6 +471,10 @@ export interface ColumnResize {
 	 * floor (paneFloor). The window or the limits may not allow it.
 	 */
 	asked: number;
+	/** paneFloor of the columns shown. */
+	floor: number;
+	/** The column's initial width, for one not sized by hand. */
+	initial: number;
 	/** The widest the pane may be, the window permitting. */
 	paneMax: number;
 }
@@ -490,12 +494,13 @@ export interface ColumnResize {
  * becomes the width shown.
  *
  * What the floor adds to the width saved is not saved for a column: the floor
- * grows and shrinks with the column, so it keeps adding as much. The name has
- * no width of its own, so its resize saves the pane as it asks it.
+ * grows and shrinks with the column, so it keeps adding as much, unless the
+ * pane would then not show as computed (held at its narrowest, say). The name
+ * has no width of its own, so its resize saves the pane as it asks it.
  */
 export function resizeColumn(
 	widths: ColumnWidths,
-	{ column, width, shown, pane, saved, asked: paneAsked, paneMax }: ColumnResize
+	{ column, width, shown, pane, saved, asked: paneAsked, floor, initial, paneMax }: ColumnResize
 ): { columnWidths: ColumnWidths; paneWidth: number } {
 	const start = shown[column] ?? 0;
 	// A column already past a limit (squeezed by a narrow window, say) is not
@@ -526,8 +531,11 @@ export function resizeColumn(
 	}
 	const kept = Math.round(paneAsked + paneMoved);
 	const paneWidth = shownPaneWidth(kept, paneMax) === pane + paneMoved ? kept : pane + paneMoved;
-	const raised = column === 'name' ? 0 : paneAsked - saved;
-	return { columnWidths, paneWidth: paneWidth - raised };
+	if (column === 'name' || paneAsked === saved) return { columnWidths, paneWidth };
+	const lowered = paneWidth - (paneAsked - saved);
+	const floorAfter = floor - (widths[column] ?? initial) + (columnWidths[column] ?? initial);
+	const shows = shownPaneWidth(Math.max(lowered, floorAfter), paneMax) === pane + paneMoved;
+	return { columnWidths, paneWidth: shows ? lowered : paneWidth };
 }
 
 export interface ColumnReset {
