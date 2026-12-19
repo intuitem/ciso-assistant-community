@@ -2897,6 +2897,7 @@ def qualifications_count_per_name(user: User, folder_id=None) -> Dict[str, List]
 
 # Curated, not every folder-FK model: there are 151 of those, ~150 queries. Deletion
 # emptiness is checked exhaustively instead (FolderViewSet._folder_emptiness_blocker).
+# No proxy model: Policy rows are AppliedControl rows and would be counted twice.
 FOLDER_CONTENT_MODELS = (
     "core.Perimeter",
     "core.Asset",
@@ -2905,7 +2906,6 @@ FOLDER_CONTENT_MODELS = (
     "core.RiskAssessment",
     "core.FindingsAssessment",
     "core.Evidence",
-    "core.Policy",
     "core.RiskScenario",
     "tprm.Entity",
 )

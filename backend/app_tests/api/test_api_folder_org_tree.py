@@ -10,7 +10,7 @@ from knox.models import AuthToken
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from core.models import Asset, Evidence, Perimeter
+from core.models import AppliedControl, Asset, Evidence, Perimeter, Policy
 from iam.models import Folder, Role, RoleAssignment, User
 
 ENDPOINT = "/api/folders/org_tree/"
@@ -146,3 +146,13 @@ class TestFolderOrgTree:
         client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
         # The total says nothing of the perimeter and the evidence they cannot open.
         assert count(client) == 1
+
+    def test_a_policy_is_counted_once(self, authenticated_client):
+        _, a, _, _, _ = _tree()
+        # A policy is an applied control: one object, whichever list shows it.
+        Policy.objects.create(name="tree policy", folder=a)
+        AppliedControl.objects.create(name="tree control", folder=a)
+
+        body = authenticated_client.get(f"{ENDPOINT}?with_counts=true").json()
+        # The perimeter of the fixture, the policy and the control.
+        assert _find(body, "tree A")["content_count"] == 3
