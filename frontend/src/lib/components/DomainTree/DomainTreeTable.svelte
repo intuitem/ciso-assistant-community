@@ -167,7 +167,8 @@
 				break;
 			case 'ArrowRight':
 				if (!node.children.length) return;
-				if (isOpen(node)) focusRow(index + 1);
+				// A search can show a domain without its children: the next row is then not one.
+				if (isOpen(node) && rows[index + 1]?.parentId === node.id) focusRow(index + 1);
 				else toggle(node);
 				break;
 			case 'ArrowLeft':
