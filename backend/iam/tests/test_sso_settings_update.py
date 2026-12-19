@@ -25,6 +25,7 @@ def test_update_omitting_flags_keeps_stored_values():
             "value": {
                 "is_enabled": True,
                 "slo_enabled": True,
+                "auto_login": True,
                 "provider": "openid_connect",
                 "client_id": "cid",
                 "settings": {
@@ -43,6 +44,7 @@ def test_update_omitting_flags_keeps_stored_values():
 
     value = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO).value
     assert value["slo_enabled"] is True
+    assert value["auto_login"] is True
     assert value["settings"]["trust_email_without_verified_claim"] is True
     assert value["settings"]["oauth_pkce_enabled"] is True
 

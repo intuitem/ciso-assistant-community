@@ -100,3 +100,29 @@ https://<your-instance>/login?sso&next=/analytics
 {% hint style="info" %}
 `?sso` only triggers the redirect when SSO is enabled. Users who are allowed to keep local login — for example break-glass administrators — can still reach the password form through the plain `/login` URL.
 {% endhint %}
+
+### Automatic redirect to the identity provider
+
+To make SSO the default way in for everyone, without publishing a special link, enable **Redirect to the identity provider automatically** in the SSO settings. It is off by default.
+
+When it is on, anyone who opens CISO Assistant without being logged in — the home page, a bookmark, a link received by email, or a page whose session has expired — is sent straight to your identity provider, and comes back to the page they asked for once authenticated.
+
+The login page itself does not redirect. Opening it directly always shows the email/password form and the **Log in with SSO** button:
+
+```
+https://<your-instance>/login
+```
+
+That is the address to give to the people who log in with a local password: break-glass administrators, accounts with **Keep local login**, third-party users. It is also where CISO Assistant lands after a logout, after a failed SSO attempt, and at the end of the password reset and first-connection flows, so none of those bounces back to the identity provider.
+
+{% hint style="warning" %}
+People who log in with a password are redirected like everyone else whenever they open anything other than `/login`: a link in an email sent by CISO Assistant (the questionnaire link sent to third-party users, for instance), a bookmark, or a page whose session has expired. They land on your identity provider, where they may have no account. They have to open `/login`, log in, and then open their link again. Tell them before you enable the option, and consider leaving it off if third-party users are expected to follow emailed links.
+{% endhint %}
+
+{% hint style="info" %}
+The option only changes which page is shown. Who may log in with a password is still decided by **Force SSO Login** and **Keep local login**.
+{% endhint %}
+
+{% hint style="warning" %}
+On shared computers, enable **Enable service provider-initiated single logout** together with this option. Without it, logging out of CISO Assistant leaves the identity provider session open: the logout lands on the login page, but anyone who then opens CISO Assistant in that browser is signed in as the previous user without being asked for anything.
+{% endhint %}

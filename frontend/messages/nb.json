@@ -2465,6 +2465,8 @@
 	"forceSSOLogin": "Tving SSO-innlogging",
 	"forceSSOLoginHelpText": "Krev SSO for alle brukere og tilbakestill alle lagrede passord. Brukere med «Unnta fra tvungen SSO» aktivert beholder passordbasert reservetilgang.",
 	"forceSSOLoginHelpText2": "Kontroller at SSO fungerer, eller at du har en reservekonto, før du aktiverer dette alternativet.",
+	"ssoAutoLogin": "Omdiriger automatisk til identitetsleverandøren",
+	"ssoAutoLoginHelpText": "Når noen åpner applikasjonen uten å være logget inn, sendes de rett til identitetsleverandøren. Innloggingsskjemaet er fortsatt tilgjengelig på /login.",
 	"enableSpInitiatedSlo": "Aktiver tjenesteleverandørinitiert single logout",
 	"enableSpInitiatedSloHelpText": "Ved utlogging lukkes også økten hos identitetsleverandøren.",
 	"enableJitProvisioning": "Aktiver automatisk klargjøring",

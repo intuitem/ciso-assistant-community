@@ -3043,6 +3043,8 @@
 	"forceSSOLogin": "SSO-bejelentkezés kényszerítése",
 	"forceSSOLoginHelpText": "Kötelezővé teszi az SSO-t minden felhasználó számára, és érvényteleníti az összes mentett jelszót. Azok a felhasználók, akiknél a „Kizárás a kényszerített SSO-ból” engedélyezve van, megőrzik a jelszavas tartalék hozzáférést.",
 	"forceSSOLoginHelpText2": "Győződjön meg róla, hogy az SSO működik, vagy hogy van tartalék fiókja, mielőtt engedélyezi ezt az opciót.",
+	"ssoAutoLogin": "Automatikus átirányítás az identitásszolgáltatóhoz",
+	"ssoAutoLoginHelpText": "Ha valaki bejelentkezés nélkül nyitja meg az alkalmazást, közvetlenül az identitásszolgáltatóhoz kerül. A bejelentkezési űrlap továbbra is elérhető a /login címen.",
 	"enableSpInitiatedSlo": "Szolgáltató által kezdeményezett egyszeri kijelentkezés engedélyezése",
 	"enableSpInitiatedSloHelpText": "Kijelentkezéskor az identitásszolgáltatói munkamenet is lezárul.",
 	"lastOccurrenceStatus": "Utolsó előfordulás állapota",

@@ -1,0 +1,33 @@
+interface SSOInfo {
+	is_enabled?: boolean;
+	auto_login?: boolean;
+}
+
+// What `page.url` and a plain `URL` have in common (the former is read-only).
+interface LoginURL {
+	search: string;
+	searchParams: Pick<URLSearchParams, 'has'>;
+}
+
+/**
+ * Whether the login page skips the form and goes straight to the identity
+ * provider.
+ *
+ * `/login?sso` always does. With the automatic redirect setting, so does a visit
+ * carrying `next`: that is how every "no session" redirect arrives, whereas
+ * logout, SSO errors and the password flows land on plain `/login`. Plain
+ * `/login` therefore always shows the form, which keeps logout effective, does
+ * not loop when the SSO sign-in itself fails, and is how users with a local
+ * password get in.
+ *
+ * Not covered: a session rejected after a successful sign-in is redirected here
+ * with `next` (`logoutUser` in hooks.server.ts) and goes round again.
+ */
+export function shouldRedirectToSSO(url: LoginURL, ssoInfo: SSOInfo | null | undefined): boolean {
+	if (!ssoInfo?.is_enabled) return false;
+	if (url.searchParams.has('sso')) return true;
+	// A form action URL (`?/login&next=…`) carries `next` too, and is what the
+	// page is rendered at when a password is submitted before hydration.
+	const isFormAction = url.search.startsWith('?/');
+	return ssoInfo.auto_login === true && url.searchParams.has('next') && !isFormAction;
+}

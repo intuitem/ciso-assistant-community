@@ -1038,6 +1038,8 @@
 	"forceSSOLogin": "Vynutit přihlášení SSO",
 	"forceSSOLoginHelpText": "Vyžadovat SSO pro všechny uživatele a resetovat všechna uložená hesla. Uživatelé s povolenou možností 'Vyloučit z vynuceného SSO' si zachovají přístup pomocí hesla jako záložní možnost.",
 	"forceSSOLoginHelpText2": "Ujistěte se, že vaše SSO funguje nebo že máte záložní účet před povolením této možnosti.",
+	"ssoAutoLogin": "Automaticky přesměrovat na poskytovatele identity",
+	"ssoAutoLoginHelpText": "Když někdo otevře aplikaci bez přihlášení, bude přesměrován přímo k poskytovateli identity. Přihlašovací formulář zůstává dostupný na adrese /login.",
 	"enableSpInitiatedSlo": "Povolit jednotné odhlášení iniciované poskytovatelem služby",
 	"enableSpInitiatedSloHelpText": "Při odhlášení ukončit také relaci u poskytovatele identity.",
 	"mappingSuggested": "Navrhované mapování",

@@ -2366,6 +2366,8 @@
 	"forceSSOLogin": "Vynútiť prihlásenie SSO",
 	"forceSSOLoginHelpText": "Vyžadovať jednotné prihlásenie pre všetkých používateľov a obnoviť všetky uložené heslá. Používatelia so zapnutou možnosťou „Vylúčiť z vynúteného jednotného prihlásenia“ si zachovajú záložný prístup na základe hesla.",
 	"forceSSOLoginHelpText2": "Pred povolením tejto možnosti sa uistite, že vaše jednotné prihlásenie je funkčné alebo že máte záložný účet.",
+	"ssoAutoLogin": "Automaticky presmerovať na poskytovateľa identity",
+	"ssoAutoLoginHelpText": "Keď niekto otvorí aplikáciu bez prihlásenia, je presmerovaný priamo k poskytovateľovi identity. Prihlasovací formulár zostáva dostupný na adrese /login.",
 	"enableSpInitiatedSlo": "Povoliť odhlásenie (SP-initiated Single Logout)",
 	"enableSpInitiatedSloHelpText": "Pri odhlásení sa ukončí aj relácia u poskytovateľa identity (IdP).",
 	"lastOccurrenceStatus": "Stav posledného výskytu",
