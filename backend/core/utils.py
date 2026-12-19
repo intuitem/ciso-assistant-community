@@ -2535,7 +2535,13 @@ def ensure_audit_assignment(audit):
         return None
     # add, not set: never remove an author the audit already had.
     audit.authors.add(*actors)
-    return assign_audit_to(audit, actors)
+    assignment = assign_audit_to(audit, actors)
+    if assignment is not None:
+        # Nobody held any of them: an audit split in several assignments gets its
+        # holders on each, or the requirements of the others stay out of reach.
+        for other in audit.requirement_assignments.exclude(pk=assignment.pk):
+            other.actor.set(actors)
+    return assignment
 
 
 def escape_excel_formula(value):

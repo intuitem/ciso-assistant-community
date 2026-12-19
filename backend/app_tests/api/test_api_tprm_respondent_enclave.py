@@ -345,7 +345,8 @@ class TestAnswersLeaveByCloning:
         audit = assessment.compliance_assessment
         answered = audit.requirement_assessments.get()
         answered.result = "compliant"
-        answered.save(update_fields=["result"])
+        answered.respondent_alignment = "yes"
+        answered.save(update_fields=["result", "respondent_alignment"])
         proof = Evidence.objects.create(name="Vendor proof", folder=audit.folder)
         answered.evidences.add(proof)
 
@@ -373,6 +374,8 @@ class TestAnswersLeaveByCloning:
         assert clone.folder == domain
         copied = clone.requirement_assessments.get()
         assert copied.result == "compliant"
+        # With what the third party answered, not only the result drawn from it.
+        assert copied.respondent_alignment == "yes"
         # Evidence is linked, not copied: it stays in the workspace.
         assert list(copied.evidences.all()) == [proof]
         # An internal audit: nobody from the third party is on it or can open it.
@@ -425,6 +428,27 @@ class TestAssignmentsNobodyHolds:
         assert response.json() == {"started": 0, "warning": ["noAssigneeToNotify"]}
         assignment.refresh_from_db()
         assert assignment.status == RequirementAssignment.Status.SUBMITTED
+
+    def test_representatives_are_put_back_on_every_assignment_nobody_holds(self, setup):
+        from core.utils import ensure_audit_assignment
+
+        _, _, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        first = audit.requirement_assignments.get()
+        second = RequirementAssignment.objects.create(
+            compliance_assessment=audit,
+            folder=audit.folder,
+            status=RequirementAssignment.Status.SUBMITTED,
+        )
+        first.actor.clear()
+
+        ensure_audit_assignment(audit)
+
+        # An audit split in several assignments: each gets its holders back.
+        assert list(first.actor.all()) == [vendor.actor]
+        assert list(second.actor.all()) == [vendor.actor]
+        second.refresh_from_db()
+        assert second.status == RequirementAssignment.Status.SUBMITTED
 
     def test_representatives_are_put_back_on_an_assignment_nobody_holds(self, setup):
         from core.utils import ensure_audit_assignment

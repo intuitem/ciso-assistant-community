@@ -58,7 +58,9 @@ def move_audit_into_workspace(audit, enclave):
     # Enclave audits carry no perimeter: drop the one it had in its domain, which
     # would otherwise pull the audit back there on its next save.
     audit.perimeter = None
-    audit.save()
+    # Only what the move changes: a whole-row save would write back whatever else
+    # this instance read, over an edit made since.
+    audit.save(update_fields=["folder", "perimeter", "updated_at"])
     RequirementAssessment.objects.filter(compliance_assessment=audit).update(
         folder=enclave
     )
