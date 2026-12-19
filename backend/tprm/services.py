@@ -92,7 +92,9 @@ def unlink_audit_outside_workspace(entity_assessment) -> None:
     """Unlink the audit of `entity_assessment`, which left its third-party workspace.
 
     Always a user's decision, never a side effect: the audit and its answers stay
-    where they are, and only an explicit link brings it back."""
+    where they are, and only an explicit link brings it back. Third parties come
+    off it: they cannot open it, so nothing may be started for them or sent to
+    them once the link no longer says whose questionnaire it was."""
     audit = entity_assessment.compliance_assessment
     logger.info(
         "Audit unlinked from its entity assessment",
@@ -100,6 +102,16 @@ def unlink_audit_outside_workspace(entity_assessment) -> None:
         audit=str(audit.pk),
         folder=str(audit.folder_id),
     )
+    audit.authors.remove(*audit.authors.filter(user__is_third_party=True))
+    for assignment in audit.requirement_assignments.all():
+        assignment.actor.remove(*assignment.actor.filter(user__is_third_party=True))
+        if (
+            assignment.status == RequirementAssignment.Status.DRAFT
+            and not assignment.actor.exists()
+        ):
+            # Wiring that points at nobody: without it the audit reads as
+            # unassigned, which is what it is.
+            assignment.delete()
     entity_assessment.compliance_assessment = None
     entity_assessment.save(update_fields=["compliance_assessment"])
 

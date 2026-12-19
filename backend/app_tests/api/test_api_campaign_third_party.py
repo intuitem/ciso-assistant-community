@@ -123,3 +123,31 @@ def test_a_questionnaire_moved_out_of_its_workspace_is_not_started(setup, monkey
     monkeypatch.setattr(tasks, "notify_audit_assignees", notified.append)
     tasks.notify_campaign_assignees.call_local(str(campaign.id))
     assert notified == []
+
+
+def test_an_unlinked_questionnaire_reaches_no_third_party(setup, monkeypatch):
+    from core import tasks
+    from core.models import ComplianceAssessment
+
+    campaign = launch(setup)
+    assessment = EntityAssessment.objects.get(entity=setup["entity"])
+    audit = assessment.compliance_assessment
+    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
+    unlinked = setup["admin"].patch(
+        f"/api/entity-assessments/{assessment.id}/", {"unlink_audit": True}, "json"
+    )
+    assert unlinked.status_code == 200, unlinked.data
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    # Still the campaign's audit, no longer anybody's questionnaire: reported as
+    # unassigned, and the representative hears nothing about it.
+    assert started.status_code == 200, started.data
+    assert started.json()["started"] == 0
+    assert started.json()["unassigned"] == [audit.name]
+    mailed = []
+    monkeypatch.setattr(
+        User, "mailing", lambda self, **kwargs: mailed.append(self.email)
+    )
+    tasks.notify_campaign_assignees.call_local(str(campaign.id))
+    assert mailed == []

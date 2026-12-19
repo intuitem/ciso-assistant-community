@@ -1749,7 +1749,7 @@
 	"campaignAuditsOutsideThirdPartyWorkspace": "{count} questionnaire(s) not started: they have left their third-party workspace.",
 	"entityAssessmentEntityLockedByAudit": "The entity cannot be changed while an audit is linked: the audit sits in that entity's third-party workspace.",
 	"unlinkAudit": "Unlink this audit",
-	"unlinkAuditHelpText": "The audit and its answers stay where they are. Once saved, this assessment can create an audit or link one again.",
+	"unlinkAuditHelpText": "The audit and its answers stay where they are, and the third party's contacts are taken off it. Once saved, this assessment can create an audit or link one again.",
 	"unlinkAuditOnlyOutsideThirdPartyWorkspace": "Only an audit that has left its third-party workspace can be unlinked.",
 	"respondentRoleOnlyInThirdPartyWorkspace": "The third-party respondent role can only be assigned in a third-party workspace.",
 	"questionnaire": "Questionnaire",

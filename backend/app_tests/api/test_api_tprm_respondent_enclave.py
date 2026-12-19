@@ -339,15 +339,46 @@ class TestUnlinkIsExplicit:
         assessment.refresh_from_db()
         assert assessment.compliance_assessment_id == audit_id
 
-    def test_unlinked_audit_can_be_linked_again(self, setup):
+    def test_unlink_takes_the_third_party_off_the_audit(self, setup):
+        domain, client, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        # As created: the contact is an author and holds a draft assignment.
+        assert audit.authors.filter(user=vendor).exists()
+        assert audit.requirement_assignments.filter(actor__user=vendor).exists()
+        _move_out(assessment, domain)
+
+        response = client.patch(
+            f"/api/entity-assessments/{assessment.id}/",
+            {"unlink_audit": True},
+            format="json",
+        )
+
+        # Once unlinked, nothing says whose questionnaire it was: the contact,
+        # who cannot open it, must not be left on it to be emailed later.
+        assert response.status_code == 200, response.content
+        assert not audit.authors.filter(user__is_third_party=True).exists()
+        assert not audit.requirement_assignments.exists()
+        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
+        assert response.json() == {"started": 0, "warning": ["noAssigneeToNotify"]}
+
+    @pytest.mark.parametrize("started", [False, True])
+    def test_unlinked_audit_can_be_linked_again(self, setup, started):
         domain, client, vendor, assessment = setup
         audit_id = assessment.compliance_assessment_id
+        assignments = RequirementAssignment.objects.filter(
+            compliance_assessment=audit_id
+        )
+        if started:
+            assignments.update(status=RequirementAssignment.Status.IN_PROGRESS)
         _move_out(assessment, domain)
         client.patch(
             f"/api/entity-assessments/{assessment.id}/",
             {"unlink_audit": True},
             format="json",
         )
+        # Work under way is kept, without the contact; a draft is only wiring.
+        assert assignments.count() == (1 if started else 0)
+        assert not assignments.filter(actor__user=vendor).exists()
 
         response = client.patch(
             f"/api/entity-assessments/{assessment.id}/",
@@ -365,6 +396,9 @@ class TestUnlinkIsExplicit:
         # respondent's rights stop at the workspace.
         assignment = RequirementAssignment.objects.get(compliance_assessment=audit_id)
         assert assignment.folder == workspace
+        assert list(assignment.actor.all()) == [vendor.actor]
+        if started:
+            assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
         assert (
             _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
             == 200

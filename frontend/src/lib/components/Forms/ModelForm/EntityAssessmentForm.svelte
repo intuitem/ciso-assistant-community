@@ -163,6 +163,7 @@
 		</aside>
 		<Checkbox
 			{form}
+			id="unlink_audit"
 			field="unlink_audit"
 			label={m.unlinkAudit()}
 			helpText={m.unlinkAuditHelpText()}
