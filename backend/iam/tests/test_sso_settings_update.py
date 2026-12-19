@@ -50,6 +50,28 @@ def test_update_omitting_flags_keeps_stored_values():
 
 
 @pytest.mark.django_db
+def test_update_response_reports_the_saved_values():
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.SSO,
+        defaults={
+            "value": {
+                "slo_enabled": True,
+                "auto_login": False,
+                "settings": {"advanced": {}},
+            }
+        },
+    )
+    serializer = SSOSettingsWriteSerializer(
+        SSOSettings.objects.get(), data={"auto_login": True}
+    )
+    assert serializer.is_valid(), serializer.errors
+    serializer.save()
+
+    assert serializer.data["auto_login"] is True
+    assert serializer.data["slo_enabled"] is True
+
+
+@pytest.mark.django_db
 def test_forcing_sso_keeps_auth_hash_of_already_unusable_passwords():
     # allauth's OIDC provider revokes OAuth tokens when this hash changes
     from django.contrib.auth.hashers import make_password

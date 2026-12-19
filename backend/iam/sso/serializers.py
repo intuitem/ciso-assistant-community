@@ -453,4 +453,6 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
 
         settings_object.value = validated_data
         settings_object.save()
-        return instance
+        # `instance` was built from the value as stored before this save, and
+        # would make the response report the previous settings.
+        return SSOSettings.objects.get()
