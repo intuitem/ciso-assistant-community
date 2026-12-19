@@ -17,7 +17,7 @@ The page is gated by the `control_plan` feature flag, **default on** — so it s
 The body is a grid:
 
 - **Columns** — time periods, **Weekly**, **Monthly** (default), **Quarterly** or **Semiannual**, from the **Granularity** filter. Quarters and halves are labelled `Q1`…`Q4` and `H1`/`H2`. The **Current period** is highlighted.
-- **Rows** — task definitions (one row per recurring task definition), with columns you can show, hide and reorder from **Columns**: reference ID, name, frequency, next occurrence, assigned to, applied control and domain. Click a column header to sort on it; drag the edge of the task columns to resize them.
+- **Rows** — task definitions (one row per recurring task definition), with columns you can show, hide and reorder from **Columns**: reference ID, name, frequency, next occurrence, assigned to, applied control and domain. Click a column header to sort on it. Drag the right edge of a column to resize it, the edge between the last column and the calendar included: the other columns keep their width and the task columns grow or shrink with it (at their widest or narrowest, the name column gives or takes the difference). Double-click the edge to give the column back its initial width.
 - **Cells** — one per occurrence, colour-coded by status:
 
 | Status | Cell colour |
@@ -42,7 +42,7 @@ Without a chosen period, the page follows today: **Rolling** shows a little of t
 - **Outstanding** — keep only the tasks that need action now: an overdue occurrence, or one still open in the current period. Its badge counts them.
 - **Compact view** — narrower rows and periods, to fit dozens of task definitions on screen.
 
-Columns, sort, grouping and compact view are remembered in your browser.
+Columns, their widths, sort, grouping and compact view are remembered in your browser. **Columns** › **Reset to default** brings back the initial columns, order and widths.
 
 ## Filters
 

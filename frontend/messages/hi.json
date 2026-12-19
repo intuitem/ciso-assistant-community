@@ -343,6 +343,18 @@
 	"october": "अक्टूबर",
 	"november": "नवंबर",
 	"december": "दिसंबर",
+	"januaryShort": "जन",
+	"februaryShort": "फ़र",
+	"marchShort": "मार्च",
+	"aprilShort": "अप्रैल",
+	"mayShort": "मई",
+	"juneShort": "जून",
+	"julyShort": "जुल",
+	"augustShort": "अग",
+	"septemberShort": "सित",
+	"octoberShort": "अक्टू",
+	"novemberShort": "नव",
+	"decemberShort": "दिस",
 	"errorsFound": "{s} त्रुटियाँ मिलीं",
 	"warningsFound": "{s} चेतावनियाँ मिलीं",
 	"infosFound": "{s} सूचनाएँ मिलीं",
@@ -1109,6 +1121,8 @@
 	"clamp": "क्लैम्प",
 	"clampDescription": "परिभाषित सीमाओं के भीतर मान को प्रतिबंधित करें",
 	"reset": "रीसेट",
+	"noRecurrentTasksFound": "कोई आवर्ती कार्य नहीं मिला",
+	"granularity": "विस्तार स्तर",
 	"resetDescription": "ऑडिट स्कोर रीसेट करें",
 	"ruleOfThree": "तीन का नियम",
 	"ruleOfThreeDescription": "नए सीमाओं के बीच स्कोर को स्केल करने के लिए तीन का नियम लागू करें",
@@ -1179,6 +1193,7 @@
 	"cascadeAffectedHint": "नीचे दिए गए आइटम सिस्टम में बने रहेंगे लेकिन इस वस्तु से उनके लिंक हटा दिए जाएंगे।",
 	"libraryFilteringLabels": "लाइब्रेरी लेबल",
 	"campaignsDescription": "ऑडिट अभियानों का प्रबंधन",
+	"controlPlanDescription": "समय अवधियों में आवर्ती कार्यों के पूरा होने का समेकित दृश्य",
 	"appliedControlsPlaceholder": "लागू नियंत्रण चुनें...",
 	"assignmentSettings": "असाइनमेंट सेटिंग्स",
 	"allowAssignmentsToEntities": "इकाइयों को असाइनमेंट की अनुमति दें",
@@ -1585,6 +1600,7 @@
 	"errorDisablingMFA": "इस उपयोगकर्ता के लिए MFA अक्षम नहीं किया जा सका",
 	"userHasNoMFAEnabled": "इस उपयोगकर्ता के पास MFA सक्षम नहीं है",
 	"requirementWeight": "भार",
+	"sortBy": "इसके अनुसार क्रमबद्ध करें",
 	"scim": "SCIM",
 	"scimDescription": "SCIM 2.0 प्रावधान कॉन्फ़िगर करें। अपने पहचान प्रदाता को नीचे दिए गए एंडपॉइंट पर इंगित करें और यहाँ उत्पन्न बियरर टोकन से प्रमाणित करें।",
 	"scimEndpointUrl": "SCIM एंडपॉइंट URL",
@@ -1716,6 +1732,7 @@
 	"approvedBy": "स्वीकृतकर्ता",
 	"implementationGroups": "कार्यान्वयन समूह",
 	"overdue": "अतिदेय",
+	"compactView": "संक्षिप्त दृश्य",
 	"customFields": "कस्टम फ़ील्ड",
 	"customField": "कस्टम फ़ील्ड",
 	"fieldType": "फ़ील्ड प्रकार",
@@ -1888,6 +1905,7 @@
 	"frequency": "आवृत्ति",
 	"pending": "लंबित",
 	"completed": "पूर्ण",
+	"cancelled": "रद्द",
 	"taskNode": "कार्य का आवर्तन",
 	"taskNodes": "कार्यों के आवर्तन",
 	"nextOccurrence": "अगला आवर्तन",
@@ -2015,6 +2033,7 @@
 	"executiveSummary": "कार्यकारी सारांश",
 	"lossThresholdLabel": "हानि सीमा",
 	"errorLoadingData": "डेटा लोड करने में त्रुटि",
+	"showHideColumns": "कॉलम दिखाएँ/छिपाएँ",
 	"showAll": "सभी दिखाएँ",
 	"required": "आवश्यक",
 	"backToStudy": "अध्ययन पर वापस जाएँ",
@@ -2053,8 +2072,28 @@
 	"vulnerability": "भेद्यता",
 	"sla": "SLA",
 	"tasksReview": "नियंत्रण योजना",
+	"startPeriod": "आरंभ अवधि",
+	"endPeriod": "अंतिम अवधि",
 	"monthly": "मासिक",
 	"weekly": "साप्ताहिक",
+	"quarterly": "त्रैमासिक",
+	"semiannual": "अर्धवार्षिक",
+	"controlPlanRolling": "रोलिंग",
+	"controlPlanThisYear": "इस वर्ष",
+	"controlPlanLastYear": "पिछला वर्ष",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "वर्तमान अवधि",
+	"controlPlanOutstanding": "कार्रवाई आवश्यक",
+	"controlPlanNothingOutstanding": "कोई कार्रवाई आवश्यक नहीं",
+	"controlPlanGroupBy": "इसके अनुसार समूहित करें",
+	"controlPlanNoGrouping": "कोई समूहीकरण नहीं",
+	"controlPlanColumns": "कॉलम",
+	"controlPlanResizeColumn": "कॉलम {column} का आकार बदलने के लिए खींचें, रीसेट करने के लिए डबल-क्लिक करें",
+	"controlPlanIncludeSubdomains": "उप-डोमेन शामिल करें",
+	"aggregatedStatus": "स्थिति",
+	"allStatuses": "सभी स्थितियाँ",
+	"allActors": "सभी अभिनेता",
 	"count": "संख्या",
 	"lastRefresh": "अंतिम रीफ़्रेश",
 	"rawValue": "मान",
@@ -2103,6 +2142,7 @@
 	"triggerDisabled": "अक्षम",
 	"insertReference": "संदर्भ सम्मिलित करें",
 	"datasetNameInvalid": "किसी अक्षर या _ से शुरू करें, और previous, metrics, now तथा today से बचें",
+	"previewPeriod": "अवधि",
 	"tidyUp": "व्यवस्थित करें",
 	"lbListLibraryBuilder": "लाइब्रेरी बिल्डर",
 	"rank": "रैंक",
@@ -2264,5 +2304,41 @@
 	"onlyTheReviewerCanDoThis": "केवल समीक्षक ही यह चरण पूरा कर सकता है",
 	"commitmentChangedMeanwhile": "इस बीच यह प्रतिबद्धता बदल गई है: इसकी वर्तमान स्थिति देखने के लिए पेज फिर से लोड करें",
 	"actionPlanProgress": "कार्रवाई योजना की प्रगति",
-	"actionPlanProgressHint": "इस कार्रवाई योजना के नियंत्रणों की औसत प्रगति।"
+	"actionPlanProgressHint": "इस कार्रवाई योजना के नियंत्रणों की औसत प्रगति।",
+	"domainTreeListView": "सूची",
+	"domainTreeTreeView": "ट्री",
+	"domainTreeObjects": "ऑब्जेक्ट",
+	"domainTreeObjectsBelow": "+{count} नीचे",
+	"domainTreeNoAccess": "आपके पास इस डोमेन की पहुँच नहीं है। इसे इसके नीचे के डोमेन का स्थान दिखाने के लिए प्रदर्शित किया गया है।",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "नीचे {count} डोमेन",
+				"countPlural=other": "नीचे {count} डोमेन"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} डोमेन",
+				"countPlural=other": "{count} डोमेन"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{total} में से {count} डोमेन मेल खाता है",
+				"countPlural=other": "{total} में से {count} डोमेन मेल खाते हैं"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "उप-डोमेन शामिल करें"
 }
