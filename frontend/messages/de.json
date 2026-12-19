@@ -7837,6 +7837,7 @@
 	"controlPlanGroupBy": "Gruppieren nach",
 	"controlPlanNoGrouping": "Keine Gruppierung",
 	"controlPlanColumns": "Spalten",
+	"controlPlanResizeColumn": "Ziehen, um die Größe der Spalte {column} zu ändern, Doppelklick zum Zurücksetzen",
 	"onlyStatusesCounted": "Nur Audits mit Status {statuses} werden gezählt.",
 	"triggerRunInline": "Sofort ausführen",
 	"roleAssignment": "Rollenzuweisung",

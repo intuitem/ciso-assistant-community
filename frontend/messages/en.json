@@ -5213,7 +5213,7 @@
 	"controlPlanGroupBy": "Group by",
 	"controlPlanNoGrouping": "No grouping",
 	"controlPlanColumns": "Columns",
-	"controlPlanResizeTaskPane": "Drag to resize the task columns, double-click to reset",
+	"controlPlanResizeColumn": "Drag to resize the {column} column, double-click to reset it",
 	"controlPlanIncludeSubdomains": "Include sub-domains",
 	"aggregatedStatus": "Status",
 	"allStatuses": "All statuses",
