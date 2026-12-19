@@ -2425,5 +2425,30 @@
 	"commitmentChangedMeanwhile": "Komitmen ini telah berubah sementara itu: muat ulang untuk melihat statusnya saat ini",
 	"actionPlanProgress": "Kemajuan rencana tindakan",
 	"actionPlanProgressHint": "Rata-rata kemajuan kontrol dalam rencana tindakan ini.",
-	"addEbiosRMStudy": "Tambahkan studi EBIOS RM"
+	"addEbiosRMStudy": "Tambahkan studi EBIOS RM",
+	"domainTreeListView": "Daftar",
+	"domainTreeTreeView": "Pohon",
+	"domainTreeObjects": "Objek",
+	"domainTreeObjectsBelow": "+{count} di bawahnya",
+	"domainTreeNoAccess": "Anda tidak memiliki akses ke domain ini. Domain ini ditampilkan untuk menunjukkan posisi domain di bawahnya.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} domain di bawahnya"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} domain"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} dari {total} domain cocok",
+	"domainDetailIncludeSubdomains": "Sertakan subdomain"
 }

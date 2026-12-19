@@ -6780,5 +6780,44 @@
 	"briefingDeltaSince": "{delta} od {date}",
 	"briefingNoChangeSince": "Beze změny od {date}",
 	"briefingOfAssessedRequirements": "z {total} posouzených požadavků",
-	"briefingPartialCount": "{count} částečně"
+	"briefingPartialCount": "{count} částečně",
+	"domainTreeListView": "Seznam",
+	"domainTreeTreeView": "Strom",
+	"domainTreeObjects": "Objekty",
+	"domainTreeObjectsBelow": "+{count} níže",
+	"domainTreeNoAccess": "K této doméně nemáte přístup. Je zobrazena kvůli umístění domén pod ní.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména níže",
+				"countPlural=few": "{count} domény níže",
+				"countPlural=other": "{count} domén níže"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména",
+				"countPlural=few": "{count} domény",
+				"countPlural=other": "{count} domén"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odpovídá {count} z {total} domén",
+				"countPlural=few": "Odpovídají {count} z {total} domén",
+				"countPlural=other": "Odpovídá {count} z {total} domén"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Zahrnout subdomény"
 }

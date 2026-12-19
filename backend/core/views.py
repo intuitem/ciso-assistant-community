@@ -969,6 +969,17 @@ class GenericFilterSet(df.FilterSet):
 
     id = UUIDInFilter(field_name="id", lookup_expr="in")
     genericcollection = UUIDInFilter(method="filter_genericcollection")
+    # What lives in the domains asked for or anywhere below them. Its own parameter,
+    # so it combines with the `folder` filter, which keeps matching one domain exactly.
+    # Only domains the requester can view: a hidden one is rejected like an unknown
+    # one, so the filter never confirms what sits below it. A lambda because the
+    # helper is defined further down this module.
+    folder_subtree = df.ModelMultipleChoiceFilter(
+        queryset=lambda request: request_viewable_folders(request),
+        method="filter_folder_subtree",
+    )
+    # The filter whose field says where a row lives.
+    SUBTREE_FILTER = "folder"
 
     # Range lookups every date column gets, so listing a date in filterset_fields is
     # enough to make it filterable from the table UI. On a DateTimeField the `date`
@@ -1008,6 +1019,25 @@ class GenericFilterSet(df.FilterSet):
                 continue
             fields[name] = list(dict.fromkeys([*fields.get(name, []), *extra]))
         return fields
+
+    @classmethod
+    def get_filters(cls):
+        filters = super().get_filters()
+        # A list without a domain filter has no subtree to offer.
+        if cls.SUBTREE_FILTER not in filters:
+            filters.pop("folder_subtree", None)
+        return filters
+
+    def filter_folder_subtree(self, queryset, name, value):
+        folder_ids = [folder.pk for folder in value]
+        if not folder_ids:
+            return queryset
+        field_name = self.filters[self.SUBTREE_FILTER].field_name
+        # One subquery on the folder closure table, whatever the size of the tree.
+        subtree = Folder.objects.filter(
+            Q(id__in=folder_ids) | Q(ancestors__in=folder_ids)
+        ).values("id")
+        return queryset.filter(**{f"{field_name}__in": subtree})
 
     def filter_genericcollection(self, queryset, name, value):
         allowed = next(
@@ -10736,6 +10766,8 @@ class RoleAssignmentViewSet(BaseModelViewSet):
 
 class FolderFilter(GenericFilterSet):
     parent_folder = df.ModelMultipleChoiceFilter(queryset=Folder.objects.all())
+    # folder_subtree: every domain below the ones asked for, not only their children.
+    SUBTREE_FILTER = "parent_folder"
     # ref_id is unique across folders: an exact lookup returns one folder at most.
     # Not stripped here: filter_by_ref_id trims exactly as the unique index does.
     ref_id = df.CharFilter(method="filter_ref_id", strip=False)
@@ -11370,7 +11402,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             "1",
             "yes",
         ]
-        content_counts = folder_direct_content_counts() if with_counts else None
+        content_counts = (
+            folder_direct_content_counts(request.user) if with_counts else None
+        )
 
         # Ancestors, so viewable folders aren't orphaned, but none above an enclave.
         # In memory: against the DB this cost one query per folder per level.

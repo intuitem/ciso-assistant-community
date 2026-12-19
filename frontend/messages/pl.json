@@ -7007,5 +7007,47 @@
 	"briefingDeltaSince": "{delta} od {date}",
 	"briefingNoChangeSince": "Bez zmian od {date}",
 	"briefingOfAssessedRequirements": "z {total} ocenionych wymagań",
-	"briefingPartialCount": "{count} częściowo"
+	"briefingPartialCount": "{count} częściowo",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Drzewo",
+	"domainTreeObjects": "Obiekty",
+	"domainTreeObjectsBelow": "+{count} poniżej",
+	"domainTreeNoAccess": "Brak dostępu do tej domeny. Jest wyświetlana, aby pokazać położenie domen poniżej.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena poniżej",
+				"countPlural=few": "{count} domeny poniżej",
+				"countPlural=many": "{count} domen poniżej",
+				"countPlural=other": "{count} domeny poniżej"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena",
+				"countPlural=few": "{count} domeny",
+				"countPlural=many": "{count} domen",
+				"countPlural=other": "{count} domeny"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Pasuje {count} z {total} domen",
+				"countPlural=few": "Pasują {count} z {total} domen",
+				"countPlural=many": "Pasuje {count} z {total} domen",
+				"countPlural=other": "Pasuje {count} z {total} domen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny"
 }

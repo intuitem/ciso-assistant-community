@@ -2274,5 +2274,41 @@
 	"onlyTheReviewerCanDoThis": "صرف جائزہ لینے والا یہ قدم اٹھا سکتا ہے",
 	"commitmentChangedMeanwhile": "اس دوران یہ عہد تبدیل ہو گیا ہے: اس کی موجودہ حالت دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں",
 	"actionPlanProgress": "عمل کے منصوبے کی پیش رفت",
-	"actionPlanProgressHint": "اس عمل کے منصوبے کے کنٹرولز کی اوسط پیش رفت۔"
+	"actionPlanProgressHint": "اس عمل کے منصوبے کے کنٹرولز کی اوسط پیش رفت۔",
+	"domainTreeListView": "فہرست",
+	"domainTreeTreeView": "درخت",
+	"domainTreeObjects": "اشیاء",
+	"domainTreeObjectsBelow": "+{count} نیچے",
+	"domainTreeNoAccess": "آپ کو اس ڈومین تک رسائی حاصل نہیں ہے۔ اسے اس کے نیچے موجود ڈومینز کی جگہ دکھانے کے لیے دکھایا گیا ہے۔",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "نیچے {count} ڈومین",
+				"countPlural=other": "نیچے {count} ڈومینز"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} ڈومین",
+				"countPlural=other": "{count} ڈومینز"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{total} میں سے {count} ڈومین مماثل ہے",
+				"countPlural=other": "{total} میں سے {count} ڈومینز مماثل ہیں"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں"
 }

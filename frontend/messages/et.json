@@ -4996,5 +4996,32 @@
 	"briefingOfAssessedRequirements": "{total} hinnatud nõudest",
 	"briefingPartialCount": "{count} osaliselt",
 	"onlyTheReviewerCanDoThis": "Selle sammu saab teha ainult ülevaataja",
-	"commitmentChangedMeanwhile": "See kohustus on vahepeal muutunud: laadige leht uuesti, et näha selle praegust olekut"
+	"commitmentChangedMeanwhile": "See kohustus on vahepeal muutunud: laadige leht uuesti, et näha selle praegust olekut",
+	"domainTreeListView": "Loend",
+	"domainTreeTreeView": "Puu",
+	"domainTreeObjects": "Objektid",
+	"domainTreeObjectsBelow": "+{count} allpool",
+	"domainTreeNoAccess": "Sellele valdkonnale puudub juurdepääs. See on kuvatud, et näidata selle all olevate valdkondade asukohta.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} valdkond allpool",
+				"countPlural=other": "{count} valdkonda allpool"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} valdkond",
+				"countPlural=other": "{count} valdkonda"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} valdkonnast vastab {count}",
+	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid"
 }

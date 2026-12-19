@@ -325,6 +325,9 @@ test('third-party representative can fill their assigned audit', async ({
 
 	await test.step('third party respondent can export their questionnaire once submitted', async () => {
 		await expect(page.getByTestId('respondent-export-button')).toHaveCount(0);
+		// After the reload above, the task link can be followed as a full page load. The
+		// button is server-rendered: wait for hydration, or the click opens no dialog.
+		await page.locator('body[data-hydrated="true"]').waitFor();
 		await page.getByTestId('submit-for-review-button').click();
 		await page.getByTestId('submit-assignment-confirm').click();
 		await expect(page.getByTestId('respondent-export-button')).toBeVisible();

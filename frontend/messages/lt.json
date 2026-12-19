@@ -4766,5 +4766,36 @@
 	"briefingOfAssessedRequirements": "iš {total} įvertintų reikalavimų",
 	"briefingPartialCount": "{count} iš dalies",
 	"onlyTheReviewerCanDoThis": "Šį veiksmą gali atlikti tik peržiūrėtojas",
-	"commitmentChangedMeanwhile": "Šis įsipareigojimas per tą laiką pasikeitė: įkelkite puslapį iš naujo, kad pamatytumėte dabartinę būseną"
+	"commitmentChangedMeanwhile": "Šis įsipareigojimas per tą laiką pasikeitė: įkelkite puslapį iš naujo, kad pamatytumėte dabartinę būseną",
+	"domainTreeListView": "Sąrašas",
+	"domainTreeTreeView": "Medis",
+	"domainTreeObjects": "Objektai",
+	"domainTreeObjectsBelow": "+{count} žemiau",
+	"domainTreeNoAccess": "Neturite prieigos prie šios srities. Ji rodoma, kad būtų matyti, kur yra žemiau esančios sritys.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} sritis žemiau",
+				"countPlural=few": "{count} sritys žemiau",
+				"countPlural=many": "{count} srities žemiau",
+				"countPlural=other": "{count} sričių žemiau"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} sritis",
+				"countPlural=few": "{count} sritys",
+				"countPlural=many": "{count} srities",
+				"countPlural=other": "{count} sričių"
+			}
+		}
+	],
+	"domainTreeMatchCount": "Atitinka {count} iš {total} sričių",
+	"domainDetailIncludeSubdomains": "Įtraukti posričius"
 }
