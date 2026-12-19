@@ -4353,6 +4353,17 @@ class CampaignWriteSerializer(BaseModelSerializer):
             )
         return value
 
+    def validate_perimeters(self, value):
+        """An internal campaign creates its audits in the folder of each perimeter,
+        and an audit only gets into a third-party workspace through an entity
+        assessment."""
+        if any(
+            perimeter.folder.content_type == Folder.ContentType.ENCLAVE
+            for perimeter in value
+        ):
+            raise serializers.ValidationError("auditCannotEnterThirdPartyWorkspace")
+        return value
+
     class Meta:
         model = Campaign
         fields = "__all__"

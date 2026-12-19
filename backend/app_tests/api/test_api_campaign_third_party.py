@@ -179,3 +179,33 @@ def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
     # An assignment nobody holds is no better than none: reported either way.
     assert started.json()["unassigned"] == [audit.name]
     assert unassigned_on_dashboard() == 1
+
+
+def test_an_internal_campaign_cannot_put_an_audit_in_a_workspace(setup):
+    from core.models import ComplianceAssessment, Perimeter
+
+    launch(setup)
+    workspace = EntityAssessment.objects.get(
+        entity=setup["entity"]
+    ).compliance_assessment.folder
+    assert workspace.content_type == Folder.ContentType.ENCLAVE
+    perimeter = Perimeter.objects.create(name="In the workspace", folder=workspace)
+
+    # An internal campaign creates its audits in the folder of each perimeter:
+    # that would be an audit in the workspace with no entity assessment.
+    response = setup["admin"].post(
+        "/api/campaigns/",
+        {
+            "name": "Internal round",
+            "folder": str(setup["domain"].id),
+            "kind": "internal",
+            "frameworks": [str(setup["framework"].id)],
+            "perimeters": [str(perimeter.id)],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400, response.data
+    assert "auditCannotEnterThirdPartyWorkspace" in str(response.json())
+    assert not Campaign.objects.filter(name="Internal round").exists()
+    assert ComplianceAssessment.objects.filter(folder=workspace).count() == 1
