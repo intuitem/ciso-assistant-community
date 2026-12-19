@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import HttpRequest, HttpResponseRedirect, HttpResponse
 from django.http.response import Http404
 from django.urls import reverse
@@ -385,16 +386,22 @@ class GenerateSAMLKeyView(SAMLViewMixin, APIView):
 
         cert_pem = cert.public_bytes(serialization.Encoding.PEM)
 
-        provider = self.get_provider(organization_slug)
-        # Retrieves the 'advanced' dictionary, or creates it if it doesn't exist
-        advanced_settings = provider.app.settings.get("advanced", {})
-        advanced_settings["private_key"] = private_key_pem.decode("utf-8")
-        advanced_settings["x509cert"] = cert_pem.decode("utf-8")
+        # 404 unless the provider exists.
+        self.get_provider(organization_slug)
 
-        # Re-injects the dict into the application configuration
-        sso_settings = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO)
-        sso_settings.value["settings"]["advanced"] = advanced_settings
-        sso_settings.save()
+        # Locked like the settings update (SSOSettingsWriteSerializer.update): both
+        # save the whole value, so neither may slip between the other's read and
+        # save.
+        with transaction.atomic():
+            sso_settings = GlobalSettings.objects.select_for_update().get(
+                name=GlobalSettings.Names.SSO
+            )
+            advanced_settings = sso_settings.value["settings"].setdefault(
+                "advanced", {}
+            )
+            advanced_settings["private_key"] = private_key_pem.decode("utf-8")
+            advanced_settings["x509cert"] = cert_pem.decode("utf-8")
+            sso_settings.save()
 
         return Response(
             {
