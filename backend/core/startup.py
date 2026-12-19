@@ -819,6 +819,10 @@ ANALYST_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -1375,6 +1379,10 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -2019,6 +2027,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",

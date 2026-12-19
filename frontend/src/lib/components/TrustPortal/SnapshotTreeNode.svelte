@@ -27,14 +27,14 @@
 </script>
 
 <div
-	class="flex items-center gap-2 border-b border-surface-100-900 py-1.5 text-sm"
-	style="padding-left: {depth * 1.5}rem"
+	class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-surface-100-900 py-1.5 text-sm"
+	style="padding-left: calc({depth} * min(1.5rem, 3vw))"
 >
 	{#if hasChildren}
 		<button
 			type="button"
 			onclick={() => onToggle(path)}
-			class="w-4 shrink-0 text-surface-400 hover:text-surface-700"
+			class="w-4 shrink-0 text-surface-600-400 hover:text-surface-900-100"
 			aria-label={open ? m.collapse() : m.expand()}
 		>
 			<i class="fa-solid {open ? 'fa-chevron-down' : 'fa-chevron-right'} text-xs"></i>
@@ -43,22 +43,26 @@
 		<span class="w-4 shrink-0"></span>
 	{/if}
 	{#if node.ref_id}
-		<span class="shrink-0 font-mono text-xs text-surface-500">{node.ref_id}</span>
+		<span class="shrink-0 font-mono text-xs text-surface-600-400">{node.ref_id}</span>
 	{/if}
 	<span
-		class="grow {assessable ? 'text-surface-700-300' : 'font-semibold text-surface-800-200'}"
+		class="min-w-0 grow basis-40 break-words {assessable
+			? 'text-surface-700-300'
+			: 'font-semibold text-surface-800-200'}"
 		title={node.description || undefined}>{node.name}</span
 	>
 	{#if assessable}
-		{#if mode !== 'score' && meta}
-			<span
-				class="shrink-0 rounded-full px-2 py-0.5 text-xs"
-				style="background-color: {meta.color}33">{safeTranslate(meta.label)}</span
-			>
-		{/if}
-		{#if mode !== 'result' && node.score != null}
-			<span class="shrink-0 text-xs font-semibold text-violet-600">{node.score}</span>
-		{/if}
+		<span class="ml-6 flex shrink-0 items-center gap-2 sm:ml-0">
+			{#if mode !== 'score' && meta}
+				<span
+					class="shrink-0 rounded-full px-2 py-0.5 text-xs"
+					style="background-color: {meta.color}33">{safeTranslate(meta.label)}</span
+				>
+			{/if}
+			{#if mode !== 'result' && node.score != null}
+				<span class="shrink-0 text-sm font-semibold text-surface-900-100">{node.score}</span>
+			{/if}
+		</span>
 	{/if}
 </div>
 {#if hasChildren && open}

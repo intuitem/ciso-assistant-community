@@ -3,6 +3,7 @@
 	import { URL_MODEL_MAP } from '#lib/utils/crud.js';
 	import { deserialize } from '$app/forms';
 	import { openPortalExternal } from '#lib/utils/external-links.js';
+	import { launchPermission } from '#lib/utils/portalTileAccess.js';
 	import { m } from '#paraglide/messages.js';
 	import PortalGrid from '#lib/components/PortalGrid/PortalGrid.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
@@ -106,7 +107,8 @@
 				action: item.kind === 'quickForm' ? '?/launchQuickForm' : '?/launchAssessment',
 				showName: !!item.target.user_names,
 				defaultName: item.title,
-				showDomain: needsDomain(item)
+				showDomain: needsDomain(item),
+				writePermission: launchPermission(item.kind)
 			}
 		};
 		const modal: ModalSettings = { type: 'component', component, title: item.title };

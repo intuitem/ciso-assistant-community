@@ -63,3 +63,29 @@ class TestGetSsoInfo:
 
         assert response.status_code == 200
         assert response.json()["sp_entity_id"] == "openid_connect"
+
+    @pytest.mark.parametrize(
+        "is_enabled, auto_login, expected",
+        [(True, True, True), (True, False, False), (False, True, False)],
+    )
+    def test_auto_login_requires_sso_enabled(self, is_enabled, auto_login, expected):
+        GlobalSettings.objects.update_or_create(
+            name=GlobalSettings.Names.SSO,
+            defaults={
+                "value": {
+                    "is_enabled": is_enabled,
+                    "auto_login": auto_login,
+                    "provider": "openid_connect",
+                    "settings": {},
+                }
+            },
+        )
+
+        response = APIClient().get(SSO_INFO_URL)
+
+        assert response.json()["auto_login"] is expected
+
+    def test_auto_login_defaults_to_off(self):
+        _store_sso_settings("openid_connect", {})
+
+        assert APIClient().get(SSO_INFO_URL).json()["auto_login"] is False

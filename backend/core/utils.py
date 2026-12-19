@@ -1948,6 +1948,7 @@ def get_respondent_scoped_folder_ids(user) -> set[UUID]:
 
 # Audit-row models the IAM narrows for respondents, with the field that governs them.
 _RESPONDENT_ROW_FIELDS = {
+    "ComplianceAssessment": None,
     "RequirementAssessment": None,
     "Answer": "answers",
     "Comment": "comments",
@@ -1955,6 +1956,58 @@ _RESPONDENT_ROW_FIELDS = {
     "EvidenceRevision": "evidences",
     "TaskTemplate": "task_templates",
 }
+
+
+def _linked_only_to_unreadable(user, model):
+    """Q of evidences or tasks linked to other objects, none of which `user` can
+    read, except the ones that are theirs. An unlinked item is never matched."""
+    from django.db.models import Q
+
+    from core.models import (
+        Actor,
+        Evidence,
+        FilteringLabel,
+        TaskNode,
+        TaskTemplate,
+        ValidationFlow,
+    )
+    from iam.models import RoleAssignment
+
+    granted = set().union(
+        *RoleAssignment.get_permissions_per_folder(user, is_recursive=True).values()
+    )
+    actors = Actor.get_all_for_user(user)
+    if model is Evidence:
+        # Third parties only act in their own enclave: any of their uploads counts.
+        kept = [Q(owner__in=actors), Q(revisions__uploaded_by__is_third_party=True)]
+    else:
+        kept = [Q(assigned_to__in=actors)]
+    # Every link counts, so that a new relation is covered without an edit here.
+    # People, labels, reviews and a task's own evidences are not parents.
+    parents = [
+        (field.name, field.related_model)
+        for field in model._meta.get_fields()
+        if field.many_to_many
+        and field.related_model not in (Actor, FilteringLabel, ValidationFlow, Evidence)
+    ]
+    if model is Evidence:
+        # A file handed in for an occurrence is linked through its revision.
+        parents.append(("revisions__task_node", TaskNode))
+    linked = Q()
+    for lookup, parent in parents:
+        linked |= Q(
+            id__in=model.objects.filter(**{f"{lookup}__isnull": False}).values("id")
+        )
+        if parent is TaskNode:
+            # An occurrence is read through its task.
+            parent, lookup = TaskTemplate, f"{lookup}__task_template"
+        if f"view_{parent._meta.model_name}" in granted:
+            # Evaluated here: nested as a subquery, older SQLite fails to parse it.
+            viewable = list(RoleAssignment.get_viewable_object_ids(user, parent))
+            kept.append(Q(**{f"{lookup}__in": viewable}))
+    for condition in kept:
+        linked &= ~Q(id__in=model.objects.filter(condition).values("id"))
+    return linked
 
 
 def respondent_hidden_rows(user, model):
@@ -1971,14 +2024,24 @@ def respondent_hidden_rows(user, model):
 
     from core.models import (
         Actor,
+        AppliedControl,
         ComplianceAssessment,
         Evidence,
         RequirementAssessment,
+        RiskScenario,
         TaskTemplate,
     )
+    from iam.models import RoleAssignment
 
+    actors = Actor.get_all_for_user(user)
+    if model is ComplianceAssessment:
+        return Q(folder_id__in=folders) & ~Q(
+            id__in=ComplianceAssessment.objects.filter(
+                requirement_assignments__actor__in=actors
+            ).values("id")
+        )
     assigned = RequirementAssessment.objects.filter(
-        assignments__actor__in=Actor.get_all_for_user(user)
+        assignments__actor__in=actors
     ).values("id")
     if model is RequirementAssessment:
         return Q(folder_id__in=folders) & ~Q(id__in=assigned)
@@ -2005,6 +2068,8 @@ def respondent_hidden_rows(user, model):
                 requirement_assessments__compliance_assessment__in=hidden_audits
             ).values("id")
         ) | Q(compliance_assessments__in=hidden_audits)
+        if user.is_third_party:
+            off_scope |= _linked_only_to_unreadable(user, model)
         return Q(folder_id__in=folders) & off_scope
     off_scope = ~Q(requirement_assessment__in=assigned) | Q(
         requirement_assessment__compliance_assessment__in=hidden_audits
@@ -2018,6 +2083,15 @@ def respondent_hidden_rows(user, model):
                 respondent_hidden_rows(user, TaskTemplate)
             )
         )
+        # Auditees read controls but not scenarios; third parties read neither.
+        for parent, parent_model in (
+            ("applied_control", AppliedControl),
+            ("risk_scenario", RiskScenario),
+        ):
+            viewable = RoleAssignment.get_viewable_object_ids(user, parent_model)
+            off_scope |= Q(**{f"{parent}__isnull": False}) & ~Q(
+                **{f"{parent}__in": viewable}
+            )
     return Q(folder_id__in=folders) & off_scope
 
 

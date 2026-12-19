@@ -5,8 +5,10 @@ The oracle below is a from-first-principles restatement, in plain Python sets,
 of the access semantics settled for `Folder.default_role` and role assignments:
 
 - EXPLICIT grants: every role assignment the user holds (direct, or carried by
-  a group they belong to; inactive users hold none) covers its perimeter
-  folders — plus, when recursive, every descendant of them.
+  a group they belong to, or by a group assigned to a team they lead, deputise
+  or belong to; inactive users hold none, and a third party gets nothing
+  through a team) covers its perimeter folders — plus, when recursive, every
+  descendant of them.
 - AMBIENT grants: grants carried by standard (builtin) groups make the user a
   member of their perimeter folders' audiences, unless the perimeter is an
   enclave or sits under one. A folder with a non-NULL `default_role` grants
@@ -18,7 +20,8 @@ of the access semantics settled for `Folder.default_role` and role assignments:
 Every primitive must agree with the oracle on randomized worlds that always
 contain the boundary cases: direct-only principals, third parties placed in
 standard groups, enclaves (nested included), custom groups carrying grants,
-default roles on leaves, and grants on the default-role folder itself.
+default roles on leaves, grants on the default-role folder itself, and groups
+held through a team in each position.
 
 This is the safety net for refactoring `iam/models.py`: any restructuring must
 keep this file green, untouched.
@@ -29,6 +32,7 @@ import random
 import pytest
 from django.contrib.auth.models import Permission
 
+from core.models import Team
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 
 PERMISSION_POOL = [
@@ -58,7 +62,8 @@ class World:
         self.role_perms = {}  # role_id -> set of codenames
         self.group_folder = {}  # group_id -> folder_id
         self.group_builtin = {}  # group_id -> bool
-        self.memberships = {}  # user_id -> set of group ids
+        # user_id -> set of group ids: its own, and those of its teams
+        self.memberships = {}
         self.user_flags = {}  # user_id -> (is_third_party, is_active)
         # assignments: (kind, principal_id, role_id, frozenset(perimeter ids), is_recursive)
         self.assignments = []
@@ -306,7 +311,10 @@ def build_world(rng: random.Random, tag: str, root: Folder):
     # --- users: every archetype the boundaries need.
     users = []
 
-    def add_user(name, groups_in, is_third_party=False, is_active=True):
+    def add_user(
+        name, groups_in, is_third_party=False, is_active=True, team=(), position=None
+    ):
+        """`team`: the groups of a team the user is put in, at `position`."""
         u = User.objects.create_user(f"{tag}-{name}@oracle.test")
         for g in groups_in:
             g.user_set.add(u)
@@ -314,7 +322,17 @@ def build_world(rng: random.Random, tag: str, root: Folder):
             u.is_third_party = is_third_party
             u.is_active = is_active
             u.save()
-        world.memberships[u.id] = {g.id for g in groups_in}
+        if position:
+            t = Team.objects.create(name=f"{tag}-team-{name}", folder=root)
+            t.user_groups.add(*team)
+            if position == "leader":
+                t.leader = u
+                t.save()
+            else:
+                getattr(t, position).add(u)
+        # A third party gets nothing through a team.
+        through_team = set() if is_third_party else {g.id for g in team}
+        world.memberships[u.id] = {g.id for g in groups_in} | through_team
         world.user_flags[u.id] = (is_third_party, is_active)
         users.append(u)
         return u
@@ -328,6 +346,13 @@ def build_world(rng: random.Random, tag: str, root: Folder):
     add_user("third-party-misplaced", [g_d1], is_third_party=True)
     add_user("respondent-nested", [g_under_enclave])
     add_user("inactive", [g_d1], is_active=False)
+    add_user("team-leader", [], team=[g_d1a], position="leader")
+    add_user("team-deputy", [g_leaf], team=[g_d1], position="deputies")
+    add_user("team-member", [], team=[g_d2, g_custom], position="members")
+    add_user(
+        "third-party-in-team", [], is_third_party=True, team=[g_d1], position="members"
+    )
+    add_user("inactive-in-team", [], is_active=False, team=[g_d2], position="members")
     direct_user = add_user("direct-only", [])  # the machine path
 
     # --- assignments.

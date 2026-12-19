@@ -75,8 +75,8 @@ def redact_sensitive_query_params(_, __, event_dict):
     return event_dict
 
 
-# Single-use evidence upload URLs carry their credential in the path.
-_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/)[^/?\s\"']+")
+# Evidence upload URLs and trust center personal links carry their credential in the path.
+_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/|/public/access/)[^/?\s\"']+")
 
 
 def _redact_upload_token(value):
@@ -85,7 +85,7 @@ def _redact_upload_token(value):
 
 def redact_upload_tokens(_, __, event_dict):
     for key, value in event_dict.items():
-        if isinstance(value, str) and "/evidences/upload/" in value:
+        if isinstance(value, str):
             event_dict[key] = _redact_upload_token(value)
     return event_dict
 
@@ -100,7 +100,7 @@ class RedactUploadTokenFilter(logging.Filter):
                 message = record.getMessage()
             except Exception:
                 return True
-            if "/evidences/upload/" in message:
+            if _UPLOAD_TOKEN_IN_PATH.search(message):
                 record.msg, record.args = _redact_upload_token(message), ()
         return True
 
@@ -200,6 +200,8 @@ MODULES = {}
 # Dotted paths to callables run after a backup is restored: each returns an
 # error key to reject the restored data (rolled back, 400) or None to accept it.
 BACKUP_RESTORE_VALIDATORS = []
+# Dotted paths of the callables telling whether trust center visitors can request documents.
+DOCUMENT_ACCESS_HANDLERS = []
 # Dotted paths to modules adding to the instance status: each provides
 # status_fields() -> list of (key, value) appended to the `status` command line,
 # and update_metrics() setting its own Prometheus gauges.
@@ -575,6 +577,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.custom_middleware.OAuthPopupCOOPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
