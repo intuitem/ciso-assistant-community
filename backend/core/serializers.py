@@ -4677,16 +4677,19 @@ class ComplianceAssessmentWriteSerializer(
         return validate_field_visibility(value)
 
     def _destination_folder(self, attrs) -> Folder | None:
-        """The folder this request puts the audit in, if it sets one: a perimeter
-        wins over the folder on update(), and at creation when the folder is left
-        to the root (Assessment.resolve_auto_ref_id_parent)."""
-        perimeter = attrs.get("perimeter")
-        folder = attrs.get("folder")
+        """The folder this request leaves the audit in. A submitted perimeter wins
+        over the folder on update(); a folder left to the root gives way to the
+        perimeter, submitted or kept (Assessment.resolve_auto_ref_id_parent)."""
+        instance = self.instance
+        # An omitted key keeps the stored value; an explicit null clears it.
+        perimeter = attrs.get("perimeter", getattr(instance, "perimeter", None))
+        folder = attrs.get("folder", getattr(instance, "folder", None))
         if (
             perimeter
             and perimeter.folder
             and (
-                self.instance is not None or folder in (None, Folder.get_root_folder())
+                (instance is not None and "perimeter" in attrs)
+                or folder in (None, Folder.get_root_folder())
             )
         ):
             return perimeter.folder

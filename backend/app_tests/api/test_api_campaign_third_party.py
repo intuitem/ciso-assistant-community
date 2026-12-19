@@ -151,3 +151,31 @@ def test_an_unlinked_questionnaire_reaches_no_third_party(setup, monkeypatch):
     )
     tasks.notify_campaign_assignees.call_local(str(campaign.id))
     assert mailed == []
+
+
+def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
+    from core.models import ComplianceAssessment
+
+    def unassigned_on_dashboard():
+        dashboard = setup["admin"].get(f"/api/campaigns/{campaign.id}/dashboard/")
+        return dashboard.json()["assignments"]["unassigned"]
+
+    campaign = launch(setup)
+    assessment = EntityAssessment.objects.get(entity=setup["entity"])
+    audit = assessment.compliance_assessment
+    setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+    assert unassigned_on_dashboard() == 0
+    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
+    setup["admin"].patch(
+        f"/api/entity-assessments/{assessment.id}/", {"unlink_audit": True}, "json"
+    )
+    # Work under way is kept on unlink, with nobody left on it.
+    assignment = RequirementAssignment.objects.get(compliance_assessment=audit)
+    assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+    assert not assignment.actor.exists()
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    # An assignment nobody holds is no better than none: reported either way.
+    assert started.json()["unassigned"] == [audit.name]
+    assert unassigned_on_dashboard() == 1

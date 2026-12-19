@@ -196,6 +196,33 @@ class TestRespondentAccessStaysInTheWorkspace:
         internal.refresh_from_db()
         assert internal.folder == domain
 
+    def test_internal_audit_cannot_fall_back_on_a_perimeter_in_a_workspace(self, setup):
+        domain, _, _, assessment = setup
+        workspace = assessment.compliance_assessment.folder
+        # A perimeter that ended up in the workspace while the audit kept it.
+        perimeter = Perimeter.objects.create(name="In the workspace", folder=workspace)
+        internal = ComplianceAssessment.objects.create(
+            name="Internal",
+            folder=domain,
+            framework=Framework.objects.get(name="Questionnaire"),
+        )
+        ComplianceAssessment.objects.filter(pk=internal.pk).update(perimeter=perimeter)
+        admin = User.objects.create_user("admin@tests.com")
+        UserGroup.objects.get(name="BI-UG-ADM").user_set.add(admin)
+
+        # Left on the root folder, an audit lands in the folder of its perimeter:
+        # the perimeter is not in the request, the workspace is still where it goes.
+        response = _client(admin).patch(
+            f"/api/compliance-assessments/{internal.id}/",
+            {"folder": str(Folder.get_root_folder().id)},
+            format="json",
+        )
+
+        assert response.status_code == 400, response.content
+        assert "auditCannotEnterThirdPartyWorkspace" in str(response.json())
+        internal.refresh_from_db()
+        assert internal.folder == domain
+
     def test_audit_cannot_be_created_in_a_workspace(self, setup):
         _, client, _, assessment = setup
         workspace = assessment.compliance_assessment.folder
