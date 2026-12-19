@@ -115,10 +115,10 @@
 	const search = $derived(searchDomainTree(root, query, textOf));
 	const rows = $derived(visibleRows(root, expanded, search));
 	const nodes = $derived(allNodes(root));
-	// Counted: the folders the user can read. The root is the frame of the tree, and an
-	// unreadable ancestor is only there to place the others.
+	// Counted: the folders the user can read, the root included, as it is a row that a
+	// search can match. An unreadable ancestor is only there to place the others.
 	const countedIds = $derived(
-		new Set(nodes.filter((node) => node.viewable && node.depth > 0).map((node) => node.id))
+		new Set(nodes.filter((node) => node.viewable).map((node) => node.id))
 	);
 	const folderCount = $derived(countedIds.size);
 	const matchCount = $derived(
