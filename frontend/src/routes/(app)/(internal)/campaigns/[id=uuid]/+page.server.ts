@@ -83,15 +83,20 @@ export const actions: Actions = {
 			return fail(res.status, { form });
 		}
 		const missing = body.unassigned?.length ?? 0;
+		// Questionnaires that left their third-party workspace are not started.
+		const outside = body.outside_workspace?.length ?? 0;
+		const started = missing
+			? m.campaignStartedWithUnassigned({ count: body.started, missing })
+			: m.campaignStarted({ count: body.started });
 		// One flash, not two: the second would replace the first and the count would
 		// be the thing lost.
 		setFlash(
-			missing
-				? {
-						type: 'warning',
-						message: m.campaignStartedWithUnassigned({ count: body.started, missing })
-					}
-				: { type: 'success', message: m.campaignStarted({ count: body.started }) },
+			{
+				type: missing || outside ? 'warning' : 'success',
+				message: outside
+					? `${started} ${m.campaignAuditsOutsideThirdPartyWorkspace({ count: outside })}`
+					: started
+			},
 			event
 		);
 		return { form };

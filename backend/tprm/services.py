@@ -76,6 +76,18 @@ def audit_outside_workspace(entity_assessment) -> bool:
     return audit is not None and audit.folder.content_type != Folder.ContentType.ENCLAVE
 
 
+def questionnaire_outside_workspace(audit) -> bool:
+    """Whether `audit` is the questionnaire of an entity assessment and left its
+    third-party workspace: nothing is started or sent on it, as the third party
+    it is assigned to cannot open it."""
+    from tprm.models import EntityAssessment
+
+    return (
+        audit.folder.content_type != Folder.ContentType.ENCLAVE
+        and EntityAssessment.objects.filter(compliance_assessment=audit).exists()
+    )
+
+
 def unlink_audit_outside_workspace(entity_assessment) -> None:
     """Unlink the audit of `entity_assessment`, which left its third-party workspace.
 

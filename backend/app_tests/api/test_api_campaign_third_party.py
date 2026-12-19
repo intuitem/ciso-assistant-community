@@ -93,3 +93,32 @@ def test_the_questionnaire_opens_for_the_representative_it_was_sent_to(setup):
     assert (
         client.get(f"/api/requirement-assignments/{assignment.id}/").status_code == 200
     )
+
+
+def test_a_questionnaire_moved_out_of_its_workspace_is_not_started(setup, monkeypatch):
+    from core import tasks
+    from core.models import ComplianceAssessment
+
+    campaign = launch(setup)
+    assessment = EntityAssessment.objects.get(entity=setup["entity"])
+    audit = assessment.compliance_assessment
+    assignment = RequirementAssignment.objects.get(compliance_assessment=audit)
+    # Moved to the domain: the representative can no longer open it.
+    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    assert started.status_code == 200, started.data
+    assert started.json()["started"] == 0
+    assert started.json()["outside_workspace"] == [audit.name]
+    assignment.refresh_from_db()
+    assert assignment.status == RequirementAssignment.Status.DRAFT
+    audit.refresh_from_db()
+    assert audit.status == ComplianceAssessment.Status.PLANNED
+    assessment.refresh_from_db()
+    assert assessment.status == ComplianceAssessment.Status.PLANNED
+    # The background notification leaves it out too.
+    notified = []
+    monkeypatch.setattr(tasks, "notify_audit_assignees", notified.append)
+    tasks.notify_campaign_assignees(str(campaign.id))
+    assert notified == []

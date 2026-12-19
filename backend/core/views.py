@@ -14851,11 +14851,18 @@ class CampaignViewSet(BaseModelViewSet):
             )
 
         from core.utils import ensure_audit_assignment
+        from tprm.services import questionnaire_outside_workspace
 
         started = 0
         unassigned = []
+        outside_workspace = []
         with transaction.atomic():
             for audit in audits:
+                if questionnaire_outside_workspace(audit):
+                    # Its third party cannot open it: neither started nor sent,
+                    # and reported like the audits nobody answers for.
+                    outside_workspace.append(audit)
+                    continue
                 # Re-check the source first: an assignee added after launch is
                 # otherwise unreachable, as nothing else wires an existing audit.
                 ensure_audit_assignment(audit)
@@ -14887,7 +14894,9 @@ class CampaignViewSet(BaseModelViewSet):
             from tprm.models import EntityAssessment
 
             EntityAssessment.objects.filter(
-                compliance_assessment__in=audits,
+                compliance_assessment__in=[
+                    audit for audit in audits if audit not in outside_workspace
+                ],
                 status=ComplianceAssessment.Status.PLANNED,
             ).update(status=ComplianceAssessment.Status.IN_PROGRESS)
 
@@ -14910,6 +14919,7 @@ class CampaignViewSet(BaseModelViewSet):
                 "audits": len(audits),
                 "started": started,
                 "unassigned": unassigned,
+                "outside_workspace": [audit.name for audit in outside_workspace],
                 "warning": warning,
             }
         )
@@ -16469,8 +16479,16 @@ class ComplianceAssessmentViewSet(
         Delivery failures are reported, never a reason to withhold the work.
         """
         from core.utils import ensure_audit_assignment
+        from tprm.services import questionnaire_outside_workspace
 
         instance = self.get_object()
+        if questionnaire_outside_workspace(instance):
+            # Its third party cannot open it: starting the assignment would only
+            # email them a link that leads nowhere.
+            return Response(
+                {"started": 0, "warning": ["auditOutsideThirdPartyWorkspace"]},
+                status=status.HTTP_200_OK,
+            )
         # Representatives added after creation are otherwise unreachable: nothing else
         # wires an existing audit. The helper only ever fills a gap.
         ensure_audit_assignment(instance)

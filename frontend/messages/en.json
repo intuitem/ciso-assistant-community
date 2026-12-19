@@ -1746,6 +1746,7 @@
 	"linkAuditOtherDomainForbidden": "Linking this audit moves it out of its domain, which requires the right to delete audits there.",
 	"auditCannotEnterThirdPartyWorkspace": "An audit cannot be placed in a third-party workspace directly. Link it to an entity assessment instead.",
 	"auditOutsideThirdPartyWorkspace": "This audit has left its third-party workspace, so the third party can no longer open it. Unlink it, then create an audit or link this one again.",
+	"campaignAuditsOutsideThirdPartyWorkspace": "{count} questionnaire(s) not started: they have left their third-party workspace.",
 	"unlinkAudit": "Unlink this audit",
 	"unlinkAuditHelpText": "The audit and its answers stay where they are. Once saved, this assessment can create an audit or link one again.",
 	"unlinkAuditOnlyOutsideThirdPartyWorkspace": "Only an audit that has left its third-party workspace can be unlinked.",

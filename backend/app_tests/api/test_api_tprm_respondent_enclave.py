@@ -10,6 +10,7 @@ from core.models import (
     Evidence,
     Framework,
     Perimeter,
+    RequirementAssignment,
     RequirementNode,
 )
 from core.startup import startup
@@ -268,21 +269,39 @@ class TestRespondentAccessStaysInTheWorkspace:
         assert assessment.compliance_assessment_id == audit.id
         assert not audit.authors.exists()
 
-    def test_mailing_assigns_nobody_outside_a_workspace(self, setup):
+    def test_mailing_starts_nothing_outside_a_workspace(self, setup):
         domain, client, _, assessment = setup
+        audit = assessment.compliance_assessment
+        # As created: a draft assignment pointing at the vendor's contact.
+        assignment = audit.requirement_assignments.get()
+        assert assignment.status == RequirementAssignment.Status.DRAFT
+        _move_out(assessment, domain)
+
+        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
+
+        # Neither started nor sent: the contact would get a link that leads nowhere.
+        assert response.status_code == 200, response.content
+        assert response.json() == {
+            "started": 0,
+            "warning": ["auditOutsideThirdPartyWorkspace"],
+        }
+        assignment.refresh_from_db()
+        assert assignment.status == RequirementAssignment.Status.DRAFT
+        assessment.refresh_from_db()
+        assert assessment.compliance_assessment_id == audit.id
+
+    def test_nobody_is_assigned_outside_a_workspace(self, setup):
+        from core.utils import ensure_audit_assignment
+
+        domain, _, _, assessment = setup
         audit = assessment.compliance_assessment
         _move_out(assessment, domain)
         audit.requirement_assignments.all().delete()
         audit.authors.clear()
 
-        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
-
-        assert response.status_code == 200, response.content
-        assert response.json()["warning"] == ["noAssigneeToNotify"]
+        assert ensure_audit_assignment(audit) is None
         assert not audit.requirement_assignments.exists()
         assert not audit.authors.exists()
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment_id == audit.id
 
 
 @pytest.mark.django_db
