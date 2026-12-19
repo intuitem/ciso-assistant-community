@@ -15166,9 +15166,12 @@ class CampaignViewSet(BaseModelViewSet):
                 drafts = audit.requirement_assignments.filter(
                     status=RequirementAssignment.Status.DRAFT
                 )
-                if not audit.requirement_assignments.exists():
-                    # Still nobody to answer: no perimeter default assignee, or a third
-                    # party with no representative. Reported, never silently skipped.
+                if not audit.requirement_assignments.filter(
+                    actor__isnull=False
+                ).exists():
+                    # Still nobody to answer: no perimeter default assignee, a third
+                    # party with no representative, or an assignment everybody was
+                    # taken off. Reported, never silently skipped.
                     unassigned.append(audit.name)
                 for assignment in drafts:
                     assignment.status = RequirementAssignment.Status.IN_PROGRESS
@@ -15300,11 +15303,12 @@ class CampaignViewSet(BaseModelViewSet):
             compliance_assessment_id__in=audit_ids,
             review_state=RequirementAssessment.ReviewState.CHANGES_REQUESTED,
         ).count()
-        # Audits nobody holds. Surfaced so the page can keep offering "start" as the
-        # way to wire them once the missing representative or assignee is added.
+        # Audits nobody holds: no assignment, or none with anybody on it. Surfaced
+        # so the page can keep offering "start" as the way to wire them once the
+        # missing representative or assignee is added.
         unassigned = (
             ComplianceAssessment.objects.filter(id__in=audit_ids)
-            .filter(requirement_assignments__isnull=True)
+            .exclude(requirement_assignments__actor__isnull=False)
             .count()
         )
         return {"per_status": per_status, "flagged": flagged, "unassigned": unassigned}
@@ -16779,7 +16783,7 @@ class ComplianceAssessmentViewSet(
         # wires an existing audit. The helper only ever fills a gap.
         ensure_audit_assignment(instance)
 
-        if not instance.requirement_assignments.exists():
+        if not instance.requirement_assignments.filter(actor__isnull=False).exists():
             return Response(
                 {"started": 0, "warning": ["noAssigneeToNotify"]},
                 status=status.HTTP_200_OK,

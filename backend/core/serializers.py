@@ -4617,6 +4617,17 @@ class CampaignWriteSerializer(BaseModelSerializer):
             )
         return value
 
+    def validate_perimeters(self, value):
+        """An internal campaign creates its audits in the folder of each perimeter,
+        and an audit only gets into a third-party workspace through an entity
+        assessment."""
+        if any(
+            perimeter.folder.content_type == Folder.ContentType.ENCLAVE
+            for perimeter in value
+        ):
+            raise serializers.ValidationError("auditCannotEnterThirdPartyWorkspace")
+        return value
+
     class Meta:
         model = Campaign
         fields = "__all__"
@@ -4940,7 +4951,54 @@ class ComplianceAssessmentWriteSerializer(
 
         return validate_field_visibility(value)
 
+    def _destination_folder(self, attrs) -> Folder | None:
+        """The folder this request leaves the audit in. A submitted perimeter wins
+        over the folder on update(); a folder left to the root gives way to the
+        perimeter, submitted or kept (Assessment.resolve_auto_ref_id_parent)."""
+        instance = self.instance
+        # An omitted key keeps the stored value; an explicit null clears it.
+        perimeter = attrs.get("perimeter", getattr(instance, "perimeter", None))
+        folder = attrs.get("folder", getattr(instance, "folder", None))
+        if (
+            perimeter
+            and perimeter.folder
+            and (
+                (instance is not None and "perimeter" in attrs)
+                or folder in (None, Folder.get_root_folder())
+            )
+        ):
+            return perimeter.folder
+        return folder
+
     def validate(self, attrs):
+        # In a third-party workspace, an audit is shared with its respondents:
+        # it gets there through an entity assessment, which creates or links it.
+        # Whatever the route: created there, moved there, or following a perimeter.
+        destination = self._destination_folder(attrs)
+        if (
+            destination is not None
+            and destination.content_type == Folder.ContentType.ENCLAVE
+            and (self.instance is None or destination.id != self.instance.folder_id)
+        ):
+            raise serializers.ValidationError(
+                {"folder": "auditCannotEnterThirdPartyWorkspace"}
+            )
+        # Nor does an audit leave it: it is what the third party answers, and
+        # everything about it is sent and granted there. Linked or not: one whose
+        # entity assessment is gone still has its answers, its assignments and
+        # the third party's contacts in the workspace, and moving it would leave
+        # them behind, in the third party's reach. Its answers are kept in a
+        # domain by cloning it.
+        if (
+            self.instance is not None
+            and destination is not None
+            and destination.id != self.instance.folder_id
+            and self.instance.folder.content_type == Folder.ContentType.ENCLAVE
+        ):
+            raise serializers.ValidationError(
+                {"folder": "linkedAuditCannotLeaveThirdPartyWorkspace"}
+            )
+
         # Drop implementation groups that don't exist in the framework.
         if "selected_implementation_groups" in attrs or (
             "framework" in attrs and self.instance

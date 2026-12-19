@@ -1589,6 +1589,18 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
     builtin = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
+        if (
+            self.user_group_id is not None
+            and self.role.builtin
+            and self.role.name == RoleCodename.THIRD_PARTY_RESPONDENT.value
+            and self.folder.content_type != Folder.ContentType.ENCLAVE
+        ):
+            # Recursive by design: anywhere but a third-party workspace, the
+            # respondent role would open a whole domain to the third party.
+            # Groups only, as that is how a third party gets the role. A direct
+            # assignment is a service account's, stored in the root folder
+            # whatever it reaches.
+            raise ValidationError("respondentRoleOnlyInThirdPartyWorkspace")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -1626,6 +1638,15 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
             filter_query |= Q(user_group__idp_groups__users=user)
 
         user_role_assignments = RoleAssignment.objects.filter(filter_query).distinct()
+
+        if user.is_third_party:
+            # A third party works in third-party workspaces only: an assignment
+            # reaching any other folder grants it nothing, however it was made.
+            user_role_assignments = user_role_assignments.exclude(
+                perimeter_folders__in=Folder.objects.exclude(
+                    content_type=Folder.ContentType.ENCLAVE
+                )
+            )
 
         return user_role_assignments
 
@@ -2338,7 +2359,23 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
         holders = Q()
         for grant in grants:
             holders |= Q(id__in=User.objects.filter(grant).values("id"))
-        return User.objects.filter(holders, is_active=True)
+
+        # Same rule as get_role_assignments_from_user: a third party holds only
+        # what reaches third-party workspaces and nothing else.
+        workspace_assignments = RoleAssignment.objects.filter(role__in=roles).exclude(
+            perimeter_folders__in=Folder.objects.exclude(
+                content_type=Folder.ContentType.ENCLAVE
+            )
+        )
+        third_party_holders = User.objects.filter(
+            Q(roleassignment__in=workspace_assignments)
+            | Q(user_groups__roleassignment__in=workspace_assignments),
+            is_third_party=True,
+        ).values("id")
+        return User.objects.filter(
+            (holders & Q(is_third_party=False)) | Q(id__in=third_party_holders),
+            is_active=True,
+        )
 
     @staticmethod
     def get_permissions(
