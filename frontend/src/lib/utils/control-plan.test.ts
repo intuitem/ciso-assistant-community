@@ -6,7 +6,12 @@ import {
 	groupRows,
 	moveColumn,
 	parseViewSettings,
+	PANE_WIDTH,
+	paneFloor,
+	resetColumn,
+	resizeColumn,
 	schedulePeriodDays,
+	shownPaneWidth,
 	sortRows,
 	type ReviewTask,
 	type TaskRow,
@@ -374,6 +379,7 @@ describe('parseViewSettings', () => {
 			sort: { key: 'name', descending: true },
 			columns: ['domain', 'ref'],
 			columnOrder: ['name', 'domain', 'ref', 'frequency', 'assignee', 'appliedControl', 'nextDue'],
+			columnWidths: { ref: 150, appliedControl: 90 },
 			paneWidth: 480
 		};
 		expect(parseViewSettings(JSON.stringify(stored))).toEqual({
@@ -425,6 +431,222 @@ describe('parseViewSettings', () => {
 
 	it('accepts an empty column list', () => {
 		expect(parseViewSettings(JSON.stringify({ columns: [] })).columns).toEqual([]);
+	});
+
+	it('keeps the usable column widths, within bounds', () => {
+		const widths = (columnWidths: unknown) =>
+			parseViewSettings(JSON.stringify({ columnWidths })).columnWidths;
+
+		// The name takes the room left: a width stored for it is dropped.
+		expect(
+			widths({ ref: 150.4, domain: 5, assignee: 99999, frequency: '90', name: 300, bogus: 80 })
+		).toEqual({ ref: 150, domain: 40, assignee: 1200 });
+		expect(widths([120])).toEqual({});
+		expect(widths(null)).toEqual({});
+	});
+});
+
+describe('paneFloor', () => {
+	it('fits the columns at their width and the name at its minimum', () => {
+		// The columns shown at first: ref, frequency, assignee and applied control.
+		expect(paneFloor([64, 100, 80, 104])).toBe(25 + 4 * 24 + 120 + 348);
+		// The initial pane leaves the name its initial width (156) over that.
+		expect(PANE_WIDTH.initial - paneFloor([64, 100, 80, 104])).toBe(156 - 120);
+		expect(paneFloor([])).toBe(145);
+	});
+});
+
+describe('resetColumn', () => {
+	const reset = { initial: 104, asked: 700, floor: 588 };
+
+	it('gives a column back its width, and the pane follows', () => {
+		expect(
+			resetColumn({ ref: 90, appliedControl: 40 }, { ...reset, column: 'appliedControl' })
+		).toEqual({ columnWidths: { ref: 90 }, paneWidth: 764 });
+		expect(resetColumn({ appliedControl: 300 }, { ...reset, column: 'appliedControl' })).toEqual({
+			columnWidths: {},
+			paneWidth: 504
+		});
+		// Already at its initial width: nothing changes.
+		expect(resetColumn({}, { ...reset, column: 'appliedControl' })).toEqual({
+			columnWidths: {},
+			paneWidth: 700
+		});
+	});
+
+	it('keeps the saved width when the floor widens the pane', () => {
+		// Saved 625, shown at the floor of 709 (No grouping, applied control at
+		// 120): the reset changes the saved width only by the column's difference.
+		expect(
+			resetColumn(
+				{ appliedControl: 120 },
+				{ column: 'appliedControl', initial: 104, asked: 625, floor: 709 }
+			)
+		).toEqual({ columnWidths: {}, paneWidth: 609 });
+	});
+
+	it('gives the name its width through the pane', () => {
+		expect(
+			resetColumn({ ref: 90 }, { column: 'name', initial: 156, asked: 900, floor: 588 })
+		).toEqual({ columnWidths: { ref: 90 }, paneWidth: 624 }); // 588 - 120 + 156
+	});
+});
+
+describe('resizeColumn', () => {
+	// A layout like the default one, Assigned to squeezed by a narrow window.
+	const shown = { ref: 64, name: 157, frequency: 100, assignee: 38, appliedControl: 105 };
+	// Nothing raised by the floor: the floor and the initial width play no part.
+	const start = { shown, pane: 560, saved: 560, asked: 560, floor: 0, initial: 0, paneMax: 1000 };
+
+	it('grows the pane with the column, the other columns keeping their own width', () => {
+		// Not the width they have on screen: a squeezed column gets its room back
+		// when the window allows.
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 150 })).toEqual({
+			columnWidths: { ref: 150 },
+			paneWidth: 646
+		});
+	});
+
+	it('moves only the pane for the name, which takes the room the others leave', () => {
+		expect(resizeColumn({}, { ...start, column: 'name', width: 217 })).toEqual({
+			columnWidths: {},
+			paneWidth: 620
+		});
+	});
+
+	it('keeps the widths already given, hidden columns included', () => {
+		const widths = { assignee: 120, domain: 200 };
+		expect(resizeColumn(widths, { ...start, column: 'frequency', width: 80 }).columnWidths).toEqual(
+			{ frequency: 80, assignee: 120, domain: 200 }
+		);
+	});
+
+	it('takes the room the pane cannot give from the name, down to its minimum', () => {
+		// The pane goes to 1000 (+440), the name gives 37 (157 down to 120).
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 900 })).toMatchObject({
+			columnWidths: { ref: 541 },
+			paneWidth: 1000
+		});
+		// The pane at its widest already: the name alone makes room.
+		expect(resizeColumn({}, { ...start, paneMax: 560, column: 'ref', width: 84 })).toMatchObject({
+			columnWidths: { ref: 84 },
+			paneWidth: 560
+		});
+		// The pane at its narrowest: the name takes what the column hands back.
+		expect(
+			resizeColumn(
+				{},
+				{ ...start, pane: 240, saved: 240, asked: 240, column: 'appliedControl', width: 40 }
+			)
+		).toMatchObject({ columnWidths: { appliedControl: 40 }, paneWidth: 220 });
+	});
+
+	it('stops the name where the pane stops', () => {
+		expect(resizeColumn({}, { ...start, column: 'name', width: 900 }).paneWidth).toBe(1000);
+	});
+
+	it('keeps the column and the name readable', () => {
+		expect(resizeColumn({}, { ...start, column: 'ref', width: 3 })).toMatchObject({
+			columnWidths: { ref: 40 },
+			paneWidth: 536
+		});
+		expect(resizeColumn({}, { ...start, column: 'name', width: 10 }).paneWidth).toBe(523);
+	});
+
+	it('never pushes a column or the pane against the drag', () => {
+		// Squeezed below the minimum, a column only grows. Its width is stored within
+		// the limits that reading it back applies.
+		expect(
+			resizeColumn({}, { ...start, shown: { ...shown, ref: 30 }, column: 'ref', width: 35 })
+		).toMatchObject({ columnWidths: { ref: 40 }, paneWidth: 565 });
+		// A pane wider than the window now allows only shrinks: the name makes room.
+		const wide = { ...start, pane: 1100, saved: 1100, asked: 1100 };
+		expect(resizeColumn({}, { ...wide, column: 'ref', width: 74 })).toMatchObject({
+			columnWidths: { ref: 74 },
+			paneWidth: 1100
+		});
+		expect(resizeColumn({}, { ...wide, column: 'ref', width: 54 }).paneWidth).toBe(1090);
+	});
+
+	it('keeps the width asked for the pane that the window does not allow', () => {
+		// The window allows 494 of the 624 asked; the name is at its minimum.
+		const narrow = {
+			...start,
+			shown: { ...shown, name: 120 },
+			pane: 494,
+			saved: 624,
+			asked: 624,
+			paneMax: 494
+		};
+		// The pane stays as the window holds it: the name takes the room.
+		const narrower = resizeColumn({}, { ...narrow, column: 'ref', width: 54 });
+		expect(narrower).toEqual({ columnWidths: { ref: 54 }, paneWidth: 624 });
+		expect(shownPaneWidth(narrower.paneWidth, narrow.paneMax)).toBe(494);
+		// No room to grow: nothing changes, and the pane keeps its asked width.
+		expect(resizeColumn({}, { ...narrow, column: 'ref', width: 84 })).toEqual({
+			columnWidths: { ref: 64 },
+			paneWidth: 624
+		});
+	});
+
+	it('moves the pane on screen as it computes, whatever part of it is hidden', () => {
+		// The name's edge follows the drag even when the window hides part of the
+		// pane: what shows becomes what is asked.
+		const narrow = { ...start, pane: 494, saved: 624, asked: 624, paneMax: 494 };
+		const name = resizeColumn({}, { ...narrow, column: 'name', width: 147 });
+		expect(shownPaneWidth(name.paneWidth, narrow.paneMax)).toBe(484);
+		// Asked narrower than the pane can go, with the name at its minimum: a
+		// column still grows, and the pane with it.
+		const squeezed = {
+			...start,
+			shown: { ...shown, name: 120 },
+			pane: 220,
+			saved: 175,
+			asked: 175,
+			paneMax: 1000
+		};
+		const ref = resizeColumn({}, { ...squeezed, column: 'ref', width: 74 });
+		expect(ref.columnWidths).toEqual({ ref: 74 });
+		expect(shownPaneWidth(ref.paneWidth, squeezed.paneMax)).toBe(230);
+	});
+
+	it('does not save what the floor adds to the pane, except for the name', () => {
+		// The default layout without grouping: Domain shows, and the floor raises
+		// the 625 saved to 693, the name at its minimum.
+		const raised = {
+			shown: { ref: 64, name: 120, frequency: 100, assignee: 80, appliedControl: 104, domain: 80 },
+			pane: 693,
+			saved: 625,
+			asked: 693,
+			floor: 693,
+			initial: 64,
+			paneMax: 1400
+		};
+		const ref = resizeColumn({}, { ...raised, column: 'ref', width: 80 });
+		expect(ref).toEqual({ columnWidths: { ref: 80 }, paneWidth: 641 });
+		// The floor grows with the column, so the pane still moves with it on screen.
+		const floor = paneFloor([80, 100, 80, 104, 80]);
+		expect(shownPaneWidth(Math.max(ref.paneWidth, floor), raised.paneMax)).toBe(709);
+		// The name has no width of its own: its resize saves the pane it asks.
+		expect(resizeColumn({}, { ...raised, column: 'name', width: 150 }).paneWidth).toBe(723);
+	});
+
+	it('saves what the floor adds when the new floor would not show the pane as computed', () => {
+		// Ref alone, at 40: the floor of 209 raises the 152 saved, and the pane
+		// shows at its narrowest, 220, the name at 131.
+		const narrowest = {
+			shown: { ref: 40, name: 131 },
+			pane: 220,
+			saved: 152,
+			asked: 209,
+			floor: 209,
+			initial: 64,
+			paneMax: 1400
+		};
+		// The floor of 225 after it would show the pane at 225, not 236.
+		const ref = resizeColumn({ ref: 40 }, { ...narrowest, column: 'ref', width: 56 });
+		expect(ref).toEqual({ columnWidths: { ref: 56 }, paneWidth: 236 });
+		expect(shownPaneWidth(Math.max(ref.paneWidth, paneFloor([56])), 1400)).toBe(236);
 	});
 });
 

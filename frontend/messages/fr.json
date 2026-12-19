@@ -5002,7 +5002,7 @@
 	"controlPlanGroupBy": "Grouper par",
 	"controlPlanNoGrouping": "Sans regroupement",
 	"controlPlanColumns": "Colonnes",
-	"controlPlanResizeTaskPane": "Glisser pour redimensionner les colonnes de tâche, double-cliquer pour réinitialiser",
+	"controlPlanResizeColumn": "Glisser pour redimensionner la colonne {column}, double-cliquer pour la réinitialiser",
 	"controlPlanIncludeSubdomains": "Inclure les sous-domaines",
 	"aggregatedStatus": "Statut",
 	"allStatuses": "Tous les statuts",
