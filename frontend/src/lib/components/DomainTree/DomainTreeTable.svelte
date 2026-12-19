@@ -50,6 +50,8 @@
 
 	let latestLoad = 0;
 	let firstLoadDone = false;
+	// What the load that failed was asked to reveal, so that Retry asks for it again.
+	let failedReveal = false;
 
 	async function load({ revealEnclaves = false } = {}) {
 		const request = ++latestLoad;
@@ -86,6 +88,7 @@
 			if (request !== latestLoad) return;
 			console.error('DomainTreeTable: failed to load the domain tree', error);
 			loadFailed = true;
+			failedReveal = revealEnclaves;
 		} finally {
 			if (request === latestLoad) loading = false;
 		}
@@ -412,7 +415,7 @@
 				<button
 					type="button"
 					class="btn btn-sm preset-tonal-primary mt-2"
-					onclick={() => void load()}
+					onclick={() => void load({ revealEnclaves: failedReveal })}
 				>
 					<i class="fa-solid fa-rotate-right"></i>
 					{m.retry()}
