@@ -117,8 +117,9 @@ def test_a_questionnaire_moved_out_of_its_workspace_is_not_started(setup, monkey
     assert audit.status == ComplianceAssessment.Status.PLANNED
     assessment.refresh_from_db()
     assert assessment.status == ComplianceAssessment.Status.PLANNED
-    # The background notification leaves it out too.
+    # The background notification leaves it out too. call_local: calling the
+    # task would only queue it.
     notified = []
     monkeypatch.setattr(tasks, "notify_audit_assignees", notified.append)
-    tasks.notify_campaign_assignees(str(campaign.id))
+    tasks.notify_campaign_assignees.call_local(str(campaign.id))
     assert notified == []
