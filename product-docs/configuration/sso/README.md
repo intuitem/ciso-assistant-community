@@ -125,4 +125,6 @@ The option only changes which page is shown. Who may log in with a password is s
 
 {% hint style="warning" %}
 On shared computers, enable **Enable service provider-initiated single logout** together with this option. Without it, logging out of CISO Assistant leaves the identity provider session open: the logout lands on the login page, but anyone who then opens CISO Assistant in that browser is signed in as the previous user without being asked for anything.
+
+Enabling single logout is not enough on its own: check that logging out really ends the session at your identity provider. If the identity provider cannot be reached or gives no logout address, CISO Assistant still logs the user out locally and the identity provider session stays open.
 {% endhint %}

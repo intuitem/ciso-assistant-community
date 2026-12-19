@@ -1,5 +1,6 @@
 from allauth.socialaccount.providers.saml.provider import SAMLProvider
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import serializers
 
@@ -353,8 +354,13 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
 
         return data
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        settings_object = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO)
+        # Locked for the whole read-merge-write: omitted fields are filled from
+        # this row, so a concurrent save must not slip in between.
+        settings_object = GlobalSettings.objects.select_for_update().get(
+            name=GlobalSettings.Names.SSO
+        )
 
         # The stored value is replaced wholesale at the end of this method, and
         # to_internal_value builds a nested mapping only for the dotted sources
