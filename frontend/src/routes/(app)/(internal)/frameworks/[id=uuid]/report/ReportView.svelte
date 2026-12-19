@@ -115,6 +115,7 @@
 		authors?: { id: string; name: string }[];
 		eta: string | null;
 		due_date: string | null;
+		progress?: number | null;
 		// Verdicts (met) and numbers (value) the viewer may read; null when none.
 		outcomes: { ref_id: string; met?: boolean; value?: number; error?: boolean }[] | null;
 		is_counted: boolean;
@@ -230,7 +231,7 @@
 	// stay in sync. The dropdown is therefore one-way: `value={igFilter}` and
 	// the change handler does the goto().
 	let igFilter = $derived(page.url.searchParams.get('implementation_group') ?? 'all');
-	let view = $state<'requirement' | 'domain'>('requirement');
+	let view = $state<'requirement' | 'domain' | 'audit'>('requirement');
 	let domainDepth = $state<number>(2);
 	let expandedRows = $state<Set<string>>(new Set());
 	function toggleRow(urn: string) {
@@ -249,9 +250,11 @@
 	let dateFromMonths = $state<number | null>(null);
 	let dateToMonths = $state<number | null>(null);
 	let customWindow = $state(false);
-	let openMenu = $state<'domains' | 'labels' | 'authors' | null>(null);
+	let openMenu = $state<'domains' | 'labels' | 'authors' | 'audits' | null>(null);
 	let selectedLabels = $state<Set<string>>(new Set());
 	let selectedAuthors = $state<Set<string>>(new Set());
+	let selectedAudits = $state<Set<string>>(new Set());
+	let optionQuery = $state('');
 	let domainQuery = $state('');
 
 	type DomainSortKey = 'name' | 'compliance' | 'score' | 'documentation' | 'maturity';
@@ -451,7 +454,9 @@
 		}[(showCompliance ? 1 : 0) + (showDocumentation ? 3 : 1) + 2]
 	);
 	// Columns of the requirement table, for the drill-down row's colspan.
-	let requirementColumns = $derived(3 + (showCompliance ? 2 : 0) + (showDocumentation ? 3 : 1));
+	let requirementColumns = $derived(
+		3 + (showCompliance ? 2 : 0) + (showDocumentation ? 3 : 1) + levelColumns.length
+	);
 
 	let scaleById = $derived(
 		new Map(
@@ -546,12 +551,13 @@
 		selectedFolders.size > 0 ||
 			selectedLabels.size > 0 ||
 			selectedAuthors.size > 0 ||
+			selectedAudits.size > 0 ||
 			dateWindowActive ||
 			igFilter !== 'all' ||
 			liveOnly
 	);
 
-	type FilterOption = { id: string; name: string };
+	type FilterOption = { id: string; name: string; hint?: string };
 	function optionsOf(pick: (ca: ComplianceAssessmentSummary) => FilterOption[] | undefined) {
 		const seen = new Map<string, FilterOption>();
 		for (const ca of complianceAssessments) for (const o of pick(ca) ?? []) seen.set(o.id, o);
@@ -559,14 +565,29 @@
 	}
 	let labelOptions = $derived(optionsOf((ca) => ca.labels));
 	let authorOptions = $derived(optionsOf((ca) => ca.authors));
-	let optionName = $derived(
-		new Map([...labelOptions, ...authorOptions].map((o) => [o.id, o.name]))
+	let auditOptions = $derived<FilterOption[]>(
+		complianceAssessments
+			.filter((ca) => ca.is_counted)
+			.map((ca) => ({ id: ca.id, name: ca.name, hint: ca.folder_path_str }))
 	);
+	let optionName = $derived(
+		new Map([...labelOptions, ...authorOptions, ...auditOptions].map((o) => [o.id, o.name]))
+	);
+	// A ticked audit that stops being counted (status filter) would filter invisibly.
+	$effect(() => {
+		const ids = new Set(auditOptions.map((o) => o.id));
+		if ([...selectedAudits].some((id) => !ids.has(id)))
+			selectedAudits = new Set([...selectedAudits].filter((id) => ids.has(id)));
+	});
 	function toggleIn(set: Set<string>, id: string): Set<string> {
 		const next = new Set(set);
 		if (next.has(id)) next.delete(id);
 		else next.add(id);
 		return next;
+	}
+	function matchesQuery(option: FilterOption, query: string): boolean {
+		const q = query.trim().toLowerCase();
+		return !q || `${option.name} ${option.hint ?? ''}`.toLowerCase().includes(q);
 	}
 	const matchesAny = (items: FilterOption[] | undefined, selected: Set<string>) =>
 		selected.size === 0 || (items ?? []).some((o) => selected.has(o.id));
@@ -619,12 +640,16 @@
 	function onWindowClick(event: MouseEvent) {
 		const menu = (event.target as Element | null)?.closest?.('[data-filter-menu]');
 		if (openMenu && menu?.getAttribute('data-filter-menu') !== openMenu) openMenu = null;
+		const target = event.target as Element | null;
+		if ($filtersOpen && target?.isConnected && !target.closest('[data-report-filters]'))
+			$filtersOpen = false;
 	}
 
 	function resetFilters() {
 		selectedFolders = new Set();
 		selectedLabels = new Set();
 		selectedAuthors = new Set();
+		selectedAudits = new Set();
 		clearDateWindow();
 		if (igFilter !== 'all' || liveOnly) setParams({ implementation_group: null, statuses: null });
 	}
@@ -634,6 +659,7 @@
 			complianceAssessments
 				.filter(
 					(ca) =>
+						(selectedAudits.size === 0 || selectedAudits.has(ca.id)) &&
 						(selectedFolders.size === 0 ||
 							(ca.folder_path_ids ?? []).some((id) => selectedFolders.has(id))) &&
 						matchesAny(ca.labels, selectedLabels) &&
@@ -800,6 +826,11 @@
 			};
 		});
 
+		return sortRollups(entries);
+	});
+
+	type Rollup = { key: string; compliance: number | null; scores: ScoreLayers };
+	function sortRollups<T extends Rollup>(entries: T[]): T[] {
 		const sortScore = {
 			score: 'implementation_score',
 			documentation: 'documentation_score',
@@ -815,7 +846,7 @@
 			return domainSortDir === 'asc' ? a - b : b - a;
 		};
 
-		entries.sort((a, b) => {
+		return [...entries].sort((a, b) => {
 			if (domainSortKey === 'name') {
 				const cmp = a.key.localeCompare(b.key);
 				return domainSortDir === 'asc' ? cmp : -cmp;
@@ -824,9 +855,97 @@
 			const layer = sortScore[domainSortKey];
 			return compareNumeric(a.scores[layer], b.scores[layer]);
 		});
+	}
 
-		return entries;
+	let perAudit = $derived.by(() => {
+		const byAudit = new Map<string, ReportRow[]>();
+		for (const r of filteredRows) {
+			if (!byAudit.has(r.compliance_assessment_id)) byAudit.set(r.compliance_assessment_id, []);
+			byAudit.get(r.compliance_assessment_id)!.push(r);
+		}
+		return sortRollups(
+			filteredAudits.map((ca) => {
+				const rs = byAudit.get(ca.id) ?? [];
+				const dist = distribution(rs);
+				return {
+					key: ca.name,
+					ca,
+					row_count: rs.length,
+					dist,
+					compliance: ca.result_visible ? compliancePct(dist) : null,
+					scores: auditsScores([ca.id], (s) => s.total),
+					rows: rs
+				};
+			})
+		);
 	});
+
+	function focusAudit(id: string) {
+		clearEvidenceSelection();
+		selectedAudits = new Set([id]);
+		view = 'requirement';
+	}
+
+	// Per-level breakdown: a requirement counts at the first of its groups, in framework order.
+	let perLevelRequested = $derived(page.url.searchParams.get('per_level') === '1');
+	let perLevelAvailable = $derived(igDefs.length >= 2 && showCompliance);
+	let igRank = $derived(new Map(igDefs.map((d, i) => [igKey(d), i])));
+	let introLevelByUrn = $derived.by(() => {
+		const map = new Map<string, string | null>();
+		for (const r of rows) {
+			if (map.has(r.requirement_urn)) continue;
+			let best: string | null = null;
+			for (const g of r.implementation_groups ?? []) {
+				const rank = igRank.get(g);
+				if (rank !== undefined && (best === null || rank < igRank.get(best)!)) best = g;
+			}
+			map.set(r.requirement_urn, best);
+		}
+		return map;
+	});
+	let levelColumns = $derived.by(() => {
+		if (!perLevelRequested || !perLevelAvailable) return [];
+		const maxRank = igFilter === 'all' ? Infinity : (igRank.get(igFilter) ?? Infinity);
+		return igDefs.filter((d) => (igRank.get(igKey(d)) ?? Infinity) <= maxRank);
+	});
+	// The distribution bar gives way first when per-level columns widen the tables.
+	let distributionClass = $derived(
+		levelColumns.length ? 'hidden 2xl:table-cell' : 'hidden lg:table-cell'
+	);
+	type LevelValue = { pct: number | null; count: number };
+	function levelValues(rs: ReportRow[]): LevelValue[] {
+		return levelColumns.map((d) => {
+			const key = igKey(d);
+			const inLevel = rs.filter((r) => introLevelByUrn.get(r.requirement_urn) === key);
+			return { pct: compliancePct(distribution(inLevel)), count: inLevel.length };
+		});
+	}
+	// Offset for the sticky filters: the app header's live height.
+	let stickyTop = $state(0);
+	let filtersHeight = $state(0);
+	let filtersWidth = $state(0);
+	let closedFilters = $state({ width: 120, height: 38 });
+	$effect(() => {
+		if (!$filtersOpen && filtersHeight)
+			closedFilters = { width: filtersWidth, height: filtersHeight };
+	});
+	$effect(() => {
+		const header = document.querySelector('header.sticky');
+		if (!(header instanceof HTMLElement)) return;
+		const ro = new ResizeObserver(() => (stickyTop = header.offsetHeight));
+		ro.observe(header);
+		return () => ro.disconnect();
+	});
+	function levelGroupClass(i: number): string {
+		const edges = `${i === 0 ? 'border-l' : ''} ${i === levelColumns.length - 1 ? 'border-r' : ''}`;
+		return `bg-surface-100-900/60 border-surface-200-800 ${edges}`;
+	}
+	function setPerLevel(on: boolean) {
+		const url = new URL(page.url.href);
+		if (on) url.searchParams.set('per_level', '1');
+		else url.searchParams.delete('per_level');
+		goto(url, { replaceState: true, reset: false });
+	}
 
 	let overallDist = $derived(distribution(filteredRows));
 	let overallScores = $derived(
@@ -1077,6 +1196,12 @@
 		const pct = compliancePct(d);
 		return [pct === null ? null : Math.round(pct * 10) / 10, ...RESULT_ORDER.map((r) => d[r])];
 	}
+	function levelExportHeaders(): string[] {
+		return levelColumns.map((d) => `${m.compliancePercentage()} (${d.name})`);
+	}
+	function levelExportCells(rs: ReportRow[]): Cell[] {
+		return levelValues(rs).map((v) => (v.pct === null ? null : Math.round(v.pct * 10) / 10));
+	}
 
 	async function exportXlsx() {
 		exporting = true;
@@ -1088,16 +1213,24 @@
 				m.authors(),
 				m.labels(),
 				...(showDates ? [m.eta(), m.dueDate()] : []),
+				m.progressWholeAudit(),
+				m.rowsLabel(),
+				...(showCompliance ? [m.compliancePercentage()] : []),
+				...levelExportHeaders(),
 				...scoreColumns(),
 				...outcomeRollup.map((o) => o.label)
 			];
-			const audits = filteredAudits.map((ca) => [
+			const audits = perAudit.map(({ ca, rows: rs, row_count, compliance }) => [
 				ca.name,
 				ca.folder_path_str,
 				safeTranslate(ca.status ?? 'unknown'),
 				(ca.authors ?? []).map((a) => a.name).join(', '),
 				(ca.labels ?? []).map((l) => l.name).join(', '),
 				...(showDates ? [ca.eta, ca.due_date] : []),
+				ca.progress ?? null,
+				row_count,
+				...(showCompliance ? [compliance === null ? null : Math.round(compliance * 10) / 10] : []),
+				...(ca.result_visible ? levelExportCells(rs) : levelColumns.map(() => null)),
 				...scoreValues(auditScoresById.get(ca.id)?.total),
 				...outcomeRollup.map((o) => outcomeExportValue(ca, o.def))
 			]);
@@ -1121,6 +1254,7 @@
 					section.name,
 					section.ca_count,
 					...complianceValues(section.dist),
+					...levelExportCells(section.requirements.flatMap((req) => req.rows)),
 					...scoreValues(section.scores)
 				],
 				...section.requirements.map((req) => [
@@ -1128,11 +1262,20 @@
 					req.name,
 					req.ca_count,
 					...complianceValues(req.dist),
+					...levelExportCells(req.rows),
 					...scoreValues(req.scores)
 				])
 			]);
 			const domains = perDomain.flatMap((d) => [
-				[d.key, '', '', d.ca_count, ...complianceValues(d.dist), ...scoreValues(d.scores)],
+				[
+					d.key,
+					'',
+					'',
+					d.ca_count,
+					...complianceValues(d.dist),
+					...levelExportCells(d.rows),
+					...scoreValues(d.scores)
+				],
 				...buildHierarchy(d.rows).flatMap((section) =>
 					section.requirements.map((req) => [
 						d.key,
@@ -1140,6 +1283,7 @@
 						req.name,
 						req.ca_count,
 						...complianceValues(req.dist),
+						...levelExportCells(req.rows),
 						...scoreValues(req.scores)
 					])
 				)
@@ -1149,6 +1293,9 @@
 				r.compliance_assessment_name,
 				r.requirement_ref_id,
 				r.requirement_name || r.requirement_description,
+				...(levelColumns.length
+					? [igDefs.find((d) => igKey(d) === introLevelByUrn.get(r.requirement_urn))?.name ?? null]
+					: []),
 				...(showCompliance ? [r.result ? resultLabel(r.result) : null] : []),
 				...scoreValues(r.scores),
 				r.applied_controls_count,
@@ -1163,6 +1310,7 @@
 						m.sectionOrRequirement(),
 						m.coverage(),
 						...complianceColumns(),
+						...levelExportHeaders(),
 						...scoreColumns()
 					],
 					rows: requirements
@@ -1175,6 +1323,7 @@
 						m.requirement(),
 						m.complianceAssessments(),
 						...complianceColumns(),
+						...levelExportHeaders(),
 						...scoreColumns()
 					],
 					rows: domains
@@ -1201,6 +1350,7 @@
 						m.assessment(),
 						m.refLabel(),
 						m.requirement(),
+						...(levelColumns.length ? [m.introductionLevel()] : []),
 						...(showCompliance ? [m.result()] : []),
 						...scoreColumns(),
 						m.controls(),
@@ -1250,8 +1400,41 @@
 	{/if}
 {/snippet}
 
+{#snippet levelHeaders(cls: string)}
+	{#each levelColumns as level, i (igKey(level))}
+		<th
+			class="{cls} min-w-24 font-medium text-surface-600-400 {levelGroupClass(i)}"
+			title={m.perLevelComplianceTooltip()}
+		>
+			{level.name}
+		</th>
+	{/each}
+{/snippet}
+
+{#snippet levelCellsOf(rs: ReportRow[], cls: string)}
+	{#each levelValues(rs) as v, i (igKey(levelColumns[i]))}
+		<td class="{cls} text-surface-600-400 {levelGroupClass(i)}">
+			{v.count === 0 || v.pct === null ? '—' : `${v.pct.toFixed(0)}%`}
+		</td>
+	{/each}
+{/snippet}
+
+{#snippet complianceBar(dist: Record<Result, number>, height: string)}
+	<div class="flex {height} w-full rounded overflow-hidden border">
+		{#each RESULT_ORDER as r}
+			{@const w = distTotal(dist) === 0 ? 0 : (dist[r] / distTotal(dist)) * 100}
+			{#if w > 0}
+				<div
+					style="width:{w}%; background:{RESULT_COLORS[r]};"
+					title="{resultLabel(r)}: {dist[r]}"
+				></div>
+			{/if}
+		{/each}
+	</div>
+{/snippet}
+
 {#snippet optionFilter(
-	key: 'labels' | 'authors',
+	key: 'labels' | 'authors' | 'audits',
 	label: string,
 	icon: string,
 	options: FilterOption[],
@@ -1270,7 +1453,10 @@
 			aria-expanded={openMenu === key}
 			aria-labelledby="{key}-filter-label"
 			disabled={options.length === 0}
-			onclick={() => (openMenu = openMenu === key ? null : key)}
+			onclick={() => {
+				optionQuery = '';
+				openMenu = openMenu === key ? null : key;
+			}}
 		>
 			<span class="truncate">
 				{options.length === 0
@@ -1291,8 +1477,19 @@
 				tabindex="-1"
 				onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
 			>
+				{#if options.length > 8}
+					<div class="p-2 border-b border-surface-200-800">
+						<input
+							type="search"
+							class="input w-full py-1 text-sm"
+							placeholder={m.search()}
+							aria-label={m.search()}
+							bind:value={optionQuery}
+						/>
+					</div>
+				{/if}
 				<ul class="max-h-64 overflow-auto p-1">
-					{#each options as option (option.id)}
+					{#each options.filter((o) => matchesQuery(o, optionQuery)) as option (option.id)}
 						<li>
 							<label
 								class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900"
@@ -1303,9 +1500,18 @@
 									checked={selected.has(option.id)}
 									onchange={() => toggle(option.id)}
 								/>
-								<span class="truncate" title={option.name}>{option.name}</span>
+								<span class="min-w-0">
+									<span class="block truncate" title={option.name}>{option.name}</span>
+									{#if option.hint}
+										<span class="block truncate text-xs text-surface-500" title={option.hint}
+											>{option.hint}</span
+										>
+									{/if}
+								</span>
 							</label>
 						</li>
+					{:else}
+						<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
 					{/each}
 				</ul>
 				{#if selected.size > 0}
@@ -1325,14 +1531,386 @@
 <svelte:window onclick={onWindowClick} />
 
 <div class="space-y-4 p-2">
+	<!-- Filters -->
+	{#snippet filterBody(open: boolean, toggle: () => void)}
+		<div class="flex flex-wrap items-center gap-2 {open ? 'mb-3' : ''}">
+			<h2 class="text-sm font-semibold">
+				<button
+					type="button"
+					class="flex items-center gap-2 hover:text-primary-600-400"
+					aria-expanded={open}
+					aria-controls="report-filters"
+					onclick={toggle}
+				>
+					<i class="fa-solid fa-filter text-surface-600-400" aria-hidden="true"></i>
+					{m.filters()}
+					<i
+						class="fa-solid fa-chevron-{open ? 'up' : 'down'} text-xs text-surface-500"
+						aria-hidden="true"
+					></i>
+				</button>
+			</h2>
+			{#if filtersActive}
+				<span class="text-xs text-surface-600-400">
+					{m.auditsCount({ count: filteredAudits.length })}
+				</span>
+				<button
+					type="button"
+					class="ml-auto text-xs text-primary-600-400 hover:underline"
+					onclick={resetFilters}
+				>
+					<i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>{m.resetFilters()}
+				</button>
+			{/if}
+		</div>
+
+		<div
+			id="report-filters"
+			class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3"
+			hidden={!open}
+		>
+			<!-- Domains -->
+			<div class="relative" data-filter-menu="domains">
+				<span class="text-xs font-medium text-surface-600-400 block mb-1" id="domain-filter-label"
+					><i class="fa-solid fa-sitemap mr-1" aria-hidden="true"></i>{m.domains()}</span
+				>
+				<button
+					type="button"
+					class="w-full flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-sm text-left hover:border-primary-500"
+					aria-haspopup="true"
+					aria-expanded={openMenu === 'domains'}
+					aria-labelledby="domain-filter-label"
+					onclick={() => (openMenu = openMenu === 'domains' ? null : 'domains')}
+				>
+					<span class="truncate">
+						{selectedFolders.size === 0
+							? m.allDomains()
+							: selectedFolders.size === 1
+								? folderName.get([...selectedFolders][0])
+								: m.domainsSelected({ count: selectedFolders.size })}
+					</span>
+					<i class="fa-solid fa-chevron-down text-xs text-surface-500" aria-hidden="true"></i>
+				</button>
+				{#if openMenu === 'domains'}
+					<div
+						class="absolute z-30 mt-1 w-full min-w-72 rounded-lg border border-surface-300-700 bg-surface-50-950 shadow-xl"
+						role="dialog"
+						aria-labelledby="domain-filter-label"
+						tabindex="-1"
+						onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
+					>
+						<div class="p-2 border-b border-surface-200-800">
+							<input
+								type="search"
+								class="input w-full py-1 text-sm"
+								placeholder={m.searchDomains()}
+								aria-label={m.searchDomains()}
+								bind:value={domainQuery}
+							/>
+						</div>
+						<ul class="max-h-72 overflow-auto p-1">
+							{#each visibleFolderNodes as node (node.id)}
+								{@const covered = coveredByParent(node)}
+								<li>
+									<label
+										class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900 {covered
+											? 'text-surface-500'
+											: ''}"
+										style="padding-left:{0.5 + node.depth * 1.1}rem"
+									>
+										<input
+											type="checkbox"
+											class="checkbox"
+											checked={selectedFolders.has(node.id) || covered}
+											disabled={covered}
+											onchange={() => toggleFolder(node.id)}
+										/>
+										<span class="truncate" title={node.path}>{node.name}</span>
+									</label>
+								</li>
+							{:else}
+								<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
+							{/each}
+						</ul>
+						{#if selectedFolders.size > 0}
+							<div class="p-2 border-t border-surface-200-800 text-right">
+								<button
+									type="button"
+									class="text-xs text-primary-600-400 hover:underline"
+									onclick={() => (selectedFolders = new Set())}>{m.allDomains()}</button
+								>
+							</div>
+						{/if}
+					</div>
+				{/if}
+			</div>
+
+			{@render optionFilter(
+				'labels',
+				m.labels(),
+				'fa-solid fa-tag',
+				labelOptions,
+				selectedLabels,
+				(id) => (selectedLabels = toggleIn(selectedLabels, id)),
+				() => (selectedLabels = new Set())
+			)}
+			{@render optionFilter(
+				'authors',
+				m.authors(),
+				'fa-solid fa-user',
+				authorOptions,
+				selectedAuthors,
+				(id) => (selectedAuthors = toggleIn(selectedAuthors, id)),
+				() => (selectedAuthors = new Set())
+			)}
+			{@render optionFilter(
+				'audits',
+				m.complianceAssessments(),
+				'fa-solid fa-list-check',
+				auditOptions,
+				selectedAudits,
+				(id) => (selectedAudits = toggleIn(selectedAudits, id)),
+				() => (selectedAudits = new Set())
+			)}
+
+			<!-- Implementation group -->
+			<div>
+				<label class="text-xs font-medium text-surface-600-400 block mb-1" for="ig-filter"
+					><i class="fa-solid fa-layer-group mr-1" aria-hidden="true"
+					></i>{m.implementationGroup()}</label
+				>
+				<select
+					id="ig-filter"
+					value={igFilter}
+					onchange={onIGChange}
+					disabled={igDefs.length === 0}
+					class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
+				>
+					<option value="all">{m.allGroupsHonorCASelection()}</option>
+					{#each igDefs as ig}
+						{@const key = igKey(ig)}
+						{#if key}
+							<option value={key}>{ig.name} ({key})</option>
+						{/if}
+					{/each}
+				</select>
+			</div>
+
+			<!-- Audit status: every status by default, or live ones only -->
+			<div>
+				<label class="text-xs font-medium text-surface-600-400 block mb-1" for="status-filter"
+					><i class="fa-solid fa-circle-half-stroke mr-1" aria-hidden="true"></i>{m.status()}</label
+				>
+				<select
+					id="status-filter"
+					value={liveOnly ? 'live' : 'all'}
+					onchange={(e) => setParams({ statuses: e.currentTarget.value })}
+					class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
+				>
+					<option value="all">{m.allButDeprecated()}</option>
+					<option value="live">{liveStatusesLabel}</option>
+				</select>
+			</div>
+
+			<!-- Deadline window -->
+			<div class="md:col-span-2 xl:col-span-6">
+				<div class="flex items-center gap-2 mb-1">
+					<span class="text-xs font-medium text-surface-600-400" id="deadline-label"
+						><i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{m.deadline()}</span
+					>
+					<div
+						class="inline-flex rounded-md border border-surface-300-700 overflow-hidden text-[11px]"
+						role="group"
+						aria-label={m.deadline()}
+					>
+						{#each [['eta', m.eta()], ['due_date', m.dueDate()]] as [k, label]}
+							<button
+								type="button"
+								class="px-2 py-0.5 {dateField === k
+									? 'bg-primary-500 text-white'
+									: 'bg-surface-50-950 hover:bg-surface-100-900'}"
+								aria-pressed={dateField === k}
+								onclick={() => (dateField = k as typeof dateField)}>{label}</button
+							>
+						{/each}
+					</div>
+				</div>
+				<div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="deadline-label">
+					{#each DEADLINE_PRESETS as p (p.key)}
+						<button
+							type="button"
+							class="chip text-xs {activePreset === p.key
+								? 'preset-filled-primary-500'
+								: 'preset-outlined-surface-500'}"
+							aria-pressed={activePreset === p.key}
+							onclick={() => applyPreset(p.key)}
+						>
+							{#if p.key === 'overdue'}<i
+									class="fa-solid fa-triangle-exclamation"
+									aria-hidden="true"
+								></i>{/if}
+							{presetLabel(p.key)}
+						</button>
+					{/each}
+					<button
+						type="button"
+						class="chip text-xs {customWindow
+							? 'preset-filled-primary-500'
+							: 'preset-outlined-surface-500'}"
+						aria-pressed={customWindow}
+						onclick={() => (customWindow ? clearDateWindow() : (customWindow = true))}
+					>
+						<i class="fa-solid fa-sliders" aria-hidden="true"></i>{m.custom()}
+					</button>
+				</div>
+				{#if customWindow}
+					<div class="mt-2 flex items-center gap-1.5 text-sm">
+						<label class="sr-only" for="date-from">{m.fromMonths()}</label>
+						<input
+							id="date-from"
+							type="number"
+							class="input w-20 py-1"
+							placeholder={m.fromMonths()}
+							value={dateFromMonths ?? ''}
+							oninput={(e) => {
+								const v = (e.currentTarget as HTMLInputElement).value;
+								dateFromMonths = v === '' ? null : Number(v);
+							}}
+						/>
+						<span aria-hidden="true">→</span>
+						<label class="sr-only" for="date-to">{m.toMonths()}</label>
+						<input
+							id="date-to"
+							type="number"
+							class="input w-20 py-1"
+							placeholder={m.toMonths()}
+							value={dateToMonths ?? ''}
+							oninput={(e) => {
+								const v = (e.currentTarget as HTMLInputElement).value;
+								dateToMonths = v === '' ? null : Number(v);
+							}}
+						/>
+						<span class="text-xs text-surface-600-400">{m.monthsFromToday()}</span>
+					</div>
+				{/if}
+			</div>
+		</div>
+
+		{#if filtersActive && open}
+			<div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap gap-1.5">
+				{#each [...selectedFolders] as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-sitemap" aria-hidden="true"></i>{folderName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {folderName.get(id)}"
+							onclick={() => toggleFolder(id)}><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#each [...selectedLabels, ...selectedAuthors] as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid {selectedLabels.has(id) ? 'fa-tag' : 'fa-user'}" aria-hidden="true"
+						></i>{optionName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {optionName.get(id)}"
+							onclick={() =>
+								selectedLabels.has(id)
+									? (selectedLabels = toggleIn(selectedLabels, id))
+									: (selectedAuthors = toggleIn(selectedAuthors, id))}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#each selectedAudits as id (id)}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-list-check" aria-hidden="true"></i>{optionName.get(id)}
+						<button
+							type="button"
+							aria-label="{m.remove()} {optionName.get(id)}"
+							onclick={() => (selectedAudits = toggleIn(selectedAudits, id))}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/each}
+				{#if igFilter !== 'all'}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{igDefs.find(
+							(ig) => igKey(ig) === igFilter
+						)?.name ?? igFilter}
+						<button type="button" aria-label={m.remove()} onclick={() => setIG('all')}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+				{#if liveOnly}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>{liveStatusesLabel}
+						<button
+							type="button"
+							aria-label={m.remove()}
+							onclick={() => setParams({ statuses: null })}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+				{#if dateWindowActive}
+					<span class="chip preset-tonal-primary text-xs">
+						<i class="fa-regular fa-calendar" aria-hidden="true"></i>{dateField === 'eta'
+							? m.eta()
+							: m.dueDate()} : {dateWindowLabel}
+						<button type="button" aria-label={m.remove()} onclick={clearDateWindow}
+							><i class="fa-solid fa-xmark"></i></button
+						>
+					</span>
+				{/if}
+			</div>
+		{/if}
+	{/snippet}
+
+	<div class="sticky z-30 h-0 my-0 pointer-events-none" style="top: {stickyTop - 8}px">
+		<div class="px-[17px] pt-[17px]">
+			<section
+				data-report-filters
+				bind:offsetHeight={filtersHeight}
+				bind:offsetWidth={filtersWidth}
+				style={$filtersOpen ? `max-height: calc(100vh - ${stickyTop + 24}px)` : ''}
+				class="pointer-events-auto rounded-lg border border-surface-200-800 bg-surface-50-950 shadow-sm {$filtersOpen
+					? 'p-3 shadow-lg max-md:overflow-y-auto'
+					: 'w-fit max-w-full px-3 h-[38px] flex items-center'}"
+			>
+				{@render filterBody($filtersOpen, () => ($filtersOpen = !$filtersOpen))}
+			</section>
+		</div>
+	</div>
+
 	<!-- Header card -->
 	<div class="card p-4 bg-surface-50-950">
-		<div class="flex items-start justify-between gap-4 flex-wrap">
-			<div>
-				<div class="text-xs uppercase tracking-wide text-surface-600-400">
-					{m.frameworkReport()}
-				</div>
-				<h1 class="text-xl font-semibold">{framework.name}</h1>
+		<h1 class="sr-only">{framework.name}</h1>
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div
+				class="shrink-0"
+				style="width: {closedFilters.width}px; height: {closedFilters.height}px"
+				aria-hidden="true"
+			></div>
+			<div class="flex flex-wrap gap-2 items-center min-w-0">
+				<button
+					type="button"
+					class="btn preset-filled-primary-500 text-sm"
+					onclick={exportXlsx}
+					disabled={exporting || filteredRows.length === 0}
+				>
+					<i class="fa-solid {exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'} mr-2"
+					></i>{m.exportReportXlsx()}
+				</button>
+				<a class="btn preset-outlined-surface-500 text-sm" href="/frameworks/{framework.id}"
+					>{m.backToFramework()}</a
+				>
+			</div>
+		</div>
+		<div class="mt-2">
+			<div class="min-w-0">
 				{#if campaign}
 					<a
 						href="/campaigns/{campaign.id}"
@@ -1461,341 +2039,10 @@
 					{formatDate(new Date(report.generated_at), true, getLocale())}
 				</div>
 			</div>
-			<div class="flex gap-2 items-center">
-				<button
-					type="button"
-					class="btn preset-filled-primary-500 text-sm"
-					onclick={exportXlsx}
-					disabled={exporting || filteredRows.length === 0}
-				>
-					<i class="fa-solid {exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'} mr-2"
-					></i>{m.exportReportXlsx()}
-				</button>
-				<a class="btn preset-outlined-surface-500 text-sm" href="/frameworks/{framework.id}"
-					>{m.backToFramework()}</a
-				>
-			</div>
 		</div>
+	</div>
 
-		<!-- Filters -->
-		<section class="mt-4 rounded-lg border border-surface-200-800 bg-surface-100-900/40 p-3">
-			<div class="flex items-center gap-2 {$filtersOpen ? 'mb-3' : ''}">
-				<h2 class="text-sm font-semibold">
-					<button
-						type="button"
-						class="flex items-center gap-2 hover:text-primary-600-400"
-						aria-expanded={$filtersOpen}
-						aria-controls="report-filters"
-						onclick={() => ($filtersOpen = !$filtersOpen)}
-					>
-						<i class="fa-solid fa-filter text-surface-600-400" aria-hidden="true"></i>
-						{m.filters()}
-						<i
-							class="fa-solid fa-chevron-{$filtersOpen ? 'up' : 'down'} text-xs text-surface-500"
-							aria-hidden="true"
-						></i>
-					</button>
-				</h2>
-				{#if filtersActive}
-					<span class="text-xs text-surface-600-400">
-						{m.auditsCount({ count: filteredAudits.length })}
-					</span>
-					<button
-						type="button"
-						class="ml-auto text-xs text-primary-600-400 hover:underline"
-						onclick={resetFilters}
-					>
-						<i class="fa-solid fa-rotate-left mr-1" aria-hidden="true"></i>{m.resetFilters()}
-					</button>
-				{/if}
-			</div>
-
-			<div
-				id="report-filters"
-				class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3"
-				hidden={!$filtersOpen}
-			>
-				<!-- Domains -->
-				<div class="relative" data-filter-menu="domains">
-					<span class="text-xs font-medium text-surface-600-400 block mb-1" id="domain-filter-label"
-						><i class="fa-solid fa-sitemap mr-1" aria-hidden="true"></i>{m.domains()}</span
-					>
-					<button
-						type="button"
-						class="w-full flex items-center justify-between gap-2 rounded-lg border border-surface-300-700 bg-surface-50-950 px-3 py-1.5 text-sm text-left hover:border-primary-500"
-						aria-haspopup="true"
-						aria-expanded={openMenu === 'domains'}
-						aria-labelledby="domain-filter-label"
-						onclick={() => (openMenu = openMenu === 'domains' ? null : 'domains')}
-					>
-						<span class="truncate">
-							{selectedFolders.size === 0
-								? m.allDomains()
-								: selectedFolders.size === 1
-									? folderName.get([...selectedFolders][0])
-									: m.domainsSelected({ count: selectedFolders.size })}
-						</span>
-						<i class="fa-solid fa-chevron-down text-xs text-surface-500" aria-hidden="true"></i>
-					</button>
-					{#if openMenu === 'domains'}
-						<div
-							class="absolute z-30 mt-1 w-full min-w-72 rounded-lg border border-surface-300-700 bg-surface-50-950 shadow-xl"
-							role="dialog"
-							aria-labelledby="domain-filter-label"
-							tabindex="-1"
-							onkeydown={(e) => e.key === 'Escape' && (openMenu = null)}
-						>
-							<div class="p-2 border-b border-surface-200-800">
-								<input
-									type="search"
-									class="input w-full py-1 text-sm"
-									placeholder={m.searchDomains()}
-									aria-label={m.searchDomains()}
-									bind:value={domainQuery}
-								/>
-							</div>
-							<ul class="max-h-72 overflow-auto p-1">
-								{#each visibleFolderNodes as node (node.id)}
-									{@const covered = coveredByParent(node)}
-									<li>
-										<label
-											class="flex items-center gap-2 rounded px-2 py-1 text-sm cursor-pointer hover:bg-surface-100-900 {covered
-												? 'text-surface-500'
-												: ''}"
-											style="padding-left:{0.5 + node.depth * 1.1}rem"
-										>
-											<input
-												type="checkbox"
-												class="checkbox"
-												checked={selectedFolders.has(node.id) || covered}
-												disabled={covered}
-												onchange={() => toggleFolder(node.id)}
-											/>
-											<span class="truncate" title={node.path}>{node.name}</span>
-										</label>
-									</li>
-								{:else}
-									<li class="px-2 py-1 text-sm text-surface-500 italic">{m.noResultFound()}</li>
-								{/each}
-							</ul>
-							{#if selectedFolders.size > 0}
-								<div class="p-2 border-t border-surface-200-800 text-right">
-									<button
-										type="button"
-										class="text-xs text-primary-600-400 hover:underline"
-										onclick={() => (selectedFolders = new Set())}>{m.allDomains()}</button
-									>
-								</div>
-							{/if}
-						</div>
-					{/if}
-				</div>
-
-				{@render optionFilter(
-					'labels',
-					m.labels(),
-					'fa-solid fa-tag',
-					labelOptions,
-					selectedLabels,
-					(id) => (selectedLabels = toggleIn(selectedLabels, id)),
-					() => (selectedLabels = new Set())
-				)}
-				{@render optionFilter(
-					'authors',
-					m.authors(),
-					'fa-solid fa-user',
-					authorOptions,
-					selectedAuthors,
-					(id) => (selectedAuthors = toggleIn(selectedAuthors, id)),
-					() => (selectedAuthors = new Set())
-				)}
-
-				<!-- Implementation group -->
-				<div>
-					<label class="text-xs font-medium text-surface-600-400 block mb-1" for="ig-filter"
-						><i class="fa-solid fa-layer-group mr-1" aria-hidden="true"
-						></i>{m.implementationGroup()}</label
-					>
-					<select
-						id="ig-filter"
-						value={igFilter}
-						onchange={onIGChange}
-						disabled={igDefs.length === 0}
-						class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
-					>
-						<option value="all">{m.allGroupsHonorCASelection()}</option>
-						{#each igDefs as ig}
-							{@const key = igKey(ig)}
-							{#if key}
-								<option value={key}>{ig.name} ({key})</option>
-							{/if}
-						{/each}
-					</select>
-				</div>
-
-				<!-- Audit status: every status by default, or live ones only -->
-				<div>
-					<label class="text-xs font-medium text-surface-600-400 block mb-1" for="status-filter"
-						><i class="fa-solid fa-circle-half-stroke mr-1" aria-hidden="true"
-						></i>{m.status()}</label
-					>
-					<select
-						id="status-filter"
-						value={liveOnly ? 'live' : 'all'}
-						onchange={(e) => setParams({ statuses: e.currentTarget.value })}
-						class="w-full rounded-lg border-surface-300-700 text-sm bg-surface-50-950 py-1.5"
-					>
-						<option value="all">{m.allButDeprecated()}</option>
-						<option value="live">{liveStatusesLabel}</option>
-					</select>
-				</div>
-
-				<!-- Deadline window -->
-				<div class="md:col-span-2 xl:col-span-5">
-					<div class="flex items-center gap-2 mb-1">
-						<span class="text-xs font-medium text-surface-600-400" id="deadline-label"
-							><i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{m.deadline()}</span
-						>
-						<div
-							class="inline-flex rounded-md border border-surface-300-700 overflow-hidden text-[11px]"
-							role="group"
-							aria-label={m.deadline()}
-						>
-							{#each [['eta', m.eta()], ['due_date', m.dueDate()]] as [k, label]}
-								<button
-									type="button"
-									class="px-2 py-0.5 {dateField === k
-										? 'bg-primary-500 text-white'
-										: 'bg-surface-50-950 hover:bg-surface-100-900'}"
-									aria-pressed={dateField === k}
-									onclick={() => (dateField = k as typeof dateField)}>{label}</button
-								>
-							{/each}
-						</div>
-					</div>
-					<div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="deadline-label">
-						{#each DEADLINE_PRESETS as p (p.key)}
-							<button
-								type="button"
-								class="chip text-xs {activePreset === p.key
-									? 'preset-filled-primary-500'
-									: 'preset-outlined-surface-500'}"
-								aria-pressed={activePreset === p.key}
-								onclick={() => applyPreset(p.key)}
-							>
-								{#if p.key === 'overdue'}<i
-										class="fa-solid fa-triangle-exclamation"
-										aria-hidden="true"
-									></i>{/if}
-								{presetLabel(p.key)}
-							</button>
-						{/each}
-						<button
-							type="button"
-							class="chip text-xs {customWindow
-								? 'preset-filled-primary-500'
-								: 'preset-outlined-surface-500'}"
-							aria-pressed={customWindow}
-							onclick={() => (customWindow ? clearDateWindow() : (customWindow = true))}
-						>
-							<i class="fa-solid fa-sliders" aria-hidden="true"></i>{m.custom()}
-						</button>
-					</div>
-					{#if customWindow}
-						<div class="mt-2 flex items-center gap-1.5 text-sm">
-							<label class="sr-only" for="date-from">{m.fromMonths()}</label>
-							<input
-								id="date-from"
-								type="number"
-								class="input w-20 py-1"
-								placeholder={m.fromMonths()}
-								value={dateFromMonths ?? ''}
-								oninput={(e) => {
-									const v = (e.currentTarget as HTMLInputElement).value;
-									dateFromMonths = v === '' ? null : Number(v);
-								}}
-							/>
-							<span aria-hidden="true">→</span>
-							<label class="sr-only" for="date-to">{m.toMonths()}</label>
-							<input
-								id="date-to"
-								type="number"
-								class="input w-20 py-1"
-								placeholder={m.toMonths()}
-								value={dateToMonths ?? ''}
-								oninput={(e) => {
-									const v = (e.currentTarget as HTMLInputElement).value;
-									dateToMonths = v === '' ? null : Number(v);
-								}}
-							/>
-							<span class="text-xs text-surface-600-400">{m.monthsFromToday()}</span>
-						</div>
-					{/if}
-				</div>
-			</div>
-
-			{#if filtersActive}
-				<div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap gap-1.5">
-					{#each [...selectedFolders] as id (id)}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-sitemap" aria-hidden="true"></i>{folderName.get(id)}
-							<button
-								type="button"
-								aria-label="{m.remove()} {folderName.get(id)}"
-								onclick={() => toggleFolder(id)}><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/each}
-					{#each [...selectedLabels, ...selectedAuthors] as id (id)}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid {selectedLabels.has(id) ? 'fa-tag' : 'fa-user'}" aria-hidden="true"
-							></i>{optionName.get(id)}
-							<button
-								type="button"
-								aria-label="{m.remove()} {optionName.get(id)}"
-								onclick={() =>
-									selectedLabels.has(id)
-										? (selectedLabels = toggleIn(selectedLabels, id))
-										: (selectedAuthors = toggleIn(selectedAuthors, id))}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/each}
-					{#if igFilter !== 'all'}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-layer-group" aria-hidden="true"></i>{igDefs.find(
-								(ig) => igKey(ig) === igFilter
-							)?.name ?? igFilter}
-							<button type="button" aria-label={m.remove()} onclick={() => setIG('all')}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-					{#if liveOnly}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>{liveStatusesLabel}
-							<button
-								type="button"
-								aria-label={m.remove()}
-								onclick={() => setParams({ statuses: null })}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-					{#if dateWindowActive}
-						<span class="chip preset-tonal-primary text-xs">
-							<i class="fa-regular fa-calendar" aria-hidden="true"></i>{dateField === 'eta'
-								? m.eta()
-								: m.dueDate()} : {dateWindowLabel}
-							<button type="button" aria-label={m.remove()} onclick={clearDateWindow}
-								><i class="fa-solid fa-xmark"></i></button
-							>
-						</span>
-					{/if}
-				</div>
-			{/if}
-		</section>
-
+	<div class="card p-4 bg-surface-50-950">
 		<!-- KPI row -->
 		{#snippet scoreTile(label: string, value: number | null)}
 			<div class="rounded border p-3">
@@ -1838,6 +2085,21 @@
 				<div class="text-xs text-surface-600-400">{m.inScopeAfterIGFilter()}</div>
 			</div>
 		</div>
+		{#if levelColumns.length}
+			<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3 mt-3">
+				{#each levelValues(filteredRows) as v, i (igKey(levelColumns[i]))}
+					<div class="rounded border p-2" title={m.perLevelComplianceTooltip()}>
+						<div class="text-xs text-surface-600-400 truncate">{levelColumns[i].name}</div>
+						<div class="text-lg font-semibold">
+							{v.pct === null ? '—' : `${v.pct.toFixed(1)}%`}
+						</div>
+						<div class="text-xs text-surface-600-400">
+							{m.introducedRequirementsCount({ count: v.count })}
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
 
 		<!-- Overall distribution -->
 		{#if totalAssessments > 0 && showCompliance}
@@ -1890,7 +2152,7 @@
 	{/snippet}
 
 	{#snippet verdictCell(met: number, evaluated: number)}
-		<div class="flex items-center gap-2 justify-end">
+		<div class="flex items-center gap-2 justify-center">
 			<div
 				class="w-16 h-2 rounded overflow-hidden border bg-surface-100-900"
 				role="img"
@@ -1938,26 +2200,29 @@
 			</div>
 
 			{#if outcomeView === 'summary'}
-				<ul class="space-y-2">
+				<ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
 					{#each outcomeRollup as o (o.def.ref_id)}
-						<li
-							class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] gap-1 md:gap-4 items-center"
-						>
-							<span class="text-sm">{o.label}</span>
+						<li class="rounded-md border border-surface-200-800 p-3 flex flex-col gap-1.5">
+							<span class="text-sm font-medium line-clamp-2" title={o.label}>{o.label}</span>
 							{#if o.numeric}
-								<span class="text-sm font-mono text-right">
-									{o.mean === null ? '—' : roundScore(o.mean)}
+								<div class="flex items-baseline gap-2 flex-wrap">
+									<span class="text-lg font-semibold font-mono"
+										>{o.mean === null ? '—' : roundScore(o.mean)}</span
+									>
 									<span class="text-xs text-surface-600-400"
-										>({m.averageOverAudits({ count: o.evaluated })})</span
+										>{m.averageOverAudits({ count: o.evaluated })}</span
 									>
 									{#if o.failed}
 										{@render failedBadge(o.failed)}
 									{/if}
-								</span>
+								</div>
 							{:else}
-								<div class="flex items-center gap-2">
+								<div class="flex items-center gap-3">
+									<span class="text-lg font-semibold font-mono whitespace-nowrap">
+										{o.met}&nbsp;/&nbsp;{o.evaluated}
+									</span>
 									<div
-										class="flex-1 h-3 rounded overflow-hidden border bg-surface-100-900"
+										class="w-24 h-2 rounded overflow-hidden bg-surface-200-800"
 										role="img"
 										aria-label={m.outcomeMetCount({ met: o.met, total: o.evaluated })}
 									>
@@ -1966,7 +2231,6 @@
 											style="width:{o.evaluated ? (o.met / o.evaluated) * 100 : 0}%"
 										></div>
 									</div>
-									<span class="text-xs font-mono w-16 text-right">{o.met} / {o.evaluated}</span>
 									{#if o.failed}
 										{@render failedBadge(o.failed)}
 									{/if}
@@ -1980,15 +2244,15 @@
 					<table class="w-full text-sm">
 						<thead class="text-xs text-surface-600-400">
 							<tr>
-								<th class="px-2 py-1 text-left font-medium">
+								<th class="px-2 py-1 text-left font-medium min-w-56 max-w-md">
 									{outcomeView === 'audit' ? m.assessment() : m.domain()}
 								</th>
 								{#if outcomeView === 'domain'}
 									<th class="px-2 py-1 text-center font-medium">{m.complianceAssessments()}</th>
 								{/if}
 								{#each outcomeRollup as o (o.def.ref_id)}
-									<th class="px-2 py-1 text-right font-medium max-w-48" title={o.label}>
-										<span class="line-clamp-2">{o.label}</span>
+									<th class="px-3 py-1 text-center font-medium min-w-28 max-w-52" title={o.label}>
+										<span class="line-clamp-3">{o.label}</span>
 									</th>
 								{/each}
 							</tr>
@@ -1997,13 +2261,13 @@
 							{#if outcomeView === 'audit'}
 								{#each outcomeAudits as ca (ca.id)}
 									<tr class="border-t">
-										<td class="px-2 py-1.5">
+										<td class="px-2 py-1.5 max-w-md">
 											<a class="anchor" href="/compliance-assessments/{ca.id}">{ca.name}</a>
 											<div class="text-xs text-surface-600-400">{ca.folder_path_str}</div>
 										</td>
 										{#each outcomeRollup as o (o.def.ref_id)}
 											{@const r = outcomeOf(ca, o.def)}
-											<td class="px-2 py-1.5 text-right">
+											<td class="px-3 py-1.5 text-center">
 												{#if !r}
 													<span class="text-surface-500">—</span>
 												{:else if r.error}
@@ -2032,18 +2296,17 @@
 										<td class="px-2 py-1.5 font-mono text-xs">{d.key}</td>
 										<td class="px-2 py-1.5 text-center">{d.audits.length}</td>
 										{#each d.cells as c, i}
-											<td class="px-2 py-1.5">
+											<td class="px-3 py-1.5 text-center">
 												{#if c.evaluated === 0}
-													<span class="block text-right text-surface-500">—</span>
+													<span class="text-surface-500">—</span>
 												{:else if outcomeRollup[i].numeric}
-													<span class="block text-right font-mono"
-														>{c.mean === null ? '—' : roundScore(c.mean)}</span
+													<span class="font-mono">{c.mean === null ? '—' : roundScore(c.mean)}</span
 													>
 												{:else}
 													{@render verdictCell(c.met, c.evaluated)}
 												{/if}
 												{#if c.failed}
-													<div class="text-right">{@render failedBadge(c.failed)}</div>
+													<div>{@render failedBadge(c.failed)}</div>
 												{/if}
 											</td>
 										{/each}
@@ -2066,7 +2329,7 @@
 				role="group"
 				aria-labelledby="view-label"
 			>
-				{#each [['requirement', m.requirementsTree()], ['domain', m.perDomainView()]] as [k, label]}
+				{#each [['requirement', m.requirementsTree()], ['domain', m.perDomainView()], ['audit', m.byAudit()]] as [k, label]}
 					<button
 						type="button"
 						class="px-3 py-1 text-sm {view === k
@@ -2094,6 +2357,24 @@
 						bind:checked={applyInheritance}
 					/>
 					{m.applyDomainInheritance()}
+				</label>
+			</div>
+		{/if}
+
+		{#if perLevelAvailable}
+			<div>
+				<label class="text-xs text-surface-600-400 block" for="per-level"
+					>{m.implementationGroup()}</label
+				>
+				<label class="inline-flex items-center gap-2 text-sm cursor-pointer h-[34px]">
+					<input
+						id="per-level"
+						type="checkbox"
+						class="checkbox"
+						checked={perLevelRequested}
+						onchange={(e) => setPerLevel(e.currentTarget.checked)}
+					/>
+					{m.perLevelBreakdown()}
 				</label>
 			</div>
 		{/if}
@@ -2142,7 +2423,9 @@
 					{/each}
 				</select>
 			</div>
+		{/if}
 
+		{#if view === 'domain' || view === 'audit'}
 			<div>
 				<label class="text-xs text-surface-600-400 block" for="domain-sort">{m.sortBy()}</label>
 				<div class="inline-flex items-center gap-1">
@@ -2155,7 +2438,9 @@
 							)}
 						class="rounded-lg border-surface-300-700 text-surface-700-300 text-sm bg-surface-50-950"
 					>
-						<option value="name">{m.domainAlphabetical()}</option>
+						<option value="name"
+							>{view === 'audit' ? m.alphabetical() : m.domainAlphabetical()}</option
+						>
 						{#if showCompliance}
 							<option value="compliance">{m.compliancePercentage()}</option>
 						{/if}
@@ -2237,8 +2522,8 @@
 				{m.noRequirementAssessmentsInScope()}
 			</div>
 		{:else if view === 'requirement'}
-			<table class="w-full text-sm">
-				<thead class="bg-surface-50-950 text-left">
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
 					<tr>
 						<th class="px-3 py-2 w-32 whitespace-nowrap">
 							<input
@@ -2253,14 +2538,18 @@
 							/>
 							{m.refLabel()}
 						</th>
-						<th class="px-3 py-2">{m.sectionOrRequirement()}</th>
+						<th class="px-3 py-2 min-w-56">{m.sectionOrRequirement()}</th>
 						<th class="px-3 py-2 w-24 text-center">{m.coverage()}</th>
 						{#if showCompliance}
-							<th class="px-3 py-2 w-[24%]">{m.resultDistribution()}</th>
-							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
-								>{m.compliancePercentage()}</th
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
 							>
 						{/if}
+						{@render levelHeaders('px-3 py-2 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2296,9 +2585,9 @@
 									{section.ref}
 								</td>
 								<td class="px-3 py-2 w-full max-w-0">
-									<div class="flex items-baseline gap-2 min-w-0">
-										<span class="truncate" title={section.name}>{section.name}</span>
-										<span class="shrink-0 text-xs text-surface-600-400 font-normal"
+									<div class="min-w-0">
+										<span class="line-clamp-2" title={section.name}>{section.name}</span>
+										<span class="block text-xs text-surface-600-400 font-normal"
 											>({section.requirement_count}
 											{m.reqsAbbr()}{#if section.row_count !== section.requirement_count}
 												· {section.row_count} {m.rowsLabel()}{/if})</span
@@ -2307,7 +2596,7 @@
 								</td>
 								<td class="px-3 py-2 text-center">{section.ca_count}</td>
 								{#if showCompliance}
-									<td class="px-3 py-2">
+									<td class="{distributionClass} px-3 py-2">
 										{#if section.row_count > 0}
 											<div class="flex h-5 w-full rounded overflow-hidden border">
 												{#each RESULT_ORDER as r}
@@ -2327,10 +2616,14 @@
 											<span class="text-xs text-surface-500">{m.noRowsInScope()}</span>
 										{/if}
 									</td>
-									<td class="px-3 py-2 text-right font-mono"
+									<td class="px-3 py-2 text-right font-mono font-semibold"
 										>{sectionCompliance === null ? '—' : `${sectionCompliance.toFixed(0)}%`}</td
 									>
 								{/if}
+								{@render levelCellsOf(
+									section.requirements.flatMap((req) => req.rows),
+									'px-3 py-2 text-right font-mono'
+								)}
 								{@render scoreCells(section.scores, 'px-3 py-2 text-right font-mono')}
 							</tr>
 						{/if}
@@ -2365,7 +2658,7 @@
 									</td>
 									<td class="px-3 py-2 text-center">{req.ca_count}</td>
 									{#if showCompliance}
-										<td class="px-3 py-2">
+										<td class="{distributionClass} px-3 py-2">
 											<div class="flex h-4 w-full rounded overflow-hidden border">
 												{#each RESULT_ORDER as r}
 													{@const w =
@@ -2381,10 +2674,11 @@
 												{/each}
 											</div>
 										</td>
-										<td class="px-3 py-2 text-right font-mono"
+										<td class="px-3 py-2 text-right font-mono font-semibold"
 											>{reqCompliance === null ? '—' : `${reqCompliance.toFixed(0)}%`}</td
 										>
 									{/if}
+									{@render levelCellsOf(req.rows, 'px-3 py-2 text-right font-mono')}
 									{@render scoreCells(req.scores, 'px-3 py-2 text-right font-mono')}
 								</tr>
 								{#if expandedRows.has(req.urn)}
@@ -2546,18 +2840,22 @@
 				</tbody>
 			</table>
 		{:else if view === 'domain'}
-			<table class="w-full text-sm">
-				<thead class="bg-surface-50-950 text-left">
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
 					<tr>
-						<th class="px-3 py-2">{m.domain()} ({m.depthLabel()} {domainDepth})</th>
+						<th class="px-3 py-2 min-w-48">{m.domain()} ({m.depthLabel()} {domainDepth})</th>
 						<th class="px-3 py-2 w-32 text-center">{m.complianceAssessments()}</th>
 						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
 						{#if showCompliance}
-							<th class="px-3 py-2 w-[24%]">{m.resultDistribution()}</th>
-							<th class="px-3 py-2 w-24 text-right" title={m.complianceFormulaShort()}
-								>{m.compliancePercentage()}</th
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
 							>
 						{/if}
+						{@render levelHeaders('px-3 py-2 text-right')}
 						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
 					</tr>
 				</thead>
@@ -2575,7 +2873,7 @@
 							<td class="px-3 py-2 text-center">{d.ca_count}</td>
 							<td class="px-3 py-2 text-center">{d.row_count}</td>
 							{#if showCompliance}
-								<td class="px-3 py-2">
+								<td class="{distributionClass} px-3 py-2">
 									<div class="flex h-4 w-full rounded overflow-hidden border">
 										{#each RESULT_ORDER as r}
 											{@const w =
@@ -2589,11 +2887,84 @@
 										{/each}
 									</div>
 								</td>
-								<td class="px-3 py-2 text-right font-mono"
+								<td class="px-3 py-2 text-right font-mono font-semibold"
 									>{dCompliance === null ? '—' : `${dCompliance.toFixed(0)}%`}</td
 								>
 							{/if}
+							{@render levelCellsOf(d.rows, 'px-3 py-2 text-right font-mono')}
 							{@render scoreCells(d.scores, 'px-3 py-2 text-right font-mono')}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{:else if view === 'audit'}
+			<table class="w-full text-sm [&>tbody>tr>td]:py-1.5 [&>thead>tr>th]:py-1.5">
+				<thead class="bg-surface-50-950 text-left text-xs [&_th]:align-middle">
+					<tr>
+						<th class="px-3 py-2 min-w-48">{m.assessment()}</th>
+						<th class="px-3 py-2 w-28">{m.status()}</th>
+						<th class="px-3 py-2 w-24 text-right" title={m.auditProgressTooltip()}
+							>{m.progress()}</th
+						>
+						<th class="px-3 py-2 w-24 text-center capitalize-first">{m.rowsLabel()}</th>
+						{#if showCompliance}
+							<th class="{distributionClass} px-3 py-2 w-[20%] min-w-32"
+								>{m.resultDistribution()}</th
+							>
+							<th
+								class="px-3 py-2 w-24 text-right whitespace-nowrap"
+								title={m.complianceFormulaShort()}>{m.compliance()}</th
+							>
+						{/if}
+						{@render levelHeaders('px-3 py-2 text-right')}
+						{@render scoreHeaders('px-3 py-2 w-24 text-right')}
+					</tr>
+				</thead>
+				<tbody>
+					{#each perAudit as a (a.ca.id)}
+						<tr
+							class="border-t hover:bg-surface-100-900 cursor-pointer"
+							tabindex="0"
+							title={m.showAuditRequirements()}
+							onclick={() => focusAudit(a.ca.id)}
+							onkeydown={(e) => onActivate(e, () => focusAudit(a.ca.id))}
+						>
+							<td class="px-3 py-2">
+								<a
+									class="anchor"
+									href="/compliance-assessments/{a.ca.id}"
+									onclick={(e) => e.stopPropagation()}
+									onkeydown={(e) => e.stopPropagation()}>{a.ca.name}</a
+								>
+								<div class="text-xs text-surface-600-400">{a.ca.folder_path_str}</div>
+							</td>
+							<td class="px-3 py-2">{safeTranslate(a.ca.status ?? 'unknown')}</td>
+							<td class="px-3 py-2 text-right font-mono"
+								>{a.ca.progress === null || a.ca.progress === undefined
+									? '—'
+									: `${a.ca.progress}%`}</td
+							>
+							<td class="px-3 py-2 text-center">{a.row_count}</td>
+							{#if showCompliance}
+								<td class="{distributionClass} px-3 py-2">
+									{#if a.ca.result_visible}
+										{@render complianceBar(a.dist, 'h-4')}
+									{:else}
+										<span class="text-surface-500">—</span>
+									{/if}
+								</td>
+								<td class="px-3 py-2 text-right font-mono font-semibold"
+									>{a.compliance === null ? '—' : `${a.compliance.toFixed(0)}%`}</td
+								>
+							{/if}
+							{#if a.ca.result_visible}
+								{@render levelCellsOf(a.rows, 'px-3 py-2 text-right font-mono')}
+							{:else}
+								{#each levelColumns as level, i (igKey(level))}
+									<td class="px-3 py-2 text-right text-surface-500 {levelGroupClass(i)}">—</td>
+								{/each}
+							{/if}
+							{@render scoreCells(a.scores, 'px-3 py-2 text-right font-mono')}
 						</tr>
 					{/each}
 				</tbody>
