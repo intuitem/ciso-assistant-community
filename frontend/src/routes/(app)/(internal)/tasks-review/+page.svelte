@@ -122,12 +122,28 @@
 		// From the width saved, neither clamped nor raised to the columns' floor:
 		// it may pass the limits, so hiding columns then showing them again ends
 		// where it started. Only what is shown is (see paneAsked and paneWidth).
+		const visible = column === 'ref' ? hasRefs : view.grouping !== column;
 		const width =
-			((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) * (showing ? 1 : -1);
+			((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) *
+			(showing ? 1 : -1) *
+			Number(visible);
 		updateView({
 			columns: OPTIONAL_COLUMNS.filter((name) => shown.has(name)),
 			paneWidth: view.paneWidth + width
 		});
+	}
+
+	function setGrouping(grouping: Grouping) {
+		const width = (['domain', 'frequency'] as const)
+			.filter((column) => view.columns.includes(column))
+			.reduce(
+				(total, column) =>
+					total +
+					((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) *
+						(Number(column === view.grouping) - Number(column === grouping)),
+				0
+			);
+		updateView({ grouping, paneWidth: view.paneWidth + width });
 	}
 
 	const GROUPING_LABELS: Record<Grouping, () => string> = {
@@ -654,6 +670,18 @@
 	);
 
 	const hasRefs = $derived(allRows.some((row) => row.task.ref_id));
+	let refsShown: boolean | undefined;
+	$effect(() => {
+		if (!review) return;
+		const shown = hasRefs;
+		untrack(() => {
+			if (refsShown !== undefined && shown !== refsShown && view.columns.includes('ref')) {
+				const width = (view.columnWidths.ref ?? COLUMNS.ref.width) + COLUMN_GAP;
+				updateView({ paneWidth: view.paneWidth + width * (shown ? 1 : -1) });
+			}
+			refsShown = shown;
+		});
+	});
 	const visibleColumns = $derived(
 		orderedColumns.filter((column) => {
 			if (column.id === 'name') return true;
@@ -922,7 +950,7 @@
 				<select
 					data-testid="control-plan-group-by"
 					value={view.grouping}
-					onchange={(event) => updateView({ grouping: event.currentTarget.value as Grouping })}
+					onchange={(event) => setGrouping(event.currentTarget.value as Grouping)}
 					class="py-1.5 pl-1 pr-7 text-xs font-semibold border-0 rounded-lg bg-transparent text-surface-800-200 focus:outline-none focus:ring-2 focus:ring-violet-400"
 				>
 					{#each GROUPINGS as grouping (grouping)}
