@@ -95,67 +95,7 @@ def test_the_questionnaire_opens_for_the_representative_it_was_sent_to(setup):
     )
 
 
-def test_a_questionnaire_moved_out_of_its_workspace_is_not_started(setup, monkeypatch):
-    from core import tasks
-    from core.models import ComplianceAssessment
-
-    campaign = launch(setup)
-    assessment = EntityAssessment.objects.get(entity=setup["entity"])
-    audit = assessment.compliance_assessment
-    assignment = RequirementAssignment.objects.get(compliance_assessment=audit)
-    # Moved to the domain: the representative can no longer open it.
-    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
-
-    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
-
-    assert started.status_code == 200, started.data
-    assert started.json()["started"] == 0
-    assert started.json()["outside_workspace"] == [audit.name]
-    assignment.refresh_from_db()
-    assert assignment.status == RequirementAssignment.Status.DRAFT
-    audit.refresh_from_db()
-    assert audit.status == ComplianceAssessment.Status.PLANNED
-    assessment.refresh_from_db()
-    assert assessment.status == ComplianceAssessment.Status.PLANNED
-    # The background notification leaves it out too. call_local: calling the
-    # task would only queue it.
-    notified = []
-    monkeypatch.setattr(tasks, "notify_audit_assignees", notified.append)
-    tasks.notify_campaign_assignees.call_local(str(campaign.id))
-    assert notified == []
-
-
-def test_an_unlinked_questionnaire_reaches_no_third_party(setup, monkeypatch):
-    from core import tasks
-    from core.models import ComplianceAssessment
-
-    campaign = launch(setup)
-    assessment = EntityAssessment.objects.get(entity=setup["entity"])
-    audit = assessment.compliance_assessment
-    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
-    unlinked = setup["admin"].patch(
-        f"/api/entity-assessments/{assessment.id}/", {"unlink_audit": True}, "json"
-    )
-    assert unlinked.status_code == 200, unlinked.data
-
-    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
-
-    # Still the campaign's audit, no longer anybody's questionnaire: reported as
-    # unassigned, and the representative hears nothing about it.
-    assert started.status_code == 200, started.data
-    assert started.json()["started"] == 0
-    assert started.json()["unassigned"] == [audit.name]
-    mailed = []
-    monkeypatch.setattr(
-        User, "mailing", lambda self, **kwargs: mailed.append(self.email)
-    )
-    tasks.notify_campaign_assignees.call_local(str(campaign.id))
-    assert mailed == []
-
-
 def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
-    from core.models import ComplianceAssessment, Perimeter
-
     def unassigned_on_dashboard():
         dashboard = setup["admin"].get(f"/api/campaigns/{campaign.id}/dashboard/")
         return dashboard.json()["assignments"]["unassigned"]
@@ -165,14 +105,12 @@ def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
     audit = assessment.compliance_assessment
     setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
     assert unassigned_on_dashboard() == 0
-    ComplianceAssessment.objects.filter(pk=audit.pk).update(folder=setup["domain"])
-    setup["admin"].patch(
-        f"/api/entity-assessments/{assessment.id}/", {"unlink_audit": True}, "json"
-    )
-    # Work under way is kept on unlink, with nobody left on it.
+    # The entity loses its only representative while the work is under way.
+    Representative.objects.filter(entity=setup["entity"]).delete()
+    assessment.representatives.clear()
     assignment = RequirementAssignment.objects.get(compliance_assessment=audit)
+    assignment.actor.clear()
     assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
-    assert not assignment.actor.exists()
 
     started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
 
@@ -180,19 +118,19 @@ def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
     assert started.json()["unassigned"] == [audit.name]
     assert unassigned_on_dashboard() == 1
 
-    # And wired the same way: once somebody answers for the audit's perimeter,
-    # Start puts them on the retained assignment, which keeps its status.
-    assignee = User.objects.create_user("internal-assignee@tests.com")
-    perimeter = Perimeter.objects.create(name="Internal", folder=setup["domain"])
-    perimeter.default_assignee.add(assignee.actor)
-    ComplianceAssessment.objects.filter(pk=audit.pk).update(perimeter=perimeter)
+    # And wired the same way: once the entity has a representative again, Start
+    # puts them on the retained assignment, which keeps its status.
+    respondent = setup["respondent"]
+    Representative.objects.create(
+        entity=setup["entity"], email=respondent.email, user=respondent
+    )
 
     started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
 
     assert started.json()["unassigned"] == []
     assert unassigned_on_dashboard() == 0
     assignment.refresh_from_db()
-    assert list(assignment.actor.all()) == [assignee.actor]
+    assert list(assignment.actor.all()) == [respondent.actor]
     assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
 
 

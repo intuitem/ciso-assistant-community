@@ -2460,14 +2460,9 @@ def notify_audit_assignees(audit) -> list:
 @task()
 def notify_campaign_assignees(campaign_id):
     """Send a campaign's notifications off the request thread: a fan-out is one SMTP round trip per audit."""
-    from tprm.services import questionnaire_outside_workspace
-
     audits = ComplianceAssessment.objects.filter(campaign_id=campaign_id)
     notified = failed = 0
     for audit in audits:
-        if questionnaire_outside_workspace(audit):
-            # Not started by the campaign either: its third party cannot open it.
-            continue
         errors = notify_audit_assignees(audit)
         failed += len(errors)
         notified += 1

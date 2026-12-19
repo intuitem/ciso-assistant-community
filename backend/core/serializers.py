@@ -4719,6 +4719,19 @@ class ComplianceAssessmentWriteSerializer(
             raise serializers.ValidationError(
                 {"folder": "auditCannotEnterThirdPartyWorkspace"}
             )
+        # Nor does a questionnaire leave it: it is what the third party answers,
+        # and everything about it is sent and granted there. Its answers are
+        # kept in a domain by cloning it.
+        if (
+            self.instance is not None
+            and destination is not None
+            and destination.id != self.instance.folder_id
+            and self.instance.folder.content_type == Folder.ContentType.ENCLAVE
+            and self.instance.entityassessment_set.exists()
+        ):
+            raise serializers.ValidationError(
+                {"folder": "linkedAuditCannotLeaveThirdPartyWorkspace"}
+            )
 
         # Drop implementation groups that don't exist in the framework.
         if "selected_implementation_groups" in attrs or (

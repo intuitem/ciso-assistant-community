@@ -123,40 +123,62 @@ class TestRespondentAccessStaysInTheWorkspace:
             workspace.id
         ]
 
-    def test_audit_can_leave_the_workspace_and_the_vendor_loses_it(self, setup):
+    def test_linked_audit_cannot_leave_its_workspace(self, setup):
         domain, client, vendor, assessment = setup
-        audit_id = assessment.compliance_assessment_id
-        assert (
-            _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
-            == 200
-        )
+        audit = assessment.compliance_assessment
+        workspace = audit.folder
 
         response = client.patch(
-            f"/api/compliance-assessments/{audit_id}/",
+            f"/api/compliance-assessments/{audit.id}/",
             {"folder": str(domain.id)},
             format="json",
         )
 
-        assert response.status_code == 200, response.content
-        assert ComplianceAssessment.objects.get(pk=audit_id).folder == domain
+        assert response.status_code == 400
+        assert "linkedAuditCannotLeaveThirdPartyWorkspace" in str(response.json())
+        assert ComplianceAssessment.objects.get(pk=audit.id).folder == workspace
         assert (
-            _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
-            == 404
+            _client(vendor).get(f"/api/compliance-assessments/{audit.id}/").status_code
+            == 200
         )
-        assert not _respondent_groups(vendor).filter(folder=domain).exists()
 
-    def test_audit_can_leave_the_workspace_by_batch_action(self, setup):
+    def test_linked_audit_cannot_leave_its_workspace_by_batch_action(self, setup):
         domain, client, _, assessment = setup
-        audit_id = str(assessment.compliance_assessment_id)
+        audit = assessment.compliance_assessment
+        workspace = audit.folder
 
         response = client.post(
             "/api/compliance-assessments/batch-action/",
-            {"action": "change_folder", "ids": [audit_id], "value": str(domain.id)},
+            {
+                "action": "change_folder",
+                "ids": [str(audit.id)],
+                "value": str(domain.id),
+            },
             format="json",
         )
 
         assert response.status_code == 200
-        assert [row["id"] for row in response.json()["succeeded"]] == [audit_id]
+        assert response.json()["succeeded"] == []
+        (failed,) = response.json()["failed"]
+        assert "linkedAuditCannotLeaveThirdPartyWorkspace" in str(failed["error"])
+        assert ComplianceAssessment.objects.get(pk=audit.id).folder == workspace
+
+    def test_linked_audit_cannot_follow_a_perimeter_out_of_its_workspace(self, setup):
+        domain, client, _, assessment = setup
+        audit = assessment.compliance_assessment
+        workspace = audit.folder
+        perimeter = Perimeter.objects.create(name="In the domain", folder=domain)
+
+        # update() files an audit under the folder of a submitted perimeter.
+        response = client.patch(
+            f"/api/compliance-assessments/{audit.id}/",
+            {"perimeter": str(perimeter.id)},
+            format="json",
+        )
+
+        assert response.status_code == 400
+        assert "linkedAuditCannotLeaveThirdPartyWorkspace" in str(response.json())
+        assert ComplianceAssessment.objects.get(pk=audit.id).folder == workspace
 
     def test_internal_audit_cannot_enter_a_workspace(self, setup):
         domain, client, _, assessment = setup
@@ -261,8 +283,8 @@ class TestRespondentAccessStaysInTheWorkspace:
         audit_id = assessment.compliance_assessment_id
         _move_out(assessment, domain)
 
-        # The grant must not follow the audit into the domain. It only refuses:
-        # the link is the user's to remove.
+        # A linked audit cannot leave its workspace any more; should one be found
+        # outside anyway, the grant must not follow it into the domain.
         assert grant_respondent_access(assessment) is None
         assert not _respondent_groups(vendor).filter(folder=domain).exists()
         assessment.refresh_from_db()
@@ -271,51 +293,6 @@ class TestRespondentAccessStaysInTheWorkspace:
             _client(vendor).get(f"/api/evidences/{internal_evidence.id}/").status_code
             == 404
         )
-
-    def test_representatives_saved_again_outside_a_workspace(self, setup):
-        domain, client, vendor, assessment = setup
-        audit = assessment.compliance_assessment
-        _move_out(assessment, domain)
-        audit.authors.clear()
-
-        response = client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"representatives": [str(vendor.id)]},
-            format="json",
-        )
-
-        assert response.status_code == 200, response.content
-        assert response.json()["audit_outside_workspace"] is True
-        # What the edit form loads, to show the warning and offer the unlink.
-        form_data = client.get(f"/api/entity-assessments/{assessment.id}/object/")
-        assert form_data.json()["audit_outside_workspace"] is True
-        assert not _respondent_groups(vendor).filter(folder=domain).exists()
-        # Still linked, and left alone: the vendor is not put back on an audit
-        # that now sits in a domain.
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment_id == audit.id
-        assert not audit.authors.exists()
-
-    def test_mailing_starts_nothing_outside_a_workspace(self, setup):
-        domain, client, _, assessment = setup
-        audit = assessment.compliance_assessment
-        # As created: a draft assignment pointing at the vendor's contact.
-        assignment = audit.requirement_assignments.get()
-        assert assignment.status == RequirementAssignment.Status.DRAFT
-        _move_out(assessment, domain)
-
-        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
-
-        # Neither started nor sent: the contact would get a link that leads nowhere.
-        assert response.status_code == 200, response.content
-        assert response.json() == {
-            "started": 0,
-            "warning": ["auditOutsideThirdPartyWorkspace"],
-        }
-        assignment.refresh_from_db()
-        assert assignment.status == RequirementAssignment.Status.DRAFT
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment_id == audit.id
 
     def test_nobody_is_assigned_outside_a_workspace(self, setup):
         from core.utils import ensure_audit_assignment
@@ -332,76 +309,88 @@ class TestRespondentAccessStaysInTheWorkspace:
 
 
 @pytest.mark.django_db
-class TestUnlinkIsExplicit:
-    def test_audit_outside_a_workspace_is_unlinked_on_request(self, setup):
+class TestAnswersLeaveByCloning:
+    """A questionnaire stays in its workspace; "Clone audit" is how its answers
+    are kept in a domain."""
+
+    def _clone(self, setup):
         domain, client, _, assessment = setup
-        audit_id = assessment.compliance_assessment_id
-        _move_out(assessment, domain)
-
-        response = client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"unlink_audit": True},
-            format="json",
-        )
-
-        assert response.status_code == 200, response.content
-        assert response.json()["audit_outside_workspace"] is False
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment is None
-        # The audit itself stays where it was moved.
-        assert ComplianceAssessment.objects.get(pk=audit_id).folder == domain
-
-    def test_audit_in_its_workspace_cannot_be_unlinked(self, setup):
-        _, client, _, assessment = setup
-        audit_id = assessment.compliance_assessment_id
-
-        response = client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"unlink_audit": True},
-            format="json",
-        )
-
-        assert response.status_code == 400
-        assert "unlinkAuditOnlyOutsideThirdPartyWorkspace" in str(response.json())
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment_id == audit_id
-
-    def test_unlink_takes_the_third_party_off_the_audit(self, setup):
-        domain, client, vendor, assessment = setup
         audit = assessment.compliance_assessment
-        # As created: the contact is an author and holds a draft assignment.
-        assert audit.authors.filter(user=vendor).exists()
-        assert audit.requirement_assignments.filter(actor__user=vendor).exists()
-        _move_out(assessment, domain)
+        answered = audit.requirement_assessments.get()
+        answered.result = "compliant"
+        answered.save(update_fields=["result"])
+        proof = Evidence.objects.create(name="Vendor proof", folder=audit.folder)
+        answered.evidences.add(proof)
 
-        response = client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"unlink_audit": True},
+        response = client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "Kept answers",
+                "folder": str(domain.id),
+                "framework": str(audit.framework_id),
+                "baseline": str(audit.id),
+            },
             format="json",
         )
 
-        # Once unlinked, nothing says whose questionnaire it was: the contact,
-        # who cannot open it, must not be left on it to be emailed later.
-        assert response.status_code == 200, response.content
-        assert not audit.authors.filter(user__is_third_party=True).exists()
-        assert not audit.requirement_assignments.exists()
-        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
-        assert response.json() == {"started": 0, "warning": ["noAssigneeToNotify"]}
+        assert response.status_code == 201, response.content
+        return ComplianceAssessment.objects.get(name="Kept answers"), proof
 
+    def test_a_questionnaire_is_cloned_into_a_domain(self, setup):
+        domain, _, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        workspace = audit.folder
+
+        clone, proof = self._clone(setup)
+
+        assert clone.folder == domain
+        copied = clone.requirement_assessments.get()
+        assert copied.result == "compliant"
+        # Evidence is linked, not copied: it stays in the workspace.
+        assert list(copied.evidences.all()) == [proof]
+        # An internal audit: nobody from the third party is on it or can open it.
+        assert not clone.authors.exists()
+        assert not clone.requirement_assignments.exists()
+        assert not EntityAssessment.objects.filter(compliance_assessment=clone).exists()
+        vendor_client = _client(vendor)
+        assert (
+            vendor_client.get(f"/api/compliance-assessments/{clone.id}/").status_code
+            == 404
+        )
+        # The questionnaire itself is untouched.
+        assessment.refresh_from_db()
+        assert assessment.compliance_assessment_id == audit.id
+        assert ComplianceAssessment.objects.get(pk=audit.id).folder == workspace
+        assert (
+            vendor_client.get(f"/api/compliance-assessments/{audit.id}/").status_code
+            == 200
+        )
+
+    def test_a_clone_outlives_the_workspace_without_its_evidence(self, setup):
+        _, client, _, assessment = setup
+        clone, proof = self._clone(setup)
+
+        response = client.delete(f"/api/entity-assessments/{assessment.id}/")
+
+        assert response.status_code == 204, response.content
+        assert clone.requirement_assessments.get().result == "compliant"
+        assert not Evidence.objects.filter(pk=proof.pk).exists()
+
+
+@pytest.mark.django_db
+class TestAssignmentsNobodyHolds:
     def test_sending_an_audit_nobody_holds_reports_it(self, setup):
         domain, client, _, assessment = setup
-        audit = assessment.compliance_assessment
-        assignment = audit.requirement_assignments.get()
-        assignment.status = RequirementAssignment.Status.SUBMITTED
-        assignment.save(update_fields=["status"])
-        _move_out(assessment, domain)
-        client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"unlink_audit": True},
-            format="json",
+        audit = ComplianceAssessment.objects.create(
+            name="Internal",
+            folder=domain,
+            framework=assessment.compliance_assessment.framework,
         )
-        # Work under way is kept on unlink, with nobody left on it.
-        assert not assignment.actor.exists()
+        assignment = RequirementAssignment.objects.create(
+            compliance_assessment=audit,
+            folder=domain,
+            status=RequirementAssignment.Status.SUBMITTED,
+        )
 
         response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
 
@@ -410,46 +399,80 @@ class TestUnlinkIsExplicit:
         assignment.refresh_from_db()
         assert assignment.status == RequirementAssignment.Status.SUBMITTED
 
+    def test_representatives_are_put_back_on_an_assignment_nobody_holds(self, setup):
+        from core.utils import ensure_audit_assignment
+
+        _, _, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        assignment = audit.requirement_assignments.get()
+        assignment.status = RequirementAssignment.Status.IN_PROGRESS
+        assignment.save(update_fields=["status"])
+        # As when every representative was taken off the assessment for a while.
+        assignment.actor.clear()
+
+        ensure_audit_assignment(audit)
+
+        assignment.refresh_from_db()
+        assert list(assignment.actor.all()) == [vendor.actor]
+        assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+
     @pytest.mark.parametrize("started", [False, True])
-    def test_unlinked_audit_can_be_linked_again(self, setup, started):
+    def test_linking_an_audit_brings_its_assignment_into_the_workspace(
+        self, setup, started
+    ):
         domain, client, vendor, assessment = setup
-        audit_id = assessment.compliance_assessment_id
-        assignments = RequirementAssignment.objects.filter(
-            compliance_assessment=audit_id
-        )
-        if started:
-            assignments.update(status=RequirementAssignment.Status.IN_PROGRESS)
-        _move_out(assessment, domain)
-        client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"unlink_audit": True},
+        framework = assessment.compliance_assessment.framework
+        created = client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "Internal",
+                "folder": str(domain.id),
+                "framework": str(framework.id),
+            },
             format="json",
         )
-        # Work under way is kept, without the contact; a draft is only wiring.
-        assert assignments.count() == (1 if started else 0)
-        assert not assignments.filter(actor__user=vendor).exists()
+        assert created.status_code == 201, created.content
+        audit = ComplianceAssessment.objects.get(name="Internal")
+        assignment = RequirementAssignment.objects.create(
+            compliance_assessment=audit,
+            folder=domain,
+            status=RequirementAssignment.Status.IN_PROGRESS
+            if started
+            else RequirementAssignment.Status.DRAFT,
+        )
+        assignment.requirement_assessments.set(audit.requirement_assessments.all())
+        second_round = client.post(
+            "/api/entity-assessments/",
+            {
+                "name": "Q2",
+                "folder": str(domain.id),
+                "entity": str(assessment.entity_id),
+                "representatives": [str(vendor.id)],
+            },
+            format="json",
+        )
+        assert second_round.status_code == 201, second_round.content
 
         response = client.patch(
-            f"/api/entity-assessments/{assessment.id}/",
-            {"link_audit": str(audit_id)},
+            f"/api/entity-assessments/{second_round.json()['id']}/",
+            {"link_audit": str(audit.id)},
             format="json",
         )
 
         assert response.status_code == 200, response.content
-        assessment.refresh_from_db()
-        assert assessment.compliance_assessment_id == audit_id
-        workspace = assessment.compliance_assessment.folder
+        audit.refresh_from_db()
+        workspace = audit.folder
         assert workspace.content_type == Folder.ContentType.ENCLAVE
         assert _respondent_groups(vendor).filter(folder=workspace).exists()
         # The assignment comes along: it is what the emailed link opens, and a
         # respondent's rights stop at the workspace.
-        assignment = RequirementAssignment.objects.get(compliance_assessment=audit_id)
+        assignment.refresh_from_db()
         assert assignment.folder == workspace
         assert list(assignment.actor.all()) == [vendor.actor]
         if started:
             assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
         assert (
-            _client(vendor).get(f"/api/compliance-assessments/{audit_id}/").status_code
+            _client(vendor).get(f"/api/compliance-assessments/{audit.id}/").status_code
             == 200
         )
 
@@ -489,60 +512,79 @@ def test_migration_revokes_respondent_access_outside_workspaces(setup):
 
 
 @pytest.mark.django_db
-def test_migrations_report_what_changes_for_existing_data(setup, caplog):
+def test_migration_reports_third_parties_outside_workspaces(setup, caplog):
+    from django.apps import apps
+
+    domain, _, vendor, _ = setup
+    # Allowed until third parties were limited to respondent groups.
+    UserGroup.objects.get(folder=domain, name="BI-UG-AUD").user_set.add(vendor)
+
+    with caplog.at_level("WARNING"):
+        _iam_migration().report_third_parties_outside_enclaves(apps, None)
+
+    assert str(vendor.pk) in caplog.text
+    # Reported only: nothing is removed.
+    assert UserGroup.objects.filter(
+        folder=domain, name="BI-UG-AUD", user=vendor
+    ).exists()
+
+
+def _unlink_audits_outside_workspaces():
     from importlib import import_module
 
     from django.apps import apps
 
-    domain, _, vendor, assessment = setup
-    # Allowed until third parties were limited to respondent groups.
-    UserGroup.objects.get(folder=domain, name="BI-UG-AUD").user_set.add(vendor)
-    _move_out(assessment, domain)
-
-    with caplog.at_level("WARNING"):
-        _iam_migration().report_third_parties_outside_enclaves(apps, None)
-        import_module(
-            "tprm.migrations.0033_report_audits_outside_workspaces"
-        ).report_audits_outside_workspaces(apps, None)
-
-    assert str(vendor.pk) in caplog.text
-    assert str(assessment.pk) in caplog.text
-    # Reported only: nothing is removed or unlinked.
-    assert UserGroup.objects.filter(
-        folder=domain, name="BI-UG-AUD", user=vendor
-    ).exists()
-    assessment.refresh_from_db()
-    assert assessment.compliance_assessment is not None
+    import_module(
+        "tprm.migrations.0033_unlink_audits_outside_workspaces"
+    ).unlink_audits_outside_workspaces(apps, None)
 
 
 @pytest.mark.django_db
-def test_new_round_after_a_move_starts_a_blank_audit_in_the_workspace(setup):
-    domain, client, vendor, assessment = setup
-    moved_id = assessment.compliance_assessment_id
-    client.patch(
-        f"/api/compliance-assessments/{moved_id}/",
-        {"folder": str(domain.id)},
-        format="json",
-    )
+@pytest.mark.parametrize("shared", [False, True])
+def test_migration_unlinks_audits_outside_workspaces(setup, caplog, shared):
+    domain, _, vendor, assessment = setup
+    audit = assessment.compliance_assessment
+    assert audit.authors.filter(user=vendor).exists()
+    assignment = audit.requirement_assignments.get()
+    assignment.status = RequirementAssignment.Status.IN_PROGRESS
+    assignment.save(update_fields=["status"])
+    manager = User.objects.get(email="manager@tests.com")
+    if shared:
+        assignment.actor.add(manager.actor)
+    # Moved to a domain by an earlier version: no longer possible through the API.
+    _move_out(assessment, domain)
 
-    response = client.patch(
-        f"/api/entity-assessments/{assessment.id}/",
-        {
-            "unlink_audit": True,
-            "create_audit": True,
-            "framework": str(Framework.objects.get(name="Questionnaire").id),
-        },
-        format="json",
-    )
+    with caplog.at_level("WARNING"):
+        _unlink_audits_outside_workspaces()
 
-    assert response.status_code == 200, response.content
+    assert str(assessment.pk) in caplog.text
     assessment.refresh_from_db()
-    new_audit = assessment.compliance_assessment
-    assert new_audit is not None and new_audit.id != moved_id
-    assert new_audit.folder.content_type == Folder.ContentType.ENCLAVE
-    assert ComplianceAssessment.objects.get(pk=moved_id).folder == domain
-    assert _respondent_groups(vendor).filter(folder=new_audit.folder).exists()
-    assert not _respondent_groups(vendor).filter(folder=domain).exists()
+    assert assessment.compliance_assessment is None
+    # The audit stays where it was moved, without the third party's contacts,
+    # who could not open it and would still have been emailed about it.
+    audit.refresh_from_db()
+    assert audit.folder == domain
+    assert not audit.authors.filter(user__is_third_party=True).exists()
+    if shared:
+        # Somebody internal still holds it: kept, status included.
+        assignment.refresh_from_db()
+        assert list(assignment.actor.all()) == [manager.actor]
+        assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+    else:
+        assert not audit.requirement_assignments.exists()
+
+
+@pytest.mark.django_db
+def test_migration_leaves_an_audit_in_its_workspace_alone(setup):
+    _, _, vendor, assessment = setup
+    audit = assessment.compliance_assessment
+
+    _unlink_audits_outside_workspaces()
+
+    assessment.refresh_from_db()
+    assert assessment.compliance_assessment_id == audit.id
+    assert audit.authors.filter(user=vendor).exists()
+    assert audit.requirement_assignments.filter(actor__user=vendor).exists()
 
 
 @pytest.mark.django_db

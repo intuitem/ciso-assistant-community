@@ -67,55 +67,6 @@ def default_representatives_from_entity(entity_assessment):
         entity_assessment.representatives.set(users)
 
 
-def audit_outside_workspace(entity_assessment) -> bool:
-    """Whether the audit of `entity_assessment` left its third-party workspace.
-
-    The third party cannot open it there, and nothing may be granted or synced on
-    it until a user unlinks it or links an audit again."""
-    audit = entity_assessment.compliance_assessment
-    return audit is not None and audit.folder.content_type != Folder.ContentType.ENCLAVE
-
-
-def questionnaire_outside_workspace(audit) -> bool:
-    """Whether `audit` is the questionnaire of an entity assessment and left its
-    third-party workspace: nothing is started or sent on it, as the third party
-    it is assigned to cannot open it."""
-    from tprm.models import EntityAssessment
-
-    return (
-        audit.folder.content_type != Folder.ContentType.ENCLAVE
-        and EntityAssessment.objects.filter(compliance_assessment=audit).exists()
-    )
-
-
-def unlink_audit_outside_workspace(entity_assessment) -> None:
-    """Unlink the audit of `entity_assessment`, which left its third-party workspace.
-
-    Always a user's decision, never a side effect: the audit and its answers stay
-    where they are, and only an explicit link brings it back. Third parties come
-    off it: they cannot open it, so nothing may be started for them or sent to
-    them once the link no longer says whose questionnaire it was."""
-    audit = entity_assessment.compliance_assessment
-    logger.info(
-        "Audit unlinked from its entity assessment",
-        entity_assessment=str(entity_assessment.pk),
-        audit=str(audit.pk),
-        folder=str(audit.folder_id),
-    )
-    audit.authors.remove(*audit.authors.filter(user__is_third_party=True))
-    for assignment in audit.requirement_assignments.all():
-        assignment.actor.remove(*assignment.actor.filter(user__is_third_party=True))
-        if (
-            assignment.status == RequirementAssignment.Status.DRAFT
-            and not assignment.actor.exists()
-        ):
-            # Wiring that points at nobody: without it the audit reads as
-            # unassigned, which is what it is.
-            assignment.delete()
-    entity_assessment.compliance_assessment = None
-    entity_assessment.save(update_fields=["compliance_assessment"])
-
-
 def grant_respondent_access(entity_assessment, users=None):
     """Let the third party into the workspace their questionnaire lives in.
 
@@ -129,8 +80,9 @@ def grant_respondent_access(entity_assessment, users=None):
     audit = entity_assessment.compliance_assessment
     if audit is None:
         return None
-    if audit_outside_workspace(entity_assessment):
+    if audit.folder.content_type != Folder.ContentType.ENCLAVE:
         # The role is recursive: granted on a domain, it would open the whole domain.
+        # A linked audit cannot leave its workspace; this holds whatever put it there.
         logger.warning(
             "Respondent access not granted: the audit is outside a third-party workspace",
             entity_assessment=str(entity_assessment.pk),

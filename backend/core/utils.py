@@ -2519,7 +2519,7 @@ def ensure_audit_assignment(audit):
         # which is exactly the "I added the missing representative" case.
         default_representatives_from_entity(entity_assessment)
         # And lets them into the workspace: whoever is about to be emailed a link
-        # must be able to open it. Refused when the audit left its workspace:
+        # must be able to open it. Refused outside a third-party workspace:
         # nobody is assigned an audit they cannot open.
         if grant_respondent_access(entity_assessment) is None:
             return None

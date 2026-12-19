@@ -39,7 +39,7 @@ Instances created before this rule was introduced gave each *assessment* its own
 
 A third party only ever holds rights in a workspace, and a questionnaire only gets into one through its entity assessment: **Create audit** builds it there, **Link existing audit** moves it there. An audit cannot be created in a workspace or moved into one any other way.
 
-Moving a questionnaire out of its workspace, to a domain, stays possible. The third party then loses access to it, and nothing is granted or synchronised on it any more. The entity assessment keeps the link and says so in its form, where you choose **Unlink this audit**. The audit and its answers stay where you moved them, and the third party's contacts are taken off it, so nothing is sent to them about it; the assessment can then create a new audit, or link the same one again to bring it back into the workspace.
+A questionnaire stays in its workspace for as long as its entity assessment exists: it cannot be moved to a domain. To keep a third party's answers in a domain, open the audit and choose **Clone audit**. The copy carries the answers, the compliance and the scores into the domain you pick, with none of the third party's contacts on it. Evidence is not copied: the clone points to the evidence kept in the workspace. The third party can still change or remove that evidence while they have access, and the clone loses it if the workspace is deleted with its last entity assessment.
 
 ### Revisions
 
