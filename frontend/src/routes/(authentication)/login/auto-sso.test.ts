@@ -36,10 +36,18 @@ describe('shouldRedirectToSSO', () => {
 		// how a sign-in that failed after the callback comes back
 		expect(shouldRedirectToSSO(url('/login?next=/login'), AUTO)).toBe(false);
 		expect(shouldRedirectToSSO(url('/login?next=%2Flogin%3Fnext%3D%2F'), AUTO)).toBe(false);
+		expect(shouldRedirectToSSO(url('/login?next=/login/mfa/webauthn'), AUTO)).toBe(false);
 		// a page that merely starts the same way is an ordinary destination
 		expect(shouldRedirectToSSO(url('/login?next=/login-history'), AUTO)).toBe(true);
 		// an explicit ?sso still redirects
 		expect(shouldRedirectToSSO(url('/login?sso&next=/login'), AUTO)).toBe(true);
+	});
+
+	it('with the setting, next pointing at a respondent page shows the form', () => {
+		// the questionnaire email link, followed by third parties with no IdP account
+		expect(shouldRedirectToSSO(url('/login?next=/auditee-assessments/42'), AUTO)).toBe(false);
+		expect(shouldRedirectToSSO(url('/login?next=/auditee-dashboard'), AUTO)).toBe(false);
+		expect(shouldRedirectToSSO(url('/login?sso&next=/auditee-dashboard'), AUTO)).toBe(true);
 	});
 
 	it('with the setting, a form action URL shows the form', () => {

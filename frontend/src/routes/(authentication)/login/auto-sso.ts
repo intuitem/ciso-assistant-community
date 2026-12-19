@@ -9,7 +9,12 @@ interface LoginURL {
 	searchParams: Pick<URLSearchParams, 'has' | 'get'>;
 }
 
-const LOGIN_PAGE = /^\/login\/?([?#]|$)/;
+// The login page and everything below it (`/login/mfa/…`).
+const LOGIN_PAGE = /^\/login(\/|[?#]|$)/;
+// Where the questionnaire email sends respondents. Many are third parties with a
+// local password and no account at the identity provider, so these pages show
+// the form; an internal respondent clicks the SSO button.
+const RESPONDENT_PAGE = /^\/auditee-/;
 
 /**
  * Whether the login page skips the form and goes straight to the identity
@@ -40,5 +45,5 @@ export function shouldRedirectToSSO(url: LoginURL, ssoInfo: SSOInfo | null | und
 	// makes `logoutUser` redirect from `/login` to `/login?next=/login`, and
 	// redirecting again from there would loop.
 	const next = url.searchParams.get('next');
-	return next !== null && !LOGIN_PAGE.test(next);
+	return next !== null && !LOGIN_PAGE.test(next) && !RESPONDENT_PAGE.test(next);
 }
