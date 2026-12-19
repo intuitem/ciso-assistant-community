@@ -1,5 +1,6 @@
 from allauth.socialaccount.providers.saml.provider import SAMLProvider
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Q
 from rest_framework import serializers
 
@@ -18,7 +19,15 @@ class SSOSettingsReadSerializer(BaseModelSerializer):
 
     class Meta:
         model = SSOSettings
-        fields = ["id", "name", "provider", "is_enabled", "force_sso", "slo_enabled"]
+        fields = [
+            "id",
+            "name",
+            "provider",
+            "is_enabled",
+            "force_sso",
+            "slo_enabled",
+            "auto_login",
+        ]
 
 
 def _merge_settings(stored: dict, incoming: dict) -> dict:
@@ -48,6 +57,9 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         required=False,
     )
     slo_enabled = serializers.BooleanField(
+        required=False,
+    )
+    auto_login = serializers.BooleanField(
         required=False,
     )
     jit_provisioning_enabled = serializers.BooleanField(
@@ -342,8 +354,13 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
 
         return data
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        settings_object = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO)
+        # Locked for the whole read-merge-write: omitted fields are filled from
+        # this row, so a concurrent save must not slip in between.
+        settings_object = GlobalSettings.objects.select_for_update().get(
+            name=GlobalSettings.Names.SSO
+        )
 
         # The stored value is replaced wholesale at the end of this method, and
         # to_internal_value builds a nested mapping only for the dotted sources
@@ -384,6 +401,9 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
         )
         validated_data["slo_enabled"] = validated_data.get(
             "slo_enabled", settings_object.value.get("slo_enabled", False)
+        )
+        validated_data["auto_login"] = validated_data.get(
+            "auto_login", settings_object.value.get("auto_login", False)
         )
 
         # Guard the enabled -> disabled transition only: re-saving an already
@@ -439,4 +459,6 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
 
         settings_object.value = validated_data
         settings_object.save()
-        return instance
+        # `instance` was built from the value as stored before this save, and
+        # would make the response report the previous settings.
+        return SSOSettings.objects.get()

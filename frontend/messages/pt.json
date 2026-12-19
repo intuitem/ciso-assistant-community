@@ -2936,6 +2936,8 @@
 	"forceSSOLogin": "Forçar login SSO",
 	"forceSSOLoginHelpText": "Exigir SSO para todos os usuários e redefinir quaisquer senhas salvas. Usuários com 'Excluir do SSO forçado' ativado manterão o acesso de fallback baseado em senha.",
 	"forceSSOLoginHelpText2": "Certifique-se de que seu SSO está funcional ou que você tem uma conta de fallback antes de ativar esta opção.",
+	"ssoAutoLogin": "Redirecionar automaticamente para o provedor de identidade",
+	"ssoAutoLoginHelpText": "Quem abre a aplicação sem estar autenticado é enviado diretamente ao provedor de identidade. O formulário de login continua disponível em /login.",
 	"enableSpInitiatedSlo": "Ativar logout único iniciado pelo provedor de serviço",
 	"enableSpInitiatedSloHelpText": "Ao sair, encerrar também a sessão no provedor de identidade.",
 	"enableJitProvisioning": "Ativar aprovisionamento automático",
