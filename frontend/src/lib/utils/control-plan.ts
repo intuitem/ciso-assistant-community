@@ -464,9 +464,11 @@ export interface ColumnResize {
 	shown: Partial<Record<ColumnId, number>>;
 	/** Width of the task pane, on screen, when the resize starts (shownPaneWidth). */
 	pane: number;
+	/** Width saved for the task pane (ViewSettings.paneWidth). */
+	saved: number;
 	/**
-	 * Width asked for the task pane (ViewSettings.paneWidth), which the window or
-	 * the limits may not allow.
+	 * Width asked for the task pane: the width saved, raised to the columns'
+	 * floor (paneFloor). The window or the limits may not allow it.
 	 */
 	asked: number;
 	/** The widest the pane may be, the window permitting. */
@@ -486,10 +488,14 @@ export interface ColumnResize {
  * name: the pane narrows only once the hidden part is used up. Where keeping
  * the hidden part would stop the pane from moving as computed, the width asked
  * becomes the width shown.
+ *
+ * What the floor adds to the width saved is not saved for a column: the floor
+ * grows and shrinks with the column, so it keeps adding as much. The name has
+ * no width of its own, so its resize saves the pane as it asks it.
  */
 export function resizeColumn(
 	widths: ColumnWidths,
-	{ column, width, shown, pane, asked: paneAsked, paneMax }: ColumnResize
+	{ column, width, shown, pane, saved, asked: paneAsked, paneMax }: ColumnResize
 ): { columnWidths: ColumnWidths; paneWidth: number } {
 	const start = shown[column] ?? 0;
 	// A column already past a limit (squeezed by a narrow window, say) is not
@@ -520,7 +526,8 @@ export function resizeColumn(
 	}
 	const kept = Math.round(paneAsked + paneMoved);
 	const paneWidth = shownPaneWidth(kept, paneMax) === pane + paneMoved ? kept : pane + paneMoved;
-	return { columnWidths, paneWidth };
+	const raised = column === 'name' ? 0 : paneAsked - saved;
+	return { columnWidths, paneWidth: paneWidth - raised };
 }
 
 export interface ColumnReset {

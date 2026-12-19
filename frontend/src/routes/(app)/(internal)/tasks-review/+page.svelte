@@ -262,7 +262,14 @@
 			if (width !== undefined) shown[id] = width;
 		}
 		const widths = view.columnWidths;
-		const start = { column, shown, pane: paneWidth, asked: paneAsked, paneMax };
+		const start = {
+			column,
+			shown,
+			pane: paneWidth,
+			saved: view.paneWidth,
+			asked: paneAsked,
+			paneMax
+		};
 		return {
 			width: shown[column] ?? 0,
 			to: (width: number) => resizeColumn(widths, { ...start, width })

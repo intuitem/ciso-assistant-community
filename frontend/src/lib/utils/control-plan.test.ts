@@ -495,7 +495,7 @@ describe('resetColumn', () => {
 describe('resizeColumn', () => {
 	// A layout like the default one, Assigned to squeezed by a narrow window.
 	const shown = { ref: 64, name: 157, frequency: 100, assignee: 38, appliedControl: 105 };
-	const start = { shown, pane: 560, asked: 560, paneMax: 1000 };
+	const start = { shown, pane: 560, saved: 560, asked: 560, paneMax: 1000 };
 
 	it('grows the pane with the column, the other columns keeping their own width', () => {
 		// Not the width they have on screen: a squeezed column gets its room back
@@ -533,7 +533,10 @@ describe('resizeColumn', () => {
 		});
 		// The pane at its narrowest: the name takes what the column hands back.
 		expect(
-			resizeColumn({}, { ...start, pane: 240, asked: 240, column: 'appliedControl', width: 40 })
+			resizeColumn(
+				{},
+				{ ...start, pane: 240, saved: 240, asked: 240, column: 'appliedControl', width: 40 }
+			)
 		).toMatchObject({ columnWidths: { appliedControl: 40 }, paneWidth: 220 });
 	});
 
@@ -556,7 +559,7 @@ describe('resizeColumn', () => {
 			resizeColumn({}, { ...start, shown: { ...shown, ref: 30 }, column: 'ref', width: 35 })
 		).toMatchObject({ columnWidths: { ref: 40 }, paneWidth: 565 });
 		// A pane wider than the window now allows only shrinks: the name makes room.
-		const wide = { ...start, pane: 1100, asked: 1100 };
+		const wide = { ...start, pane: 1100, saved: 1100, asked: 1100 };
 		expect(resizeColumn({}, { ...wide, column: 'ref', width: 74 })).toMatchObject({
 			columnWidths: { ref: 74 },
 			paneWidth: 1100
@@ -570,6 +573,7 @@ describe('resizeColumn', () => {
 			...start,
 			shown: { ...shown, name: 120 },
 			pane: 494,
+			saved: 624,
 			asked: 624,
 			paneMax: 494
 		};
@@ -587,7 +591,7 @@ describe('resizeColumn', () => {
 	it('moves the pane on screen as it computes, whatever part of it is hidden', () => {
 		// The name's edge follows the drag even when the window hides part of the
 		// pane: what shows becomes what is asked.
-		const narrow = { ...start, pane: 494, asked: 624, paneMax: 494 };
+		const narrow = { ...start, pane: 494, saved: 624, asked: 624, paneMax: 494 };
 		const name = resizeColumn({}, { ...narrow, column: 'name', width: 147 });
 		expect(shownPaneWidth(name.paneWidth, narrow.paneMax)).toBe(484);
 		// Asked narrower than the pane can go, with the name at its minimum: a
@@ -596,12 +600,32 @@ describe('resizeColumn', () => {
 			...start,
 			shown: { ...shown, name: 120 },
 			pane: 220,
+			saved: 175,
 			asked: 175,
 			paneMax: 1000
 		};
 		const ref = resizeColumn({}, { ...squeezed, column: 'ref', width: 74 });
 		expect(ref.columnWidths).toEqual({ ref: 74 });
 		expect(shownPaneWidth(ref.paneWidth, squeezed.paneMax)).toBe(230);
+	});
+
+	it('does not save what the floor adds to the pane, except for the name', () => {
+		// The default layout without grouping: Domain shows, and the floor raises
+		// the 625 saved to 693, the name at its minimum.
+		const raised = {
+			shown: { ref: 64, name: 120, frequency: 100, assignee: 80, appliedControl: 104, domain: 80 },
+			pane: 693,
+			saved: 625,
+			asked: 693,
+			paneMax: 1400
+		};
+		const ref = resizeColumn({}, { ...raised, column: 'ref', width: 80 });
+		expect(ref).toEqual({ columnWidths: { ref: 80 }, paneWidth: 641 });
+		// The floor grows with the column, so the pane still moves with it on screen.
+		const floor = paneFloor([80, 100, 80, 104, 80]);
+		expect(shownPaneWidth(Math.max(ref.paneWidth, floor), raised.paneMax)).toBe(709);
+		// The name has no width of its own: its resize saves the pane it asks.
+		expect(resizeColumn({}, { ...raised, column: 'name', width: 150 }).paneWidth).toBe(723);
 	});
 });
 
