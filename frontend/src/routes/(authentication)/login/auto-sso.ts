@@ -22,8 +22,11 @@ const LOGIN_PAGE = /^\/login\/?([?#]|$)/;
  * not loop when the SSO sign-in itself fails, and is how users with a local
  * password get in.
  *
- * Not covered: a session rejected after a successful sign-in is redirected here
- * with `next` (`logoutUser` in hooks.server.ts) and goes round again.
+ * A session refused right after the sign-in does not come back here with `next`:
+ * the SSO callback (`/sso/authenticate`) checks it first and lands on plain
+ * `/login`. Not covered: a page refusing a session the callback accepted (the
+ * allauth endpoints behind profile settings and MFA setup) still does, through
+ * `logoutUser` in hooks.server.ts, and goes round again.
  */
 export function shouldRedirectToSSO(url: LoginURL, ssoInfo: SSOInfo | null | undefined): boolean {
 	if (!ssoInfo?.is_enabled) return false;

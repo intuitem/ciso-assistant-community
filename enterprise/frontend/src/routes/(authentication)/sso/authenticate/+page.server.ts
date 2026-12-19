@@ -1,6 +1,8 @@
 import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getSecureRedirect } from '#lib/utils/helpers.js';
 import { redirect } from '@sveltejs/kit';
+import { setFlash } from 'sveltekit-flash-message/server';
+import { m } from '#paraglide/messages.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, locals, cookies, url }) => {
@@ -30,6 +32,17 @@ export const load: PageServerLoad = async ({ fetch, locals, cookies, url }) => {
 
 	if (!allauthSessionToken || typeof allauthSessionToken !== 'string') {
 		console.error('Session token response missing or invalid token field');
+		redirect(302, '/login');
+	}
+
+	// The destination runs this same check and sends a refused session back to the
+	// login page with `next`, which the automatic SSO redirect would turn into a
+	// loop. A refusal here is a failed sign-in: stop on the form instead.
+	const currentUserResponse = await fetch(`${BASE_API_URL}/iam/current-user/`);
+	if (!currentUserResponse.ok) {
+		console.error('Session refused after SSO sign-in:', currentUserResponse.status);
+		cookies.delete('token', { path: '/' });
+		setFlash({ type: 'error', message: m.failedSSO() }, cookies);
 		redirect(302, '/login');
 	}
 
