@@ -2226,7 +2226,13 @@ def normalize_third_party_workspaces():
     Here rather than in a migration: it reuses the service the API calls, so it needs
     real models, safe to read only once every migration has run. Idempotent.
     """
-    from tprm.services import normalize_entity_workspaces
+    from tprm.services import normalize_entity_workspaces, return_audits_to_workspaces
+
+    try:
+        # First, so the merge below counts the workspaces these audits return to.
+        return_audits_to_workspaces()
+    except Exception:
+        logger.error("Could not return audits to third-party workspaces", exc_info=True)
 
     try:
         rows = normalize_entity_workspaces(apply=True)

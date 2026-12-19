@@ -10,6 +10,7 @@ from core.models import (
     Evidence,
     Framework,
     Perimeter,
+    RequirementAssessment,
     RequirementAssignment,
     RequirementNode,
 )
@@ -141,6 +142,32 @@ class TestRespondentAccessStaysInTheWorkspace:
             _client(vendor).get(f"/api/compliance-assessments/{audit.id}/").status_code
             == 200
         )
+
+    def test_audit_whose_assessment_is_gone_cannot_leave_its_workspace(self, setup):
+        domain, client, vendor, assessment = setup
+        audit = assessment.compliance_assessment
+        workspace = audit.folder
+        assignment = audit.requirement_assignments.get()
+        # Deleting the entity takes its assessments with it and keeps the audit,
+        # with the third party's contact still on its assignment.
+        assert (
+            client.delete(f"/api/entities/{assessment.entity_id}/").status_code == 204
+        )
+        assert not EntityAssessment.objects.filter(pk=assessment.pk).exists()
+
+        response = client.patch(
+            f"/api/compliance-assessments/{audit.id}/",
+            {"folder": str(domain.id)},
+            format="json",
+        )
+
+        # Moved, it would leave that assignment and its answers in the workspace,
+        # where the contact could still read and answer them.
+        assert response.status_code == 400
+        assert "linkedAuditCannotLeaveThirdPartyWorkspace" in str(response.json())
+        audit.refresh_from_db()
+        assert audit.folder == workspace
+        assert assignment.actor.filter(user=vendor).exists()
 
     def test_linked_audit_cannot_leave_its_workspace_by_batch_action(self, setup):
         domain, client, _, assessment = setup
@@ -529,61 +556,77 @@ def test_migration_reports_third_parties_outside_workspaces(setup, caplog):
     ).exists()
 
 
-def _unlink_audits_outside_workspaces():
-    from importlib import import_module
-
-    from django.apps import apps
-
-    import_module(
-        "tprm.migrations.0033_unlink_audits_outside_workspaces"
-    ).unlink_audits_outside_workspaces(apps, None)
-
-
 @pytest.mark.django_db
-@pytest.mark.parametrize("shared", [False, True])
-def test_migration_unlinks_audits_outside_workspaces(setup, caplog, shared):
+@pytest.mark.parametrize("rows_left_behind", [True, False])
+def test_startup_returns_a_linked_audit_to_its_workspace(setup, rows_left_behind):
+    from core.startup import normalize_third_party_workspaces
+
     domain, _, vendor, assessment = setup
     audit = assessment.compliance_assessment
-    assert audit.authors.filter(user=vendor).exists()
+    workspace = audit.folder
     assignment = audit.requirement_assignments.get()
     assignment.status = RequirementAssignment.Status.IN_PROGRESS
     assignment.save(update_fields=["status"])
-    manager = User.objects.get(email="manager@tests.com")
-    if shared:
-        assignment.actor.add(manager.actor)
-    # Moved to a domain by an earlier version: no longer possible through the API.
-    _move_out(assessment, domain)
+    # What saving the audit's form did in earlier versions: the audit followed its
+    # perimeter into the domain, with its requirement assessments and nothing else.
+    perimeter = Perimeter.objects.create(name="Perimeter", folder=domain)
+    ComplianceAssessment.objects.filter(pk=audit.pk).update(
+        folder=domain, perimeter=perimeter
+    )
+    RequirementAssessment.objects.filter(compliance_assessment=audit).update(
+        folder=domain
+    )
+    if not rows_left_behind:
+        RequirementAssignment.objects.filter(pk=assignment.pk).update(folder=domain)
+    assert (
+        _client(vendor).get(f"/api/compliance-assessments/{audit.id}/").status_code
+        == 404
+    )
 
-    with caplog.at_level("WARNING"):
-        _unlink_audits_outside_workspaces()
+    normalize_third_party_workspaces()
 
-    assert str(assessment.pk) in caplog.text
     assessment.refresh_from_db()
-    assert assessment.compliance_assessment is None
-    # The audit stays where it was moved, without the third party's contacts,
-    # who could not open it and would still have been emailed about it.
     audit.refresh_from_db()
-    assert audit.folder == domain
-    assert not audit.authors.filter(user__is_third_party=True).exists()
-    if shared:
-        # Somebody internal still holds it: kept, status included.
-        assignment.refresh_from_db()
-        assert list(assignment.actor.all()) == [manager.actor]
-        assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+    assert assessment.compliance_assessment == audit
+    if rows_left_behind:
+        # Its own rows still said which workspace it came from.
+        assert audit.folder == workspace
     else:
-        assert not audit.requirement_assignments.exists()
+        assert audit.folder.content_type == Folder.ContentType.ENCLAVE
+        assert audit.folder.parent_folder == domain
+    # No perimeter left to pull it out again on its next save.
+    assert audit.perimeter is None
+    assert set(audit.requirement_assessments.values_list("folder", flat=True)) == {
+        audit.folder_id
+    }
+    # Nothing is lost: the assignment, its status and its holder.
+    assignment.refresh_from_db()
+    assert assignment.folder == audit.folder
+    assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
+    assert list(assignment.actor.all()) == [vendor.actor]
+    # And the third party opens it again, through the workspace only.
+    assert set(_respondent_groups(vendor).values_list("folder", flat=True)) == {
+        workspace.id,
+        audit.folder_id,
+    }
+    assert (
+        _client(vendor).get(f"/api/compliance-assessments/{audit.id}/").status_code
+        == 200
+    )
 
 
 @pytest.mark.django_db
-def test_migration_leaves_an_audit_in_its_workspace_alone(setup):
+def test_startup_leaves_an_audit_in_its_workspace_alone(setup):
+    from tprm.services import return_audits_to_workspaces
+
     _, _, vendor, assessment = setup
     audit = assessment.compliance_assessment
+    workspace = audit.folder
 
-    _unlink_audits_outside_workspaces()
+    assert return_audits_to_workspaces() == []
 
-    assessment.refresh_from_db()
-    assert assessment.compliance_assessment_id == audit.id
-    assert audit.authors.filter(user=vendor).exists()
+    audit.refresh_from_db()
+    assert audit.folder == workspace
     assert audit.requirement_assignments.filter(actor__user=vendor).exists()
 
 

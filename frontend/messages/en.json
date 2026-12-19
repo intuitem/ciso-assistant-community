@@ -1745,7 +1745,7 @@
 	"linkExistingAuditHelpText": "Only audits not yet linked to a third party are listed. The audit moves into this third party's workspace, leaves its current domain and loses its perimeter.",
 	"linkAuditOtherDomainForbidden": "Linking this audit moves it out of its domain, which requires the right to delete audits there.",
 	"auditCannotEnterThirdPartyWorkspace": "An audit cannot be placed in a third-party workspace directly. Link it to an entity assessment instead.",
-	"linkedAuditCannotLeaveThirdPartyWorkspace": "An audit linked to an entity assessment stays in its third-party workspace. To keep its answers in a domain, clone the audit there.",
+	"linkedAuditCannotLeaveThirdPartyWorkspace": "An audit in a third-party workspace stays there. To keep its answers in a domain, clone the audit there.",
 	"entityAssessmentEntityLockedByAudit": "The entity cannot be changed while an audit is linked: the audit sits in that entity's third-party workspace.",
 	"respondentRoleOnlyInThirdPartyWorkspace": "The third-party respondent role can only be assigned in a third-party workspace.",
 	"questionnaire": "Questionnaire",

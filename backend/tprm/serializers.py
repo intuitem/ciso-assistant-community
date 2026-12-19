@@ -11,12 +11,9 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
-    Answer,
     ComplianceAssessment,
     Framework,
-    RequirementAssessment,
     RequirementAssignment,
-    RequirementAssignmentEvent,
     Terminology,
 )
 from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
@@ -694,6 +691,8 @@ class EntityAssessmentWriteSerializer(
             instance.compliance_assessment = audit
 
     def _link_existing_audit(self, instance, audit_data):
+        from tprm.services import move_audit_into_workspace
+
         with transaction.atomic():
             self._lock_instance_without_audit(instance, "link_audit")
             source_audit = ComplianceAssessment.objects.select_for_update().get(
@@ -727,28 +726,8 @@ class EntityAssessmentWriteSerializer(
                     {"link_audit": ["auditAlreadyLinkedToEntityAssessment"]}
                 )
 
-            enclave = self._make_enclave_folder(instance)
-
             audit = source_audit
-            audit.folder = enclave
-            # Enclave audits carry no perimeter — drop the one it had in its
-            # previous domain.
-            audit.perimeter = None
-            audit.save()
-            RequirementAssessment.objects.filter(compliance_assessment=audit).update(
-                folder=enclave
-            )
-            Answer.objects.filter(
-                requirement_assessment__compliance_assessment=audit
-            ).update(folder=enclave)
-            # And its assignments: left behind, they are out of reach of the
-            # respondents, whose rights stop at the workspace.
-            RequirementAssignment.objects.filter(compliance_assessment=audit).update(
-                folder=enclave
-            )
-            RequirementAssignmentEvent.objects.filter(
-                assignment__compliance_assessment=audit
-            ).update(folder=enclave)
+            move_audit_into_workspace(audit, self._make_enclave_folder(instance))
 
             self._finalize_linked_audit(instance, audit)
 
