@@ -2533,14 +2533,23 @@ def ensure_audit_assignment(audit):
 
     if not actors:
         return None
-    # add, not set: never remove an author the audit already had.
-    audit.authors.add(*actors)
-    assignment = assign_audit_to(audit, actors)
-    if assignment is not None:
-        # Nobody held any of them: an audit split in several assignments gets its
-        # holders on each, or the requirements of the others stay out of reach.
-        for other in audit.requirement_assignments.exclude(pk=assignment.pk):
-            other.actor.set(actors)
+    from django.db import transaction
+
+    # All of it or none: stopped halfway, a retry would find somebody on one
+    # assignment and leave the others empty for good.
+    with transaction.atomic():
+        # add, not set: never remove an author the audit already had.
+        audit.authors.add(*actors)
+        assignment = assign_audit_to(audit, actors)
+        if assignment is not None:
+            # Nobody held any of them: an audit split in several assignments gets
+            # its holders on each, or the requirements of the others stay out of
+            # reach. Read again here, so a holder picked on one of them meanwhile
+            # is kept.
+            for other in audit.requirement_assignments.exclude(pk=assignment.pk).filter(
+                actor__isnull=True
+            ):
+                other.actor.set(actors)
     return assignment
 
 
