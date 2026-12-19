@@ -12450,6 +12450,9 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
         default=Status.DRAFT,
         verbose_name=_("Status"),
     )
+    last_sent_at = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name=_("Last sent at")
+    )
 
     class Meta:
         permissions = [
@@ -12465,6 +12468,17 @@ class RequirementAssignment(AbstractBaseModel, FolderMixin):
     def __str__(self) -> str:
         actors = ", ".join(str(a) for a in self.actor.all())
         return f"{self.compliance_assessment} - v{self.compliance_assessment.version}:{actors}"
+
+    @property
+    def last_submission(self):
+        """The respondent's latest hand-back, if any. Reopening a closed round also
+        records a "submitted" event, but that one is the reviewer's."""
+        events = list(self.events.all())
+        for event, previous in zip(events, [*events[1:], None]):
+            reopened = previous and previous.event_type == self.Status.CLOSED
+            if event.event_type == self.Status.SUBMITTED and not reopened:
+                return event
+        return None
 
     def get_visible_requirement_assessments(self, hidden_urns=None, lightweight=False):
         """Assigned requirement assessments in the audit scope and not hidden."""

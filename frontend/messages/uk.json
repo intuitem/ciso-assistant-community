@@ -5292,7 +5292,6 @@
 	"assignmentStatusChangesRequested": "Запитано зміни",
 	"activateAll": "Почати всі",
 	"submitForReview": "Надіслати на перевірку",
-	"submitForReviewConfirm": "Ви впевнені, що хочете надіслати свої відповіді на перевірку? Ви не зможете редагувати їх, доки рецензент не поверне їх назад.",
 	"reopenAssignment": "Перевідкрити",
 	"reviewerObservation": "Зауваження рецензента",
 	"reviewerObservationPlaceholder": "Опишіть, які зміни потрібні...",

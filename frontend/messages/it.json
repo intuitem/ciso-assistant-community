@@ -4776,7 +4776,6 @@
 	"assessmentInReview": "Valutazione in fase di revisione",
 	"reviewChanges": "Esamina le modifiche",
 	"onlyRequesterCanSubmit": "Solo il richiedente può inviare questa richiesta.",
-	"submitForReviewConfirm": "Confermi l'invio delle risposte per la revisione? Non potrai modificarle finché il revisore non le restituirà.",
 	"reviewerObservation": "Osservazione del revisore",
 	"reviewerObservationPlaceholder": "Descrivi le modifiche richieste...",
 	"assignmentChangesRequestedBanner": "Il revisore ha richiesto modifiche alle tue risposte.",
