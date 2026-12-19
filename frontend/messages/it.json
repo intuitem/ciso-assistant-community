@@ -1892,6 +1892,7 @@
 	"noEvents": "Nessun evento per questo giorno",
 	"noLegalIdentifierAdded": "Nessun identificatore legale per ora",
 	"noRecurrentTasksFound": "Nessun task ricorrente",
+	"granularity": "Granularità",
 	"noResourceMatchQuery": "Non ci sono risorse che rispondono alla tua richiesta.",
 	"noResultsFound": "Nessuna sezione trovata",
 	"noWidgetsYet": "Non ci sono ancora componenti in questa dashboard",
@@ -2123,6 +2124,7 @@
 	"taskTemplate": "Attività",
 	"taskTemplates": "Attività",
 	"taskTemplatesDescription": "Attività singole o ricorrenti per organizzare i tuoi controlli",
+	"controlPlanDescription": "Vista aggregata del completamento delle attività periodiche nei vari periodi",
 	"tasks": "Attività",
 	"tasksNodes": "Attività",
 	"tasksStatus": "Stato dell'attività",
@@ -4223,6 +4225,24 @@
 	"tasksReview": "Piano dei controlli",
 	"monthly": "Mensile",
 	"weekly": "Settimanale",
+	"quarterly": "Trimestrale",
+	"semiannual": "Semestrale",
+	"controlPlanRolling": "Mobile",
+	"controlPlanThisYear": "Quest'anno",
+	"controlPlanLastYear": "Anno scorso",
+	"controlPlanQuarterLabel": "T{number}",
+	"controlPlanSemesterLabel": "S{number}",
+	"controlPlanCurrentPeriod": "Periodo corrente",
+	"controlPlanOutstanding": "Da gestire",
+	"controlPlanNothingOutstanding": "Niente da gestire",
+	"controlPlanGroupBy": "Raggruppa per",
+	"controlPlanNoGrouping": "Nessun raggruppamento",
+	"controlPlanColumns": "Colonne",
+	"controlPlanResizeColumn": "Trascina per ridimensionare la colonna {column}, fai doppio clic per reimpostarla",
+	"controlPlanIncludeSubdomains": "Includi sottodomini",
+	"aggregatedStatus": "Stato",
+	"allStatuses": "Tutti gli stati",
+	"allActors": "Tutti gli attori",
 	"teams": "Team",
 	"team": "Team",
 	"teamEmail": "Email del team",
@@ -4442,6 +4462,7 @@
 	"builderCelAnswerAnswered": "indica se la domanda ha una risposta",
 	"builderCelNodeIdHintQuickForm": "node_id = la parte dell'URN successiva allo slug (ad es. \"profile\" in urn:custom:risk:qf_page:my-form:profile)",
 	"complianceFormulaShort": "conforme + 1/2 parzialmente conforme, escludendo N/D e non valutato",
+	"sortBy": "Ordina per",
 	"identity": "Identità",
 	"scoreLevelPerformed": "Eseguito",
 	"scoreLevelRiskInformed": "Basato sul rischio",
@@ -4450,6 +4471,7 @@
 	"formulaFromObjects": "Oggetti (insiemi di dati)",
 	"formulaFromMetrics": "Altre metriche",
 	"tryFormula": "Prova la formula",
+	"previewPeriod": "Periodo",
 	"lbListNewQuickForm": "Nuovo Quick Form",
 	"lbListQuickFormName": "Nome del Quick Form",
 	"lbListQuickFormNamePlaceholder": "La mia richiesta di deroga",
@@ -6409,5 +6431,44 @@
 				"countPlural=other": "{count} notifiche da leggere"
 			}
 		}
-	]
+	],
+	"domainTreeListView": "Elenco",
+	"domainTreeTreeView": "Albero",
+	"domainTreeObjects": "Oggetti",
+	"domainTreeObjectsBelow": "+{count} sotto",
+	"domainTreeNoAccess": "Non hai accesso a questo dominio. È mostrato per collocare i domini sottostanti.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio sottostante",
+				"countPlural=many": "{count} domini sottostanti",
+				"countPlural=other": "{count} domini sottostanti"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio",
+				"countPlural=many": "{count} domini",
+				"countPlural=other": "{count} domini"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio su {total} corrisponde",
+				"countPlural=many": "{count} domini su {total} corrispondono",
+				"countPlural=other": "{count} domini su {total} corrispondono"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Includi sottodomini"
 }

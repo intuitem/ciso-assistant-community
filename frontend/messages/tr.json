@@ -5532,6 +5532,20 @@
 	"hourly": "Saatlik",
 	"daily": "Günlük",
 	"quarterly": "Üç aylık",
+	"semiannual": "Altı aylık",
+	"controlPlanRolling": "Kayan",
+	"controlPlanThisYear": "Bu yıl",
+	"controlPlanLastYear": "Geçen yıl",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Mevcut dönem",
+	"controlPlanOutstanding": "İşlem gerektiren",
+	"controlPlanNothingOutstanding": "İşlem gerektiren bir şey yok",
+	"controlPlanGroupBy": "Gruplama ölçütü",
+	"controlPlanNoGrouping": "Gruplama yok",
+	"controlPlanColumns": "Sütunlar",
+	"controlPlanResizeColumn": "{column} sütununu yeniden boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın",
+	"controlPlanIncludeSubdomains": "Alt etki alanlarını dahil et",
 	"aggregatedStatus": "Durum",
 	"allStatuses": "Tüm durumlar",
 	"allActors": "Tüm aktörler",
@@ -7696,5 +7710,32 @@
 	"briefingDeltaSince": "{date} tarihinden bu yana {delta}",
 	"briefingNoChangeSince": "{date} tarihinden bu yana değişiklik yok",
 	"briefingOfAssessedRequirements": "değerlendirilen {total} gereklilikten",
-	"briefingPartialCount": "{count} kısmen"
+	"briefingPartialCount": "{count} kısmen",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Ağaç",
+	"domainTreeObjects": "Nesneler",
+	"domainTreeObjectsBelow": "+{count} altında",
+	"domainTreeNoAccess": "Bu etki alanına erişiminiz yok. Altındaki etki alanlarının yerini göstermek için görüntülenir.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Altında {count} etki alanı",
+				"countPlural=other": "Altında {count} etki alanı"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} etki alanı",
+				"countPlural=other": "{count} etki alanı"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} etki alanından {count} tanesi eşleşiyor",
+	"domainDetailIncludeSubdomains": "Alt etki alanlarını dahil et"
 }
