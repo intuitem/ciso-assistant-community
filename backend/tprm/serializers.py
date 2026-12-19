@@ -574,6 +574,10 @@ class EntityAssessmentWriteSerializer(
     link_audit = serializers.PrimaryKeyRelatedField(
         queryset=ComplianceAssessment.objects.all(), required=False, allow_null=True
     )
+    # A linked audit that left its third-party workspace is never unlinked as a
+    # side effect: the form shows the situation and the user decides.
+    audit_outside_workspace = serializers.SerializerMethodField()
+    unlink_audit = serializers.BooleanField(default=False)
     # Set on the audit the assessment creates, so the analyst configures respondent
     # visibility here instead of opening the audit afterwards.
     field_visibility = serializers.JSONField(required=False)
@@ -582,6 +586,22 @@ class EntityAssessmentWriteSerializer(
         from core.utils import validate_field_visibility
 
         return validate_field_visibility(value)
+
+    def get_audit_outside_workspace(self, obj) -> bool:
+        from tprm.services import audit_outside_workspace
+
+        return audit_outside_workspace(obj)
+
+    def validate_unlink_audit(self, value):
+        # In its workspace the audit is still shared with the third party:
+        # unlinking it there would leave it open with no assessment behind it.
+        if value and not (
+            self.instance and self.get_audit_outside_workspace(self.instance)
+        ):
+            raise serializers.ValidationError(
+                "unlinkAuditOnlyOutsideThirdPartyWorkspace"
+            )
+        return value
 
     def validate(self, attrs):
         # Before super(): custom fields are scoped against attrs["folder"].
@@ -639,6 +659,7 @@ class EntityAssessmentWriteSerializer(
                 "selected_implementation_groups", None
             ),
             "link_audit": validated_data.pop("link_audit", None),
+            "unlink_audit": validated_data.pop("unlink_audit", False),
             "field_visibility": validated_data.pop("field_visibility", None),
         }
         return audit_data
@@ -738,7 +759,11 @@ class EntityAssessmentWriteSerializer(
         elif audit_data.get("link_audit"):
             self._link_existing_audit(instance, audit_data)
         else:
-            if instance.compliance_assessment:
+            from tprm.services import audit_outside_workspace
+
+            # Outside its workspace the audit is left alone: syncing would put the
+            # third party's representatives on an audit that sits in a domain.
+            if instance.compliance_assessment and not audit_outside_workspace(instance):
                 from tprm.services import sync_audit_schedule
 
                 audit = instance.compliance_assessment
@@ -808,10 +833,11 @@ class EntityAssessmentWriteSerializer(
 
         with transaction.atomic():
             instance = super().update(instance, validated_data)
-            from tprm.services import detach_audit_outside_workspace
+            if audit_data["unlink_audit"]:
+                from tprm.services import unlink_audit_outside_workspace
 
-            # Before anything syncs the audit with the third party's representatives.
-            detach_audit_outside_workspace(instance)
+                # First, so that the same request can create or link another one.
+                unlink_audit_outside_workspace(instance)
             self._create_or_update_audit(instance, audit_data)
             newly_audited = bool(
                 audit_data["create_audit"] or audit_data.get("link_audit")

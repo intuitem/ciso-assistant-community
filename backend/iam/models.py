@@ -1561,15 +1561,17 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
 
     def save(self, *args, **kwargs):
         if (
-            self.role.builtin
+            self.user_group_id is not None
+            and self.role.builtin
             and self.role.name == RoleCodename.THIRD_PARTY_RESPONDENT.value
             and self.folder.content_type != Folder.ContentType.ENCLAVE
         ):
             # Recursive by design: anywhere but a third-party workspace, the
             # respondent role would open a whole domain to the third party.
-            raise ValidationError(
-                "The third-party respondent role is only assigned in a third-party workspace."
-            )
+            # Groups only, as that is how a third party gets the role. A direct
+            # assignment is a service account's, stored in the root folder
+            # whatever it reaches.
+            raise ValidationError("respondentRoleOnlyInThirdPartyWorkspace")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):

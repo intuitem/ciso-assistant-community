@@ -2517,8 +2517,10 @@ def ensure_audit_assignment(audit):
         # which is exactly the "I added the missing representative" case.
         default_representatives_from_entity(entity_assessment)
         # And lets them into the workspace: whoever is about to be emailed a link
-        # must be able to open it.
-        grant_respondent_access(entity_assessment)
+        # must be able to open it. Refused when the audit left its workspace:
+        # nobody is assigned an audit they cannot open.
+        if grant_respondent_access(entity_assessment) is None:
+            return None
         actors = [
             rep.actor
             for rep in entity_assessment.representatives.all()

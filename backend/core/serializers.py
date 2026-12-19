@@ -4676,19 +4676,36 @@ class ComplianceAssessmentWriteSerializer(
 
         return validate_field_visibility(value)
 
-    def validate_folder(self, folder):
-        folder = super().validate_folder(folder)
-        # Moved into a third-party workspace, an audit is shared with its
-        # respondents: that goes through linking it to an entity assessment.
+    def _destination_folder(self, attrs) -> Folder | None:
+        """The folder this request puts the audit in, if it sets one: a perimeter
+        wins over the folder on update(), and at creation when the folder is left
+        to the root (Assessment.resolve_auto_ref_id_parent)."""
+        perimeter = attrs.get("perimeter")
+        folder = attrs.get("folder")
         if (
-            self.instance is not None
-            and folder.id != self.instance.folder_id
-            and folder.content_type == Folder.ContentType.ENCLAVE
+            perimeter
+            and perimeter.folder
+            and (
+                self.instance is not None or folder in (None, Folder.get_root_folder())
+            )
         ):
-            raise serializers.ValidationError("auditCannotEnterThirdPartyWorkspace")
+            return perimeter.folder
         return folder
 
     def validate(self, attrs):
+        # In a third-party workspace, an audit is shared with its respondents:
+        # it gets there through an entity assessment, which creates or links it.
+        # Whatever the route: created there, moved there, or following a perimeter.
+        destination = self._destination_folder(attrs)
+        if (
+            destination is not None
+            and destination.content_type == Folder.ContentType.ENCLAVE
+            and (self.instance is None or destination.id != self.instance.folder_id)
+        ):
+            raise serializers.ValidationError(
+                {"folder": "auditCannotEnterThirdPartyWorkspace"}
+            )
+
         # Drop implementation groups that don't exist in the framework.
         if "selected_implementation_groups" in attrs or (
             "framework" in attrs and self.instance

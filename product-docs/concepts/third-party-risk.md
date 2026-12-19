@@ -37,6 +37,10 @@ Each third party gets **one workspace per domain**, named after the entity. Ever
 Instances created before this rule was introduced gave each *assessment* its own workspace, so a vendor assessed several times held several. Upgrading consolidates them automatically at startup: only folders move, so links, exports and history keep working. If an entity is skipped because of a conflict, support can replay it with `python manage.py consolidate_entity_workspaces --entity "<name>" --apply`; without `--apply` the command prints the plan and changes nothing.
 {% endhint %}
 
+A third party only ever holds rights in a workspace, and a questionnaire only gets into one through its entity assessment: **Create audit** builds it there, **Link existing audit** moves it there. An audit cannot be created in a workspace or moved into one any other way.
+
+Moving a questionnaire out of its workspace, to a domain, stays possible. The third party then loses access to it, and nothing is granted or synchronised on it any more. The entity assessment keeps the link and says so in its form, where you choose **Unlink this audit**. The audit and its answers stay where you moved them; the assessment can then create a new audit, or link the same one again to bring it back into the workspace.
+
 ### Revisions
 
 Reassessing a vendor is a **New revision**, from the entity assessment's page. It creates a fresh assessment for the same third party in the same workspace, with a questionnaire that carries over the previous round's answers, results and evidences — so the vendor confirms or corrects rather than starting from a blank form. Solutions, reviewers, authors, representatives, labels and custom field values come across too.

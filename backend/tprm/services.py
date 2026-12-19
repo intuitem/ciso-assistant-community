@@ -67,21 +67,29 @@ def default_representatives_from_entity(entity_assessment):
         entity_assessment.representatives.set(users)
 
 
-def detach_audit_outside_workspace(entity_assessment) -> bool:
-    """Unlink the audit of `entity_assessment` when it no longer sits in a third-party
-    workspace"""
+def audit_outside_workspace(entity_assessment) -> bool:
+    """Whether the audit of `entity_assessment` left its third-party workspace.
+
+    The third party cannot open it there, and nothing may be granted or synced on
+    it until a user unlinks it or links an audit again."""
     audit = entity_assessment.compliance_assessment
-    if audit is None or audit.folder.content_type == Folder.ContentType.ENCLAVE:
-        return False
-    logger.warning(
-        "Audit unlinked from its entity assessment: it left the third-party workspace",
+    return audit is not None and audit.folder.content_type != Folder.ContentType.ENCLAVE
+
+
+def unlink_audit_outside_workspace(entity_assessment) -> None:
+    """Unlink the audit of `entity_assessment`, which left its third-party workspace.
+
+    Always a user's decision, never a side effect: the audit and its answers stay
+    where they are, and only an explicit link brings it back."""
+    audit = entity_assessment.compliance_assessment
+    logger.info(
+        "Audit unlinked from its entity assessment",
         entity_assessment=str(entity_assessment.pk),
         audit=str(audit.pk),
         folder=str(audit.folder_id),
     )
     entity_assessment.compliance_assessment = None
     entity_assessment.save(update_fields=["compliance_assessment"])
-    return True
 
 
 def grant_respondent_access(entity_assessment, users=None):
@@ -94,11 +102,17 @@ def grant_respondent_access(entity_assessment, users=None):
     from core.utils import RoleCodename, UserGroupCodename
     from iam.models import Role, RoleAssignment, UserGroup
 
-    # The role is recursive: granted on a domain, it would open the whole domain.
-    if detach_audit_outside_workspace(entity_assessment):
-        return None
     audit = entity_assessment.compliance_assessment
     if audit is None:
+        return None
+    if audit_outside_workspace(entity_assessment):
+        # The role is recursive: granted on a domain, it would open the whole domain.
+        logger.warning(
+            "Respondent access not granted: the audit is outside a third-party workspace",
+            entity_assessment=str(entity_assessment.pk),
+            audit=str(audit.pk),
+            folder=str(audit.folder_id),
+        )
         return None
     enclave = audit.folder
     respondents, _ = UserGroup.objects.get_or_create(

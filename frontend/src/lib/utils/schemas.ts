@@ -1018,6 +1018,7 @@ export const EntityAssessmentSchema = z.object({
 	genericcollection: z.preprocess(toArrayPreprocessor, z.array(z.string().optional())).optional(),
 	create_audit: z.boolean().optional().default(false),
 	link_audit: z.string().optional().nullable(),
+	unlink_audit: z.boolean().optional().default(false),
 	framework: z.string().optional(),
 	selected_implementation_groups: z.array(z.string().optional()).optional(),
 	field_visibility: z

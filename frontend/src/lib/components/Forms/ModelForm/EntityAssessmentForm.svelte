@@ -3,6 +3,7 @@
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
 	import Select from '../Select.svelte';
+	import Checkbox from '../Checkbox.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
@@ -152,6 +153,21 @@
 		<span>{m.jumpTo()}</span>
 		<i class="fa-solid fa-link text-xs"></i>
 	</a>
+	{#if object.audit_outside_workspace}
+		<!-- Never unlinked behind the user's back: they decide, then link or create again. -->
+		<aside class="alert preset-outlined-warning-500 text-sm">
+			<i class="fa-solid fa-triangle-exclamation"></i>
+			<span>{m.auditOutsideThirdPartyWorkspace()}</span>
+		</aside>
+		<Checkbox
+			{form}
+			field="unlink_audit"
+			label={m.unlinkAudit()}
+			helpText={m.unlinkAuditHelpText()}
+			cacheLock={cacheLocks['unlink_audit']}
+			bind:cachedValue={formDataCache['unlink_audit']}
+		/>
+	{/if}
 {:else}
 	<div class="flex flex-col gap-1">
 		<span class="text-sm font-semibold">{m.complianceAssessment()}</span>
