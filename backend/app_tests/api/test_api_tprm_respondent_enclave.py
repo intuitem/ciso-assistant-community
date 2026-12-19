@@ -388,6 +388,28 @@ class TestUnlinkIsExplicit:
         response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
         assert response.json() == {"started": 0, "warning": ["noAssigneeToNotify"]}
 
+    def test_sending_an_audit_nobody_holds_reports_it(self, setup):
+        domain, client, _, assessment = setup
+        audit = assessment.compliance_assessment
+        assignment = audit.requirement_assignments.get()
+        assignment.status = RequirementAssignment.Status.SUBMITTED
+        assignment.save(update_fields=["status"])
+        _move_out(assessment, domain)
+        client.patch(
+            f"/api/entity-assessments/{assessment.id}/",
+            {"unlink_audit": True},
+            format="json",
+        )
+        # Work under way is kept on unlink, with nobody left on it.
+        assert not assignment.actor.exists()
+
+        response = client.post(f"/api/compliance-assessments/{audit.id}/mailing/")
+
+        # An assignment nobody holds is no better than none.
+        assert response.json() == {"started": 0, "warning": ["noAssigneeToNotify"]}
+        assignment.refresh_from_db()
+        assert assignment.status == RequirementAssignment.Status.SUBMITTED
+
     @pytest.mark.parametrize("started", [False, True])
     def test_unlinked_audit_can_be_linked_again(self, setup, started):
         domain, client, vendor, assessment = setup

@@ -16497,7 +16497,7 @@ class ComplianceAssessmentViewSet(
         # wires an existing audit. The helper only ever fills a gap.
         ensure_audit_assignment(instance)
 
-        if not instance.requirement_assignments.exists():
+        if not instance.requirement_assignments.filter(actor__isnull=False).exists():
             return Response(
                 {"started": 0, "warning": ["noAssigneeToNotify"]},
                 status=status.HTTP_200_OK,

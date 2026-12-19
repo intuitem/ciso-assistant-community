@@ -2496,9 +2496,11 @@ def assign_audit_to(audit, actors):
 
 
 def ensure_audit_assignment(audit):
-    """Wire an audit to whoever answers for it, when nothing is wired yet.
+    """Wire an audit to whoever answers for it, when nobody holds it yet.
 
-    Only ever fills a gap: an existing assignment is left alone, its actors included.
+    Only ever fills a gap: no assignment, or assignments nobody is on. An
+    assignment somebody holds is left alone, its actors included, and a refilled
+    one keeps its status.
     """
     from tprm.models import EntityAssessment
     from tprm.services import (
@@ -2506,7 +2508,7 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.exists():
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
         return None
 
     entity_assessment = EntityAssessment.objects.filter(

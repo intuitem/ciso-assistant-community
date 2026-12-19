@@ -154,7 +154,7 @@ def test_an_unlinked_questionnaire_reaches_no_third_party(setup, monkeypatch):
 
 
 def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
-    from core.models import ComplianceAssessment
+    from core.models import ComplianceAssessment, Perimeter
 
     def unassigned_on_dashboard():
         dashboard = setup["admin"].get(f"/api/campaigns/{campaign.id}/dashboard/")
@@ -179,6 +179,21 @@ def test_a_started_questionnaire_left_with_nobody_counts_as_unassigned(setup):
     # An assignment nobody holds is no better than none: reported either way.
     assert started.json()["unassigned"] == [audit.name]
     assert unassigned_on_dashboard() == 1
+
+    # And wired the same way: once somebody answers for the audit's perimeter,
+    # Start puts them on the retained assignment, which keeps its status.
+    assignee = User.objects.create_user("internal-assignee@tests.com")
+    perimeter = Perimeter.objects.create(name="Internal", folder=setup["domain"])
+    perimeter.default_assignee.add(assignee.actor)
+    ComplianceAssessment.objects.filter(pk=audit.pk).update(perimeter=perimeter)
+
+    started = setup["admin"].post(f"/api/campaigns/{campaign.id}/start/", {}, "json")
+
+    assert started.json()["unassigned"] == []
+    assert unassigned_on_dashboard() == 0
+    assignment.refresh_from_db()
+    assert list(assignment.actor.all()) == [assignee.actor]
+    assert assignment.status == RequirementAssignment.Status.IN_PROGRESS
 
 
 def test_an_internal_campaign_cannot_put_an_audit_in_a_workspace(setup):
