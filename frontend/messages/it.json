@@ -5902,5 +5902,44 @@
 	"commitmentChangedMeanwhile": "Questo impegno è cambiato nel frattempo: ricarica la pagina per vederne lo stato attuale",
 	"actionPlanProgress": "Avanzamento del piano d'azione",
 	"actionPlanProgressHint": "Avanzamento medio dei controlli di questo piano d'azione.",
-	"addEbiosRMStudy": "Aggiungi studio EBIOS RM"
+	"addEbiosRMStudy": "Aggiungi studio EBIOS RM",
+	"domainTreeListView": "Elenco",
+	"domainTreeTreeView": "Albero",
+	"domainTreeObjects": "Oggetti",
+	"domainTreeObjectsBelow": "+{count} sotto",
+	"domainTreeNoAccess": "Non hai accesso a questo dominio. È mostrato per collocare i domini sottostanti.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio sottostante",
+				"countPlural=many": "{count} domini sottostanti",
+				"countPlural=other": "{count} domini sottostanti"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio",
+				"countPlural=many": "{count} domini",
+				"countPlural=other": "{count} domini"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio su {total} corrisponde",
+				"countPlural=many": "{count} domini su {total} corrispondono",
+				"countPlural=other": "{count} domini su {total} corrispondono"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Includi sottodomini"
 }

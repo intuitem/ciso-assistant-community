@@ -5466,5 +5466,32 @@
 	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status",
 	"actionPlanProgress": "Handlingsplanens fremdrift",
 	"actionPlanProgressHint": "Gjennomsnittlig fremdrift for tiltakene i denne handlingsplanen.",
-	"enclave": "Tredjepartsområde"
+	"enclave": "Tredjepartsområde",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Tre",
+	"domainTreeObjects": "Objekter",
+	"domainTreeObjectsBelow": "+{count} under",
+	"domainTreeNoAccess": "Du har ikke tilgang til dette domenet. Det vises for å plassere domenene under det.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domene under",
+				"countPlural=other": "{count} domener under"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domene",
+				"countPlural=other": "{count} domener"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} av {total} domener samsvarer",
+	"domainDetailIncludeSubdomains": "Inkluder underdomener"
 }

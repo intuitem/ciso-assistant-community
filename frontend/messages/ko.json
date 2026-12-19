@@ -4476,5 +4476,30 @@
 	"briefingOfAssessedRequirements": "평가된 요구사항 {total}개 중",
 	"briefingPartialCount": "부분 {count}",
 	"onlyTheReviewerCanDoThis": "검토자만 이 단계를 수행할 수 있습니다",
-	"commitmentChangedMeanwhile": "그 사이에 이 약속이 변경되었습니다. 현재 상태를 보려면 다시 불러오세요"
+	"commitmentChangedMeanwhile": "그 사이에 이 약속이 변경되었습니다. 현재 상태를 보려면 다시 불러오세요",
+	"domainTreeListView": "목록",
+	"domainTreeTreeView": "트리",
+	"domainTreeObjects": "객체",
+	"domainTreeObjectsBelow": "하위 +{count}",
+	"domainTreeNoAccess": "이 도메인에 대한 접근 권한이 없습니다. 하위 도메인의 위치를 나타내기 위해 표시됩니다.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "하위 도메인 {count}개"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "도메인 {count}개"
+			}
+		}
+	],
+	"domainTreeMatchCount": "도메인 {total}개 중 {count}개 일치",
+	"domainDetailIncludeSubdomains": "하위 도메인 포함"
 }

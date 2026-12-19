@@ -7297,5 +7297,41 @@
 	"briefingDeltaSince": "{delta} desde {date}",
 	"briefingNoChangeSince": "Sem alterações desde {date}",
 	"briefingOfAssessedRequirements": "de {total} requisitos avaliados",
-	"briefingPartialCount": "{count} parciais"
+	"briefingPartialCount": "{count} parciais",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Árvore",
+	"domainTreeObjects": "Objetos",
+	"domainTreeObjectsBelow": "+{count} abaixo",
+	"domainTreeNoAccess": "Você não tem acesso a este domínio. Ele é exibido para situar os domínios abaixo dele.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domínio abaixo",
+				"countPlural=other": "{count} domínios abaixo"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domínio",
+				"countPlural=other": "{count} domínios"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} de {total} domínios corresponde",
+				"countPlural=other": "{count} de {total} domínios correspondem"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Incluir subdomínios"
 }
