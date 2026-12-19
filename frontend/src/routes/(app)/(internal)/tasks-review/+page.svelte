@@ -14,8 +14,11 @@
 		GROUPINGS,
 		OPTIONAL_COLUMNS,
 		moveColumn,
+		COLUMN_GAP,
 		PANE_WIDTH,
+		paneFloor,
 		shownPaneWidth,
+		resetColumn,
 		resizeColumn,
 		defaultViewSettings,
 		flattenTasks,
@@ -116,14 +119,14 @@
 		if (showing) shown.add(column);
 		else shown.delete(column);
 		// The pane grows with its columns rather than squeezing the task names.
-		// Not clamped: view.paneWidth is the width asked for and may pass the limits,
-		// so hiding columns then showing them again ends where it started. Only
-		// what is shown is clamped (see paneWidth).
+		// Not clamped: the width asked for may pass the limits, so hiding columns
+		// then showing them again ends where it started. Only what is shown is
+		// clamped (see paneWidth).
 		const width =
 			((view.columnWidths[column] ?? COLUMNS[column].width) + COLUMN_GAP) * (showing ? 1 : -1);
 		updateView({
 			columns: OPTIONAL_COLUMNS.filter((name) => shown.has(name)),
-			paneWidth: view.paneWidth + width
+			paneWidth: paneAsked + width
 		});
 	}
 
@@ -146,12 +149,6 @@
 		 */
 		width: number;
 	}
-
-	/**
-	 * Between two columns (gap-x-6): the line between them, with the same room as
-	 * the pane's padding on either side.
-	 */
-	const COLUMN_GAP = 24;
 
 	// With the padding and the gaps, the columns shown at first add up to the
 	// initial width of the task pane (PANE_WIDTH.initial).
@@ -249,8 +246,6 @@
 			? Math.max(PANE_WIDTH.min, Math.min(PANE_WIDTH.max, containerWidth - 160))
 			: PANE_WIDTH.max
 	);
-	// What is shown: the width asked for, brought within the limits.
-	const paneWidth = $derived(shownPaneWidth(view.paneWidth, paneMax));
 
 	// Column resizing: drag the handle on the right edge of a header, the edge of
 	// the last one being the pane's own. The column takes the new width and the
@@ -267,7 +262,7 @@
 			if (width !== undefined) shown[id] = width;
 		}
 		const widths = view.columnWidths;
-		const start = { column, shown, pane: paneWidth, asked: view.paneWidth, paneMax };
+		const start = { column, shown, pane: paneWidth, asked: paneAsked, paneMax };
 		return {
 			width: shown[column] ?? 0,
 			to: (width: number) => resizeColumn(widths, { ...start, width })
@@ -660,6 +655,19 @@
 			return true;
 		})
 	);
+	// The width asked for, never narrower than the columns shown need. A grouping
+	// that shows a column, or a width stored by an earlier version of the page,
+	// widens the pane rather than squeezing the columns.
+	const columnsFloor = $derived(
+		paneFloor(
+			visibleColumns.flatMap(({ id, width }) =>
+				id === 'name' ? [] : [view.columnWidths[id] ?? width]
+			)
+		)
+	);
+	const paneAsked = $derived(Math.max(view.paneWidth, columnsFloor));
+	// What is shown: the width asked for, brought within the limits.
+	const paneWidth = $derived(shownPaneWidth(paneAsked, paneMax));
 	// The name takes the room left, never less than its minimum: a pane too narrow
 	// for the other columns squeezes them instead.
 	const gridTemplate = $derived(
@@ -835,7 +843,15 @@
 			{onBorder ? '-right-1' : '-right-4'}
 			{resizingColumn === column.id ? 'bg-violet-400/60' : ''}"
 		onpointerdown={(event) => startColumnResize(event, column.id)}
-		ondblclick={() => updateView(sizeColumn(column.id).to(COLUMNS[column.id].width))}
+		ondblclick={() =>
+			updateView(
+				resetColumn(view.columnWidths, {
+					column: column.id,
+					initial: COLUMNS[column.id].width,
+					asked: paneAsked,
+					floor: columnsFloor
+				})
+			)}
 		onkeydown={(event) => resizeColumnWithKeyboard(event, column.id)}
 	></div>
 {/snippet}

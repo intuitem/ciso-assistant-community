@@ -405,7 +405,7 @@ export function moveColumn(order: ColumnId[], column: ColumnId, target: ColumnId
 
 // The initial width fits the columns shown at first, with room around the lines
 // between them.
-export const PANE_WIDTH = { min: 220, max: 1200, initial: 624 } as const;
+export const PANE_WIDTH = { min: 220, max: 1200, initial: 625 } as const;
 
 export function clampPaneWidth(width: number): number {
 	return Math.min(PANE_WIDTH.max, Math.max(PANE_WIDTH.min, Math.round(width)));
@@ -421,6 +421,29 @@ export function shownPaneWidth(asked: number, paneMax: number): number {
 
 /** The name keeps the room it needs to be read; the other columns can go narrower. */
 export const COLUMN_WIDTH = { min: 40, nameMin: 120, max: PANE_WIDTH.max } as const;
+
+/**
+ * Room inside the task pane: its padding (px-3, both sides) with its border on
+ * the calendar side, and between two columns (gap-x-6).
+ */
+export const PANE_PADDING = 25;
+export const COLUMN_GAP = 24;
+
+/**
+ * The narrowest the task pane can be asked to be without squeezing its columns:
+ * each column shown at its width (widths, the name aside), the name at its
+ * minimum, with the room around and between them. Narrower, the grid would
+ * squeeze the columns, and widening the pane would then widen them before the
+ * name. Only a window too narrow still squeezes them.
+ */
+export function paneFloor(widths: number[]): number {
+	return (
+		PANE_PADDING +
+		COLUMN_GAP * widths.length +
+		COLUMN_WIDTH.nameMin +
+		widths.reduce((total, width) => total + width, 0)
+	);
+}
 
 export function clampColumnWidth(width: number): number {
 	return Math.min(COLUMN_WIDTH.max, Math.max(COLUMN_WIDTH.min, Math.round(width)));
@@ -492,11 +515,40 @@ export function resizeColumn(
 	if (column !== 'name') {
 		const nameRoom = Math.max(0, (shown.name ?? 0) - COLUMN_WIDTH.nameMin);
 		const fromName = Math.min(nameRoom, asked - start - paneMoved);
-		columnWidths[column] = Math.round(start + paneMoved + fromName);
+		// Stored within the limits that reading it back applies (parseViewSettings).
+		columnWidths[column] = clampColumnWidth(start + paneMoved + fromName);
 	}
 	const kept = Math.round(paneAsked + paneMoved);
 	const paneWidth = shownPaneWidth(kept, paneMax) === pane + paneMoved ? kept : pane + paneMoved;
 	return { columnWidths, paneWidth };
+}
+
+export interface ColumnReset {
+	column: ColumnId;
+	/** The column's initial width. */
+	initial: number;
+	/** Width asked for the task pane, at least paneFloor. */
+	asked: number;
+	/** paneFloor of the columns shown. */
+	floor: number;
+}
+
+/**
+ * Give a column back its initial width. Unlike a resize, this works on the
+ * widths asked for, not on those shown, so a window too narrow to show it
+ * does not keep the column at its current width. The pane changes by as much
+ * as the column, so the other columns keep their width. The name has no
+ * width of its own: the pane takes the width that gives it its initial one.
+ */
+export function resetColumn(
+	widths: ColumnWidths,
+	{ column, initial, asked, floor }: ColumnReset
+): { columnWidths: ColumnWidths; paneWidth: number } {
+	if (column === 'name') {
+		return { columnWidths: widths, paneWidth: floor - COLUMN_WIDTH.nameMin + initial };
+	}
+	const { [column]: current = initial, ...columnWidths } = widths;
+	return { columnWidths, paneWidth: asked + initial - current };
 }
 
 /** How the grid is laid out; kept per browser, not in the URL. */

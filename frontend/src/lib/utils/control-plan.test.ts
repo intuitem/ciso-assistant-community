@@ -6,6 +6,9 @@ import {
 	groupRows,
 	moveColumn,
 	parseViewSettings,
+	PANE_WIDTH,
+	paneFloor,
+	resetColumn,
 	resizeColumn,
 	schedulePeriodDays,
 	shownPaneWidth,
@@ -443,6 +446,41 @@ describe('parseViewSettings', () => {
 	});
 });
 
+describe('paneFloor', () => {
+	it('fits the columns at their width and the name at its minimum', () => {
+		// The columns shown at first: ref, frequency, assignee and applied control.
+		expect(paneFloor([64, 100, 80, 104])).toBe(25 + 4 * 24 + 120 + 348);
+		// The initial pane leaves the name its initial width (156) over that.
+		expect(PANE_WIDTH.initial - paneFloor([64, 100, 80, 104])).toBe(156 - 120);
+		expect(paneFloor([])).toBe(145);
+	});
+});
+
+describe('resetColumn', () => {
+	const reset = { initial: 104, asked: 700, floor: 588 };
+
+	it('gives a column back its width, and the pane follows', () => {
+		expect(
+			resetColumn({ ref: 90, appliedControl: 40 }, { ...reset, column: 'appliedControl' })
+		).toEqual({ columnWidths: { ref: 90 }, paneWidth: 764 });
+		expect(resetColumn({ appliedControl: 300 }, { ...reset, column: 'appliedControl' })).toEqual({
+			columnWidths: {},
+			paneWidth: 504
+		});
+		// Already at its initial width: nothing changes.
+		expect(resetColumn({}, { ...reset, column: 'appliedControl' })).toEqual({
+			columnWidths: {},
+			paneWidth: 700
+		});
+	});
+
+	it('gives the name its width through the pane', () => {
+		expect(
+			resetColumn({ ref: 90 }, { column: 'name', initial: 156, asked: 900, floor: 588 })
+		).toEqual({ columnWidths: { ref: 90 }, paneWidth: 624 }); // 588 - 120 + 156
+	});
+});
+
 describe('resizeColumn', () => {
 	// A layout like the default one, Assigned to squeezed by a narrow window.
 	const shown = { ref: 64, name: 157, frequency: 100, assignee: 38, appliedControl: 105 };
@@ -501,10 +539,11 @@ describe('resizeColumn', () => {
 	});
 
 	it('never pushes a column or the pane against the drag', () => {
-		// Squeezed below the minimum, a column only grows.
+		// Squeezed below the minimum, a column only grows. Its width is stored within
+		// the limits that reading it back applies.
 		expect(
 			resizeColumn({}, { ...start, shown: { ...shown, ref: 30 }, column: 'ref', width: 35 })
-		).toMatchObject({ columnWidths: { ref: 35 }, paneWidth: 565 });
+		).toMatchObject({ columnWidths: { ref: 40 }, paneWidth: 565 });
 		// A pane wider than the window now allows only shrinks: the name makes room.
 		const wide = { ...start, pane: 1100, asked: 1100 };
 		expect(resizeColumn({}, { ...wide, column: 'ref', width: 74 })).toMatchObject({
