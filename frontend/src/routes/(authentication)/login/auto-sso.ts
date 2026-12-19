@@ -6,8 +6,10 @@ interface SSOInfo {
 // What `page.url` and a plain `URL` have in common (the former is read-only).
 interface LoginURL {
 	search: string;
-	searchParams: Pick<URLSearchParams, 'has'>;
+	searchParams: Pick<URLSearchParams, 'has' | 'get'>;
 }
+
+const LOGIN_PAGE = /^\/login\/?([?#]|$)/;
 
 /**
  * Whether the login page skips the form and goes straight to the identity
@@ -29,5 +31,11 @@ export function shouldRedirectToSSO(url: LoginURL, ssoInfo: SSOInfo | null | und
 	// A form action URL (`?/login&next=…`) carries `next` too, and is what the
 	// page is rendered at when a password is submitted before hydration.
 	const isFormAction = url.search.startsWith('?/');
-	return ssoInfo.auto_login === true && url.searchParams.has('next') && !isFormAction;
+	if (ssoInfo.auto_login !== true || isFormAction) return false;
+	// `next` pointing back at the login page is not a visit to the application. It
+	// is how a sign-in that failed after the callback returns: the leftover token
+	// makes `logoutUser` redirect from `/login` to `/login?next=/login`, and
+	// redirecting again from there would loop.
+	const next = url.searchParams.get('next');
+	return next !== null && !LOGIN_PAGE.test(next);
 }

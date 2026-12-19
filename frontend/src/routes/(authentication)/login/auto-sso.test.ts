@@ -32,6 +32,16 @@ describe('shouldRedirectToSSO', () => {
 		expect(shouldRedirectToSSO(url('/login'), AUTO)).toBe(false);
 	});
 
+	it('with the setting, next pointing at the login page shows the form', () => {
+		// how a sign-in that failed after the callback comes back
+		expect(shouldRedirectToSSO(url('/login?next=/login'), AUTO)).toBe(false);
+		expect(shouldRedirectToSSO(url('/login?next=%2Flogin%3Fnext%3D%2F'), AUTO)).toBe(false);
+		// a page that merely starts the same way is an ordinary destination
+		expect(shouldRedirectToSSO(url('/login?next=/login-history'), AUTO)).toBe(true);
+		// an explicit ?sso still redirects
+		expect(shouldRedirectToSSO(url('/login?sso&next=/login'), AUTO)).toBe(true);
+	});
+
 	it('with the setting, a form action URL shows the form', () => {
 		expect(shouldRedirectToSSO(url('/login?/login&next=%2F'), AUTO)).toBe(false);
 		expect(shouldRedirectToSSO(url('/login?/mfaAuthenticate&next=%2F'), AUTO)).toBe(false);
