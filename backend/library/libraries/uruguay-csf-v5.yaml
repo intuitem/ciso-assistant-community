@@ -1,0 +1,1159 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:intuitem:risk:library:uruguay_csf
+locale: es
+ref_id: UY-CSF
+name: Marco de Ciberseguridad Uruguayo
+description: "Marco de ciberseguridad Versi\xF3n 5.0 (Agesic, Junio 2026)"
+copyright: Agesic
+version: 1
+publication_date: 2026-12-20
+provider: Agesic
+packager: Uruguay
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:uruguay_csf
+    ref_id: UY-CSF
+    name: Marco de Ciberseguridad Uruguayo
+    description: "Marco de ciberseguridad Versi\xF3n 5.0 (Agesic, Junio 2026)"
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      assessable: true
+      depth: 0
+      ref_id: GV
+      name: Gobernar (GV)
+      description: "Funci\xF3n Gobernar del Marco de Ciberseguridad"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.OC
+      name: Contexto organizativo
+      description: "Se comprenden las circunstancias que afectan a las decisiones\
+        \ de gesti\xF3n de riesgos de ciberseguridad."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      ref_id: GV.OC-01
+      name: "GV.OC-01: Misi\xF3n y gesti\xF3n de riesgos"
+      description: "Se comprende la misi\xF3n de la organizaci\xF3n y se informa sobre\
+        \ la gesti\xF3n de riesgos de ciberseguridad."
+      typical_evidence: Objetivos anuales SGSI
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      ref_id: GV.OC-02
+      name: 'GV.OC-02: Partes interesadas'
+      description: Las partes interesadas internas y externas son comprendidas, y
+        sus necesidades y expectativas son consideradas.
+      typical_evidence: Matriz de partes interesadas
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      ref_id: GV.OC-03
+      name: 'GV.OC-03: Requisitos legales y normativos'
+      description: Se comprenden y gestionan los requisitos legales, normativos y
+        contractuales relativos a la ciberseguridad y privacidad.
+      typical_evidence: Inventario legal y regulatorio
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      ref_id: GV.OC-04
+      name: "GV.OC-04: Servicios cr\xEDticos externos"
+      description: "Se comprenden y comunican los objetivos, capacidades y servicios\
+        \ cr\xEDticos de los que dependen las partes externas."
+      typical_evidence: "An\xE1lisis de dependencias"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
+      ref_id: GV.OC-05
+      name: "GV.OC-05: Servicios cr\xEDticos internos"
+      description: "Se comprenden y comunican los resultados, capacidades y servicios\
+        \ de los que depende la organizaci\xF3n."
+      typical_evidence: "Mapa de procesos cr\xEDticos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.RM
+      name: "Estrategia de gesti\xF3n de riesgos"
+      description: Se establecen y comunican prioridades, restricciones y apetito
+        de riesgo.
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-01
+      name: "GV.RM-01: Objetivos de gesti\xF3n de riesgos"
+      description: "Los objetivos de la gesti\xF3n de riesgos son establecidos y acordados\
+        \ por las partes interesadas."
+      typical_evidence: Plan anual SGSI
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-02
+      name: 'GV.RM-02: Apetito y tolerancia al riesgo'
+      description: Se establecen, comunican y mantienen las declaraciones sobre el
+        apetito de riesgo y la tolerancia.
+      typical_evidence: "Declaraci\xF3n de apetito de riesgo"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-03
+      name: "GV.RM-03: Integraci\xF3n en riesgos empresariales"
+      description: "Las actividades y resultados de gesti\xF3n de riesgos de ciberseguridad\
+        \ se incluyen en los procesos empresariales."
+      typical_evidence: "Informes de gesti\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-04
+      name: "GV.RM-04: Direcci\xF3n estrat\xE9gica de respuesta"
+      description: "Se establece y comunica una direcci\xF3n estrat\xE9gica que describa\
+        \ opciones de respuesta al riesgo."
+      typical_evidence: "Pol\xEDtica de gesti\xF3n de riesgos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-05
+      name: "GV.RM-05: L\xEDneas de comunicaci\xF3n de riesgos"
+      description: "Se establecen l\xEDneas de comunicaci\xF3n en toda la organizaci\xF3\
+        n para riesgos de ciberseguridad y terceros."
+      typical_evidence: Canales de reporte
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-06
+      name: "GV.RM-06: M\xE9todo estandarizado de riesgos"
+      description: "Se establece y comunica un m\xE9todo estandarizado para calcular,\
+        \ documentar y priorizar riesgos."
+      typical_evidence: "Metodolog\xEDa de riesgos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
+      ref_id: GV.RM-07
+      name: "GV.RM-07: Oportunidades estrat\xE9gicas"
+      description: "Se caracterizan las oportunidades estrat\xE9gicas (riesgos positivos)\
+        \ y se incluyen en las discusiones."
+      typical_evidence: Registro de riesgos positivos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.RR
+      name: Funciones, responsabilidad y autoridades
+      description: "Se establecen y comunican funciones y competencias para fomentar\
+        \ la rendici\xF3n de cuentas."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
+      ref_id: GV.RR-01
+      name: "GV.RR-01: Liderazgo y cultura \xE9tica"
+      description: "El liderazgo organizativo es responsable de los riesgos y fomenta\
+        \ una cultura consciente y \xE9tica."
+      typical_evidence: "Compromiso de la Direcci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
+      ref_id: GV.RR-02
+      name: "GV.RR-02: Asignaci\xF3n de roles"
+      description: Se establecen, comunican y aplican funciones, responsabilidades
+        y autoridades relacionadas con riesgos.
+      typical_evidence: "Designaci\xF3n de RSI y Comit\xE9"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
+      ref_id: GV.RR-03
+      name: 'GV.RR-03: Recursos adecuados'
+      description: "Se asignan recursos adecuados de acuerdo con la estrategia de\
+        \ riesgos y pol\xEDticas."
+      typical_evidence: Presupuesto de seguridad
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
+      ref_id: GV.RR-04
+      name: 'GV.RR-04: Ciberseguridad en RRHH'
+      description: "La ciberseguridad se incluye en las pr\xE1cticas y procesos de\
+        \ recursos humanos."
+      typical_evidence: Contratos y acuerdos laborales
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.PO
+      name: "Pol\xEDtica"
+      description: "La pol\xEDtica de ciberseguridad es establecida, comunicada y\
+        \ aplicada."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po
+      ref_id: GV.PO-01
+      name: "GV.PO-01: Establecimiento y aplicaci\xF3n de pol\xEDticas"
+      description: "La pol\xEDtica de gesti\xF3n de riesgos se establece en base al\
+        \ contexto y prioridades, siendo aplicada."
+      typical_evidence: "Pol\xEDtica de Seguridad Aprobada"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po
+      ref_id: GV.PO-02
+      name: "GV.PO-02: Revisi\xF3n y actualizaci\xF3n de pol\xEDticas"
+      description: "La pol\xEDtica se revisa y actualiza para reflejar cambios en\
+        \ requisitos, amenazas y tecnolog\xEDa."
+      typical_evidence: "Historial de revisiones de pol\xEDtica"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.OV
+      name: "Supervisi\xF3n"
+      description: Los resultados y rendimiento se utilizan para informar y ajustar
+        la estrategia.
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov
+      ref_id: GV.OV-01
+      name: "GV.OV-01: Revisi\xF3n de resultados estrat\xE9gicos"
+      description: "Los resultados de la estrategia de gesti\xF3n de riesgos se revisan\
+        \ para informar y ajustar la direcci\xF3n."
+      typical_evidence: Revisiones gerenciales
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov
+      ref_id: GV.OV-02
+      name: 'GV.OV-02: Cobertura de requisitos y riesgos'
+      description: "La estrategia se revisa y ajusta para garantizar la cobertura\
+        \ de los requisitos de la organizaci\xF3n."
+      typical_evidence: Informes de cumplimiento
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov
+      ref_id: GV.OV-03
+      name: "GV.OV-03: Evaluaci\xF3n del rendimiento"
+      description: "El rendimiento de la gesti\xF3n de riesgos se eval\xFAa y revisa\
+        \ para realizar ajustes necesarios."
+      typical_evidence: KPIs de ciberseguridad
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
+      ref_id: GV.SC
+      name: "Gesti\xF3n de riesgos de la cadena de suministro"
+      description: "Identificaci\xF3n, gesti\xF3n y mejora de procesos de riesgos\
+        \ en la cadena de suministro."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-01
+      name: 'GV.SC-01: Programa de cadena de suministro'
+      description: Se establecen y acuerdan programas, estrategia, objetivos y procesos
+        de riesgos en la cadena de suministro.
+      typical_evidence: Programa de terceros
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-02
+      name: "GV.SC-02: Coordinaci\xF3n de funciones con terceros"
+      description: Se establecen y coordinan interna y externamente las funciones
+        y responsabilidades para proveedores.
+      typical_evidence: "Acuerdos de colaboraci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-03
+      name: "GV.SC-03: Integraci\xF3n en gesti\xF3n empresarial"
+      description: "La gesti\xF3n de riesgos de la cadena de suministro est\xE1 integrada\
+        \ en la evaluaci\xF3n de riesgos y mejora."
+      typical_evidence: Procesos integrados de riesgos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-04
+      name: "GV.SC-04: Inventario y priorizaci\xF3n de proveedores"
+      description: Los proveedores son conocidos y priorizados por criticidad.
+      typical_evidence: "Inventario de proveedores cr\xEDticos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-05
+      name: 'GV.SC-05: Requisitos en contratos'
+      description: Los requisitos de ciberseguridad en cadenas de suministro se integran
+        en contratos y acuerdos.
+      typical_evidence: "Cl\xE1usulas de seguridad en contratos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-06
+      name: 'GV.SC-06: Diligencia debida previa'
+      description: "Se lleva a cabo planificaci\xF3n y diligencia debida para reducir\
+        \ riesgos antes de relaciones formales."
+      typical_evidence: "Evaluaciones pre-contrataci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-07
+      name: 'GV.SC-07: Monitoreo continuo de proveedores'
+      description: "Los riesgos planteados por proveedores y productos se comprenden,\
+        \ eval\xFAan y monitorean."
+      typical_evidence: "Revisiones peri\xF3dicas de proveedores"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-08
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-08
+      name: 'GV.SC-08: Proveedores en incidentes'
+      description: "Los proveedores pertinentes se incluyen en actividades de respuesta\
+        \ y recuperaci\xF3n de incidentes."
+      typical_evidence: Planes conjuntos de incidentes
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-09
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-09
+      name: "GV.SC-09: Monitoreo del ciclo de vida tecnol\xF3gico"
+      description: "Las pr\xE1cticas de seguridad se integran y su rendimiento se\
+        \ monitorea a lo largo del ciclo de vida."
+      typical_evidence: "Auditor\xEDas de proveedores"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
+      ref_id: GV.SC-10
+      name: 'GV.SC-10: Disposiciones post-contrato'
+      description: "Los planes de gesti\xF3n de riesgos incluyen disposiciones para\
+        \ actividades tras la conclusi\xF3n del servicio."
+      typical_evidence: Procedimientos de baja de proveedores
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id
+      assessable: true
+      depth: 0
+      ref_id: ID
+      name: Identificar (ID)
+      description: "Comprensi\xF3n del contexto, activos y riesgos asociados"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
+      ref_id: ID.AM
+      name: "Gesti\xF3n de activos"
+      description: Los activos que permiten alcanzar objetivos empresariales se identifican
+        y gestionan.
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-01
+      name: 'ID.AM-01: Inventario de hardware'
+      description: "Se mantienen inventarios del hardware gestionado por la organizaci\xF3\
+        n."
+      typical_evidence: "CMDB / Inventario f\xEDsico"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-02
+      name: 'ID.AM-02: Inventario de software y sistemas'
+      description: "Se mantienen inventarios de software, servicios y sistemas gestionados\
+        \ por la organizaci\xF3n."
+      typical_evidence: Inventario de software y licencias
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-03
+      name: 'ID.AM-03: Comunicaciones de red y flujos'
+      description: "Se mantienen representaciones de la comunicaci\xF3n de red autorizada\
+        \ y flujos de datos."
+      typical_evidence: Diagramas de red
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-04
+      name: 'ID.AM-04: Inventario de servicios de proveedores'
+      description: Se mantienen inventarios de los servicios prestados por los proveedores.
+      typical_evidence: "Cat\xE1logo de servicios de terceros"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-05
+      name: "ID.AM-05: Priorizaci\xF3n de activos"
+      description: "Se priorizan los activos en funci\xF3n de su clasificaci\xF3n,\
+        \ criticidad e impacto en la misi\xF3n."
+      typical_evidence: "Clasificaci\xF3n de criticidad"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-07
+      name: 'ID.AM-07: Inventario de datos y metadatos'
+      description: Se mantienen inventarios de datos y metadatos correspondientes
+        para los tipos de datos designados.
+      typical_evidence: Inventario de bases de datos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-08
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
+      ref_id: ID.AM-08
+      name: "ID.AM-08: Gesti\xF3n del ciclo de vida de activos"
+      description: Los sistemas, hardware, software, servicios y datos se gestionan
+        durante todo su ciclo de vida.
+      typical_evidence: Procedimiento de baja y obsolescencia
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
+      ref_id: ID.RA
+      name: "Evaluaci\xF3n de riesgos"
+      description: "La organizaci\xF3n comprende el riesgo de ciberseguridad para\
+        \ activos e individuos."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-01
+      name: "ID.RA-01: Identificaci\xF3n de vulnerabilidades"
+      description: Se identifican, validan y registran las vulnerabilidades de los
+        activos.
+      typical_evidence: Escaneos de vulnerabilidades
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-02
+      name: "ID.RA-02: Informaci\xF3n de ciberamenazas"
+      description: "Se recibe informaci\xF3n sobre ciberamenazas de foros y fuentes\
+        \ de intercambio (ej. CERTuy)."
+      typical_evidence: Reportes de inteligencia de amenazas
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-03
+      name: 'ID.RA-03: Amenazas internas y externas'
+      description: "Se identifican y registran las amenazas internas y externas a\
+        \ la organizaci\xF3n."
+      typical_evidence: "Cat\xE1logo de amenazas"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-04
+      name: 'ID.RA-04: Impactos y probabilidades'
+      description: "Se identifican y registran impactos potenciales y probabilidades\
+        \ de explotaci\xF3n."
+      typical_evidence: Matriz de riesgos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-05
+      name: "ID.RA-05: Comprensi\xF3n del riesgo inherente"
+      description: Amenazas, vulnerabilidades e impactos se utilizan para comprender
+        el riesgo inherente.
+      typical_evidence: "Informes de evaluaci\xF3n de riesgos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-06
+      name: 'ID.RA-06: Respuestas al riesgo'
+      description: Se eligen, priorizan, planifican, controlan y comunican las respuestas
+        al riesgo.
+      typical_evidence: Plan de tratamiento de riesgos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-07
+      name: "ID.RA-07: Gesti\xF3n de cambios y excepciones"
+      description: Se gestionan cambios y excepciones, evaluando su impacto en el
+        riesgo y seguimiento.
+      typical_evidence: Control de cambios y excepciones
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-08
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-08
+      name: "ID.RA-08: Divulgaci\xF3n de vulnerabilidades"
+      description: Se establecen procesos para recibir, analizar y responder a divulgaciones
+        de vulnerabilidades.
+      typical_evidence: "Gesti\xF3n de parches y avisos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-09
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-09
+      name: 'ID.RA-09: Autenticidad de hardware y software'
+      description: "Se eval\xFAa la autenticidad e integridad de hardware y software\
+        \ antes de su adquisici\xF3n y uso."
+      typical_evidence: "Verificaci\xF3n de integridad de equipos"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
+      ref_id: ID.RA-10
+      name: "ID.RA-10: Evaluaci\xF3n de proveedores cr\xEDticos"
+      description: "Se eval\xFAan los proveedores cr\xEDticos antes de su contrataci\xF3\
+        n."
+      typical_evidence: Due diligence de terceros
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
+      ref_id: ID.IM
+      name: Mejora
+      description: "Se identifican mejoras en procesos y actividades de gesti\xF3\
+        n de riesgos."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
+      ref_id: ID.IM-01
+      name: 'ID.IM-01: Mejora a partir de evaluaciones'
+      description: "Las mejoras se identifican a partir de auditor\xEDas y evaluaciones."
+      typical_evidence: "Planes de acci\xF3n de auditor\xEDa"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
+      ref_id: ID.IM-02
+      name: 'ID.IM-02: Mejora a partir de pruebas'
+      description: Las mejoras se identifican a partir de pruebas y ejercicios de
+        seguridad con terceros.
+      typical_evidence: Reportes de Pentesting y ejercicios
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
+      ref_id: ID.IM-03
+      name: 'ID.IM-03: Mejora operacional'
+      description: "Las mejoras se identifican a partir de la ejecuci\xF3n de procesos\
+        \ y actividades operativas."
+      typical_evidence: Lecciones operativas
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
+      ref_id: ID.IM-04
+      name: 'ID.IM-04: Mejora de planes de respuesta'
+      description: Se establecen, comunican y mejoran planes de respuesta a incidentes
+        y continuidad.
+      typical_evidence: "Actualizaci\xF3n de planes de contingencia"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      assessable: true
+      depth: 0
+      ref_id: PR
+      name: Proteger (PR)
+      description: "Aplicaci\xF3n de medidas para proteger procesos y activos de la\
+        \ organizaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      ref_id: PR.AA
+      name: "Gesti\xF3n de identidades, autenticaci\xF3n y control de acceso"
+      description: "El acceso a activos f\xEDsicos y l\xF3gicos se limita a usuarios\
+        \ autorizados."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-01
+      name: "PR.AA-01: Gesti\xF3n de identidades y credenciales"
+      description: "La organizaci\xF3n gestiona identidades y credenciales de usuarios,\
+        \ servicios y equipos autorizados."
+      typical_evidence: Sistema IAM / Directorio Activo
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-02
+      name: "PR.AA-02: Comprobaci\xF3n de identidades"
+      description: "Las identidades est\xE1n comprobadas y vinculadas a credenciales\
+        \ seg\xFAn el contexto."
+      typical_evidence: Proceso de alta de usuarios
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-03
+      name: "PR.AA-03: Autenticaci\xF3n"
+      description: "Los usuarios, servicios y hardware est\xE1n autenticados."
+      typical_evidence: "Pol\xEDticas de autenticaci\xF3n y MFA"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-04
+      name: "PR.AA-04: Protecci\xF3n de afirmaciones de identidad"
+      description: Las afirmaciones de identidad se protegen, transmiten y verifican.
+      typical_evidence: Protocolos seguros (SAML, OIDC)
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-05
+      name: "PR.AA-05: Privilegio m\xEDnimo y segregaci\xF3n"
+      description: "Los permisos de acceso se definen en pol\xEDtica, aplic\xE1ndose\
+        \ privilegio m\xEDnimo y separaci\xF3n de funciones."
+      typical_evidence: Matriz de permisos y RBAC
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
+      ref_id: PR.AA-06
+      name: "PR.AA-06: Control de acceso f\xEDsico"
+      description: "El acceso f\xEDsico a los activos se gestiona, supervisa y aplica\
+        \ de forma proporcional al riesgo."
+      typical_evidence: Control de accesos a CPD y oficinas
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      ref_id: PR.AT
+      name: "Concientizaci\xF3n y capacitaci\xF3n"
+      description: "Se proporciona al personal concienciaci\xF3n y capacitaci\xF3\
+        n en ciberseguridad."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at
+      ref_id: PR.AT-01
+      name: "PR.AT-01: Concientizaci\xF3n general"
+      description: Se sensibiliza y capacita al personal para realizar tareas generales
+        considerando riesgos.
+      typical_evidence: "Campa\xF1as de phishing y training anual"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at
+      ref_id: PR.AT-02
+      name: "PR.AT-02: Capacitaci\xF3n especializada"
+      description: Se capacita a personas con funciones especializadas (seguridad,
+        admins) para sus tareas.
+      typical_evidence: "Cursos t\xE9cnicos especializados"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      ref_id: PR.DS
+      name: Seguridad de datos
+      description: Los datos se gestionan para proteger confidencialidad, integridad
+        y disponibilidad.
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
+      ref_id: PR.DS-01
+      name: 'PR.DS-01: Datos en reposo'
+      description: "La confidencialidad, integridad y disponibilidad de datos en reposo\
+        \ est\xE1n protegidas."
+      typical_evidence: Cifrado de discos y bases de datos
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
+      ref_id: PR.DS-02
+      name: "PR.DS-02: Datos en tr\xE1nsito"
+      description: "La confidencialidad, integridad y disponibilidad de datos en tr\xE1\
+        nsito est\xE1n protegidas."
+      typical_evidence: TLS, HTTPS, VPNs
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-10
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
+      ref_id: PR.DS-10
+      name: 'PR.DS-10: Datos en uso'
+      description: "La confidencialidad, integridad y disponibilidad de datos en uso\
+        \ est\xE1n protegidas."
+      typical_evidence: Controles de memoria y DLP
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
+      ref_id: PR.DS-11
+      name: 'PR.DS-11: Copias de seguridad'
+      description: Se crean, protegen, mantienen y comprueban copias de seguridad
+        de los datos.
+      typical_evidence: "Pol\xEDtica y respaldos probados"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      ref_id: PR.PS
+      name: Seguridad de plataformas
+      description: "Gesti\xF3n de hardware, software y servicios para proteger CIA."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-01
+      name: "PR.PS-01: Gesti\xF3n de configuraci\xF3n"
+      description: "Se establecen y aplican pr\xE1cticas de gesti\xF3n de la configuraci\xF3\
+        n y hardening."
+      typical_evidence: "L\xEDneas base de seguridad"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-02
+      name: 'PR.PS-02: Ciclo de vida de software'
+      description: "Se mantiene, sustituye y elimina software en funci\xF3n del riesgo."
+      typical_evidence: "Gesti\xF3n de parches y versiones"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-03
+      name: 'PR.PS-03: Ciclo de vida de hardware'
+      description: "Se mantiene, sustituye y elimina hardware en funci\xF3n del riesgo."
+      typical_evidence: Mantenimiento de infraestructura
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-04
+      name: "PR.PS-04: Registros para supervisi\xF3n"
+      description: "Se generan registros y se ponen a disposici\xF3n para supervisi\xF3\
+        n continua."
+      typical_evidence: "Configuraci\xF3n de auditor\xEDa de logs"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-05
+      name: 'PR.PS-05: Software no autorizado'
+      description: "Se impide la instalaci\xF3n y ejecuci\xF3n de software no autorizado."
+      typical_evidence: Herramientas de bloqueo de software
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
+      ref_id: PR.PS-06
+      name: 'PR.PS-06: Desarrollo seguro'
+      description: "Se integran pr\xE1cticas seguras de desarrollo de software (DevSecOps)\
+        \ en todo el ciclo."
+      typical_evidence: "Gu\xEDas de desarrollo seguro y SAST/DAST"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
+      ref_id: PR.IR
+      name: "Resiliencia de la infraestructura tecnol\xF3gica"
+      description: "Gesti\xF3n de arquitecturas para proteger CIA y resiliencia organizacional."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
+      ref_id: PR.IR-01
+      name: "PR.IR-01: Protecci\xF3n de redes y entornos"
+      description: "Las redes y entornos est\xE1n protegidos contra acceso l\xF3gico\
+        \ y uso no autorizado."
+      typical_evidence: "Segmentaci\xF3n de red y firewalls"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
+      ref_id: PR.IR-02
+      name: "PR.IR-02: Protecci\xF3n ambiental"
+      description: "Los activos tecnol\xF3gicos est\xE1n protegidos de amenazas del\
+        \ entorno f\xEDsico."
+      typical_evidence: "Climatizaci\xF3n y control de incendios en CPD"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
+      ref_id: PR.IR-03
+      name: 'PR.IR-03: Mecanismos de resiliencia'
+      description: Se implementan mecanismos para lograr resiliencia en situaciones
+        normales y adversas.
+      typical_evidence: Redundancia y alta disponibilidad
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
+      ref_id: PR.IR-04
+      name: 'PR.IR-04: Capacidad de recursos'
+      description: Se mantiene una capacidad de recursos adecuada para garantizar
+        la disponibilidad.
+      typical_evidence: "Gesti\xF3n de capacidad"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de
+      assessable: true
+      depth: 0
+      ref_id: DE
+      name: Detectar (DE)
+      description: "Identificaci\xF3n temprana de incidentes de seguridad"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de
+      ref_id: DE.CM
+      name: Monitoreo continuo
+      description: "Monitoreo de activos para encontrar anomal\xEDas e indicadores\
+        \ de compromiso."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      ref_id: DE.CM-01
+      name: 'DE.CM-01: Monitoreo de redes'
+      description: Las redes y servicios de red se monitorean para detectar eventos
+        adversos.
+      typical_evidence: Monitoreo perimetral y IDS/IPS
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      ref_id: DE.CM-02
+      name: "DE.CM-02: Monitoreo f\xEDsico"
+      description: "Se monitorea el entorno f\xEDsico para detectar eventos adversos."
+      typical_evidence: CCTV y sensores de acceso
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      ref_id: DE.CM-03
+      name: 'DE.CM-03: Monitoreo de actividad de personal'
+      description: "Se monitorea la actividad del personal y uso de tecnolog\xEDa\
+        \ para detectar anomal\xEDas."
+      typical_evidence: "Auditor\xEDa de usuarios"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      ref_id: DE.CM-06
+      name: 'DE.CM-06: Monitoreo de proveedores'
+      description: Se monitorean actividades y servicios de proveedores externos.
+      typical_evidence: "Supervisi\xF3n de servicios de terceros"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-09
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
+      ref_id: DE.CM-09
+      name: 'DE.CM-09: Monitoreo de hardware y software'
+      description: "Se monitorean hardware, software, entornos de ejecuci\xF3n y datos."
+      typical_evidence: SIEM y EDR
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de
+      ref_id: DE.AE
+      name: "An\xE1lisis de eventos adversos"
+      description: "An\xE1lisis de anomal\xEDas e indicadores para caracterizar incidentes."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-02
+      name: "DE.AE-02: An\xE1lisis de eventos"
+      description: Eventos potencialmente adversos se analizan para comprender actividades
+        asociadas.
+      typical_evidence: Triage de alertas
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-03
+      name: "DE.AE-03: Correlaci\xF3n de fuentes"
+      description: "Se correlaciona informaci\xF3n procedente de diversas fuentes."
+      typical_evidence: "Reglas de correlaci\xF3n SIEM"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-04
+      name: 'DE.AE-04: Impacto y alcance'
+      description: Se comprende el impacto estimado y el alcance de los eventos adversos.
+      typical_evidence: "An\xE1lisis de afectaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-06
+      name: "DE.AE-06: Suministro de informaci\xF3n"
+      description: "La informaci\xF3n sobre eventos adversos se proporciona al personal\
+        \ y herramientas."
+      typical_evidence: "Alertas autom\xE1ticas"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-07
+      name: "DE.AE-07: Inteligencia en an\xE1lisis"
+      description: "Inteligencia sobre ciberamenazas e informaci\xF3n contextual se\
+        \ integran en el an\xE1lisis."
+      typical_evidence: Feeds de amenazas integrados
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-08
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
+      ref_id: DE.AE-08
+      name: "DE.AE-08: Declaraci\xF3n de incidentes"
+      description: Se declaran incidentes cuando eventos adversos cumplen criterios
+        definidos.
+      typical_evidence: "Procedimiento de declaraci\xF3n de incidentes"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs
+      assessable: true
+      depth: 0
+      ref_id: RS
+      name: Responder (RS)
+      description: "Acciones ante la detecci\xF3n de un evento de seguridad para reducir\
+        \ impacto"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
+      ref_id: RS.MA
+      name: "Gesti\xF3n de incidentes"
+      description: "Gesti\xF3n de respuestas a incidentes detectados."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      ref_id: RS.MA-01
+      name: "RS.MA-01: Ejecuci\xF3n del plan de respuesta"
+      description: "Se ejecuta el plan de respuesta a incidentes en coordinaci\xF3\
+        n con terceros."
+      typical_evidence: Plan de respuesta a incidentes
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      ref_id: RS.MA-02
+      name: "RS.MA-02: Clasificaci\xF3n de informes"
+      description: Se clasifican y validan los informes de incidentes.
+      typical_evidence: "Registro y validaci\xF3n de tickets"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      ref_id: RS.MA-03
+      name: "RS.MA-03: Priorizaci\xF3n"
+      description: "Se clasifican y priorizan los incidentes seg\xFAn severidad."
+      typical_evidence: Matriz de severidad de incidentes
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      ref_id: RS.MA-04
+      name: 'RS.MA-04: Escalamiento'
+      description: "Se escalan o elevan los incidentes seg\xFAn sea necesario (CERTuy,\
+        \ Direcci\xF3n)."
+      typical_evidence: Flujo de escalamiento
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
+      ref_id: RS.MA-05
+      name: "RS.MA-05: Criterios de recuperaci\xF3n"
+      description: "Se aplican criterios para iniciar la recuperaci\xF3n de incidentes."
+      typical_evidence: "Criterios de paso a recuperaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
+      ref_id: RS.AN
+      name: "An\xE1lisis de incidentes"
+      description: Investigaciones para garantizar respuesta eficaz y apoyar forense.
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
+      ref_id: RS.AN-03
+      name: "RS.AN-03: An\xE1lisis de causa ra\xEDz"
+      description: "Se realizan an\xE1lisis para determinar lo ocurrido y causa ra\xED\
+        z."
+      typical_evidence: Informes post-mortem
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
+      ref_id: RS.AN-06
+      name: "RS.AN-06: Registro de acciones e investigaci\xF3n"
+      description: "Se registran acciones de investigaci\xF3n preservando integridad\
+        \ y procedencia."
+      typical_evidence: Cadena de custodia de evidencias
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-07
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
+      ref_id: RS.AN-07
+      name: "RS.AN-07: Recopilaci\xF3n de datos y metadatos"
+      description: Se recopilan datos del incidente preservando su integridad y procedencia.
+      typical_evidence: "Recopilaci\xF3n forense"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-08
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
+      ref_id: RS.AN-08
+      name: "RS.AN-08: Estimaci\xF3n de magnitud"
+      description: Se estima y valida la magnitud de un incidente.
+      typical_evidence: "Evaluaci\xF3n de impacto del incidente"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
+      ref_id: RS.CO
+      name: "Notificaci\xF3n y comunicaci\xF3n de respuesta"
+      description: "Coordinaci\xF3n con partes interesadas internas y externas seg\xFA\
+        n normativas."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co
+      ref_id: RS.CO-02
+      name: "RS.CO-02: Notificaci\xF3n a interesados"
+      description: Se notifican incidentes a partes interesadas internas y externas
+        (CERTuy, URCDP).
+      typical_evidence: "Protocolo de comunicaci\xF3n y avisos legales"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co
+      ref_id: RS.CO-03
+      name: "RS.CO-03: Compartir informaci\xF3n"
+      description: "La informaci\xF3n se comparte con partes interesadas designadas."
+      typical_evidence: Canales seguros de intercambio
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
+      ref_id: RS.MI
+      name: "Mitigaci\xF3n de incidentes"
+      description: "Actividades para prevenir expansi\xF3n, mitigar efectos y erradicar."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi
+      ref_id: RS.MI-01
+      name: "RS.MI-01: Contenci\xF3n"
+      description: "Se contienen los incidentes para evitar propagaci\xF3n."
+      typical_evidence: "Acciones de aislamiento y contenci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi
+      ref_id: RS.MI-02
+      name: "RS.MI-02: Erradicaci\xF3n"
+      description: Se erradican los incidentes y amenazas asociadas.
+      typical_evidence: "Remediaci\xF3n y limpieza"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc
+      assessable: true
+      depth: 0
+      ref_id: RC
+      name: Recuperar (RC)
+      description: Planes y actividades para restaurar procesos y servicios afectados
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc
+      ref_id: RC.RP
+      name: "Ejecuci\xF3n del plan de recuperaci\xF3n"
+      description: "Actividades de restauraci\xF3n que garantizan disponibilidad operativa."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-01
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-01
+      name: "RC.RP-01: Ejecuci\xF3n de recuperaci\xF3n"
+      description: "La parte de recuperaci\xF3n del plan de respuesta se ejecuta al\
+        \ iniciarse."
+      typical_evidence: "Plan de recuperaci\xF3n ante desastres"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-02
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-02
+      name: "RC.RP-02: Acciones de recuperaci\xF3n"
+      description: "Se seleccionan, delimitan, priorizan y llevan a cabo acciones\
+        \ de recuperaci\xF3n."
+      typical_evidence: "Orden de prelaci\xF3n de sistemas"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-03
+      name: "RC.RP-03: Verificaci\xF3n de respaldos"
+      description: "Se verifica la integridad de copias de seguridad y activos de\
+        \ restauraci\xF3n."
+      typical_evidence: "Pruebas de restauraci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-04
+      name: 'RC.RP-04: Normas operativas posteriores'
+      description: "Se tienen en cuenta funciones cr\xEDticas para establecer normas\
+        \ post-incidente."
+      typical_evidence: "Criterios de operaci\xF3n segura"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-05
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-05
+      name: "RC.RP-05: Confirmaci\xF3n de estado operativo"
+      description: Se verifica integridad de activos restaurados y se confirma estado
+        operativo normal.
+      typical_evidence: "Validaci\xF3n operativa"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-06
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
+      ref_id: RC.RP-06
+      name: "RC.RP-06: Declaraci\xF3n de fin de recuperaci\xF3n"
+      description: "Se declara fin de recuperaci\xF3n y se completa la documentaci\xF3\
+        n."
+      typical_evidence: Cierre de incidente y reporte final
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co
+      assessable: true
+      depth: 1
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc
+      ref_id: RC.CO
+      name: "Comunicaci\xF3n de la recuperaci\xF3n"
+      description: "Coordinaci\xF3n de actividades de restauraci\xF3n con partes internas\
+        \ y externas."
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co-03
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co
+      ref_id: RC.CO-03
+      name: "RC.CO-03: Comunicaci\xF3n de progresos"
+      description: "Las actividades de recuperaci\xF3n y progresos se comunican a\
+        \ partes interesadas."
+      typical_evidence: "Informes de avance de recuperaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co-04
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co
+      ref_id: RC.CO-04
+      name: "RC.CO-04: Actualizaciones p\xFAblicas"
+      description: "Actualizaciones p\xFAblicas sobre recuperaci\xF3n se comparten\
+        \ usando m\xE9todos aprobados."
+      typical_evidence: "Comunicaci\xF3n institucional autorizada"
