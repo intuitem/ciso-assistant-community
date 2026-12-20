@@ -4697,6 +4697,18 @@ def redact_requirements(requirements, audit, role):
     if not is_field_visible_to(audit, "annotation", role):
         for requirement in requirements:
             requirement["annotation"] = None
+            if requirement.get("questions"):
+                requirement["questions"] = {
+                    urn: {
+                        **question,
+                        "annotation": None,
+                        "choices": [
+                            {**choice, "annotation": None}
+                            for choice in question.get("choices", [])
+                        ],
+                    }
+                    for urn, question in requirement["questions"].items()
+                }
     return requirements
 
 

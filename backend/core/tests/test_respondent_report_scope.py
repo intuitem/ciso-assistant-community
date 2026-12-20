@@ -27,6 +27,7 @@ from core.models import (
     FindingsAssessment,
     Framework,
     Question,
+    QuestionChoice,
     RequirementAssignment,
     RiskAssessment,
     RiskMatrix,
@@ -707,6 +708,19 @@ def test_hidden_annotation_is_not_served_to_respondents(setup):
     client, audit, ra1, *_ = setup
     ra1.requirement.annotation = "Reviewer note"
     ra1.requirement.save()
+    question = Question.objects.create(
+        requirement_node=ra1.requirement,
+        urn=f"{ra1.requirement.urn}:question:1",
+        type="unique_choice",
+        annotation="Question note",
+    )
+    QuestionChoice.objects.create(
+        question=question,
+        urn=f"{question.urn}:choice:1",
+        value="Yes",
+        annotation="Choice note",
+    )
+    notes = ("Reviewer note", "Question note", "Choice note")
     assignment = ra1.assignments.get()
     auditor = APIClient()
     auditor.force_authenticate(
@@ -726,8 +740,10 @@ def test_hidden_annotation_is_not_served_to_respondents(setup):
     for url in urls:
         response = client.get(url)
         assert response.status_code == 200
-        assert "Reviewer note" not in response.content.decode()
+        assert not any(note in response.content.decode() for note in notes)
         assert "Reviewer note" in auditor.get(url).content.decode()
+    served = auditor.get(urls[1]).content.decode()
+    assert "Question note" in served and "Choice note" in served
     xlsx = lambda c: str(
         [
             *openpyxl.load_workbook(

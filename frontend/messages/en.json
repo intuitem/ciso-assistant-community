@@ -8915,6 +8915,7 @@
 		}
 	],
 	"keepPageOpen": "Keep this page open: we will try again automatically.",
+	"signInAgainToSave": "Your session has ended. Sign in again in another tab, and we will save your changes automatically.",
 	"changeRefused": "This change was refused, so the stored answer is shown again.",
 	"textRefused": "Not saved. Your text is still here, so you can copy it.",
 	"leaveWithUnsavedChanges": "Some changes are not saved and will be lost if you leave. Leave anyway?",

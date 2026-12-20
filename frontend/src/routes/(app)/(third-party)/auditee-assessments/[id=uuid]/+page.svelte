@@ -766,13 +766,16 @@
 		return deserialize(await res.text());
 	}
 
+	let signedOut = $state(false);
+
 	async function send(id: string, patch: Record<string, unknown>): Promise<Outcome> {
 		try {
 			const result = await postAction('updateRequirementAssessment', { ...patch, id });
 			const status = result.type === 'success' ? (result.data?.status ?? 500) : 500;
+			signedOut = status === 401 || result.type === 'redirect';
 			if (status < 400) return 'saved';
 			// Signed out, throttled or failing: worth another try.
-			return status >= 500 || status === 401 || status === 429 ? 'network' : 'refused';
+			return status >= 500 || signedOut || status === 429 ? 'network' : 'refused';
 		} catch {
 			return 'network';
 		}
@@ -1718,7 +1721,9 @@
 			>
 				<p class="flex-1">
 					<strong>{m.changesNotSaved({ count: autosave.failed.length })}</strong>
-					{#if autosave.failed.some((change) => change.error === 'network')}
+					{#if signedOut}
+						{m.signInAgainToSave()}
+					{:else if autosave.failed.some((change) => change.error === 'network')}
 						{m.keepPageOpen()}
 					{/if}
 				</p>

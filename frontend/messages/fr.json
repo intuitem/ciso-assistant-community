@@ -8920,6 +8920,7 @@
 		}
 	],
 	"keepPageOpen": "Gardez cette page ouverte : nous réessayons automatiquement.",
+	"signInAgainToSave": "Votre session a expiré. Reconnectez-vous dans un autre onglet : vos modifications seront enregistrées automatiquement.",
 	"changeRefused": "Cette modification a été refusée : la réponse enregistrée est de nouveau affichée.",
 	"textRefused": "Non enregistré. Votre texte est toujours là, vous pouvez le copier.",
 	"leaveWithUnsavedChanges": "Des modifications ne sont pas enregistrées et seront perdues si vous quittez la page. Quitter quand même ?",
