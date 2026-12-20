@@ -2366,6 +2366,8 @@
 	"forceSSOLogin": "Priverstinis SSO prisijungimas",
 	"forceSSOLoginHelpText": "Reikalauti SSO visiems naudotojams ir iš naujo nustatyti išsaugotus slaptažodžius. Naudotojai, kuriems įjungta parinktis 'Neįtraukti į priverstinį SSO', išlaikys prieigą naudojant slaptažodį.",
 	"forceSSOLoginHelpText2": "Prieš įjungdami šią parinktį, įsitikinkite, kad jūsų SSO veikia arba turite atsarginę paskyrą.",
+	"ssoAutoLogin": "Automatiškai nukreipti pas tapatybės tiekėją",
+	"ssoAutoLoginHelpText": "Kai kas nors atidaro programą neprisijungęs, jis iškart nukreipiamas pas tapatybės tiekėją. Prisijungimo forma lieka pasiekiama adresu /login.",
 	"enableSpInitiatedSlo": "Įjungti paslaugų teikėjo inicijuotą vienkartinį atsijungimą",
 	"enableSpInitiatedSloHelpText": "Atsijungiant taip pat užbaigti tapatybės tiekėjo seansą.",
 	"lastOccurrenceStatus": "Paskutinio įvykio statusas",
@@ -3649,6 +3651,7 @@
 	"campaignsDescription": "Auditų kampanijų valdymas",
 	"incidentsDescription": "Saugumo incidentai ir jų valdymas",
 	"taskTemplatesDescription": "Vienkartinės arba periodinės užduotys kontrolėms organizuoti",
+	"controlPlanDescription": "Apibendrintas pasikartojančių užduočių atlikimo vaizdas pagal laikotarpius",
 	"policiesDescription": "Organizacijos politikos ir procedūros",
 	"organisationIssuesDescription": "ISO 27001 klausimų valdymas",
 	"frameworksDescription": "Saugos ir atitikties sistemos",
@@ -3733,6 +3736,21 @@
 	"granularity": "Detalumas",
 	"monthly": "Mėnesinis",
 	"weekly": "Savaitinis",
+	"quarterly": "Ketvirtinis",
+	"semiannual": "Pusmetinis",
+	"controlPlanRolling": "Slenkantis",
+	"controlPlanThisYear": "Šie metai",
+	"controlPlanLastYear": "Praėję metai",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Dabartinis laikotarpis",
+	"controlPlanOutstanding": "Reikia veiksmų",
+	"controlPlanNothingOutstanding": "Nieko nereikia atlikti",
+	"controlPlanGroupBy": "Grupuoti pagal",
+	"controlPlanNoGrouping": "Be grupavimo",
+	"controlPlanColumns": "Stulpeliai",
+	"controlPlanResizeColumn": "Vilkite, kad pakeistumėte stulpelio {column} plotį, dukart spustelėkite, kad atstatytumėte",
+	"controlPlanIncludeSubdomains": "Įtraukti posričius",
 	"aggregatedStatus": "Būsena",
 	"allStatuses": "Visos būsenos",
 	"allActors": "Visi veikėjai",
@@ -4491,6 +4509,7 @@
 	"errorDisablingMFA": "Nepavyko išjungti šio naudotojo MFA",
 	"userHasNoMFAEnabled": "Šis vartotojas neturi įjungtos MFA",
 	"requirementWeight": "Svoris",
+	"sortBy": "Rikiuoti pagal",
 	"scim": "SCIM",
 	"scimDescription": "Konfigūruokite SCIM 2.0 teikimą. Nukreipkite savo tapatybės teikėją į toliau nurodytą galinį tašką ir autentifikuokite jį čia sugeneruotu bearer žetonu.",
 	"scimEndpointUrl": "SCIM galinio taško URL",
@@ -4620,6 +4639,7 @@
 	"triggerDisabled": "Išjungta",
 	"insertReference": "Įterpti nuorodą",
 	"datasetNameInvalid": "Pradėkite raide arba _ ir venkite žodžių previous, metrics, now ir today",
+	"previewPeriod": "Laikotarpis",
 	"tidyUp": "Sutvarkyti",
 	"lbListLibraryBuilder": "Bibliotekų kūrimo įrankis",
 	"rank": "Reitingas",
@@ -4765,5 +4785,36 @@
 	"briefingOfAssessedRequirements": "iš {total} įvertintų reikalavimų",
 	"briefingPartialCount": "{count} iš dalies",
 	"onlyTheReviewerCanDoThis": "Šį veiksmą gali atlikti tik peržiūrėtojas",
-	"commitmentChangedMeanwhile": "Šis įsipareigojimas per tą laiką pasikeitė: įkelkite puslapį iš naujo, kad pamatytumėte dabartinę būseną"
+	"commitmentChangedMeanwhile": "Šis įsipareigojimas per tą laiką pasikeitė: įkelkite puslapį iš naujo, kad pamatytumėte dabartinę būseną",
+	"domainTreeListView": "Sąrašas",
+	"domainTreeTreeView": "Medis",
+	"domainTreeObjects": "Objektai",
+	"domainTreeObjectsBelow": "+{count} žemiau",
+	"domainTreeNoAccess": "Neturite prieigos prie šios srities. Ji rodoma, kad būtų matyti, kur yra žemiau esančios sritys.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} sritis žemiau",
+				"countPlural=few": "{count} sritys žemiau",
+				"countPlural=many": "{count} srities žemiau",
+				"countPlural=other": "{count} sričių žemiau"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} sritis",
+				"countPlural=few": "{count} sritys",
+				"countPlural=many": "{count} srities",
+				"countPlural=other": "{count} sričių"
+			}
+		}
+	],
+	"domainTreeMatchCount": "Atitinka {count} iš {total} sričių",
+	"domainDetailIncludeSubdomains": "Įtraukti posričius"
 }

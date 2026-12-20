@@ -2499,6 +2499,8 @@
 	"forceSSOLogin": "Nõua SSO sisselogimist",
 	"forceSSOLoginHelpText": "Nõua kõigilt kasutajatelt SSO-d ja lähtesta kõik salvestatud paroolid. Kasutajad, kellel on „Välista kohustuslikust SSO-st”, säilitavad paroolipõhise varujuurdepääsu.",
 	"forceSSOLoginHelpText2": "Enne selle valiku lubamist veendu, et SSO töötab või et sul on varukonto.",
+	"ssoAutoLogin": "Suuna automaatselt identiteedipakkuja juurde",
+	"ssoAutoLoginHelpText": "Kui keegi avab rakenduse sisse logimata, suunatakse ta otse identiteedipakkuja juurde. Sisselogimisvorm jääb kättesaadavaks aadressil /login.",
 	"enableSpInitiatedSlo": "Luba teenusepakkuja algatatud ühekordne väljalogimine",
 	"enableSpInitiatedSloHelpText": "Väljalogimisel sulge ka identiteedipakkuja seanss.",
 	"lastOccurrenceStatus": "Viimase esinemise olek",
@@ -4007,6 +4009,21 @@
 	"granularity": "Täpsusaste",
 	"monthly": "Igakuine",
 	"weekly": "Iganädalane",
+	"quarterly": "Kvartaalne",
+	"semiannual": "Poolaastane",
+	"controlPlanRolling": "Libisev",
+	"controlPlanThisYear": "See aasta",
+	"controlPlanLastYear": "Eelmine aasta",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Praegune periood",
+	"controlPlanOutstanding": "Vajab tegutsemist",
+	"controlPlanNothingOutstanding": "Midagi ei vaja tegutsemist",
+	"controlPlanGroupBy": "Rühmita",
+	"controlPlanNoGrouping": "Rühmitamata",
+	"controlPlanColumns": "Veerud",
+	"controlPlanResizeColumn": "Lohista veeru {column} laiuse muutmiseks, topeltklõpsa lähtestamiseks",
+	"controlPlanIncludeSubdomains": "Kaasa alamdomeenid",
 	"aggregatedStatus": "Olek",
 	"allStatuses": "Kõik olekud",
 	"allActors": "Kõik osalised",
@@ -4751,6 +4768,7 @@
 	"errorDisablingMFA": "Selle kasutaja MFA keelamine ebaõnnestus",
 	"userHasNoMFAEnabled": "Sellel kasutajal ei ole MFA lubatud",
 	"requirementWeight": "Kaal",
+	"sortBy": "Sorteeri",
 	"scim": "SCIM",
 	"scimDescription": "Seadistage SCIM 2.0 ettevalmistamine. Suunake oma identiteedipakkuja allolevale lõpp-punktile ja autentige see siin loodud bearer-tokeniga.",
 	"scimEndpointUrl": "SCIM-i lõpp-punkti URL",
@@ -4851,6 +4869,7 @@
 	"triggerDisabled": "Keelatud",
 	"insertReference": "Lisa viide",
 	"datasetNameInvalid": "Alusta tähe või märgiga _ ning väldi sõnu previous, metrics, now ja today",
+	"previewPeriod": "Periood",
 	"tidyUp": "Korrasta",
 	"lbListLibraryBuilder": "Teegiehitaja",
 	"rank": "Järjekoht",
@@ -4995,5 +5014,32 @@
 	"briefingOfAssessedRequirements": "{total} hinnatud nõudest",
 	"briefingPartialCount": "{count} osaliselt",
 	"onlyTheReviewerCanDoThis": "Selle sammu saab teha ainult ülevaataja",
-	"commitmentChangedMeanwhile": "See kohustus on vahepeal muutunud: laadige leht uuesti, et näha selle praegust olekut"
+	"commitmentChangedMeanwhile": "See kohustus on vahepeal muutunud: laadige leht uuesti, et näha selle praegust olekut",
+	"domainTreeListView": "Loend",
+	"domainTreeTreeView": "Puu",
+	"domainTreeObjects": "Objektid",
+	"domainTreeObjectsBelow": "+{count} allpool",
+	"domainTreeNoAccess": "Sellele valdkonnale puudub juurdepääs. See on kuvatud, et näidata selle all olevate valdkondade asukohta.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} valdkond allpool",
+				"countPlural=other": "{count} valdkonda allpool"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} valdkond",
+				"countPlural=other": "{count} valdkonda"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} valdkonnast vastab {count}",
+	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid"
 }

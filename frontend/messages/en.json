@@ -1410,6 +1410,8 @@
 	"notApplicableScore": "You cannot score if the requirement assessment is not applicable",
 	"maturity": "Maturity",
 	"progress": "Progress",
+	"auditProgressTooltip": "Progress of the whole audit, regardless of report filters",
+	"progressWholeAudit": "Progress (whole audit)",
 	"back": "Back",
 	"backToTable": "Back to table",
 	"backToWorkshop": "Back to EBIOS RM study / Ecosystem",
@@ -1755,6 +1757,10 @@
 	"linkExistingAudit": "Link existing audit",
 	"linkExistingAuditHelpText": "Only audits not yet linked to a third party are listed. The audit moves into this third party's workspace, leaves its current domain and loses its perimeter.",
 	"linkAuditOtherDomainForbidden": "Linking this audit moves it out of its domain, which requires the right to delete audits there.",
+	"auditCannotEnterThirdPartyWorkspace": "An audit cannot be placed in a third-party workspace directly. Link it to an entity assessment instead.",
+	"linkedAuditCannotLeaveThirdPartyWorkspace": "An audit in a third-party workspace stays there. To keep its answers in a domain, clone the audit there.",
+	"entityAssessmentEntityLockedByAudit": "The entity cannot be changed while an audit is linked: the audit sits in that entity's third-party workspace.",
+	"respondentRoleOnlyInThirdPartyWorkspace": "The third-party respondent role can only be assigned in a third-party workspace.",
 	"questionnaire": "Questionnaire",
 	"conclusion": "Conclusion",
 	"blocker": "Blocker",
@@ -3052,6 +3058,8 @@
 	"forceSSOLogin": "Force SSO login",
 	"forceSSOLoginHelpText": "Require SSO for all users and reset any saved passwords. Users with 'Exclude from forced SSO' enabled will retain password-based fallback access.",
 	"forceSSOLoginHelpText2": "Ensure your SSO is functional or that you have a fallback account before enabling this option.",
+	"ssoAutoLogin": "Redirect to the identity provider automatically",
+	"ssoAutoLoginHelpText": "When someone opens the application without being logged in, send them straight to the identity provider. The login form remains available at /login.",
 	"enableSpInitiatedSlo": "Enable service provider-initiated single logout",
 	"enableSpInitiatedSloHelpText": "On logout, also close the identity provider session.",
 	"enableJitProvisioning": "Enable auto-provisioning",
@@ -5210,7 +5218,7 @@
 	"controlPlanGroupBy": "Group by",
 	"controlPlanNoGrouping": "No grouping",
 	"controlPlanColumns": "Columns",
-	"controlPlanResizeTaskPane": "Drag to resize the task columns, double-click to reset",
+	"controlPlanResizeColumn": "Drag to resize the {column} column, double-click to reset it",
 	"controlPlanIncludeSubdomains": "Include sub-domains",
 	"aggregatedStatus": "Status",
 	"allStatuses": "All statuses",
@@ -6066,7 +6074,7 @@
 	"allButDeprecated": "All but deprecated",
 	"noEvidenceToExport": "The selection has no evidence to export.",
 	"onlyStatusesCounted": "Only audits with status {statuses} are counted.",
-	"detectedComplianceAssessments": "Detected {total} audits ({counted} counted, {excluded} excluded):",
+	"detectedComplianceAssessments": "Detected {total} audits ({counted} counted, {excluded} not counted by status):",
 	"backToFramework": "Back to framework",
 	"compliancePercentage": "Compliance %",
 	"complianceFormulaShort": "compliant + ½·partial, excl. N/A & not-assessed",
@@ -6098,7 +6106,7 @@
 	"showList": "Show list",
 	"hideList": "Hide list",
 	"countedInReport": "Counted in this report",
-	"excludedFromReport": "Excluded from this report",
+	"excludedFromReport": "Not counted (status)",
 	"openRequirementAssessmentIn": "Open the requirement assessment in {name}",
 	"refLabel": "Ref",
 	"assessment": "Assessment",
@@ -8113,6 +8121,12 @@
 	"domainsSelected": "{count} domains",
 	"searchDomains": "Search domains",
 	"byAudit": "By audit",
+	"perLevelBreakdown": "Per-level breakdown",
+	"perLevelComplianceTooltip": "Compliance of the requirements introduced at this level",
+	"introductionLevel": "Introduction level",
+	"introducedRequirementsCount": "{count} requirements introduced",
+	"showAuditRequirements": "Show this audit's requirements",
+	"alphabetical": "Alphabetical",
 	"selectForEvidenceExport": "Select for the evidence export",
 	"exportSelectedRequirementsEvidences": "Export evidences ({count} requirements)",
 	"exportEvidences": "Export evidences",
@@ -9072,5 +9086,41 @@
 	"teamUserGroups": "Team user groups",
 	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
 	"teamsAdded": "Teams added",
-	"teamsRemoved": "Teams removed"
+	"teamsRemoved": "Teams removed",
+	"domainTreeListView": "List",
+	"domainTreeTreeView": "Tree",
+	"domainTreeObjects": "Objects",
+	"domainTreeObjectsBelow": "+{count} below",
+	"domainTreeNoAccess": "You have no access to this domain. It is shown to place the domains below it.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain below",
+				"countPlural=other": "{count} domains below"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domain",
+				"countPlural=other": "{count} domains"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of {total} domains matches",
+				"countPlural=other": "{count} of {total} domains match"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Include sub-domains"
 }

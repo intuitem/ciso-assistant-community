@@ -342,6 +342,18 @@
 	"october": "اکتوبر",
 	"november": "نومبر",
 	"december": "دسمبر",
+	"januaryShort": "جنوری",
+	"februaryShort": "فروری",
+	"marchShort": "مارچ",
+	"aprilShort": "اپریل",
+	"mayShort": "مئی",
+	"juneShort": "جون",
+	"julyShort": "جولائی",
+	"augustShort": "اگست",
+	"septemberShort": "ستمبر",
+	"octoberShort": "اکتوبر",
+	"novemberShort": "نومبر",
+	"decemberShort": "دسمبر",
 	"errorsFound": "{s} غلطیاں پائی گئیں",
 	"warningsFound": "{s} وارننگز پائی گئیں",
 	"infosFound": "{s} معلومات پائی گئیں",
@@ -1028,6 +1040,8 @@
 	"forceSSOLogin": "SSO لاگ ان کو مجبور کریں",
 	"forceSSOLoginHelpText": "تمام صارفین کے لیے SSO کی ضرورت ہے اور کسی بھی محفوظ کردہ پاس ورڈز کو ری سیٹ کرتا ہے۔ جن صارفین کے لیے 'مجبور SSO سے مستثنیٰ کریں' فعال ہے، وہ پاس ورڈ پر مبنی بیک اپ رسائی برقرار رکھیں گے۔",
 	"forceSSOLoginHelpText2": "اس آپشن کو فعال کرنے سے پہلے یقینی بنائیں کہ آپ کا SSO فعال ہے یا آپ کے پاس بیک اپ اکاؤنٹ موجود ہے۔",
+	"ssoAutoLogin": "شناختی فراہم کنندہ کی طرف خودکار طور پر ری ڈائریکٹ کریں",
+	"ssoAutoLoginHelpText": "جب کوئی لاگ اِن کیے بغیر ایپلیکیشن کھولتا ہے تو اسے براہِ راست شناختی فراہم کنندہ کی طرف بھیج دیا جاتا ہے۔ لاگ اِن فارم /login پر دستیاب رہتا ہے۔",
 	"enableSpInitiatedSlo": "سروس فراہم کنندہ کی جانب سے شروع کردہ سنگل لاگ آؤٹ کو فعال کریں",
 	"enableSpInitiatedSloHelpText": "لاگ آؤٹ پر شناختی فراہم کنندہ کا سیشن بھی بند کریں۔",
 	"mappingSuggested": "نقشہ سازی تجویز کردہ",
@@ -1103,6 +1117,8 @@
 	"clamp": "کلیمپ",
 	"clampDescription": "معررف شدہ حدوں کے اندر قدر کو محدود کریں۔",
 	"reset": "ری سیٹ",
+	"noRecurrentTasksFound": "کوئی بار بار ہونے والا کام نہیں ملا",
+	"granularity": "تفصیل کی سطح",
 	"resetDescription": "آڈٹس کے سکور ری سیٹ کریں۔",
 	"ruleOfThree": "تین کا قانون",
 	"ruleOfThreeDescription": "نئے حدوں کے درمیان سکورز کو اسکیل کرنے کے لیے تین کا قانون لاگو کریں۔",
@@ -1172,6 +1188,7 @@
 	],
 	"cascadeAffectedHint": "نیچے دیے گئے اشیاء نظام میں باقی ہیں لیکن ان کی اس اشیاء سے لنکس ہٹا دیے جائیں گے۔",
 	"campaignsDescription": "آڈٹ مہمات کا انتظام",
+	"controlPlanDescription": "مختلف مدتوں میں بار بار ہونے والے کاموں کی تکمیل کا مجموعی منظر",
 	"libraryFilteringLabels": "لیبریری لیبلز",
 	"appliedControlsPlaceholder": "لگائے گئے کنٹرولز منتخب کریں...",
 	"assignmentSettings": "اسائنمنٹ سیٹنگز",
@@ -1604,6 +1621,7 @@
 	"errorDisablingMFA": "اس صارف کے لیے MFA غیر فعال نہیں کیا جا سکا",
 	"userHasNoMFAEnabled": "اس صارف کا MFA فعال نہیں ہے",
 	"requirementWeight": "وزن",
+	"sortBy": "ترتیب بلحاظ",
 	"scim": "SCIM",
 	"scimDescription": "SCIM 2.0 پرووژننگ کنفیگر کریں۔ اپنے شناختی فراہم کنندہ کو نیچے دیے گئے اینڈ پوائنٹ کی طرف اشارہ کریں اور یہاں تیار کردہ بیئرر ٹوکن سے تصدیق کریں۔",
 	"scimEndpointUrl": "SCIM اینڈ پوائنٹ URL",
@@ -1731,6 +1749,7 @@
 	"requirements": "ضروریات",
 	"approvedBy": "منظور کنندہ",
 	"overdue": "تاخیر شدہ",
+	"compactView": "مختصر منظر",
 	"customFields": "حسب ضرورت فیلڈز",
 	"customField": "حسب ضرورت فیلڈ",
 	"fieldType": "فیلڈ کی قسم",
@@ -1901,6 +1920,7 @@
 	"frequency": "تعدد",
 	"pending": "زیر التوا",
 	"completed": "مکمل",
+	"cancelled": "منسوخ",
 	"taskNode": "کام کا وقوع",
 	"taskNodes": "کاموں کے وقوعات",
 	"nextOccurrence": "اگلا وقوع",
@@ -2025,6 +2045,7 @@
 	"executiveSummary": "انتظامی خلاصہ",
 	"lossThresholdLabel": "نقصان کی حد",
 	"errorLoadingData": "ڈیٹا لوڈ کرنے میں خرابی",
+	"showHideColumns": "کالم دکھائیں/چھپائیں",
 	"showAll": "سب دکھائیں",
 	"required": "لازمی",
 	"backToStudy": "مطالعے پر واپس جائیں",
@@ -2063,8 +2084,28 @@
 	"vulnerability": "کمزوری",
 	"sla": "SLA",
 	"tasksReview": "کنٹرول پلان",
+	"startPeriod": "ابتدائی مدت",
+	"endPeriod": "اختتامی مدت",
 	"monthly": "ماہانہ",
 	"weekly": "ہفتہ وار",
+	"quarterly": "سہ ماہی",
+	"semiannual": "ششماہی",
+	"controlPlanRolling": "رولنگ",
+	"controlPlanThisYear": "اس سال",
+	"controlPlanLastYear": "پچھلا سال",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "موجودہ مدت",
+	"controlPlanOutstanding": "کارروائی درکار",
+	"controlPlanNothingOutstanding": "کسی کارروائی کی ضرورت نہیں",
+	"controlPlanGroupBy": "گروپ بندی بلحاظ",
+	"controlPlanNoGrouping": "کوئی گروپ بندی نہیں",
+	"controlPlanColumns": "کالم",
+	"controlPlanResizeColumn": "کالم {column} کا سائز بدلنے کے لیے گھسیٹیں، ری سیٹ کرنے کے لیے ڈبل کلک کریں",
+	"controlPlanIncludeSubdomains": "ذیلی ڈومینز شامل کریں",
+	"aggregatedStatus": "حیثیت",
+	"allStatuses": "تمام حیثیتیں",
+	"allActors": "تمام اداکار",
 	"count": "تعداد",
 	"lastRefresh": "آخری ریفریش",
 	"rawValue": "قدر",
@@ -2113,6 +2154,7 @@
 	"triggerDisabled": "غیر فعال",
 	"insertReference": "حوالہ داخل کریں",
 	"datasetNameInvalid": "حرف یا _ سے شروع کریں، اور previous، metrics، now اور today سے گریز کریں",
+	"previewPeriod": "مدت",
 	"tidyUp": "ترتیب دیں",
 	"lbListLibraryBuilder": "لائبریری بلڈر",
 	"rank": "رینک",
@@ -2274,5 +2316,41 @@
 	"onlyTheReviewerCanDoThis": "صرف جائزہ لینے والا یہ قدم اٹھا سکتا ہے",
 	"commitmentChangedMeanwhile": "اس دوران یہ عہد تبدیل ہو گیا ہے: اس کی موجودہ حالت دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں",
 	"actionPlanProgress": "عمل کے منصوبے کی پیش رفت",
-	"actionPlanProgressHint": "اس عمل کے منصوبے کے کنٹرولز کی اوسط پیش رفت۔"
+	"actionPlanProgressHint": "اس عمل کے منصوبے کے کنٹرولز کی اوسط پیش رفت۔",
+	"domainTreeListView": "فہرست",
+	"domainTreeTreeView": "درخت",
+	"domainTreeObjects": "اشیاء",
+	"domainTreeObjectsBelow": "+{count} نیچے",
+	"domainTreeNoAccess": "آپ کو اس ڈومین تک رسائی حاصل نہیں ہے۔ اسے اس کے نیچے موجود ڈومینز کی جگہ دکھانے کے لیے دکھایا گیا ہے۔",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "نیچے {count} ڈومین",
+				"countPlural=other": "نیچے {count} ڈومینز"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} ڈومین",
+				"countPlural=other": "{count} ڈومینز"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{total} میں سے {count} ڈومین مماثل ہے",
+				"countPlural=other": "{total} میں سے {count} ڈومینز مماثل ہیں"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "ذیلی ڈومینز شامل کریں"
 }

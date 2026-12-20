@@ -1,4 +1,5 @@
 import math
+import re
 from collections import defaultdict
 from datetime import date, timedelta
 from huey import crontab
@@ -1399,7 +1400,10 @@ def send_object_assignment_notification(
     from django.apps import apps
 
     from .email_utils import (
+        MarkdownPlainText,
+        _load_custom_email_template,
         get_locale_for_email,
+        is_email_template_enabled,
         localize_model_name,
         object_url,
         paraglide_model_key,
@@ -1410,7 +1414,28 @@ def send_object_assignment_notification(
     if not obj:
         return
 
-    emails = sorted(_actor_emails(getattr(obj, field).filter(id__in=actor_ids)))
+    actors = list(
+        getattr(obj, field)
+        .filter(id__in=actor_ids)
+        .select_related("user", "team", "entity")
+    )
+    direct_emails: dict[str, str] = {}
+    team_emails: dict[str, str] = {}
+    team_names_by_email: dict[str, set[str]] = defaultdict(set)
+    for actor in actors:
+        actor_emails = [email for email in actor.get_emails() if email]
+        if actor.team_id is not None:
+            team_name = re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", actor.team.name).strip()
+            for email in actor_emails:
+                key = email.lower()
+                team_emails.setdefault(key, email)
+                team_names_by_email[key].add(team_name)
+        else:
+            for email in actor_emails:
+                direct_emails.setdefault(email.lower(), email)
+
+    email_by_key = {**team_emails, **direct_emails}
+    emails = sorted(email_by_key.values())
     if not emails:
         return
 
@@ -1423,21 +1448,38 @@ def send_object_assignment_notification(
         {"object_name": object_name, "object_type_key": type_key},
     )
 
+    if not is_email_template_enabled(notification_type):
+        return
+
     folder = getattr(obj, "folder", None)
     context = {
-        "object_name": object_name,
-        "folder_name": folder.name if folder else "Default",
+        "object_name": MarkdownPlainText(object_name),
+        "folder_name": MarkdownPlainText(folder.name if folder else "Default"),
         "object_url": object_url(obj),
     }
-    for email in emails:
+    for key, email in sorted(email_by_key.items(), key=lambda item: item[1]):
         if check_email_configuration(email):
             locale = get_locale_for_email(email)
-            _send_rendered(
-                notification_type,
-                {**context, "object_type": localize_model_name(type_key, locale)},
-                email,
-                locale,
-            )
+            email_context = {
+                **context,
+                "object_type": localize_model_name(type_key, locale),
+            }
+            # An admin's object_assignment override wins until the team one is customised too.
+            if (
+                notification_type == "object_assignment"
+                and key not in direct_emails
+                and (
+                    _load_custom_email_template("object_assignment_team", locale)
+                    or not _load_custom_email_template("object_assignment", locale)
+                )
+            ):
+                template_name = "object_assignment_team"
+                email_context["team_name"] = MarkdownPlainText(
+                    ", ".join(sorted(team_names_by_email[key]))
+                )
+            else:
+                template_name = notification_type
+            _send_rendered(template_name, email_context, email, locale)
 
 
 def _document_revision(revision_id):

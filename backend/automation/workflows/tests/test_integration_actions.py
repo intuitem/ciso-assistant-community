@@ -435,9 +435,10 @@ class TestIamActions:
         vendor = User.objects.create_user(
             email="vendor@example.com", is_third_party=True
         )
-        group = UserGroup.objects.create(
-            name=name, folder=Folder.get_root_folder(), builtin=builtin
+        workspace = Folder.objects.create(
+            name="Vendor workspace", content_type=Folder.ContentType.ENCLAVE
         )
+        group = UserGroup.objects.create(name=name, folder=workspace, builtin=builtin)
         linear_graph(
             version,
             {

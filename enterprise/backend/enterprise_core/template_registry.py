@@ -452,6 +452,18 @@ EMAIL_TEMPLATE_REGISTRY = {
             "ciso_assistant_url",
         ],
     },
+    "object_assignment_team": {
+        "description": "Sent when a team is added as owner, assignee or author of an object without a dedicated assignment template",
+        "category": "notification",
+        "variables": [
+            "team_name",
+            "object_type",
+            "object_name",
+            "folder_name",
+            "object_url",
+            "ciso_assistant_url",
+        ],
+    },
     "object_review_assignment": {
         "description": "Sent when a user is added as reviewer of an assessment without a dedicated template",
         "category": "notification",

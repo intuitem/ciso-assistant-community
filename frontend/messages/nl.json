@@ -1017,6 +1017,8 @@
 	"forceSSOLogin": "SSO-login afdwingen",
 	"forceSSOLoginHelpText": "SSO vereisen voor alle gebruikers en opgeslagen wachtwoorden resetten. Gebruikers met 'Uitsluiten van geforceerde SSO' ingeschakeld behouden toegang via wachtwoord als back-up.",
 	"forceSSOLoginHelpText2": "Zorg ervoor dat uw SSO functioneel is of dat u een back-upaccount heeft voordat u deze optie inschakelt.",
+	"ssoAutoLogin": "Automatisch doorsturen naar de identity provider",
+	"ssoAutoLoginHelpText": "Wie de applicatie opent zonder ingelogd te zijn, wordt direct naar de identity provider gestuurd. Het inlogformulier blijft beschikbaar via /login.",
 	"enableSpInitiatedSlo": "Door de service provider geïnitieerde single logout inschakelen",
 	"enableSpInitiatedSloHelpText": "Bij het afmelden ook de sessie bij de identity provider sluiten.",
 	"youCanSetPasswordHere": "Je kunt hier je wachtwoord instellen.",
@@ -5833,6 +5835,20 @@
 	"publishWorkflow": "Publiceren",
 	"publishedVersion": "Gepubliceerd",
 	"quarterly": "Per kwartaal",
+	"semiannual": "Halfjaarlijks",
+	"controlPlanRolling": "Voortschrijdend",
+	"controlPlanThisYear": "Dit jaar",
+	"controlPlanLastYear": "Vorig jaar",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Huidige periode",
+	"controlPlanOutstanding": "Te doen",
+	"controlPlanNothingOutstanding": "Niets te doen",
+	"controlPlanGroupBy": "Groeperen op",
+	"controlPlanNoGrouping": "Geen groepering",
+	"controlPlanColumns": "Kolommen",
+	"controlPlanResizeColumn": "Slepen om de breedte van de kolom {column} te wijzigen, dubbelklikken om deze te resetten",
+	"controlPlanIncludeSubdomains": "Subdomeinen opnemen",
 	"rawJsonFilters": "Filters (JSON)",
 	"readFilters": "Filters",
 	"readMode": "Modus",
@@ -6049,6 +6065,7 @@
 	"assignmentStatus": "Toewijzingsstatus",
 	"relationsGraph": "Relatiegraaf",
 	"datasetNameInvalid": "Begin met een letter of _ en vermijd previous, metrics, now en today",
+	"previewPeriod": "Periode",
 	"lastAssessment": "Laatste beoordeling",
 	"lastAssessmentDate": "Datum van laatste beoordeling",
 	"quickForm": "Snelformulier",
@@ -6270,5 +6287,41 @@
 	"templateDocumentAccessRequestedName": "Documenttoegang aangevraagd",
 	"templateDocumentAccessRequestedDescription": "Verzonden aan de personen die toegang kunnen goedkeuren wanneer een bezoeker van het vertrouwenscentrum een document aanvraagt",
 	"templateDocumentAccessGrantedName": "Documenttoegang verleend",
-	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten"
+	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten",
+	"domainTreeListView": "Lijst",
+	"domainTreeTreeView": "Boom",
+	"domainTreeObjects": "Objecten",
+	"domainTreeObjectsBelow": "+{count} daaronder",
+	"domainTreeNoAccess": "Je hebt geen toegang tot dit domein. Het wordt getoond om de onderliggende domeinen te plaatsen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} onderliggend domein",
+				"countPlural=other": "{count} onderliggende domeinen"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domein",
+				"countPlural=other": "{count} domeinen"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} van {total} domeinen komt overeen",
+				"countPlural=other": "{count} van {total} domeinen komen overeen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
 }

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: A(z) ${team_name} csapatához rendelve: ${object_type} „${object_name}”"
+body: |
+  Tisztelt Felhasználó!
+
+  A csapatához rendelték a következő elemet:
+
+  - Típus: ${object_type}
+  - Név: ${object_name}
+  - Tartomány: ${folder_name}
+  - Hozzárendelt csapat: ${team_name}
+
+  A megtekintéséhez jelentkezzen be a CISO Assistantba: [Az elem megtekintése](${object_url})
+
+  Köszönjük.

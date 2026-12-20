@@ -142,22 +142,27 @@ def test_third_party_task_is_assigned_to_its_creator(audit_with_assignment):
     domain, ca, respondent, assignment = audit_with_assignment
     respondent.is_third_party = True
     respondent.save()
-    ug = UserGroup.objects.create(name="VendorUG", folder=domain)
+    workspace = Folder.objects.create(
+        name="Vendor workspace",
+        parent_folder=domain,
+        content_type=Folder.ContentType.ENCLAVE,
+    )
+    ug = UserGroup.objects.create(name="VendorUG", folder=workspace)
     ug.user_set.add(respondent)
     ra = RoleAssignment.objects.create(
         user_group=ug,
         role=Role.objects.get(name="BI-RL-TPR"),
-        folder=Folder.get_root_folder(),
+        folder=workspace,
         is_recursive=True,
     )
-    ra.perimeter_folders.add(domain)
+    ra.perimeter_folders.add(workspace)
 
     client = APIClient()
     client.force_authenticate(user=respondent)
     with patch("core.tasks.send_task_template_assignment_notification") as notify:
         res = client.post(
             "/api/task-templates/",
-            {"name": "Vendor task", "folder": str(domain.id)},
+            {"name": "Vendor task", "folder": str(workspace.id)},
             format="json",
         )
     assert res.status_code == 201, res.content

@@ -3043,6 +3043,8 @@
 	"forceSSOLogin": "SSO-bejelentkezés kényszerítése",
 	"forceSSOLoginHelpText": "Kötelezővé teszi az SSO-t minden felhasználó számára, és érvényteleníti az összes mentett jelszót. Azok a felhasználók, akiknél a „Kizárás a kényszerített SSO-ból” engedélyezve van, megőrzik a jelszavas tartalék hozzáférést.",
 	"forceSSOLoginHelpText2": "Győződjön meg róla, hogy az SSO működik, vagy hogy van tartalék fiókja, mielőtt engedélyezi ezt az opciót.",
+	"ssoAutoLogin": "Automatikus átirányítás az identitásszolgáltatóhoz",
+	"ssoAutoLoginHelpText": "Ha valaki bejelentkezés nélkül nyitja meg az alkalmazást, közvetlenül az identitásszolgáltatóhoz kerül. A bejelentkezési űrlap továbbra is elérhető a /login címen.",
 	"enableSpInitiatedSlo": "Szolgáltató által kezdeményezett egyszeri kijelentkezés engedélyezése",
 	"enableSpInitiatedSloHelpText": "Kijelentkezéskor az identitásszolgáltatói munkamenet is lezárul.",
 	"lastOccurrenceStatus": "Utolsó előfordulás állapota",
@@ -5141,7 +5143,7 @@
 	"controlPlanGroupBy": "Csoportosítás",
 	"controlPlanNoGrouping": "Nincs csoportosítás",
 	"controlPlanColumns": "Oszlopok",
-	"controlPlanResizeTaskPane": "Húzással átméretezhetők a feladatoszlopok, dupla kattintással visszaállíthatók",
+	"controlPlanResizeColumn": "Húzással átméretezhető a(z) {column} oszlop, dupla kattintással visszaállítható",
 	"controlPlanIncludeSubdomains": "Altartományokkal együtt",
 	"aggregatedStatus": "Állapot",
 	"allStatuses": "Minden állapot",
@@ -8999,5 +9001,32 @@
 	"teamUserGroups": "Csapatok felhasználói csoportjai",
 	"missingPermissionOnTeam": "Az egyik csapaton nincs meg a szükséges jogosultsága.",
 	"teamsAdded": "Csapatok hozzáadva",
-	"teamsRemoved": "Csapatok eltávolítva"
+	"teamsRemoved": "Csapatok eltávolítva",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Fa",
+	"domainTreeObjects": "Objektumok",
+	"domainTreeObjectsBelow": "+{count} alatta",
+	"domainTreeNoAccess": "Nincs hozzáférése ehhez a tartományhoz. Azért jelenik meg, hogy az alatta lévő tartományok elhelyezhetők legyenek.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} tartomány alatta",
+				"countPlural=other": "{count} tartomány alatta"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} tartomány",
+				"countPlural=other": "{count} tartomány"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} tartományból {count} egyezik",
+	"domainDetailIncludeSubdomains": "Altartományokkal együtt"
 }

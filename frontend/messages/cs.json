@@ -1038,6 +1038,8 @@
 	"forceSSOLogin": "Vynutit přihlášení SSO",
 	"forceSSOLoginHelpText": "Vyžadovat SSO pro všechny uživatele a resetovat všechna uložená hesla. Uživatelé s povolenou možností 'Vyloučit z vynuceného SSO' si zachovají přístup pomocí hesla jako záložní možnost.",
 	"forceSSOLoginHelpText2": "Ujistěte se, že vaše SSO funguje nebo že máte záložní účet před povolením této možnosti.",
+	"ssoAutoLogin": "Automaticky přesměrovat na poskytovatele identity",
+	"ssoAutoLoginHelpText": "Když někdo otevře aplikaci bez přihlášení, bude přesměrován přímo k poskytovateli identity. Přihlašovací formulář zůstává dostupný na adrese /login.",
 	"enableSpInitiatedSlo": "Povolit jednotné odhlášení iniciované poskytovatelem služby",
 	"enableSpInitiatedSloHelpText": "Při odhlášení ukončit také relaci u poskytovatele identity.",
 	"mappingSuggested": "Navrhované mapování",
@@ -6054,6 +6056,20 @@
 	"hourly": "Hodinově",
 	"daily": "Denně",
 	"quarterly": "Čtvrtletně",
+	"semiannual": "Pololetně",
+	"controlPlanRolling": "Klouzavé",
+	"controlPlanThisYear": "Tento rok",
+	"controlPlanLastYear": "Minulý rok",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Aktuální období",
+	"controlPlanOutstanding": "K vyřízení",
+	"controlPlanNothingOutstanding": "Nic k vyřízení",
+	"controlPlanGroupBy": "Seskupit podle",
+	"controlPlanNoGrouping": "Bez seskupení",
+	"controlPlanColumns": "Sloupce",
+	"controlPlanResizeColumn": "Přetažením změňte šířku sloupce {column}, dvojklikem ji obnovte",
+	"controlPlanIncludeSubdomains": "Zahrnout subdomény",
 	"cascadeBlockedWarning": "Nelze vymazat: {count} objekt(ů) na toto stále odkazuje. Nejprve je odstraňte nebo znovu přiřaďte.",
 	"confirmRemoveSelected": "Jste si jisti, že chcete odstranit {count} vybraných položek?",
 	"confirmRemoveAssetAssessments": "Aktiva nebudou odstraněna, ale jejich hodnocení a eskalační prahy v této BIA analýze ano.",
@@ -6712,6 +6728,7 @@
 	"successProbability": "Pravděpodobnost úspěchu",
 	"technicalDifficulty": "Technická obtížnost",
 	"datasetNameInvalid": "Začněte písmenem nebo _ a nepoužívejte názvy previous, metrics, now a today",
+	"previewPeriod": "Období",
 	"dpias": "DPIA",
 	"dpiaScreeningStart": "Spustit předběžné posouzení DPIA",
 	"tier": "Úroveň",
@@ -6779,5 +6796,44 @@
 	"briefingDeltaSince": "{delta} od {date}",
 	"briefingNoChangeSince": "Beze změny od {date}",
 	"briefingOfAssessedRequirements": "z {total} posouzených požadavků",
-	"briefingPartialCount": "{count} částečně"
+	"briefingPartialCount": "{count} částečně",
+	"domainTreeListView": "Seznam",
+	"domainTreeTreeView": "Strom",
+	"domainTreeObjects": "Objekty",
+	"domainTreeObjectsBelow": "+{count} níže",
+	"domainTreeNoAccess": "K této doméně nemáte přístup. Je zobrazena kvůli umístění domén pod ní.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména níže",
+				"countPlural=few": "{count} domény níže",
+				"countPlural=other": "{count} domén níže"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména",
+				"countPlural=few": "{count} domény",
+				"countPlural=other": "{count} domén"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odpovídá {count} z {total} domén",
+				"countPlural=few": "Odpovídají {count} z {total} domén",
+				"countPlural=other": "Odpovídá {count} z {total} domén"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Zahrnout subdomény"
 }

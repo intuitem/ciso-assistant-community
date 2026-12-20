@@ -1034,6 +1034,8 @@
 	"forceSSOLogin": "Forzar inicio de sesión SSO",
 	"forceSSOLoginHelpText": "Requerir SSO para todos los usuarios y restablecer cualquier contraseña guardada. Los usuarios con 'Excluir del SSO forzado' habilitado conservarán el acceso de respaldo basado en contraseña.",
 	"forceSSOLoginHelpText2": "Asegúrese de que su SSO funcione o que tenga una cuenta de respaldo antes de habilitar esta opción.",
+	"ssoAutoLogin": "Redirigir automáticamente al proveedor de identidad",
+	"ssoAutoLoginHelpText": "Cuando alguien abre la aplicación sin haber iniciado sesión, se le envía directamente al proveedor de identidad. El formulario de inicio de sesión sigue disponible en /login.",
 	"enableSpInitiatedSlo": "Habilitar cierre de sesión único iniciado por el proveedor de servicios",
 	"enableSpInitiatedSloHelpText": "Al cerrar sesión, cerrar también la sesión en el proveedor de identidad.",
 	"youCanSetPasswordHere": "Puede establecer su contraseña aquí.",
@@ -2870,6 +2872,7 @@
 	"taskTemplate": "Tarea",
 	"taskTemplates": "Tareas",
 	"taskTemplatesDescription": "Tareas únicas o periódicas para organizar sus controles",
+	"controlPlanDescription": "Vista agregada del cumplimiento de las tareas recurrentes a lo largo de los períodos",
 	"tasks": "Tareas",
 	"tasksNodes": "Tareas",
 	"tasksStatus": "Estado de tareas",
@@ -4604,6 +4607,19 @@
 	"hourly": "Cada hora",
 	"quarterly": "Trimestral",
 	"semiannual": "Semestral",
+	"controlPlanRolling": "Móvil",
+	"controlPlanThisYear": "Este año",
+	"controlPlanLastYear": "El año pasado",
+	"controlPlanQuarterLabel": "T{number}",
+	"controlPlanSemesterLabel": "S{number}",
+	"controlPlanCurrentPeriod": "Período actual",
+	"controlPlanOutstanding": "Por atender",
+	"controlPlanNothingOutstanding": "Nada por atender",
+	"controlPlanGroupBy": "Agrupar por",
+	"controlPlanNoGrouping": "Sin agrupación",
+	"controlPlanColumns": "Columnas",
+	"controlPlanResizeColumn": "Arrastre para cambiar el tamaño de la columna {column}, haga doble clic para restablecerla",
+	"controlPlanIncludeSubdomains": "Incluir subdominios",
 	"cascadeBlockedWarning": "No se puede eliminar: {count} objeto(s) todavía lo referencian. Elimínelos o reasígnelos primero.",
 	"batchMoveCarriedNotice": "{count} objeto(s) relacionado(s) archivado(s) en los dominios seleccionados se trasladarán con ellos:",
 	"integrationMappingsTitle": "Mapeos de sincronización",
@@ -5095,5 +5111,41 @@
 	"targetTreatmentDate": "Fecha objetivo de tratamiento",
 	"mcpServerUrl": "URL del servidor MCP",
 	"mcpServerUrlHelp": "Añada esta URL a su asistente de IA para conectarlo con CISO Assistant.",
-	"addEbiosRMStudy": "Agregar estudio EBIOS RM"
+	"addEbiosRMStudy": "Agregar estudio EBIOS RM",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Árbol",
+	"domainTreeObjects": "Objetos",
+	"domainTreeObjectsBelow": "+{count} debajo",
+	"domainTreeNoAccess": "No tiene acceso a este dominio. Se muestra para situar los dominios que contiene.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio debajo",
+				"countPlural=other": "{count} dominios debajo"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} dominio",
+				"countPlural=other": "{count} dominios"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} de {total} dominios coincide",
+				"countPlural=other": "{count} de {total} dominios coinciden"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Incluir subdominios"
 }
