@@ -3,7 +3,7 @@
 	import { fetchAllByIds, fetchAllPages } from '#lib/utils/pagination.js';
 	import { findHiddenIds } from '#lib/utils/related-visibility.js';
 	import type { CacheLock } from '#lib/utils/types.js';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Component } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import { getSearchTarget, normalizeSearchString } from '#lib/utils/helpers.js';
 	import MultiSelect, { type LoadOptionsParams } from 'svelte-multiselect';
@@ -82,6 +82,13 @@
 		lazyThreshold?: number;
 		maxVisibleChips?: number;
 		portalDropdown?: boolean;
+		/**
+		 * POC. A button next to the field opens a large dialog with the model's
+		 * list-view filters and columns. Left unset, the button shows on a field
+		 * over an endpoint of objects once the list is long; true shows it whatever
+		 * the length, false never.
+		 */
+		advancedLookup?: boolean;
 	}
 
 	let {
@@ -137,7 +144,8 @@
 		lazyLimit = 50,
 		lazyThreshold = 100,
 		maxVisibleChips: _maxVisibleChips = 3,
-		portalDropdown = false
+		portalDropdown = false,
+		advancedLookup = undefined
 	}: Props = $props();
 
 	// Clamp to supported CSS range (chip-max-1 through chip-max-5 in app.css)
@@ -745,6 +753,66 @@
 		}
 	});
 
+	// Below this many options the dropdown is enough.
+	const LOOKUP_MIN_OPTIONS = 20;
+	// Advanced lookup (POC): only where the options are objects of a model, and
+	// by default only on a long list (a lazy field is one by definition).
+	const lookupEnabled = $derived(
+		advancedLookup !== false &&
+			fieldContext === 'form-input' &&
+			Boolean(optionsEndpoint) &&
+			optionsValueField === 'id' &&
+			!allowUserOptions &&
+			(advancedLookup === true ||
+				(optionsLoaded && (effectiveLazy || options.length > LOOKUP_MIN_OPTIONS)))
+	);
+	// Loaded on first use: it pulls in the list-view definitions, which import this component.
+	let LookupDialog: Component<any> | null = $state(null);
+	let lookupOpen = $state(false);
+
+	async function openLookup() {
+		LookupDialog ??= (await import('./AdvancedLookup.svelte')).default;
+		lookupOpen = true;
+	}
+
+	// undefined for the object the form edits, which processOptions leaves out.
+	function lookupOption(row: Record<string, any>): Option | undefined {
+		const id = getNestedValue(row, optionsValueField);
+		return processOptions([row], false).find((o) => o.value === id);
+	}
+
+	async function applyLookup(picked: Option[]) {
+		lookupOpen = false;
+		const current = new Map(selected.map((o) => [String(o.value), o]));
+		const known = new Map(options.map((o) => [String(o.value), o]));
+		const fresh = new Map(
+			picked
+				.filter((o) => !current.has(String(o.value)) && !known.has(String(o.value)))
+				.map((o) => [String(o.value), o])
+		);
+		if (effectiveLazy && fresh.size > 0) {
+			// The dropdown pages come from /autocomplete: build the new options from
+			// it too, or the library would not recognise them as already selected.
+			try {
+				const data = await fetchAllByIds(
+					cachedFetch,
+					buildEndpoint(undefined, autocompleteBase()),
+					[...fresh.keys()]
+				);
+				for (const option of processOptions(data, false)) {
+					if (fresh.has(String(option.value))) fresh.set(String(option.value), option);
+				}
+			} catch (error) {
+				console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
+			}
+		}
+		if (fresh.size > 0) options = [...options, ...fresh.values()];
+		selected = picked.map((o) => {
+			const id = String(o.value);
+			return current.get(id) ?? known.get(id) ?? fresh.get(id) ?? o;
+		});
+	}
+
 	const searchTargetMap = $derived(new Map(options.map((opt) => [opt, getSearchTarget(opt)])));
 
 	// Chip overflow: hide chips beyond max when dropdown is closed (multi-select only)
@@ -946,6 +1014,19 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
+		{#if lookupEnabled}
+			<button
+				type="button"
+				class="btn-icon btn-icon-sm shrink-0 preset-tonal"
+				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
+				aria-label={m.advancedLookup()}
+				title={m.advancedLookup()}
+				disabled={_disabled}
+				onclick={openLookup}
+			>
+				<i class="fa-solid fa-table-list" aria-hidden="true"></i>
+			</button>
+		{/if}
 		{#if hiddenIds.length > 0}
 			<span
 				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
@@ -986,5 +1067,17 @@
 	</div>
 	{#if helpText}
 		<p class="text-sm text-surface-600-400 whitespace-pre-line {helpTextClass}">{helpText}</p>
+	{/if}
+	{#if lookupOpen && LookupDialog}
+		<LookupDialog
+			title={label ?? safeTranslate(field)}
+			endpoint={buildEndpoint()}
+			{selected}
+			{multiple}
+			clearable={!($constraints?.required || mandatory)}
+			toOption={lookupOption}
+			onApply={applyLookup}
+			onClose={() => (lookupOpen = false)}
+		/>
 	{/if}
 </div>

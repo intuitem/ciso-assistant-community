@@ -5892,5 +5892,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Zahrnúť subdomény"
+	"domainDetailIncludeSubdomains": "Zahrnúť subdomény",
+	"advancedLookup": "Rozšírené vyhľadávanie",
+	"advancedLookupSelection": "Výber",
+	"advancedLookupEmptySelection": "Zatiaľ nie je nič vybraté."
 }

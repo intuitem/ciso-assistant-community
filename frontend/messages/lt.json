@@ -4817,5 +4817,8 @@
 		}
 	],
 	"domainTreeMatchCount": "Atitinka {count} iš {total} sričių",
-	"domainDetailIncludeSubdomains": "Įtraukti posričius"
+	"domainDetailIncludeSubdomains": "Įtraukti posričius",
+	"advancedLookup": "Išplėstinė paieška",
+	"advancedLookupSelection": "Pasirinkimas",
+	"advancedLookupEmptySelection": "Kol kas nieko nepasirinkta."
 }

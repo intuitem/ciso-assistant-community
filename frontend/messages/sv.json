@@ -2360,5 +2360,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} av {total} domäner matchar",
-	"domainDetailIncludeSubdomains": "Inkludera underdomäner"
+	"domainDetailIncludeSubdomains": "Inkludera underdomäner",
+	"advancedLookup": "Avancerad sökning",
+	"advancedLookupSelection": "Markering",
+	"advancedLookupEmptySelection": "Inget markerat ännu."
 }

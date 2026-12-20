@@ -2616,5 +2616,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} af {total} domæner matcher",
-	"domainDetailIncludeSubdomains": "Medtag underdomæner"
+	"domainDetailIncludeSubdomains": "Medtag underdomæner",
+	"advancedLookup": "Avanceret opslag",
+	"advancedLookupSelection": "Markering",
+	"advancedLookupEmptySelection": "Intet markeret endnu."
 }

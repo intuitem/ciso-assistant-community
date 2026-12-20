@@ -7288,5 +7288,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Включити піддомени"
+	"domainDetailIncludeSubdomains": "Включити піддомени",
+	"advancedLookup": "Розширений пошук",
+	"advancedLookupSelection": "Вибір",
+	"advancedLookupEmptySelection": "Ще нічого не вибрано."
 }

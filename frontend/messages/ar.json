@@ -6713,5 +6713,8 @@
 		}
 	],
 	"domainTreeMatchCount": "يطابق {count} من أصل {total} من النطاقات",
-	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية"
+	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية",
+	"advancedLookup": "بحث متقدم",
+	"advancedLookupSelection": "التحديد",
+	"advancedLookupEmptySelection": "لم يتم تحديد أي عنصر بعد."
 }

@@ -8591,5 +8591,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen"
+	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen",
+	"advancedLookup": "Erweiterte Suche",
+	"advancedLookupSelection": "Auswahl",
+	"advancedLookupEmptySelection": "Noch nichts ausgewählt."
 }

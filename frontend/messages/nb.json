@@ -5510,5 +5510,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} av {total} domener samsvarer",
-	"domainDetailIncludeSubdomains": "Inkluder underdomener"
+	"domainDetailIncludeSubdomains": "Inkluder underdomener",
+	"advancedLookup": "Avansert oppslag",
+	"advancedLookupSelection": "Valg",
+	"advancedLookupEmptySelection": "Ingenting valgt ennå."
 }

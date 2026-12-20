@@ -5799,5 +5799,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Vključi poddomene"
+	"domainDetailIncludeSubdomains": "Vključi poddomene",
+	"advancedLookup": "Napredno iskanje",
+	"advancedLookupSelection": "Izbor",
+	"advancedLookupEmptySelection": "Nič še ni izbrano."
 }

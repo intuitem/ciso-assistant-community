@@ -6472,5 +6472,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Includi sottodomini"
+	"domainDetailIncludeSubdomains": "Includi sottodomini",
+	"advancedLookup": "Ricerca avanzata",
+	"advancedLookupSelection": "Selezione",
+	"advancedLookupEmptySelection": "Nessun elemento selezionato."
 }

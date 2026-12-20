@@ -9050,5 +9050,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include sub-domains"
+	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"advancedLookup": "Advanced lookup",
+	"advancedLookupSelection": "Selection",
+	"advancedLookupEmptySelection": "Nothing selected yet."
 }
