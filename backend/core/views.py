@@ -10087,6 +10087,7 @@ class TeamViewSet(BaseModelViewSet):
             if team is None:
                 raise NotFound()
             serializer.instance = team
+            serializer.refuse_outsiders(serializer.validated_data)
             serializer.enforce_group_rights(serializer.validated_data)
             return super().perform_update(serializer)
 
@@ -10658,6 +10659,12 @@ class UserGroupViewSet(BaseModelViewSet):
         ):
             return Response(
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        # A service account holds its configured role only.
+        if users.filter(service_account__isnull=False).exists():
+            return Response(
+                {"error": "serviceAccountCannotJoinUserGroup"},
                 status=status.HTTP_403_FORBIDDEN,
             )
         try:
