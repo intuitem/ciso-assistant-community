@@ -45,7 +45,7 @@ The same inheritance also drives reporting: most dashboards and analytics roll u
 
 ## Domain default role — why catalogues appear across all domains
 
-Every domain has **members**: the people its own and its sub-domains' IAM groups grant roles to. A domain can carry a **default role** — and the default role is what the domain grants its members, **on the domain itself** (and only there: the grant is never recursive).
+Every domain has **members**: the people its own and its sub-domains' IAM groups grant roles to, whether they are in a group directly, through a team or through an IdP group. A domain can carry a **default role** — and the default role is what the domain grants its members, **on the domain itself** (and only there: the grant is never recursive).
 
 For example: if the **EMEA** domain has the _Baseline reader_ default role, then a user granted any role on **EMEA** or **EMEA/France** through the IAM groups is a member of EMEA, and can view EMEA's catalog objects. The grant never extends downward: EMEA's default role gives nothing on **EMEA/France** — what members see there comes from their own roles.
 
