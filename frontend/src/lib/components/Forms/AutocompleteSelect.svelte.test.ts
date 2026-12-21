@@ -239,33 +239,32 @@ describe('AutocompleteSelect advanced lookup button', () => {
 			...props
 		});
 		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-		// Let the options settle: the button only shows once they are loaded.
+		// Let the options settle: the icon only shows once they are loaded.
 		await new Promise((r) => setTimeout(r, 50));
 		return container;
 	}
 
-	it('stays out of the way on a short list', async () => {
-		const container = await renderWith(20);
-
-		expect(container.querySelector(LOOKUP)).toBeNull();
+	it('shows whatever the length of the list', async () => {
+		for (const count of [0, 3, 40]) {
+			const container = await renderWith(count);
+			expect(container.querySelector(LOOKUP), `${count} options`).not.toBeNull();
+		}
 	});
 
-	it('shows on a long list, for a multi-select and a single-select alike', async () => {
-		const multi = await renderWith(21);
+	it('shows for a multi-select and a single-select alike', async () => {
+		const multi = await renderWith(3);
 		expect(multi.querySelector('[data-testid="form-input-owner-advanced-lookup"]')).not.toBeNull();
 
-		const single = await renderWith(21, { multiple: false, field: 'approver' });
+		const single = await renderWith(3, { multiple: false, field: 'approver' });
 		expect(
 			single.querySelector('[data-testid="form-input-approver-advanced-lookup"]')
 		).not.toBeNull();
 	});
 
-	it('can be forced on a short list and off a long one', async () => {
-		const forcedOn = await renderWith(3, { advancedLookup: true });
-		expect(forcedOn.querySelector(LOOKUP)).not.toBeNull();
+	it('can be turned off for a field', async () => {
+		const off = await renderWith(40, { advancedLookup: false });
 
-		const forcedOff = await renderWith(40, { advancedLookup: false });
-		expect(forcedOff.querySelector(LOOKUP)).toBeNull();
+		expect(off.querySelector(LOOKUP)).toBeNull();
 	});
 
 	it('is not offered where the value is not an object id', async () => {

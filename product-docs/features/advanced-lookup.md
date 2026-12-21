@@ -4,7 +4,7 @@ description: Pick the objects of a form field from a large table with filters, s
 
 # Advanced lookup
 
-A dropdown is fine for picking one of five risk matrices. It is not for picking twelve applied controls out of three hundred. Where the list behind a form field is long, the field offers an **advanced lookup**: a large dialog that shows the objects as a table, with the filters and columns of their list page, and lets you compose the field's value there.
+A dropdown is fine for picking one of five risk matrices. It is not for picking twelve applied controls out of three hundred. For that, form fields that pick objects offer an **advanced lookup**: a large dialog that shows the objects as a table, with the filters and columns of their list page, and lets you compose the field's value there.
 
 The dropdown keeps working as before. The lookup is a second way to fill the same field.
 
@@ -12,14 +12,11 @@ The dropdown keeps working as before. The lookup is a second way to fill the sam
 
 A small table icon sits inside the field, at its right edge, with the tooltip **Advanced lookup**.
 
-<figure><img src="../.gitbook/assets/advanced-lookup-button.png" alt=""><figcaption><p>The Add incident form: Tasks, Assets (1) and Entities have long lists and offer the lookup; Applied controls, a short list here, does not</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/advanced-lookup-button.png" alt=""><figcaption><p>The Add incident form: every field that picks objects, such as Assets (1), has the lookup icon at its right edge; Labels, where you can type a new value, does not</p></figcaption></figure>
 
-The icon shows when the field picks **objects** (assets, applied controls, entities, users and teams, reference controls, audits…) and the list is long:
+The icon shows on every form field that picks **objects** (assets, applied controls, entities, users and teams, reference controls, audits…), whether the list is long or short, and whether the field holds several objects or one.
 
-- more than **20** objects to choose from, or
-- a list large enough that the dropdown asks you to type before it suggests anything.
-
-It appears on fields that hold several objects and on fields that hold one. It does not appear on short lists, on fields with fixed choices such as status or severity, on the domain selector, or on the filters of a table.
+It does not appear on fields with fixed choices such as status or severity, on fields where you can type a new value such as labels, on the domain selector, or on the filters of a table.
 
 ## Finding objects
 
@@ -62,7 +59,7 @@ Applying fills the field; the object itself is saved when you save the form.
 
 ## Assignees: users, teams and entities
 
-Fields that take an assignee or an owner, such as **Assigned to**, list users, teams and entities together. When that list is long enough to offer the lookup, it has a **Type** filter with **User**, **Team** and **Entity**, and a **Type** column, so you can narrow the list to teams only, for instance.
+Fields that take an assignee or an owner, such as **Assigned to**, list users, teams and entities together. Their lookup has a **Type** filter with **User**, **Team** and **Entity**, and a **Type** column, so you can narrow the list to teams only, for instance.
 
 {% hint style="info" %}
 Entities are only offered as assignees when **Allow assignments to entities** is switched on in the general settings. When it is off, filtering on **Entity** returns nothing.

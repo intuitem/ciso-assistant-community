@@ -83,10 +83,9 @@
 		maxVisibleChips?: number;
 		portalDropdown?: boolean;
 		/**
-		 * POC. A button next to the field opens a large dialog with the model's
-		 * list-view filters and columns. Left unset, the button shows on a field
-		 * over an endpoint of objects once the list is long; true shows it whatever
-		 * the length, false never.
+		 * POC. An icon inside the field opens a large dialog with the model's
+		 * list-view filters and columns. It shows on every form field over an
+		 * endpoint of objects, whatever the length of the list; false hides it.
 		 */
 		advancedLookup?: boolean;
 	}
@@ -753,18 +752,16 @@
 		}
 	});
 
-	// Below this many options the dropdown is enough.
-	const LOOKUP_MIN_OPTIONS = 20;
-	// Advanced lookup (POC): only where the options are objects of a model, and
-	// by default only on a long list (a lazy field is one by definition).
+	// Advanced lookup (POC): wherever the options are objects of a model, whatever
+	// the length of the list, so that a given field always offers it. Not before
+	// the options are loaded: until then the field does not write its value.
 	const lookupEnabled = $derived(
 		advancedLookup !== false &&
 			fieldContext === 'form-input' &&
 			Boolean(optionsEndpoint) &&
 			optionsValueField === 'id' &&
 			!allowUserOptions &&
-			(advancedLookup === true ||
-				(optionsLoaded && (effectiveLazy || options.length > LOOKUP_MIN_OPTIONS)))
+			optionsLoaded
 	);
 	// Loaded on first use: it pulls in the list-view definitions, which import this component.
 	let LookupDialog: Component<any> | null = $state(null);
