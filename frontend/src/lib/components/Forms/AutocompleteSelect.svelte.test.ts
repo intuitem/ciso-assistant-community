@@ -218,6 +218,8 @@ describe('AutocompleteSelect advanced lookup button', () => {
 		HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
 			this.removeAttribute('open');
 		};
+		// Nor the Web Animations API, which a chip leaving the field goes through.
+		Element.prototype.getAnimations ??= () => [];
 		// The field loads the dialog on first use; that import is slow under test.
 		await import('./AdvancedLookup.svelte');
 	}, 120_000);
@@ -321,5 +323,74 @@ describe('AutocompleteSelect advanced lookup button', () => {
 			.map(([u]) => new URL(String(u), 'http://localhost'))
 			.filter((u) => u.searchParams.has('offset'));
 		expect(paged.length).toBeGreaterThan(0);
+	});
+
+	it('takes the picks at once on a lazy field, whatever happens before their late hydration', async () => {
+		const rows = people(30);
+		let answerHydration = () => {};
+		const hydrationHeld = new Promise<void>((resolve) => (answerHydration = resolve));
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const ids = url.searchParams.get('id')?.split(',');
+			// The request that rebuilds the picks from /autocomplete: answered late.
+			if (ids && url.pathname.endsWith('/autocomplete')) await hydrationHeld;
+			const results = ids ? rows.filter((r) => ids.includes(r.id)) : rows;
+			return {
+				ok: true,
+				json: async () => ({ count: results.length, next: null, previous: null, results })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+		const { container } = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'people',
+			optionsLabelField: 'str',
+			// More rows than the threshold: the field searches as you type.
+			lazy: true,
+			lazyThreshold: 5
+		});
+		const button = await waitFor(() => {
+			const found = container.querySelector<HTMLButtonElement>(LOOKUP);
+			expect(found).not.toBeNull();
+			return found as HTMLButtonElement;
+		});
+
+		button.click();
+		const row = await waitFor(() => {
+			const input = document.body.querySelector<HTMLInputElement>(
+				'[data-testid="advanced-lookup"] tbody input[aria-label="person7@example.com"]'
+			);
+			expect(input).not.toBeNull();
+			return input as HTMLInputElement;
+		});
+		row.click();
+		document.body
+			.querySelector<HTMLButtonElement>('[data-testid="advanced-lookup-apply"]')
+			?.click();
+
+		// The field holds the pick and the lookup is closed before the hydration answers.
+		await waitFor(() => expect(get(field.value)).toEqual(['p7']));
+		await waitFor(() =>
+			expect(document.body.querySelector('[data-testid="advanced-lookup"]')).toBeNull()
+		);
+		const hydrating = () =>
+			fetchMock.mock.calls
+				.map(([u]) => new URL(String(u), 'http://localhost'))
+				.some((u) => u.pathname.endsWith('/autocomplete') && u.searchParams.get('id') === 'p7');
+		await waitFor(() => expect(hydrating()).toBe(true));
+
+		// The field is emptied meanwhile: the late answer must not bring the pick back.
+		// The chips only: the dropdown list below them still offers the person.
+		const chips = () => container.querySelector('ul.selected')?.textContent ?? '';
+		expect(chips()).toContain('person7@example.com');
+		field.value.set([]);
+		await waitFor(() => expect(chips()).not.toContain('person7@example.com'));
+		answerHydration();
+		await new Promise((r) => setTimeout(r, 50));
+
+		expect(get(field.value)).toEqual([]);
 	});
 });

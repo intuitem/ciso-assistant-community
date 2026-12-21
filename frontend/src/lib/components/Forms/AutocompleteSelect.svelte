@@ -781,36 +781,41 @@
 		return processOptions([row], false).find((o) => o.value === id);
 	}
 
-	async function applyLookup(picked: Option[]) {
-		lookupOpen = false;
+	function applyLookup(picked: Option[]) {
 		const current = new Map(selected.map((o) => [String(o.value), o]));
 		const known = new Map(options.map((o) => [String(o.value), o]));
-		const fresh = new Map(
-			picked
-				.filter((o) => !current.has(String(o.value)) && !known.has(String(o.value)))
-				.map((o) => [String(o.value), o])
+		const fresh = picked.filter(
+			(o) => !current.has(String(o.value)) && !known.has(String(o.value))
 		);
-		if (effectiveLazy && fresh.size > 0) {
-			// The dropdown pages come from /autocomplete: build the new options from
-			// it too, or the library would not recognise them as already selected.
-			try {
-				const data = await fetchAllByIds(
-					cachedFetch,
-					buildEndpoint(undefined, autocompleteBase()),
-					[...fresh.keys()]
-				);
-				for (const option of processOptions(data, false)) {
-					if (fresh.has(String(option.value))) fresh.set(String(option.value), option);
-				}
-			} catch (error) {
-				console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
-			}
-		}
-		if (fresh.size > 0) options = [...options, ...fresh.values()];
+		// The field takes the picks before the lookup closes: it is never shown,
+		// or reopened, on the value it had before.
+		if (fresh.length > 0) options = [...options, ...fresh];
 		selected = picked.map((o) => {
 			const id = String(o.value);
-			return current.get(id) ?? known.get(id) ?? fresh.get(id) ?? o;
+			return current.get(id) ?? known.get(id) ?? o;
 		});
+		lookupOpen = false;
+		if (effectiveLazy && fresh.length > 0) alignLookupPicks(fresh);
+	}
+
+	// The dropdown pages come from /autocomplete: rebuild the new picks from it
+	// too, or the library would not recognise them as already selected. Only the
+	// option objects are swapped: what was selected or removed meanwhile stands.
+	// If the request fails the picks stay as the lookup built them.
+	async function alignLookupPicks(fresh: Option[]) {
+		try {
+			const data = await fetchAllByIds(
+				cachedFetch,
+				buildEndpoint(undefined, autocompleteBase()),
+				fresh.map((o) => String(o.value))
+			);
+			const aligned = new Map(processOptions(data, false).map((o) => [String(o.value), o]));
+			const align = (o: Option) => aligned.get(String(o.value)) ?? o;
+			options = options.map(align);
+			selected = selected.map(align);
+		} catch (error) {
+			console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
+		}
 	}
 
 	const searchTargetMap = $derived(new Map(options.map((opt) => [opt, getSearchTarget(opt)])));
