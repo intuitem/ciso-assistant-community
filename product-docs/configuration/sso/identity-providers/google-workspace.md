@@ -25,8 +25,13 @@ Go into **Google Workspace Admin console**
 5.  Fill **ACS URL** with `<base_url>/api/accounts/saml/0/acs/`, enter the **Entity ID** which has to be the same than <mark style="color:purple;">**SP entity Id**</mark> in CISO Assistant (**ciso-assistant** by default) and choose **Email** in **Name ID Format**<br>
 
     <figure><img src="../../../.gitbook/assets/image (25).png" alt=""><figcaption></figcaption></figure>
-6.  Add two mappings for **First name** and **Last Name**, fill them with those two values: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname`\
-    `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname`
+6.  Add three mappings and fill them with these values:
+
+    * **Primary email**: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`
+    * **First name**: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname`
+    * **Last name**: `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname`
+
+    The email mapping is required for [Auto-provisioning (JIT)](../README.md#auto-provisioning-jit): accounts are created from this attribute, not from the Name ID.
 
     <figure><img src="../../../.gitbook/assets/image (26).png" alt=""><figcaption></figcaption></figure>
 7.  On application home page, you can now find the <mark style="color:purple;">**Entity ID**</mark>, <mark style="color:purple;">**SSO URL**</mark> and <mark style="color:purple;">**x509 certificate**</mark><br>
@@ -34,7 +39,7 @@ Go into **Google Workspace Admin console**
     <figure><img src="../../../.gitbook/assets/image (27).png" alt=""><figcaption></figcaption></figure>
 
 {% hint style="warning" %}
-<mark style="color:orange;">Add a user in your application doesn't automatically create the user on CISO Assistant</mark>
+<mark style="color:orange;">By default, adding a user in your application doesn't create the user in CISO Assistant.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](../README.md#auto-provisioning-jit).
 {% endhint %}
 
 You can now [configure CISO Assistant](../saml.md#configure-ciso-assistant-with-saml) with the <mark style="color:purple;">**3 parameters**</mark> you've retrieved.
