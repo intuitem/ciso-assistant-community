@@ -16,15 +16,16 @@ objects:
     ref_id: UY-CSF
     name: Marco de Ciberseguridad Uruguayo
     description: "Marco de ciberseguridad Versi\xF3n 5.0 (Agesic, Junio 2026)"
+    implementation_groups_definition: urn:intuitem:risk:implementation_groups:uruguay_csf_profiles
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: GV
       name: Gobernar (GV)
       description: "Funci\xF3n Gobernar del Marco de Ciberseguridad"
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.OC
@@ -40,6 +41,7 @@ objects:
       description: "Se comprende la misi\xF3n de la organizaci\xF3n y se informa sobre\
         \ la gesti\xF3n de riesgos de ciberseguridad."
       typical_evidence: Objetivos anuales SGSI
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-02
       assessable: true
       depth: 2
@@ -49,6 +51,7 @@ objects:
       description: Las partes interesadas internas y externas son comprendidas, y
         sus necesidades y expectativas son consideradas.
       typical_evidence: Matriz de partes interesadas
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
       assessable: true
       depth: 2
@@ -58,6 +61,7 @@ objects:
       description: Se comprenden y gestionan los requisitos legales, normativos y
         contractuales relativos a la ciberseguridad y privacidad.
       typical_evidence: Inventario legal y regulatorio
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-04
       assessable: true
       depth: 2
@@ -67,6 +71,7 @@ objects:
       description: "Se comprenden y comunican los objetivos, capacidades y servicios\
         \ cr\xEDticos de los que dependen las partes externas."
       typical_evidence: "An\xE1lisis de dependencias"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-05
       assessable: true
       depth: 2
@@ -76,8 +81,9 @@ objects:
       description: "Se comprenden y comunican los resultados, capacidades y servicios\
         \ de los que depende la organizaci\xF3n."
       typical_evidence: "Mapa de procesos cr\xEDticos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.RM
@@ -93,6 +99,7 @@ objects:
       description: "Los objetivos de la gesti\xF3n de riesgos son establecidos y acordados\
         \ por las partes interesadas."
       typical_evidence: Plan anual SGSI
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-02
       assessable: true
       depth: 2
@@ -102,6 +109,7 @@ objects:
       description: Se establecen, comunican y mantienen las declaraciones sobre el
         apetito de riesgo y la tolerancia.
       typical_evidence: "Declaraci\xF3n de apetito de riesgo"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-03
       assessable: true
       depth: 2
@@ -111,6 +119,7 @@ objects:
       description: "Las actividades y resultados de gesti\xF3n de riesgos de ciberseguridad\
         \ se incluyen en los procesos empresariales."
       typical_evidence: "Informes de gesti\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-04
       assessable: true
       depth: 2
@@ -120,6 +129,7 @@ objects:
       description: "Se establece y comunica una direcci\xF3n estrat\xE9gica que describa\
         \ opciones de respuesta al riesgo."
       typical_evidence: "Pol\xEDtica de gesti\xF3n de riesgos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-05
       assessable: true
       depth: 2
@@ -129,6 +139,7 @@ objects:
       description: "Se establecen l\xEDneas de comunicaci\xF3n en toda la organizaci\xF3\
         n para riesgos de ciberseguridad y terceros."
       typical_evidence: Canales de reporte
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-06
       assessable: true
       depth: 2
@@ -138,6 +149,7 @@ objects:
       description: "Se establece y comunica un m\xE9todo estandarizado para calcular,\
         \ documentar y priorizar riesgos."
       typical_evidence: "Metodolog\xEDa de riesgos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-07
       assessable: true
       depth: 2
@@ -147,8 +159,9 @@ objects:
       description: "Se caracterizan las oportunidades estrat\xE9gicas (riesgos positivos)\
         \ y se incluyen en las discusiones."
       typical_evidence: Registro de riesgos positivos
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.RR
@@ -164,6 +177,7 @@ objects:
       description: "El liderazgo organizativo es responsable de los riesgos y fomenta\
         \ una cultura consciente y \xE9tica."
       typical_evidence: "Compromiso de la Direcci\xF3n"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
       assessable: true
       depth: 2
@@ -173,6 +187,7 @@ objects:
       description: Se establecen, comunican y aplican funciones, responsabilidades
         y autoridades relacionadas con riesgos.
       typical_evidence: "Designaci\xF3n de RSI y Comit\xE9"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
       assessable: true
       depth: 2
@@ -182,6 +197,7 @@ objects:
       description: "Se asignan recursos adecuados de acuerdo con la estrategia de\
         \ riesgos y pol\xEDticas."
       typical_evidence: Presupuesto de seguridad
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
       assessable: true
       depth: 2
@@ -191,8 +207,9 @@ objects:
       description: "La ciberseguridad se incluye en las pr\xE1cticas y procesos de\
         \ recursos humanos."
       typical_evidence: Contratos y acuerdos laborales
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.PO
@@ -208,6 +225,7 @@ objects:
       description: "La pol\xEDtica de gesti\xF3n de riesgos se establece en base al\
         \ contexto y prioridades, siendo aplicada."
       typical_evidence: "Pol\xEDtica de Seguridad Aprobada"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-02
       assessable: true
       depth: 2
@@ -217,8 +235,9 @@ objects:
       description: "La pol\xEDtica se revisa y actualiza para reflejar cambios en\
         \ requisitos, amenazas y tecnolog\xEDa."
       typical_evidence: "Historial de revisiones de pol\xEDtica"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.OV
@@ -234,6 +253,7 @@ objects:
       description: "Los resultados de la estrategia de gesti\xF3n de riesgos se revisan\
         \ para informar y ajustar la direcci\xF3n."
       typical_evidence: Revisiones gerenciales
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-02
       assessable: true
       depth: 2
@@ -243,6 +263,7 @@ objects:
       description: "La estrategia se revisa y ajusta para garantizar la cobertura\
         \ de los requisitos de la organizaci\xF3n."
       typical_evidence: Informes de cumplimiento
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
       assessable: true
       depth: 2
@@ -252,8 +273,9 @@ objects:
       description: "El rendimiento de la gesti\xF3n de riesgos se eval\xFAa y revisa\
         \ para realizar ajustes necesarios."
       typical_evidence: KPIs de ciberseguridad
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       ref_id: GV.SC
@@ -269,6 +291,7 @@ objects:
       description: Se establecen y acuerdan programas, estrategia, objetivos y procesos
         de riesgos en la cadena de suministro.
       typical_evidence: Programa de terceros
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-02
       assessable: true
       depth: 2
@@ -278,6 +301,7 @@ objects:
       description: Se establecen y coordinan interna y externamente las funciones
         y responsabilidades para proveedores.
       typical_evidence: "Acuerdos de colaboraci\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-03
       assessable: true
       depth: 2
@@ -287,6 +311,7 @@ objects:
       description: "La gesti\xF3n de riesgos de la cadena de suministro est\xE1 integrada\
         \ en la evaluaci\xF3n de riesgos y mejora."
       typical_evidence: Procesos integrados de riesgos
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-04
       assessable: true
       depth: 2
@@ -295,6 +320,7 @@ objects:
       name: "GV.SC-04: Inventario y priorizaci\xF3n de proveedores"
       description: Los proveedores son conocidos y priorizados por criticidad.
       typical_evidence: "Inventario de proveedores cr\xEDticos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
       assessable: true
       depth: 2
@@ -304,6 +330,7 @@ objects:
       description: Los requisitos de ciberseguridad en cadenas de suministro se integran
         en contratos y acuerdos.
       typical_evidence: "Cl\xE1usulas de seguridad en contratos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-06
       assessable: true
       depth: 2
@@ -313,6 +340,7 @@ objects:
       description: "Se lleva a cabo planificaci\xF3n y diligencia debida para reducir\
         \ riesgos antes de relaciones formales."
       typical_evidence: "Evaluaciones pre-contrataci\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
       assessable: true
       depth: 2
@@ -322,6 +350,7 @@ objects:
       description: "Los riesgos planteados por proveedores y productos se comprenden,\
         \ eval\xFAan y monitorean."
       typical_evidence: "Revisiones peri\xF3dicas de proveedores"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-08
       assessable: true
       depth: 2
@@ -331,6 +360,7 @@ objects:
       description: "Los proveedores pertinentes se incluyen en actividades de respuesta\
         \ y recuperaci\xF3n de incidentes."
       typical_evidence: Planes conjuntos de incidentes
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-09
       assessable: true
       depth: 2
@@ -340,6 +370,7 @@ objects:
       description: "Las pr\xE1cticas de seguridad se integran y su rendimiento se\
         \ monitorea a lo largo del ciclo de vida."
       typical_evidence: "Auditor\xEDas de proveedores"
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-10
       assessable: true
       depth: 2
@@ -349,14 +380,15 @@ objects:
       description: "Los planes de gesti\xF3n de riesgos incluyen disposiciones para\
         \ actividades tras la conclusi\xF3n del servicio."
       typical_evidence: Procedimientos de baja de proveedores
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: ID
       name: Identificar (ID)
       description: "Comprensi\xF3n del contexto, activos y riesgos asociados"
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
       ref_id: ID.AM
@@ -372,6 +404,7 @@ objects:
       description: "Se mantienen inventarios del hardware gestionado por la organizaci\xF3\
         n."
       typical_evidence: "CMDB / Inventario f\xEDsico"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-02
       assessable: true
       depth: 2
@@ -381,6 +414,7 @@ objects:
       description: "Se mantienen inventarios de software, servicios y sistemas gestionados\
         \ por la organizaci\xF3n."
       typical_evidence: Inventario de software y licencias
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-03
       assessable: true
       depth: 2
@@ -390,6 +424,7 @@ objects:
       description: "Se mantienen representaciones de la comunicaci\xF3n de red autorizada\
         \ y flujos de datos."
       typical_evidence: Diagramas de red
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-04
       assessable: true
       depth: 2
@@ -398,6 +433,7 @@ objects:
       name: 'ID.AM-04: Inventario de servicios de proveedores'
       description: Se mantienen inventarios de los servicios prestados por los proveedores.
       typical_evidence: "Cat\xE1logo de servicios de terceros"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-05
       assessable: true
       depth: 2
@@ -407,6 +443,7 @@ objects:
       description: "Se priorizan los activos en funci\xF3n de su clasificaci\xF3n,\
         \ criticidad e impacto en la misi\xF3n."
       typical_evidence: "Clasificaci\xF3n de criticidad"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-07
       assessable: true
       depth: 2
@@ -416,6 +453,7 @@ objects:
       description: Se mantienen inventarios de datos y metadatos correspondientes
         para los tipos de datos designados.
       typical_evidence: Inventario de bases de datos
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-08
       assessable: true
       depth: 2
@@ -425,8 +463,9 @@ objects:
       description: Los sistemas, hardware, software, servicios y datos se gestionan
         durante todo su ciclo de vida.
       typical_evidence: Procedimiento de baja y obsolescencia
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
       ref_id: ID.RA
@@ -442,6 +481,7 @@ objects:
       description: Se identifican, validan y registran las vulnerabilidades de los
         activos.
       typical_evidence: Escaneos de vulnerabilidades
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-02
       assessable: true
       depth: 2
@@ -451,6 +491,7 @@ objects:
       description: "Se recibe informaci\xF3n sobre ciberamenazas de foros y fuentes\
         \ de intercambio (ej. CERTuy)."
       typical_evidence: Reportes de inteligencia de amenazas
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-03
       assessable: true
       depth: 2
@@ -460,6 +501,7 @@ objects:
       description: "Se identifican y registran las amenazas internas y externas a\
         \ la organizaci\xF3n."
       typical_evidence: "Cat\xE1logo de amenazas"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-04
       assessable: true
       depth: 2
@@ -469,6 +511,7 @@ objects:
       description: "Se identifican y registran impactos potenciales y probabilidades\
         \ de explotaci\xF3n."
       typical_evidence: Matriz de riesgos
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-05
       assessable: true
       depth: 2
@@ -478,6 +521,7 @@ objects:
       description: Amenazas, vulnerabilidades e impactos se utilizan para comprender
         el riesgo inherente.
       typical_evidence: "Informes de evaluaci\xF3n de riesgos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-06
       assessable: true
       depth: 2
@@ -487,6 +531,7 @@ objects:
       description: Se eligen, priorizan, planifican, controlan y comunican las respuestas
         al riesgo.
       typical_evidence: Plan de tratamiento de riesgos
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
       assessable: true
       depth: 2
@@ -496,6 +541,7 @@ objects:
       description: Se gestionan cambios y excepciones, evaluando su impacto en el
         riesgo y seguimiento.
       typical_evidence: Control de cambios y excepciones
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-08
       assessable: true
       depth: 2
@@ -505,6 +551,7 @@ objects:
       description: Se establecen procesos para recibir, analizar y responder a divulgaciones
         de vulnerabilidades.
       typical_evidence: "Gesti\xF3n de parches y avisos"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-09
       assessable: true
       depth: 2
@@ -514,6 +561,7 @@ objects:
       description: "Se eval\xFAa la autenticidad e integridad de hardware y software\
         \ antes de su adquisici\xF3n y uso."
       typical_evidence: "Verificaci\xF3n de integridad de equipos"
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-10
       assessable: true
       depth: 2
@@ -523,8 +571,9 @@ objects:
       description: "Se eval\xFAan los proveedores cr\xEDticos antes de su contrataci\xF3\
         n."
       typical_evidence: Due diligence de terceros
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:id
       ref_id: ID.IM
@@ -539,6 +588,7 @@ objects:
       name: 'ID.IM-01: Mejora a partir de evaluaciones'
       description: "Las mejoras se identifican a partir de auditor\xEDas y evaluaciones."
       typical_evidence: "Planes de acci\xF3n de auditor\xEDa"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-02
       assessable: true
       depth: 2
@@ -548,6 +598,7 @@ objects:
       description: Las mejoras se identifican a partir de pruebas y ejercicios de
         seguridad con terceros.
       typical_evidence: Reportes de Pentesting y ejercicios
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
       assessable: true
       depth: 2
@@ -557,6 +608,7 @@ objects:
       description: "Las mejoras se identifican a partir de la ejecuci\xF3n de procesos\
         \ y actividades operativas."
       typical_evidence: Lecciones operativas
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
       assessable: true
       depth: 2
@@ -566,15 +618,16 @@ objects:
       description: Se establecen, comunican y mejoran planes de respuesta a incidentes
         y continuidad.
       typical_evidence: "Actualizaci\xF3n de planes de contingencia"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: PR
       name: Proteger (PR)
       description: "Aplicaci\xF3n de medidas para proteger procesos y activos de la\
         \ organizaci\xF3n"
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
       ref_id: PR.AA
@@ -590,6 +643,7 @@ objects:
       description: "La organizaci\xF3n gestiona identidades y credenciales de usuarios,\
         \ servicios y equipos autorizados."
       typical_evidence: Sistema IAM / Directorio Activo
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-02
       assessable: true
       depth: 2
@@ -599,6 +653,7 @@ objects:
       description: "Las identidades est\xE1n comprobadas y vinculadas a credenciales\
         \ seg\xFAn el contexto."
       typical_evidence: Proceso de alta de usuarios
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-03
       assessable: true
       depth: 2
@@ -607,6 +662,7 @@ objects:
       name: "PR.AA-03: Autenticaci\xF3n"
       description: "Los usuarios, servicios y hardware est\xE1n autenticados."
       typical_evidence: "Pol\xEDticas de autenticaci\xF3n y MFA"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-04
       assessable: true
       depth: 2
@@ -615,6 +671,7 @@ objects:
       name: "PR.AA-04: Protecci\xF3n de afirmaciones de identidad"
       description: Las afirmaciones de identidad se protegen, transmiten y verifican.
       typical_evidence: Protocolos seguros (SAML, OIDC)
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
       assessable: true
       depth: 2
@@ -624,6 +681,7 @@ objects:
       description: "Los permisos de acceso se definen en pol\xEDtica, aplic\xE1ndose\
         \ privilegio m\xEDnimo y separaci\xF3n de funciones."
       typical_evidence: Matriz de permisos y RBAC
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
       assessable: true
       depth: 2
@@ -633,8 +691,9 @@ objects:
       description: "El acceso f\xEDsico a los activos se gestiona, supervisa y aplica\
         \ de forma proporcional al riesgo."
       typical_evidence: Control de accesos a CPD y oficinas
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
       ref_id: PR.AT
@@ -650,6 +709,7 @@ objects:
       description: Se sensibiliza y capacita al personal para realizar tareas generales
         considerando riesgos.
       typical_evidence: "Campa\xF1as de phishing y training anual"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-02
       assessable: true
       depth: 2
@@ -659,8 +719,9 @@ objects:
       description: Se capacita a personas con funciones especializadas (seguridad,
         admins) para sus tareas.
       typical_evidence: "Cursos t\xE9cnicos especializados"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
       ref_id: PR.DS
@@ -676,6 +737,7 @@ objects:
       description: "La confidencialidad, integridad y disponibilidad de datos en reposo\
         \ est\xE1n protegidas."
       typical_evidence: Cifrado de discos y bases de datos
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
       assessable: true
       depth: 2
@@ -685,6 +747,7 @@ objects:
       description: "La confidencialidad, integridad y disponibilidad de datos en tr\xE1\
         nsito est\xE1n protegidas."
       typical_evidence: TLS, HTTPS, VPNs
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-10
       assessable: true
       depth: 2
@@ -694,6 +757,7 @@ objects:
       description: "La confidencialidad, integridad y disponibilidad de datos en uso\
         \ est\xE1n protegidas."
       typical_evidence: Controles de memoria y DLP
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-11
       assessable: true
       depth: 2
@@ -703,8 +767,9 @@ objects:
       description: Se crean, protegen, mantienen y comprueban copias de seguridad
         de los datos.
       typical_evidence: "Pol\xEDtica y respaldos probados"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
       ref_id: PR.PS
@@ -719,6 +784,7 @@ objects:
       description: "Se establecen y aplican pr\xE1cticas de gesti\xF3n de la configuraci\xF3\
         n y hardening."
       typical_evidence: "L\xEDneas base de seguridad"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-02
       assessable: true
       depth: 2
@@ -727,6 +793,7 @@ objects:
       name: 'PR.PS-02: Ciclo de vida de software'
       description: "Se mantiene, sustituye y elimina software en funci\xF3n del riesgo."
       typical_evidence: "Gesti\xF3n de parches y versiones"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-03
       assessable: true
       depth: 2
@@ -735,6 +802,7 @@ objects:
       name: 'PR.PS-03: Ciclo de vida de hardware'
       description: "Se mantiene, sustituye y elimina hardware en funci\xF3n del riesgo."
       typical_evidence: Mantenimiento de infraestructura
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-04
       assessable: true
       depth: 2
@@ -744,6 +812,7 @@ objects:
       description: "Se generan registros y se ponen a disposici\xF3n para supervisi\xF3\
         n continua."
       typical_evidence: "Configuraci\xF3n de auditor\xEDa de logs"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-05
       assessable: true
       depth: 2
@@ -752,6 +821,7 @@ objects:
       name: 'PR.PS-05: Software no autorizado'
       description: "Se impide la instalaci\xF3n y ejecuci\xF3n de software no autorizado."
       typical_evidence: Herramientas de bloqueo de software
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
       assessable: true
       depth: 2
@@ -761,8 +831,9 @@ objects:
       description: "Se integran pr\xE1cticas seguras de desarrollo de software (DevSecOps)\
         \ en todo el ciclo."
       typical_evidence: "Gu\xEDas de desarrollo seguro y SAST/DAST"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:pr
       ref_id: PR.IR
@@ -777,6 +848,7 @@ objects:
       description: "Las redes y entornos est\xE1n protegidos contra acceso l\xF3gico\
         \ y uso no autorizado."
       typical_evidence: "Segmentaci\xF3n de red y firewalls"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
       assessable: true
       depth: 2
@@ -786,6 +858,7 @@ objects:
       description: "Los activos tecnol\xF3gicos est\xE1n protegidos de amenazas del\
         \ entorno f\xEDsico."
       typical_evidence: "Climatizaci\xF3n y control de incendios en CPD"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-03
       assessable: true
       depth: 2
@@ -795,6 +868,7 @@ objects:
       description: Se implementan mecanismos para lograr resiliencia en situaciones
         normales y adversas.
       typical_evidence: Redundancia y alta disponibilidad
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-04
       assessable: true
       depth: 2
@@ -804,14 +878,15 @@ objects:
       description: Se mantiene una capacidad de recursos adecuada para garantizar
         la disponibilidad.
       typical_evidence: "Gesti\xF3n de capacidad"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: DE
       name: Detectar (DE)
       description: "Identificaci\xF3n temprana de incidentes de seguridad"
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de
       ref_id: DE.CM
@@ -827,6 +902,7 @@ objects:
       description: Las redes y servicios de red se monitorean para detectar eventos
         adversos.
       typical_evidence: Monitoreo perimetral y IDS/IPS
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-02
       assessable: true
       depth: 2
@@ -835,6 +911,7 @@ objects:
       name: "DE.CM-02: Monitoreo f\xEDsico"
       description: "Se monitorea el entorno f\xEDsico para detectar eventos adversos."
       typical_evidence: CCTV y sensores de acceso
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-03
       assessable: true
       depth: 2
@@ -844,6 +921,7 @@ objects:
       description: "Se monitorea la actividad del personal y uso de tecnolog\xEDa\
         \ para detectar anomal\xEDas."
       typical_evidence: "Auditor\xEDa de usuarios"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-06
       assessable: true
       depth: 2
@@ -852,6 +930,7 @@ objects:
       name: 'DE.CM-06: Monitoreo de proveedores'
       description: Se monitorean actividades y servicios de proveedores externos.
       typical_evidence: "Supervisi\xF3n de servicios de terceros"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-09
       assessable: true
       depth: 2
@@ -860,8 +939,9 @@ objects:
       name: 'DE.CM-09: Monitoreo de hardware y software'
       description: "Se monitorean hardware, software, entornos de ejecuci\xF3n y datos."
       typical_evidence: SIEM y EDR
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:de
       ref_id: DE.AE
@@ -876,6 +956,7 @@ objects:
       description: Eventos potencialmente adversos se analizan para comprender actividades
         asociadas.
       typical_evidence: Triage de alertas
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-03
       assessable: true
       depth: 2
@@ -884,6 +965,7 @@ objects:
       name: "DE.AE-03: Correlaci\xF3n de fuentes"
       description: "Se correlaciona informaci\xF3n procedente de diversas fuentes."
       typical_evidence: "Reglas de correlaci\xF3n SIEM"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-04
       assessable: true
       depth: 2
@@ -892,6 +974,7 @@ objects:
       name: 'DE.AE-04: Impacto y alcance'
       description: Se comprende el impacto estimado y el alcance de los eventos adversos.
       typical_evidence: "An\xE1lisis de afectaci\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-06
       assessable: true
       depth: 2
@@ -901,6 +984,7 @@ objects:
       description: "La informaci\xF3n sobre eventos adversos se proporciona al personal\
         \ y herramientas."
       typical_evidence: "Alertas autom\xE1ticas"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-07
       assessable: true
       depth: 2
@@ -910,6 +994,7 @@ objects:
       description: "Inteligencia sobre ciberamenazas e informaci\xF3n contextual se\
         \ integran en el an\xE1lisis."
       typical_evidence: Feeds de amenazas integrados
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-08
       assessable: true
       depth: 2
@@ -919,15 +1004,16 @@ objects:
       description: Se declaran incidentes cuando eventos adversos cumplen criterios
         definidos.
       typical_evidence: "Procedimiento de declaraci\xF3n de incidentes"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: RS
       name: Responder (RS)
       description: "Acciones ante la detecci\xF3n de un evento de seguridad para reducir\
         \ impacto"
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
       ref_id: RS.MA
@@ -942,6 +1028,7 @@ objects:
       description: "Se ejecuta el plan de respuesta a incidentes en coordinaci\xF3\
         n con terceros."
       typical_evidence: Plan de respuesta a incidentes
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-02
       assessable: true
       depth: 2
@@ -950,6 +1037,7 @@ objects:
       name: "RS.MA-02: Clasificaci\xF3n de informes"
       description: Se clasifican y validan los informes de incidentes.
       typical_evidence: "Registro y validaci\xF3n de tickets"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-03
       assessable: true
       depth: 2
@@ -958,6 +1046,7 @@ objects:
       name: "RS.MA-03: Priorizaci\xF3n"
       description: "Se clasifican y priorizan los incidentes seg\xFAn severidad."
       typical_evidence: Matriz de severidad de incidentes
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-04
       assessable: true
       depth: 2
@@ -967,6 +1056,7 @@ objects:
       description: "Se escalan o elevan los incidentes seg\xFAn sea necesario (CERTuy,\
         \ Direcci\xF3n)."
       typical_evidence: Flujo de escalamiento
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-05
       assessable: true
       depth: 2
@@ -975,8 +1065,9 @@ objects:
       name: "RS.MA-05: Criterios de recuperaci\xF3n"
       description: "Se aplican criterios para iniciar la recuperaci\xF3n de incidentes."
       typical_evidence: "Criterios de paso a recuperaci\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
       ref_id: RS.AN
@@ -991,6 +1082,7 @@ objects:
       description: "Se realizan an\xE1lisis para determinar lo ocurrido y causa ra\xED\
         z."
       typical_evidence: Informes post-mortem
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-06
       assessable: true
       depth: 2
@@ -1000,6 +1092,7 @@ objects:
       description: "Se registran acciones de investigaci\xF3n preservando integridad\
         \ y procedencia."
       typical_evidence: Cadena de custodia de evidencias
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-07
       assessable: true
       depth: 2
@@ -1008,6 +1101,7 @@ objects:
       name: "RS.AN-07: Recopilaci\xF3n de datos y metadatos"
       description: Se recopilan datos del incidente preservando su integridad y procedencia.
       typical_evidence: "Recopilaci\xF3n forense"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-08
       assessable: true
       depth: 2
@@ -1016,8 +1110,9 @@ objects:
       name: "RS.AN-08: Estimaci\xF3n de magnitud"
       description: Se estima y valida la magnitud de un incidente.
       typical_evidence: "Evaluaci\xF3n de impacto del incidente"
+      implementation_groups: ['advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
       ref_id: RS.CO
@@ -1033,6 +1128,7 @@ objects:
       description: Se notifican incidentes a partes interesadas internas y externas
         (CERTuy, URCDP).
       typical_evidence: "Protocolo de comunicaci\xF3n y avisos legales"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co-03
       assessable: true
       depth: 2
@@ -1041,8 +1137,9 @@ objects:
       name: "RS.CO-03: Compartir informaci\xF3n"
       description: "La informaci\xF3n se comparte con partes interesadas designadas."
       typical_evidence: Canales seguros de intercambio
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rs
       ref_id: RS.MI
@@ -1056,6 +1153,7 @@ objects:
       name: "RS.MI-01: Contenci\xF3n"
       description: "Se contienen los incidentes para evitar propagaci\xF3n."
       typical_evidence: "Acciones de aislamiento y contenci\xF3n"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi-02
       assessable: true
       depth: 2
@@ -1064,14 +1162,15 @@ objects:
       name: "RS.MI-02: Erradicaci\xF3n"
       description: Se erradican los incidentes y amenazas asociadas.
       typical_evidence: "Remediaci\xF3n y limpieza"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc
-      assessable: true
+      assessable: false
       depth: 0
       ref_id: RC
       name: Recuperar (RC)
       description: Planes y actividades para restaurar procesos y servicios afectados
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc
       ref_id: RC.RP
@@ -1086,6 +1185,7 @@ objects:
       description: "La parte de recuperaci\xF3n del plan de respuesta se ejecuta al\
         \ iniciarse."
       typical_evidence: "Plan de recuperaci\xF3n ante desastres"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-02
       assessable: true
       depth: 2
@@ -1095,6 +1195,7 @@ objects:
       description: "Se seleccionan, delimitan, priorizan y llevan a cabo acciones\
         \ de recuperaci\xF3n."
       typical_evidence: "Orden de prelaci\xF3n de sistemas"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-03
       assessable: true
       depth: 2
@@ -1104,6 +1205,7 @@ objects:
       description: "Se verifica la integridad de copias de seguridad y activos de\
         \ restauraci\xF3n."
       typical_evidence: "Pruebas de restauraci\xF3n"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-04
       assessable: true
       depth: 2
@@ -1113,6 +1215,7 @@ objects:
       description: "Se tienen en cuenta funciones cr\xEDticas para establecer normas\
         \ post-incidente."
       typical_evidence: "Criterios de operaci\xF3n segura"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-05
       assessable: true
       depth: 2
@@ -1122,6 +1225,7 @@ objects:
       description: Se verifica integridad de activos restaurados y se confirma estado
         operativo normal.
       typical_evidence: "Validaci\xF3n operativa"
+      implementation_groups: ['basic', 'standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-06
       assessable: true
       depth: 2
@@ -1131,8 +1235,9 @@ objects:
       description: "Se declara fin de recuperaci\xF3n y se completa la documentaci\xF3\
         n."
       typical_evidence: Cierre de incidente y reporte final
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co
-      assessable: true
+      assessable: false
       depth: 1
       parent_urn: urn:intuitem:risk:req_node:uruguay_csf:rc
       ref_id: RC.CO
@@ -1148,6 +1253,7 @@ objects:
       description: "Las actividades de recuperaci\xF3n y progresos se comunican a\
         \ partes interesadas."
       typical_evidence: "Informes de avance de recuperaci\xF3n"
+      implementation_groups: ['standard', 'advanced']
     - urn: urn:intuitem:risk:req_node:uruguay_csf:rc.co-04
       assessable: true
       depth: 2
@@ -1157,3 +1263,19 @@ objects:
       description: "Actualizaciones p\xFAblicas sobre recuperaci\xF3n se comparten\
         \ usando m\xE9todos aprobados."
       typical_evidence: "Comunicaci\xF3n institucional autorizada"
+      implementation_groups: ['advanced']
+  implementation_groups:
+  - urn: urn:intuitem:risk:implementation_groups:uruguay_csf_profiles
+    ref_id: UY-CSF-PROFILES
+    name: Perfiles comunitarios MCU 5.0
+    description: Perfiles de implementación comunitarios del Marco de Ciberseguridad Uruguayo v5.0 (AGESIC)
+    items:
+    - ref_id: basic
+      name: Básico
+      description: Perfil Básico (requisitos mínimos fundamentales)
+    - ref_id: standard
+      name: Estándar
+      description: Perfil Estándar (requisitos intermedios de gestión y control)
+    - ref_id: advanced
+      name: Avanzado
+      description: Perfil Avanzado (cobertura integral y madurez elevada)
