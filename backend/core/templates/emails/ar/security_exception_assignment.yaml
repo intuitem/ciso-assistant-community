@@ -1,0 +1,24 @@
+subject: "CISO Assistant: تم إسنادك إلى '${exception_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى الاستثناء الأمني التالي:
+
+  - الاسم: ${exception_name}
+  - المعرّف المرجعي: ${exception_ref_id}
+  - الخطورة: ${exception_severity}
+  - الحالة: ${exception_status}
+  - تاريخ انتهاء الصلاحية: ${expiration_date}
+  - النطاق: ${folder_name}
+
+  الوصف:
+
+  ${exception_description}
+
+  الملاحظة:
+
+  ${exception_observation}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذا الاستثناء الأمني وإدارته: [عرض هذا الاستثناء الأمني](${exception_url})
+
+  شكرًا لك.

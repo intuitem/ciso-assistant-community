@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Formulir cepat '${response_name}' telah dibuka kembali"
+body: |
+  Halo,
+
+  Respons formulir cepat berikut dikembalikan kepada Anda untuk diubah:
+
+  - Respons: ${response_name}
+  - Formulir: ${quick_form_name}
+  - Catatan pereviu: ${observation}
+
+  Silakan masuk ke CISO Assistant untuk memperbarui jawaban Anda: [Buka formulir](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Terima kasih.

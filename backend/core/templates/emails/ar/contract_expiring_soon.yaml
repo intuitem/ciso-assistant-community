@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} عقد تنتهي صلاحيته خلال ${days_remaining} يوم"
+body: |
+  مرحبًا،
+
+  تنتهي صلاحية العقود التالية خلال ${days_remaining} يوم:
+
+  ${contract_list}
+
+  يُرجى مراجعة تجديدها ومدى امتثال المورّد: [فتح CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

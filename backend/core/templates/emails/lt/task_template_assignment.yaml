@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Jums priskirta užduotis '${task_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirta ši užduotis:
+
+  - Pavadinimas: ${task_name}
+  - Aprašymas: ${task_description}
+  - Nuorodos ID: ${task_ref_id}
+  - Užduoties data: ${task_date}
+  - Pasikartojanti: ${is_recurrent}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šią užduotį: [Eiti į CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Ačiū.

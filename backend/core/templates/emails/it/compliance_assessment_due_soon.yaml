@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audit in scadenza tra ${days_remaining} giorni"
+body: |
+  Salve,
+
+  Hai ${assessment_count} audit in scadenza tra ${days_remaining} giorni:
+
+  ${assessment_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e completare questi audit: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

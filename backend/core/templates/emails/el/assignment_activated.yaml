@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Η ανάθεσή σας στο '${assessment_name}' ξεκίνησε"
+body: |
+  Γεια σας,
+
+  Η ανάθεσή σας στον ακόλουθο έλεγχο ξεκίνησε και αναμένει τη συμβολή σας:
+
+  - Έλεγχος: ${assessment_name}
+  - Πλαίσιο αναφοράς: ${framework_name}
+  - Ημερομηνία λήξης: ${due_date}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να ξεκινήσετε την αξιολόγησή σας: [Μετάβαση στο CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Ευχαριστούμε.

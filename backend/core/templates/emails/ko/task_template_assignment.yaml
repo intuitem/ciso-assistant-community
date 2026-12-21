@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${task_name}'에 배정되었습니다"
+body: |
+  안녕하세요,
+
+  다음 작업에 배정되었습니다:
+
+  - 이름: ${task_name}
+  - 설명: ${task_description}
+  - 참조 ID: ${task_ref_id}
+  - 작업 날짜: ${task_date}
+  - 반복 여부: ${is_recurrent}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 이 작업을 확인하고 관리하세요: [CISO Assistant로 이동](${ciso_assistant_url}/task-templates/${task_id})
+
+  감사합니다.

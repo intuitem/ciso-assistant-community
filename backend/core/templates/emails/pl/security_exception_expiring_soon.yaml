@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Wyjątek bezpieczeństwa wygasa za ${days_remaining} dni"
+body: |
+  Dzień dobry,
+
+  Masz ${exception_count} wyjątki bezpieczeństwa wygasające za ${days_remaining} dni:
+
+  ${exception_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i zaktualizować te wyjątki bezpieczeństwa: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

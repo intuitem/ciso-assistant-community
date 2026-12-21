@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Eccezione di sicurezza scaduta da ${expired_since} giorni"
+body: |
+  Salve,
+
+  Hai ${exception_count} eccezioni di sicurezza scadute da ${expired_since} giorni:
+
+  ${exception_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e aggiornare queste eccezioni di sicurezza: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

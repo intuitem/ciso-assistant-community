@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Turvaeranding on aegunud ${expired_since} päeva eest"
+body: |
+  Tere!
+
+  Teil on ${exception_count} turvaerandit, mis on aegunud ${expired_since} päeva eest:
+
+  ${exception_list}
+
+  Nende turvaerandite läbivaatamiseks ja uuendamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

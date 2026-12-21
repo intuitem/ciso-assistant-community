@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} czynności przetwarzania z lukami w rejestrze RODO"
+body: |
+  Dzień dobry,
+
+  Następujące czynności przetwarzania, do których jesteś przypisany, mają luki w rejestrze czynności przetwarzania:
+
+  ${gap_list}
+
+  [Otwórz CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

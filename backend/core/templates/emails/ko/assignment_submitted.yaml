@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}'에 대한 담당 업무가 제출되었습니다"
+body: |
+  안녕하세요,
+
+  다음 감사에 대해 검토를 위한 담당 업무가 제출되었습니다:
+
+  - 감사: ${assessment_name}
+  - 제출자: ${actor_names}
+  - 평가된 요구사항 수: ${requirement_count}
+
+  CISO Assistant 포털에 로그인하여 제출 내용을 검토하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

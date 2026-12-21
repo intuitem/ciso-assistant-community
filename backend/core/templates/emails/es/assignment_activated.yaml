@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Su asignación en '${assessment_name}' ha comenzado"
+body: |
+  Hola,
+
+  Su asignación en la siguiente auditoría ha comenzado y está lista para su aportación:
+
+  - Auditoría: ${assessment_name}
+  - Marco: ${framework_name}
+  - Fecha límite: ${due_date}
+
+  Inicie sesión en su portal CISO Assistant para comenzar su evaluación: [Ir a CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Gracias.

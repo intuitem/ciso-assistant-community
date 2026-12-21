@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tidsfrist för valideringsbegäran om ${days} dagar"
+body: |
+  Hej,
+
+  Detta är en påminnelse om att ${validation_count} valideringsbegäran närmar sig sin tidsfrist om ${days} dagar:
+
+  ${validation_list}
+
+  Granska och vidta åtgärder före tidsfristen: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Ваше завдання щодо «${assessment_name}» розпочато"
+body: |
+  Вітаємо,
+
+  Ваше завдання щодо наведеного нижче аудиту розпочато і готове до заповнення:
+
+  - Аудит: ${assessment_name}
+  - Фреймворк: ${framework_name}
+  - Крайній термін: ${due_date}
+
+  Будь ласка, увійдіть до порталу CISO Assistant, щоб розпочати оцінювання: [Перейти до CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Дякуємо.

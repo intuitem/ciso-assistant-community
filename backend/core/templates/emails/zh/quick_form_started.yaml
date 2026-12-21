@@ -1,0 +1,13 @@
+subject: "CISO Assistant：快速表单“${response_name}”等待您的填写"
+body: |
+  您好，
+
+  您已被选为以下快速表单的答复人：
+
+  - 回复：${response_name}
+  - 表单：${quick_form_name}
+  - 截止日期：${due_date}
+
+  请登录 CISO Assistant 填写：[打开表单](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  谢谢。

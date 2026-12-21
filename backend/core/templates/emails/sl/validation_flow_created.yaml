@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Nova zahteva za validacijo čaka na vašo odobritev"
+body: |
+  Pozdravljeni,
+
+  Dodeljena vam je bila nova zahteva za validacijo v odobritev:
+
+  - Referenca: ${validation_ref_id}
+  - Prosilec: ${requester_name}
+  - Rok validacije: ${validation_deadline}
+  - Domena: ${folder_name}
+
+  Pregledajte to zahtevo za validacijo in ukrepajte: [Ogled poteka validacije](${validation_url})
+
+  Hvala.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${scenario_name}'에 배정되었습니다"
+body: |
+  안녕하세요,
+
+  다음 위험 시나리오에 배정되었습니다:
+
+  - 이름: ${scenario_name}
+  - 설명: ${scenario_description}
+  - 참조 ID: ${scenario_ref_id}
+  - 위험 평가: ${risk_assessment_name}
+  - 처리: ${scenario_treatment}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 이 위험 시나리오를 확인하고 관리하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

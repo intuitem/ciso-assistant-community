@@ -1,0 +1,14 @@
+subject: "CISO Assistant：验证“${validation_ref_id}”已${new_status}"
+body: |
+  您好，
+
+  验证请求“${validation_ref_id}”已更新：
+
+  - 新状态：${new_status}
+  - 更新人：${actor_name}
+  - 域：${folder_name}
+  - 备注：${event_notes}
+
+  查看验证请求：[查看验证流程](${validation_url})
+
+  谢谢。

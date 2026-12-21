@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Τεκμήρια ληγμένα εδώ και ${expired_since} ημέρες"
+body: |
+  Γεια σας,
+
+  Έχετε ${evidence_count} τεκμήρια ληγμένα εδώ και ${expired_since} ημέρες:
+
+  ${evidence_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ενημερώσετε αυτά τα τεκμήρια: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: تم إسناده إليك: ${object_type} '${object_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى العنصر التالي:
+
+  - النوع: ${object_type}
+  - الاسم: ${object_name}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرضه: [عرض هذا العنصر](${object_url})
+
+  شكرًا لك.

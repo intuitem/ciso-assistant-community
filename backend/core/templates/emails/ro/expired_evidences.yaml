@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dovezi expirate de ${expired_since} zile"
+body: |
+  Bună ziua,
+
+  Aveți ${evidence_count} dovezi expirate de ${expired_since} zile:
+
+  ${evidence_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și actualiza aceste dovezi: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

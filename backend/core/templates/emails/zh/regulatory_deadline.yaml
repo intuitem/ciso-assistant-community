@@ -1,0 +1,11 @@
+subject: "CISO Assistant：${deadline_count} 个监管通知截止日期"
+body: |
+  您好，
+
+  以下监管通知截止日期需要您关注：
+
+  ${deadline_list}
+
+  向监管机构发送通知后，请在相应事件或数据泄露记录中登记发送日期：[打开 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

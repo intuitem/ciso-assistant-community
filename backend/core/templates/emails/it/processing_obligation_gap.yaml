@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} attività di trattamento con lacune nel registro GDPR"
+body: |
+  Salve,
+
+  Le seguenti attività di trattamento a te assegnate presentano lacune nel registro delle attività di trattamento:
+
+  ${gap_list}
+
+  [Apri CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

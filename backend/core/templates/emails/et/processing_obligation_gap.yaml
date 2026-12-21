@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} töötlemistoimingut GDPR registri puudustega"
+body: |
+  Tere!
+
+  Järgmistel töötlemistoimingutel, millele olete määratud, on töötlemistoimingute registris puudusi:
+
+  ${gap_list}
+
+  [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

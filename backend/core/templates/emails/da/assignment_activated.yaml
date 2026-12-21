@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Din opgave i '${assessment_name}' er startet"
+body: |
+  Hej,
+
+  Din opgave i følgende audit er startet og afventer dit input:
+
+  - Audit: ${assessment_name}
+  - Rammeværk: ${framework_name}
+  - Forfaldsdato: ${due_date}
+
+  Log ind på din CISO Assistant-portal for at påbegynde din vurdering: [Gå til CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Tak.

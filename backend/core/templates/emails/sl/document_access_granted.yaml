@@ -1,0 +1,11 @@
+subject: "${portal_name}: vaš dostop do dokumentov"
+body: |
+  Pozdravljeni,
+
+  Tukaj so dokumenti, ki ste jih zahtevali na ${portal_name}:
+
+  ${document_links}
+
+  Te povezave so osebne in veljajo do ${expiry_date}.
+
+  Če te zahteve niste podali vi, lahko to e-poštno sporočilo prezrete.

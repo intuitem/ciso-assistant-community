@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontrol kedaluwarsa dalam ${days_remaining} hari"
+body: |
+  Halo,
+
+  Anda memiliki ${control_count} kontrol yang akan kedaluwarsa dalam ${days_remaining} hari:
+
+  ${control_list}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk meninjau dan menyelesaikan kontrol ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

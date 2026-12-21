@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Controle expirando em ${days_remaining} dia(s)"
+body: |
+  Olá,
+
+  Você tem ${control_count} controle(s) expirando em ${days_remaining} dia(s):
+
+  ${control_list}
+
+  Faça login no seu portal CISO Assistant para revisar e concluir estes controles: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

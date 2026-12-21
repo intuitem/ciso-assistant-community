@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Ti è stato assegnato '${assessment_name}'"
+body: |
+  Salve,
+
+  Sei stato assegnato come autore al seguente audit:
+
+  - Nome: ${assessment_name}
+  - Descrizione: ${assessment_description}
+  - Framework: ${framework_name}
+  - Stato: ${assessment_status}
+  - Data di scadenza: ${assessment_due_date}
+  - Dominio: ${folder_name}
+
+  Accedi al tuo portale CISO Assistant per visualizzare e gestire questo audit: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

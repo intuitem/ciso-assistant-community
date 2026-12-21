@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Įrodymas '${evidence_name}': ${decision}"
+body: |
+  Sveiki,
+
+  Jūsų atsakomybei priskirtas įrodymas buvo peržiūrėtas:
+
+  - Pavadinimas: ${evidence_name}
+  - Būsena: ${decision}
+  - Peržiūrėjo: ${actor_name}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad jį peržiūrėtumėte: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

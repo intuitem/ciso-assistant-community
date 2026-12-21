@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Teid on määratud turvaerandile '${exception_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele turvaerandile:
+
+  - Nimi: ${exception_name}
+  - Viite ID: ${exception_ref_id}
+  - Tõsidus: ${exception_severity}
+  - Olek: ${exception_status}
+  - Aegumiskuupäev: ${expiration_date}
+  - Domeen: ${folder_name}
+
+  Kirjeldus:
+
+  ${exception_description}
+
+  Tähelepanek:
+
+  ${exception_observation}
+
+  Selle turvaerandi vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Vaata seda turvaerandit](${exception_url})
+
+  Täname!

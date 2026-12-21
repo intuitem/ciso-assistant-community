@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Byl vám přidělen '${scenario_name}'"
+body: |
+  Dobrý den,
+
+  Byl vám přidělen následující rizikový scénář:
+
+  - Název: ${scenario_name}
+  - Popis: ${scenario_description}
+  - Referenční ID: ${scenario_ref_id}
+  - Hodnocení rizik: ${risk_assessment_name}
+  - Ošetření: ${scenario_treatment}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde můžete tento rizikový scénář zobrazit a spravovat: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokazilo '${evidence_name}': ${decision}"
+body: |
+  Pozdravljeni,
+
+  Dokazilo, katerega lastnik ste, je bilo pregledano:
+
+  - Ime: ${evidence_name}
+  - Status: ${decision}
+  - Pregledal(a): ${actor_name}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

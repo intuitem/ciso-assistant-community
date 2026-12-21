@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Термін дії договорів (${contract_count}) спливає через ${days_remaining} дн."
+body: |
+  Вітаємо,
+
+  Термін дії наведених нижче договорів спливає через ${days_remaining} дн.:
+
+  ${contract_list}
+
+  Будь ласка, перегляньте умови їх поновлення та відповідність постачальника вимогам: [Відкрити CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

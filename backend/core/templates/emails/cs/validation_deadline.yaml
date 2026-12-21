@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Termín žádosti o validaci za ${days} dní"
+body: |
+  Dobrý den,
+
+  Připomínáme, že termín následujících žádostí o validaci (celkem: ${validation_count}) se blíží, zbývá ${days} dní:
+
+  ${validation_list}
+
+  Zkontrolujte je prosím a proveďte potřebné kroky před termínem: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

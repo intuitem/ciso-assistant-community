@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dokazi istekli prije ${expired_since} dana"
+body: |
+  Pozdrav,
+
+  Broj dokaza koji su istekli prije ${expired_since} dana: ${evidence_count}
+
+  ${evidence_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i ažurirali ove dokaze: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokumentation '${evidence_name}': ${decision}"
+body: |
+  Hej,
+
+  En dokumentation, du ejer, er blevet gennemgået:
+
+  - Navn: ${evidence_name}
+  - Status: ${decision}
+  - Gennemgået af: ${actor_name}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at se den: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

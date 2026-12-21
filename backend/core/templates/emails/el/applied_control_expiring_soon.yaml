@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Μέτρα ελέγχου λήγουν σε ${days_remaining} ημέρες"
+body: |
+  Γεια σας,
+
+  Έχετε ${control_count} μέτρα ελέγχου που λήγουν σε ${days_remaining} ημέρες:
+
+  ${control_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ολοκληρώσετε αυτά τα μέτρα ελέγχου: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

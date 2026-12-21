@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Atribuit dvs.: ${object_type} '${object_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) pentru următorul element:
+
+  - Tip: ${object_type}
+  - Nume: ${object_name}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a-l vizualiza: [Vizualizați acest element](${object_url})
+
+  Vă mulțumim.

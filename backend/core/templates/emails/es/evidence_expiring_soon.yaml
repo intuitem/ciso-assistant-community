@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Evidencia que vence en ${days_remaining} días"
+body: |
+  Hola,
+
+  Tiene ${evidence_count} evidencias que vencen en ${days_remaining} días:
+
+  ${evidence_list}
+
+  Inicie sesión en su portal CISO Assistant para revisar y actualizar estas evidencias: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

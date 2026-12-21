@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Швидку форму «${response_name}» знову відкрито"
+body: |
+  Вітаємо,
+
+  Таку відповідь на швидку форму повернено вам для внесення змін:
+
+  - Відповідь: ${response_name}
+  - Форма: ${quick_form_name}
+  - Примітка рецензента: ${observation}
+
+  Будь ласка, увійдіть до CISO Assistant, щоб оновити свої відповіді: [Відкрити форму](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Дякуємо.

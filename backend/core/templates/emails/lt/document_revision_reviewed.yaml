@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dokumentas '${document_name}' (versija ${version_number}): ${decision}"
+body: |
+  Sveiki,
+
+  Jūsų parengtos versijos būsena pasikeitė:
+
+  - Dokumentas: ${document_name}
+  - Versija: ${version_number}
+  - Būsena: ${decision}
+  - Pakeitė: ${actor_name}
+  - Recenzento komentarai: ${reviewer_comments}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad ją peržiūrėtumėte: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

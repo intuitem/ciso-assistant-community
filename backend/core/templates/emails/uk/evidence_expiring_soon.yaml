@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Термін дії доказів спливає через ${days_remaining} дн."
+body: |
+  Вітаємо,
+
+  Кількість доказів, термін дії яких спливає через ${days_remaining} дн.: ${evidence_count}
+
+  ${evidence_list}
+
+  Будь ласка, увійдіть до порталу CISO Assistant, щоб переглянути та оновити ці докази: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

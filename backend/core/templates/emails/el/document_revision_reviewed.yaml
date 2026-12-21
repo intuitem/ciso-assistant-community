@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Έγγραφο '${document_name}' (έκδοση ${version_number}): ${decision}"
+body: |
+  Γεια σας,
+
+  Μια αναθεώρηση που συντάξατε έχει νέα κατάσταση:
+
+  - Έγγραφο: ${document_name}
+  - Έκδοση: ${version_number}
+  - Κατάσταση: ${decision}
+  - Από: ${actor_name}
+  - Σχόλια αξιολογητή: ${reviewer_comments}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να την δείτε: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

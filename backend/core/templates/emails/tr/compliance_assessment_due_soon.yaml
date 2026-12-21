@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining} gün içinde teslim edilmesi gereken denetimler"
+body: |
+  Merhaba,
+
+  ${days_remaining} gün içinde son tarihi gelecek ${assessment_count} denetiminiz var:
+
+  ${assessment_list}
+
+  Bu denetimleri incelemek ve tamamlamak için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

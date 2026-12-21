@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Bezpečnostná výnimka vyprší o ${days_remaining} dní"
+body: |
+  Dobrý deň,
+
+  Počet bezpečnostných výnimiek, ktorým o ${days_remaining} dní vyprší platnosť: ${exception_count}
+
+  ${exception_list}
+
+  Prihláste sa do portálu CISO Assistant, skontrolujte tieto bezpečnostné výnimky a aktualizujte ich: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

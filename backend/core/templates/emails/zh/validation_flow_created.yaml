@@ -1,0 +1,14 @@
+subject: "CISO Assistant：新的验证请求需要您的批准"
+body: |
+  您好，
+
+  一项新的验证请求已分配给您，等待您的批准：
+
+  - 参考：${validation_ref_id}
+  - 请求人：${requester_name}
+  - 验证截止日期：${validation_deadline}
+  - 域：${folder_name}
+
+  请审核并处理此验证请求：[查看验证流程](${validation_url})
+
+  谢谢。

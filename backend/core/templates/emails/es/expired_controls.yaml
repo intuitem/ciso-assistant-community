@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Tiene ${control_count} controles vencidos"
+body: |
+  Hola,
+
+  Los siguientes controles han vencido:
+
+  ${control_list}
+
+  Este recordatorio se detendrá una vez que el control se marque como activo o actualice la ETA.
+  Inicie sesión en su portal CISO Assistant y consulte la sección 'mis asignaciones' para acceder directamente a sus controles: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

@@ -1,0 +1,23 @@
+subject: "Dobro došli u CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Dobro došli u CISO Assistant!
+
+  **Vaša sveobuhvatna GRC platforma**
+
+  Odobren vam je pristup CISO Assistantu. Za početak upotrijebite poveznicu u nastavku kako biste postavili svoju lozinku:
+
+  [Postavi moju lozinku](${set_password_url})
+
+  Ako imate problema s poveznicom, kopirajte i zalijepite sljedeći URL u svoj preglednik:
+  ${set_password_url}
+
+  Ova se poveznica može upotrijebiti samo jednom. Ako je istekla, idite na [svoju instancu](${ciso_assistant_url}) i zatražite poništavanje lozinke.
+
+  Ako vi ili vaša organizacija niste uputili ovaj zahtjev, slobodno zanemarite ovu poruku.
+
+  Saznajte više o CISO Assistantu [ovdje](https://intuitem.com/).
+
+  S poštovanjem,
+  Tim CISO Assistant

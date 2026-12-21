@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Anda memiliki ${control_count} kontrol yang telah kedaluwarsa"
+body: |
+  Halo,
+
+  Kontrol berikut telah kedaluwarsa:
+
+  ${control_list}
+
+  Pengingat ini akan berhenti setelah kontrol ditandai sebagai aktif atau Anda memperbarui ETA.
+  Masuk ke portal CISO Assistant Anda dan buka bagian 'tugas saya' untuk langsung menuju kontrol Anda: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

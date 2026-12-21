@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Bevis '${evidence_name}': ${decision}"
+body: |
+  Hej,
+
+  Ett bevis som du äger har granskats:
+
+  - Namn: ${evidence_name}
+  - Status: ${decision}
+  - Granskat av: ${actor_name}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att visa det: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

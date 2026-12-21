@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Evidenza in scadenza tra ${days_remaining} giorni"
+body: |
+  Salve,
+
+  Hai ${evidence_count} evidenze in scadenza tra ${days_remaining} giorni:
+
+  ${evidence_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e aggiornare queste evidenze: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

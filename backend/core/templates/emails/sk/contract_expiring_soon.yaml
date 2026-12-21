@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet zmlúv, ktorým o ${days_remaining} dní vyprší platnosť: ${contract_count}"
+body: |
+  Dobrý deň,
+
+  Platnosť nasledujúcich zmlúv vyprší o ${days_remaining} dní:
+
+  ${contract_list}
+
+  Skontrolujte ich obnovenie a súlad dodávateľa: [Otvoriť CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

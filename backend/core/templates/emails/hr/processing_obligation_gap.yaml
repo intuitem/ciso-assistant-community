@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Aktivnosti obrade s nedostacima u evidenciji prema GDPR-u: ${processing_count}"
+body: |
+  Pozdrav,
+
+  Sljedeće aktivnosti obrade koje su vam dodijeljene imaju nedostatke u evidenciji aktivnosti obrade:
+
+  ${gap_list}
+
+  [Otvori CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Formulir cepat '${response_name}' telah diajukan"
+body: |
+  Halo,
+
+  Respons formulir cepat yang Anda tinjau telah diajukan:
+
+  - Respons: ${response_name}
+  - Formulir: ${quick_form_name}
+
+  Silakan masuk ke CISO Assistant untuk meninjaunya: [Buka respons](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Terima kasih.

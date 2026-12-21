@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du har lagts till som granskare av '${assessment_name}'"
+body: |
+  Hej,
+
+  Du har lagts till som granskare av följande revision:
+
+  - Namn: ${assessment_name}
+  - Beskrivning: ${assessment_description}
+  - Ramverk: ${framework_name}
+  - Status: ${assessment_status}
+  - Förfallodatum: ${assessment_due_date}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att granska denna revision: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

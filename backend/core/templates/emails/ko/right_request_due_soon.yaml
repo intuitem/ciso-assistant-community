@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining}일 후 기한인 정보주체 요청 ${request_count}건"
+body: |
+  안녕하세요,
+
+  다음 정보주체 요청의 기한이 ${days_remaining}일 후입니다:
+
+  ${request_list}
+
+  GDPR 제12조 제3항에 따라 접수 후 1개월 이내에 답변해야 합니다. [CISO Assistant 열기](${ciso_assistant_url})
+
+  감사합니다.

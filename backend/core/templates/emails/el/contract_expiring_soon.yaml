@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} συμβάσεις λήγουν σε ${days_remaining} ημέρες"
+body: |
+  Γεια σας,
+
+  Οι ακόλουθες συμβάσεις λήγουν σε ${days_remaining} ημέρες:
+
+  ${contract_list}
+
+  Εξετάστε την ανανέωσή τους και τη συμμόρφωση του προμηθευτή: [Άνοιγμα του CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

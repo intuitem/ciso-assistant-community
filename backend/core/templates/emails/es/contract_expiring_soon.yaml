@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} contratos que vencen en ${days_remaining} días"
+body: |
+  Hola,
+
+  Los siguientes contratos vencen en ${days_remaining} días:
+
+  ${contract_list}
+
+  Revise su renovación y el cumplimiento del proveedor: [Abrir CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

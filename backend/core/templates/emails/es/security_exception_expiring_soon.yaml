@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Excepción de seguridad que vence en ${days_remaining} días"
+body: |
+  Hola,
+
+  Tiene ${exception_count} excepciones de seguridad que vencen en ${days_remaining} días:
+
+  ${exception_list}
+
+  Inicie sesión en su portal CISO Assistant para revisar y actualizar estas excepciones de seguridad: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Lisatud ülevaatajaks: ${object_type} '${object_name}'"
+body: |
+  Tere!
+
+  Teid on lisatud järgmise objekti ülevaatajaks:
+
+  - Tüüp: ${object_type}
+  - Nimi: ${object_name}
+  - Domeen: ${folder_name}
+
+  Selle ülevaatamiseks logige sisse oma CISO Assistanti portaali: [Vaata see objekt üle](${object_url})
+
+  Täname!

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audito terminas po ${days_remaining} d."
+body: |
+  Sveiki,
+
+  Auditų, kurių terminas baigiasi po ${days_remaining} d., skaičius: ${assessment_count}:
+
+  ${assessment_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir užbaigtumėte šiuos auditus: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ضابط ينتهي خلال ${days_remaining} يوم"
+body: |
+  مرحبًا،
+
+  لديك ${control_count} ضابط تنتهي صلاحيته خلال ${days_remaining} يوم:
+
+  ${control_list}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة هذه الضوابط وإكمالها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

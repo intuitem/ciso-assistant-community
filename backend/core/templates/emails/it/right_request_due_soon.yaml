@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${request_count} richieste degli interessati in scadenza tra ${days_remaining} giorni"
+body: |
+  Salve,
+
+  Le seguenti richieste degli interessati scadono tra ${days_remaining} giorni:
+
+  ${request_list}
+
+  L'art. 12(3) del GDPR richiede una risposta entro un mese dal ricevimento. [Apri CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

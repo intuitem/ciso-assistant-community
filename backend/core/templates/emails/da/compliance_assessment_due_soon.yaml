@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audit forfalder om ${days_remaining} dage"
+body: |
+  Hej,
+
+  Du har ${assessment_count} audits, der forfalder om ${days_remaining} dage:
+
+  ${assessment_list}
+
+  Log ind på din CISO Assistant-portal for at gennemgå og fuldføre disse audits: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

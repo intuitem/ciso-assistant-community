@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontrolės priemonių galiojimas baigiasi po ${days_remaining} d."
+body: |
+  Sveiki,
+
+  Kontrolės priemonių, kurių galiojimas baigiasi po ${days_remaining} d., skaičius: ${control_count}:
+
+  ${control_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir užbaigtumėte šias kontrolės priemones: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

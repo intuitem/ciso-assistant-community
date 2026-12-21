@@ -1,0 +1,14 @@
+subject: "CISO Assistant: La convalida '${validation_ref_id}' è stata ${new_status}"
+body: |
+  Salve,
+
+  La richiesta di convalida '${validation_ref_id}' è stata aggiornata:
+
+  - Nuovo stato: ${new_status}
+  - Aggiornato da: ${actor_name}
+  - Dominio: ${folder_name}
+  - Note: ${event_notes}
+
+  Visualizza la richiesta di convalida: [Visualizza il flusso di convalida](${validation_url})
+
+  Grazie.

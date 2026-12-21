@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Dodijeljen vam je upitnik"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Vaša sveobuhvatna GRC platforma**
+
+  Pozdrav,
+
+  Dodijeljen vam je upitnik. Kliknite u nastavku za nastavak:
+
+  [Idi na upitnik](${questionnaire_url})
+
+  Ako imate problema s poveznicom, kopirajte i zalijepite sljedeći URL u svoj preglednik:
+  ${questionnaire_url}
+
+  S poštovanjem,
+  Tim CISO Assistant

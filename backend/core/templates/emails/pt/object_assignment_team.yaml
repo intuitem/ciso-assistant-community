@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Designado para a equipe ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Olá,
+
+  Sua equipe foi designada para o seguinte item:
+
+  - Tipo: ${object_type}
+  - Nome: ${object_name}
+  - Domínio: ${folder_name}
+  - Equipe designada: ${team_name}
+
+  Acesse seu portal CISO Assistant para visualizá-lo: [Ver este item](${object_url})
+
+  Obrigado.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} terminy powiadomień regulacyjnych"
+body: |
+  Dzień dobry,
+
+  Następujące terminy powiadomień regulacyjnych wymagają Twojej uwagi:
+
+  ${deadline_list}
+
+  Po wysłaniu powiadomienia do organu zapisz jego datę przy incydencie lub naruszeniu ochrony danych: [Otwórz CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

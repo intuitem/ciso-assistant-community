@@ -1,0 +1,13 @@
+subject: "CISO Assistant：您在“${assessment_name}”上的任务：${decision}"
+body: |
+  您好，
+
+  您在以下审计上的任务已被审核：
+
+  - 审计：${assessment_name}
+  - 决定：${decision}
+  ${reviewer_observation}
+
+  请登录您的 CISO Assistant 门户了解详情：[前往 CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  谢谢。

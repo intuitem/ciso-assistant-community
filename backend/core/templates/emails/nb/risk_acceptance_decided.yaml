@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Risikoaksept «${acceptance_name}»: ${decision}"
+body: |
+  Hei,
+
+  En risikoaksept som dekker risikoscenarier du eier har fått ny tilstand:
+
+  - Navn: ${acceptance_name}
+  - Tilstand: ${decision}
+  - Besluttet av: ${actor_name}
+  - Begrunnelse: ${justification}
+  - Risikoscenarier: ${risk_scenarios}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å se den: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

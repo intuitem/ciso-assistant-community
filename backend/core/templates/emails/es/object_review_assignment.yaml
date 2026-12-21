@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Añadido como revisor: ${object_type} '${object_name}'"
+body: |
+  Hola,
+
+  Se le ha añadido como revisor del siguiente elemento:
+
+  - Tipo: ${object_type}
+  - Nombre: ${object_name}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para revisarlo: [Revisar este elemento](${object_url})
+
+  Gracias.

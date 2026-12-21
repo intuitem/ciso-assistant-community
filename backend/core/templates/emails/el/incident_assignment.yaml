@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${incident_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί το ακόλουθο περιστατικό:
+
+  - Όνομα: ${incident_name}
+  - Αναγνωριστικό αναφοράς: ${incident_ref_id}
+  - Σοβαρότητα: ${incident_severity}
+  - Κατάσταση: ${incident_status}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτό το περιστατικό: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Dodijeljena vam je sigurnosna iznimka '${exception_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljena vam je sljedeća sigurnosna iznimka:
+
+  - Naziv: ${exception_name}
+  - Referentni ID: ${exception_ref_id}
+  - Ozbiljnost: ${exception_severity}
+  - Status: ${exception_status}
+  - Datum isteka: ${expiration_date}
+  - Domena: ${folder_name}
+
+  Opis:
+
+  ${exception_description}
+
+  Napomena:
+
+  ${exception_observation}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovom sigurnosnom iznimkom: [Pogledaj ovu sigurnosnu iznimku](${exception_url})
+
+  Hvala.

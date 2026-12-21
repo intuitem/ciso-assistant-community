@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Acceptarea riscului '${acceptance_name}' așteaptă decizia dvs."
+body: |
+  Bună ziua,
+
+  ${actor_name} a trimis spre aprobarea dvs. următoarea acceptare a riscului:
+
+  - Nume: ${acceptance_name}
+  - Scenarii de risc: ${risk_scenarios}
+  - Data expirării: ${expiry_date}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a o accepta sau respinge: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Rychlý formulář '${response_name}' byl odeslán"
+body: |
+  Dobrý den,
+
+  Byla odeslána odpověď na rychlý formulář, který kontrolujete:
+
+  - Odpověď: ${response_name}
+  - Formulář: ${quick_form_name}
+
+  Přihlaste se prosím do CISO Assistant a odpověď zkontrolujte: [Otevřít odpověď](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Děkujeme.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokaz '${evidence_name}': ${decision}"
+body: |
+  Pozdrav,
+
+  Dokaz kojem ste vlasnik je pregledan:
+
+  - Naziv: ${evidence_name}
+  - Status: ${decision}
+  - Pregledao/la: ${actor_name}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste ga pregledali: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

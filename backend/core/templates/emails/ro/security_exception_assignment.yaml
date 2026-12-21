@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Ați fost desemnat(ă) pentru '${exception_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) pentru următoarea excepție de securitate:
+
+  - Nume: ${exception_name}
+  - ID de referință: ${exception_ref_id}
+  - Gravitate: ${exception_severity}
+  - Stare: ${exception_status}
+  - Data expirării: ${expiration_date}
+  - Domeniu: ${folder_name}
+
+  Descriere:
+
+  ${exception_description}
+
+  Observație:
+
+  ${exception_observation}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza și gestiona această excepție de securitate: [Vizualizați această excepție de securitate](${exception_url})
+
+  Vă mulțumim.

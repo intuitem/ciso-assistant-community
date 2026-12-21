@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Broj isteklih kontrola: ${control_count}"
+body: |
+  Pozdrav,
+
+  Sljedeće kontrole su istekle:
+
+  ${control_list}
+
+  Ovaj podsjetnik prestat će kada kontrola bude označena kao aktivna ili kada ažurirate procijenjeni rok.
+  Prijavite se na svoj CISO Assistant portal i otvorite odjeljak 'moji zadaci' kako biste izravno došli do svojih kontrola: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Środek kontroli wygasa za ${days_remaining} dni"
+body: |
+  Dzień dobry,
+
+  Masz ${control_count} środki kontroli wygasające za ${days_remaining} dni:
+
+  ${control_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i uzupełnić te środki kontroli: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

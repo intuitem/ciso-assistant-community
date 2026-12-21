@@ -1,0 +1,12 @@
+subject: "CISO Assistant：快速表单“${response_name}”已提交"
+body: |
+  您好，
+
+  您负责审核的一份快速表单回复已提交：
+
+  - 回复：${response_name}
+  - 表单：${quick_form_name}
+
+  请登录 CISO Assistant 进行审核：[打开回复](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  谢谢。

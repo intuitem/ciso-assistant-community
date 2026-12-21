@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Assegnato al team ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Salve,
+
+  Il tuo team è stato assegnato al seguente elemento:
+
+  - Tipo: ${object_type}
+  - Nome: ${object_name}
+  - Dominio: ${folder_name}
+  - Team assegnato: ${team_name}
+
+  Accedi al tuo portale CISO Assistant per visualizzarlo: [Visualizza questo elemento](${object_url})
+
+  Grazie.

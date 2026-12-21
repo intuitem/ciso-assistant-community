@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Tõend '${evidence_name}': ${decision}"
+body: |
+  Tere!
+
+  Teie vastutusel olev tõend on üle vaadatud:
+
+  - Nimi: ${evidence_name}
+  - Olek: ${decision}
+  - Ülevaataja: ${actor_name}
+  - Domeen: ${folder_name}
+
+  Selle vaatamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

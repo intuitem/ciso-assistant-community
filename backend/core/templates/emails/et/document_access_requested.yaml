@@ -1,0 +1,11 @@
+subject: "CISO Assistant: portaalis '${portal_name}' ootavad ligipääsutaotlused"
+body: |
+  Tere!
+
+  Usalduskeskuse '${portal_name}' külastaja taotles dokumenti, mis vajab teie kinnitust.
+
+  Taotluse kinnitamiseks või tagasilükkamiseks logige sisse CISO Assistanti: [Ava ligipääsutaotlused](${ciso_assistant_url}/portal-editor/requests)
+
+  Selle usalduskeskuse kohta saate päevas kuni ühe kirja.
+
+  Täname!

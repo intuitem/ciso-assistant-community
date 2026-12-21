@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Pasibaigusio galiojimo kontrolės priemonių: ${control_count}"
+body: |
+  Sveiki,
+
+  Šių kontrolės priemonių galiojimas pasibaigė:
+
+  ${control_list}
+
+  Šis priminimas nustos siunčiamas, kai kontrolės priemonė bus pažymėta kaip aktyvi arba kai atnaujinsite numatomą datą.
+  Prisijunkite prie savo CISO Assistant portalo ir skiltyje „Mano užduotys“ pasiekite savo kontrolės priemones: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

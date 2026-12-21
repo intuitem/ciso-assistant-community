@@ -1,0 +1,17 @@
+subject: "CISO Assistant: تم إسنادك إلى '${control_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى الضابط التالي:
+
+  - الاسم: ${control_name}
+  - الوصف: ${control_description}
+  - المعرّف المرجعي: ${control_ref_id}
+  - الحالة: ${control_status}
+  - الأولوية: ${control_priority}
+  - الموعد المتوقع: ${control_eta}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذا الضابط وإدارته: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: مهمة مستحقة خلال ${days_remaining} يوم"
+body: |
+  مرحبًا،
+
+  لديك ${task_count} مهمة مستحقة خلال ${days_remaining} يوم:
+
+  ${task_list}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة هذه المهام وإكمالها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

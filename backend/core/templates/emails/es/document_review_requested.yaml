@@ -1,0 +1,14 @@
+subject: "CISO Assistant: El documento '${document_name}' espera su revisión"
+body: |
+  Hola,
+
+  ${actor_name} ha enviado una revisión del siguiente documento para su revisión:
+
+  - Documento: ${document_name}
+  - Versión: ${version_number}
+  - Resumen de cambios: ${change_summary}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para aprobarlo o solicitar cambios: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

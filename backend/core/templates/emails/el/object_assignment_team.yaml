@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Ανάθεση στην ομάδα ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Γεια σας,
+
+  Η ομάδα σας έχει οριστεί υπεύθυνη για το ακόλουθο στοιχείο:
+
+  - Τύπος: ${object_type}
+  - Όνομα: ${object_name}
+  - Τομέας: ${folder_name}
+  - Ομάδα υπεύθυνη: ${team_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να το δείτε: [Προβολή αυτού του στοιχείου](${object_url})
+
+  Ευχαριστούμε.

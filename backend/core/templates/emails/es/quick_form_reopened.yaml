@@ -1,0 +1,13 @@
+subject: "CISO Assistant: El formulario rápido '${response_name}' se ha reabierto"
+body: |
+  Hola,
+
+  La siguiente respuesta de formulario rápido se le ha devuelto para realizar cambios:
+
+  - Respuesta: ${response_name}
+  - Formulario: ${quick_form_name}
+  - Nota del revisor: ${observation}
+
+  Inicie sesión en CISO Assistant para actualizar sus respuestas: [Abrir el formulario](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Gracias.

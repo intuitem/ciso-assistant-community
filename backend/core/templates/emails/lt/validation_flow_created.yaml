@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Nauja patvirtinimo užklausa laukia jūsų sprendimo"
+body: |
+  Sveiki,
+
+  Jums patvirtinti priskirta nauja patvirtinimo užklausa:
+
+  - Nuoroda: ${validation_ref_id}
+  - Prašytojas: ${requester_name}
+  - Patvirtinimo terminas: ${validation_deadline}
+  - Domenas: ${folder_name}
+
+  Peržiūrėkite šią patvirtinimo užklausą ir imkitės veiksmų: [Peržiūrėti patvirtinimo eigą](${validation_url})
+
+  Ačiū.

@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Teid on määratud intsidendile '${incident_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele intsidendile:
+
+  - Nimi: ${incident_name}
+  - Viite ID: ${incident_ref_id}
+  - Tõsidus: ${incident_severity}
+  - Olek: ${incident_status}
+  - Domeen: ${folder_name}
+
+  Selle intsidendi vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

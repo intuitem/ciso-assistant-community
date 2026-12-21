@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audyt do wykonania za ${days_remaining} dni"
+body: |
+  Dzień dobry,
+
+  Masz ${assessment_count} audyty do wykonania za ${days_remaining} dni:
+
+  ${assessment_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i ukończyć te audyty: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

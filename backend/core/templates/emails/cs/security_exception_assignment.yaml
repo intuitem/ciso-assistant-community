@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Byla vám přidělena '${exception_name}'"
+body: |
+  Dobrý den,
+
+  Byla vám přidělena následující bezpečnostní výjimka:
+
+  - Název: ${exception_name}
+  - Referenční ID: ${exception_ref_id}
+  - Závažnost: ${exception_severity}
+  - Stav: ${exception_status}
+  - Datum vypršení: ${expiration_date}
+  - Doména: ${folder_name}
+
+  Popis:
+
+  ${exception_description}
+
+  Poznámka:
+
+  ${exception_observation}
+
+  Přihlaste se do svého portálu CISO Assistant, kde můžete tuto bezpečnostní výjimku zobrazit a spravovat: [Zobrazit tuto bezpečnostní výjimku](${exception_url})
+
+  Děkujeme.

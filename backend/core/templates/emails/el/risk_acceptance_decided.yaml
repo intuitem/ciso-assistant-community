@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Αποδοχή κινδύνου '${acceptance_name}': ${decision}"
+body: |
+  Γεια σας,
+
+  Μια αποδοχή κινδύνου που καλύπτει σενάρια κινδύνου που σας ανήκουν έχει νέα κατάσταση:
+
+  - Όνομα: ${acceptance_name}
+  - Κατάσταση: ${decision}
+  - Απόφαση από: ${actor_name}
+  - Αιτιολόγηση: ${justification}
+  - Σενάρια κινδύνου: ${risk_scenarios}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να την δείτε: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

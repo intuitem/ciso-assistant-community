@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Sarcina dvs. pentru '${assessment_name}' a fost redeschisă pentru editare"
+body: |
+  Bună ziua,
+
+  Sarcina dvs. pentru următorul audit a fost setată ca suspendată:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Vă rugăm să contactați echipa responsabilă pentru mai multe informații.
+
+  Vă mulțumim.

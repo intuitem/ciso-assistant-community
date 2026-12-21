@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Anda telah ditugaskan ke '${scenario_name}'"
+body: |
+  Halo,
+
+  Anda telah ditugaskan ke Skenario Risiko berikut:
+
+  - Nama: ${scenario_name}
+  - Deskripsi: ${scenario_description}
+  - ID Referensi: ${scenario_ref_id}
+  - Penilaian risiko: ${risk_assessment_name}
+  - Perlakuan: ${scenario_treatment}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk melihat dan mengelola skenario risiko ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

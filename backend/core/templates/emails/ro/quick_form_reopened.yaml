@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Formularul rapid '${response_name}' a fost redeschis"
+body: |
+  Bună ziua,
+
+  Următorul răspuns la formularul rapid v-a fost returnat pentru modificări:
+
+  - Răspuns: ${response_name}
+  - Formular: ${quick_form_name}
+  - Notă a revizorului: ${observation}
+
+  Vă rugăm să vă conectați la CISO Assistant pentru a vă actualiza răspunsurile: [Deschideți formularul](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Vă mulțumim.

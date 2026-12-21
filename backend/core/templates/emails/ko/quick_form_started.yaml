@@ -1,0 +1,13 @@
+subject: "CISO Assistant: 퀵 폼 '${response_name}'이(가) 입력을 기다리고 있습니다"
+body: |
+  안녕하세요,
+
+  다음 퀵 폼의 응답자로 지정되었습니다:
+
+  - 응답: ${response_name}
+  - 폼: ${quick_form_name}
+  - 마감일: ${due_date}
+
+  CISO Assistant에 로그인하여 작성해 주세요: [폼 열기](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  감사합니다.

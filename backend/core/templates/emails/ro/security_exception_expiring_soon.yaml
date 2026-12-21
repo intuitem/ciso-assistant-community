@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Excepție de securitate care expiră în ${days_remaining} zile"
+body: |
+  Bună ziua,
+
+  Aveți ${exception_count} excepții de securitate care expiră în ${days_remaining} zile:
+
+  ${exception_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și actualiza aceste excepții de securitate: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

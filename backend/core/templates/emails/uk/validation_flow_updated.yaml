@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Валідацію «${validation_ref_id}» переведено до статусу: ${new_status}"
+body: |
+  Вітаємо,
+
+  Запит на валідацію «${validation_ref_id}» оновлено:
+
+  - Новий статус: ${new_status}
+  - Оновив(-ла): ${actor_name}
+  - Домен: ${folder_name}
+  - Примітки: ${event_notes}
+
+  Переглянути запит на валідацію: [Переглянути потік валідації](${validation_url})
+
+  Дякуємо.

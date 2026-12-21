@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} contrato(s) expirando em ${days_remaining} dia(s)"
+body: |
+  Olá,
+
+  Os seguintes contratos expiram em ${days_remaining} dia(s):
+
+  ${contract_list}
+
+  Revise sua renovação e a conformidade do fornecedor: [Abrir o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

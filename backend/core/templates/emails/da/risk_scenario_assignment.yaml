@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du er blevet tildelt '${scenario_name}'"
+body: |
+  Hej,
+
+  Du er blevet tildelt følgende risikoscenarie:
+
+  - Navn: ${scenario_name}
+  - Beskrivelse: ${scenario_description}
+  - Reference-ID: ${scenario_ref_id}
+  - Risikovurdering: ${risk_assessment_name}
+  - Håndtering: ${scenario_treatment}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at se og administrere dette risikoscenarie: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

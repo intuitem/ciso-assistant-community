@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} contratti in scadenza tra ${days_remaining} giorni"
+body: |
+  Salve,
+
+  I seguenti contratti scadono tra ${days_remaining} giorni:
+
+  ${contract_list}
+
+  Esamina il loro rinnovo e la conformità del fornitore: [Apri CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

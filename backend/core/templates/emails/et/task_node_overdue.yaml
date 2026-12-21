@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Teil on ${task_count} tähtaja ületanud ülesannet"
+body: |
+  Tere!
+
+  Järgmised ülesanded on tähtaja ületanud ja ootavad endiselt täitmist:
+
+  ${task_list}
+
+  Nende ülesannete lõpetamiseks või uuendamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

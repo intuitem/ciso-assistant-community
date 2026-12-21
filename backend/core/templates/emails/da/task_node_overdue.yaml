@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Du har ${task_count} forsinkede opgaver"
+body: |
+  Hej,
+
+  Følgende opgaver er forsinkede og stadig udestående:
+
+  ${task_list}
+
+  Log ind på din CISO Assistant-portal for at fuldføre eller opdatere disse opgaver: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

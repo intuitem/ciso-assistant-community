@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Snabbformuläret '${response_name}' väntar på dina svar"
+body: |
+  Hej,
+
+  Du har utsetts som respondent för följande snabbformulär:
+
+  - Svar: ${response_name}
+  - Formulär: ${quick_form_name}
+  - Förfallodatum: ${due_date}
+
+  Logga in på CISO Assistant för att fylla i det: [Öppna formuläret](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Tack.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant：控制措施将在 ${days_remaining} 天后到期"
+body: |
+  您好，
+
+  您有 ${control_count} 项控制措施将在 ${days_remaining} 天后到期：
+
+  ${control_list}
+
+  请登录您的 CISO Assistant 门户查看并完成这些控制措施：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

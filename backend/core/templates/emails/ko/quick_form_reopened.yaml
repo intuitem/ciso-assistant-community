@@ -1,0 +1,13 @@
+subject: "CISO Assistant: 퀵 폼 '${response_name}'이(가) 다시 열렸습니다"
+body: |
+  안녕하세요,
+
+  다음 퀵 폼 응답이 수정을 위해 반려되었습니다:
+
+  - 응답: ${response_name}
+  - 폼: ${quick_form_name}
+  - 검토자 메모: ${observation}
+
+  CISO Assistant에 로그인하여 답변을 수정하세요: [폼 열기](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  감사합니다.

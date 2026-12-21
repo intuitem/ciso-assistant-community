@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Szybki formularz '${response_name}' został przesłany"
+body: |
+  Dzień dobry,
+
+  Przesłano odpowiedź w szybkim formularzu, którą przeglądasz:
+
+  - Odpowiedź: ${response_name}
+  - Formularz: ${quick_form_name}
+
+  Zaloguj się do CISO Assistant, aby ją przejrzeć: [Otwórz odpowiedź](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Dziękujemy.

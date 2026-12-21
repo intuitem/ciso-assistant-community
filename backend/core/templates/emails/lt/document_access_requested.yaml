@@ -1,0 +1,11 @@
+subject: "CISO Assistant: laukia prieigos užklausų portale '${portal_name}'"
+body: |
+  Sveiki,
+
+  Pasitikėjimo centro '${portal_name}' lankytojas paprašė dokumento, kuriam reikalingas jūsų patvirtinimas.
+
+  Prisijunkite prie CISO Assistant, kad patvirtintumėte arba atmestumėte užklausą: [Atidaryti prieigos užklausas](${ciso_assistant_url}/portal-editor/requests)
+
+  Šiam pasitikėjimo centrui gausite ne daugiau kaip vieną laišką per dieną.
+
+  Ačiū.

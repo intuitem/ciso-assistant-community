@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Przypisano Cię do '${assessment_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię jako autora do następującego audytu:
+
+  - Nazwa: ${assessment_name}
+  - Opis: ${assessment_description}
+  - Framework: ${framework_name}
+  - Status: ${assessment_status}
+  - Termin: ${assessment_due_date}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby wyświetlić ten audyt i nim zarządzać: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

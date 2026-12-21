@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} kontrakter udløber om ${days_remaining} dage"
+body: |
+  Hej,
+
+  Følgende kontrakter udløber om ${days_remaining} dage:
+
+  ${contract_list}
+
+  Gennemgå venligst deres fornyelse og leverandørens compliance: [Åbn CISO Assistant](${ciso_assistant_url})
+
+  Tak.

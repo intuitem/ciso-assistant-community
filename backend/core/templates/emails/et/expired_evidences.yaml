@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tõend on aegunud ${expired_since} päeva eest"
+body: |
+  Tere!
+
+  Teil on ${evidence_count} tõendit, mis on aegunud ${expired_since} päeva eest:
+
+  ${evidence_list}
+
+  Nende tõendite läbivaatamiseks ja uuendamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

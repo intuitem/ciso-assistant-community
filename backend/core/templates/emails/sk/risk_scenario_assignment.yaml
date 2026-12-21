@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Boli ste priradený k '${scenario_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcemu rizikovému scenáru:
+
+  - Názov: ${scenario_name}
+  - Popis: ${scenario_description}
+  - Referenčné ID: ${scenario_ref_id}
+  - Posúdenie rizika: ${risk_assessment_name}
+  - Zaobchádzanie s rizikom: ${scenario_treatment}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si tento rizikový scenár a spravujte ho: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

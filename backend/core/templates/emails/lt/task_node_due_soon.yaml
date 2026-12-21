@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Užduoties terminas po ${days_remaining} d."
+body: |
+  Sveiki,
+
+  Užduočių, kurių terminas baigiasi po ${days_remaining} d., skaičius: ${task_count}:
+
+  ${task_list}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir užbaigtumėte šias užduotis: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

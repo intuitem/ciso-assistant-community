@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${scenario_name}' risk senaryosuna atandınız"
+body: |
+  Merhaba,
+
+  Aşağıdaki Risk Senaryosuna atandınız:
+
+  - Ad: ${scenario_name}
+  - Açıklama: ${scenario_description}
+  - Referans No: ${scenario_ref_id}
+  - Risk değerlendirmesi: ${risk_assessment_name}
+  - Risk işleme: ${scenario_treatment}
+  - Alan: ${folder_name}
+
+  Bu risk senaryosunu görüntülemek ve yönetmek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

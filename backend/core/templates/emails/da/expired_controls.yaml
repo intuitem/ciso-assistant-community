@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Du har ${control_count} udløbne kontroller"
+body: |
+  Hej,
+
+  Følgende kontroller er udløbet:
+
+  ${control_list}
+
+  Denne påmindelse stopper, når kontrollen markeres som aktiv, eller når du opdaterer ETA.
+  Log ind på din CISO Assistant-portal og gå til afsnittet 'mine opgaver' for at komme direkte til dine kontroller: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

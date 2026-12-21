@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Bylo odesláno přidělení k '${assessment_name}'"
+body: |
+  Dobrý den,
+
+  K následujícímu auditu bylo odesláno přidělení ke kontrole:
+
+  - Audit: ${assessment_name}
+  - Odeslal(a): ${actor_names}
+  - Posouzené požadavky: ${requirement_count}
+
+  Přihlaste se prosím do svého portálu CISO Assistant a odeslané hodnocení zkontrolujte: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

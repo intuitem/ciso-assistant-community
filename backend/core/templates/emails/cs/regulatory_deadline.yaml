@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet lhůt pro regulatorní oznámení: ${deadline_count}"
+body: |
+  Dobrý den,
+
+  Následující lhůty pro regulatorní oznámení vyžadují vaši pozornost:
+
+  ${deadline_list}
+
+  Jakmile je oznámení odesláno úřadu, zaznamenejte jeho datum u incidentu nebo narušení ochrany údajů: [Otevřít CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

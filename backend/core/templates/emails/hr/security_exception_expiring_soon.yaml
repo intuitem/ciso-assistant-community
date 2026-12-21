@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Sigurnosne iznimke koje istječu za ${days_remaining} dana"
+body: |
+  Pozdrav,
+
+  Broj sigurnosnih iznimki koje istječu za ${days_remaining} dana: ${exception_count}
+
+  ${exception_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i ažurirali ove sigurnosne iznimke: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

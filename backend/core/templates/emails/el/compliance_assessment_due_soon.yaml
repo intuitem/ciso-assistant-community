@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Έλεγχοι με προθεσμία σε ${days_remaining} ημέρες"
+body: |
+  Γεια σας,
+
+  Έχετε ${assessment_count} ελέγχους με προθεσμία σε ${days_remaining} ημέρες:
+
+  ${assessment_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ολοκληρώσετε αυτούς τους ελέγχους: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

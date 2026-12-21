@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Bezpečnostní výjimka s platností končící za ${days_remaining} dní"
+body: |
+  Dobrý den,
+
+  Počet bezpečnostních výjimek s platností končící za ${days_remaining} dní: ${exception_count}
+
+  ${exception_list}
+
+  Přihlaste se prosím do svého portálu CISO Assistant, zkontrolujte tyto bezpečnostní výjimky a aktualizujte je: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

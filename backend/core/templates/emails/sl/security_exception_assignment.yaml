@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Dodeljeni ste bili varnostni izjemi '${exception_name}'"
+body: |
+  Pozdravljeni,
+
+  Dodeljeni ste bili naslednji varnostni izjemi:
+
+  - Ime: ${exception_name}
+  - Referenčna oznaka: ${exception_ref_id}
+  - Resnost: ${exception_severity}
+  - Status: ${exception_status}
+  - Datum poteka: ${expiration_date}
+  - Domena: ${folder_name}
+
+  Opis:
+
+  ${exception_description}
+
+  Opažanje:
+
+  ${exception_observation}
+
+  Prijavite se v svoj portal CISO Assistant za ogled in upravljanje te varnostne izjeme: [Ogled varnostne izjeme](${exception_url})
+
+  Hvala.

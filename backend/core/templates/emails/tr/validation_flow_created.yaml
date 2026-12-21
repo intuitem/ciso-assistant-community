@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Yeni doğrulama talebi onayınızı bekliyor"
+body: |
+  Merhaba,
+
+  Onayınız için size yeni bir doğrulama talebi atandı:
+
+  - Referans: ${validation_ref_id}
+  - Talep eden: ${requester_name}
+  - Doğrulama son tarihi: ${validation_deadline}
+  - Alan: ${folder_name}
+
+  Lütfen bu doğrulama talebini inceleyin ve gerekli işlemi yapın: [Doğrulama akışını görüntüle](${validation_url})
+
+  Teşekkür ederiz.

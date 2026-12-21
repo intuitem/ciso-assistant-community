@@ -1,0 +1,16 @@
+subject: "CISO Assistant: المستند '${document_name}' (الإصدار ${version_number}): ${decision}"
+body: |
+  مرحبًا،
+
+  حصلت نسخة منقّحة كتبتها على حالة جديدة:
+
+  - المستند: ${document_name}
+  - الإصدار: ${version_number}
+  - الحالة: ${decision}
+  - بواسطة: ${actor_name}
+  - تعليقات المراجع: ${reviewer_comments}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرضها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

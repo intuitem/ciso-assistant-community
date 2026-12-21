@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Nowe żądanie walidacji wymaga Twojego zatwierdzenia"
+body: |
+  Dzień dobry,
+
+  Nowe żądanie walidacji zostało przypisane Tobie do zatwierdzenia:
+
+  - Identyfikator: ${validation_ref_id}
+  - Wnioskodawca: ${requester_name}
+  - Termin walidacji: ${validation_deadline}
+  - Domena: ${folder_name}
+
+  Przejrzyj to żądanie walidacji i podejmij działania: [Zobacz przepływ walidacji](${validation_url})
+
+  Dziękujemy.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dôkaz vyprší o ${days_remaining} dní"
+body: |
+  Dobrý deň,
+
+  Počet dôkazov, ktorým o ${days_remaining} dní vyprší platnosť: ${evidence_count}
+
+  ${evidence_list}
+
+  Prihláste sa do portálu CISO Assistant, skontrolujte tieto dôkazy a aktualizujte ich: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

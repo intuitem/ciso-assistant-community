@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dowód '${evidence_name}': ${decision}"
+body: |
+  Dzień dobry,
+
+  Dowód, którego jesteś właścicielem, został sprawdzony:
+
+  - Nazwa: ${evidence_name}
+  - Status: ${decision}
+  - Sprawdzone przez: ${actor_name}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby go wyświetlić: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

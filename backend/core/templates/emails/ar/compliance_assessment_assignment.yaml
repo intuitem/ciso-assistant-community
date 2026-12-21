@@ -1,0 +1,16 @@
+subject: "CISO Assistant: تم إسنادك إلى '${assessment_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك كمؤلّف إلى التدقيق التالي:
+
+  - الاسم: ${assessment_name}
+  - الوصف: ${assessment_description}
+  - الإطار: ${framework_name}
+  - الحالة: ${assessment_status}
+  - تاريخ الاستحقاق: ${assessment_due_date}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذا التدقيق وإدارته: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

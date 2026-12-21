@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} actividades de tratamiento con deficiencias en el registro RGPD"
+body: |
+  Hola,
+
+  Las siguientes actividades de tratamiento que tiene asignadas presentan deficiencias en el registro de actividades de tratamiento:
+
+  ${gap_list}
+
+  [Abrir CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} frist(er) for varsling til myndighetene"
+body: |
+  Hei,
+
+  Følgende frister for varsling til myndighetene krever din oppmerksomhet:
+
+  ${deadline_list}
+
+  Når en varsling er sendt til myndigheten, registrer datoen på hendelsen eller personvernbruddet: [Åpne CISO Assistant](${ciso_assistant_url})
+
+  Takk.

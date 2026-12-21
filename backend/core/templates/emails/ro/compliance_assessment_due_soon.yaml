@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audit cu termen în ${days_remaining} zile"
+body: |
+  Bună ziua,
+
+  Aveți ${assessment_count} audituri cu termen în ${days_remaining} zile:
+
+  ${assessment_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și finaliza aceste audituri: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

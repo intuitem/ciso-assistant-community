@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Oppdraget ditt for «${assessment_name}» er ${decision}"
+body: |
+  Hei,
+
+  Oppdraget ditt for følgende revisjon er gjennomgått:
+
+  - Revisjon: ${assessment_name}
+  - Beslutning: ${decision}
+  ${reviewer_observation}
+
+  Logg inn på CISO Assistant-portalen din for mer informasjon: [Gå til CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Takk.

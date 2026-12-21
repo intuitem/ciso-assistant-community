@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Validace '${validation_ref_id}' má nový stav: ${new_status}"
+body: |
+  Dobrý den,
+
+  Žádost o validaci '${validation_ref_id}' byla aktualizována:
+
+  - Nový stav: ${new_status}
+  - Aktualizoval(a): ${actor_name}
+  - Doména: ${folder_name}
+  - Poznámky: ${event_notes}
+
+  Zobrazit žádost o validaci: [Zobrazit validační tok](${validation_url})
+
+  Děkujeme.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Akceptacja ryzyka '${acceptance_name}' oczekuje na Twoją decyzję"
+body: |
+  Dzień dobry,
+
+  ${actor_name} przesłał następującą akceptację ryzyka do Twojego zatwierdzenia:
+
+  - Nazwa: ${acceptance_name}
+  - Scenariusze ryzyka: ${risk_scenarios}
+  - Data wygaśnięcia: ${expiry_date}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby ją zaakceptować lub odrzucić: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

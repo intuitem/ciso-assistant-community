@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokument '${document_name}' čaka na vaš pregled"
+body: |
+  Pozdravljeni,
+
+  ${actor_name} je oddal(a) revizijo naslednjega dokumenta v pregled:
+
+  - Dokument: ${document_name}
+  - Različica: ${version_number}
+  - Povzetek sprememb: ${change_summary}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant, da jo odobrite ali zahtevate spremembe: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

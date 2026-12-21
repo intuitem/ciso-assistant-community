@@ -1,0 +1,11 @@
+subject: "CISO Assistant：任务将在 ${days_remaining} 天后到期"
+body: |
+  您好，
+
+  您有 ${task_count} 项任务将在 ${days_remaining} 天后到期：
+
+  ${task_list}
+
+  请登录您的 CISO Assistant 门户查看并完成这些任务：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

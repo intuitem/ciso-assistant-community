@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Penerimaan risiko '${acceptance_name}' menunggu keputusan Anda"
+body: |
+  Halo,
+
+  ${actor_name} mengajukan penerimaan risiko berikut untuk persetujuan Anda:
+
+  - Nama: ${acceptance_name}
+  - Skenario risiko: ${risk_scenarios}
+  - Tanggal kedaluwarsa: ${expiry_date}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk menerima atau menolaknya: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

@@ -1,0 +1,15 @@
+subject: "CISO Assistant: '${incident_name}'에 배정되었습니다"
+body: |
+  안녕하세요,
+
+  다음 인시던트에 배정되었습니다:
+
+  - 이름: ${incident_name}
+  - 참조 ID: ${incident_ref_id}
+  - 심각도: ${incident_severity}
+  - 상태: ${incident_status}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 이 인시던트를 확인하고 관리하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

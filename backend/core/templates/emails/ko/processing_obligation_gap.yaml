@@ -1,0 +1,11 @@
+subject: "CISO Assistant: GDPR 기록에 누락이 있는 처리 활동 ${processing_count}건"
+body: |
+  안녕하세요,
+
+  담당하고 계신 다음 처리 활동의 처리 활동 기록에 누락이 있습니다:
+
+  ${gap_list}
+
+  [CISO Assistant 열기](${ciso_assistant_url})
+
+  감사합니다.

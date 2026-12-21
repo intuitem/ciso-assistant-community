@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Вас додано рецензентом «${assessment_name}»"
+body: |
+  Вітаємо,
+
+  Вас додано рецензентом наведеного нижче аудиту:
+
+  - Назва: ${assessment_name}
+  - Опис: ${assessment_description}
+  - Фреймворк: ${framework_name}
+  - Статус: ${assessment_status}
+  - Крайній термін: ${assessment_due_date}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб розглянути цей аудит: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

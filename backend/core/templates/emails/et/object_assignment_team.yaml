@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Määratud meeskonnale ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Tere!
+
+  Teie meeskond on määratud järgmisele objektile:
+
+  - Tüüp: ${object_type}
+  - Nimi: ${object_name}
+  - Domeen: ${folder_name}
+  - Määratud meeskond: ${team_name}
+
+  Selle vaatamiseks logige sisse oma CISO Assistanti portaali: [Vaata seda objekti](${object_url})
+
+  Täname!

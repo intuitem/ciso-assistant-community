@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Una nuova richiesta di convalida richiede la tua approvazione"
+body: |
+  Salve,
+
+  Ti è stata assegnata una nuova richiesta di convalida da approvare:
+
+  - Riferimento: ${validation_ref_id}
+  - Richiedente: ${requester_name}
+  - Scadenza della convalida: ${validation_deadline}
+  - Dominio: ${folder_name}
+
+  Esamina e intervieni su questa richiesta di convalida: [Visualizza il flusso di convalida](${validation_url})
+
+  Grazie.

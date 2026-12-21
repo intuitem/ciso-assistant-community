@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Hurtigformularen '${response_name}' er blevet genåbnet"
+body: |
+  Hej,
+
+  Følgende svar på en hurtigformular er sendt tilbage til dig med henblik på ændringer:
+
+  - Svar: ${response_name}
+  - Formular: ${quick_form_name}
+  - Reviewerens note: ${observation}
+
+  Log ind på CISO Assistant for at opdatere dine svar: [Åbn formularen](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Tak.

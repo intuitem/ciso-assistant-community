@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Frist for valideringsanmodning om ${days} dage"
+body: |
+  Hej,
+
+  Dette er en påmindelse om, at fristen for ${validation_count} af følgende valideringsanmodninger nærmer sig om ${days} dage:
+
+  ${validation_list}
+
+  Gennemgå og handl venligst inden fristen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

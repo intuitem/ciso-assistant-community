@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} termene de notificare reglementară"
+body: |
+  Bună ziua,
+
+  Următoarele termene de notificare reglementară necesită atenția dvs.:
+
+  ${deadline_list}
+
+  După ce o notificare este trimisă autorității, înregistrați data acesteia pe incident sau pe încălcarea securității datelor: [Deschideți CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

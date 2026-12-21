@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} contracte expiră în ${days_remaining} zile"
+body: |
+  Bună ziua,
+
+  Următoarele contracte expiră în ${days_remaining} zile:
+
+  ${contract_list}
+
+  Vă rugăm să verificați reînnoirea acestora și conformitatea furnizorului: [Deschideți CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

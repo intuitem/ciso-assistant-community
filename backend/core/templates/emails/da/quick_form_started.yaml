@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Hurtigformularen '${response_name}' er klar til dit input"
+body: |
+  Hej,
+
+  Du er blevet udpeget som respondent på følgende hurtigformular:
+
+  - Svar: ${response_name}
+  - Formular: ${quick_form_name}
+  - Forfaldsdato: ${due_date}
+
+  Log ind på CISO Assistant for at udfylde den: [Åbn formularen](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Tak.

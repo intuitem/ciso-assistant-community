@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaše přidělení k '${assessment_name}' bylo zahájeno"
+body: |
+  Dobrý den,
+
+  Vaše přidělení k následujícímu auditu bylo zahájeno a čeká na váš vstup:
+
+  - Audit: ${assessment_name}
+  - Rámec: ${framework_name}
+  - Termín: ${due_date}
+
+  Přihlaste se prosím do svého portálu CISO Assistant a zahajte hodnocení: [Přejít do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Děkujeme.

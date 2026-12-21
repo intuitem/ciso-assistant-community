@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Validering '${validation_ref_id}' er blevet ${new_status}"
+body: |
+  Hej,
+
+  Valideringsanmodningen '${validation_ref_id}' er blevet opdateret:
+
+  - Ny status: ${new_status}
+  - Opdateret af: ${actor_name}
+  - Domæne: ${folder_name}
+  - Noter: ${event_notes}
+
+  Se valideringsanmodningen: [Se valideringsforløbet](${validation_url})
+
+  Tak.

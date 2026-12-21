@@ -1,0 +1,14 @@
+subject: "CISO Assistant: '${document_name}' belgesi incelemenizi bekliyor"
+body: |
+  Merhaba,
+
+  ${actor_name}, aşağıdaki belgenin bir revizyonunu incelemeniz için gönderdi:
+
+  - Belge: ${document_name}
+  - Sürüm: ${version_number}
+  - Değişiklik özeti: ${change_summary}
+  - Alan: ${folder_name}
+
+  Onaylamak veya değişiklik talep etmek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

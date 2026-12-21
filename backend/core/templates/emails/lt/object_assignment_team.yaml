@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Komandai ${team_name} priskirta: ${object_type} '${object_name}'"
+body: |
+  Sveiki,
+
+  Jūsų komanda priskirta šiam elementui:
+
+  - Tipas: ${object_type}
+  - Pavadinimas: ${object_name}
+  - Domenas: ${folder_name}
+  - Priskirta komanda: ${team_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad jį peržiūrėtumėte: [Peržiūrėti šį elementą](${object_url})
+
+  Ačiū.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ada permintaan akses yang menunggu di '${portal_name}'"
+body: |
+  Halo,
+
+  Pengunjung trust center '${portal_name}' meminta dokumen yang memerlukan persetujuan Anda.
+
+  Masuk ke CISO Assistant untuk menyetujui atau menolak permintaan ini: [Buka permintaan akses](${ciso_assistant_url}/portal-editor/requests)
+
+  Anda menerima paling banyak satu email per hari untuk trust center ini.
+
+  Terima kasih.

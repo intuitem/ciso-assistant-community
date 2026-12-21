@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontrola vyprší o ${days_remaining} dní"
+body: |
+  Dobrý deň,
+
+  Počet kontrol, ktorým o ${days_remaining} dní vyprší platnosť: ${control_count}
+
+  ${control_list}
+
+  Prihláste sa do portálu CISO Assistant, skontrolujte tieto kontroly a dokončite ich: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

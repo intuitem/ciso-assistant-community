@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Bezpečnostní výjimka '${exception_name}' má nyní stav ${new_status}"
+body: |
+  Dobrý den,
+
+  Stav následující bezpečnostní výjimky se změnil:
+
+  - Název: ${exception_name}
+  - Referenční ID: ${exception_ref_id}
+  - Nový stav: ${new_status}
+  - Aktualizoval(a): ${actor_name}
+  - Doména: ${folder_name}
+
+  Poznámka:
+
+  ${exception_observation}
+
+  Přihlaste se do svého portálu CISO Assistant, kde si můžete tuto bezpečnostní výjimku zobrazit: [Zobrazit tuto bezpečnostní výjimku](${exception_url})
+
+  Děkujeme.

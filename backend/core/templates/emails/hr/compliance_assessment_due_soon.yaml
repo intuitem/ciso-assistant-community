@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Revizije s rokom za ${days_remaining} dana"
+body: |
+  Pozdrav,
+
+  Broj revizija s rokom za ${days_remaining} dana: ${assessment_count}
+
+  ${assessment_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i dovršili ove revizije: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

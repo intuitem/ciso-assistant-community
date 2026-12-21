@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Ett frågeformulär har tilldelats dig"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Din heltäckande plattform för GRC-hantering**
+
+  Hej,
+
+  Du har tilldelats ett frågeformulär. Klicka nedan för att fortsätta:
+
+  [Gå till frågeformuläret](${questionnaire_url})
+
+  Om du har problem med länken kan du kopiera och klistra in följande URL i din webbläsare:
+  ${questionnaire_url}
+
+  Vänliga hälsningar,
+  CISO Assistant-teamet

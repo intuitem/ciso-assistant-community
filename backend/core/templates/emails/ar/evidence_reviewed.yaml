@@ -1,0 +1,14 @@
+subject: "CISO Assistant: الدليل '${evidence_name}': ${decision}"
+body: |
+  مرحبًا،
+
+  تمت مراجعة دليل تملكه:
+
+  - الاسم: ${evidence_name}
+  - الحالة: ${decision}
+  - راجعه: ${actor_name}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرضه: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

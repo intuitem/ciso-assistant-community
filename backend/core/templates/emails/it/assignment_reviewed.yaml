@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Il tuo incarico su '${assessment_name}' è stato ${decision}"
+body: |
+  Salve,
+
+  Il tuo incarico sul seguente audit è stato esaminato:
+
+  - Audit: ${assessment_name}
+  - Decisione: ${decision}
+  ${reviewer_observation}
+
+  Accedi al tuo portale CISO Assistant per maggiori dettagli: [Vai a CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Grazie.

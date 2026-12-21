@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Penugasan telah diajukan untuk '${assessment_name}'"
+body: |
+  Halo,
+
+  Sebuah penugasan telah diajukan untuk ditinjau pada audit berikut:
+
+  - Audit: ${assessment_name}
+  - Diajukan oleh: ${actor_names}
+  - Persyaratan yang dinilai: ${requirement_count}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk meninjau pengajuan ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

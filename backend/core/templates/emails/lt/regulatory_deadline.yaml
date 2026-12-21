@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Reguliavimo institucijų pranešimų terminų: ${deadline_count}"
+body: |
+  Sveiki,
+
+  Šiems reguliavimo institucijų pranešimų terminams reikia jūsų dėmesio:
+
+  ${deadline_list}
+
+  Kai pranešimas išsiunčiamas institucijai, užregistruokite jo datą incidente arba duomenų saugumo pažeidime: [Atidaryti CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

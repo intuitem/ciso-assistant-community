@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} behandlingsaktiviteter med mangler i GDPR-fortegnelsen"
+body: |
+  Hej,
+
+  Følgende behandlingsaktiviteter, du er tildelt, har mangler i fortegnelsen over behandlingsaktiviteter:
+
+  ${gap_list}
+
+  [Åbn CISO Assistant](${ciso_assistant_url})
+
+  Tak.

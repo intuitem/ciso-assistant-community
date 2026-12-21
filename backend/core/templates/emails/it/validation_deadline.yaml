@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Scadenza della richiesta di convalida tra ${days} giorni"
+body: |
+  Salve,
+
+  Ti ricordiamo che ${validation_count} richieste di convalida si stanno avvicinando alla loro scadenza tra ${days} giorni:
+
+  ${validation_list}
+
+  Esamina e intervieni prima della scadenza: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

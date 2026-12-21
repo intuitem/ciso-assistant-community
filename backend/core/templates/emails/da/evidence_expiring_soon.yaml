@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dokumentation udløber om ${days_remaining} dage"
+body: |
+  Hej,
+
+  Du har ${evidence_count} dokumentationer, der udløber om ${days_remaining} dage:
+
+  ${evidence_list}
+
+  Log ind på din CISO Assistant-portal for at gennemgå og opdatere denne dokumentation: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

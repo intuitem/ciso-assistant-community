@@ -1,0 +1,23 @@
+subject: "Vítejte v CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Vítejte v CISO Assistant!
+
+  **Vaše univerzální platforma pro správu GRC**
+
+  Byl vám udělen přístup do CISO Assistant. Pro zahájení nastavte své heslo pomocí níže uvedeného odkazu:
+
+  [Nastavit mé heslo](${set_password_url})
+
+  Pokud máte s odkazem potíže, zkopírujte a vložte následující adresu URL do svého prohlížeče:
+  ${set_password_url}
+
+  Tento odkaz lze použít pouze jednou. Pokud jeho platnost vypršela, přejděte na [svou instanci](${ciso_assistant_url}) a požádejte o obnovení hesla.
+
+  Pokud jste o to nežádali vy ani vaše organizace, můžete tento e-mail jednoduše ignorovat.
+
+  Další informace o CISO Assistant najdete [zde](https://intuitem.com/).
+
+  S pozdravem
+  tým CISO Assistant

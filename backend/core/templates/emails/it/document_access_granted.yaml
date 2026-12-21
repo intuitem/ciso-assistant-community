@@ -1,0 +1,11 @@
+subject: "${portal_name}: il tuo accesso ai documenti"
+body: |
+  Salve,
+
+  Ecco i documenti che hai richiesto su ${portal_name}:
+
+  ${document_links}
+
+  Questi link sono personali e sono validi fino al ${expiry_date}.
+
+  Se non sei stato tu a fare questa richiesta, puoi ignorare questa email.

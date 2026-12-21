@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Jums priskirta kontrolės priemonė '${control_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirta ši kontrolės priemonė:
+
+  - Pavadinimas: ${control_name}
+  - Aprašymas: ${control_description}
+  - Nuorodos ID: ${control_ref_id}
+  - Būsena: ${control_status}
+  - Prioritetas: ${control_priority}
+  - Numatoma data: ${control_eta}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šią kontrolės priemonę: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

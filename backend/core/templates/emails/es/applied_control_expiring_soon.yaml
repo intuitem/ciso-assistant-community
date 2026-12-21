@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Control que vence en ${days_remaining} días"
+body: |
+  Hola,
+
+  Tiene ${control_count} controles que vencen en ${days_remaining} días:
+
+  ${control_list}
+
+  Inicie sesión en su portal CISO Assistant para revisar y completar estos controles: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

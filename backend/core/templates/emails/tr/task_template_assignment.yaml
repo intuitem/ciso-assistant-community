@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${task_name}' görevine atandınız"
+body: |
+  Merhaba,
+
+  Aşağıdaki göreve atandınız:
+
+  - Ad: ${task_name}
+  - Açıklama: ${task_description}
+  - Referans No: ${task_ref_id}
+  - Görev tarihi: ${task_date}
+  - Yinelenen: ${is_recurrent}
+  - Alan: ${folder_name}
+
+  Bu görevi görüntülemek ve yönetmek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url}/task-templates/${task_id})
+
+  Teşekkür ederiz.

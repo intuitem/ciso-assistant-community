@@ -1,0 +1,11 @@
+subject: "CISO Assistant: '${portal_name}'에 대기 중인 접근 요청이 있습니다"
+body: |
+  안녕하세요,
+
+  트러스트 센터 '${portal_name}'의 방문자가 승인이 필요한 문서를 요청했습니다.
+
+  CISO Assistant에 로그인하여 요청을 승인하거나 거부하세요: [접근 요청 열기](${ciso_assistant_url}/portal-editor/requests)
+
+  이 트러스트 센터에 대한 알림은 하루에 최대 한 통만 발송됩니다.
+
+  감사합니다.

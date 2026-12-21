@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Ugovori koji istječu za ${days_remaining} dana: ${contract_count}"
+body: |
+  Pozdrav,
+
+  Sljedeći ugovori istječu za ${days_remaining} dana:
+
+  ${contract_list}
+
+  Provjerite njihovo obnavljanje i usklađenost dobavljača: [Otvori CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

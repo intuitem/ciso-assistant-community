@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Controllo in scadenza tra ${days_remaining} giorni"
+body: |
+  Salve,
+
+  Hai ${control_count} controlli in scadenza tra ${days_remaining} giorni:
+
+  ${control_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e completare questi controlli: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

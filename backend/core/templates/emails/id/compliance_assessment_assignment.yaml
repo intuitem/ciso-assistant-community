@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Anda telah ditugaskan ke '${assessment_name}'"
+body: |
+  Halo,
+
+  Anda telah ditugaskan sebagai penulis pada Audit berikut:
+
+  - Nama: ${assessment_name}
+  - Deskripsi: ${assessment_description}
+  - Kerangka kerja: ${framework_name}
+  - Status: ${assessment_status}
+  - Tanggal jatuh tempo: ${assessment_due_date}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk melihat dan mengelola audit ini: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

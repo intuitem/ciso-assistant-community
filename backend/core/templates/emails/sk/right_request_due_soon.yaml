@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet žiadostí dotknutých osôb s termínom o ${days_remaining} dní: ${request_count}"
+body: |
+  Dobrý deň,
+
+  Nasledujúce žiadosti dotknutých osôb majú termín o ${days_remaining} dní:
+
+  ${request_list}
+
+  Článok 12 ods. 3 GDPR vyžaduje odpoveď do jedného mesiaca od doručenia. [Otvoriť CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

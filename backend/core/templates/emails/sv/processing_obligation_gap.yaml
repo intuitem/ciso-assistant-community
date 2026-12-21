@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} behandlingar med brister i GDPR-förteckningen"
+body: |
+  Hej,
+
+  Följande behandlingar som du är tilldelad har brister i förteckningen över behandlingar av personuppgifter:
+
+  ${gap_list}
+
+  [Öppna CISO Assistant](${ciso_assistant_url})
+
+  Tack.

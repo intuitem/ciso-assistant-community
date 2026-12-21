@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Ditambahkan sebagai pereviu: ${object_type} '${object_name}'"
+body: |
+  Halo,
+
+  Anda telah ditambahkan sebagai pereviu item berikut:
+
+  - Tipe: ${object_type}
+  - Nama: ${object_name}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk meninjaunya: [Tinjau item ini](${object_url})
+
+  Terima kasih.

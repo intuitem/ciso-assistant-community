@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Byl vám přidělen '${incident_name}'"
+body: |
+  Dobrý den,
+
+  Byl vám přidělen následující incident:
+
+  - Název: ${incident_name}
+  - Referenční ID: ${incident_ref_id}
+  - Závažnost: ${incident_severity}
+  - Stav: ${incident_status}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde můžete tento incident zobrazit a spravovat: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

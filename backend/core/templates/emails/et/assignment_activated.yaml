@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Teie ülesanne auditis '${assessment_name}' on alanud"
+body: |
+  Tere!
+
+  Teie ülesanne järgmises auditis on alanud ja ootab teie panust:
+
+  - Audit: ${assessment_name}
+  - Raamistik: ${framework_name}
+  - Tähtaeg: ${due_date}
+
+  Hindamise alustamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Täname!

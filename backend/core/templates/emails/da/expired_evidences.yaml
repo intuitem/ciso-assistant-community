@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dokumentation udløbet for ${expired_since} dage siden"
+body: |
+  Hej,
+
+  Du har ${evidence_count} dokumentationer, der er udløbet for ${expired_since} dage siden:
+
+  ${evidence_list}
+
+  Log ind på din CISO Assistant-portal for at gennemgå og opdatere denne dokumentation: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

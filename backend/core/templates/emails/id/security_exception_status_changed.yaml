@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Pengecualian keamanan '${exception_name}' kini ${new_status}"
+body: |
+  Halo,
+
+  Status pengecualian keamanan berikut telah berubah:
+
+  - Nama: ${exception_name}
+  - ID Referensi: ${exception_ref_id}
+  - Status baru: ${new_status}
+  - Diperbarui oleh: ${actor_name}
+  - Domain: ${folder_name}
+
+  Observasi:
+
+  ${exception_observation}
+
+  Masuk ke portal CISO Assistant Anda untuk melihat pengecualian keamanan ini: [Lihat pengecualian keamanan ini](${exception_url})
+
+  Terima kasih.

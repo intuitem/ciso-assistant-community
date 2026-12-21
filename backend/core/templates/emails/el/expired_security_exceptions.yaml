@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Εξαιρέσεις ασφαλείας ληγμένες εδώ και ${expired_since} ημέρες"
+body: |
+  Γεια σας,
+
+  Έχετε ${exception_count} εξαιρέσεις ασφαλείας ληγμένες εδώ και ${expired_since} ημέρες:
+
+  ${exception_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ενημερώσετε αυτές τις εξαιρέσεις ασφαλείας: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

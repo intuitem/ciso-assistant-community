@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining} gün içinde süresi dolacak ${contract_count} sözleşme"
+body: |
+  Merhaba,
+
+  Aşağıdaki sözleşmelerin süresi ${days_remaining} gün içinde dolacak:
+
+  ${contract_list}
+
+  Lütfen yenilemelerini ve tedarikçinin uyumluluğunu inceleyin: [CISO Assistant'ı aç](${ciso_assistant_url})
+
+  Teşekkür ederiz.

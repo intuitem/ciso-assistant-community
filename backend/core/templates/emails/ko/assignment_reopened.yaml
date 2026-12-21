@@ -1,0 +1,12 @@
+subject: "CISO Assistant: '${assessment_name}'에 대한 담당 업무가 수정을 위해 다시 열렸습니다"
+body: |
+  안녕하세요,
+
+  다음 감사에 대한 담당 업무가 일시 중지 상태로 설정되었습니다:
+
+  - 감사: ${assessment_name}
+  ${reviewer_observation}
+
+  자세한 내용은 관련 팀에 문의해 주세요.
+
+  감사합니다.
