@@ -1026,6 +1026,8 @@
 	"forceSSOLogin": "SSO-Anmeldung erzwingen",
 	"forceSSOLoginHelpText": "SSO für alle Benutzer verpflichtend machen und lokale Passwörter zurücksetzen. Benutzer mit ‚Von erzwungenem SSO ausgenommen‘ behalten Zugriff per Passwort.",
 	"forceSSOLoginHelpText2": "Stellen Sie sicher, dass Ihr SSO funktioniert oder ein Fallback-Konto existiert, bevor Sie dies aktivieren.",
+	"ssoAutoLogin": "Automatisch zum Identitätsanbieter weiterleiten",
+	"ssoAutoLoginHelpText": "Wer die Anwendung ohne Anmeldung öffnet, wird direkt zum Identitätsanbieter weitergeleitet. Das Anmeldeformular bleibt unter /login erreichbar.",
 	"enableSpInitiatedSlo": "Vom Service Provider initiiertes Single Logout aktivieren",
 	"enableSpInitiatedSloHelpText": "Beim Abmelden auch die Sitzung beim Identitätsanbieter beenden.",
 	"mappingSuggested": "Vorgeschlagene Zuordnung",
@@ -4616,8 +4618,6 @@
 	"group": "Gruppe",
 	"descriptionMarkdown": "Beschreibung (Markdown)",
 	"groupTitle": "Gruppentitel",
-	"newGroup": "Neue Gruppe",
-	"newItem": "Neuer Artikel",
 	"moveItemUp": "Element nach oben verschieben",
 	"moveItemDown": "Element nach unten verschieben",
 	"moveGroupUp": "Gruppe nach oben verschieben",
@@ -6425,8 +6425,6 @@
 	"quickFormTileNoPublication": "Auf dieser Kachel konfigurieren – erfordert Rechte für den Bereich",
 	"quickFormTileSource": "Formularquelle",
 	"portalTileDomainHint": "Leer lassen, damit die Person beim Öffnen der Kachel den Bereich auswählt.",
-	"portalTileMissing": "{field} auswählen – ohne diese Angabe schlägt die Kachel beim Öffnen fehl.",
-	"portalTileIncompleteCount": "Unvollständige Kacheln: {count}. Jede Kachel benötigt ein Ziel, bevor dieses Portal gespeichert werden kann.",
 	"quickFormTileSelectForm": "Formular auswählen…",
 	"quickFormTileInlineHint": "Die Person benötigt Erstellrechte für den unten ausgewählten Bereich. Mit einer Veröffentlichung kann das Formular auch für Personen ohne Bereichszugriff geöffnet werden.",
 	"quickFormTilePublicationHint": "Bereich, Prüfer und Entwurfsregeln stammen aus der Veröffentlichung.",
@@ -7839,6 +7837,7 @@
 	"controlPlanGroupBy": "Gruppieren nach",
 	"controlPlanNoGrouping": "Keine Gruppierung",
 	"controlPlanColumns": "Spalten",
+	"controlPlanResizeColumn": "Ziehen, um die Größe der Spalte {column} zu ändern, Doppelklick zum Zurücksetzen",
 	"onlyStatusesCounted": "Nur Audits mit Status {statuses} werden gezählt.",
 	"triggerRunInline": "Sofort ausführen",
 	"roleAssignment": "Rollenzuweisung",
@@ -8551,5 +8550,46 @@
 	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
 	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
 	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
-	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren",
+	"notificationTitleDocumentAccessRequested": "Zugriffsanfragen für das Trust Center „{portal_name}“ warten auf Ihre Genehmigung",
+	"templateDocumentAccessRequestedName": "Dokumentzugriff angefordert",
+	"templateDocumentAccessRequestedDescription": "Wird an die Personen gesendet, die den Zugriff genehmigen können, wenn ein Besucher des Trust Centers ein Dokument anfordert",
+	"templateDocumentAccessGrantedName": "Dokumentzugriff gewährt",
+	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Baum",
+	"domainTreeObjects": "Objekte",
+	"domainTreeObjectsBelow": "+{count} darunter",
+	"domainTreeNoAccess": "Sie haben keinen Zugriff auf diesen Bereich. Er wird angezeigt, um die darunterliegenden Bereiche einzuordnen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich darunter",
+				"countPlural=other": "{count} Bereiche darunter"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich",
+				"countPlural=other": "{count} Bereiche"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} von {total} Bereichen stimmt überein",
+				"countPlural=other": "{count} von {total} Bereichen stimmen überein"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen"
 }

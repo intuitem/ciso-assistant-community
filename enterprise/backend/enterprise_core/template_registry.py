@@ -457,6 +457,18 @@ EMAIL_TEMPLATE_REGISTRY = {
             "ciso_assistant_url",
         ],
     },
+    "object_assignment_team": {
+        "description": "Sent when a team is added as owner, assignee or author of an object without a dedicated assignment template",
+        "category": "notification",
+        "variables": [
+            "team_name",
+            "object_type",
+            "object_name",
+            "folder_name",
+            "object_url",
+            "ciso_assistant_url",
+        ],
+    },
     "object_review_assignment": {
         "description": "Sent when a user is added as reviewer of an assessment without a dedicated template",
         "category": "notification",
@@ -682,6 +694,21 @@ EMAIL_TEMPLATE_REGISTRY = {
             "quick_form_name",
             "response_id",
             "response_name",
+        ],
+    },
+    "document_access_requested": {
+        "description": "Sent to the people who can approve document access when a trust center visitor is waiting",
+        "category": "notification",
+        "variables": ["ciso_assistant_url", "portal_name"],
+    },
+    "document_access_granted": {
+        "description": "Sent to a trust center visitor with their personal links to documents",
+        "category": "notification",
+        "variables": [
+            "ciso_assistant_url",
+            "document_links",
+            "expiry_date",
+            "portal_name",
         ],
     },
 }

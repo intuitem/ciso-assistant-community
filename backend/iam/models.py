@@ -752,8 +752,11 @@ class Folder(NameDescriptionMixin):
         This function correctly handles roles that are:
         - Assigned directly to a user.
         - Assigned to a user group the user belongs to.
+        - Assigned to a user group of a team the user is in.
         - Inherited from parent folders via recursive role assignments.
         """
+        from core.models import Team
+
         folder_path_ids = [self.id] + [f.id for f in self.get_parent_folders()]
 
         role_assignment_filter = Q(is_recursive=False, perimeter_folders=self) | Q(
@@ -776,9 +779,21 @@ class Folder(NameDescriptionMixin):
             .order_by()
         )
 
-        # Combine both querysets into a single one.
+        # Same filters as Team.inherited_user_groups.
+        team_perms_qs = [
+            RoleAssignment.objects.filter(
+                role_assignment_filter,
+                Team.inheritable("user_group"),
+                **{f"user_group__teams__{person}__is_third_party": False},
+            )
+            .annotate(user_pk=F(f"user_group__teams__{person}__id"))
+            .order_by()
+            for person in ("leader", "deputies", "members")
+        ]
+
+        # Combine the querysets into a single one.
         # order_by() drops the default ordering Django 6.1 applies to unions.
-        all_roles_qs = direct_perms_qs.union(group_perms_qs).order_by()
+        all_roles_qs = direct_perms_qs.union(group_perms_qs, *team_perms_qs).order_by()
 
         user_roles = defaultdict(list)
         for item in all_roles_qs:
@@ -1366,15 +1381,21 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
 
     def get_roles(self):
         """get the list of roles attached to the user — directly via its user
-        groups and, when IdP-group role inheritance is enabled, via the user groups
-        granted by its IdP groups (groups-of-groups closure). Kept consistent
-        with the inheritance-aware ``permissions`` and ``is_admin()`` so the
-        current-user payload (and the role-name nav gating it drives) matches
-        what the user can actually do."""
+        groups, via the user groups of its teams and, when IdP-group role
+        inheritance is enabled, via the user groups granted by its IdP groups
+        (groups-of-groups closure). Kept consistent with the inheritance-aware
+        ``permissions`` and ``is_admin()`` so the current-user payload (and the
+        role-name nav gating it drives) matches what the user can actually do."""
+        from core.models import Team
         from global_settings.utils import idp_group_role_inheritance_enabled
 
         roles = set(
             self.user_groups.all()
+            .values_list("roleassignment__role__name", flat=True)
+            .distinct()
+        )
+        roles |= set(
+            Team.inherited_user_groups(self)
             .values_list("roleassignment__role__name", flat=True)
             .distinct()
         )
@@ -1401,6 +1422,14 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         return RoleAssignment.is_access_allowed(
             user=self,
             perm=Permission.objects.get(codename="backup"),
+            folder=Folder.get_root_folder(),
+        )
+
+    @property
+    def has_restore_permission(self) -> bool:
+        return RoleAssignment.is_access_allowed(
+            user=self,
+            perm=Permission.objects.get(codename="restore"),
             folder=Folder.get_root_folder(),
         )
 
@@ -1560,6 +1589,18 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
     builtin = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
+        if (
+            self.user_group_id is not None
+            and self.role.builtin
+            and self.role.name == RoleCodename.THIRD_PARTY_RESPONDENT.value
+            and self.folder.content_type != Folder.ContentType.ENCLAVE
+        ):
+            # Recursive by design: anywhere but a third-party workspace, the
+            # respondent role would open a whole domain to the third party.
+            # Groups only, as that is how a third party gets the role. A direct
+            # assignment is a service account's, stored in the root folder
+            # whatever it reaches.
+            raise ValidationError("respondentRoleOnlyInThirdPartyWorkspace")
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -1584,14 +1625,28 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
         if not user.is_active:
             return RoleAssignment.objects.none()
 
+        from core.models import Team
         from global_settings.utils import idp_group_role_inheritance_enabled
 
-        filter_query = Q(user=user) | Q(user_group__user=user)
+        filter_query = (
+            Q(user=user)
+            | Q(user_group__user=user)
+            | Q(user_group__in=Team.inherited_user_groups(user).values("id"))
+        )
 
         if idp_group_role_inheritance_enabled():
             filter_query |= Q(user_group__idp_groups__users=user)
 
         user_role_assignments = RoleAssignment.objects.filter(filter_query).distinct()
+
+        if user.is_third_party:
+            # A third party works in third-party workspaces only: an assignment
+            # reaching any other folder grants it nothing, however it was made.
+            user_role_assignments = user_role_assignments.exclude(
+                perimeter_folders__in=Folder.objects.exclude(
+                    content_type=Folder.ContentType.ENCLAVE
+                )
+            )
 
         return user_role_assignments
 
@@ -2245,11 +2300,12 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
         of `permissions` on any `Folder`, in one query instead of one per user.
 
         Same grant sources as `_get_permission_grant_sources`: the user's own,
-        group and (when inherited) IdP-group role assignments, and the
-        `folder.default_role` a builtin-group assignment grants on its folders
-        and their ancestors, outside enclaves and never to third parties.
-        Inactive users hold nothing.
+        group, team group and (when inherited) IdP-group role
+        assignments, and the `folder.default_role` a builtin-group assignment
+        grants on its folders and their ancestors, outside enclaves and never to
+        third parties. Inactive users hold nothing.
         """
+        from core.models import Team
         from global_settings.utils import idp_group_role_inheritance_enabled
 
         roles = Role.objects.filter(permissions__in=permissions)
@@ -2283,12 +2339,43 @@ class RoleAssignment(NameDescriptionMixin, FolderMixin):
                 )
             )
 
+        # Same filters as Team.inherited_user_groups, from the user side.
+        team_groups = UserGroup.objects.filter(Team.inheritable())
+        team_groups_with_permission = (
+            team_groups.filter(roleassignment__role__in=roles),
+            team_groups.filter(
+                builtin=True,
+                roleassignment__perimeter_folders__in=default_role_grant_folders,
+            ),
+        )
+        for team_path in ("led_teams", "deputy_teams", "teams"):
+            for groups in team_groups_with_permission:
+                grants.append(
+                    Q(**{f"{team_path}__user_groups__in": groups}, is_third_party=False)
+                )
+
         # One semi-join per grant source: OR-ing them in a single filter would
         # join every relation at once.
         holders = Q()
         for grant in grants:
             holders |= Q(id__in=User.objects.filter(grant).values("id"))
-        return User.objects.filter(holders, is_active=True)
+
+        # Same rule as get_role_assignments_from_user: a third party holds only
+        # what reaches third-party workspaces and nothing else.
+        workspace_assignments = RoleAssignment.objects.filter(role__in=roles).exclude(
+            perimeter_folders__in=Folder.objects.exclude(
+                content_type=Folder.ContentType.ENCLAVE
+            )
+        )
+        third_party_holders = User.objects.filter(
+            Q(roleassignment__in=workspace_assignments)
+            | Q(user_groups__roleassignment__in=workspace_assignments),
+            is_third_party=True,
+        ).values("id")
+        return User.objects.filter(
+            (holders & Q(is_third_party=False)) | Q(id__in=third_party_holders),
+            is_active=True,
+        )
 
     @staticmethod
     def get_permissions(

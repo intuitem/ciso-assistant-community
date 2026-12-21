@@ -11,6 +11,7 @@
 	import { getSecureRedirect } from '#lib/utils/helpers.js';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import MfaAuthenticateModal from './mfa/components/MFAAuthenticateModal.svelte';
+	import { shouldRedirectToSSO } from './auto-sso';
 	import { m } from '#paraglide/messages.js';
 	import {
 		getModalStore,
@@ -70,10 +71,9 @@
 		);
 	}
 
-	// `/login?sso` (optionally with `&next=`) skips the form and goes straight to
-	// the identity provider. Excluded users (keep_local_login) can still reach the
-	// form via plain `/login`.
-	const autoSSO = $derived(data.SSOInfo?.is_enabled && page.url.searchParams.has('sso'));
+	// Skips the form and goes straight to the identity provider. Excluded users
+	// (keep_local_login) can still reach the form via plain `/login`.
+	const autoSSO = $derived(shouldRedirectToSSO(page.url, data.SSOInfo));
 
 	onMount(() => {
 		if (autoSSO) triggerSSO();
