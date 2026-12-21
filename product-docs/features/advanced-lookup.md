@@ -10,11 +10,11 @@ The dropdown keeps working as before. The lookup is a second way to fill the sam
 
 ## Where it appears
 
-A small table button sits at the right of the field, with the tooltip **Advanced lookup**.
+A small table icon sits inside the field, at its right edge, with the tooltip **Advanced lookup**.
 
 <figure><img src="../.gitbook/assets/advanced-lookup-button.png" alt=""><figcaption><p>The Add incident form: Tasks, Assets (1) and Entities have long lists and offer the lookup; Applied controls, a short list here, does not</p></figcaption></figure>
 
-The button shows when the field picks **objects** (assets, applied controls, entities, users and teams, reference controls, audits…) and the list is long:
+The icon shows when the field picks **objects** (assets, applied controls, entities, users and teams, reference controls, audits…) and the list is long:
 
 - more than **20** objects to choose from, or
 - a list large enough that the dropdown asks you to type before it suggests anything.

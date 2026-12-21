@@ -939,7 +939,9 @@
 				}
 			})}
 			{...multiSelectOptions}
-			outerDivClass="!input !bg-surface-100-900 !px-2 !flex {overflowCssClass}"
+			outerDivClass="!input !bg-surface-100-900 !flex {lookupEnabled
+				? '!pl-2 !pr-9'
+				: '!px-2'} {overflowCssClass}"
 			disabled={_disabled}
 			allowEmpty={true}
 			{allowUserOptions}
@@ -950,6 +952,24 @@
 			noMatchingOptionsMsg={effectiveLazy ? m.noResultFound() : undefined}
 			placeholder={placeholder || (effectiveLazy ? m.typeToSearch() : '')}
 		>
+			{#snippet afterInput()}
+				{#if lookupEnabled}
+					<!-- Pinned to the field's right edge, where its padding leaves room.
+					     A mouseup reaching the field would open the dropdown. -->
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 size-6 -translate-y-1/2 rounded text-surface-500 transition-colors hover:bg-surface-200-800 hover:text-surface-700-300 enabled:cursor-pointer"
+						data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
+						aria-label={m.advancedLookup()}
+						title={m.advancedLookup()}
+						disabled={_disabled}
+						onmouseup={(event) => event.stopPropagation()}
+						onclick={openLookup}
+					>
+						<i class="fa-solid fa-table-list text-sm" aria-hidden="true"></i>
+					</button>
+				{/if}
+			{/snippet}
 			{#snippet option({ option })}
 				{#if option.value === LAZY_COUNT_VALUE}
 					<span class="text-sm italic text-surface-600-400">{option.label}</span>
@@ -1031,19 +1051,6 @@
 				{/if}
 			{/snippet}
 		</MultiSelect>
-		{#if lookupEnabled}
-			<button
-				type="button"
-				class="btn-icon btn-icon-sm h-auto shrink-0 self-stretch preset-tonal enabled:cursor-pointer"
-				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
-				aria-label={m.advancedLookup()}
-				title={m.advancedLookup()}
-				disabled={_disabled}
-				onclick={openLookup}
-			>
-				<i class="fa-solid fa-table-list" aria-hidden="true"></i>
-			</button>
-		{/if}
 		{#if hiddenIds.length > 0}
 			<span
 				class="chip shrink-0 gap-1 bg-surface-200-800 text-surface-700-300 text-xs italic"
