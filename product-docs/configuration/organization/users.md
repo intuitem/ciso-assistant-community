@@ -10,7 +10,7 @@ Set up the email of the new user:
 
 <figure><img src="../../.gitbook/assets/image (15).png" alt=""><figcaption></figcaption></figure>
 
-Once created, a new user doesn't have any permissions by default. Click edit and update the user groups:
+Once created, a new user doesn't have any permissions by default. Click edit and update the user groups (they can also get a group's roles through a [team](teams.md#assigning-user-groups-to-a-team) the group is assigned to):
 
 <figure><img src="../../.gitbook/assets/image (17).png" alt=""><figcaption></figcaption></figure>
 
