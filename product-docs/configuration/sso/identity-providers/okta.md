@@ -27,6 +27,7 @@ Go into your **Okta admin console** (it should look like this: `https://<your_ur
 
     * `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname` for user's first name
     * `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname` for user's last name&#x20;
+    * `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress` for user's email, with the value `user.email`. It is required for [Auto-provisioning (JIT)](../README.md#auto-provisioning-jit): accounts are created from this attribute, not from the application username.
 
 
 
