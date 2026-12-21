@@ -39,26 +39,12 @@ export class PerimeterHandler extends BaseResourceHandler {
       "",
     );
     const folderId = this.getParameter<string>("folderId");
-    const additionalFields = this.getParameter<IDataObject>(
-      "additionalFields",
-      {},
-    );
 
     const body: IDataObject = {
       name: perimeterName,
       description: perimeterDescription,
       folder: folderId,
     };
-
-    // Add additional fields
-    if (additionalFields.owner) {
-      body.owner = additionalFields.owner;
-    }
-    if (additionalFields.tags) {
-      body.tags = (additionalFields.tags as string)
-        .split(",")
-        .map((tag: string) => tag.trim());
-    }
 
     return this.createResource(body);
   }

@@ -7,6 +7,8 @@ them live in ``core.views`` (``ComplianceAssessmentViewSet.map_from`` /
 in ``core.mappings.engine``.
 """
 
+from core.mappings.engine import join_observations, observation_parts
+
 # Default ("no information") value for each scalar RequirementAssessment field a
 # merge can carry. A source field equal to its default carries no information,
 # so it never overwrites a real value on the target.
@@ -75,14 +77,16 @@ def merge_requirement(
             if engine_val != current_val:
                 field_changes[field] = {"current": current_val, "new": engine_val}
 
-    # Observation: append unless the source text is already present (keeps
-    # re-running from the same source idempotent).  Respect visibility.
     current_obs = current.get("observation") or ""
     engine_obs = source_ra.get("observation") or ""
-    if observation_allowed and engine_obs and engine_obs not in current_obs:
-        merged = (
-            engine_obs if not current_obs else f"{current_obs}\n\n---\n{engine_obs}"
-        )
+    known = {part.strip() for part in observation_parts(current_obs)}
+    new_parts = []
+    for part in observation_parts(engine_obs):
+        if part.strip() not in known:
+            known.add(part.strip())
+            new_parts.append(part)
+    if observation_allowed and new_parts:
+        merged = join_observations(([current_obs] if current_obs else []) + new_parts)
         merged_fields["observation"] = merged
         field_changes["observation"] = {
             "current": current_obs or None,

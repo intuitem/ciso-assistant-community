@@ -13,7 +13,17 @@ from functools import reduce
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
-from typing import Self, Union, List, Optional, Literal, Tuple, Final, Iterable
+from typing import (
+    ClassVar,
+    Self,
+    Union,
+    List,
+    Optional,
+    Literal,
+    Tuple,
+    Final,
+    Iterable,
+)
 import statistics
 
 from django.contrib.contenttypes.models import ContentType
@@ -47,7 +57,7 @@ from django.utils.translation import gettext_lazy as _
 from structlog import get_logger
 from django.utils.timezone import now
 
-from iam.models import Folder, FolderMixin, User
+from iam.models import Folder, FolderMixin, User, UserGroup
 from custom_fields.host import CustomFieldsMixin
 
 from library.helpers import (
@@ -57,7 +67,7 @@ from library.helpers import (
     update_translations_in_object,
 )
 
-from core.utils import duration_day_unit
+from core.utils import UserGroupCodename, duration_day_unit
 from core.utils import format_currency as _fmt_currency
 from core.utils import get_global_currency
 from core.quick_form_scoring import (
@@ -754,7 +764,8 @@ def _sync_questions_from_data(
     URNs in `protected_urns` (questions) and `protected_choice_urns` (choices)
     are never pruned: deleting either cascades into answers that a decided
     record depends on — a dropped choice silently empties the selection it was
-    part of.
+    part of. A protected question that left the library is flagged `is_removed`
+    instead, so only the responses that answered it still show it.
     """
     # Question, QuestionChoice and QuickFormPage are module globals here: this
     # helper only runs after the module has finished loading.
@@ -785,6 +796,7 @@ def _sync_questions_from_data(
             "weight": q_data.get("weight", 1),
             "required": q_data.get("required", True) is not False,
             "translations": q_data.get("translations"),
+            "is_removed": False,
         }
 
         if q_urn in existing_questions:
@@ -882,12 +894,16 @@ def _sync_questions_from_data(
                     **choice_fields,
                 )
 
-    # Delete questions whose URNs are no longer in the incoming data
-    stale_urns = (
-        set(existing_questions.keys()) - incoming_urns - (protected_urns or set())
-    )
-    if stale_urns:
-        Question.objects.filter(**{owner_field: owner}, urn__in=stale_urns).delete()
+    stale_urns = set(existing_questions.keys()) - incoming_urns
+    kept_urns = stale_urns & (protected_urns or set())
+    if stale_urns - kept_urns:
+        Question.objects.filter(
+            **{owner_field: owner}, urn__in=stale_urns - kept_urns
+        ).delete()
+    if kept_urns:
+        Question.objects.filter(**{owner_field: owner}, urn__in=kept_urns).update(
+            is_removed=True
+        )
 
 
 ########################### Referential objects #########################
@@ -2590,6 +2606,7 @@ class LibraryUpdater:
                             page.get("aggregation")
                         ),
                         "facts": page.get("facts") or [],
+                        "is_removed": False,
                     }
                     page_object, _ = QuickFormPage.objects.update_or_create(
                         quick_form=quick_form,
@@ -2610,8 +2627,8 @@ class LibraryUpdater:
                         protected_choice_urns=decided_choice_urns,
                     )
                 # Dropped pages cascade to their questions and their answers, so a
-                # page a decided response answered is kept instead of pruned: its
-                # record is what the decision was made on.
+                # page a decided response answered is kept and flagged removed
+                # instead of pruned: its record is what the decision was made on.
                 prunable = quick_form.pages.exclude(urn__in=incoming_page_urns)
                 for stale_page in prunable:
                     if decided_question_urns & {
@@ -2622,9 +2639,27 @@ class LibraryUpdater:
                             quick_form=quick_form.urn,
                             page=stale_page.urn,
                         )
+                        _sync_questions_from_data(
+                            stale_page,
+                            {},
+                            protected_urns=decided_question_urns,
+                            protected_choice_urns=decided_choice_urns,
+                        )
+                        stale_page.is_removed = True
+                        stale_page.save(update_fields=["is_removed"])
                         continue
                     stale_page.delete()
 
+                # A blank row would otherwise keep a removed question in a draft,
+                # and in the record it becomes once submitted.
+                removed_draft_rows = Answer.objects.filter(
+                    response__quick_form=quick_form,
+                    response__status=QuickFormResponse.Status.DRAFT,
+                    question__is_removed=True,
+                )
+                removed_draft_rows.exclude(
+                    id__in=removed_draft_rows.filter(Answer.answered_q()).values("id")
+                ).delete()
                 questions = list(
                     Question.objects.filter(
                         page__quick_form=quick_form
@@ -2645,6 +2680,8 @@ class LibraryUpdater:
                     for question in questions:
                         answer = existing_answers.get(question.id)
                         if answer is None:
+                            if question.is_removed:
+                                continue
                             Answer.objects.create(
                                 response=response,
                                 question=question,
@@ -3742,18 +3779,87 @@ class Terminology(NameDescriptionMixin, FolderMixin):
         verbose_name=_("Translations"),
         help_text=_("JSON field to store translations for different languages"),
     )
+    # Vocabularies that are only listed get one neutral tint.
+    NEUTRAL_HEXCOLOR = "#e5e7eb"
+    hexcolor = models.CharField(
+        max_length=7,
+        blank=True,
+        default=NEUTRAL_HEXCOLOR,
+        validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$")],
+        verbose_name=_("Color"),
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name=_("Order"))
 
     fields_to_check = ["name", "field_path"]
 
+    # Mirrored in migration 0212: update both together.
+    DEFAULT_HEXCOLORS = {
+        FieldPath.PROJECT_STATUS: {
+            "draft": "#e5e7eb",
+            "initiated": "#bfdbfe",
+            "planning": "#a5b4fc",
+            "in_progress": "#93c5fd",
+            "on_hold": "#fcd34d",
+            "closing": "#d8b4fe",
+            "closed": "#86efac",
+            "cancelled": "#fca5a5",
+        },
+        FieldPath.PROJECT_HEALTH: {
+            "green": "#86efac",
+            "amber": "#fcd34d",
+            "red": "#fca5a5",
+        },
+        FieldPath.ACCREDITATION_STATUS: {
+            "draft": "#e5e7eb",
+            "in_progress": "#93c5fd",
+            "accredited": "#86efac",
+            "not_accredited": "#fca5a5",
+            "obsolete": "#fdba74",
+        },
+        FieldPath.ACCREDITATION_CATEGORY: {
+            "accreditation_simplified": "#7dd3fc",
+            "accreditation_elaborated": "#93c5fd",
+            "accreditation_advanced": "#a5b4fc",
+            "accreditation_sensitive": "#fcd34d",
+            "accreditation_restricted": "#fca5a5",
+            "other": "#e5e7eb",
+        },
+    }
+    # Owned by the organisation once seeded: set on insert, never on update.
+    USER_OWNED_FIELDS = {"is_visible", "hexcolor", "order"}
+
+    class Meta:
+        ordering = ["field_path", "order", "name"]
+
+    @classmethod
+    def default_hexcolor(cls, field_path: str, name: str) -> str:
+        colors = cls.DEFAULT_HEXCOLORS.get(field_path)
+        if colors is not None:
+            return colors.get(name, cls.NEUTRAL_HEXCOLOR)
+        return cls.NEUTRAL_HEXCOLOR
+
+    @classmethod
+    def next_order(cls, field_path: str) -> int:
+        top = cls.objects.filter(field_path=field_path).aggregate(
+            top=models.Max("order")
+        )["top"]
+        return (top or 0) + 1
+
     @classmethod
     def _seed_defaults(cls, items):
-        # is_visible is user-controlled — only set on insert, never on update.
         for item in items:
+            seeded = {
+                "order": cls.next_order(item["field_path"]),
+                "hexcolor": cls.default_hexcolor(item["field_path"], item["name"]),
+                **item,
+            }
             cls.objects.update_or_create(
                 name=item["name"],
                 field_path=item["field_path"],
-                defaults={k: v for k, v in item.items() if k != "is_visible"},
-                create_defaults=item,
+                defaults={
+                    k: v for k, v in item.items() if k not in cls.USER_OWNED_FIELDS
+                },
+                create_defaults=seeded,
             )
 
     @classmethod
@@ -3766,7 +3872,16 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     @classmethod
     def create_default_qualifications(cls):
-        cls._seed_defaults(cls.DEFAULT_QUALIFICATIONS)
+        # Same labels as frontend/messages, minus those two terms share in a language.
+        translations = json.loads(
+            (Path(__file__).parent / "qualification_translations.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls._seed_defaults(
+            {**item, "translations": translations[item["name"]]}
+            for item in cls.DEFAULT_QUALIFICATIONS
+        )
 
     @classmethod
     def create_default_accreditations_status(cls):
@@ -3815,6 +3930,12 @@ class Terminology(NameDescriptionMixin, FolderMixin):
 
     def __str__(self) -> str:
         return self._display(self.get_name_translated or self.name)
+
+    def save(self, *args, **kwargs):
+        # New values without an explicit rank go last in their field.
+        if self._state.adding and not self.order:
+            self.order = self.next_order(self.field_path)
+        super().save(*args, **kwargs)
 
 
 class Threat(
@@ -4409,7 +4530,12 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
         reference_controls = []
         for control in _reference_controls:
             reference_controls.append(
-                {"str": control.display_long, "urn": control.urn, "id": str(control.id)}
+                {
+                    "str": control.display_long,
+                    "display_short": control.display_short,
+                    "urn": control.urn,
+                    "id": str(control.id),
+                }
             )
         return reference_controls
 
@@ -4441,8 +4567,13 @@ class RequirementNode(ReferentialObjectMixin, I18nObjectMixin):
 
     @property
     def safe_display_str(self):
-        fallback_ref = ":".join(self.urn.split(":")[5:])
-        return self.display_short if self.display_short else fallback_ref
+        if self.display_short:
+            return self.display_short
+        description = self.get_description_translated
+        description = description.strip() if isinstance(description, str) else ""
+        if description:
+            return description if len(description) <= 80 else f"{description[:79]}…"
+        return ":".join(self.urn.split(":")[5:])
 
     @property
     def get_typical_evidence_translated(self) -> str:
@@ -4701,6 +4832,13 @@ class QuickFormPage(ReferentialObjectMixin, I18nObjectMixin):
         verbose_name=_("Quick form"),
     )
     order = models.IntegerField(default=0, verbose_name=_("Order"))
+    is_removed = models.BooleanField(
+        default=False,
+        verbose_name=_("Is removed"),
+        help_text=_(
+            "Dropped from the library but kept for the responses that answered it."
+        ),
+    )
     visibility_expression = models.TextField(
         blank=True,
         null=True,
@@ -4880,6 +5018,13 @@ class Question(AbstractBaseModel, FolderMixin):
     weight = models.IntegerField(default=1, verbose_name=_("Weight"))
     translations = models.JSONField(
         blank=True, null=True, verbose_name=_("Translations")
+    )
+    is_removed = models.BooleanField(
+        default=False,
+        verbose_name=_("Is removed"),
+        help_text=_(
+            "Dropped from the library but kept for the responses that answered it."
+        ),
     )
 
     class Meta:
@@ -7432,7 +7577,8 @@ class Comment(AbstractBaseModel, FolderMixin):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.created_at}"
+        # No author: readers who cannot view them still get this string.
+        return f"Comment on {self.created_at}"
 
 
 class Commitment(AbstractBaseModel, FolderMixin):
@@ -7670,6 +7816,23 @@ class AppliedControl(
 
     IMPACT = [(1, "Very Low"), (2, "Low"), (3, "Medium"), (4, "High"), (5, "Very High")]
     MAP_EFFORT = {None: -1, "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5}
+    QUADRANT_PRIORITY = {
+        "quick_win": 1,
+        "major_project": 2,
+        "fill_in": 3,
+        "questionable": 4,
+    }
+    DONE_STATUSES = (Status.ACTIVE, Status.DEPRECATED)
+
+    @classmethod
+    def get_quadrant(cls, impact: int | None, effort: str | None) -> str | None:
+        """Impact x effort quadrant; None when either estimate is missing."""
+        effort_value = cls.MAP_EFFORT.get(effort, -1)
+        if not impact or effort_value < 1:
+            return None
+        if impact >= 3:
+            return "quick_win" if effort_value <= 2 else "major_project"
+        return "questionable" if effort_value >= 4 else "fill_in"
 
     INTEGRATION_SYNCABLE_FIELDS: Final[set[str]] = {
         "name",
@@ -7914,7 +8077,8 @@ class AppliedControl(
 
     def compute_annual_cost(self, daily_rate=None):
         """Annualized cost. Pass daily_rate to skip the per-control GlobalSettings lookup."""
-        if not self.cost:
+        # Legacy rows can hold a non-dict cost (a string from an old import).
+        if not isinstance(self.cost, dict):
             return 0
 
         build_cost = self.cost.get("build", {})
@@ -7953,14 +8117,15 @@ class AppliedControl(
     @property
     def display_cost(self) -> str:
         """Returns a human-readable cost display string"""
-        if not self.cost:
+        # A row imported before the field became a JSON object holds a string.
+        if not isinstance(self.cost, dict):
             return ""
 
         currency = self.cost.get("currency", "")
         string_parts: list[str] = []
 
         for cost_type in ["build", "run"]:
-            if (cost_data := self.cost.get(cost_type)) is None:
+            if not isinstance(cost_data := self.cost.get(cost_type), dict):
                 continue
 
             fixed_cost = cost_data.get("fixed_cost", 0)
@@ -9249,6 +9414,11 @@ class RiskScenario(
         ),
     )
 
+    target_treatment_date = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name=_("Target treatment date"),
+    )
     treatment = models.CharField(
         max_length=20,
         choices=TREATMENT_OPTIONS,
@@ -10115,6 +10285,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         baseline_assessment.is_score_overridden
                     )
                     assessment.observation = baseline_assessment.observation
+                    # What the respondent answered, which the result was drawn from.
+                    assessment.respondent_alignment = (
+                        baseline_assessment.respondent_alignment
+                    )
                     updates.append(assessment)
 
                     # Store M2M operations for later
@@ -10138,6 +10312,7 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                         "is_scored",
                         "is_score_overridden",
                         "observation",
+                        "respondent_alignment",
                     ],
                     batch_size=1000,
                 )
@@ -12885,13 +13060,50 @@ class QuickFormResponse(
         self.subject_content_type = content_type
         self.subject_object_id = subject_id
 
+    def get_questions(self):
+        """Return the questions this response is made of: those still in the
+        form, and the removed ones it already holds an answer row for.
+
+        A question removed from the library stays in the records that hold it
+        and never reaches the others, whatever their status.
+        """
+        # Subquery, not a join on `given_answers`, to avoid the distinct() it forces.
+        return Question.objects.filter(page__quick_form_id=self.quick_form_id).filter(
+            Q(is_removed=False)
+            | Q(pk__in=Answer.objects.filter(response=self).values("question_id"))
+        )
+
+    def get_pages(self):
+        """Return the pages this response is made of: those still in the form,
+        and the removed ones holding one of its questions."""
+        return (
+            QuickFormPage.objects.filter(quick_form_id=self.quick_form_id)
+            .filter(Q(is_removed=False) | Q(questions__in=self.get_questions()))
+            .distinct()
+        )
+
+    def list_progress(self) -> dict[str, int]:
+        """Return the answered and total question counts of a list row.
+
+        Cheap: page visibility and `depends_on` are ignored, the content endpoint
+        carries the exact figures.
+        """
+        return {
+            "answered_count": self.answers.filter(Answer.answered_q())
+            .distinct()
+            .count(),
+            "total_count": self.get_questions().count(),
+        }
+
     def seed_answers(self) -> None:
-        """One empty Answer per question of the form, like audits do at
+        """One empty Answer per question still in the form, like audits do at
         creation, so progress counting and the renderer see every question."""
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
-            for question in Question.objects.filter(page__quick_form=self.quick_form)
+            for question in Question.objects.filter(
+                page__quick_form=self.quick_form, is_removed=False
+            )
             if question.id not in existing
         ]
         if answers:
@@ -13112,6 +13324,16 @@ class Answer(AbstractBaseModel, FolderMixin):
             | Q(value="")
             | Q(value=[])
             | Q(value={})
+        )
+
+    @staticmethod
+    def answered_q() -> Q:
+        """Answered in any form: a value, a selected choice or an attachment.
+        Use with `.distinct()`, the last two join to many rows."""
+        return (
+            ~Answer.empty_value_q()
+            | Q(selected_choices__isnull=False)
+            | Q(attachments__isnull=False)
         )
 
     def __str__(self) -> str:
@@ -14203,6 +14425,69 @@ class Team(ActorSyncMixin, NameDescriptionMixin, FolderMixin):
         help_text="The members of the team",
     )
     team_email = models.EmailField(verbose_name="Team Email", blank=True, null=True)
+    user_groups = models.ManyToManyField(
+        UserGroup,
+        related_name="teams",
+        blank=True,
+        verbose_name="User groups",
+        help_text="The leader, deputies and members of the team get the permissions "
+        "of these user groups.",
+    )
+
+    # Cannot be assigned to a team: administration stays an explicit, direct
+    # membership, which every admin-only check and last-admin guard reads.
+    UNASSIGNABLE_USER_GROUP: ClassVar[Final[str]] = (
+        UserGroupCodename.ADMINISTRATOR.value
+    )
+
+    @classmethod
+    def for_user(cls, user: User) -> QuerySet[Team]:
+        """The teams `user` leads, deputises or belongs to."""
+        return cls.objects.filter(
+            Q(leader=user)
+            | Q(id__in=cls.deputies.through.objects.filter(user=user).values("team"))
+            | Q(id__in=cls.members.through.objects.filter(user=user).values("team"))
+        )
+
+    @classmethod
+    def inherited_user_groups(cls, user: User) -> QuerySet[UserGroup]:
+        """The user groups `user` inherits from the teams they are in. A third
+        party inherits none, whatever the team: its rights come from respondent
+        groups only."""
+        if user.is_third_party:
+            return UserGroup.objects.none()
+        return UserGroup.objects.filter(cls.inheritable(), teams__in=cls.for_user(user))
+
+    @classmethod
+    def inheritable(cls, path: str = "") -> Q:
+        """Keeps the user groups a team passes on: all but the administrator
+        group. `path` is the lookup leading to the user group, when the
+        queryset is not on user groups itself."""
+        prefix = f"{path}__" if path else ""
+        return ~Q(
+            **{
+                f"{prefix}builtin": True,
+                f"{prefix}name": cls.UNASSIGNABLE_USER_GROUP,
+            }
+        )
+
+    @classmethod
+    def inherited_user_group_ids(
+        cls, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, set[uuid.UUID]]:
+        user_ids = list(user_ids)
+        assigned = cls.user_groups.through.objects.filter(cls.inheritable("usergroup"))
+        group_ids: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+        for person in ("leader", "deputies", "members"):
+            rows = assigned.filter(
+                **{
+                    f"team__{person}__in": user_ids,
+                    f"team__{person}__is_third_party": False,
+                }
+            ).values_list(f"team__{person}", "usergroup_id")
+            for user_id, group_id in rows:
+                group_ids[user_id].add(group_id)
+        return dict(group_ids)
 
     def get_emails(self) -> list[str]:
         emails = []
@@ -14299,12 +14584,7 @@ class Actor(AbstractBaseModel):
             actors.append(user.actor)
 
         group_actors = cls.objects.filter(
-            Q(
-                team__in=Team.objects.filter(
-                    Q(leader=user) | Q(deputies=user) | Q(members=user)
-                )
-            )
-            | Q(entity__representatives__user=user)
+            Q(team__in=Team.for_user(user)) | Q(entity__representatives__user=user)
         ).distinct()
 
         return actors + list(group_actors)
@@ -14437,7 +14717,12 @@ auditlog.register(
 )
 auditlog.register(
     RequirementAssessment,
-    m2m_fields={"applied_controls"},
+    m2m_fields={"applied_controls", "evidences"},
+    exclude_fields=common_exclude,
+)
+auditlog.register(
+    Answer,
+    m2m_fields={"selected_choices"},
     exclude_fields=common_exclude,
 )
 auditlog.register(
@@ -14681,7 +14966,7 @@ class DemoManifest(models.Model):
 
 auditlog.register(
     Team,
-    m2m_fields={"members", "deputies"},
+    m2m_fields={"members", "deputies", "user_groups"},
     exclude_fields=common_exclude,
 )
 auditlog.register(
@@ -14814,6 +15099,39 @@ class AuditPreparationSetAside(AbstractBaseModel):
                 name="unique_preparation_set_aside",
             )
         ]
+
+
+class AuditRehearsal(AbstractBaseModel):
+    """One practice run of a guide question, with a coach or a mock auditor.
+    Kept apart from readiness: it records how answering went, not what is on file."""
+
+    IAM_SCOPE_FIELD = "preparation"
+
+    class Persona(models.TextChoices):
+        COACH = "coach", _("Coach")
+        AUDITOR = "auditor", _("Auditor")
+
+    class Verdict(models.TextChoices):
+        SOLID = "solid", _("Solid")
+        SHAKY = "shaky", _("Shaky")
+        NONCONFORMITY_RISK = "nc_risk", _("Would draw a nonconformity")
+
+    preparation = models.ForeignKey(
+        AuditPreparation, on_delete=models.CASCADE, related_name="rehearsals"
+    )
+    guide = models.CharField(max_length=255)
+    entry = models.CharField(max_length=64)
+    # blank: a coach run on the whole requirement
+    question = models.CharField(max_length=16, blank=True)
+    persona = models.CharField(max_length=16, choices=Persona.choices)
+    verdict = models.CharField(max_length=16, choices=Verdict.choices, blank=True)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class AuditPreparationRole(AbstractBaseModel):

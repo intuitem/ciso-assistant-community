@@ -8,12 +8,11 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
-    Answer,
     ComplianceAssessment,
     Framework,
-    RequirementAssessment,
     RequirementAssignment,
     Terminology,
 )
@@ -307,12 +306,14 @@ class EntityAssessmentImportExportSerializer(BaseModelSerializer):
         # authors / reviewers / representatives are User/Actor relations that
         # are not part of a domain export, so they are intentionally omitted.
         fields = [
+            "ref_id",
             "name",
             "description",
             "folder",
             "perimeter",
             "version",
             "status",
+            "is_locked",
             "observation",
             "eta",
             "due_date",
@@ -604,9 +605,25 @@ class EntityAssessmentWriteSerializer(
                 else perimeter.folder
             )
         entity = attrs.get("entity", getattr(instance, "entity", None))
+        entity_changed = instance is None or entity != instance.entity
+        if (
+            instance is not None
+            and entity_changed
+            and instance.compliance_assessment_id is not None
+        ):
+            # The audit sits in the workspace of the entity it was sent to, with
+            # that entity's other rounds: another entity's contacts would be let
+            # into it.
+            raise serializers.ValidationError(
+                {"entity": ["entityAssessmentEntityLockedByAudit"]}
+            )
         representatives = attrs.get("representatives")
-        if representatives is None and instance is not None and "entity" in attrs:
+        if representatives is None and entity_changed and instance is not None:
             representatives = list(instance.representatives.all())
+        if representatives and not entity_changed:
+            # Only users being added: a representative deleted earlier must not block edits.
+            kept = set(instance.representatives.values_list("id", flat=True))
+            representatives = [user for user in representatives if user.id not in kept]
         if entity and representatives:
             linked = set(
                 Representative.objects.filter(
@@ -674,6 +691,8 @@ class EntityAssessmentWriteSerializer(
             instance.compliance_assessment = audit
 
     def _link_existing_audit(self, instance, audit_data):
+        from tprm.services import move_audit_into_workspace
+
         with transaction.atomic():
             self._lock_instance_without_audit(instance, "link_audit")
             source_audit = ComplianceAssessment.objects.select_for_update().get(
@@ -683,6 +702,20 @@ class EntityAssessmentWriteSerializer(
             # change_complianceassessment in the audit's current folder —
             # not this serializer's own change_entityassessment.
             self._check_object_perm(source_audit, "change", model=ComplianceAssessment)
+            # Leaving its domain cuts the audit off from that domain's users.
+            if (
+                not instance.folder.get_sub_folders(include_self=True)
+                .filter(pk=source_audit.folder_id)
+                .exists()
+            ):
+                try:
+                    self._check_object_perm(
+                        source_audit, "delete", model=ComplianceAssessment
+                    )
+                except PermissionDenied:
+                    raise serializers.ValidationError(
+                        {"link_audit": ["linkAuditOtherDomainForbidden"]}
+                    )
             if (
                 EntityAssessment.objects.filter(compliance_assessment=source_audit)
                 .exclude(pk=instance.pk)
@@ -693,20 +726,8 @@ class EntityAssessmentWriteSerializer(
                     {"link_audit": ["auditAlreadyLinkedToEntityAssessment"]}
                 )
 
-            enclave = self._make_enclave_folder(instance)
-
             audit = source_audit
-            audit.folder = enclave
-            # Enclave audits carry no perimeter — drop the one it had in its
-            # previous domain.
-            audit.perimeter = None
-            audit.save()
-            RequirementAssessment.objects.filter(compliance_assessment=audit).update(
-                folder=enclave
-            )
-            Answer.objects.filter(
-                requirement_assessment__compliance_assessment=audit
-            ).update(folder=enclave)
+            move_audit_into_workspace(audit, self._make_enclave_folder(instance))
 
             self._finalize_linked_audit(instance, audit)
 
@@ -749,6 +770,8 @@ class EntityAssessmentWriteSerializer(
         if instance.compliance_assessment:
             enclave = instance.compliance_assessment.folder
             respondents = grant_respondent_access(instance, third_party_users)
+            if respondents is None:
+                return
             # Never revoke someone the defaults just put back.
             for user in old_third_party_users - third_party_users:
                 if not user.is_third_party:
@@ -1120,6 +1143,8 @@ class RepresentativeWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Representative
         exclude = []
+        # Linked only through create_user and the email: never to an arbitrary account.
+        read_only_fields = ["user"]
 
 
 class SolutionSubcontractorReadSerializer(BaseModelSerializer):

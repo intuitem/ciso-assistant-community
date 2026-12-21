@@ -4,7 +4,7 @@ ref_id: risk-matrix-5x5-iso27005
 name: 5x5 ISO-27005
 description: 5x5 matrix from ISO 27005 Annex A
 copyright: ISO
-version: 6
+version: 7
 publication_date: 2025-02-21
 provider: intuitem
 packager: intuitem
@@ -21,6 +21,9 @@ translations:
   es:
     name: Matriz 5x5 ISO-27005
     description: Matriz 5x5 descrita en la norma ISO-27005 anexo A
+  hu:
+    name: 5×5-ös ISO 27005 mátrix
+    description: Az ISO 27005 A. melléklete szerinti 5×5-ös mátrix
 objects:
   risk_matrix:
   - urn: urn:intuitem:risk:matrix:5x5-iso27005
@@ -45,6 +48,9 @@ objects:
         es:
           name: 1 - Improbable
           description: "La probabilidad del escenario de riesgo es muy baja"          
+        hu:
+          name: 1 - valószínűtlen
+          description: "A kockázati forgatókönyv valószínűsége nagyon alacsony"
     - id: 1
       abbreviation: '2'
       name: 2 - rather unlikely
@@ -62,6 +68,9 @@ objects:
         es:
           name: 2 - Poco Probable
           description: "La probabilidad del escenario de riesgo es baja"
+        hu:
+          name: 2 - kevéssé valószínű
+          description: "A kockázati forgatókönyv valószínűsége alacsony"
     - id: 2
       abbreviation: '3'
       name: 3 - likely
@@ -79,6 +88,9 @@ objects:
         es:
           name: 3 - Probable
           description: "La probabilidad del escenario de riesgo es significativa"          
+        hu:
+          name: 3 - valószínű
+          description: "A kockázati forgatókönyv valószínűsége számottevő"
     - id: 3
       abbreviation: '4'
       name: 4 - very likely
@@ -96,6 +108,9 @@ objects:
         es:
           name: 4 - Muy Probable
           description: "La probabilidad del escenario de riesgo es alta"          
+        hu:
+          name: 4 - nagyon valószínű
+          description: "A kockázati forgatókönyv valószínűsége magas"
     - id: 4
       abbreviation: '5'
       name: 5 - almost certain
@@ -113,6 +128,9 @@ objects:
         es:
           name: 5 - Casi Seguro
           description: "La probabilidad del escenario de riesgo es muy alta"          
+        hu:
+          name: 5 - szinte biztos
+          description: "A kockázati forgatókönyv valószínűsége nagyon magas"
     impact:
     - id: 0
       abbreviation: '1'
@@ -131,6 +149,9 @@ objects:
         es:
           name: 1 - Leve
           description: "Consecuencias insignificantes para la organizaci\xf3n"          
+        hu:
+          name: 1 - csekély
+          description: "Elhanyagolható következmények a szervezet számára"
     - id: 1
       abbreviation: '2'
       name: 2 - significant
@@ -148,6 +169,9 @@ objects:
         es:
           name: 2 - Significativo
           description: "Consecuencias significativas pero limitadas para la organizaci\xf3n"          
+        hu:
+          name: 2 - számottevő
+          description: "Számottevő, de korlátozott következmények a szervezet számára"
     - id: 2
       abbreviation: '3'
       name: 3 - serious
@@ -165,6 +189,9 @@ objects:
         es:
           name: 3 - Grave
           description: "Consecuencias sustanciales para la organizaci\xf3n"          
+        hu:
+          name: 3 - súlyos
+          description: "Komoly következmények a szervezet számára"
     - id: 3
       abbreviation: '4'
       name: 4 - critical
@@ -182,6 +209,9 @@ objects:
         es:
           name: "4 - Cr\xedtico"
           description: "Consecuencias desastrosas para la organizaci\xf3n"          
+        hu:
+          name: "4 - kritikus"
+          description: "Pusztító következmények a szervezet számára"
     - id: 4
       abbreviation: '5'
       name: 5 - catastrophic
@@ -199,6 +229,9 @@ objects:
         es:
           name: "5 - Catastr\xf3fico"
           description: "Consecuencias sectoriales o regulatorias m\xe1s all\xe1 de la organizaci\xf3n"          
+        hu:
+          name: "5 - katasztrofális"
+          description: "A szervezeten túlmutató ágazati vagy szabályozási következmények"
     risk:
     - id: 0
       abbreviation: '1'
@@ -217,6 +250,9 @@ objects:
         es:
           name: 1 - Muy Bajo
           description: Muy bajo - Riesgo aceptable          
+        hu:
+          name: 1 - nagyon alacsony
+          description: nagyon alacsony – elfogadható kockázat
       hexcolor: '#D3FF4E'
     - id: 1
       abbreviation: '2'
@@ -235,6 +271,9 @@ objects:
         es:
           name: 2 - Bajo
           description: Bajo - Riesgo aceptable          
+        hu:
+          name: 2 - alacsony
+          description: alacsony – elfogadható kockázat
       hexcolor: '#02A45A'
     - id: 2
       abbreviation: '3'
@@ -253,6 +292,9 @@ objects:
         es:
           name: 3 - Medio
           description: Medio - Riesgo tolerable          
+        hu:
+          name: 3 - közepes
+          description: közepes – tolerálható kockázat
       hexcolor: '#FFA600'
     - id: 3
       abbreviation: '4'
@@ -271,6 +313,9 @@ objects:
         es:
           name: 4 - Alto
           description: Alto - Riesgo inaceptable          
+        hu:
+          name: 4 - magas
+          description: magas – elfogadhatatlan kockázat
       hexcolor: '#FF1A00'
     - id: 4
       abbreviation: '5'
@@ -289,6 +334,9 @@ objects:
         es:
           name: 5 - Muy Alto
           description: Muy Alto - Riesgo inaceptable          
+        hu:
+          name: 5 - nagyon magas
+          description: nagyon magas – elfogadhatatlan kockázat
       hexcolor: '#C00000'
     grid:
     - - 0
@@ -329,3 +377,6 @@ objects:
       es:
         name: Matriz 5x5 ISO-27005
         description: Matriz 5x5 descrita en la norma ISO-27005 anexo A        
+      hu:
+        name: 5×5-ös ISO 27005 mátrix
+        description: Az ISO 27005 A. melléklete szerinti 5×5-ös mátrix

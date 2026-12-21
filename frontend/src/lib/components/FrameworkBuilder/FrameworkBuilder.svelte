@@ -140,25 +140,22 @@
 		const def = $frameworkStore.scores_definition;
 		if (!def) return [];
 		if (Array.isArray(def)) {
-			return def.map((e) => {
-				const rec = e as Record<string, unknown>;
-				return {
-					score: (rec.score as number) ?? 0,
-					name: (rec.name as string) ?? '',
-					description: (rec.description as string) ?? '',
-					translations: (rec.translations as ScaleEntry['translations']) ?? null
-				};
-			});
+			return def.map((e) => toScaleEntry(e as Record<string, unknown>));
 		}
 		if ('scale' in def && Array.isArray(def.scale)) {
-			return (def.scale as Record<string, unknown>[]).map((e) => ({
-				score: (e.score as number) ?? 0,
-				name: (e.name as string) ?? '',
-				description: (e.description as string) ?? '',
-				translations: (e.translations as ScaleEntry['translations']) ?? null
-			}));
+			return (def.scale as Record<string, unknown>[]).map(toScaleEntry);
 		}
 		return [];
+	}
+
+	function toScaleEntry(rec: Record<string, unknown>): ScaleEntry {
+		const entry: ScaleEntry = {
+			score: (rec.score as number) ?? 0,
+			name: (rec.name as string) ?? '',
+			description: (rec.description as string) ?? ''
+		};
+		if (rec.translations) entry.translations = rec.translations as ScaleEntry['translations'];
+		return entry;
 	}
 
 	// Cache scale entries so the template reads a single derived instead of calling getScaleEntries() ~11 times

@@ -644,7 +644,7 @@ def test_glpi_asset_picker_lists_the_asset_item_type(admin_client, root_folder):
         patch("integrations.itsm.glpi.client.check_integration_url"),
         patch("integrations.itsm.glpi.client.GLPIClient._get_token", return_value="t"),
         patch(
-            "integrations.itsm.glpi.client.requests.request", return_value=answer
+            "integrations.itsm.glpi.client.public_request", return_value=answer
         ) as request,
     ):
         response = admin_client.get(

@@ -24,7 +24,10 @@ export class CisoAssistantService implements INodeType {
   description: INodeTypeDescription = {
     displayName: "CISO Assistant",
     name: "cisoAssistantService",
-    icon: "file:../../icons/cisoAssistant.svg",
+    icon: {
+      light: "file:../../icons/cisoAssistant.svg",
+      dark: "file:../../icons/cisoAssistant.svg",
+    },
     group: ["transform"],
     version: [1, 2],
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',

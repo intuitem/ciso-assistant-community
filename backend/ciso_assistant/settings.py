@@ -75,6 +75,36 @@ def redact_sensitive_query_params(_, __, event_dict):
     return event_dict
 
 
+# Evidence upload URLs and trust center personal links carry their credential in the path.
+_UPLOAD_TOKEN_IN_PATH = re.compile(r"(/evidences/upload/|/public/access/)[^/?\s\"']+")
+
+
+def _redact_upload_token(value):
+    return _UPLOAD_TOKEN_IN_PATH.sub(r"\1REDACTED", value)
+
+
+def redact_upload_tokens(_, __, event_dict):
+    for key, value in event_dict.items():
+        if isinstance(value, str):
+            event_dict[key] = _redact_upload_token(value)
+    return event_dict
+
+
+class RedactUploadTokenFilter(logging.Filter):
+    """Same redaction for plain stdlib records (e.g. django.request's
+    "Gone: /api/evidences/upload/<token>/"), which bypass structlog's chain."""
+
+    def filter(self, record):
+        if isinstance(record.msg, str):
+            try:
+                message = record.getMessage()
+            except Exception:
+                return True
+            if _UPLOAD_TOKEN_IN_PATH.search(message):
+                record.msg, record.args = _redact_upload_token(message), ()
+        return True
+
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -91,6 +121,7 @@ LOGGING = {
     # Warning and above go to stderr, the rest to stdout, so systemd/journald
     # assigns error vs info priority correctly.
     "filters": {
+        "redact_upload_token": {"()": RedactUploadTokenFilter},
         "below_warning": {
             "()": "django.utils.log.CallbackFilter",
             "callback": lambda record: record.levelno < logging.WARNING,
@@ -101,13 +132,14 @@ LOGGING = {
             "class": "logging.StreamHandler",
             "stream": "ext://sys.stdout",
             "formatter": LOG_FORMAT,
-            "filters": ["below_warning"],
+            "filters": ["redact_upload_token", "below_warning"],
         },
         "stderr": {
             "class": "logging.StreamHandler",
             "stream": "ext://sys.stderr",
             "level": "WARNING",
             "formatter": LOG_FORMAT,
+            "filters": ["redact_upload_token"],
         },
     },
     "loggers": {
@@ -130,6 +162,7 @@ if LOG_OUTFILE:
         "class": "logging.handlers.WatchedFileHandler",
         "filename": LOG_OUTFILE,
         "formatter": "json",
+        "filters": ["redact_upload_token"],
     }
     LOGGING["loggers"][""]["handlers"].append("file")
 
@@ -147,6 +180,9 @@ structlog.configure(
         # Include stack information in log entries
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
+        # After the positional arguments and the traceback are rendered, so a
+        # path passed as a %s argument is redacted too.
+        redact_upload_tokens,
         structlog.processors.UnicodeDecoder(),
         structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
     ],
@@ -164,6 +200,8 @@ MODULES = {}
 # Dotted paths to callables run after a backup is restored: each returns an
 # error key to reject the restored data (rolled back, 400) or None to accept it.
 BACKUP_RESTORE_VALIDATORS = []
+# Dotted paths of the callables telling whether trust center visitors can request documents.
+DOCUMENT_ACCESS_HANDLERS = []
 # Dotted paths to modules adding to the instance status: each provides
 # status_fields() -> list of (key, value) appended to the `status` command line,
 # and update_metrics() setting its own Prometheus gauges.
@@ -539,6 +577,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.custom_middleware.OAuthPopupCOOPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -900,6 +939,7 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 # It is used to reauthenticate the user when they are performing sensitive operations. E.g. enabling/disabling MFA.
 ACCOUNT_REAUTHENTICATION_TIMEOUT = 2 * 60 * 60  # 2 hours
+ACCOUNT_REAUTHENTICATION_METHODS = ("password", "mfa")
 
 # Login rate limits, adjustable on the backend container. A value is a
 # comma-separated list of "amount/period/per" rules: period is s, m, h or d,

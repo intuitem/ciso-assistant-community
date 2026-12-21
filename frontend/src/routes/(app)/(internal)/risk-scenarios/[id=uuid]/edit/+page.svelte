@@ -5,7 +5,6 @@
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import SuperForm from '#lib/components/Forms/Form.svelte';
 	import Select from '#lib/components/Forms/Select.svelte';
-	import TextArea from '#lib/components/Forms/TextArea.svelte';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import { getSecureRedirect } from '#lib/utils/helpers.js';
@@ -204,8 +203,8 @@
 						>{m.ownership()}</span
 					>
 				</div>
-				<div class="flex flex-row items-stretch gap-4">
-					<div class="flex-1">
+				<div class="flex flex-row flex-wrap items-start gap-4">
+					<div class="flex-1 min-w-64">
 						<AutocompleteSelect
 							form={_form}
 							multiple
@@ -220,13 +219,23 @@
 							label={m.owner()}
 						/>
 					</div>
-					<div class="w-48">
-						<Select
-							form={_form}
-							options={data.treatmentChoices}
-							field="treatment"
-							label={m.treatmentStatus()}
-						/>
+					<div class="flex flex-row gap-4 shrink-0">
+						<div class="w-48">
+							<Select
+								form={_form}
+								options={data.treatmentChoices}
+								field="treatment"
+								label={m.treatmentStatus()}
+							/>
+						</div>
+						<div class="w-44">
+							<TextField
+								form={_form}
+								type="date"
+								field="target_treatment_date"
+								label={m.targetTreatmentDate()}
+							/>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -296,6 +305,7 @@
 						optionsEndpoint="vulnerabilities"
 						optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
 						optionsExtraFields={[['folder', 'str']]}
+						optionsLabelField="auto"
 						field="vulnerabilities"
 						portalDropdown
 						label={m.vulnerabilities()}

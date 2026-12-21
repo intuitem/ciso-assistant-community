@@ -2,8 +2,8 @@ publiccodeYmlVersion: 0.5.0
 name: CISO Assistant
 url: https://github.com/intuitem/ciso-assistant-community
 landingURL: https://intuitem.com
-softwareVersion: 4.1.0
-releaseDate: 2026-10-04
+softwareVersion: 4.4.0
+releaseDate: 2026-12-05
 logo: https://intuitem.com/ciso-assistant.png
 platforms:
   - web
@@ -29,14 +29,14 @@ description:
       cybersecurity management activities
     longDescription: CISO Assistant is a one-stop-shop GRC platform for Risk
       Management, AppSec, Compliance & Audit, TPRM, Privacy, and Reporting. It
-      supports 220+ global frameworks and 45+ mapping sets with automatic
+      supports 220+ global frameworks and 75+ mapping sets with automatic
       control mapping, including ISO 27001, NIST CSF, SOC 2, CIS, PCI DSS,
       NIS2, DORA, GDPR, HIPAA, CMMC, and more. It also covers EBIOS RM,
       business impact analysis, cyber risk quantification, incident and
       vulnerability management, workflow automation, a REST API, MCP support
       and an AI assistant.
     documentation: https://intuitem.gitbook.io/ciso-assistant
-    apiDocumentation: https://ca-api-doc.pages.dev
+    apiDocumentation: https://intuitem.gitbook.io/ciso-assistant/api-documentation/api-reference
     features:
       - risk-management
       - compliance-management
@@ -79,6 +79,7 @@ localisation:
     - sv
     - id
     - da
+    - nb
     - hu
     - uk
     - el

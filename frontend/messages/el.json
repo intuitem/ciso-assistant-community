@@ -344,6 +344,18 @@
 	"october": "Οκτώβριος",
 	"november": "Νοέμβριος",
 	"december": "Δεκέμβριος",
+	"januaryShort": "Ιαν",
+	"februaryShort": "Φεβ",
+	"marchShort": "Μαρ",
+	"aprilShort": "Απρ",
+	"mayShort": "Μάι",
+	"juneShort": "Ιούν",
+	"julyShort": "Ιούλ",
+	"augustShort": "Αύγ",
+	"septemberShort": "Σεπ",
+	"octoberShort": "Οκτ",
+	"novemberShort": "Νοέ",
+	"decemberShort": "Δεκ",
 	"errorsFound": "βρέθηκε σφάλμα|βρέθηκαν σφάλματα",
 	"warningsFound": "βρέθηκε προειδοποίηση|βρέθηκαν προειδοποιήσεις",
 	"infosFound": "βρέθηκε πληροφορία|βρέθηκαν πληροφορίες",
@@ -749,8 +761,6 @@
 	"evidenceNoFile": "Το αποδεικτικό δεν έχει αρχείο",
 	"requirementAppliedControlHelpText": "Τα αποδεικτικά που συνδέονται με τους επιλεγμένους ελέγχους θα συσχετιστούν αυτόματα με την απαίτηση.",
 	"requirementEvidenceHelpText": "Αυτή η καρτέλα επιτρέπει την προσθήκη επιπλέον αποδεικτικών στην απαίτηση.",
-	"providerID": "ID παρόχου",
-	"clientID": "Client ID",
 	"secret": "Μυστικό",
 	"key": "Κλειδί",
 	"settings": "Ρυθμίσεις",
@@ -978,6 +988,7 @@
 	"licenseExpiresToday": "Η άδειά σας λήγει σήμερα.",
 	"licenseExpiresTomorrow": "Η άδειά σας λήγει αύριο.",
 	"licenseExpiresInDays": "Η άδειά σας λήγει σε {days_left} ημέρες.",
+	"licenseGracePeriodMessage": "Η άδειά σας έληξε. Οι λειτουργίες εγγραφής παραμένουν διαθέσιμες έως τις {date}· έπειτα η εφαρμογή θα είναι μόνο για ανάγνωση. Επικοινωνήστε με τον διαχειριστή για ανανέωση.",
 	"proof": "Απόδειξη",
 	"privacy": "Απόρρητο",
 	"safety": "Ασφάλεια",
@@ -1371,7 +1382,6 @@
 	"workshopOne": "Εργαστήριο 1",
 	"refIdSemiColon": "ID αναφοράς:",
 	"addFearedEvent": "Προσθήκη φοβούμενου γεγονότος",
-	"addEbiosRmStudy": "Προσθήκη μελέτης Ebios RM",
 	"noAuthor": "Χωρίς συντάκτη",
 	"noReviewer": "Χωρίς αναθεωρητή",
 	"selectAudit": "Επιλογή επιθεώρησης",
@@ -1652,6 +1662,8 @@
 	"forceSSOLogin": "Επιβολή SSO",
 	"forceSSOLoginHelpText": "Απαίτηση SSO για όλους· θα μηδενιστούν οι τοπικοί κωδικοί. Οι χρήστες με 'Εξαίρεση από SSO' θα διατηρήσουν πρόσβαση με κωδικό.",
 	"forceSSOLoginHelpText2": "Βεβαιωθείτε ότι το SSO λειτουργεί ή ότι έχετε λογαριασμό δημιουργίας αντιγράφων ασφαλείας πριν το ενεργοποιήσετε.",
+	"ssoAutoLogin": "Αυτόματη ανακατεύθυνση στον πάροχο ταυτότητας",
+	"ssoAutoLoginHelpText": "Όταν κάποιος ανοίγει την εφαρμογή χωρίς να έχει συνδεθεί, μεταφέρεται απευθείας στον πάροχο ταυτότητας. Η φόρμα σύνδεσης παραμένει διαθέσιμη στο /login.",
 	"enableSpInitiatedSlo": "Ενεργοποίηση ενιαίας αποσύνδεσης με πρωτοβουλία του παρόχου υπηρεσιών",
 	"enableSpInitiatedSloHelpText": "Κατά την αποσύνδεση, τερματίζεται και η συνεδρία στον πάροχο ταυτότητας.",
 	"lastOccurrenceStatus": "Κατάσταση τελευταίας εμφάνισης",
@@ -1847,6 +1859,8 @@
 	"clamp": "Περιορισμός",
 	"clampDescription": "Περιορίστε την τιμή εντός των καθορισμένων ορίων",
 	"reset": "Επαναφορά",
+	"noRecurrentTasksFound": "Δεν βρέθηκαν επαναλαμβανόμενες εργασίες",
+	"granularity": "Διακριτότητα",
 	"resetDescription": "Επαναφέρετε τις βαθμολογίες των επιθεωρήσεων",
 	"ruleOfThree": "Κανόνας των Τριών",
 	"ruleOfThreeDescription": "Εφαρμόστε τον Κανόνα των Τριών για να κλιμακώσετε τις βαθμολογίες μεταξύ νέων ορίων",
@@ -1916,6 +1930,7 @@
 	"cascadeAffectedHint": "Τα παρακάτω αντικείμενα παραμένουν στο σύστημα αλλά οι σύνδεσμοι τους με αυτό το αντικείμενο θα αφαιρεθούν.",
 	"libraryFilteringLabels": "Ετικέτες βιβλιοθήκης",
 	"campaignsDescription": "Διαχείριση εκστρατειών επιθεώρησης",
+	"controlPlanDescription": "Συγκεντρωτική προβολή της ολοκλήρωσης των επαναλαμβανόμενων εργασιών ανά χρονική περίοδο",
 	"objectsNotVisible": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -2330,6 +2345,7 @@
 	"errorDisablingMFA": "Δεν ήταν δυνατή η απενεργοποίηση του MFA για αυτόν τον χρήστη",
 	"userHasNoMFAEnabled": "Αυτός ο χρήστης δεν έχει ενεργοποιημένο MFA",
 	"requirementWeight": "Βάρος",
+	"sortBy": "Ταξινόμηση κατά",
 	"scim": "SCIM",
 	"scimDescription": "Διαμορφώστε την παροχή SCIM 2.0. Κατευθύνετε τον πάροχο ταυτότητάς σας στο παρακάτω σημείο πρόσβασης και πιστοποιήστε τον με ένα διακριτικό bearer που δημιουργείται εδώ.",
 	"scimEndpointUrl": "URL σημείου πρόσβασης SCIM",
@@ -2422,6 +2438,7 @@
 	"approvedBy": "Εγκρίθηκε από",
 	"implementationGroups": "Ομάδες υλοποίησης",
 	"overdue": "Καθυστερημένο",
+	"compactView": "Συμπαγής προβολή",
 	"customFields": "Προσαρμοσμένα πεδία",
 	"customField": "Προσαρμοσμένο πεδίο",
 	"fieldType": "Τύπος πεδίου",
@@ -2605,6 +2622,7 @@
 	"executiveSummary": "Εκτελεστική περίληψη",
 	"lossThresholdLabel": "Όριο ζημίας",
 	"errorLoadingData": "Σφάλμα φόρτωσης δεδομένων",
+	"showHideColumns": "Εμφάνιση/απόκρυψη στηλών",
 	"showAll": "Εμφάνιση όλων",
 	"required": "απαιτείται",
 	"backToStudy": "Επιστροφή στη μελέτη",
@@ -2643,8 +2661,28 @@
 	"vulnerability": "Ευπάθεια",
 	"sla": "SLA",
 	"tasksReview": "Σχέδιο ελέγχων",
+	"startPeriod": "Περίοδος έναρξης",
+	"endPeriod": "Περίοδος λήξης",
 	"monthly": "Μηνιαία",
 	"weekly": "Εβδομαδιαία",
+	"quarterly": "Τριμηνιαία",
+	"semiannual": "Εξαμηνιαία",
+	"controlPlanRolling": "Κυλιόμενη",
+	"controlPlanThisYear": "Φέτος",
+	"controlPlanLastYear": "Πέρυσι",
+	"controlPlanQuarterLabel": "Τ{number}",
+	"controlPlanSemesterLabel": "Ε{number}",
+	"controlPlanCurrentPeriod": "Τρέχουσα περίοδος",
+	"controlPlanOutstanding": "Προς ενέργεια",
+	"controlPlanNothingOutstanding": "Τίποτα προς ενέργεια",
+	"controlPlanGroupBy": "Ομαδοποίηση κατά",
+	"controlPlanNoGrouping": "Χωρίς ομαδοποίηση",
+	"controlPlanColumns": "Στήλες",
+	"controlPlanResizeColumn": "Σύρετε για αλλαγή μεγέθους της στήλης {column}, κάντε διπλό κλικ για επαναφορά",
+	"controlPlanIncludeSubdomains": "Συμπερίληψη υποτομέων",
+	"aggregatedStatus": "Κατάσταση",
+	"allStatuses": "Όλες οι καταστάσεις",
+	"allActors": "Όλοι οι χρήστες",
 	"count": "Πλήθος",
 	"lastRefresh": "Τελευταία ανανέωση",
 	"rawValue": "Τιμή",
@@ -2693,6 +2731,7 @@
 	"triggerDisabled": "Ανενεργό",
 	"insertReference": "Εισαγωγή αναφοράς",
 	"datasetNameInvalid": "Ξεκινήστε με γράμμα ή _ και αποφύγετε τα previous, metrics, now και today",
+	"previewPeriod": "Περίοδος",
 	"tidyUp": "Τακτοποίηση",
 	"lbListLibraryBuilder": "Δημιουργός βιβλιοθηκών",
 	"rank": "Κατάταξη",
@@ -2812,6 +2851,8 @@
 	"briefingControlsWithoutStatusHint": "Ορίστε κατάσταση ώστε να παρακολουθείται η πρόοδός τους",
 	"briefingDegradedControls": "Υποβαθμισμένοι έλεγχοι",
 	"briefingDegradedControlsHint": "Ήταν ενεργοί, δεν λειτουργούν πλέον όπως προβλέπεται",
+	"briefingStaleMetrics": "Μετρικές προς ενημέρωση",
+	"briefingStaleMetricsHint": "Καμία νέα τιμή εντός της συχνότητας συλλογής",
 	"briefingAssessedPct": "Αξιολογήθηκε {pct}%",
 	"briefingHighRisks": "Υψηλοί κίνδυνοι",
 	"briefingHighRisksHint": "Σενάρια στα ανώτατα επίπεδα του πίνακά τους, από {count}",
@@ -2847,5 +2888,44 @@
 	"briefingOfAssessedRequirements": "από {total} αξιολογημένες απαιτήσεις",
 	"briefingPartialCount": "{count} μερικώς",
 	"onlyTheReviewerCanDoThis": "Μόνο ο αξιολογητής μπορεί να εκτελέσει αυτό το βήμα",
-	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της"
+	"commitmentChangedMeanwhile": "Αυτή η δέσμευση άλλαξε στο μεταξύ: επαναφορτώστε τη σελίδα για να δείτε την τρέχουσα κατάστασή της",
+	"actionPlanProgress": "Πρόοδος σχεδίου δράσης",
+	"actionPlanProgressHint": "Μέση πρόοδος των ελέγχων αυτού του σχεδίου δράσης.",
+	"addEbiosRMStudy": "Προσθήκη μελέτης Ebios RM",
+	"domainTreeListView": "Λίστα",
+	"domainTreeTreeView": "Δέντρο",
+	"domainTreeObjects": "Αντικείμενα",
+	"domainTreeObjectsBelow": "+{count} παρακάτω",
+	"domainTreeNoAccess": "Δεν έχετε πρόσβαση σε αυτόν τον τομέα. Εμφανίζεται για να τοποθετηθούν οι τομείς που βρίσκονται κάτω από αυτόν.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} τομέας παρακάτω",
+				"countPlural=other": "{count} τομείς παρακάτω"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} τομέας",
+				"countPlural=other": "{count} τομείς"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} από {total} τομείς ταιριάζει",
+				"countPlural=other": "{count} από {total} τομείς ταιριάζουν"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων"
 }

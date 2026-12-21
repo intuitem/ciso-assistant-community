@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.1
+
+- The credential's token field is renamed from `patKey` to `patToken`, to follow the n8n community node rules (`@n8n/community-nodes/credential-unnecessary-password` expects a masked field to have a secret-sounding name). Credentials saved with an earlier version keep working: their token is still read from the old field until you enter one in the new field.
+- Node and credential icons declared for both light and dark themes.
+- Codex `nodeVersion` set to 2.0, to match the node version.
+
+## 1.1.0
+
+- Fixed Data Breach and Right Request, which called endpoints that don't exist (`/data-breaches`, `/right-requests` instead of `/privacy/...`) and always failed. Create now sends the fields shown in the form (discovered on, breach type, risk level, affected subjects, requested on, request type, due date, observation), and their Get by Name and Update operations work. Type, risk level and status gain a "No Change" choice, which is the default; on create it gives the same values as before.
+- Fixed Entity Assessment Get by Name, which always failed. Get Many can now filter by entity, and its folder filter is applied.
+- Added missing choices: applied control status Degraded; findings assessment categories Threat Hunting, Red Teaming, Posture Follow-Up and Responsible Disclosure; security exception status Rejected; risk scenario treatment Cancelled.
+- Create Asset: Owner takes comma-separated owner UUIDs. Before, it sent a single value and the API rejected it. Business Value and Tags are removed, because the API ignored them; Additional Fields are no longer shown for Domain and Perimeter, where they had no effect.
+- Get Many Domains: the folder filter now returns subdomains of that folder; before, it was ignored. Solutions and Representatives no longer show a folder filter, because these have no folder.
+- README: requires n8n 1.121.1 or later (CVE-2025-68613, exploited in the wild).
+- Build tooling updated (`@n8n/node-cli` 1.5.5, eslint 10, vitest 5).
+
 ## 1.0.1
 
 - README: example workflows and a link to the documentation.

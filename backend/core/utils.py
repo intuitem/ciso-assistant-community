@@ -205,6 +205,7 @@ _CURRENCY_FORMAT = {
     "NOK": ("after", True),
     "DKK": ("after", True),
     "PLN": ("after", True),
+    "₴": ("after", True),
     "XPF": ("after", True),
 }
 
@@ -233,14 +234,19 @@ def format_currency(value, currency: str) -> str:
         return f"{value} *"
 
     if isinstance(value, (int, float, Decimal)):
-        if value >= 1_000_000_000:
-            formatted = f"{value / 1_000_000_000:.1f}B"
-        elif value >= 1_000_000:
-            formatted = f"{value / 1_000_000:.1f}M"
-        elif value >= 1_000:
-            formatted = f"{value / 1_000:.0f}K"
+        # Abbreviate the absolute value so negative amounts keep their sign, and
+        # switch unit before rounding pushes the figure to 1000 of the smaller
+        # one: 999,999 must read "1.0M", not "1000K".
+        magnitude = abs(value)
+        sign = "-" if value < 0 else ""
+        if magnitude >= 999_500_000:
+            formatted = f"{sign}{magnitude / 1_000_000_000:.1f}B"
+        elif magnitude >= 999_500:
+            formatted = f"{sign}{magnitude / 1_000_000:.1f}M"
+        elif magnitude >= 1_000:
+            formatted = f"{sign}{magnitude / 1_000:.0f}K"
         else:
-            formatted = f"{value:,.0f}"
+            formatted = f"{sign}{magnitude:,.0f}"
     else:
         formatted = str(value)
 
@@ -308,6 +314,19 @@ class UserGroupCodename(Enum):
 
     def __str__(self) -> str:
         return self.value
+
+
+def is_third_party_respondent_group(group) -> bool:
+    """The only kind of user group a third-party user may join. Builtin too: the
+    name alone can be given to a custom group. And in a third-party workspace: its
+    role is recursive, so anywhere else it would open a domain."""
+    from iam.models import Folder
+
+    return (
+        group.builtin
+        and group.name == UserGroupCodename.THIRD_PARTY_RESPONDENT.value
+        and group.folder.content_type == Folder.ContentType.ENCLAVE
+    )
 
 
 # Translations for builtin role names, following the library localization pattern.
@@ -1311,7 +1330,8 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                         "Choice not found for answer", q_urn=q_urn, value=answer_value
                     )
             else:
-                answer.selected_choices.clear()
+                # Using `.set([])` instead of `clear()` prevent `django-auditlog` from create an incorrect `LogEntry`.
+                answer.selected_choices.set([])
             answer.value = None
             answer.save(update_fields=["value"])
         elif question.type == Question.Type.MULTIPLE_CHOICE:
@@ -1327,7 +1347,8 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                         missing_values=list(missing),
                     )
             else:
-                answer.selected_choices.clear()
+                # Using `.set([])` instead of `clear()` prevent `django-auditlog` from create an incorrect `LogEntry`.
+                answer.selected_choices.set([])
             answer.value = None
             answer.save(update_fields=["value"])
         elif question.type == Question.Type.OBJECT_REFERENCE:
@@ -1925,6 +1946,155 @@ def get_respondent_scoped_folder_ids(user) -> set[UUID]:
     }
 
 
+# Audit-row models the IAM narrows for respondents, with the field that governs them.
+_RESPONDENT_ROW_FIELDS = {
+    "ComplianceAssessment": None,
+    "RequirementAssessment": None,
+    "Answer": "answers",
+    "Comment": "comments",
+    "Evidence": "evidences",
+    "EvidenceRevision": "evidences",
+    "TaskTemplate": "task_templates",
+}
+
+
+def _linked_only_to_unreadable(user, model):
+    """Q of evidences or tasks linked to other objects, none of which `user` can
+    read, except the ones that are theirs. An unlinked item is never matched."""
+    from django.db.models import Q
+
+    from core.models import (
+        Actor,
+        Evidence,
+        FilteringLabel,
+        TaskNode,
+        TaskTemplate,
+        ValidationFlow,
+    )
+    from iam.models import RoleAssignment
+
+    granted = set().union(
+        *RoleAssignment.get_permissions_per_folder(user, is_recursive=True).values()
+    )
+    actors = Actor.get_all_for_user(user)
+    if model is Evidence:
+        # Third parties only act in their own enclave: any of their uploads counts.
+        kept = [Q(owner__in=actors), Q(revisions__uploaded_by__is_third_party=True)]
+    else:
+        kept = [Q(assigned_to__in=actors)]
+    # Every link counts, so that a new relation is covered without an edit here.
+    # People, labels, reviews and a task's own evidences are not parents.
+    parents = [
+        (field.name, field.related_model)
+        for field in model._meta.get_fields()
+        if field.many_to_many
+        and field.related_model not in (Actor, FilteringLabel, ValidationFlow, Evidence)
+    ]
+    if model is Evidence:
+        # A file handed in for an occurrence is linked through its revision.
+        parents.append(("revisions__task_node", TaskNode))
+    linked = Q()
+    for lookup, parent in parents:
+        linked |= Q(
+            id__in=model.objects.filter(**{f"{lookup}__isnull": False}).values("id")
+        )
+        if parent is TaskNode:
+            # An occurrence is read through its task.
+            parent, lookup = TaskTemplate, f"{lookup}__task_template"
+        if f"view_{parent._meta.model_name}" in granted:
+            # Evaluated here: nested as a subquery, older SQLite fails to parse it.
+            viewable = list(RoleAssignment.get_viewable_object_ids(user, parent))
+            kept.append(Q(**{f"{lookup}__in": viewable}))
+    for condition in kept:
+        linked &= ~Q(id__in=model.objects.filter(condition).values("id"))
+    return linked
+
+
+def respondent_hidden_rows(user, model):
+    """Q of `model` rows the IAM hides from a respondent: in their respondent
+    folders, outside their assigned requirements, or on a field the audit hides
+    from them. None when `model` is not an audit row or the user responds nowhere."""
+    name = model.__name__
+    if name not in _RESPONDENT_ROW_FIELDS:
+        return None
+    folders = get_respondent_scoped_folder_ids(user)
+    if not folders:
+        return None
+    from django.db.models import Q
+
+    from core.models import (
+        Actor,
+        AppliedControl,
+        ComplianceAssessment,
+        Evidence,
+        RequirementAssessment,
+        RiskScenario,
+        TaskTemplate,
+    )
+    from iam.models import RoleAssignment
+
+    actors = Actor.get_all_for_user(user)
+    if model is ComplianceAssessment:
+        return Q(folder_id__in=folders) & ~Q(
+            id__in=ComplianceAssessment.objects.filter(
+                requirement_assignments__actor__in=actors
+            ).values("id")
+        )
+    assigned = RequirementAssessment.objects.filter(
+        assignments__actor__in=actors
+    ).values("id")
+    if model is RequirementAssessment:
+        return Q(folder_id__in=folders) & ~Q(id__in=assigned)
+    field = _RESPONDENT_ROW_FIELDS[name]
+    hidden_audits = [
+        audit.id
+        for audit in ComplianceAssessment.objects.filter(folder_id__in=folders).only(
+            "id", "field_visibility"
+        )
+        if not is_field_visible_to(audit, field, "respondent")
+    ]
+    if name == "EvidenceRevision":
+        return Q(
+            evidence__in=Evidence.objects.filter(respondent_hidden_rows(user, Evidence))
+        )
+    if name in ("Evidence", "TaskTemplate"):
+        # Unlinked items stay visible: a respondent's upload before it is attached.
+        linked = model.objects.filter(requirement_assessments__isnull=False)
+        off_scope = Q(
+            id__in=linked.exclude(requirement_assessments__in=assigned).values("id")
+        ) & ~Q(id__in=linked.filter(requirement_assessments__in=assigned).values("id"))
+        off_scope |= Q(
+            id__in=linked.filter(
+                requirement_assessments__compliance_assessment__in=hidden_audits
+            ).values("id")
+        ) | Q(compliance_assessments__in=hidden_audits)
+        if user.is_third_party:
+            off_scope |= _linked_only_to_unreadable(user, model)
+        return Q(folder_id__in=folders) & off_scope
+    off_scope = ~Q(requirement_assessment__in=assigned) | Q(
+        requirement_assessment__compliance_assessment__in=hidden_audits
+    )
+    # Other parents (quick-form responses...) are not audit rows.
+    off_scope = Q(requirement_assessment__isnull=False) & off_scope
+    if name == "Comment":
+        # Findings are the auditor's; a hidden task hides its thread.
+        off_scope |= Q(finding__isnull=False) | Q(
+            task_template__in=TaskTemplate.objects.filter(
+                respondent_hidden_rows(user, TaskTemplate)
+            )
+        )
+        # Auditees read controls but not scenarios; third parties read neither.
+        for parent, parent_model in (
+            ("applied_control", AppliedControl),
+            ("risk_scenario", RiskScenario),
+        ):
+            viewable = RoleAssignment.get_viewable_object_ids(user, parent_model)
+            off_scope |= Q(**{f"{parent}__isnull": False}) & ~Q(
+                **{f"{parent}__in": viewable}
+            )
+    return Q(folder_id__in=folders) & off_scope
+
+
 def restrict_to_respondent_assignments(user, qs, actor_lookup: str):
     respondent_folders = get_respondent_scoped_folder_ids(user)
     if not respondent_folders:
@@ -1974,6 +2144,8 @@ DEFAULT_VISIBILITY = {
     # Findings are the auditor's verdict; a missing key would resolve to
     # EVERYONE_EDIT and show them to the auditee.
     "findings": AUDITOR_ONLY,
+    # The audit's own observation is the auditor's note on the whole audit.
+    "audit_observation": AUDITOR_ONLY,
 }
 
 
@@ -2398,9 +2570,11 @@ def assign_audit_to(audit, actors):
 
 
 def ensure_audit_assignment(audit):
-    """Wire an audit to whoever answers for it, when nothing is wired yet.
+    """Wire an audit to whoever answers for it, when nobody holds it yet.
 
-    Only ever fills a gap: an existing assignment is left alone, its actors included.
+    Only ever fills a gap: no assignment, or assignments nobody is on. An
+    assignment somebody holds is left alone, its actors included, and a refilled
+    one keeps its status.
     """
     from tprm.models import EntityAssessment
     from tprm.services import (
@@ -2408,7 +2582,7 @@ def ensure_audit_assignment(audit):
         grant_respondent_access,
     )
 
-    if audit.requirement_assignments.exists():
+    if audit.requirement_assignments.filter(actor__isnull=False).exists():
         return None
 
     entity_assessment = EntityAssessment.objects.filter(
@@ -2419,8 +2593,10 @@ def ensure_audit_assignment(audit):
         # which is exactly the "I added the missing representative" case.
         default_representatives_from_entity(entity_assessment)
         # And lets them into the workspace: whoever is about to be emailed a link
-        # must be able to open it.
-        grant_respondent_access(entity_assessment)
+        # must be able to open it. Refused outside a third-party workspace:
+        # nobody is assigned an audit they cannot open.
+        if grant_respondent_access(entity_assessment) is None:
+            return None
         actors = [
             rep.actor
             for rep in entity_assessment.representatives.all()
@@ -2431,9 +2607,24 @@ def ensure_audit_assignment(audit):
 
     if not actors:
         return None
-    # add, not set: never remove an author the audit already had.
-    audit.authors.add(*actors)
-    return assign_audit_to(audit, actors)
+    from django.db import transaction
+
+    # All of it or none: stopped halfway, a retry would find somebody on one
+    # assignment and leave the others empty for good.
+    with transaction.atomic():
+        # add, not set: never remove an author the audit already had.
+        audit.authors.add(*actors)
+        assignment = assign_audit_to(audit, actors)
+        if assignment is not None:
+            # Nobody held any of them: an audit split in several assignments gets
+            # its holders on each, or the requirements of the others stay out of
+            # reach. Read again here, so a holder picked on one of them meanwhile
+            # is kept.
+            for other in audit.requirement_assignments.exclude(pk=assignment.pk).filter(
+                actor__isnull=True
+            ):
+                other.actor.set(actors)
+    return assignment
 
 
 def escape_excel_formula(value):
@@ -2446,7 +2637,7 @@ def escape_excel_formula(value):
     s = str(value)
     if not s:
         return ""
-    stripped = s.lstrip()
+    stripped = ILLEGAL_XLSX_CHARS_RE.sub("", s).lstrip()
     if stripped and stripped[0] in ("=", "+", "-", "@"):
         return "'" + s
     return s

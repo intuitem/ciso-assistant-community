@@ -32,6 +32,10 @@ export default defineConfig({
 			}
 		}
 	},
+	build: {
+		// unzipper (via exceljs) lazily requires this optional dep only for S3 sources, which we never use.
+		rolldownOptions: { external: ['@aws-sdk/client-s3'] }
+	},
 	optimizeDeps: {
 		// @svelte-put/qr exports ./svg/QR.svelte under the "svelte" condition only.
 		// Vite 8's dep scanner doesn't apply it, so scope the condition to the

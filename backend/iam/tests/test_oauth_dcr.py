@@ -1,10 +1,12 @@
 import base64
 import hashlib
+import json
 import secrets
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from allauth.idp.oidc.models import Client
+from allauth.idp.oidc.views import client_registration
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import override_settings
@@ -166,6 +168,25 @@ def test_registration_forces_mcp_scopes():
     client = _unsaved_client("https://app.example.com/cb")
     _register(client)
     assert client.get_scopes() == ["openid", "mcp"]
+
+
+@override_settings(IDP_OIDC_DCR_ENABLED=True)
+@pytest.mark.parametrize(
+    "scope", [None, "openid mcp", "openid profile email offline_access mcp"]
+)
+def test_mcp_clients_can_register_through_allauth(rf, scope):
+    metadata = {
+        "redirect_uris": ["https://app.example.com/cb"],
+        "token_endpoint_auth_method": "none",
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+    }
+    if scope:
+        metadata["scope"] = scope
+    request = rf.post(REGISTER_URL, metadata, content_type="application/json")
+    response = client_registration(request)
+    assert response.status_code == 201, response.content
+    assert json.loads(response.content)["scope"] == "openid mcp"
 
 
 def test_unknown_resource_does_not_issue_a_code(client, knox_token):

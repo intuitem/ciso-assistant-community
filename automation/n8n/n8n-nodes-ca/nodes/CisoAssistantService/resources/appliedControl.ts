@@ -110,6 +110,10 @@ export const fields: INodeProperties[] = [
         value: "active",
       },
       {
+        name: "Degraded",
+        value: "degraded",
+      },
+      {
         name: "Deprecated",
         value: "deprecated",
       },

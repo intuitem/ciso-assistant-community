@@ -14,6 +14,7 @@
 	const appliedControlsHead = {
 		name: 'name',
 		status: 'status',
+		progress_field: 'progress',
 		priority: 'priority',
 		category: 'category',
 		effort: 'effort',
@@ -80,11 +81,11 @@
 			rowsPerPage={true}
 			orderBy={{ identifier: 'eta', direction: 'desc' }}
 			baseEndpoint="/quantitative-risk-studies/{page.params.id}/action-plan"
-			columnSelector={true}
 			columnStateKey="applied-controls:quantitative-risk-action-plan"
 			fields={[
 				'name',
 				'status',
+				'progress_field',
 				'priority',
 				'category',
 				'effort',

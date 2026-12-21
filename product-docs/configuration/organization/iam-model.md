@@ -54,7 +54,7 @@ CISO Assistant implements a robust **Role-Based Access Control (RBAC)** model th
 
 Each object type has granular **CRUD permissions** (create, read, update, delete). This model applies across all business entities: users, backups, risks, policies, incidents, data processing, and more. There are more than 200 permissions in CISO Assistant.
 
-Where some details of an object are only for some viewers, **View** gives the base view and a separate permission adds the rest. Compliance assessments have one: **View** gives the respondent view, and **See all requirements (auditor view)** adds the auditor view. Users have one too: **View** lists users with what pickers and owner fields need (name, email, visible groups), and **View full user record** adds their sign-in and administration details (superuser flag, MFA status, expiry date, local login, provisioning, observation). **Administrator** and **Reader** hold the full record; the other roles that see users hold **View** only. Users live in the Global domain, so only assignments on Global make the difference: a Global reader sees the full record, a reader on a domain doesn't. **Change** on users, assigned on Global, also shows the full record. Everyone sees their own full record. A user's audit trail follows the same rule. The **Users** page is listed for holders of the full record on Global, and for those who can change or create users there. Third-party users are listed only to those who can see one of their representatives or the full user record, and to themselves.
+Where some details of an object are only for some viewers, **View** gives the base view and a separate permission adds the rest. Compliance assessments have one: **View** gives the respondent view, and **See all requirements (auditor view)** adds the auditor view. Users have one too: **View** lists users with what pickers and owner fields need (name, email, visible groups), and **View full user record** adds their sign-in and administration details (superuser flag, MFA status, expiry date, local login, AI app connections and personal access tokens allowed or not, provisioning, observation). **Administrator** and **Reader** hold the full record; the other roles that see users hold **View** only. Users live in the Global domain, so only assignments on Global make the difference: a Global reader sees the full record, a reader on a domain doesn't. **Change** on users, assigned on Global, also shows the full record. Everyone sees their own full record. A user's audit trail follows the same rule. The **Users** page is listed for holders of the full record on Global, and for those who can change or create users there. Third-party users are listed only to those who can see one of their representatives or the full user record, and to themselves.
 
 #### Predefined Roles <a href="#ember940" id="ember940"></a>
 
@@ -113,7 +113,7 @@ A **Personal Access Token** is a time-limited secret that allows a script, CI/CD
 
 #### Governance controls <a href="#ember962" id="ember962"></a>
 
-* admins can restrict who may generate PATs
+* admins can turn PATs off per user, which deletes that user's existing tokens at once (see [Generating a PAT](../../integrations/pat.md#who-can-use-personal-access-tokens))
 * all tokens are auditable and managed via UI or API
 
 > This ensures **tight control over non-human access**, balancing automation flexibility with strict security hygiene.

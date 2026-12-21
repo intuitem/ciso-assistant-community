@@ -217,6 +217,10 @@ class TestRecognisedFormats:
         [step] = resp.json()["steps"]
         assert step["status"] == 200
         assert EbiosRMStudy.objects.exists() is not dry_run
+        if not dry_run:
+            study = EbiosRMStudy.objects.get()
+            study.save()
+            assert study.operational_scenarios.get().likelihood == 2
 
 
 def test_whole_file_importers_may_analyse(monkeypatch):

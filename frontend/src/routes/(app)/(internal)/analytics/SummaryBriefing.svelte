@@ -130,21 +130,20 @@
 					hint: m.briefingPastDueHint(),
 					href: `/entity-assessments?due_date__lt=${today}&${unfinished}`
 				},
-				featureflags.follow_up !== false && {
-					tier: 'late',
-					count: metrics.operations?.open_findings,
-					label: m.briefingOpenFindings(),
-					hint: m.briefingOpenFindingsHint(),
-					href: '/findings?status=--&status=identified&status=confirmed&status=assigned&status=in_progress&inactive_assessment=false',
-					trend: 'findings_open'
-				},
 				{
 					tier: 'late',
 					count: metrics.compliance?.expired_evidences,
 					label: m.sumpageExpiredEvidences(),
 					hint: m.briefingExpiredEvidencesHint(),
-					href: '/evidences/?status=expired',
+					href: '/evidences/?expired=true',
 					trend: 'evidence_expired'
+				},
+				featureflags.metrology !== false && {
+					tier: 'late',
+					count: metrics.metrology?.stale_metrics,
+					label: m.briefingStaleMetrics(),
+					hint: m.briefingStaleMetricsHint(),
+					href: '/metric-instances?status=stale'
 				},
 				{
 					tier: 'soon',
@@ -182,6 +181,14 @@
 					label: m.briefingDegradedControls(),
 					hint: m.briefingDegradedControlsHint(),
 					href: '/applied-controls/?status=degraded'
+				},
+				featureflags.follow_up !== false && {
+					tier: 'housekeeping',
+					count: metrics.operations?.open_findings,
+					label: m.briefingOpenFindings(),
+					hint: m.briefingOpenFindingsHint(),
+					href: '/findings?status=--&status=identified&status=confirmed&status=assigned&status=in_progress&inactive_assessment=false',
+					trend: 'findings_open'
 				}
 			] as (Item | false)[]
 		).filter((i): i is Item => i !== false && i.count > 0)

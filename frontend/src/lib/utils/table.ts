@@ -70,7 +70,13 @@ interface ListViewFieldsConfig {
 		// Send a row click somewhere other than this model's own detail page.
 		// `modelField` holds the target's Django model name, `idField` its id, and the
 		// optional `markField` is a boolean PATCHed to true on open.
-		rowNavigation?: { modelField: string; idField: string; markField?: string };
+		rowNavigation?: {
+			modelField: string;
+			idField: string;
+			markField?: string;
+			/** Row `type` -> page to open when the target has no detail page. */
+			pathByType?: Record<string, string>;
+		};
 		filters?: {
 			[key: string]: ListViewFilterConfig | undefined;
 		};
@@ -480,6 +486,17 @@ export const ENTITY_ASSESSMENT_CONCLUSION_FILTER: ListViewFilterConfig = {
 		optionsLabelField: 'label',
 		optionsValueField: 'value',
 		label: 'conclusion',
+		browserCache: 'force-cache',
+		multiple: true
+	}
+};
+export const ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		optionsEndpoint: 'entity-assessments/assignment_status',
+		optionsLabelField: 'label',
+		optionsValueField: 'value',
+		label: 'assignmentStatus',
 		browserCache: 'force-cache',
 		multiple: true
 	}
@@ -896,6 +913,19 @@ export const RISK_ASSESSMENT_FILTER: ListViewFilterConfig = {
 		lazy: true,
 		label: 'riskAssessment',
 		optionsEndpoint: 'risk-assessments',
+		multiple: true
+	}
+};
+
+// Controls linked to a scenario as an existing or an additional measure.
+export const LINKED_RISK_SCENARIO_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		lazy: true,
+		label: 'riskScenario',
+		optionsEndpoint: 'risk-scenarios',
+		optionsLabelField: 'auto',
+		optionsExtraFields: [['risk_assessment', 'str']],
 		multiple: true
 	}
 };
@@ -2051,6 +2081,7 @@ export const listViewFields = {
 			'threats',
 			'name',
 			'owner',
+			'targetTreatmentDate',
 			'inherentLevel',
 			'existingAppliedControls',
 			'currentLevel',
@@ -2065,6 +2096,7 @@ export const listViewFields = {
 			'threats',
 			'name',
 			'owner',
+			'target_treatment_date',
 			'inherent_level',
 			'existing_applied_controls',
 			'current_level',
@@ -2075,8 +2107,8 @@ export const listViewFields = {
 			'risk_assessment'
 		],
 		optionalFields: {
-			head: ['createdAt', 'updatedAt'],
-			body: ['created_at', 'updated_at']
+			head: ['assets', 'qualifications', 'createdAt', 'updatedAt'],
+			body: ['assets', 'qualifications', 'created_at', 'updated_at']
 		},
 		filters: {
 			folder: DOMAIN_FILTER,
@@ -2092,6 +2124,7 @@ export const listViewFields = {
 			top_level: TOP_RISK_LEVEL_FILTER,
 			inactive_assessment: INACTIVE_ASSESSMENT_FILTER,
 			qualifications: QUALIFICATION_FILTER,
+			target_treatment_date: dateFilter('target_treatment_date'),
 			filtering_labels: LABELS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
@@ -2222,6 +2255,7 @@ export const listViewFields = {
 			control_impact: APPLIED_CONTROL_IMPACT_FILTER,
 			filtering_labels: LABELS_FILTER,
 			reference_control: REFERENCE_CONTROL_FILTER,
+			linked_risk_scenarios: LINKED_RISK_SCENARIO_FILTER,
 			eta: dateFilter('eta'),
 			start_date: dateFilter('start_date'),
 			expiry_date: dateFilter('expiry_date'),
@@ -2268,6 +2302,7 @@ export const listViewFields = {
 			eta: dateFilter('eta'),
 			expiry_date: dateFilter('expiry_date'),
 			start_date: dateFilter('start_date'),
+			linked_models: APPLIED_CONTROL_LINKED_MODELS_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -2369,10 +2404,12 @@ export const listViewFields = {
 			'lastName',
 			'userGroups',
 			'idpGroups',
+			'teamUserGroups',
 			'isActive',
 			'expiryDate',
 			'keep_local_login',
 			'canConnectApps',
+			'canUsePat',
 			'is_third_party',
 			'hasMfaEnabled'
 		],
@@ -2382,10 +2419,12 @@ export const listViewFields = {
 			'last_name',
 			'user_groups',
 			'idp_groups',
+			'team_user_groups',
 			'is_active',
 			'expiry_date',
 			'keep_local_login',
 			'can_connect_apps',
+			'can_use_pat',
 			'is_third_party',
 			'has_mfa_enabled'
 		],
@@ -2397,8 +2436,8 @@ export const listViewFields = {
 		}
 	},
 	teams: {
-		head: ['name', 'description', 'teamEmail'],
-		body: ['name', 'description', 'team_email']
+		head: ['name', 'description', 'teamEmail', 'userGroups'],
+		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
 		head: ['name'],
@@ -2552,6 +2591,10 @@ export const listViewFields = {
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
 			expiry_date: dateFilter('expiry_date'),
+			expired: {
+				component: AutocompleteSelect,
+				props: { label: 'expired', options: YES_NO_OPTIONS, multiple: false }
+			},
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
 		}
@@ -2758,13 +2801,14 @@ export const listViewFields = {
 			'folder'
 		],
 		optionalFields: {
-			head: ['ref_id', 'perimeter', 'expiryDate', 'filteringLabels'],
-			body: ['ref_id', 'perimeter', 'expiry_date', 'filtering_labels']
+			head: ['ref_id', 'perimeter', 'authors', 'expiryDate', 'filteringLabels'],
+			body: ['ref_id', 'perimeter', 'authors', 'expiry_date', 'filtering_labels']
 		},
 		filters: {
 			perimeter: PERIMETER_FILTER,
 			entity: ENTITY_FILTER,
 			status: COMPLIANCE_ASSESSMENT_STATUS_FILTER,
+			assignment_status: ENTITY_ASSESSMENT_ASSIGNMENT_STATUS_FILTER,
 			conclusion: ENTITY_ASSESSMENT_CONCLUSION_FILTER,
 			due_date: dateFilter('due_date'),
 			expiry_date: dateFilter('expiry_date'),
@@ -3323,6 +3367,7 @@ export const listViewFields = {
 	'operational-scenarios': {
 		head: [
 			'is_selected',
+			'refId',
 			'strategicScenario',
 			'attackPath',
 			'operatingModes',
@@ -3331,6 +3376,7 @@ export const listViewFields = {
 		],
 		body: [
 			'is_selected',
+			'ref_id',
 			'strategic_scenario',
 			'attack_path',
 			'operating_modes',
@@ -3391,7 +3437,12 @@ export const listViewFields = {
 		body: ['is_read', 'category', 'title', 'created_at'],
 		hasDescription: false,
 		rowEmphasis: { field: 'is_read', equals: false },
-		rowNavigation: { modelField: 'target_model', idField: 'object_id', markField: 'is_read' },
+		rowNavigation: {
+			modelField: 'target_model',
+			idField: 'object_id',
+			markField: 'is_read',
+			pathByType: { document_access_requested: '/portal-editor/requests' }
+		},
 		// `target_folder` is the target's domain, not this row's IAM scope: derived, so
 		// it filters but never sorts -- a GenericForeignKey cannot be joined.
 		optionalFields: {
@@ -4304,8 +4355,9 @@ export const quickFilterPresets: Partial<
 };
 
 export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
-	// Only the MCP flag: UserWriteSerializer keeps it admin-only, and turning it
-	// off revokes the users' app connections (iam/models.py _revoke_lost_app_access).
+	// Only the MCP and PAT flags: UserWriteSerializer keeps them admin-only, and
+	// turning one off revokes the users' app connections or personal access tokens
+	// (iam/models.py _revoke_lost_app_access).
 	users: [
 		{
 			type: 'change_field',
@@ -4323,6 +4375,23 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			value: 'false',
 			adminOnly: true,
 			confirmMessage: 'blockAppConnectionsConfirm'
+		},
+		{
+			type: 'change_field',
+			label: 'allowPersonalAccessTokens',
+			icon: 'fa-solid fa-key',
+			field: 'can_use_pat',
+			value: 'true',
+			adminOnly: true
+		},
+		{
+			type: 'change_field',
+			label: 'blockPersonalAccessTokens',
+			icon: 'fa-solid fa-ban',
+			field: 'can_use_pat',
+			value: 'false',
+			adminOnly: true,
+			confirmMessage: 'blockPersonalAccessTokensConfirm'
 		}
 	],
 	// The whole vocabulary: read stops the reminder, delete removes the message (§4).
@@ -4544,6 +4613,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			optionsEndpoint: 'actors',
 			multiSelect: true
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'risk-assessments': [
@@ -4716,6 +4786,7 @@ export const batchActions: Partial<Record<urlModel, BatchActionConfig[]>> = {
 			icon: 'fa-solid fa-folder',
 			optionsEndpoint: 'folders?content_type=DO&content_type=GL'
 		},
+		LABELS_BATCH_ACTION,
 		{ type: 'delete', label: 'delete', icon: 'fa-solid fa-trash' }
 	],
 	'security-exceptions': [
