@@ -1,7 +1,7 @@
 import { render, waitFor } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { get, type Writable } from 'svelte/store';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AutocompleteSelect from './AutocompleteSelect.svelte';
 
 // svelte-multiselect reads prefers-reduced-motion at import; jsdom has no matchMedia.
@@ -41,9 +41,11 @@ const field = vi.hoisted(() => ({
 	value: undefined as unknown as Writable<unknown>
 }));
 
-vi.mock('sveltekit-superforms', async () => {
+vi.mock('sveltekit-superforms', async (importOriginal) => {
 	const { writable } = await import('svelte/store');
 	return {
+		// The advanced lookup builds a real form of its own for its filters.
+		...(await importOriginal<typeof import('sveltekit-superforms')>()),
 		formFieldProxy: () => {
 			field.value = writable(field.initial);
 			return { value: field.value, errors: writable(undefined), constraints: writable({}) };
@@ -200,5 +202,124 @@ describe('AutocompleteSelect selected-value hydration', () => {
 		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 		await new Promise((r) => setTimeout(r, 50));
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('AutocompleteSelect advanced lookup button', () => {
+	const LOOKUP = '[data-testid$="-advanced-lookup"]';
+	const people = (count: number) =>
+		Array.from({ length: count }, (_, i) => ({ id: `p${i}`, str: `person${i}@example.com` }));
+
+	beforeAll(async () => {
+		// jsdom has the <dialog> element but not its modal behaviour.
+		HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+			this.setAttribute('open', '');
+		};
+		HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+			this.removeAttribute('open');
+		};
+		// The field loads the dialog on first use; that import is slow under test.
+		await import('./AdvancedLookup.svelte');
+	}, 120_000);
+
+	async function renderWith(
+		count: number,
+		props: Partial<ComponentProps<typeof AutocompleteSelect>> = {}
+	) {
+		const fetchMock = stubActorsEndpoint(people(count));
+		field.initial = [];
+		const { container } = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'assets',
+			optionsLabelField: 'str',
+			...props
+		});
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		// Let the options settle: the button only shows once they are loaded.
+		await new Promise((r) => setTimeout(r, 50));
+		return container;
+	}
+
+	it('stays out of the way on a short list', async () => {
+		const container = await renderWith(20);
+
+		expect(container.querySelector(LOOKUP)).toBeNull();
+	});
+
+	it('shows on a long list, for a multi-select and a single-select alike', async () => {
+		const multi = await renderWith(21);
+		expect(multi.querySelector('[data-testid="form-input-owner-advanced-lookup"]')).not.toBeNull();
+
+		const single = await renderWith(21, { multiple: false, field: 'approver' });
+		expect(
+			single.querySelector('[data-testid="form-input-approver-advanced-lookup"]')
+		).not.toBeNull();
+	});
+
+	it('can be forced on a short list and off a long one', async () => {
+		const forcedOn = await renderWith(3, { advancedLookup: true });
+		expect(forcedOn.querySelector(LOOKUP)).not.toBeNull();
+
+		const forcedOff = await renderWith(40, { advancedLookup: false });
+		expect(forcedOff.querySelector(LOOKUP)).toBeNull();
+	});
+
+	it('is not offered where the value is not an object id', async () => {
+		const byUrn = await renderWith(40, { optionsValueField: 'urn' });
+		expect(byUrn.querySelector(LOOKUP)).toBeNull();
+
+		const freeText = await renderWith(40, { allowUserOptions: true });
+		expect(freeText.querySelector(LOOKUP)).toBeNull();
+	});
+
+	it('is not offered on a filter widget', async () => {
+		const container = await renderWith(40, { fieldContext: 'filter-input' });
+
+		expect(container.querySelector(LOOKUP)).toBeNull();
+	});
+
+	it('opens the lookup on the field value and writes the picks back on apply', async () => {
+		const fetchMock = stubActorsEndpoint(people(30));
+		field.initial = ['p2'];
+		const { container } = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			// No list definition for this model: the lookup shows the label alone.
+			optionsEndpoint: 'people',
+			optionsLabelField: 'str'
+		});
+		const button = await waitFor(() => {
+			const found = container.querySelector<HTMLButtonElement>(LOOKUP);
+			expect(found).not.toBeNull();
+			return found as HTMLButtonElement;
+		});
+
+		button.click();
+		const row = (label: string) =>
+			waitFor(() => {
+				const input = document.body.querySelector<HTMLInputElement>(
+					`[data-testid="advanced-lookup"] tbody input[aria-label="${label}"]`
+				);
+				expect(input).not.toBeNull();
+				return input as HTMLInputElement;
+			});
+		expect((await row('person2@example.com')).checked).toBe(true);
+		(await row('person7@example.com')).click();
+		document.body
+			.querySelector<HTMLButtonElement>('[data-testid="advanced-lookup-apply"]')
+			?.click();
+
+		await waitFor(() => expect(get(field.value)).toEqual(['p2', 'p7']));
+		await waitFor(() =>
+			expect(document.body.querySelector('[data-testid="advanced-lookup"]')).toBeNull()
+		);
+		// The lookup reads the list endpoint itself, page by page.
+		const paged = fetchMock.mock.calls
+			.map(([u]) => new URL(String(u), 'http://localhost'))
+			.filter((u) => u.searchParams.has('offset'));
+		expect(paged.length).toBeGreaterThan(0);
 	});
 });

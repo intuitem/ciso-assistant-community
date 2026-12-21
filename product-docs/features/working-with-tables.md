@@ -135,6 +135,7 @@ Your table preferences are stored **locally, per browser and per device** — th
 ## Related
 
 - [Universal search](search.md) — search across the whole platform, not just one table
+- [Advanced lookup](advanced-lookup.md) — the same filters, sorting and paging when picking objects in a form field
 - [Action plans](action-plans.md) — a table view that leans on these affordances
 - [Applied controls](../concepts/applied-controls.md) — the model with the richest row actions and optional columns
 - [Domains](../concepts/domains.md) — the target of the **Change folder** batch action

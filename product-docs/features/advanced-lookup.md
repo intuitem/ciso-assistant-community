@@ -1,0 +1,74 @@
+---
+description: Pick the objects of a form field from a large table with filters, search and sorting, instead of scrolling a dropdown
+---
+
+# Advanced lookup
+
+A dropdown is fine for picking one of five risk matrices. It is not for picking twelve applied controls out of three hundred. Where the list behind a form field is long, the field offers an **advanced lookup**: a large dialog that shows the objects as a table, with the filters and columns of their list page, and lets you compose the field's value there.
+
+The dropdown keeps working as before. The lookup is a second way to fill the same field.
+
+## Where it appears
+
+A small table button sits at the right of the field, with the tooltip **Advanced lookup**.
+
+<figure><img src="../.gitbook/assets/advanced-lookup-button.png" alt=""><figcaption><p>The Add incident form: Tasks, Assets (1) and Entities have long lists and offer the lookup; Applied controls, a short list here, does not</p></figcaption></figure>
+
+The button shows when the field picks **objects** (assets, applied controls, entities, users and teams, reference controls, audits…) and the list is long:
+
+- more than **20** objects to choose from, or
+- a list large enough that the dropdown asks you to type before it suggests anything.
+
+It appears on fields that hold several objects and on fields that hold one. It does not appear on short lists, on fields with fixed choices such as status or severity, on the domain selector, or on the filters of a table.
+
+## Finding objects
+
+The dialog is titled after the field. Its table lists the same objects the dropdown would offer: the lookup does not widen what a field accepts, and it only lists objects you can view.
+
+<figure><img src="../.gitbook/assets/advanced-lookup-multi.png" alt=""><figcaption><p>The lookup opened from Assets: filters on the left, three assets ticked, and the count repeated on Selection and Apply</p></figcaption></figure>
+
+- **Columns** are those of the object's list page, so a reference, a status or a domain is there to tell two similar names apart. Values show as plain text.
+- **Filters** opens a side rail with the filters of that list page: domain, status, labels, dates and so on. A count on the button shows how many are active, and **Reset filters** clears them. See [Filtering](working-with-tables.md#filtering) for how each filter behaves.
+- The **search box** searches the objects by text, as on the list page.
+- Click a **column header** to sort; click again to reverse, and a third time to go back to the default order. Columns that hold several values per row cannot be sorted, [for the same reason as in tables](working-with-tables.md#why-some-columns-arent-sortable).
+- **Rows per page** (25, 50 or 100) and the arrows at the bottom page through the results.
+
+Filters, sort and page size apply to the open lookup only. They are not remembered, and they do not change the filters of the list page.
+
+## Picking several objects
+
+On a field that holds several objects, each row has a checkbox. Click a row to tick or untick it; the checkbox in the header ticks the whole page.
+
+Your picks are **kept while you search, filter and change page**, so you can gather objects from several searches in one go. The switch next to the search box shows where you stand:
+
+- **All** is the table of objects.
+- **Selection (N)** lists what is picked so far, including what the field already held when you opened the lookup. Remove an item with its **×**. The search box then searches within the selection.
+
+## Picking one object
+
+On a field that holds a single object, rows have a radio button and picking another row replaces the pick. The current pick shows as a chip next to the search box; on an optional field, the chip's **×** empties the field.
+
+<figure><img src="../.gitbook/assets/advanced-lookup-single.png" alt=""><figcaption><p>The lookup opened from Reference control: the pick is highlighted in the table and shown as a chip next to the search box</p></figcaption></figure>
+
+Double-click a row to pick it and apply in one gesture.
+
+## Applying or cancelling
+
+Nothing changes in the form until you click **Apply**. **Cancel**, the close button, a click outside the dialog and the Escape key all close the lookup and leave the field as it was.
+
+Escape closes one thing at a time: an open filter dropdown first, then a search text, and only then the lookup. It never closes the form underneath.
+
+Applying fills the field; the object itself is saved when you save the form.
+
+## Assignees: users, teams and entities
+
+Fields that take an assignee or an owner, such as **Assigned to**, list users, teams and entities together. When that list is long enough to offer the lookup, it has a **Type** filter with **User**, **Team** and **Entity**, and a **Type** column, so you can narrow the list to teams only, for instance.
+
+{% hint style="info" %}
+Entities are only offered as assignees when **Allow assignments to entities** is switched on in the general settings. When it is off, filtering on **Entity** returns nothing.
+{% endhint %}
+
+## Related
+
+- [Working with tables](working-with-tables.md): the filters, sorting and paging the lookup borrows
+- [Labels](labels.md): one of the filters available on most objects
