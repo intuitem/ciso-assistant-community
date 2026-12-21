@@ -799,9 +799,9 @@
 	}
 
 	// The dropdown pages come from /autocomplete: rebuild the new picks from it
-	// too, or the library would not recognise them as already selected. Only the
-	// option objects are swapped: what was selected or removed meanwhile stands.
-	// If the request fails the picks stay as the lookup built them.
+	// too, so a pick reads like the dropdown's own entry for it. Only the option
+	// objects are swapped: what was selected or removed meanwhile stands. If the
+	// request fails the picks stay as the lookup built them.
 	async function alignLookupPicks(fresh: Option[]) {
 		try {
 			const data = await fetchAllByIds(
@@ -816,6 +816,18 @@
 		} catch (error) {
 			console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
 		}
+	}
+
+	// What makes two options one and the same for the library, which hides the
+	// selected ones from the dropdown and refuses to add one twice. On a field
+	// over objects that is their id: the lookup and the dropdown build an option
+	// from different payloads, and it is still one object. Elsewhere, its content.
+	function optionKey(option: unknown): string {
+		if (optionsEndpoint && optionsValueField === 'id' && option !== null) {
+			const id = typeof option === 'object' ? (option as Option).value : undefined;
+			if (typeof id === 'string' || typeof id === 'number') return String(id);
+		}
+		return JSON.stringify(option);
 	}
 
 	const searchTargetMap = $derived(new Map(options.map((opt) => [opt, getSearchTarget(opt)])));
@@ -932,7 +944,7 @@
 			allowEmpty={true}
 			{allowUserOptions}
 			duplicates={false}
-			key={JSON.stringify}
+			key={optionKey}
 			filterFunc={fastFilter}
 			loadOptions={effectiveLazy ? lazyLoadOptions : undefined}
 			noMatchingOptionsMsg={effectiveLazy ? m.noResultFound() : undefined}
@@ -1022,7 +1034,7 @@
 		{#if lookupEnabled}
 			<button
 				type="button"
-				class="btn-icon btn-icon-sm shrink-0 preset-tonal"
+				class="btn-icon btn-icon-sm h-auto shrink-0 self-stretch preset-tonal enabled:cursor-pointer"
 				data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
 				aria-label={m.advancedLookup()}
 				title={m.advancedLookup()}

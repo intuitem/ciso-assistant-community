@@ -187,3 +187,17 @@ class TestActorOrdering:
         ids = self._ordered(authenticated_client, typed_actors, ordering)
 
         assert ids == [typed_actors[kind] for kind in expected]
+
+    def test_by_the_name_shown_not_by_the_email(
+        self, authenticated_client, typed_actors
+    ):
+        """A user with a full name is listed under it, and sorts under it too."""
+        named = User.objects.create_user(
+            email="aaa@tests.com", first_name="Zoe", last_name="Zimmer"
+        )
+        actors = {**typed_actors, "named": str(named.actor.id)}
+
+        ids = self._ordered(authenticated_client, actors, "specific")
+
+        # alpha, bravo@, charlie, Zoe Zimmer: by email it would come first.
+        assert ids == [actors[kind] for kind in ("entity", "user", "team", "named")]

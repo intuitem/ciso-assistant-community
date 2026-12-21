@@ -413,7 +413,12 @@
 				<h3 class="truncate text-lg font-medium">{title}</h3>
 				<p class="text-sm text-surface-600-400">{m.advancedLookup()}</p>
 			</div>
-			<button type="button" aria-label={m.close()} class="btn-icon btn-icon-sm" onclick={onClose}>
+			<button
+				type="button"
+				aria-label={m.close()}
+				class="btn-icon btn-icon-sm cursor-pointer"
+				onclick={onClose}
+			>
 				<i class="fa-solid fa-xmark"></i>
 			</button>
 		</header>
@@ -422,7 +427,7 @@
 			{#if filterFields.length > 0}
 				<button
 					type="button"
-					class="btn h-9 {showFilters && view === 'all'
+					class="btn h-9 enabled:cursor-pointer {showFilters && view === 'all'
 						? 'preset-filled-primary-500'
 						: 'preset-tonal'}"
 					aria-pressed={showFilters}
@@ -457,6 +462,7 @@
 					onChange={setView}
 					size="md"
 					ariaLabel={m.advancedLookup()}
+					class="*:cursor-pointer"
 				/>
 			{:else if pick}
 				<span
@@ -469,6 +475,7 @@
 					{#if clearable}
 						<button
 							type="button"
+							class="cursor-pointer"
 							aria-label={m.clearSelection()}
 							title={m.clearSelection()}
 							onclick={() => draft.clear()}
@@ -510,7 +517,7 @@
 								<div class="flex justify-end pt-3">
 									<button
 										type="button"
-										class="btn preset-tonal-surface text-sm"
+										class="btn cursor-pointer preset-tonal-surface text-sm"
 										onclick={resetFilters}
 									>
 										<i class="fa-solid fa-rotate-left mr-2"></i>
@@ -538,7 +545,7 @@
 									</span>
 									<button
 										type="button"
-										class="btn-icon btn-icon-sm text-surface-600-400 hover:text-error-500"
+										class="btn-icon btn-icon-sm cursor-pointer text-surface-600-400 hover:text-error-500"
 										aria-label="{m.remove()} {optionLabel(option)}"
 										title={m.remove()}
 										onclick={() => draft.delete(String(option.value))}
@@ -581,7 +588,7 @@
 										{:else}
 											<button
 												type="button"
-												class="inline-flex items-center gap-1"
+												class="inline-flex cursor-pointer items-center gap-1"
 												onclick={() => toggleSort(column.key)}
 											>
 												{safeTranslate(column.head)}
@@ -672,7 +679,7 @@
 						<button
 							type="button"
 							aria-label={m.previous()}
-							class="btn-icon btn-icon-sm"
+							class="btn-icon btn-icon-sm enabled:cursor-pointer"
 							disabled={!hasPrevious}
 							onclick={previousPage}
 						>
@@ -681,7 +688,7 @@
 						<button
 							type="button"
 							aria-label={m.next()}
-							class="btn-icon btn-icon-sm"
+							class="btn-icon btn-icon-sm enabled:cursor-pointer"
 							disabled={!hasNext}
 							onclick={nextPage}
 						>
@@ -691,10 +698,12 @@
 				{/if}
 			</span>
 			<span class="flex items-center gap-3">
-				<button type="button" class="btn preset-tonal" onclick={onClose}>{m.cancel()}</button>
+				<button type="button" class="btn cursor-pointer preset-tonal" onclick={onClose}>
+					{m.cancel()}
+				</button>
 				<button
 					type="button"
-					class="btn preset-filled-primary-500"
+					class="btn cursor-pointer preset-filled-primary-500"
 					data-testid="advanced-lookup-apply"
 					onclick={() => onApply([...draft.values()])}
 				>

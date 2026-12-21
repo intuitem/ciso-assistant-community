@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { get, type Writable } from 'svelte/store';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -392,5 +392,64 @@ describe('AutocompleteSelect advanced lookup button', () => {
 		await new Promise((r) => setTimeout(r, 50));
 
 		expect(get(field.value)).toEqual([]);
+	});
+
+	it('keeps a pick out of the dropdown, whichever payload each option was built from', async () => {
+		// The list names a person; /autocomplete only carries the display string.
+		const listRows = Array.from({ length: 30 }, (_, i) => ({
+			id: `p${i}`,
+			name: `Person ${i}`,
+			str: `person${i}@example.com`
+		}));
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(String(input), 'http://localhost');
+			const autocomplete = url.pathname.endsWith('/autocomplete');
+			// The request that would rebuild the picks from /autocomplete never answers.
+			if (autocomplete && url.searchParams.has('id')) await new Promise(() => {});
+			const results = autocomplete ? listRows.map(({ id, str }) => ({ id, str })) : listRows;
+			return {
+				ok: true,
+				json: async () => ({ count: results.length, next: null, previous: null, results })
+			} as Response;
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		field.initial = [];
+		const { container } = render(AutocompleteSelect, {
+			form,
+			field: 'owner',
+			multiple: true,
+			optionsEndpoint: 'people',
+			lazy: true,
+			lazyThreshold: 5
+		});
+		const button = await waitFor(() => {
+			const found = container.querySelector<HTMLButtonElement>(LOOKUP);
+			expect(found).not.toBeNull();
+			return found as HTMLButtonElement;
+		});
+
+		button.click();
+		const row = await waitFor(() => {
+			const input = document.body.querySelector<HTMLInputElement>(
+				'[data-testid="advanced-lookup"] tbody input[aria-label="Person 7"]'
+			);
+			expect(input).not.toBeNull();
+			return input as HTMLInputElement;
+		});
+		row.click();
+		document.body
+			.querySelector<HTMLButtonElement>('[data-testid="advanced-lookup-apply"]')
+			?.click();
+		await waitFor(() => expect(get(field.value)).toEqual(['p7']));
+
+		// Open the dropdown: its entries come from /autocomplete.
+		const combobox = container.querySelector('input[role="combobox"]') as HTMLInputElement;
+		await fireEvent.focus(combobox);
+		await fireEvent.click(combobox);
+		const offered = () =>
+			[...container.querySelectorAll('li[role="option"]')].map((li) => li.textContent?.trim());
+		await waitFor(() => expect(offered()).toContain('person6@example.com'), { timeout: 3000 });
+
+		expect(offered()).not.toContain('person7@example.com');
 	});
 });

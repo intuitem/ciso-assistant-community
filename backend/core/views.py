@@ -9959,7 +9959,7 @@ class ActorViewSet(BaseModelViewSet):
         "id",
     ]
     # The two list columns are computed: they sort through their annotations.
-    ordering_remap = {"specific": "display_name", "type": "type_rank"}
+    ordering_remap = {"specific": "name_label", "type": "type_rank"}
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -9978,6 +9978,7 @@ class ActorViewSet(BaseModelViewSet):
             display_name=Coalesce(
                 "user__email", "team__name", "entity__name", output_field=CharField()
             ),
+            name_label=ACTOR_ORDERING_LABEL,
         )
 
         allow_entities = (
