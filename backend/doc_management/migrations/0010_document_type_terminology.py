@@ -28,12 +28,13 @@ def forward(apps, schema_editor):
 
     Terminology = apps.get_model("core", "Terminology")
 
-    for item in DEFAULT_DOCUMENT_TYPES:
+    # Runs after core 0213, so set order here as Terminology._seed_defaults does.
+    for position, item in enumerate(DEFAULT_DOCUMENT_TYPES, start=1):
         Terminology.objects.update_or_create(
             name=item["name"],
             field_path=item["field_path"],
             defaults={k: v for k, v in item.items() if k != "is_visible"},
-            create_defaults=item,
+            create_defaults={**item, "order": position},
         )
 
     terms = {}
@@ -50,6 +51,8 @@ def forward(apps, schema_editor):
                     field_path="document.type",
                     builtin=False,
                     is_visible=True,
+                    order=Terminology.objects.filter(field_path="document.type").count()
+                    + 1,
                 )
             Model.objects.filter(document_type_old=value).update(
                 document_type=terms[name]
