@@ -52,7 +52,7 @@ Go into your **Okta admin console** (it should look like this: `https://<your_ur
     <figure><img src="../../../.gitbook/assets/Screenshot(10).png" alt=""><figcaption></figcaption></figure>
 
 {% hint style="warning" %}
-<mark style="color:orange;">Add a user in your application doesn't automatically create the user on CISO Assistant</mark>
+<mark style="color:orange;">By default, adding a user in your application doesn't create the user in CISO Assistant.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](../README.md#auto-provisioning-jit).
 {% endhint %}
 
 You can now [configure CISO Assistant](../saml.md#configure-ciso-assistant-with-saml) with the <mark style="color:purple;">**3 parameters**</mark> you've retrieved.
