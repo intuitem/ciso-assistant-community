@@ -67,15 +67,25 @@ def fetch():
         yield fetch
 
 
+def _backend(revisions, doc=None):
+    answers = {f"/managed-documents/{UUID_A}/": doc or _doc()}
+    answers |= {f"/document-revisions/{r['id']}/": r for r in revisions}
+    return lambda endpoint: _response(200, answers[endpoint])
+
+
 def _read(revisions, doc=None, **kwargs):
     """The tool's answer, checked for what holds in every case."""
+    fields = ("id", "version_number", "status")
+    rows = [{f: r[f] for f in fields} for r in revisions]
     with (
-        patch.object(t, "make_get_request", return_value=_response(200, doc or _doc())),
-        patch.object(t, "fetch_all_results", return_value=(revisions, None)) as listed,
+        patch.object(t, "make_get_request", side_effect=_backend(revisions, doc)),
+        patch.object(t, "fetch_all_results", return_value=(rows, None)) as listed,
         patch.object(t, "resolve_managed_document_id", return_value=UUID_A),
     ):
         out = run(t.read_document("Access policy", **kwargs))
     assert listed.call_args.kwargs["params"]["document"] == UUID_A
+    # past versions are listed without their content
+    assert listed.call_args.kwargs["params"]["fields"] == ",".join(fields)
     # a capped list would report an old version as nonexistent
     assert listed.call_args.kwargs["max_items"] is None
     text = out[0] if isinstance(out, list) else out
@@ -221,6 +231,15 @@ def test_backend_errors_are_reported():
         patch.object(t, "fetch_all_results", return_value=([], "Error: HTTP 500")),
     ):
         assert run(t.read_document(UUID_A)).startswith("[ERROR]")
+    with (
+        patch.object(
+            t,
+            "make_get_request",
+            side_effect=[_response(200, _doc()), _response(404)],
+        ),
+        patch.object(t, "fetch_all_results", return_value=([_rev()], None)),
+    ):
+        assert run(t.read_document(UUID_A)).startswith("[ERROR] Not Found")
 
 
 def test_get_documents_points_to_read_document():

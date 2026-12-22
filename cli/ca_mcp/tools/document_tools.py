@@ -94,10 +94,15 @@ async def read_document(document_id: str, version: int = None):
         if res.status_code != 200:
             return http_error_response(res.status_code, res.text)
         doc = res.json()
-        # every version: the one asked for can be past the first page
+        # every version, as the one asked for can be past the first page, but
+        # without their content: only the version read is fetched in full
         revisions, error = fetch_all_results(
             "/document-revisions/",
-            params={"document": resolved, "ordering": "-version_number"},
+            params={
+                "document": resolved,
+                "ordering": "-version_number",
+                "fields": "id,version_number,status",
+            },
             max_items=None,
         )
         if error:
@@ -130,6 +135,11 @@ async def read_document(document_id: str, version: int = None):
             revision = next(
                 (r for r in revisions if r.get("id") == current_id), None
             ) or max(revisions, key=lambda r: r.get("version_number") or 0)
+
+        res = make_get_request(f"/document-revisions/{revision['id']}/")
+        if res.status_code != 200:
+            return http_error_response(res.status_code, res.text)
+        revision = res.json()
 
         is_current = ", current" if revision.get("id") == current_id else ""
         out += f"Version: v{revision.get('version_number')}{is_current}\n"
