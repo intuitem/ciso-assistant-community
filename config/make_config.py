@@ -305,7 +305,12 @@ def write_compose_file(content):
     # the file holds passwords: never create it wider than the one it replaces
     mode = stat.S_IMODE(os.stat(path).st_mode) if os.path.isfile(path) else 0o666
     try:
-        with open(tmp, "x", opener=lambda p, flags: os.open(p, flags, mode)) as f:
+        with open(
+            tmp,
+            "x",
+            encoding="utf-8",
+            opener=lambda p, flags: os.open(p, flags, mode),
+        ) as f:
             f.write(content)
         if os.path.isfile(path):
             shutil.copymode(path, tmp)
