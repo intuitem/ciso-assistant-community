@@ -34,12 +34,20 @@
 		return measured;
 	}
 
+	/** The state a resize starts from, and the width the column starts at. */
+	function begin(handle: HTMLElement) {
+		const measured = measure(handle);
+		const from = beginColumnResize(widths, measured);
+		const own = from.widths[column] ?? COLUMN_WIDTH.fallback;
+		// The last column may show wider than its own width: start from what is on screen.
+		return { from, width: Math.max(own, Math.round(measured[column] ?? 0)) };
+	}
+
 	function start(event: PointerEvent) {
 		if (event.button !== 0) return;
 		const handle = event.currentTarget as HTMLElement;
 		const startX = event.clientX;
-		const from = beginColumnResize(widths, measure(handle));
-		const startWidth = from.widths[column] ?? COLUMN_WIDTH.fallback;
+		const { from, width: startWidth } = begin(handle);
 		handle.setPointerCapture?.(event.pointerId);
 		event.preventDefault();
 		event.stopPropagation();
@@ -68,13 +76,13 @@
 		if (!step) return;
 		event.preventDefault();
 		event.stopPropagation();
-		const from = beginColumnResize(widths, measure(event.currentTarget as HTMLElement));
-		const width = (from.widths[column] ?? COLUMN_WIDTH.fallback) + step;
-		onChange(setColumnWidth(from, column, width), true);
+		const { from, width } = begin(event.currentTarget as HTMLElement);
+		onChange(setColumnWidth(from, column, width + step), true);
 	}
 </script>
 
 <!-- The handle of the Control Plan's columns: drag, double-click to reset, arrow keys. -->
+<!-- A faint line marks it at rest, so that the column shows it can be resized. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
 	role="separator"
@@ -87,6 +95,7 @@
 	data-testid="column-resizer-{column}"
 	{title}
 	class="absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none transition-colors hover:bg-violet-400/60 focus:outline-none focus-visible:bg-violet-400/60
+		after:absolute after:inset-y-2 after:right-0 after:w-px after:bg-surface-300-700 after:content-[''] hover:after:hidden
 		{resizing ? 'bg-violet-400/60' : ''}"
 	onpointerdown={start}
 	onclick={(event) => event.stopPropagation()}

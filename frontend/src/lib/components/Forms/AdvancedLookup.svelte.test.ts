@@ -491,8 +491,10 @@ describe('AdvancedLookup column widths', () => {
 		await fireEvent(handle, pointer('pointerdown', 300));
 		await fireEvent(handle, pointer('pointermove', 420));
 
-		expect(lookup.widths()).toEqual(['40px', '320px', '200px', '200px']);
+		// The last column has no width of its own: it takes the room left on the right.
+		expect(lookup.widths()).toEqual(['40px', '320px', '200px', '']);
 		expect(lookup.table().style.width).toBe('760px');
+		expect(lookup.table().style.minWidth).toBe('100%');
 		expect(localStorage.getItem('tableColumnWidths') ?? '{}').not.toContain('lookup|widgets');
 
 		await fireEvent(handle, pointer('pointerup', 420));
@@ -513,7 +515,7 @@ describe('AdvancedLookup column widths', () => {
 		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
 		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
 		await fireEvent.keyDown(handle, { key: 'ArrowLeft' });
-		expect(lookup.widths()).toEqual(['40px', '200px', '216px', '200px']);
+		expect(lookup.widths()).toEqual(['40px', '200px', '216px', '']);
 
 		await fireEvent.dblClick(handle);
 		expect(lookup.widths()).toEqual([]);
@@ -531,7 +533,7 @@ describe('AdvancedLookup column widths', () => {
 
 		const lookup = await opened();
 
-		expect(lookup.widths()).toEqual(['40px', '500px', '120px', '150px']);
+		expect(lookup.widths()).toEqual(['40px', '500px', '120px', '']);
 		expect(lookup.table().style.width).toBe('810px');
 	});
 });

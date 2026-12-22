@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	COLUMN_WIDTH,
 	beginColumnResize,
+	columnStyleWidth,
 	columnWidth,
 	parseColumnWidthState,
 	resetColumnWidth,
@@ -67,6 +68,15 @@ describe('column resize', () => {
 
 		expect(columnWidth(state, 'added_later')).toBe(COLUMN_WIDTH.fallback);
 		expect(tableWidth(state, ['name', 'added_later'])).toBe(301 + COLUMN_WIDTH.fallback);
+	});
+
+	it('leaves the last column without a width, to take the room left', () => {
+		const state = beginColumnResize(undefined, measured);
+		const columns = ['__select', 'name', 'status'];
+
+		expect(columnStyleWidth(state, columns, 'name')).toBe('301px');
+		expect(columnStyleWidth(state, columns, 'status')).toBeUndefined();
+		expect(tableWidth(state, columns)).toBe(461);
 	});
 
 	it('reads a saved state and drops what is not a width', () => {

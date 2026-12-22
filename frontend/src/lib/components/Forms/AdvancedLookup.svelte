@@ -33,7 +33,7 @@
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
 	import {
-		columnWidth,
+		columnStyleWidth,
 		parseColumnWidthState,
 		tableWidth,
 		type ColumnWidthState
@@ -592,12 +592,13 @@
 					<table
 						class="table-fixed text-sm {columnWidths ? '' : 'w-full'}"
 						style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+						style:min-width={columnWidths ? '100%' : undefined}
 						data-testid="advanced-lookup-table"
 					>
 						{#if columnWidths}
 							<colgroup>
 								{#each widthColumns as key (key)}
-									<col style:width="{columnWidth(columnWidths, key)}px" />
+									<col style:width={columnStyleWidth(columnWidths, widthColumns, key)} />
 								{/each}
 							</colgroup>
 						{/if}

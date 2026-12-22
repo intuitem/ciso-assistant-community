@@ -66,6 +66,19 @@ export function columnWidth(state: ColumnWidthState, column: string): number {
 	return state.widths[column] ?? COLUMN_WIDTH.fallback;
 }
 
+/**
+ * Width to set on a column. The last one has none: it takes what is left, so
+ * that it widens to the table's right edge when the columns do not fill it
+ * (the table is at least as wide as its box), and has its own width otherwise.
+ */
+export function columnStyleWidth(
+	state: ColumnWidthState,
+	columns: string[],
+	column: string
+): string | undefined {
+	return column === columns[columns.length - 1] ? undefined : `${columnWidth(state, column)}px`;
+}
+
 /** Width of the table: the sum of its columns, so that none is stretched or squeezed. */
 export function tableWidth(state: ColumnWidthState, columns: string[]): number {
 	return columns.reduce((total, column) => total + columnWidth(state, column), 0);

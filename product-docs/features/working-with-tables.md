@@ -76,9 +76,9 @@ This keeps default tables clean while putting the less-common fields one click a
 
 ### Resizing columns
 
-Each column header has a thin handle on its right edge; the cursor turns into a resize arrow over it.
+Each column header has a thin handle on its right edge, marked by a faint vertical line; the cursor turns into a resize arrow over it.
 
-- **Drag the handle** to make the column wider or narrower. The other columns keep their width: the table grows or shrinks, and scrolls sideways when it no longer fits.
+- **Drag the handle** to make the column wider or narrower. The other columns keep their width, and the table scrolls sideways when it no longer fits. When the columns are narrower than the table, the last column widens to the right edge, so the table always fills its width.
 - **Double-click the handle** to give the column back its original width.
 - With the keyboard, focus the handle and press the **left** or **right arrow**.
 

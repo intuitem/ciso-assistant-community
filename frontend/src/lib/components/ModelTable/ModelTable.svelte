@@ -89,7 +89,7 @@
 	} from '#lib/utils/stores.js';
 	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
 	import {
-		columnWidth,
+		columnStyleWidth,
 		parseColumnWidthState,
 		tableWidth,
 		type ColumnWidthState
@@ -1384,11 +1384,12 @@
 					: ''}"
 				class:table-interactive={interactive}
 				style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+				style:min-width={columnWidths ? '100%' : undefined}
 			>
 				{#if columnWidths}
 					<colgroup>
 						{#each widthColumns as key (key)}
-							<col style:width="{columnWidth(columnWidths, key)}px" />
+							<col style:width={columnStyleWidth(columnWidths, widthColumns, key)} />
 						{/each}
 					</colgroup>
 				{/if}
