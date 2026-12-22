@@ -16,7 +16,16 @@ objects:
     ref_id: UY-CSF
     name: Marco de Ciberseguridad Uruguayo
     description: "Marco de ciberseguridad Versi\xF3n 5.0 (Agesic, Junio 2026)"
-    implementation_groups_definition: urn:intuitem:risk:implementation_groups:uruguay_csf_profiles
+    implementation_groups_definition:
+    - ref_id: basic
+      name: Básico
+      description: Perfil Básico (requisitos mínimos fundamentales)
+    - ref_id: standard
+      name: Estándar
+      description: Perfil Estándar (requisitos intermedios de gestión y control)
+    - ref_id: advanced
+      name: Avanzado
+      description: Perfil Avanzado (cobertura integral y madurez elevada)
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:uruguay_csf:gv
       assessable: false
