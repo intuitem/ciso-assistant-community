@@ -58,5 +58,5 @@ It also needs the identity provider's Single Logout Service URL. When you config
 Some identity providers require signed logout requests. In that case, enable **Logout request signed** in the advanced SAML settings and configure the SP private key and certificate — and register that SP certificate with the identity provider so it can verify the signature. Microsoft Entra ID, for example, rejects unsigned SAML logout requests.
 
 {% hint style="warning" %}
-<mark style="color:orange;">Be aware that the user needs to be created on CISO Assistant to be authenticated with SSO.</mark>
+<mark style="color:orange;">By default, a user needs an existing account in CISO Assistant to log in with SSO.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](README.md#auto-provisioning-jit).
 {% endhint %}
