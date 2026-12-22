@@ -4,7 +4,7 @@ description: Cross-audit aggregate for one framework — compliance %, average s
 
 # Framework report
 
-The **Framework report** is the answer to _"how is this framework doing across our organisation?"_ Pick any framework loaded into the platform, and the report rolls up every audit using it into a single view: compliance percentage, average implementation score, sections breakdown, and the full list of audits in scope. You can read it as a **Requirements tree** or pivot it **Per domain**, and — when domain-tree inheritance is enabled — fold parent-domain results into a single **Combined view**.
+The **Framework report** is the answer to _"how is this framework doing across our organisation?"_ Pick any framework loaded into the platform, and the report rolls up every audit using it into a single view: compliance percentage, average implementation score, sections breakdown, and the full list of audits in scope. You can read it as a **Requirements tree**, pivot it **Per domain** or list it **By audit**, and — when domain-tree inheritance is enabled — fold parent-domain results into a single **Combined view**.
 
 It's the framework-level layer of the platform's advanced analytics — sandwiched between the [per-audit Advanced Analytics](audit-analytics.md) dashboard and the [estate-wide Insights](insights.md) menu.
 
@@ -29,11 +29,12 @@ It's the framework-level layer of the platform's advanced analytics — sandwich
 | **Compliance %** | Aggregate compliance percentage. Formula: _compliant + ½·partial, excluding N/A and not-assessed_. Hidden, with the result distribution, when none of the audits shows its compliance (score-only audits such as CyFun) |
 | **Scores** | Each audit is scored as on its own page — its own calculation method, N/A anchoring and scale — then averaged across audits (_As computed on each audit, averaged across audits_). When the audits use documentation scores, the implementation, documentation and maturity scores show side by side; otherwise a single **Score**. Audits on a different scale are left out of the roll-up, and scores follow each audit's field visibility |
 | **In-scope audits** | The count of audits the report rolled up |
-| **Detected audits drawer** | Per-audit list with status, folder path, and `counted vs excluded` marker — so you can see what the status filter left out |
+| **Detected audits drawer** | Per-audit list with status, folder path, and a marker for audits not counted because of their status |
 | **Per-section breakdown** | Requirement rows grouped by their immediate parent section |
 | **Implementation-group filter** | Narrow the report to a single IG via the **Implementation group** dropdown |
+| **Per-level breakdown** | One compliance % per implementation group, over the requirements introduced at that group (see below) |
 | **Verdicts** | For frameworks with outcome rules, how many of the filtered audits meet each verdict, and the average of each computed number. **By audit** shows each audit's verdicts and values; **By domain** counts them per domain at the chosen depth |
-| **Excel export** | **Export (Excel)** downloads what the filters show: audits (with authors, labels, dates, scores and one column per verdict), requirements, domains with their requirements, verdicts per domain, and one row per requirement per audit |
+| **Excel export** | **Export (Excel)** downloads what the filters show: audits (with authors, labels, dates, progress, compliance, scores and one column per verdict), requirements, domains with their requirements, verdicts per domain, and one row per requirement per audit |
 
 ## Filters
 
@@ -41,6 +42,7 @@ The **Filters** panel at the top of the report drives every figure below it: ind
 
 - **Domains**: tick one or more domains, at any depth, or search them by name. An audit is kept when one of the ticked domains is on its path, so you can combine branches of the tree (for example two regional nodes under different parents). Domains under a ticked one show as already included.
 - **Labels** and **Authors**: keep the audits carrying one of the ticked labels, or written by one of the ticked authors.
+- **Audits**: keep only the ticked audits. The list holds the counted audits, with their domain under each name, and can be searched.
 - **Implementation group**: narrow the report to a single group.
 - **Status**: **All but deprecated** (the default) or only live audits, in progress, in review or done.
 - **Deadline**: pick **ETA** or **Due date**, then **Overdue** (done audits are never overdue), **Next 3 / 6 / 12 months**, or **Custom** for a window in months from today. In a custom window, `3 → 6` keeps audits due between three and six months from now, and a negative bound reaches back into overdue audits. Audits without that date are left out while the filter is on.
@@ -49,10 +51,17 @@ Active filters show as chips under the panel; click a chip's cross to remove it,
 
 ## Two ways to read it
 
-The **View** toggle in the filter bar switches the body of the report between two lenses on the same numbers:
+The **View** toggle in the filter bar switches the body of the report between three lenses on the same numbers:
 
 - **Requirements tree** — the default. Sections roll up their requirements; click a section to expand it, then click a requirement row to drill into its **Per-assessment breakdown** (one row per audit, with domain, result, score, controls and evidence counts, and a link straight to that requirement assessment). Several requirements can be open at once. **Expand all** / **Collapse all** act on every section at once; **Collapse all** also closes open requirements.
 - **Per domain** — pivots the same rows by the domain (Folder) they live in. **Group by domain depth** controls how far down the tree the grouping cuts (`root` … `leaf domain`), and **Sort by** orders the rows by domain name (alphabetical), compliance %, or average score, ascending or descending. Click a domain to filter the report on it and switch to the **Requirements tree**, which then shows that domain's sections and requirements with their compliance and average scores.
+- **By audit** — one row per filtered audit, with its status, progress, number of requirements, result distribution, compliance % and scores as on the audit's own page. **Sort by** works as in the domain view. Click a row to filter the report on that audit and switch to the **Requirements tree**; the audit name opens the audit.
+
+## Per-level breakdown
+
+In frameworks whose implementation groups build on each other, such as Essential Eight maturity levels or CIS IG1 to IG3, the **Implementation group** filter is cumulative: Maturity Level Two keeps the requirements of levels one and two. Tick **Per-level breakdown** in the filter bar to add one compliance % per group, next to **Compliance %**. Each one covers only the requirements that group introduces, meaning the first group listed on the requirement.
+
+The breakdown shows as tiles under the indicators and as columns in every view and in the Excel export, where the detail sheet also gives each requirement's introduction level. A group outside an audit's selected groups shows `—` for that audit. The option is off by default, needs at least two groups and audits that show their compliance, and stays in the page link. It is not meaningful for frameworks whose groups do not nest, such as profiles or phases.
 
 ## Exporting evidences
 
@@ -112,7 +121,7 @@ The report respects the same IAM rules as the rest of the platform:
 ## When you'd use it
 
 - **Programme-level review** — board-facing or steering-committee read on "how well are we doing against ISO 27001 / SOC 2 / NIS2 across the whole organisation?"
-- **Comparing implementation groups** — switch IG filter to see how IG1 / IG2 / IG3 fare separately.
+- **Comparing implementation groups** — turn on **Per-level breakdown** to see how each level fares on its own requirements, or switch the IG filter for the cumulative view.
 - **Pre-cycle planning** — spot which audits to refresh by looking at the per-section breakdown.
 
 ## Related

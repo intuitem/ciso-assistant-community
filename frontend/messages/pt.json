@@ -1960,8 +1960,6 @@
 	"quickFormTileNoPublication": "Configure neste bloco — requer direitos sobre o domínio",
 	"quickFormTileSource": "Origem do formulário",
 	"portalTileDomainHint": "Deixe em branco e a pessoa que clicar no bloco escolherá o domínio.",
-	"portalTileMissing": "Escolha um(a) {field} — sem isso, este bloco falha quando alguém clicar nele.",
-	"portalTileIncompleteCount": "Blocos incompletos: {count}. Todo bloco precisa de um destino antes que este portal possa ser salvo.",
 	"quickFormTileSelectForm": "Selecione um formulário…",
 	"quickFormTileInlineHint": "Quem clicar precisa ter direito de criação no domínio abaixo. Use uma publicação para abrir o formulário a pessoas que não têm acesso a ele.",
 	"quickFormTilePublicationHint": "O domínio, os revisores e a política de rascunhos vêm da publicação.",
@@ -2938,6 +2936,8 @@
 	"forceSSOLogin": "Forçar login SSO",
 	"forceSSOLoginHelpText": "Exigir SSO para todos os usuários e redefinir quaisquer senhas salvas. Usuários com 'Excluir do SSO forçado' ativado manterão o acesso de fallback baseado em senha.",
 	"forceSSOLoginHelpText2": "Certifique-se de que seu SSO está funcional ou que você tem uma conta de fallback antes de ativar esta opção.",
+	"ssoAutoLogin": "Redirecionar automaticamente para o provedor de identidade",
+	"ssoAutoLoginHelpText": "Quem abre a aplicação sem estar autenticado é enviado diretamente ao provedor de identidade. O formulário de login continua disponível em /login.",
 	"enableSpInitiatedSlo": "Ativar logout único iniciado pelo provedor de serviço",
 	"enableSpInitiatedSloHelpText": "Ao sair, encerrar também a sessão no provedor de identidade.",
 	"enableJitProvisioning": "Ativar aprovisionamento automático",
@@ -3616,8 +3616,6 @@
 	"group": "Grupo",
 	"descriptionMarkdown": "Descrição (Markdown)",
 	"groupTitle": "Título do grupo",
-	"newGroup": "Novo grupo",
-	"newItem": "Novo item",
 	"moveItemUp": "Mover item para cima",
 	"moveItemDown": "Mover item para baixo",
 	"moveGroupUp": "Mover grupo para cima",
@@ -4967,6 +4965,20 @@
 	"hourly": "A cada hora",
 	"daily": "Diário",
 	"quarterly": "Trimestral",
+	"semiannual": "Semestral",
+	"controlPlanRolling": "Móvel",
+	"controlPlanThisYear": "Este ano",
+	"controlPlanLastYear": "Ano passado",
+	"controlPlanQuarterLabel": "T{number}",
+	"controlPlanSemesterLabel": "S{number}",
+	"controlPlanCurrentPeriod": "Período atual",
+	"controlPlanOutstanding": "A tratar",
+	"controlPlanNothingOutstanding": "Nada a tratar",
+	"controlPlanGroupBy": "Agrupar por",
+	"controlPlanNoGrouping": "Sem agrupamento",
+	"controlPlanColumns": "Colunas",
+	"controlPlanResizeColumn": "Arraste para redimensionar a coluna {column}, clique duas vezes para redefini-la",
+	"controlPlanIncludeSubdomains": "Incluir subdomínios",
 	"aggregatedStatus": "Status",
 	"allStatuses": "Todos os status",
 	"allActors": "Todos os atores",
@@ -7299,5 +7311,41 @@
 	"briefingDeltaSince": "{delta} desde {date}",
 	"briefingNoChangeSince": "Sem alterações desde {date}",
 	"briefingOfAssessedRequirements": "de {total} requisitos avaliados",
-	"briefingPartialCount": "{count} parciais"
+	"briefingPartialCount": "{count} parciais",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Árvore",
+	"domainTreeObjects": "Objetos",
+	"domainTreeObjectsBelow": "+{count} abaixo",
+	"domainTreeNoAccess": "Você não tem acesso a este domínio. Ele é exibido para situar os domínios abaixo dele.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domínio abaixo",
+				"countPlural=other": "{count} domínios abaixo"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domínio",
+				"countPlural=other": "{count} domínios"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} de {total} domínios corresponde",
+				"countPlural=other": "{count} de {total} domínios correspondem"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Incluir subdomínios"
 }

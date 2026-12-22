@@ -1223,6 +1223,12 @@ class RecordConsumer[Context = None](ABC):
         )
         viewable_ids = set(viewable_ids)
 
+        def is_readable(pk) -> bool:
+            # The set predates the loop: rows this file wrote are checked live.
+            return pk in viewable_ids or RoleAssignment.is_object_readable(
+                self.request.user, model_class, pk
+            )
+
         for record in records:
             record_data, error = self.prepare_create(record, context)
             if error is not None:
@@ -1239,9 +1245,7 @@ class RecordConsumer[Context = None](ABC):
             internal_id = record.get("internal_id")
             if internal_id:
                 try:
-                    existing = model_class.objects.filter(
-                        pk=internal_id, id__in=viewable_ids
-                    ).first()
+                    existing = model_class.objects.filter(pk=internal_id).first()
                 except ValidationError, ValueError:
                     # A hand-edited id would otherwise abort the whole file.
                     results.add_error(
@@ -1253,11 +1257,22 @@ class RecordConsumer[Context = None](ABC):
                         results.stopped = True
                         break
                     continue
+            if existing is not None and not is_readable(existing.pk):
+                existing = None
             if existing is None:
                 try:
                     existing = self.find_existing(record_data)
                 except FolderScopeError as e:
                     results.add_error(Error(record=record, error=str(e)))
+                    if self.on_conflict == ConflictMode.STOP:
+                        results.stopped = True
+                        break
+                    continue
+                # Matched by name or ref_id: the user may not see that record.
+                if existing is not None and not is_readable(existing.pk):
+                    results.add_error(
+                        Error(record=record, error="Record already exists")
+                    )
                     if self.on_conflict == ConflictMode.STOP:
                         results.stopped = True
                         break
@@ -1277,6 +1292,8 @@ class RecordConsumer[Context = None](ABC):
                     case ConflictMode.UPDATE:
                         update_data = self._build_update_data(record, record_data)
                         error = self._write_record(update_data, instance=existing)
+                        # An update can end the user's access (assignee cleared).
+                        viewable_ids.discard(existing.pk)
                         if error:
                             results.add_error(Error(record=record, error=error))
                         else:
@@ -1527,6 +1544,12 @@ class AssetRecordConsumer(RecordConsumer[list]):
         """
         Override to add second pass for parent_assets linking.
         """
+        # Assets created by this file only need add rights for their parent links.
+        preexisting = set(
+            Asset.objects.filter(
+                ref_id__in=[r["ref_id"] for r in records if r.get("ref_id")]
+            ).values_list("pk", flat=True)
+        )
         # First pass: create all assets
         results = super().process_records(records)
 
@@ -1553,7 +1576,12 @@ class AssetRecordConsumer(RecordConsumer[list]):
             asset = Asset.objects.filter(
                 ref_id=asset_ref_id, folder_id=record_folder_id
             ).first()
-            if not asset:
+            if not asset or (
+                asset.pk in preexisting
+                and not RoleAssignment.is_object_accessible(
+                    self.request.user, "change", Asset, asset.pk
+                )
+            ):
                 continue
 
             # Parse parent ref_ids (comma or pipe separated)
@@ -1571,7 +1599,13 @@ class AssetRecordConsumer(RecordConsumer[list]):
                 parent_asset = Asset.objects.filter(
                     ref_id=parent_ref_id, folder_id=record_folder_id
                 ).first()
-                if parent_asset and parent_asset.id != asset.id:
+                if (
+                    parent_asset
+                    and parent_asset.id != asset.id
+                    and RoleAssignment.is_object_readable(
+                        self.request.user, Asset, parent_asset.pk
+                    )
+                ):
                     asset.parent_assets.add(parent_asset)
 
         return results
@@ -5530,6 +5564,7 @@ class LoadFileView(APIView):
 
             if len(sheet_names) > 1 and not template_results.get("stopped"):
                 self._import_task_node_sheets(
+                    request.user,
                     excel_data,
                     sheet_names,
                     summary_sheet,
@@ -5551,6 +5586,7 @@ class LoadFileView(APIView):
 
     def _import_task_node_sheets(
         self,
+        user: User,
         excel_data: pd.ExcelFile,
         sheet_names: list[str],
         summary_sheet: str,
@@ -5562,6 +5598,11 @@ class LoadFileView(APIView):
         result: Result,
     ) -> None:
         """Import past TaskNode occurrences from the per-template sheets."""
+        # Matched by name or ref_id: occurrences of a task the user cannot change are
+        # neither read nor written. Computed after the summary rows were written.
+        changeable_ids = set(
+            RoleAssignment.get_changeable_object_ids(user, TaskTemplate)
+        )
         # Build counter → TaskTemplate map resolving each row's actual folder,
         # so multi-folder imports match nodes to the correct template.
         template_map: dict[int, TaskTemplate] = {}
@@ -5595,6 +5636,7 @@ class LoadFileView(APIView):
 
             mapped = template_map.get(counter)
             template = mapped
+            mismatch = None
             if (
                 template is not None
                 and name_hint
@@ -5609,17 +5651,7 @@ class LoadFileView(APIView):
                     None,
                 )
                 if by_name is not None and by_name.pk != template.pk:
-                    result.warnings.append(
-                        Error(
-                            record={"sheet": sheet_name},
-                            error=(
-                                f"Sheet '{sheet_name}' does not match summary row"
-                                f" #{counter} ('{template.name}'); its task nodes were"
-                                f" imported into '{by_name.name}' based on the sheet name."
-                            ),
-                            is_warning=True,
-                        )
-                    )
+                    mismatch = template
                     template = by_name
             elif template is None:
                 if name_hint:
@@ -5637,7 +5669,7 @@ class LoadFileView(APIView):
                         folder_id=folder_id,
                     ).first()
 
-            if template is None:
+            if template is None or template.pk not in changeable_ids:
                 result.add_error(
                     Error(
                         record={"sheet": sheet_name},
@@ -5645,6 +5677,25 @@ class LoadFileView(APIView):
                     )
                 )
                 continue
+            if mismatch is not None:
+                row_name = (
+                    f" ('{mismatch.name}')"
+                    if RoleAssignment.is_object_readable(
+                        user, TaskTemplate, mismatch.pk
+                    )
+                    else ""
+                )
+                result.warnings.append(
+                    Error(
+                        record={"sheet": sheet_name},
+                        error=(
+                            f"Sheet '{sheet_name}' does not match summary row"
+                            f" #{counter}{row_name}; its task nodes were"
+                            f" imported into '{template.name}' based on the sheet name."
+                        ),
+                        is_warning=True,
+                    )
+                )
 
             row_idx = next(
                 (i for i, t in template_map.items() if t.pk == template.pk), None

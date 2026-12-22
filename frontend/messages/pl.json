@@ -1955,8 +1955,6 @@
 	"quickFormTileNoPublication": "Skonfiguruj na tym kafelku — wymaga uprawnień w domenie",
 	"quickFormTileSource": "Źródło formularza",
 	"portalTileDomainHint": "Pozostaw puste, a domenę wybierze osoba klikająca kafelek.",
-	"portalTileMissing": "Wybierz {field} — bez tego kafelek nie zadziała po kliknięciu.",
-	"portalTileIncompleteCount": "Niekompletne kafelki: {count}. Każdy kafelek musi mieć cel, zanim będzie można zapisać ten portal.",
 	"quickFormTileSelectForm": "Wybierz formularz…",
 	"quickFormTileInlineHint": "Osoba klikająca musi mieć uprawnienia do tworzenia w poniższej domenie. Aby udostępnić formularz osobom bez dostępu do niego, użyj publikacji.",
 	"quickFormTilePublicationHint": "Domena, recenzenci i zasady dotyczące wersji roboczych pochodzą z publikacji.",
@@ -2941,6 +2939,8 @@
 	"forceSSOLogin": "Wymuś logowanie SSO",
 	"forceSSOLoginHelpText": "Wymagaj SSO dla wszystkich użytkowników i zresetuj zapisane hasła. Użytkownicy z włączoną opcją „Wyklucz z wymuszonego SSO” zachowają awaryjny dostęp oparty na haśle.",
 	"forceSSOLoginHelpText2": "Upewnij się, że Twoje SSO działa lub że masz konto awaryjne przed włączeniem tej opcji.",
+	"ssoAutoLogin": "Automatycznie przekierowuj do dostawcy tożsamości",
+	"ssoAutoLoginHelpText": "Osoba otwierająca aplikację bez zalogowania jest kierowana bezpośrednio do dostawcy tożsamości. Formularz logowania pozostaje dostępny pod adresem /login.",
 	"enableSpInitiatedSlo": "Włącz pojedyncze wylogowanie inicjowane przez dostawcę usług",
 	"enableSpInitiatedSloHelpText": "Podczas wylogowania zamknij także sesję u dostawcy tożsamości.",
 	"enableJitProvisioning": "Włącz automatyczną aprowizację",
@@ -3631,8 +3631,6 @@
 	"group": "Grupa",
 	"descriptionMarkdown": "Opis (Markdown)",
 	"groupTitle": "Tytuł grupy",
-	"newGroup": "Nowa grupa",
-	"newItem": "Nowy element",
 	"moveItemUp": "Przenieś element wyżej",
 	"moveItemDown": "Przenieś element niżej",
 	"moveGroupUp": "Przenieś grupę wyżej",
@@ -4979,6 +4977,20 @@
 	"hourly": "Co godzinę",
 	"daily": "Dziennie",
 	"quarterly": "Kwartalnie",
+	"semiannual": "Półrocznie",
+	"controlPlanRolling": "Kroczący",
+	"controlPlanThisYear": "Ten rok",
+	"controlPlanLastYear": "Poprzedni rok",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Bieżący okres",
+	"controlPlanOutstanding": "Do zrobienia",
+	"controlPlanNothingOutstanding": "Nic do zrobienia",
+	"controlPlanGroupBy": "Grupuj według",
+	"controlPlanNoGrouping": "Bez grupowania",
+	"controlPlanColumns": "Kolumny",
+	"controlPlanResizeColumn": "Przeciągnij, aby zmienić szerokość kolumny {column}, kliknij dwukrotnie, aby ją przywrócić",
+	"controlPlanIncludeSubdomains": "Uwzględnij subdomeny",
 	"aggregatedStatus": "Status",
 	"allStatuses": "Wszystkie statusy",
 	"allActors": "Wszyscy wykonawcy",
@@ -6946,6 +6958,7 @@
 	"includeNotApplicableRequirements": "Uwzględnij wymagania niemające zastosowania",
 	"excludeNotApplicableRequirements": "Wyklucz wymagania niemające zastosowania",
 	"datasetNameInvalid": "Zacznij od litery lub _ i unikaj nazw previous, metrics, now i today",
+	"previewPeriod": "Okres",
 	"dpias": "DPIA",
 	"dpiaScreeningStart": "Uruchom wstępną analizę DPIA",
 	"tier": "Poziom krytyczności",
@@ -7011,5 +7024,47 @@
 	"briefingDeltaSince": "{delta} od {date}",
 	"briefingNoChangeSince": "Bez zmian od {date}",
 	"briefingOfAssessedRequirements": "z {total} ocenionych wymagań",
-	"briefingPartialCount": "{count} częściowo"
+	"briefingPartialCount": "{count} częściowo",
+	"domainTreeListView": "Lista",
+	"domainTreeTreeView": "Drzewo",
+	"domainTreeObjects": "Obiekty",
+	"domainTreeObjectsBelow": "+{count} poniżej",
+	"domainTreeNoAccess": "Brak dostępu do tej domeny. Jest wyświetlana, aby pokazać położenie domen poniżej.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena poniżej",
+				"countPlural=few": "{count} domeny poniżej",
+				"countPlural=many": "{count} domen poniżej",
+				"countPlural=other": "{count} domeny poniżej"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena",
+				"countPlural=few": "{count} domeny",
+				"countPlural=many": "{count} domen",
+				"countPlural=other": "{count} domeny"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Pasuje {count} z {total} domen",
+				"countPlural=few": "Pasują {count} z {total} domen",
+				"countPlural=many": "Pasuje {count} z {total} domen",
+				"countPlural=other": "Pasuje {count} z {total} domen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny"
 }

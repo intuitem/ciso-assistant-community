@@ -1462,8 +1462,9 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
     def status(self, request):
         return Response(dict(DocumentRevision.Status.choices))
 
-    def _render_pdf_bytes(self, revision, user):
-        """Render a revision to PDF bytes (shared by export and snapshot)."""
+    def _render_pdf_bytes(self, revision, user, with_names=True):
+        """Render a revision to PDF bytes (shared by export, snapshot and trust centers,
+        which leave out the author's and reviewer's names)."""
         import markdown as md_lib
         from django.utils.safestring import mark_safe
 
@@ -1476,10 +1477,11 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
 
         content_html = mark_safe(self._inline_images(content_html, accessible_ids))
 
-        author_name = str(revision.author) if revision.author else ""
+        author_name = str(revision.author) if with_names and revision.author else ""
         reviewer_name = (
             str(revision.reviewer)
-            if revision.reviewer
+            if with_names
+            and revision.reviewer
             and revision.status in DocumentRevision.APPROVED_STATUSES
             else ""
         )

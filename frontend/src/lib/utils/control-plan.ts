@@ -403,10 +403,171 @@ export function moveColumn(order: ColumnId[], column: ColumnId, target: ColumnId
 	return moved;
 }
 
-export const PANE_WIDTH = { min: 220, max: 1200, initial: 560 } as const;
+// The initial width fits the columns shown at first, with room around the lines
+// between them.
+export const PANE_WIDTH = { min: 220, max: 1200, initial: 625 } as const;
 
 export function clampPaneWidth(width: number): number {
 	return Math.min(PANE_WIDTH.max, Math.max(PANE_WIDTH.min, Math.round(width)));
+}
+
+/**
+ * Width of the task pane on screen: the width asked for, brought within the
+ * limits and within what the window allows (paneMax).
+ */
+export function shownPaneWidth(asked: number, paneMax: number): number {
+	return Math.min(paneMax, clampPaneWidth(asked));
+}
+
+/** The name keeps the room it needs to be read; the other columns can go narrower. */
+export const COLUMN_WIDTH = { min: 40, nameMin: 120, max: PANE_WIDTH.max } as const;
+
+/**
+ * Room inside the task pane: its padding (px-3, both sides) with its border on
+ * the calendar side, and between two columns (gap-x-6).
+ */
+export const PANE_PADDING = 25;
+export const COLUMN_GAP = 24;
+
+/**
+ * The narrowest the task pane can be asked to be without squeezing its columns:
+ * each column shown at its width (widths, the name aside), the name at its
+ * minimum, with the room around and between them. Narrower, the grid would
+ * squeeze the columns, and widening the pane would then widen them before the
+ * name. Only a window too narrow still squeezes them.
+ */
+export function paneFloor(widths: number[]): number {
+	return (
+		PANE_PADDING +
+		COLUMN_GAP * widths.length +
+		COLUMN_WIDTH.nameMin +
+		widths.reduce((total, width) => total + width, 0)
+	);
+}
+
+export function clampColumnWidth(width: number): number {
+	return Math.min(COLUMN_WIDTH.max, Math.max(COLUMN_WIDTH.min, Math.round(width)));
+}
+
+/**
+ * Widths the user gave the columns, in pixels; the others keep their initial
+ * width. The name has none: it takes the room the other columns leave in the
+ * task pane.
+ */
+export type ColumnWidths = Partial<Record<OptionalColumn, number>>;
+
+export interface ColumnResize {
+	column: ColumnId;
+	/** The asked width. */
+	width: number;
+	/** Width of the column and of the name, on screen, when the resize starts. */
+	shown: Partial<Record<ColumnId, number>>;
+	/** Width of the task pane, on screen, when the resize starts (shownPaneWidth). */
+	pane: number;
+	/** Width saved for the task pane (ViewSettings.paneWidth). */
+	saved: number;
+	/**
+	 * Width asked for the task pane: the width saved, raised to the columns'
+	 * floor (paneFloor). The window or the limits may not allow it.
+	 */
+	asked: number;
+	/** paneFloor of the columns shown. */
+	floor: number;
+	/** The column's initial width, for one not sized by hand. */
+	initial: number;
+	/** The widest the pane may be, the window permitting. */
+	paneMax: number;
+}
+
+/**
+ * Give a column of the task pane a new width. The pane grows or shrinks by as
+ * much, so the other columns keep their width. Where the pane stops at its
+ * limits, the name, which takes the room left, makes up the difference: it
+ * gives room down to its minimum, and takes what is handed back. A resize of
+ * the name itself only moves the pane, so it stops with it.
+ *
+ * The width asked for the pane moves as much as the pane does on screen, so a
+ * window too narrow for it does not shrink it for good. While the window holds
+ * the pane narrower than asked, a column that shrinks gives its room to the
+ * name: the pane narrows only once the hidden part is used up. Where keeping
+ * the hidden part would stop the pane from moving as computed, the width asked
+ * becomes the width shown.
+ *
+ * What the floor adds to the width saved is not saved for a column: the floor
+ * grows and shrinks with the column, so it keeps adding as much, unless the
+ * pane would then not show as computed (held at its narrowest, say). The name
+ * has no width of its own, so its resize saves the pane as it asks it.
+ */
+export function resizeColumn(
+	widths: ColumnWidths,
+	{ column, width, shown, pane, saved, asked: paneAsked, floor, initial, paneMax }: ColumnResize
+): { columnWidths: ColumnWidths; paneWidth: number } {
+	const start = shown[column] ?? 0;
+	// A column already past a limit (squeezed by a narrow window, say) is not
+	// pushed back across it: it only moves the way it is dragged.
+	const min = Math.min(start, column === 'name' ? COLUMN_WIDTH.nameMin : COLUMN_WIDTH.min);
+	const max = Math.max(start, COLUMN_WIDTH.max);
+	const asked = Math.min(max, Math.max(min, Math.round(width)));
+	let paneMoved =
+		Math.round(
+			Math.min(
+				Math.max(pane, paneMax),
+				Math.max(Math.min(pane, PANE_WIDTH.min), pane + asked - start)
+			)
+		) - pane;
+	if (column !== 'name' && paneMoved < 0 && paneAsked > pane) {
+		paneMoved = Math.min(
+			0,
+			Math.max(paneMoved, shownPaneWidth(paneAsked + paneMoved, paneMax) - pane)
+		);
+	}
+
+	const columnWidths: ColumnWidths = { ...widths };
+	if (column !== 'name') {
+		const nameRoom = Math.max(0, (shown.name ?? 0) - COLUMN_WIDTH.nameMin);
+		const fromName = Math.min(nameRoom, asked - start - paneMoved);
+		// Stored within the limits that reading it back applies (parseViewSettings).
+		columnWidths[column] = clampColumnWidth(start + paneMoved + fromName);
+	}
+	const kept = Math.round(paneAsked + paneMoved);
+	const paneWidth = shownPaneWidth(kept, paneMax) === pane + paneMoved ? kept : pane + paneMoved;
+	if (column === 'name' || paneAsked === saved) return { columnWidths, paneWidth };
+	const lowered = paneWidth - (paneAsked - saved);
+	const floorAfter = floor - (widths[column] ?? initial) + (columnWidths[column] ?? initial);
+	const shows = shownPaneWidth(Math.max(lowered, floorAfter), paneMax) === pane + paneMoved;
+	return { columnWidths, paneWidth: shows ? lowered : paneWidth };
+}
+
+export interface ColumnReset {
+	column: ColumnId;
+	/** The column's initial width. */
+	initial: number;
+	/**
+	 * Width asked for the task pane, as saved (ViewSettings.paneWidth): the floor
+	 * that may widen it on screen is not saved, so it is no wider for good once
+	 * the columns that raised it are hidden.
+	 */
+	asked: number;
+	/** paneFloor of the columns shown. */
+	floor: number;
+}
+
+/**
+ * Give a column back its initial width. Unlike a resize, this works on the
+ * widths asked for, not on those shown, so a window too narrow to show it
+ * does not keep the column at its current width. The pane changes by as much
+ * as the column, so the other columns keep their width. The name has no
+ * width of its own: the pane takes the width that gives it its initial one.
+ */
+export function resetColumn(
+	widths: ColumnWidths,
+	{ column, initial, asked, floor }: ColumnReset
+): { columnWidths: ColumnWidths; paneWidth: number } {
+	if (column === 'name') {
+		return { columnWidths: widths, paneWidth: floor - COLUMN_WIDTH.nameMin + initial };
+	}
+	const { [column]: current = initial, ...columnWidths } = widths;
+	return { columnWidths, paneWidth: asked + initial - current };
 }
 
 /** How the grid is laid out; kept per browser, not in the URL. */
@@ -418,6 +579,8 @@ export interface ViewSettings {
 	columns: OptionalColumn[];
 	/** Left to right order of all the columns, shown or not. */
 	columnOrder: ColumnId[];
+	/** Columns sized by hand; the others keep their initial width. */
+	columnWidths: ColumnWidths;
 	paneWidth: number;
 }
 
@@ -430,6 +593,7 @@ export function defaultViewSettings(): ViewSettings {
 		sort: { key: 'frequency', descending: false },
 		columns: ['ref', 'frequency', 'assignee', 'appliedControl', 'domain'],
 		columnOrder: [...COLUMN_IDS],
+		columnWidths: {},
 		paneWidth: PANE_WIDTH.initial
 	};
 }
@@ -450,10 +614,8 @@ export function parseViewSettings(raw: string | null): ViewSettings {
 		return settings;
 	}
 	if (typeof stored !== 'object' || stored === null) return settings;
-	const { compact, grouping, sort, columns, columnOrder, paneWidth } = stored as Record<
-		string,
-		unknown
-	>;
+	const { compact, grouping, sort, columns, columnOrder, columnWidths, paneWidth } =
+		stored as Record<string, unknown>;
 
 	if (typeof compact === 'boolean') settings.compact = compact;
 	if (GROUPINGS.includes(grouping as Grouping)) settings.grouping = grouping as Grouping;
@@ -473,6 +635,14 @@ export function parseViewSettings(raw: string | null): ViewSettings {
 		const known = COLUMN_IDS.filter((column) => columnOrder.includes(column));
 		known.sort((a, b) => columnOrder.indexOf(a) - columnOrder.indexOf(b));
 		settings.columnOrder = [...known, ...COLUMN_IDS.filter((column) => !known.includes(column))];
+	}
+	if (typeof columnWidths === 'object' && columnWidths !== null) {
+		for (const column of OPTIONAL_COLUMNS) {
+			const width = (columnWidths as Record<string, unknown>)[column];
+			if (typeof width === 'number' && Number.isFinite(width)) {
+				settings.columnWidths[column] = clampColumnWidth(width);
+			}
+		}
 	}
 	if (typeof paneWidth === 'number' && Number.isFinite(paneWidth)) {
 		settings.paneWidth = clampPaneWidth(paneWidth);
