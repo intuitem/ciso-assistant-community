@@ -23,6 +23,21 @@
 	let { column, label, state: widths, onChange }: Props = $props();
 
 	let resizing = $state(false);
+
+	// Width of the column on screen, for assistive technology: a separator that
+	// takes the focus must state its value, resized or not.
+	let separator: HTMLElement | undefined = $state();
+	let shownWidth = $state(0);
+	$effect(() => {
+		const cell = separator?.parentElement;
+		if (!cell) return;
+		const read = () => (shownWidth = Math.round(cell.getBoundingClientRect().width));
+		read();
+		if (typeof ResizeObserver === 'undefined') return;
+		const observer = new ResizeObserver(read);
+		observer.observe(cell);
+		return () => observer.disconnect();
+	});
 	let hovered = $state(false);
 	let focused = $state(false);
 	// Where the guide is drawn, in the viewport: a line down the table from this
@@ -118,12 +133,13 @@
      colour runs down the table from it. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
+	bind:this={separator}
 	role="separator"
 	aria-orientation="vertical"
 	aria-label={title}
 	aria-valuemin={COLUMN_WIDTH.min}
 	aria-valuemax={COLUMN_WIDTH.max}
-	aria-valuenow={widths?.widths[column]}
+	aria-valuenow={shownWidth}
 	tabindex="0"
 	data-testid="column-resizer-{column}"
 	{title}

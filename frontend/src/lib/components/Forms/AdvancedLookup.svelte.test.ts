@@ -480,6 +480,8 @@ describe('AdvancedLookup column widths', () => {
 		expect(lookup.widths()).toEqual([]);
 		expect(lookup.table().style.width).toBe('');
 		expect(lookup.handle('name').getAttribute('role')).toBe('separator');
+		// A focusable separator without a value is an accessibility violation.
+		expect(lookup.handle('name').getAttribute('aria-valuenow')).toBe('0');
 	});
 
 	it('widens the dragged column, leaves the others, and saves once the drag ends', async () => {
@@ -515,6 +517,7 @@ describe('AdvancedLookup column widths', () => {
 		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
 		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
 		await fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+		expect(handle.getAttribute('aria-valuenow')).toBe('200');
 		expect(lookup.widths()).toEqual(['40px', '200px', '216px', '']);
 
 		await fireEvent.dblClick(handle);
