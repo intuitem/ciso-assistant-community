@@ -1,6 +1,6 @@
 ---
-titulo: Política de Prevención contra Software Malicioso
-descripción: Controles para la prevención, detección y respuesta ante software malicioso (virus, gusanos, troyanos, spyware, ransomware) en los activos de la organización
+title: Política de Prevención contra Software Malicioso
+description: Controles para la prevención, detección y respuesta ante software malicioso (virus, gusanos, troyanos, spyware, ransomware) en los activos de la organización
 ---
 
 # Política de Prevención contra Software Malicioso

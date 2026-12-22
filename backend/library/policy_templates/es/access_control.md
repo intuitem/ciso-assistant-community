@@ -1,6 +1,6 @@
 ---
-titulo: Política de control de acceso
-descripción: Políticas que regulan el acceso a los sistemas de información y a los datos, incluyendo administración de cuentas, contraseñas, autenticación multifactor y acceso privilegiado
+title: Política de control de acceso
+description: Políticas que regulan el acceso a los sistemas de información y a los datos, incluyendo administración de cuentas, contraseñas, autenticación multifactor y acceso privilegiado
 ---
 
 # Política de control de acceso
@@ -67,7 +67,7 @@ Se considera una responsabilidad implícita de los niveles jerárquicos de la or
 ## 5. Administración de claves/credenciales de acceso
 
 ### 5.1 Características de las claves de acceso
-- Las contraseñas deben cumplir con requisitos mínimos de complejidad (ver Anexo de reglas de autenticación sólida y contraseñas complejas).
+- Las contraseñas deben cumplir con requisitos mínimos de largo y complejidad.
 - Las contraseñas deben cambiarse periódicamente.
 - Se debe restringir la reutilización de contraseñas.
 - Las contraseñas predeterminadas deben cambiarse inmediatamente tras la implementación.

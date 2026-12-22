@@ -1,6 +1,6 @@
 ---
-titulo: Política de seguridad física
-descripción: Controles para la protección de instalaciones físicas, equipos y activos de información, incluyendo perímetros, centros de cómputo, factores ambientales y políticas de escritorios y pantallas
+title: Política de seguridad física
+description: Controles para la protección de instalaciones físicas, equipos y activos de información, incluyendo perímetros, centros de cómputo, factores ambientales y políticas de escritorios y pantallas
 ---
 
 # Política de seguridad física

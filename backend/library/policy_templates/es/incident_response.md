@@ -1,6 +1,6 @@
 ---
-titulo: Política de respuesta ante incidentes
-descripción: Procedimientos para la detección, respuesta y recuperación ante incidentes de seguridad, incluyendo clasificación, manejo inicial y guías de manejo por tipo de incidente
+title: Política de respuesta ante incidentes
+description: Procedimientos para la detección, respuesta y recuperación ante incidentes de seguridad, incluyendo clasificación, manejo inicial y guías de manejo por tipo de incidente
 ---
 
 # Política de respuesta ante incidentes

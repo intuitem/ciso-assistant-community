@@ -1,6 +1,6 @@
 ---
-titulo: Política de seguridad de la información
-descripción: Política de seguridad de la información para toda la organización, basada en ISO/IEC 27002:2013, que establece principios, responsabilidades y requisitos para proteger los activos de información
+title: Política de seguridad de la información
+description: Política de seguridad de la información para toda la organización, basada en ISO/IEC 27002:2013, que establece principios, responsabilidades y requisitos para proteger los activos de información
 ---
 
 # Política de seguridad de la información

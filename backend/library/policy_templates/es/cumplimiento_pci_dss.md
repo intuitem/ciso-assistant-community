@@ -1,6 +1,6 @@
 ---
-titulo: Política de Gestión y Cumplimiento PCI-DSS
-descripción: Marco integral para la protección de datos de titulares de tarjetas de pago y el cumplimiento del estándar PCI-DSS en el entorno de transacciones con tarjetas
+title: Política de Gestión y Cumplimiento PCI-DSS
+description: Marco integral para la protección de datos de titulares de tarjetas de pago y el cumplimiento del estándar PCI-DSS en el entorno de transacciones con tarjetas
 ---
 
 # Política de Gestión y Cumplimiento PCI-DSS
@@ -51,7 +51,8 @@ Esta política se aplica a:
 - Se debe almacenar la menor cantidad posible de datos de titulares de tarjetas, y solo el tiempo necesario para fines comerciales, legales o reglamentarios, documentado en una política de retención y disposición de datos.
 - Los datos de autenticación sensible (código CVV/CVC, datos de la banda magnética o chip, datos del PIN) nunca deben almacenarse después de la autorización de la transacción, incluso si están cifrados.
 - El PAN (número de tarjeta) debe estar cifrado cuando se transmita a través de redes públicas o abiertas, utilizando criptografía fuerte (TLS 1.2 o superior).
-- Los datos de titulares de tarjetas almacenados deben protegerse mediante cifrado, truncamiento, enmascaramiento o hash de un solo sentido.
+- Los datos de titulares de tarjetas almacenados deben protegerse mediante cifrado, truncamiento o hash criptográfico con clave cuando el hash se utilice para volver ilegible el PAN.
+- El enmascaramiento del PAN solo se aplica como control de visualización para ocultar dígitos en pantallas e informes; el PAN completo almacenado debe permanecer ilegible mediante cifrado, truncamiento o hash criptográfico con clave.
 
 ### 4.2 Gestión de vulnerabilidades y parches
 
@@ -63,6 +64,7 @@ Esta política se aplica a:
 
 - El acceso a los datos de titulares de tarjetas debe restringirse según el principio de mínimo privilegio y necesidad de conocer.
 - Se debe implementar autenticación multifactor (MFA) para todo acceso remoto al CDE y para todo acceso privilegiado (administrativo) a sistemas que manejen datos de tarjetas.
+- Se debe implementar MFA para el acceso al CDE, sujeto a las excepciones de aplicabilidad del requisito PCI DSS 8.4.2, incluidos usuarios no privilegiados que accedan desde la red interna cuando corresponda.
 - Cada usuario debe contar con un identificador único; están prohibidas las cuentas compartidas o genéricas para acceso al CDE.
 - Los derechos de acceso deben revisarse al menos cada seis meses para usuarios con acceso al CDE.
 

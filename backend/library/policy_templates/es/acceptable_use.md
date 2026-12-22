@@ -1,6 +1,6 @@
 ---
-titulo: Política de uso aceptable
-descripción: Pautas para el uso aceptable de los recursos de TI de la organización, incluyendo correo electrónico, internet, dispositivos móviles, trabajo remoto y tratamiento de datos
+title: Política de uso aceptable
+description: Pautas para el uso aceptable de los recursos de TI de la organización, incluyendo correo electrónico, internet, dispositivos móviles, trabajo remoto y tratamiento de datos
 ---
 
 # Política de uso aceptable

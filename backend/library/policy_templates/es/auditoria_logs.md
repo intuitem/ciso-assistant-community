@@ -1,6 +1,6 @@
 ---
-titulo: Política de Auditoría de Sistemas y Gestión de Logs
-descripción: Requisitos para la auditoría, registro, centralización y retención de eventos de seguridad de sistemas e infraestructura
+title: Política de Auditoría de Sistemas y Gestión de Logs
+description: Requisitos para la auditoría, registro, centralización y retención de eventos de seguridad de sistemas e infraestructura
 ---
 
 # Política de Auditoría de Sistemas y Gestión de Logs
@@ -67,7 +67,7 @@ Como mínimo, los sistemas deben registrar los siguientes eventos de seguridad:
 
 - Los registros de auditoría deben almacenarse de forma protegida contra acceso no autorizado, modificación y eliminación.
 - Los logs de seguridad críticos (autenticación, acceso privilegiado, eventos de seguridad, cambios de configuración) deben conservarse un mínimo de 12 meses, o el período exigido por la normativa aplicable (PCI-DSS, regulación local), el que sea mayor.
-- Los logs de menor criticidad deben conservarse un mínimo de 3 meses.
+- Los logs de auditoria deben estar disponibles para análisis inmediato por un mínimo de 3 meses.
 - Las copias de seguridad de los registros de auditoría deben incluirse en los procedimientos de backup y recuperación de la organización.
 
 ### 4.4 Acceso a los registros

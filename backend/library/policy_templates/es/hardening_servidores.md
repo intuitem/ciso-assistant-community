@@ -1,6 +1,6 @@
 ---
-titulo: Política de Hardening de Equipos y Servidores
-descripción: Línea base de estándares de seguridad para el configurado y protección de equipos, servidores y endpoints de la organización
+title: Política de Hardening de Equipos y Servidores
+description: Línea base de estándares de seguridad para el configurado y protección de equipos, servidores y endpoints de la organización
 ---
 
 # Política de Hardening de Equipos y Servidores

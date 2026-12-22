@@ -1,6 +1,6 @@
 ---
-titulo: Política de gestión de riesgos de proveedores y terceros
-descripción: Requisitos para la gestión de riesgos de seguridad de la información en las relaciones con proveedores y terceros prestadores de servicios, incluyendo debida diligencia, requisitos contractuales, seguimiento continuo y cadena de suministro
+title: Política de gestión de riesgos de proveedores y terceros
+description: Requisitos para la gestión de riesgos de seguridad de la información en las relaciones con proveedores y terceros prestadores de servicios, incluyendo debida diligencia, requisitos contractuales, seguimiento continuo y cadena de suministro
 ---
 
 # Política de gestión de riesgos de proveedores y terceros

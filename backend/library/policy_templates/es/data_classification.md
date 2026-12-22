@@ -1,6 +1,6 @@
 ---
-titulo: Política de clasificación de datos
-descripción: Marco para la clasificación y el tratamiento de los datos de la organización en función de su sensibilidad, confidencialidad, integridad y disponibilidad
+title: Política de clasificación de datos
+description: Marco para la clasificación y el tratamiento de los datos de la organización en función de su sensibilidad, confidencialidad, integridad y disponibilidad
 ---
 
 # Política de clasificación de datos

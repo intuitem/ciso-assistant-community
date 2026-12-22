@@ -1,6 +1,6 @@
 ---
-titulo: Política del ciclo de vida de desarrollo seguro
-descripción: Requisitos de seguridad para el desarrollo, pruebas y despliegue de software, incluyendo estándares de codificación segura, revisión de pares, modelado de amenazas y gestión de información crítica
+title: Política del ciclo de vida de desarrollo seguro
+description: Requisitos de seguridad para el desarrollo, pruebas y despliegue de software, incluyendo estándares de codificación segura, revisión de pares, modelado de amenazas y gestión de información crítica
 ---
 
 # Política del ciclo de vida de desarrollo seguro

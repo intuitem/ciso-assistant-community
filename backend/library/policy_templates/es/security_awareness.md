@@ -1,6 +1,6 @@
 ---
-titulo: Política de concientización y formación en seguridad
-descripción: Requisitos para los programas de concientización, educación y formación en seguridad de la información, incluyendo simulacros de phishing y métricas de eficacia
+title: Política de concientización y formación en seguridad
+description: Requisitos para los programas de concientización, educación y formación en seguridad de la información, incluyendo simulacros de phishing y métricas de eficacia
 ---
 
 # Política de concientización y formación en seguridad

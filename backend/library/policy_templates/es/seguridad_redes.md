@@ -1,6 +1,6 @@
 ---
-titulo: Política de Seguridad en Comunicaciones y Redes
-descripción: Controles para el diseño, implementación y operación segura de redes de comunicación, conexiones internas, externas, remotas, inalámbricas y VPN
+title: Política de Seguridad en Comunicaciones y Redes
+description: Controles para el diseño, implementación y operación segura de redes de comunicación, conexiones internas, externas, remotas, inalámbricas y VPN
 ---
 
 # Política de Seguridad en Comunicaciones y Redes
