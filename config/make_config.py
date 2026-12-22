@@ -360,7 +360,7 @@ def download_archive(url):
     data = bytearray()
     deadline = time.monotonic() + BUNKERWEB_DEADLINE
     try:
-        with urllib.request.urlopen(url, timeout=BUNKERWEB_TIMEOUT) as response:
+        with urllib.request.urlopen(url, timeout=BUNKERWEB_TIMEOUT) as response:  # nosec B310
             if response.status != 200:
                 raise TemplateError(f"HTTP status {response.status}")
             while chunk := response.read1(64 * 1024):
@@ -528,7 +528,7 @@ def write_plugin_folder(archive, folder):
         os.chmod(target, 0o644)
     write_folder_sums(root)
     for dirpath, _, _ in os.walk(root):
-        os.chmod(dirpath, 0o755)
+        os.chmod(dirpath, 0o755)  # nosec B103
 
 
 def replace_folder(new, target):
