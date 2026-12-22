@@ -1,7 +1,9 @@
 import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
+import { get } from 'svelte/store';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import AdvancedLookup, { type LookupOption } from './AdvancedLookup.svelte';
+import { tableColumnWidths } from '#lib/utils/stores.js';
 
 // svelte-multiselect reads prefers-reduced-motion at import; jsdom has no matchMedia.
 vi.hoisted(() => {
@@ -148,6 +150,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.useRealTimers();
 	filterProps.latest = undefined;
+	tableColumnWidths.set({});
 	document.body.querySelectorAll('dialog').forEach((dialog) => dialog.remove());
 });
 
@@ -432,5 +435,103 @@ describe('AdvancedLookup Escape key', () => {
 		window.removeEventListener('keydown', outer);
 
 		expect(outer).not.toHaveBeenCalled();
+	});
+});
+
+describe('AdvancedLookup column widths', () => {
+	// jsdom lays nothing out: every header cell measures 200 px, the tick column 40.
+	function layout() {
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+			this: HTMLElement
+		) {
+			const width = this.dataset.column === '__select' ? 40 : 200;
+			return {
+				width,
+				height: 36,
+				top: 0,
+				left: 0,
+				right: width,
+				bottom: 36,
+				x: 0,
+				y: 0
+			} as DOMRect;
+		});
+	}
+	const pointer = (type: string, clientX: number) =>
+		new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX });
+
+	async function opened() {
+		const fetchMock = stubListEndpoint();
+		const lookup = open();
+		await lookup.listed('Widget 01');
+		const handle = (column: string) =>
+			lookup.dialog.querySelector(`[data-testid="column-resizer-${column}"]`) as HTMLElement;
+		const table = () =>
+			lookup.dialog.querySelector('[data-testid="advanced-lookup-table"]') as HTMLElement;
+		const widths = () => [...table().querySelectorAll('col')].map((col) => col.style.width);
+		return { ...lookup, fetchMock, handle, table, widths };
+	}
+
+	afterEach(() => vi.restoreAllMocks());
+
+	it('keeps the automatic layout until a column is resized', async () => {
+		const lookup = await opened();
+
+		expect(lookup.widths()).toEqual([]);
+		expect(lookup.table().style.width).toBe('');
+		expect(lookup.handle('name').getAttribute('role')).toBe('separator');
+	});
+
+	it('widens the dragged column, leaves the others, and saves once the drag ends', async () => {
+		layout();
+		const lookup = await opened();
+		const handle = lookup.handle('name');
+		const asked = lookup.fetchMock.mock.calls.length;
+
+		await fireEvent(handle, pointer('pointerdown', 300));
+		await fireEvent(handle, pointer('pointermove', 420));
+
+		expect(lookup.widths()).toEqual(['40px', '320px', '200px', '200px']);
+		expect(lookup.table().style.width).toBe('760px');
+		expect(localStorage.getItem('tableColumnWidths') ?? '{}').not.toContain('lookup|widgets');
+
+		await fireEvent(handle, pointer('pointerup', 420));
+		await fireEvent.click(handle);
+
+		expect(JSON.parse(localStorage.getItem('tableColumnWidths') as string)).toMatchObject({
+			'lookup|widgets': { widths: { name: 320, status: 200 }, base: { name: 200 } }
+		});
+		// The drag is not a click on the header: nothing was sorted or fetched again.
+		expect(lookup.fetchMock.mock.calls.length).toBe(asked);
+	});
+
+	it('resizes with the arrow keys and resets on a double click', async () => {
+		layout();
+		const lookup = await opened();
+		const handle = lookup.handle('status');
+
+		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
+		await fireEvent.keyDown(handle, { key: 'ArrowRight' });
+		await fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+		expect(lookup.widths()).toEqual(['40px', '200px', '216px', '200px']);
+
+		await fireEvent.dblClick(handle);
+		expect(lookup.widths()).toEqual([]);
+		expect(get(tableColumnWidths)).toEqual({});
+	});
+
+	it('opens with the widths saved for this kind of object', async () => {
+		tableColumnWidths.set({
+			'lookup|widgets': {
+				widths: { __select: 40, name: 500, status: 120, owner: 150 },
+				base: { __select: 40, name: 200, status: 200, owner: 200 }
+			},
+			'lookup|gadgets': { widths: { name: 90 }, base: { name: 200 } }
+		});
+
+		const lookup = await opened();
+
+		expect(lookup.widths()).toEqual(['40px', '500px', '120px', '150px']);
+		expect(lookup.table().style.width).toBe('810px');
 	});
 });

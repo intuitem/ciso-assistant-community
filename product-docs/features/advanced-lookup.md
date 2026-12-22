@@ -29,8 +29,9 @@ The dialog is titled after the field. Its table lists the same objects the dropd
 - The **search box** searches the objects by text, as on the list page.
 - Click a **column header** to sort; click again to reverse, and a third time to go back to the default order. Columns that hold several values per row cannot be sorted, [for the same reason as in tables](working-with-tables.md#why-some-columns-arent-sortable).
 - **Rows per page** (25, 50 or 100) and the arrows at the bottom page through the results.
+- Drag the right edge of a **column header** to resize the column, and double-click it to reset, [as in tables](working-with-tables.md#resizing-columns).
 
-Filters, sort and page size apply to the open lookup only. They are not remembered, and they do not change the filters of the list page.
+Filters, sort and page size apply to the open lookup only. They are not remembered, and they do not change the filters of the list page. Column widths are the exception: the lookup remembers them for each kind of object, in your browser, separately from the list page.
 
 ## Picking several objects
 

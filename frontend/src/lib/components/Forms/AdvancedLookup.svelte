@@ -31,6 +31,14 @@
 	import { isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import { normalizeSearchString } from '#lib/utils/helpers.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
+	import {
+		columnWidth,
+		parseColumnWidthState,
+		tableWidth,
+		type ColumnWidthState
+	} from '#lib/utils/column-resize.js';
+	import { tableColumnWidths } from '#lib/utils/stores.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import { m } from '#paraglide/messages.js';
 
@@ -124,6 +132,28 @@
 		str: 'w-[30%]',
 		[LABEL_COLUMN]: 'w-full'
 	};
+
+	const SELECT_COLUMN = '__select';
+	const widthKey = `lookup|${urlModel}`;
+
+	// Column widths set by hand, as on list pages. `dragWidths` follows a drag
+	// in progress; the widths are saved once it ends.
+	let dragWidths: ColumnWidthState | undefined | null = $state(null);
+	const columnWidths = $derived(
+		dragWidths !== null ? dragWidths : parseColumnWidthState($tableColumnWidths[widthKey])
+	);
+	function onColumnWidths(next: ColumnWidthState | undefined, done: boolean) {
+		if (!done) {
+			dragWidths = next;
+			return;
+		}
+		const saved = { ...$tableColumnWidths };
+		if (next) saved[widthKey] = next;
+		else delete saved[widthKey];
+		$tableColumnWidths = saved;
+		dragWidths = null;
+	}
+	const widthColumns = $derived([SELECT_COLUMN, ...columns.map((column) => column.key)]);
 
 	const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -557,11 +587,23 @@
 						</ul>
 					{/if}
 				{:else}
-					<!-- Fixed layout: the columns share the width and truncate, so nothing scrolls sideways. -->
-					<table class="w-full table-fixed text-sm" data-testid="advanced-lookup-table">
+					<!-- Fixed layout: the columns share the width and truncate, so nothing scrolls
+					     sideways. Once resized by hand, each has its width and the table their sum. -->
+					<table
+						class="table-fixed text-sm {columnWidths ? '' : 'w-full'}"
+						style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+						data-testid="advanced-lookup-table"
+					>
+						{#if columnWidths}
+							<colgroup>
+								{#each widthColumns as key (key)}
+									<col style:width="{columnWidth(columnWidths, key)}px" />
+								{/each}
+							</colgroup>
+						{/if}
 						<thead class="sticky top-0 z-10 bg-surface-100-900 text-left">
 							<tr>
-								<th class="w-10 px-3 py-2">
+								<th class="w-10 px-3 py-2" data-column={SELECT_COLUMN}>
 									{#if multiple}
 										<input
 											type="checkbox"
@@ -576,7 +618,9 @@
 								</th>
 								{#each columns as column (column.key)}
 									<th
-										class="truncate px-3 py-2 font-semibold {COLUMN_WIDTHS[column.key] ?? ''}"
+										class="relative truncate px-3 py-2 font-semibold {COLUMN_WIDTHS[column.key] ??
+											''}"
+										data-column={column.key}
 										aria-sort={sort?.key === column.key
 											? sort.descending
 												? 'descending'
@@ -598,6 +642,12 @@
 												{/if}
 											</button>
 										{/if}
+										<ColumnResizer
+											column={column.key}
+											label={safeTranslate(column.head)}
+											state={columnWidths}
+											onChange={onColumnWidths}
+										/>
 									</th>
 								{/each}
 							</tr>

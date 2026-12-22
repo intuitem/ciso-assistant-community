@@ -84,8 +84,16 @@
 		tableRefreshers,
 		tableStates,
 		tableColumnStates,
+		tableColumnWidths,
 		tableSortStates
 	} from '#lib/utils/stores.js';
+	import ColumnResizer from '#lib/components/utils/ColumnResizer.svelte';
+	import {
+		columnWidth,
+		parseColumnWidthState,
+		tableWidth,
+		type ColumnWidthState
+	} from '#lib/utils/column-resize.js';
 	import DeleteConfirmModal from '#lib/components/Modals/DeleteConfirmModal.svelte';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import {
@@ -347,7 +355,36 @@
 		const next = { ...$tableColumnStates };
 		delete next[stateKey];
 		$tableColumnStates = next;
+		// Their widths go with them.
+		onColumnWidths(undefined, true);
 	}
+
+	const SELECT_COLUMN = '__select';
+	const ACTIONS_COLUMN = '__actions';
+	const widthKey = $derived(stateKey);
+
+	// Column widths set by hand, as on list pages. `dragWidths` follows a drag
+	// in progress; the widths are saved once it ends.
+	let dragWidths: ColumnWidthState | undefined | null = $state(null);
+	const columnWidths = $derived(
+		dragWidths !== null ? dragWidths : parseColumnWidthState($tableColumnWidths[widthKey])
+	);
+	function onColumnWidths(next: ColumnWidthState | undefined, done: boolean) {
+		if (!done) {
+			dragWidths = next;
+			return;
+		}
+		const saved = { ...$tableColumnWidths };
+		if (next) saved[widthKey] = next;
+		else delete saved[widthKey];
+		$tableColumnWidths = saved;
+		dragWidths = null;
+	}
+	const widthColumns = $derived([
+		...(hasBatchActions ? [SELECT_COLUMN] : []),
+		...renderColumnKeys,
+		...(displayActions ? [ACTIONS_COLUMN] : [])
+	]);
 
 	/**
 	 * Open the object a row points at, rather than the row itself. Returns true when it
@@ -1340,12 +1377,27 @@
 	<!-- Own box for the sticky footer: it can rise over rows, never over the header and add button. -->
 	<div>
 		<div class="overflow-x-auto">
-			<table class="table caption-bottom {classesTable}" class:table-interactive={interactive}>
+			<!-- Once its columns are resized by hand, each has its width and the table their sum. -->
+			<table
+				class="table caption-bottom {classesTable} {columnWidths
+					? 'table-fixed [&_td]:overflow-hidden [&_td]:break-words'
+					: ''}"
+				class:table-interactive={interactive}
+				style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
+			>
+				{#if columnWidths}
+					<colgroup>
+						{#each widthColumns as key (key)}
+							<col style:width="{columnWidth(columnWidths, key)}px" />
+						{/each}
+					</colgroup>
+				{/if}
 				<thead class="table-head {regionHead}">
 					<tr>
 						{#if hasBatchActions}
 							<th
 								class="{regionHeadCell} group/check w-10 text-center cursor-pointer"
+								data-column={SELECT_COLUMN}
 								title={m.selectAll()}
 								onclick={(e) => {
 									e.stopPropagation();
@@ -1369,11 +1421,22 @@
 							<Th
 								{handler}
 								orderBy={isUnsortableColumn(key) ? undefined : key}
-								class={regionHeadCell}>{safeTranslate(tableSource.head[key])}</Th
+								class={regionHeadCell}
+								column={key}
 							>
+								{safeTranslate(tableSource.head[key])}
+								{#snippet resizer()}
+									<ColumnResizer
+										column={key}
+										label={safeTranslate(tableSource.head[key])}
+										state={columnWidths}
+										onChange={onColumnWidths}
+									/>
+								{/snippet}
+							</Th>
 						{/each}
 						{#if displayActions}
-							<th class="{regionHeadCell} select-none text-end"></th>
+							<th class="{regionHeadCell} select-none text-end" data-column={ACTIONS_COLUMN}></th>
 						{/if}
 					</tr>
 					{#if thFilter}

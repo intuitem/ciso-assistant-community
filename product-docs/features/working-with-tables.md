@@ -74,6 +74,16 @@ Two kinds of columns appear:
 
 This keeps default tables clean while putting the less-common fields one click away. Feature-flagged columns switched off for your instance never appear in the list.
 
+### Resizing columns
+
+Each column header has a thin handle on its right edge; the cursor turns into a resize arrow over it.
+
+- **Drag the handle** to make the column wider or narrower. The other columns keep their width: the table grows or shrinks, and scrolls sideways when it no longer fits.
+- **Double-click the handle** to give the column back its original width.
+- With the keyboard, focus the handle and press the **left** or **right arrow**.
+
+A table keeps its automatic layout until you resize a first column. **Reset to default** in the column selector also puts every width back. Widths are **remembered per table, in your browser**.
+
 ## Acting on rows
 
 The same table surfaces two ways to change data without leaving the list: a **context menu** for one row, and **batch actions** for many.
@@ -128,6 +138,7 @@ Your table preferences are stored **locally, per browser and per device** — th
 |---|---|
 | Active **filters** | Yes, per table (a filter-carrying link overrides) |
 | **Columns** shown and their order | Yes, per table |
+| Column **widths** | Yes, per table |
 | **Rows per page** and current page | Yes, per table |
 | **Search** text | No — clears each visit |
 | **Sort** column | Yes, per table |
