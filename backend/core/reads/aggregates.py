@@ -27,11 +27,11 @@ import re
 import statistics
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
 
 from django.conf import settings
-from django.db.models import Avg, Count, Max, Min, Sum
+from django.db.models import Avg, Count, F, Max, Min, Sum
 
 from .filters import (
     KIND_DATE,
@@ -40,6 +40,7 @@ from .filters import (
     ReadError,
     field_kind,
     get_model_field,
+    is_term_field,
 )
 
 ENGINE_DB = "db"
@@ -459,8 +460,26 @@ def _run_python(entry, queryset, specs, computed):
     return results
 
 
+def _group_terms_by_name(entry, queryset, specs):
+    """A term column groups by the term's name, as filters compare it, not
+    by its id: the name joins the rows so both engines group on it."""
+    terms = {
+        s.group_by
+        for s in specs
+        if s.group_by and is_term_field(get_model_field(entry.model, s.group_by))
+    }
+    if not terms:
+        return queryset, specs
+    queryset = queryset.annotate(**{f"{t}_term_name": F(f"{t}__name") for t in terms})
+    return queryset, [
+        replace(s, group_by=f"{s.group_by}_term_name") if s.group_by in terms else s
+        for s in specs
+    ]
+
+
 def run_aggregates(entry, queryset, specs, computed=None):
     """Every spec over ``queryset``, as ``{alias: value}`` in spec order."""
+    queryset, specs = _group_terms_by_name(entry, queryset, specs)
     db_specs = [s for s in specs if s.engine == ENGINE_DB]
     py_specs = [s for s in specs if s.engine == ENGINE_PYTHON]
     results = {}

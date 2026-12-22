@@ -1373,3 +1373,35 @@ class TestTermFields:
         assert read("eq", "policy") == {"P": "policy"}
         assert read("in", "policy,charter") == {"P": "policy", "C": "charter"}
         assert read("neq", "policy") == {"C": "charter", "R": "record"}
+
+    def test_document_type_groups_by_name(self):
+        from doc_management.models import (
+            DocumentContainer,
+            create_default_document_types,
+            resolve_document_type,
+        )
+
+        create_default_document_types()
+        domain = make_domain("Domain doc type groups")
+        for name, type_name in [
+            ("P1", "policy"),
+            ("P2", "policy"),
+            ("Pr", "procedure"),
+        ]:
+            DocumentContainer.objects.create(
+                name=name, folder=domain, document_type=resolve_document_type(type_name)
+            )
+        version = read_flow(
+            domain,
+            {
+                "model": "document_container",
+                "mode": "aggregate",
+                "aggregates": [{"fn": "count", "group_by": "document_type"}],
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert read_output(instance)["by_document_type"] == {
+            "policy": 2,
+            "procedure": 1,
+        }

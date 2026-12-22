@@ -366,7 +366,7 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
                     field_path=Terminology.FieldPath.DOCUMENT_TYPE
                 )
                 .filter(models.Q(is_visible=True) | models.Q(name=selectable))
-                .order_by("created_at")
+                .order_by("order", "name")
             ]
         )
 
