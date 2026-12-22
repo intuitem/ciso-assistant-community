@@ -5263,7 +5263,6 @@
 	"activateAssignment": "بدء",
 	"activateAll": "بدء الكل",
 	"submitForReview": "إرسال للمراجعة",
-	"submitForReviewConfirm": "هل تريد بالتأكيد إرسال إجاباتك للمراجعة؟ لن تتمكن من تحريرها إلى أن يعيدها المراجع إليك.",
 	"closeAssignment": "إغلاق",
 	"closeAssignmentConfirm": "إغلاق جولة المراجعة هذه؟ لن يتمكن المستجيب بعدها من تحرير إجاباته.",
 	"itemsFlaggedForChanges": "مُعلَّم للتعديل",

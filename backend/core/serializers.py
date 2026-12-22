@@ -4686,7 +4686,30 @@ def redact_requirement_assessment(data, instance, context):
     if not is_applicability_readable(ca, role):
         data.pop("not_applicable", None)
         data.pop("anchored_score", None)
+    if isinstance(data.get("requirement"), dict):
+        redact_requirements([data["requirement"]], ca, role)
     return data
+
+
+def redact_requirements(requirements, audit, role):
+    from core.utils import is_field_visible_to
+
+    if not is_field_visible_to(audit, "annotation", role):
+        for requirement in requirements:
+            requirement["annotation"] = None
+            if requirement.get("questions"):
+                requirement["questions"] = {
+                    urn: {
+                        **question,
+                        "annotation": None,
+                        "choices": [
+                            {**choice, "annotation": None}
+                            for choice in question.get("choices", [])
+                        ],
+                    }
+                    for urn, question in requirement["questions"].items()
+                }
+    return requirements
 
 
 def drop_outcome_for_respondent(data, context, audit):
@@ -6929,6 +6952,7 @@ class RequirementAssignmentReadSerializer(BaseModelSerializer):
     actor = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(["id", "review_state"], many=True)
     events = RequirementAssignmentEventSerializer(many=True, read_only=True)
+    last_submission = RequirementAssignmentEventSerializer(read_only=True)
 
     class Meta:
         model = RequirementAssignment
@@ -6939,7 +6963,7 @@ class RequirementAssignmentWriteSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignment
         fields = "__all__"
-        read_only_fields = ["status"]
+        read_only_fields = ["status", "last_sent_at"]
 
     def validate(self, attrs):
         """
