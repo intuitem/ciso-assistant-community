@@ -67,7 +67,7 @@ You can go back and update the docker-compose.yml according to your needs or res
 
 
 
-You can choose Traefik or BunkerWeb instead of Caddy using the config builder. Please note that BunkerWeb deployment is still experimental at the moment.
+You can choose Traefik or BunkerWeb instead of Caddy using the config builder. Please note that BunkerWeb deployment is still experimental at the moment. With BunkerWeb, the config builder downloads the BunkerWeb template from GitHub, so the host needs outbound access to `github.com` when you run it.
 
 
 
