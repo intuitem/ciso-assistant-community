@@ -249,6 +249,13 @@ services:
       - bw-storage:/data # This is used to persist the cache and other data like the backups
       # templates of the BunkerWeb Templates project, loaded as an external plugin
       - ./bunkerweb-templates:/data/plugins/bunkerweb-templates:ro,z
+      # nothing reads this second mount: it makes Docker Compose refuse to start when the folder is missing
+      - type: bind
+        source: ./bunkerweb-templates/plugin.json
+        target: /run/bunkerweb-templates/plugin.json
+        read_only: true
+        bind:
+          create_host_path: false
       {% if use_custom_cert %}- {{ cert_config.cert_path }}:/etc/bunkerweb/cert.pem:ro
       - {{ cert_config.key_path }}:/etc/bunkerweb/key.pem:ro{% endif %}
     restart: unless-stopped

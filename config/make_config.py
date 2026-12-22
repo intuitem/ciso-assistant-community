@@ -302,8 +302,10 @@ def write_compose_file(content):
     a failure leaves the previous file as it was"""
     path = "docker-compose-custom.yml"
     tmp = f".{path}.{os.getpid()}"
+    # the file holds passwords: never create it wider than the one it replaces
+    mode = stat.S_IMODE(os.stat(path).st_mode) if os.path.isfile(path) else 0o666
     try:
-        with open(tmp, "x") as f:
+        with open(tmp, "x", opener=lambda p, flags: os.open(p, flags, mode)) as f:
             f.write(content)
         if os.path.isfile(path):
             shutil.copymode(path, tmp)
@@ -417,6 +419,14 @@ def check_template(raw, has_config, source, holder):
 
 def folder_problem(folder):
     """Why the folder is not a usable copy of the template, or None"""
+    try:
+        with open(os.path.join(folder, BUNKERWEB_SUMS_FILE)) as f:
+            if f.read() != folder_sums(folder):
+                return f"files changed since {BUNKERWEB_SUMS_FILE} was written"
+    except FileNotFoundError:
+        pass  # a folder made by hand has none yet
+    except (OSError, UnicodeDecodeError) as e:
+        return str(e)
     templates = os.path.join(folder, "templates")
     template_file = os.path.join(templates, f"{BUNKERWEB_TEMPLATE_ID}.json")
     configs = os.path.join(templates, BUNKERWEB_TEMPLATE_ID, "configs")
@@ -455,19 +465,6 @@ def write_folder_sums(folder):
     with open(path, "w") as f:
         f.write(folder_sums(folder))
     os.chmod(path, 0o644)
-
-
-def refresh_folder_sums(folder):
-    """Write SHA256SUMS again when it is missing or does not match the files: returns
-    True if it was written"""
-    try:
-        with open(os.path.join(folder, BUNKERWEB_SUMS_FILE)) as f:
-            if f.read() == folder_sums(folder):
-                return False
-    except (OSError, UnicodeDecodeError):
-        pass
-    write_folder_sums(folder)
-    return True
 
 
 def write_plugin_folder(archive, folder):
@@ -534,14 +531,15 @@ def write_plugin_folder(archive, folder):
 def replace_folder(new, target):
     """Put the new folder in place of the old one, which is kept aside: returns
     its path, or None. The old one comes back if the swap fails."""
-    old = None
-    if os.path.lexists(target):
-        old = f"{new}.old"
-        os.rename(target, old)
+    old = f"{new}.old" if os.path.lexists(target) else None
     try:
-        os.rename(new, target)
-    except OSError:
         if old:
+            os.rename(target, old)
+        os.rename(new, target)
+    except BaseException:  # also Ctrl-C: the paths tell how far the swap got
+        if not os.path.lexists(new):
+            os.rename(target, new)
+        if old and os.path.lexists(old):
             os.rename(old, target)
         raise
     return old
@@ -604,18 +602,14 @@ def install_bunkerweb_template():
         current = None
     if current == version:
         problem = folder_problem(BUNKERWEB_PLUGIN_DIR)
-        rewritten = False
-        if problem is None:
+        sums = os.path.join(BUNKERWEB_PLUGIN_DIR, BUNKERWEB_SUMS_FILE)
+        if problem is None and not os.path.lexists(sums):
             try:
-                rewritten = refresh_folder_sums(BUNKERWEB_PLUGIN_DIR)
+                write_folder_sums(BUNKERWEB_PLUGIN_DIR)
+                print(f"[yellow]Wrote ./{sums}: the folder had none[/yellow]")
             except OSError as e:
                 problem = f"{BUNKERWEB_SUMS_FILE} cannot be written: {e}"
         if problem is None:
-            if rewritten:
-                print(
-                    f"[yellow]Wrote ./{BUNKERWEB_PLUGIN_DIR}/{BUNKERWEB_SUMS_FILE}: it was "
-                    "missing or did not match the files[/yellow]"
-                )
             print(
                 f"[green]Keeping ./{BUNKERWEB_PLUGIN_DIR}: it already holds the BunkerWeb "
                 f"template {BUNKERWEB_TEMPLATES_TAG}, nothing to download[/green]"
@@ -660,7 +654,8 @@ def print_template_failure(error):
     print(
         "[yellow]No compose file was written. To prepare the folder by hand:\n"
         f"1. Download the archive from the address above and check that its SHA-256 is {sha256}\n"
-        f"2. Create ./{BUNKERWEB_PLUGIN_DIR}/plugin.json holding "
+        f"2. Move any ./{BUNKERWEB_PLUGIN_DIR} folder out of the way, then create "
+        f"./{BUNKERWEB_PLUGIN_DIR}/plugin.json holding "
         f"{escape(json.dumps(bunkerweb_plugin_json()))}\n"
         f"3. Copy {BUNKERWEB_TEMPLATE_ID}/template.json of the archive to "
         f"./{BUNKERWEB_PLUGIN_DIR}/templates/{BUNKERWEB_TEMPLATE_ID}.json and the folder "

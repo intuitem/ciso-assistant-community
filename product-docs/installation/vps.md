@@ -78,7 +78,8 @@ You can choose Traefik or BunkerWeb instead of Caddy using the config builder. P
 * If you're starting a production environment:
   * make sure to disable the debug mode,
   * have your docker-compose-custom renamed and stored out of the repo,
-  * have your db folder outside of the repo.
+  * have your db folder outside of the repo,
+  * with BunkerWeb, move the `bunkerweb-templates` folder with the compose file and keep them side by side.
 
 ### Clean up
 
