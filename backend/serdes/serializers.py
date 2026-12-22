@@ -189,6 +189,8 @@ def _commitment_data(entry: Commitment) -> dict:
         "committed_at": _isoformat(entry.committed_at),
         "notes": entry.notes,
         "is_current": entry.is_current,
-        # Cycles are ordered by it, so it travels even while other dates do not.
+        # The history shows them as opened_at / closed_at, and cycles are ordered
+        # by created_at, so both travel even while other objects' dates do not.
         "created_at": _isoformat(entry.created_at),
+        "updated_at": _isoformat(entry.updated_at),
     }

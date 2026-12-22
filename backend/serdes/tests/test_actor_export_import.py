@@ -26,7 +26,7 @@ from core.models import (
 from core.utils import build_initial_field_visibility
 from iam.models import Folder, Role, RoleAssignment, User
 from serdes.domain_io import export_domain, import_objects, process_uploaded_file
-from tprm.models import Entity
+from tprm.models import Entity, EntityAssessment
 
 
 @pytest.fixture
@@ -133,6 +133,22 @@ def test_team_needs_a_unique_name_and_main_entity_maps_to_ours(domain, admin_use
 
 
 @pytest.mark.django_db
+def test_main_entity_wins_over_its_exported_copy(domain, admin_user):
+    """An assessment of the main entity drags it into the dump, and the import
+    recreates it as a plain entity: owners must still land on our main one."""
+    main = Entity.get_main_entity()
+    EntityAssessment.objects.create(name="Self check", folder=domain, entity=main)
+    evidence = Evidence.objects.create(name="Charter", folder=domain)
+    evidence.owner.set([Actor.objects.get(entity=main)])
+
+    round_trip(domain, admin_user)
+
+    assert Entity.objects.filter(name=main.name, builtin=False).exists()
+    imported = Evidence.objects.get(folder__name="Actor Imported")
+    assert list(imported.owner.all()) == [Actor.objects.get(entity=main)]
+
+
+@pytest.mark.django_db
 def test_user_fk_is_restored(domain, admin_user):
     approver = User.objects.create(email="approver@client.test", password="x")
     RiskAcceptance.objects.create(name="Accept", folder=domain, approver=approver)
@@ -201,6 +217,8 @@ def test_audit_task_keeps_assignee_and_commitment_history(
         (first.committed_eta, False, None, first.created_at),
         (second.committed_eta, True, "Auditor delayed", second.created_at),
     ]
+    # The history shows updated_at as the closing time of a closed cycle.
+    assert cycles[0].updated_at == first.updated_at
     assert all(c.committed_by == actor_of(respondent) for c in cycles)
     assert all(c.folder == imported_task.folder for c in cycles)
     assert imported_task.commitment_state == "committed"

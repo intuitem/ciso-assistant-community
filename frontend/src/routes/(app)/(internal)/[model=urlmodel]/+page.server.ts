@@ -139,11 +139,18 @@ export const actions: Actions = {
 			return fail(400, withFiles({ form }));
 		}
 
+		// Accounts are never created on import: say whose assignments were dropped.
+		const unresolved: string[] = res.unresolved_actors ?? [];
 		setFlash(
-			{
-				type: 'success',
-				message: m.successfullyImportedFolder()
-			},
+			unresolved.length
+				? {
+						type: 'warning',
+						message: m.importedFolderWithUnresolvedActors({ actors: unresolved.join(', ') })
+					}
+				: {
+						type: 'success',
+						message: m.successfullyImportedFolder()
+					},
 			event
 		);
 

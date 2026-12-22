@@ -1935,11 +1935,14 @@ class ActorResolver:
             if len(teams) != 1:
                 return None
             return Actor.objects.filter(team=teams[0]).first()
-        entity_id = self.link_dump_database_ids.get(ref["entity"])
-        if entity_id is None and ref.get("builtin"):
+        # The main entity first: an entity assessment of it exports it, and the
+        # import turns it into a plain copy that must not take its place.
+        if ref.get("builtin"):
             entity_id = (
                 Entity.objects.filter(builtin=True).values_list("id", flat=True).first()
             )
+        else:
+            entity_id = self.link_dump_database_ids.get(ref["entity"])
         return Actor.objects.filter(entity_id=entity_id).first() if entity_id else None
 
 
@@ -1982,7 +1985,7 @@ def restore_commitments(
     """Post-pass: recreate every commitment cycle of the imported objects."""
     models_map = get_models_map(objects)
     rows: list[Commitment] = []
-    created_ats: list[str | None] = []
+    timestamps: list[dict[str, str]] = []
     for obj in objects:
         entries = obj.get("fields", {}).get("commitments")
         db_id = link_dump_database_ids.get(obj["id"])
@@ -2008,11 +2011,18 @@ def restore_commitments(
                     is_current=entry.get("is_current", False),
                 )
             )
-            created_ats.append(entry.get("created_at"))
-    for row, created_at in zip(Commitment.objects.bulk_create(rows), created_ats):
-        # auto_now_add overwrote it, and the order of the cycles depends on it.
-        if created_at:
-            Commitment.objects.filter(id=row.id).update(created_at=created_at)
+            timestamps.append(
+                {
+                    key: entry[key]
+                    for key in ("created_at", "updated_at")
+                    if entry.get(key)
+                }
+            )
+    for row, stamps in zip(Commitment.objects.bulk_create(rows), timestamps):
+        # auto_now(_add) overwrote both: the cycles are ordered by created_at and
+        # the history reads updated_at as a closed cycle's closing time.
+        if stamps:
+            Commitment.objects.filter(id=row.id).update(**stamps)
 
 
 def split_uuids_urns(ids: List[str]) -> Tuple[List[UUID], List[str]]:
