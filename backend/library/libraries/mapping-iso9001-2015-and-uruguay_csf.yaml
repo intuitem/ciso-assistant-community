@@ -1,0 +1,317 @@
+urn: urn:intuitem:risk:library:mapping-iso9001-2015-and-uruguay_csf
+locale: es
+ref_id: mapping-iso9001-2015-and-uruguay_csf
+name: ISO 9001:2015 -> Marco de Ciberseguridad Uruguayo v5.0
+description: Crosswalk borrador ISO 9001:2015 hacia el Marco de Ciberseguridad Uruguayo 5.0
+copyright: Uso interno
+version: 1
+publication_date: '2026-12-21'
+provider: custom
+packager: custom
+dependencies:
+  - urn:intuitem:risk:library:iso9001-2015
+  - urn:intuitem:risk:library:uruguay_csf
+objects:
+  requirement_mapping_sets:
+    - urn: urn:intuitem:risk:req_mapping_set:mapping-iso9001-2015-and-uruguay_csf
+      ref_id: mapping-iso9001-2015-and-uruguay_csf
+      name: ISO 9001:2015 -> UY CSF 5.0
+      description: Mapeo direccional
+      source_framework_urn: urn:intuitem:risk:framework:iso9001-2015
+      target_framework_urn: urn:intuitem:risk:framework:uruguay_csf
+      requirement_mappings:
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Ambos exigen comprender propósito y contexto para orientar la gestión; ISO incluye
+            cuestiones internas/externas del SGC y UY la misión frente al riesgo de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-02
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Identificar partes interesadas y considerar sus necesidades y expectativas; difiere
+            el dominio (calidad vs. ciberseguridad) e ISO exige mantenerlo bajo revisión.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-01
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Responsabilidad y liderazgo de la dirección; UY agrega cultura ética y de riesgo,
+            ISO detalla integración, recursos y apoyo al SGC.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Comprender y cumplir requisitos legales; ISO se centra en cliente y producto/servicio,
+            UY en ciberseguridad y privacidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Establecer y aplicar una política acorde al contexto; la materia es distinta (calidad
+            vs. riesgo de ciberseguridad).
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: ISO exige mantener la política; UY exige revisarla y actualizarla ante cambios en
+            requisitos, amenazas y tecnología.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Solo coincide la aplicación efectiva de la política; GV.PO-01 no exige explícitamente
+            comunicarla ni ponerla a disposición.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Asignar y comunicar funciones, responsabilidades y autoridades; roles de calidad
+            vs. roles de riesgo de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:6.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-06
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Planificar acciones frente a riesgos; UY añade priorización y control de respuestas
+            de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:6.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-07
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Ambos tratan las oportunidades junto a los riesgos; UY las limita a la discusión
+            estratégica de riesgos positivos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:6.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Establecer objetivos de gestión; ISO exige que sean medibles, seguidos y documentados
+            sobre calidad, UY que las partes interesadas acuerden objetivos de riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:6.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Gestión controlada de cambios; ISO cambia el SGC, UY evalúa el impacto de cambios
+            y excepciones en el riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Determinar y proveer recursos para el sistema o la estrategia; difiere el dominio.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: La dotación de personal es un subconjunto de la asignación de recursos; UY no la
+            menciona expresamente.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Mantenimiento de infraestructura, incluida TIC; UY solo cubre ciclo de vida del
+            hardware según riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-04
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Provisión de infraestructura suficiente; UY se limita a capacidad para garantizar
+            disponibilidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Asegurar competencia para funciones con impacto; UY capacita roles especializados,
+            ISO además exige evidencia de competencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Capacitación del personal para sus tareas; UY la enfoca en riesgos de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Concientización del personal; ISO trata política, objetivos y consecuencias del
+            SGC, UY riesgos de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-05
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Definir canales y responsables de comunicación; UY los restringe a riesgos de ciberseguridad
+            y terceros.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:7.5.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Disponibilidad y protección de la información almacenada; ISO añade control documental
+            (distribución, cambios, retención), UY confidencialidad e integridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-06
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Evaluar y seleccionar proveedores antes de la relación formal.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Seguimiento y reevaluación del proveedor; ISO evalúa conformidad, UY riesgo de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-10
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Evaluación previa a la contratación; UY se limita a proveedores críticos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-04
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Criterios sobre proveedores conocidos; UY exige inventario y priorización por criticidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Controles sobre el proveedor y sus entregables según impacto, frente a monitoreo
+            del riesgo del proveedor y sus productos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-04
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Graduar el control según el impacto se apoya en priorizar proveedores por criticidad;
+            ISO no exige inventario.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Comunicar requisitos al proveedor; UY exige integrar requisitos de ciberseguridad
+            en contratos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Definir interacciones con proveedores; UY coordina funciones y responsabilidades
+            internas y externas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:8.5.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Revisión y control de cambios con registro; ISO sobre producción/servicio, UY sobre
+            impacto en el riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Medir y evaluar desempeño; SGC vs. gestión de riesgos de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Analizar datos de desempeño para decidir ajustes; ISO incluye satisfacción, proveedores
+            y planificación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Las auditorías aparecen en ambos; UY solo exige derivar mejoras, no auditar a intervalos
+            planificados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Coincide el aprovechamiento de resultados de auditoría; UY no exige programa, criterios
+            ni selección de auditores.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Revisión por la dirección para ajustar el rumbo; UY revisa resultados de la estrategia
+            de riesgos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Revisar que el sistema o estrategia siga siendo adecuado y cubra los requisitos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Resultados como insumo de revisión; ISO fija una lista de entradas que UY no detalla.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: El desempeño y la eficacia son insumo de la revisión en ambos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Decisiones de ajuste derivadas de la revisión; ISO exige además evidencia y necesidades
+            de recursos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Identificar mejoras; UY las deriva de procesos operativos, ISO incluye producto/servicio
+            y SGC.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Acciones de mejora a partir de hallazgos; ISO exige causa, acción correctiva y verificación
+            de eficacia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Análisis de causa raíz; UY solo lo aplica a incidentes de ciberseguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Mejora continua desde el análisis de la operación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Mejora a partir de evaluaciones; ISO usa además salidas de la revisión por la dirección.
