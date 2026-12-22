@@ -14,8 +14,6 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
-from rest_framework.response import Response
-from rest_framework.status import HTTP_401_UNAUTHORIZED
 
 from core.custom_middleware import resolve_client_ip
 from iam.login_refusals import record_refused_login
@@ -286,15 +284,19 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 self._sync_groups(sso_settings, extra, sociallogin.user)
             return
         if not email_address:
+            if sociallogin.provider.id == "saml":
+                # The SAML view resolved the user from its own attributes before calling this hook.
+                return
             logger.error(
                 "pre_social_login: no email found in extra_data",
                 extra_data_keys=list(extra.keys()),
                 userinfo_keys=list(extra.get("userinfo", {}).keys()),
                 id_token_keys=list(extra.get("id_token", {}).keys()),
             )
-            return Response(
-                {"message": "Email not provided."}, status=HTTP_401_UNAUTHORIZED
-            )
+            from .sso.errors import AuthError
+
+            # Raised, not returned: allauth ignores what this hook returns.
+            raise ValidationError("Email not provided.", code=AuthError.FAILED_SSO)
         logger.debug(
             "pre_social_login: resolved email from IdP",
             idp_email=email_address,
@@ -326,6 +328,10 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 )
         except User.DoesNotExist:
             if not jit_provisioning_active:
+                if sociallogin.provider.id == "saml":
+                    # The SAML view refuses unknown users itself, from the
+                    # attributes it reads, which need not be this one.
+                    return
                 logger.error(
                     "pre_social_login: user not found",
                     provider=sociallogin.account.provider,
@@ -336,8 +342,10 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                     idp_email_repr=repr(email_address),
                     provider=sociallogin.account.provider,
                 )
-                return Response(
-                    {"message": "User not found."}, status=HTTP_401_UNAUTHORIZED
+                from .sso.errors import AuthError
+
+                raise ValidationError(
+                    "User not found.", code=AuthError.USER_DOES_NOT_EXIST
                 )
 
             user = User.objects.create_user(

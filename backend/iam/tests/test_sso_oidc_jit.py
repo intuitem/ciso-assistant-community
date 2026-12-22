@@ -9,6 +9,7 @@ from global_settings.models import GlobalSettings
 from global_settings.utils import clear_feature_flags_cache
 from iam.adapter import SocialAccountAdapter
 from iam.models import IdPGroup, User, UserGroup
+from iam.sso.errors import AuthError
 
 
 class FakeAccount:
@@ -149,19 +150,19 @@ class TestOIDCPreSSOMainBehavior:
         sociallogin.connect.assert_called_once_with(request, user)
         assert not user.idp_groups.exists()
 
-    def test_unknown_email_without_sso_settings_returns_401(self):
+    def test_unknown_email_without_sso_settings_is_refused(self):
         sociallogin = FakeSocialLogin(
             extra_data={"email": "ghost@example.com", "email_verified": True}
         )
         request = RequestFactory().get("/")
 
-        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+        with pytest.raises(ValidationError) as refused:
+            SocialAccountAdapter().pre_social_login(request, sociallogin)
 
-        assert response is not None
-        assert response.status_code == 401
+        assert refused.value.code == AuthError.USER_DOES_NOT_EXIST
         assert not User.objects.filter(email="ghost@example.com").exists()
 
-    def test_unknown_email_with_jit_flag_off_returns_401(self):
+    def test_unknown_email_with_jit_flag_off_is_refused(self):
         _make_sso_settings(jit_provisioning_enabled=True)
         _set_feature_flag("jit_provisioning", False)
 
@@ -170,13 +171,13 @@ class TestOIDCPreSSOMainBehavior:
         )
         request = RequestFactory().get("/")
 
-        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+        with pytest.raises(ValidationError) as refused:
+            SocialAccountAdapter().pre_social_login(request, sociallogin)
 
-        assert response is not None
-        assert response.status_code == 401
+        assert refused.value.code == AuthError.USER_DOES_NOT_EXIST
         assert not User.objects.filter(email="ghost@example.com").exists()
 
-    def test_unknown_email_with_jit_setting_disabled_returns_401(self):
+    def test_unknown_email_with_jit_setting_disabled_is_refused(self):
         _make_sso_settings(jit_provisioning_enabled=False)
         _set_feature_flag("jit_provisioning", True)
 
@@ -185,21 +186,21 @@ class TestOIDCPreSSOMainBehavior:
         )
         request = RequestFactory().get("/")
 
-        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+        with pytest.raises(ValidationError) as refused:
+            SocialAccountAdapter().pre_social_login(request, sociallogin)
 
-        assert response is not None
-        assert response.status_code == 401
+        assert refused.value.code == AuthError.USER_DOES_NOT_EXIST
         assert not User.objects.filter(email="ghost@example.com").exists()
 
-    def test_no_email_in_extra_data_returns_401(self):
+    def test_no_email_in_extra_data_is_refused(self):
         _make_sso_settings(trust_unverified_email=True)
         sociallogin = FakeSocialLogin(extra_data={"sub": "1234"})
         request = RequestFactory().get("/")
 
-        response = SocialAccountAdapter().pre_social_login(request, sociallogin)
+        with pytest.raises(ValidationError) as refused:
+            SocialAccountAdapter().pre_social_login(request, sociallogin)
 
-        assert response is not None
-        assert response.status_code == 401
+        assert refused.value.code == AuthError.FAILED_SSO
 
     def test_existing_user_not_group_synced_when_jit_flag_off(self):
         user = User.objects.create_user(email="bob@example.com", password="pw")
@@ -340,8 +341,12 @@ class TestOIDCEmailVerification:
         _make_sso_settings(trust_unverified_email=True)
         sociallogin = FakeSocialLogin(extra_data=extra_data)
 
-        SocialAccountAdapter().pre_social_login(RequestFactory().get("/"), sociallogin)
+        with pytest.raises(ValidationError) as refused:
+            SocialAccountAdapter().pre_social_login(
+                RequestFactory().get("/"), sociallogin
+            )
 
+        assert refused.value.code == AuthError.FAILED_SSO
         sociallogin.connect.assert_not_called()
 
     def test_missing_claim_is_refused_by_default(self):
