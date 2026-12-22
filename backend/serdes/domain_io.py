@@ -20,6 +20,7 @@ from uuid import UUID
 import structlog
 from django.apps import apps
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.core.files.storage import default_storage
 from django.db import models, transaction
 from django.db.models import Q, QuerySet
@@ -30,10 +31,12 @@ from django.utils.text import slugify
 from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
+    Actor,
     Answer,
     AppliedControl,
     Asset,
     AssetClass,
+    Commitment,
     ComplianceAssessment,
     Evidence,
     EvidenceRevision,
@@ -56,6 +59,7 @@ from core.models import (
     StoredLibrary,
     TaskNode,
     TaskTemplate,
+    Team,
     Terminology,
     Threat,
     Vulnerability,
@@ -82,6 +86,7 @@ from tprm.tiers import set_entity_tier, set_solution_tier
 
 from .serializers import ExportSerializer
 from .utils import (
+    actor_fields,
     build_dependency_graph,
     get_domain_export_objects,
     get_self_referencing_field,
@@ -596,9 +601,14 @@ def import_objects(
             resolve_self_referencing_fks(objects, link_dump_database_ids)
             resolve_self_referencing_m2m(objects, link_dump_database_ids)
             restore_entity_assessment_enclaves(objects, link_dump_database_ids)
+            actors = ActorResolver(link_dump_database_ids)
+            restore_actor_links(objects, link_dump_database_ids, actors)
+            restore_commitments(objects, link_dump_database_ids, actors)
 
         return {
             "message": "Import successful",
+            # Accounts are never created on import: these assignments were dropped.
+            "unresolved_actors": sorted(actors.unresolved),
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path
@@ -801,10 +811,14 @@ def create_batch(
         try:
             objects_creation_data = []
             folder_cache: dict[Any, Folder | None] = {}
+            # Restored once every row exists: restore_actor_links / restore_commitments.
+            deferred_keys = [f.name for f in actor_fields(model)] + ["commitments"]
 
             for obj in batch:
                 obj_id = obj.get("id")
                 fields = obj.get("fields", {}).copy()
+                for key in deferred_keys:
+                    fields.pop(key, None)
 
                 if fields.get("library") or model == LoadedLibrary:
                     logger.info(f"Skipping creation of library object {obj_id}")
@@ -1011,11 +1025,6 @@ def process_model_relationships(
             _fields["reference_control"] = ReferenceControl.objects.filter(
                 urn=ref_control_id
             ).first()
-
-        case "evidence":
-            many_to_many_map_ids["owner_ids"] = get_mapped_ids(
-                _fields.pop("owner", []), link_dump_database_ids
-            )
 
         case "evidencerevision":
             _fields.pop("size", None)
@@ -1886,6 +1895,124 @@ def restore_entity_assessment_enclaves(
         Answer.objects.filter(
             requirement_assessment__compliance_assessment=audit
         ).update(folder=enclave)
+
+
+class ActorResolver:
+    """Matches exported actor refs (see serdes.utils.actor_ref) to what exists here.
+
+    Users by email, teams by name when it is unique, entities through the import's
+    own id map. Nothing is created: what finds no match is dropped and named in
+    `unresolved`.
+    """
+
+    def __init__(self, link_dump_database_ids: dict[str, Any]):
+        self.link_dump_database_ids = link_dump_database_ids
+        self.unresolved: set[str] = set()
+        self._cache: dict[tuple, Actor | User | None] = {}
+
+    def __call__(self, ref: dict | None, as_user: bool = False) -> Actor | User | None:
+        if not ref:
+            return None
+        key = (as_user, *sorted(ref.items()))
+        if key not in self._cache:
+            self._cache[key] = self._resolve(ref, as_user)
+            if self._cache[key] is None:
+                self.unresolved.add(
+                    ref.get("user") or ref.get("team") or ref.get("name", ref["entity"])
+                )
+        return self._cache[key]
+
+    def _resolve(self, ref: dict, as_user: bool) -> Actor | User | None:
+        if "user" in ref:
+            user = User.objects.filter(email__iexact=ref["user"]).first()
+            if as_user or user is None:
+                return user
+            return Actor.objects.filter(user=user).first()
+        if as_user:
+            return None
+        if "team" in ref:
+            teams = list(Team.objects.filter(name=ref["team"])[:2])
+            if len(teams) != 1:
+                return None
+            return Actor.objects.filter(team=teams[0]).first()
+        entity_id = self.link_dump_database_ids.get(ref["entity"])
+        if entity_id is None and ref.get("builtin"):
+            entity_id = (
+                Entity.objects.filter(builtin=True).values_list("id", flat=True).first()
+            )
+        return Actor.objects.filter(entity_id=entity_id).first() if entity_id else None
+
+
+def restore_actor_links(
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
+) -> None:
+    """Post-pass: set owners, authors, assignees... once every row exists.
+
+    Entity actors may be created after the objects naming them. .update() / .set()
+    keep save() side effects and assignment notifications (sent by the API
+    serializers) out of the import.
+    """
+    models_map = get_models_map(objects)
+    for obj in objects:
+        db_id = link_dump_database_ids.get(obj["id"])
+        if not db_id:
+            continue
+        model = models_map[obj["model"]]
+        fields = obj.get("fields", {})
+        for field in actor_fields(model):
+            value = fields.get(field.name)
+            if not value:
+                continue
+            as_user = field.related_model is not Actor
+            if field.many_to_many:
+                targets = [t for ref in value if (t := actors(ref, as_user))]
+                if targets:
+                    getattr(model.objects.get(id=db_id), field.name).set(targets)
+            elif target := actors(value, as_user):
+                model.objects.filter(id=db_id).update(**{field.attname: target.pk})
+
+
+def restore_commitments(
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
+) -> None:
+    """Post-pass: recreate every commitment cycle of the imported objects."""
+    models_map = get_models_map(objects)
+    rows: list[Commitment] = []
+    created_ats: list[str | None] = []
+    for obj in objects:
+        entries = obj.get("fields", {}).get("commitments")
+        db_id = link_dump_database_ids.get(obj["id"])
+        if not entries or not db_id:
+            continue
+        model = models_map[obj["model"]]
+        content_type = ContentType.objects.get_for_model(model)
+        # bulk_create skips Commitment.save, which copies the target's folder.
+        folder_id = (
+            model.objects.filter(id=db_id).values_list("folder_id", flat=True).first()
+        )
+        for entry in entries:
+            rows.append(
+                Commitment(
+                    content_type=content_type,
+                    object_id=db_id,
+                    folder_id=folder_id,
+                    state=entry["state"],
+                    committed_eta=entry.get("committed_eta"),
+                    committed_by=actors(entry.get("committed_by")),
+                    committed_at=entry.get("committed_at"),
+                    notes=entry.get("notes"),
+                    is_current=entry.get("is_current", False),
+                )
+            )
+            created_ats.append(entry.get("created_at"))
+    for row, created_at in zip(Commitment.objects.bulk_create(rows), created_ats):
+        # auto_now_add overwrote it, and the order of the cycles depends on it.
+        if created_at:
+            Commitment.objects.filter(id=row.id).update(created_at=created_at)
 
 
 def split_uuids_urns(ids: List[str]) -> Tuple[List[UUID], List[str]]:

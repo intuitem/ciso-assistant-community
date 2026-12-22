@@ -14,7 +14,14 @@ from django.db.models.query import QuerySet
 from rest_framework import serializers
 from hashlib import sha256
 
-from .utils import app_dot_model, import_export_serializer_class
+from core.models import Actor, Commitment, CommitmentMixin
+
+from .utils import (
+    actor_fields,
+    actor_ref,
+    app_dot_model,
+    import_export_serializer_class,
+)
 
 
 class LoadBackupSerializer(serializers.Serializer):
@@ -125,15 +132,63 @@ class ExportSerializer(serializers.Serializer):
         objects = []
 
         for queryset in scope:
+            model = queryset.model
+            serializer_class = import_export_serializer_class(model)
+            # Added here rather than per serializer so every exported model gets them.
+            fields_to_actors = actor_fields(model)
+            has_commitments = issubclass(model, CommitmentMixin)
+            queryset = queryset.prefetch_related(
+                *_actor_prefetches(fields_to_actors, has_commitments)
+            )
             for obj in queryset:
+                fields = serializer_class(obj).data
+                for field in fields_to_actors:
+                    if field.many_to_many:
+                        fields[field.name] = [
+                            actor_ref(target)
+                            for target in getattr(obj, field.name).all()
+                        ]
+                    else:
+                        target = getattr(obj, field.name)
+                        fields[field.name] = actor_ref(target) if target else None
+                if has_commitments:
+                    fields["commitments"] = [
+                        _commitment_data(entry) for entry in obj.commitment_entries
+                    ]
                 objects.append(
                     {
-                        "model": app_dot_model(queryset.model),
+                        "model": app_dot_model(model),
                         "id": sha256(str(obj.id).encode()).hexdigest()[:12],
-                        "fields": import_export_serializer_class(queryset.model)(
-                            obj
-                        ).data,
+                        "fields": fields,
                     }
                 )
 
         return {"meta": meta, "objects": objects}
+
+
+def _actor_prefetches(fields_to_actors: list, has_commitments: bool) -> list[str]:
+    """What actor_ref reads, so the export runs a query per field, not per row."""
+    actor_paths = [f.name for f in fields_to_actors if f.related_model is Actor]
+    if has_commitments:
+        actor_paths.append("commitments__committed_by")
+    user_paths = [f.name for f in fields_to_actors if f.related_model is not Actor]
+    return user_paths + [
+        f"{path}__{link}" for path in actor_paths for link in ("user", "team", "entity")
+    ]
+
+
+def _isoformat(value):
+    return value.isoformat() if value else None
+
+
+def _commitment_data(entry: Commitment) -> dict:
+    return {
+        "state": entry.state,
+        "committed_eta": _isoformat(entry.committed_eta),
+        "committed_by": actor_ref(entry.committed_by) if entry.committed_by else None,
+        "committed_at": _isoformat(entry.committed_at),
+        "notes": entry.notes,
+        "is_current": entry.is_current,
+        # Cycles are ordered by it, so it travels even while other dates do not.
+        "created_at": _isoformat(entry.created_at),
+    }
