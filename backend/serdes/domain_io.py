@@ -1912,7 +1912,9 @@ class ActorResolver:
         self._cache: dict[tuple, Actor | User | None] = {}
 
     def __call__(self, ref: dict | None, as_user: bool = False) -> Actor | User | None:
-        if not ref:
+        # Exports between #2550 and #3051 carried evidence owners as bare ids of
+        # actors that never travelled: skipped, as the import always did.
+        if not isinstance(ref, dict) or not ref:
             return None
         key = (as_user, *sorted(ref.items()))
         if key not in self._cache:
