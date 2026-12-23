@@ -80,68 +80,73 @@
 	});
 </script>
 
-<div
-	class="flex flex-col w-7/8 lg:w-3/4 p-10 rounded-lg shadow-lg bg-surface-50-950 bg-opacity-[.90]"
->
-	<div data-testid="login" class="flex flex-col w-full items-center space-y-4">
+<div class="p-5 sm:p-10 rounded-xl shadow-lg bg-surface-50-950 border border-surface-200-800">
+	<div data-testid="login" class="flex flex-col w-full space-y-6">
 		{#if autoSSO}
-			<div class="bg-primary-300 px-6 py-5 rounded-full text-3xl">
-				<i class="fa-solid fa-circle-notch fa-spin"></i>
+			<div class="flex flex-col items-center space-y-4 py-8">
+				<div class="text-primary-500 text-3xl">
+					<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+				</div>
+				<p class="text-center text-surface-600-400 text-sm">{m.loginSSO()}…</p>
 			</div>
-			<p class="text-center text-surface-600-400 text-sm">{m.loginSSO()}…</p>
 		{:else}
-			<div class="bg-primary-300 px-6 py-5 rounded-full text-3xl">
-				<i class="fa-solid fa-right-to-bracket"></i>
+			<div class="space-y-1">
+				<h1 class="text-2xl font-bold text-surface-950-50">
+					{m.logIntoYourAccount()}
+				</h1>
+				<p class="text-surface-600-400 text-sm">
+					{page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')
+						? m.loginToOpenQuestionnaire()
+						: m.youNeedToLogIn()}
+				</p>
 			</div>
-			<h3
-				class="font-bold leading-tight tracking-tight md:text-2xl bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"
-			>
-				{m.logIntoYourAccount()}
-			</h3>
-			<p class="text-center text-surface-600-400 text-sm">
-				{page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')
-					? m.loginToOpenQuestionnaire()
-					: m.youNeedToLogIn()}
-			</p>
+
 			<div class="w-full">
-				<!-- SuperForm with dataType 'form' -->
 				<SuperForm
-					class="flex flex-col space-y-3"
+					class="flex flex-col space-y-4"
 					data={data?.form}
 					dataType="form"
 					validators={zod(loginSchema)}
 					action="?/login&next={encodeURIComponent(page.url.searchParams.get('next') || '/')}"
 				>
-					{#snippet children({ form })}
+					{#snippet children({ form, delayed })}
 						<TextField type="email" {form} field="username" label={m.email()} />
 						<TextField type="password" {form} field="password" label={m.password()} />
 						<div class="flex flex-row justify-end">
 							<a
 								href="/password-reset"
-								class="flex items-center space-x-2 text-primary-800-200 hover:text-primary-600-400"
+								class="text-sm text-primary-800-200 hover:text-primary-600-400 transition-colors"
 								data-testid="forgot-password-btn"
 							>
-								<p class="">{m.forgtPassword()}?</p>
+								{m.forgtPassword()}?
 							</a>
 						</div>
-						<p class="">
-							<button
-								class="btn preset-filled-primary-500 font-semibold w-full"
-								data-testid="login-btn"
-								type="submit">{m.login()}</button
-							>
-						</p>
+						<button
+							class="btn preset-filled-primary-500 font-semibold w-full h-11"
+							data-testid="login-btn"
+							type="submit"
+							aria-busy={delayed}
+						>
+							{#if delayed}
+								<i class="fa-solid fa-circle-notch fa-spin mr-2" aria-hidden="true"></i>
+							{/if}
+							{m.login()}
+						</button>
 					{/snippet}
 				</SuperForm>
 			</div>
+
 			{#if data.SSOInfo.is_enabled}
-				<div class="flex items-center justify-center w-full space-x-2">
-					<hr class="w-64 items-center bg-surface-200-800 border-0" />
-					<span class="flex items-center text-surface-600-400 text-sm">{m.or()}</span>
-					<hr class="w-64 items-center bg-surface-200-800 border-0" />
+				<div class="flex items-center space-x-3">
+					<hr class="flex-1 border-surface-200-800" />
+					<span class="text-surface-500 text-xs uppercase tracking-wider">{m.or()}</span>
+					<hr class="flex-1 border-surface-200-800" />
 				</div>
-				<button class="btn preset-tonal-primary font-semibold w-full" onclick={triggerSSO}>
-					<i class="fa-solid fa-key mr-2"></i>{m.loginSSO()}
+				<button
+					class="btn preset-tonal-primary font-semibold w-full h-auto min-h-11 whitespace-normal"
+					onclick={triggerSSO}
+				>
+					<i class="fa-solid fa-key mr-2" aria-hidden="true"></i>{m.loginSSO()}
 				</button>
 			{/if}
 		{/if}

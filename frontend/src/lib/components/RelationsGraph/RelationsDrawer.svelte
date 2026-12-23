@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/components/utils/transitions.js';
 	import { m } from '#paraglide/messages.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
