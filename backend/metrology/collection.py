@@ -1,0 +1,486 @@
+"""A definition's collection: who recorded what, period by period.
+
+Read only. The definition's instances, one row each, with the domains under
+the definition that have none; the periods of one frequency as columns; and
+in each cell the value recorded, whether it came in time, and whether it
+falls outside the metric's usual range.
+
+Late says a period's value was not recorded in time: it is read from the
+samples, the frequency and the grace, a value being due a number of days
+after its period ends, and becomes the collection occurrence's once a metric
+owns its task, with the same dates. Stale is another thing, said of the
+metric: the value it shows is from an earlier period than the last one due
+(MetricInstance.is_stale). A gap left behind stays late without making the
+metric stale.
+
+In time is judged by when the value was first entered (created_at), never by
+its timestamp: a value recorded for a past period is dated inside it. A
+correction replaces the value and keeps the day it was first entered.
+"""
+
+import datetime
+from collections import Counter
+
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q
+from django.db.models import Subquery, TextField, Value, When
+from django.db.models.functions import Coalesce, Trim
+from django.utils import timezone
+
+from iam.models import Folder, RoleAssignment
+from metrology.models import CustomMetricSample, MetricDefinition, MetricInstance
+from metrology.series import (
+    DEFAULT_GRACE_DAYS,
+    SUB_DAILY,
+    due_date,
+    period_start,
+    shift_period,
+)
+from metrology.usual import HISTORY, jump, unit_name, usual_range
+
+PERIODS = 6
+MAX_PERIODS = 24
+FALLBACK_FREQUENCY = "monthly"
+
+TRACKED_STATUSES = (MetricInstance.Status.ACTIVE, MetricInstance.Status.STALE)
+
+# Cell states.
+RECORDED = "recorded"
+RECORDED_LATE = "recorded_late"
+LATE = "late"
+DUE = "due"
+OPEN = "open"
+NONE = "none"
+
+
+def _last_day(due):
+    return (due - datetime.timedelta(days=1)).date().isoformat()
+
+
+def collected(frequency):
+    """Whether values at ``frequency`` are typed by someone: sub-daily ones
+    are automated collection and are never due."""
+    return bool(frequency) and frequency not in SUB_DAILY
+
+
+def tracked(instance, frequency):
+    """Whether ``instance`` owes a value each period of ``frequency``."""
+    return (
+        instance.status in TRACKED_STATUSES
+        and not instance.is_derived
+        and instance.collection_frequency == frequency
+    )
+
+
+def owed_state(sample, start, current, due, now):
+    """What an owed period looks like: its value in time or not, or nothing
+    yet and whether that is already late."""
+    if sample is not None:
+        late = (
+            sample.source != CustomMetricSample.Source.DERIVED
+            and sample.created_at >= due
+        )
+        return RECORDED_LATE if late else RECORDED
+    if start == current:
+        return OPEN
+    return LATE if now >= due else DUE
+
+
+def collecting_now(instance, samples, now=None):
+    """Where ``instance`` stands for the period being collected, the last
+    one that ended: recorded, recorded late, due or late. None for a metric
+    nobody types (computed, inactive, sub-daily or without a frequency) and
+    for one created after that period. ``samples`` are the instance's own,
+    in any order: a prefetched list costs nothing."""
+    frequency = instance.collection_frequency
+    if not collected(frequency) or not tracked(instance, frequency):
+        return None
+    now = now or timezone.now()
+    current = period_start(now, frequency)
+    start = shift_period(current, frequency, -1)
+    if current <= instance.created_at:
+        return None
+    due = due_date(start, frequency, instance.grace_days())
+    held = None
+    for sample in samples:
+        moment = sample.period_start or sample.timestamp
+        if start <= moment < current and (
+            held is None or sample.timestamp > held.timestamp
+        ):
+            held = sample
+    return {
+        "state": owed_state(held, start, current, due, now),
+        "period": start.isoformat(),
+        "frequency": frequency,
+        "due": _last_day(due),
+    }
+
+
+def summaries(definitions, user, now=None):
+    """Per definition, where its metrics stand for the period being
+    collected, each at its own frequency: how many owe a value, and how many
+    of those are in time, recorded late, late or still due. Two queries for
+    any number of definitions; only metrics the user can read count."""
+    now = now or timezone.now()
+    ids = [definition.id for definition in definitions]
+    instances = list(
+        MetricInstance.objects.filter(
+            metric_definition__in=ids,
+            id__in=RoleAssignment.get_viewable_object_ids(user, MetricInstance),
+        ).select_related("metric_definition")
+    )
+    starts = [
+        shift_period(
+            period_start(now, i.collection_frequency), i.collection_frequency, -1
+        )
+        for i in instances
+        if collected(i.collection_frequency)
+    ]
+    held = {}
+    if starts:
+        samples = (
+            CustomMetricSample.objects.filter(metric_instance__in=instances)
+            .annotate(moment=Coalesce("period_start", "timestamp"))
+            .filter(moment__gte=min(starts))
+        )
+        for sample in samples:
+            held.setdefault(sample.metric_instance_id, []).append(sample)
+    result = {
+        definition_id: {
+            "metrics": 0,
+            "owed": 0,
+            RECORDED: 0,
+            RECORDED_LATE: 0,
+            LATE: 0,
+            DUE: 0,
+        }
+        for definition_id in ids
+    }
+    for instance in instances:
+        summary = result[instance.metric_definition_id]
+        summary["metrics"] += 1
+        standing = collecting_now(instance, held.get(instance.id, ()), now)
+        if standing is not None:
+            summary["owed"] += 1
+            summary[standing["state"]] += 1
+    return result
+
+
+# ---------- ordering ----------
+
+# How the lists sort by standing: what needs attention first.
+RANKS = {LATE: 0, DUE: 1, RECORDED_LATE: 2, RECORDED: 3}
+NOT_OWED = 4
+
+
+# What the lists filter on, in the order they sort.
+STANDINGS = [
+    (LATE, "Late"),
+    (DUE, "Due"),
+    (RECORDED_LATE, "Recorded late"),
+    (RECORDED, "Recorded"),
+]
+
+
+def with_standing(queryset, standings, now=None):
+    """The metric instances of ``queryset`` whose standing for the period
+    being collected is one of ``standings``."""
+    ranks = [RANKS[standing] for standing in standings if standing in RANKS]
+    return queryset.annotate(collection_standing=standing_rank(now)).filter(
+        collection_standing__in=ranks
+    )
+
+
+def measured_with_standing(queryset, standings, user, now=None):
+    """The metric definitions of ``queryset`` with at least one metric the
+    user can read in one of ``standings``."""
+    readable = MetricInstance.objects.filter(
+        metric_definition=OuterRef("pk"),
+        id__in=RoleAssignment.get_viewable_object_ids(user, MetricInstance),
+    )
+    return queryset.filter(Exists(with_standing(readable, standings, now)))
+
+
+def ordered_by(request, field="collection"):
+    """Whether the request sorts by ``field``: the annotations below are
+    left out of every other query."""
+    ordering = request.query_params.get("ordering", "") if request else ""
+    return field in {term.strip().lstrip("-") for term in ordering.split(",")}
+
+
+def standing_rank(now=None):
+    """collecting_now() as a database expression over metric instances: the
+    rank of a metric's standing for the period being collected, late first
+    and metrics that owe nothing last. One branch per frequency and grace in
+    use, each with the period's bounds worked out here, so the database only
+    compares dates and looks a sample up."""
+    now = now or timezone.now()
+    graces = set(
+        MetricInstance.objects.exclude(collection_grace_days__isnull=True)
+        .values_list("collection_grace_days", flat=True)
+        .distinct()
+    )
+    owed = Q(status__in=TRACKED_STATUSES) & Q(
+        Exists(
+            MetricDefinition.objects.annotate(
+                formula=Coalesce(
+                    Trim("expression"), Value(""), output_field=TextField()
+                )
+            ).filter(pk=OuterRef("metric_definition_id"), formula="")
+        )
+    )
+    branches = []
+    for frequency, default in DEFAULT_GRACE_DAYS.items():
+        current = period_start(now, frequency)
+        start = shift_period(current, frequency, -1)
+        held = (
+            CustomMetricSample.objects.filter(metric_instance=OuterRef("pk"))
+            .annotate(moment=Coalesce("period_start", "timestamp"))
+            .filter(moment__gte=start, moment__lt=current)
+        )
+        options = [(Q(collection_grace_days__isnull=True), default)]
+        options += [(Q(collection_grace_days=grace), grace) for grace in graces]
+        for which, grace in options:
+            due = current + datetime.timedelta(days=grace)
+            these = (
+                owed & Q(collection_frequency=frequency, created_at__lt=current) & which
+            )
+            after_due = held.filter(created_at__gte=due).exclude(
+                source=CustomMetricSample.Source.DERIVED
+            )
+            branches += [
+                When(these & Q(Exists(after_due)), then=Value(RANKS[RECORDED_LATE])),
+                When(these & Q(Exists(held)), then=Value(RANKS[RECORDED])),
+                When(these, then=Value(RANKS[LATE if now >= due else DUE])),
+            ]
+    return Case(*branches, default=Value(NOT_OWED), output_field=IntegerField())
+
+
+def late_first(user, now=None):
+    """Over metric definitions: minus the number of the user's readable
+    metrics that are late, so ascending puts the most late first."""
+    late = (
+        MetricInstance.objects.filter(
+            metric_definition=OuterRef("pk"),
+            id__in=RoleAssignment.get_viewable_object_ids(user, MetricInstance),
+        )
+        .annotate(standing=standing_rank(now))
+        .filter(standing=RANKS[LATE])
+        .order_by()
+        .values("metric_definition")
+        .annotate(late=Count("pk"))
+        .values("late")
+    )
+    return Coalesce(Subquery(late, output_field=IntegerField()), Value(0)) * Value(-1)
+
+
+def _frequency(definition, instances, asked):
+    in_use = Counter(
+        i.collection_frequency for i in instances if collected(i.collection_frequency)
+    )
+    if asked in DEFAULT_GRACE_DAYS:
+        return asked, in_use
+    if collected(definition.default_collection_frequency):
+        return definition.default_collection_frequency, in_use
+    if in_use:
+        return in_use.most_common(1)[0][0], in_use
+    return FALLBACK_FREQUENCY, in_use
+
+
+def _columns(frequency, count, now):
+    """``count`` closed periods and the one in progress, oldest first, led
+    by those that only tell what is usual for the first column."""
+    current = period_start(now, frequency)
+    return [
+        shift_period(current, frequency, -back)
+        for back in range(count + HISTORY, -1, -1)
+    ]
+
+
+def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
+    now = now or timezone.now()
+    periods = max(1, min(int(periods or PERIODS), MAX_PERIODS))
+
+    readable = RoleAssignment.get_viewable_object_ids(user, MetricInstance)
+    instances = list(
+        MetricInstance.objects.filter(metric_definition=definition, id__in=readable)
+        .select_related("folder", "metric_definition__unit")
+        .prefetch_related("owner")
+        .order_by("folder__name", "name")
+    )
+    frequency, in_use = _frequency(definition, instances, frequency)
+    starts = _columns(frequency, periods, now)
+    shown = starts[HISTORY:]
+    current = shown[-1]
+    collecting = shown[-2]
+
+    # Every sample of these instances since the leading periods, placed by the
+    # moment it answers for, in one query. The newest of a period wins. An
+    # automated metric is read for the columns only: it writes far more, and
+    # nobody types a value there to look at twice.
+    by_instance = {i.id: i for i in instances}
+    placed = {}
+    samples = (
+        CustomMetricSample.objects.filter(metric_instance__in=by_instance)
+        .annotate(moment=Coalesce("period_start", "timestamp"))
+        .filter(moment__gte=starts[0])
+        .exclude(
+            moment__lt=shown[0], metric_instance__collection_frequency__in=SUB_DAILY
+        )
+        .order_by("moment", "timestamp", "created_at")
+    )
+    for sample in samples:
+        # display_value() walks to the definition: hand it the loaded one.
+        sample.metric_instance = by_instance[sample.metric_instance_id]
+        placed[(sample.metric_instance_id, period_start(sample.moment, frequency))] = (
+            sample
+        )
+
+    unit, decimals = unit_name(definition), definition.display_decimals()
+    quantitative = definition.category == MetricDefinition.Category.QUANTITATIVE
+    readable_actors = set(
+        RoleAssignment.get_viewable_object_ids(user, instances[0].owner.model)
+        if instances
+        else ()
+    )
+
+    totals = {start: Counter() for start in shown}
+    rows = []
+    for instance in instances:
+        owes = tracked(instance, frequency)
+        grace = instance.grace_days()
+        cells = []
+        values = [
+            held.raw_value() if held is not None else None
+            for held in (placed.get((instance.id, start)) for start in starts)
+        ]
+        for position, start in enumerate(shown):
+            end = shift_period(start, frequency)
+            due = due_date(start, frequency, grace)
+            sample = placed.get((instance.id, start))
+            # The first period owed is the one in progress at creation.
+            expected = owes and end > instance.created_at
+            # The last day the value is in time; late from the day after.
+            cell = {"state": NONE, "due": _last_day(due) if expected else None}
+            if sample is not None:
+                raw = values[HISTORY + position]
+                cell.update(
+                    state=(
+                        owed_state(sample, start, current, due, now)
+                        if expected
+                        else RECORDED
+                    ),
+                    sample=str(sample.id),
+                    value=sample.display_value(),
+                    raw=raw,
+                    recorded_at=sample.created_at.isoformat(),
+                    observation=sample.observation or "",
+                    source=sample.source,
+                    jump=(
+                        jump(
+                            raw,
+                            usual_range(
+                                values[position : HISTORY + position], unit, decimals
+                            ),
+                        )
+                        if quantitative
+                        else None
+                    ),
+                )
+            elif expected:
+                cell["state"] = owed_state(None, start, current, due, now)
+            if expected or sample is not None:
+                totals[start][cell["state"]] += 1
+                if expected:
+                    totals[start]["expected"] += 1
+                if cell.get("jump") is not None:
+                    totals[start]["jumps"] += 1
+            cells.append(cell)
+        rows.append(
+            {
+                "folder": {"id": str(instance.folder_id), "name": instance.folder.name},
+                "instance": {
+                    "id": str(instance.id),
+                    "name": instance.name,
+                    "status": instance.status,
+                    "frequency": instance.collection_frequency,
+                    "tracked": owes,
+                    "is_derived": instance.is_derived,
+                    "grace_days": grace,
+                    "target": instance.target_value,
+                    "owners": [
+                        str(actor)
+                        for actor in instance.owner.all()
+                        if actor.id in readable_actors
+                    ],
+                },
+                "cells": cells,
+            }
+        )
+
+    # Domains under the definition that measure nothing of it yet.
+    deployed = {i.folder_id for i in instances}
+    missing = (
+        definition.folder.get_sub_folders()
+        .filter(
+            content_type=Folder.ContentType.DOMAIN,
+            id__in=RoleAssignment.get_viewable_object_ids(user, Folder),
+        )
+        .exclude(id__in=deployed)
+        .order_by("name")
+    )
+    for folder in missing:
+        rows.append(
+            {
+                "folder": {"id": str(folder.id), "name": folder.name},
+                "instance": None,
+                "cells": [],
+            }
+        )
+
+    columns = []
+    decided = Counter()
+    for start in shown:
+        count = totals[start]
+        if start != current:
+            decided["on_time"] += count[RECORDED]
+            decided["expected"] += count[RECORDED] + count[RECORDED_LATE] + count[LATE]
+        columns.append(
+            {
+                "start": start.isoformat(),
+                "end": shift_period(start, frequency).isoformat(),
+                "phase": (
+                    "open"
+                    if start == current
+                    else "collecting"
+                    if start == collecting
+                    else "closed"
+                ),
+                "expected": count["expected"],
+                "recorded": count[RECORDED] + count[RECORDED_LATE],
+                "recorded_late": count[RECORDED_LATE],
+                "late": count[LATE],
+                "due": count[DUE],
+                "jumps": count["jumps"],
+            }
+        )
+
+    return {
+        "frequency": frequency,
+        "frequencies": sorted(in_use, key=list(DEFAULT_GRACE_DAYS).index),
+        "now": now.isoformat(),
+        "periods": columns,
+        "rows": rows,
+        "summary": {
+            "tracked": sum(
+                1 for row in rows if row["instance"] and row["instance"]["tracked"]
+            ),
+            "not_deployed": sum(1 for row in rows if row["instance"] is None),
+            "on_time": decided["on_time"],
+            "decided": decided["expected"],
+            "on_time_rate": (
+                round(decided["on_time"] / decided["expected"], 4)
+                if decided["expected"]
+                else None
+            ),
+        },
+    }

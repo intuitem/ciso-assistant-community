@@ -1,0 +1,515 @@
+"""A definition's collection: who recorded what, period by period; what is
+in time, late or not expected; jumps; and what a reader may see of it."""
+
+import pytest
+from django.core.cache import cache
+from django.utils import timezone
+
+from metrology.collection import (
+    RANKS,
+    collecting_now,
+    collection,
+    standing_rank,
+    summaries,
+)
+from metrology.models import CustomMetricSample, MetricInstance
+from metrology.views import MetricDefinitionViewSet, MetricInstanceViewSet
+
+from .test_compose import admin, member
+from .test_metric_formulas import at, make_definition, make_domain, make_instance
+from .test_one_step_creation import call, unit
+
+pytestmark = pytest.mark.django_db
+
+NOW = at(2026, 11, 12, 14)
+
+
+@pytest.fixture
+def frozen_now(monkeypatch):
+    """The lists read the clock themselves."""
+    monkeypatch.setattr(timezone, "now", lambda: NOW)
+    cache.clear()
+    return NOW
+
+
+VIEW = ["view_metricinstance", "view_metricdefinition", "view_folder"]
+
+
+def group():
+    """A group, and a definition in it, as a deployment leaves them."""
+    parent = make_domain("Group")
+    definition = make_definition("Coverage")
+    definition.folder = parent
+    definition.save()
+    return parent, definition
+
+
+def deployed(parent, definition, name, since=at(2026, 4, 8), **extra):
+    instance = make_instance(make_domain(name, parent), definition, **extra)
+    MetricInstance.objects.filter(pk=instance.pk).update(created_at=since)
+    instance.refresh_from_db()
+    return instance
+
+
+def typed(instance, month, value, when, **fields):
+    """A value entered at ``when``."""
+    sample = CustomMetricSample.record(
+        instance,
+        when,
+        value={"result": value},
+        period_start=at(2026, month, 1),
+        **fields,
+    )[0]
+    CustomMetricSample.objects.filter(pk=sample.pk).update(created_at=when)
+    return sample
+
+
+def row_of(result, instance):
+    return next(
+        row
+        for row in result["rows"]
+        if row["instance"] and row["instance"]["id"] == str(instance.id)
+    )
+
+
+def states(result, instance):
+    return [cell["state"] for cell in row_of(result, instance)["cells"]]
+
+
+class TestCollectionMatrix:
+    def test_in_time_late_and_missing_for_the_period_being_collected(self):
+        parent, definition = group()
+        on_time = deployed(parent, definition, "Spain")
+        after_due = deployed(parent, definition, "France")
+        nothing = deployed(parent, definition, "Germany")
+        empty = make_domain("Italy", parent)
+        typed(on_time, 10, 89, at(2026, 11, 3))
+        typed(after_due, 10, 82, at(2026, 11, 9))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert result["frequency"] == "monthly"
+        assert [p["phase"] for p in result["periods"]][-2:] == ["collecting", "open"]
+        assert states(result, on_time)[-2:] == ["recorded", "open"]
+        assert states(result, after_due)[-2] == "recorded_late"
+        assert states(result, nothing)[-2] == "late"
+        october = result["periods"][-2]
+        assert (october["expected"], october["recorded"], october["late"]) == (3, 2, 1)
+        assert october["recorded_late"] == 1
+        assert row_of(result, nothing)["cells"][-2]["due"] == "2026-11-05"
+        not_deployed = [r for r in result["rows"] if r["instance"] is None]
+        assert [r["folder"]["id"] for r in not_deployed] == [str(empty.id)]
+
+    def test_a_value_is_in_time_through_the_last_day_of_grace(self):
+        parent, definition = group()
+        last_day = deployed(parent, definition, "Spain")
+        day_after = deployed(parent, definition, "France")
+        typed(last_day, 10, 1, at(2026, 11, 5, 23, 59))
+        typed(day_after, 10, 1, at(2026, 11, 6, 0, 0))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert states(result, last_day)[-2] == "recorded"
+        assert states(result, day_after)[-2] == "recorded_late"
+
+    def test_in_time_is_when_it_was_entered_not_the_day_it_is_dated(self, monkeypatch):
+        parent, definition = group()
+        dated_back = deployed(parent, definition, "Spain")
+        corrected = deployed(parent, definition, "France")
+
+        def entered(instance, when, value, dated):
+            monkeypatch.setattr(timezone, "now", lambda: when)
+            CustomMetricSample.record(
+                instance,
+                dated,
+                value={"result": value},
+                period_start=at(2026, 10, 1),
+            )
+
+        # The record strip dates a past period's value inside that period.
+        entered(dated_back, at(2026, 11, 9), 88, at(2026, 10, 1, 12))
+        entered(corrected, at(2026, 11, 3), 80, at(2026, 10, 1, 12))
+        entered(corrected, at(2026, 11, 9), 82, at(2026, 10, 1, 12))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert states(result, dated_back)[-2] == "recorded_late"
+        cell = row_of(result, corrected)["cells"][-2]
+        assert (cell["state"], cell["raw"]) == ("recorded", 82)
+        assert cell["recorded_at"].startswith("2026-11-03")
+        ranked = MetricInstance.objects.annotate(rank=standing_rank(NOW))
+        assert ranked.get(pk=dated_back.pk).rank == RANKS["recorded_late"]
+        assert ranked.get(pk=corrected.pk).rank == RANKS["recorded"]
+
+    def test_within_the_grace_a_missing_value_is_due_not_late(self):
+        parent, definition = group()
+        default = deployed(parent, definition, "Spain")
+        strict = deployed(parent, definition, "France", collection_grace_days=1)
+
+        result = collection(definition, admin(), now=at(2026, 11, 3, 9))
+
+        assert states(result, default)[-2] == "due"
+        assert states(result, strict)[-2] == "late"
+
+    def test_nothing_is_owed_before_the_metric_existed(self):
+        parent, definition = group()
+        recent = deployed(parent, definition, "Spain", since=at(2026, 9, 15))
+
+        result = collection(definition, admin(), now=NOW)
+
+        # May to August: not expected. September, in progress at creation, is.
+        assert states(result, recent) == [
+            "none",
+            "none",
+            "none",
+            "none",
+            "late",
+            "late",
+            "open",
+        ]
+        assert result["periods"][0]["expected"] == 0
+
+    def test_a_draft_metric_owes_nothing_and_keeps_its_values(self):
+        parent, definition = group()
+        draft = deployed(
+            parent, definition, "Spain", status=MetricInstance.Status.DRAFT
+        )
+        typed(draft, 10, 5, at(2026, 11, 20))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert row_of(result, draft)["instance"]["tracked"] is False
+        assert states(result, draft)[-2] == "recorded"
+        assert result["periods"][-2]["expected"] == 0
+
+    def test_a_value_outside_the_metric_s_usual_range_is_a_jump(self):
+        parent, definition = group()
+        definition.unit = unit("percentage")
+        definition.save()
+        steady = deployed(parent, definition, "Spain")
+        moved = deployed(parent, definition, "France")
+        for instance, october in ((steady, 92), (moved, 58)):
+            for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+                typed(instance, month, value, at(2026, month + 1, 2))
+            typed(instance, 10, october, at(2026, 11, 2))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert row_of(result, steady)["cells"][-2]["jump"] is None
+        # It moves by a point: four of them either side of 91.
+        assert row_of(result, moved)["cells"][-2]["jump"] == {
+            "low": 87,
+            "high": 95,
+            "direction": "down",
+        }
+        assert result["periods"][-2]["jumps"] == 1
+
+    def test_the_first_columns_know_the_periods_before_them(self):
+        parent, definition = group()
+        moved = deployed(parent, definition, "Spain")
+        for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+            typed(moved, month, value, at(2026, month + 1, 2))
+        typed(moved, 10, 20, at(2026, 11, 2))
+
+        result = collection(definition, admin(), periods=1, now=NOW)
+
+        assert row_of(result, moved)["cells"][0]["jump"]["direction"] == "down"
+
+    def test_an_automated_metric_is_read_for_the_columns_only(self):
+        parent, definition = group()
+        hourly = deployed(parent, definition, "Spain", frequency="hourly")
+        for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+            CustomMetricSample.record(
+                hourly, at(2026, month, 20), value={"result": value}
+            )
+        CustomMetricSample.record(hourly, at(2026, 10, 20), value={"result": 5})
+
+        result = collection(definition, admin(), periods=1, now=NOW)
+
+        cell = row_of(result, hourly)["cells"][0]
+        assert (cell["raw"], cell["jump"]) == (5, None)
+
+    def test_a_legacy_value_is_read_by_the_period_its_timestamp_falls_in(
+        self, monkeypatch
+    ):
+        parent, definition = group()
+        legacy = deployed(parent, definition, "Spain")
+        monkeypatch.setattr(timezone, "now", lambda: at(2026, 10, 20))
+        CustomMetricSample.record(legacy, at(2026, 10, 20), value={"result": 7})
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert states(result, legacy)[-2] == "recorded"
+
+    def test_a_reader_sees_only_the_domains_they_can_read(self):
+        parent, definition = group()
+        mine = deployed(parent, definition, "Spain")
+        deployed(parent, definition, "France")
+        make_domain("Italy", parent)
+        reader = member(mine.folder, VIEW)
+
+        result = collection(definition, reader, now=NOW)
+
+        assert [row["folder"]["id"] for row in result["rows"]] == [str(mine.folder_id)]
+
+    def test_the_frequency_asked_for_picks_the_periods(self):
+        parent, definition = group()
+        quarterly = deployed(
+            parent, definition, "Spain", frequency="quarterly", since=at(2025, 3, 1)
+        )
+
+        result = collection(definition, admin(), frequency="quarterly", now=NOW)
+
+        assert result["periods"][-2]["start"].startswith("2026-07-01")
+        # Q3 ended on 30 September: due through 15 October.
+        assert row_of(result, quarterly)["cells"][-2]["due"] == "2026-10-15"
+        assert states(result, quarterly)[-2] == "late"
+
+
+class TestStanding:
+    def test_a_metric_s_standing_for_the_period_being_collected(self):
+        parent, definition = group()
+        late = deployed(parent, definition, "Spain")
+        done = deployed(parent, definition, "France")
+        typed(done, 10, 3, at(2026, 11, 2))
+
+        assert collecting_now(late, late.samples.all(), NOW)["state"] == "late"
+        standing = collecting_now(done, done.samples.all(), NOW)
+        assert standing == {
+            "state": "recorded",
+            "period": "2026-10-01T00:00:00+00:00",
+            "frequency": "monthly",
+            "due": "2026-11-05",
+        }
+
+    def test_no_standing_for_a_metric_nobody_types(self):
+        parent, definition = group()
+        hourly = deployed(parent, definition, "Spain", frequency="hourly")
+        new = deployed(parent, definition, "France", since=at(2026, 11, 10))
+
+        assert collecting_now(hourly, [], NOW) is None
+        assert collecting_now(new, [], NOW) is None
+
+    def test_summaries_count_each_definition_s_metrics(self):
+        parent, definition = group()
+        other = make_definition("Other")
+        deployed(parent, definition, "Spain")
+        done = deployed(parent, definition, "France")
+        typed(done, 10, 3, at(2026, 11, 2))
+
+        result = summaries([definition, other], admin(), NOW)
+
+        assert result[definition.id] == {
+            "metrics": 2,
+            "owed": 2,
+            "recorded": 1,
+            "recorded_late": 0,
+            "late": 1,
+            "due": 0,
+        }
+        assert result[other.id]["metrics"] == 0
+
+
+class TestEndpoints:
+    def test_the_collection_of_a_definition(self):
+        parent, definition = group()
+        deployed(parent, definition, "Spain")
+
+        response = call(
+            MetricDefinitionViewSet,
+            "get",
+            "collection",
+            {"periods": "12"},
+            admin(),
+            pk=str(definition.id),
+        )
+
+        assert response.status_code == 200, response.data
+        assert len(response.data["periods"]) == 13
+        assert len(response.data["rows"]) == 1
+
+    def test_lists_carry_the_standing(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        user = admin()
+
+        metrics = call(MetricInstanceViewSet, "get", "list", {}, user)
+        definitions = call(MetricDefinitionViewSet, "get", "list", {}, user)
+
+        row = next(r for r in metrics.data["results"] if r["id"] == str(instance.id))
+        assert row["collection"]["frequency"] == "monthly"
+        row = next(
+            r for r in definitions.data["results"] if r["id"] == str(definition.id)
+        )
+        assert row["collection"]["metrics"] == 1
+
+
+class TestOrdering:
+    def test_metrics_sort_by_standing_late_first(self, frozen_now):
+        parent, definition = group()
+        recorded = deployed(parent, definition, "Spain")
+        after_due = deployed(parent, definition, "France")
+        late = deployed(parent, definition, "Germany")
+        lenient = deployed(parent, definition, "Nordics", collection_grace_days=30)
+        draft = deployed(
+            parent, definition, "Italy", status=MetricInstance.Status.DRAFT
+        )
+        typed(recorded, 10, 1, at(2026, 11, 3))
+        typed(after_due, 10, 1, at(2026, 11, 9))
+        user = admin()
+
+        def order(direction):
+            response = call(
+                MetricInstanceViewSet,
+                "get",
+                "list",
+                {
+                    "ordering": f"{direction}collection",
+                    "metric_definition": str(definition.id),
+                },
+                user,
+            )
+            assert response.status_code == 200, response.data
+            return [row["id"] for row in response.data["results"]]
+
+        expected = [str(i.id) for i in (late, lenient, after_due, recorded, draft)]
+        assert order("") == expected
+        assert order("-") == expected[::-1]
+        # The order is the one the column shows.
+        states = [
+            (collecting_now(i, i.samples.all(), NOW) or {}).get("state")
+            for i in (late, lenient, after_due, recorded, draft)
+        ]
+        assert states == ["late", "due", "recorded_late", "recorded", None]
+
+    def test_definitions_sort_by_how_many_metrics_are_late(self, frozen_now):
+        parent, two_late = group()
+        _, one_late = group()
+        _, none_late = group()
+        deployed(parent, two_late, "Spain")
+        deployed(parent, two_late, "France")
+        deployed(parent, one_late, "Spain")
+        done = deployed(parent, none_late, "Spain")
+        typed(done, 10, 1, at(2026, 11, 3))
+        ids = [str(d.id) for d in (two_late, one_late, none_late)]
+
+        response = call(
+            MetricDefinitionViewSet, "get", "list", {"ordering": "collection"}, admin()
+        )
+
+        assert response.status_code == 200, response.data
+        listed = [r["id"] for r in response.data["results"] if r["id"] in ids]
+        assert listed == ids
+
+    def test_a_reader_s_order_counts_only_what_they_can_read(self, frozen_now):
+        parent, mine_late = group()
+        _, theirs_late = group()
+        mine = deployed(parent, mine_late, "Spain")
+        deployed(parent, theirs_late, "France")
+        deployed(parent, theirs_late, "Germany")
+        reader = member(mine.folder, VIEW)
+        for definition in (mine_late, theirs_late):
+            definition.folder = mine.folder
+            definition.save()
+
+        response = call(
+            MetricDefinitionViewSet, "get", "list", {"ordering": "collection"}, reader
+        )
+
+        assert response.status_code == 200, response.data
+        ids = [str(mine_late.id), str(theirs_late.id)]
+        listed = [r["id"] for r in response.data["results"] if r["id"] in ids]
+        # Two late metrics the reader cannot see do not outrank their one.
+        assert listed == ids
+
+
+class TestFiltering:
+    def listed(self, viewset, params, user, among):
+        response = call(viewset, "get", "list", params, user)
+        assert response.status_code == 200, response.data
+        ids = {str(obj.id) for obj in among}
+        return {row["id"] for row in response.data["results"]} & ids
+
+    def test_metrics_filter_by_standing(self, frozen_now):
+        parent, definition = group()
+        recorded = deployed(parent, definition, "Spain")
+        after_due = deployed(parent, definition, "France")
+        late = deployed(parent, definition, "Germany")
+        draft = deployed(
+            parent, definition, "Italy", status=MetricInstance.Status.DRAFT
+        )
+        typed(recorded, 10, 1, at(2026, 11, 3))
+        typed(after_due, 10, 1, at(2026, 11, 9))
+        everything = (recorded, after_due, late, draft)
+        user = admin()
+
+        def having(*standings):
+            return self.listed(
+                MetricInstanceViewSet, {"collection": list(standings)}, user, everything
+            )
+
+        assert having("late") == {str(late.id)}
+        assert having("recorded") == {str(recorded.id)}
+        # Several standings are any of them.
+        assert having("late", "recorded_late") == {str(late.id), str(after_due.id)}
+        assert having() == {str(i.id) for i in everything}
+
+    def test_an_unknown_standing_is_refused(self, frozen_now):
+        response = call(
+            MetricInstanceViewSet, "get", "list", {"collection": "overdue"}, admin()
+        )
+
+        assert response.status_code == 400
+
+    def test_definitions_filter_by_their_metrics_standing(self, frozen_now):
+        parent, with_late = group()
+        _, all_recorded = group()
+        _, unmeasured = group()
+        deployed(parent, with_late, "Spain")
+        done = deployed(parent, all_recorded, "Spain")
+        typed(done, 10, 1, at(2026, 11, 3))
+        everything = (with_late, all_recorded, unmeasured)
+        user = admin()
+
+        late = self.listed(
+            MetricDefinitionViewSet, {"collection": "late"}, user, everything
+        )
+        recorded = self.listed(
+            MetricDefinitionViewSet, {"collection": "recorded"}, user, everything
+        )
+
+        assert late == {str(with_late.id)}
+        assert recorded == {str(all_recorded.id)}
+
+    def test_a_reader_s_filter_reads_only_their_metrics(self, frozen_now):
+        parent, definition = group()
+        mine = deployed(parent, definition, "Spain")
+        deployed(parent, definition, "France")
+        typed(mine, 10, 1, at(2026, 11, 3))
+        reader = member(mine.folder, VIEW)
+        definition.folder = mine.folder
+        definition.save()
+
+        # The late metric is in a domain the reader cannot read.
+        late = self.listed(
+            MetricDefinitionViewSet, {"collection": "late"}, reader, (definition,)
+        )
+        recorded = self.listed(
+            MetricDefinitionViewSet, {"collection": "recorded"}, reader, (definition,)
+        )
+
+        assert late == set()
+        assert recorded == {str(definition.id)}
+
+    def test_relation_filters_on_definitions_still_take_several_values(self):
+        from metrology.views import MetricDefinitionFilter
+
+        assert (
+            type(MetricDefinitionFilter.base_filters["folder"]).__name__
+            == "ModelMultipleChoiceFilter"
+        )
+
+    def test_the_standing_choices(self):
+        response = call(MetricInstanceViewSet, "get", "collection", {}, admin())
+
+        assert list(response.data) == ["late", "due", "recorded_late", "recorded"]

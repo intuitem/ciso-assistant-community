@@ -1,8 +1,10 @@
 import uuid
+from datetime import UTC, date, datetime
 
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Prefetch
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 import django_filters as df
@@ -67,27 +69,67 @@ def _user_can_read_target(user, content_type, object_id):
         return False
 
 
+class StandingFilter(df.MultipleChoiceFilter):
+    """Where metrics stand for the period being collected: late, due,
+    recorded late or recorded. Several values are any of them."""
+
+    def __init__(self, *args, **kwargs):
+        from metrology.collection import STANDINGS
+
+        kwargs.setdefault("choices", STANDINGS)
+        super().__init__(*args, **kwargs)
+
+
+METRIC_DEFINITION_FILTER_FIELDS = [
+    "folder",
+    "category",
+    "unit",
+    "library",
+    "provider",
+    "filtering_labels",
+]
+
+
+class MetricDefinitionFilter(GenericFilterSet):
+    # Definitions with at least one readable metric in that standing.
+    collection = StandingFilter(method="filter_collection")
+
+    # The base Meta carries the multi-value filters for relations.
+    class Meta(GenericFilterSet.Meta):
+        model = MetricDefinition
+        fields = METRIC_DEFINITION_FILTER_FIELDS
+
+    def filter_collection(self, queryset, name, value):
+        from metrology.collection import measured_with_standing
+
+        if not value:
+            return queryset
+        return measured_with_standing(queryset, value, self.request.user)
+
+
 class MetricDefinitionViewSet(BaseModelViewSet):
     model = MetricDefinition
     serializers_module = "metrology.serializers"
-    filterset_fields = [
-        "folder",
-        "category",
-        "unit",
-        "library",
-        "provider",
-        "filtering_labels",
-    ]
+    filterset_class = MetricDefinitionFilter
+    filterset_fields = METRIC_DEFINITION_FILTER_FIELDS
     search_fields = ["name", "description", "ref_id", "provider"]
+    # The Tracking column sorts by how many of the definition's metrics are
+    # late, most first.
+    ordering_remap = {"collection": "collection_rank"}
 
     def get_queryset(self):
+        from metrology.collection import late_first, ordered_by
+
         # folder, library and unit are each rendered by FieldsRelatedField.
-        return (
+        queryset = (
             super()
             .get_queryset()
             .select_related("folder", "library", "unit")
             .prefetch_related("filtering_labels")
         )
+        if ordered_by(getattr(self, "request", None)):
+            queryset = queryset.annotate(collection_rank=late_first(self.request.user))
+        return queryset
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get readable models", url_path="readable-models")
@@ -316,6 +358,29 @@ class MetricDefinitionViewSet(BaseModelViewSet):
             )
         return Response({"into": str(target.id), "moved": moved})
 
+    @action(detail=True, methods=["get"], url_path="collection")
+    def collection(self, request, pk=None):
+        """Who recorded what, period by period: this definition's metrics in
+        the domains the user can read, the value each period holds, whether
+        it came in time and whether it jumped, and the domains under the
+        definition that do not measure it yet. `frequency` picks the periods
+        (the definition's default otherwise), `periods` how many closed ones
+        (6, at most 24)."""
+        from metrology.collection import PERIODS, collection
+
+        try:
+            periods = int(request.query_params.get("periods") or PERIODS)
+        except ValueError:
+            periods = PERIODS
+        return Response(
+            collection(
+                self.get_object(),
+                request.user,
+                frequency=request.query_params.get("frequency"),
+                periods=periods,
+            )
+        )
+
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get default collection frequency choices")
     def default_collection_frequency(self, request):
@@ -371,6 +436,12 @@ METRIC_INSTANCE_FILTER_FIELDS = [
 
 class MetricInstanceFilter(GenericFilterSet):
     collection_frequency = FrequencyFilter()
+    collection = StandingFilter(method="filter_collection")
+
+    def filter_collection(self, queryset, name, value):
+        from metrology.collection import with_standing
+
+        return with_standing(queryset, value) if value else queryset
 
     class Meta:
         model = MetricInstance
@@ -383,6 +454,9 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
     filterset_class = MetricInstanceFilter
     filterset_fields = METRIC_INSTANCE_FILTER_FIELDS
     search_fields = ["name", "description", "ref_id"]
+    # The Tracking column sorts by standing: late first, then due, recorded
+    # late, recorded, and the metrics that owe nothing.
+    ordering_remap = {"collection": "collection_rank"}
 
     export_config = {
         "fields": {
@@ -462,21 +536,23 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
     }
 
     def get_queryset(self):
+        from metrology.collection import ordered_by, standing_rank
+
+        queryset = super().get_queryset()
+        if ordered_by(getattr(self, "request", None)):
+            queryset = queryset.annotate(collection_rank=standing_rank())
         # `samples` is prefetched so get_latest_sample() reads the cache instead of
         # querying per row. It pulls every sample for the page's instances, which
         # is the right trade at current volumes; if sample counts per instance grow
         # large, swap it for a latest-sample Subquery annotation.
-        return (
-            super()
-            .get_queryset()
-            .select_related("folder", "metric_definition__unit", "evidences")
-            .prefetch_related(
-                "owner",
-                "organisation_objectives",
-                "applied_controls",
-                "filtering_labels",
-                "samples",
-            )
+        return queryset.select_related(
+            "folder", "metric_definition__unit", "evidences"
+        ).prefetch_related(
+            "owner",
+            "organisation_objectives",
+            "applied_controls",
+            "filtering_labels",
+            "samples",
         )
 
     @action(detail=False, methods=["get"], url_path="input-candidates")
@@ -782,6 +858,38 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
     @action(detail=False, name="Get status choices")
     def status(self, request):
         return Response(dict(MetricInstance.Status.choices))
+
+    @action(detail=True, methods=["get"], url_path="usual-range")
+    def usual_range(self, request, pk=None):
+        """The range this metric's value usually falls in for the period
+        holding the day `period` (YYYY-MM-DD, today by default), from its
+        own values before it. `range` is null when there are fewer than five,
+        and for metrics whose values answer for no period. A value outside
+        it is accepted: it is only worth a second look."""
+        from metrology.usual import usual_range_at
+
+        asked = request.query_params.get("period")
+        moment = timezone.now()
+        if asked:
+            try:
+                day = date.fromisoformat(asked)
+                # The periods before it have to exist too.
+                moment = datetime(max(day.year, 1970), day.month, day.day, tzinfo=UTC)
+            except ValueError:
+                return Response(
+                    {"period": ["Expected a day, YYYY-MM-DD"]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        return Response({"range": usual_range_at(self.get_object(), moment)})
+
+    @method_decorator(cache_page(60 * LONG_CACHE_TTL))
+    @action(detail=False, name="Get collection standing choices")
+    def collection(self, request):
+        """The standings the `collection` filter of metrics and definitions
+        accepts."""
+        from metrology.collection import STANDINGS
+
+        return Response(dict(STANDINGS))
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get collection frequency choices")

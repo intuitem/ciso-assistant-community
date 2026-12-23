@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
+	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import DetailView from '#lib/components/DetailView/DetailView.svelte';
 	import MetricSampleChart from '#lib/components/Chart/MetricSampleChart.svelte';
 	import { m } from '#paraglide/messages.js';
@@ -174,6 +175,7 @@
 <DetailView
 	{data}
 	{form}
+	exclude={['collection']}
 	disableCreate={Boolean(metricInstance?.is_derived)}
 	disableEdit={Boolean(metricInstance?.is_derived)}
 	disableDelete={Boolean(metricInstance?.is_derived)}
@@ -236,6 +238,7 @@
 				<RecordValueStrip
 					{metricInstance}
 					{samples}
+					initialPeriodDay={page.url.searchParams.get('period')}
 					onSaved={async () => {
 						refreshSampleTables();
 						await invalidate('metric-instance:samples');
@@ -245,7 +248,22 @@
 			{/if}
 			<!-- Current Value -->
 			<div class="card p-4 bg-surface-50-950 shadow-sm">
-				<h3 class="text-lg font-semibold mb-3">{m.currentValue()}</h3>
+				<div class="flex flex-wrap items-baseline justify-between gap-x-4 mb-3">
+					<h3 class="text-lg font-semibold">{m.currentValue()}</h3>
+					{#if metricDefinition?.id}
+						<Anchor
+							breadcrumbAction="push"
+							href="/metric-definitions/{metricDefinition.id}?tab=tracking"
+							label={metricDefinition.str ?? metricDefinition.name}
+							aria-label={m.trackAcrossDomains()}
+							class="text-sm font-semibold text-primary-700 dark:text-primary-300 hover:underline"
+							data-testid="track-across-domains"
+						>
+							<i class="fa-solid fa-table-cells mr-1" aria-hidden="true"
+							></i>{m.trackAcrossDomains()}
+						</Anchor>
+					{/if}
+				</div>
 				<!-- Dimmed while the worker recomputes: the number is about to change. -->
 				<div
 					class="text-3xl font-bold text-primary-600 transition-opacity {refreshState ===

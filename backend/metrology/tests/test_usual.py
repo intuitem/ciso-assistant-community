@@ -1,0 +1,145 @@
+"""The range a metric's next value usually falls in, from its own history."""
+
+import pytest
+
+from metrology.usual import jump, usual_range
+from metrology.views import MetricInstanceViewSet
+
+from .test_collection import VIEW, deployed, group, typed
+from .test_compose import admin, member
+from .test_metric_formulas import at
+from .test_one_step_creation import call, unit
+
+
+def flagged(values, unit, value):
+    found = jump(value, usual_range(values, unit))
+    return found and found["direction"]
+
+
+class TestRule:
+    @pytest.mark.parametrize(
+        "values,unit,value,expected",
+        [
+            # Ordinary for a small count, whatever the percentage.
+            ([4, 5, 3, 4, 3, 3], "count", 5, None),
+            ([4, 5, 3, 4, 3, 3], "count", 40, "up"),
+            # A steady high percentage: 20 points is a lot.
+            ([88, 89, 90, 89, 90, 90], "percentage", 70, "down"),
+            ([88, 89, 90, 89, 90, 90], "percentage", 92, None),
+            # From zero, where a relative change says nothing.
+            ([0, 0, 0, 0, 0, 0], "count", 2, None),
+            ([0, 0, 0, 0, 0, 0], "count", 17, "up"),
+            # The same move, for a metric used to it and one that is not.
+            ([20, 32, 15, 28, 18, 30], "days", 45, None),
+            ([20, 21, 20, 21, 20, 21], "days", 45, "up"),
+        ],
+    )
+    def test_a_value_is_judged_by_how_the_metric_moves(
+        self, values, unit, value, expected
+    ):
+        assert flagged(values, unit, value) == expected
+
+    def test_too_few_values_say_nothing(self):
+        assert usual_range([90, 90, 90, 90], "percentage") is None
+        assert usual_range([90, None, 90, 90, None, 90], "percentage") is None
+        assert usual_range([90, 90, 90, 90, 90], "percentage") is not None
+
+    def test_one_odd_value_does_not_make_the_next_one_odd(self):
+        assert flagged([90, 91, 90, 91, 90, 9], "percentage", 91) is None
+
+    def test_a_steady_trend_is_not_odd(self):
+        assert flagged([79, 79, 82, 82, 86, 87, 88, 90], "percentage", 93) is None
+
+    def test_a_lasting_change_is_flagged_once(self):
+        before = [90, 91, 90, 92, 91, 91]
+        assert flagged(before, "percentage", 58) == "down"
+        assert flagged([*before, 58], "percentage", 59) is None
+
+    def test_the_range_stays_within_what_the_metric_can_be(self):
+        assert usual_range([99, 100, 99, 100, 99], "percentage") == {
+            "low": 95,
+            "high": 100,
+        }
+        assert usual_range([1, 0, 1, 1, 0], "count")["low"] == 0
+        # One that goes below zero, or over 100, keeps its room.
+        assert usual_range([-1, 0, 1, 0, -1], "count")["low"] < 0
+        assert usual_range([99, 101, 99, 101, 99], "percentage")["high"] > 100
+
+    def test_a_value_equal_to_the_bound_shown_is_within_it(self):
+        values = [14, 12, 13, 11, 10, 9]
+        # 0.9 to 19.1, shown without decimals.
+        usual = usual_range(values, "count", 0)
+        assert usual == {"low": 0, "high": 20}
+        assert jump(20, usual) is None
+        assert jump(21, usual)["direction"] == "up"
+        assert usual_range([88.2, 88.9, 89.5, 90.1, 90.8], "percentage", 1) == {
+            "low": 86.1,
+            "high": 94.8,
+        }
+
+    def test_a_metric_measured_in_thousandths_keeps_its_digits(self):
+        usual = usual_range([0.003, 0.004, 0.003, 0.004, 0.003], "seconds")
+        assert jump(0.05, usual)["direction"] == "up"
+        assert jump(0.0045, usual) is None
+
+    def test_what_is_not_a_number_is_never_flagged(self):
+        usual = usual_range([1, 1, 1, 1, 1], "count")
+        assert jump(None, usual) is None
+        assert jump(float("nan"), usual) is None
+
+
+@pytest.mark.django_db
+class TestEndpoint:
+    def metric(self, **extra):
+        parent, definition = group()
+        definition.unit = unit("percentage")
+        definition.save()
+        instance = deployed(parent, definition, "Spain", **extra)
+        for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+            typed(instance, month, value, at(2026, month + 1, 2))
+        return instance
+
+    def ask(self, instance, period, user=None):
+        return call(
+            MetricInstanceViewSet,
+            "get",
+            "usual_range",
+            {"period": period} if period else {},
+            user or admin(),
+            pk=str(instance.id),
+        )
+
+    def test_the_range_reads_the_periods_before_the_one_asked(self):
+        instance = self.metric()
+        # Its own value, and a later one, have no say.
+        typed(instance, 10, 10, at(2026, 11, 2))
+
+        response = self.ask(instance, "2026-10-17")
+
+        assert response.status_code == 200, response.data
+        assert response.data == {"range": {"low": 87, "high": 95}}
+        assert self.ask(instance, "2026-06-01").data == {"range": None}
+
+    def test_none_for_a_metric_without_periods(self):
+        instance = self.metric()
+        instance.collection_frequency = None
+        instance.save()
+
+        assert self.ask(instance, "2026-10-17").data == {"range": None}
+
+    def test_a_malformed_day_is_refused(self):
+        instance = self.metric()
+
+        assert self.ask(instance, "october").status_code == 400
+        assert self.ask(instance, "0001-01-01").data == {"range": None}
+        assert self.ask(instance, None).status_code == 200
+
+    def test_a_metric_the_user_cannot_read_is_not_found(self):
+        instance = self.metric()
+        other = self.metric()
+
+        assert self.ask(instance, "2026-10-17", member(instance.folder, VIEW)).data
+        assert (
+            self.ask(instance, "2026-10-17", member(other.folder, VIEW)).status_code
+            == 404
+        )
