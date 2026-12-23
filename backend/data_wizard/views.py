@@ -4276,7 +4276,148 @@ class DataTransferRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         return data, None
 
 
+class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
+    """Links the existing objects a sheet names to the processing.
+
+    Only objects the user can view are candidates. Nothing is created and nothing
+    is unlinked. A name that cannot be resolved fails its row without stopping the
+    file, whatever the conflict mode: the rest of the workbook does not depend on it.
+    """
+
+    SERIALIZER_CLASS = ProcessingWriteSerializer
+    LINK_FIELD: ClassVar[str]
+    LINK_LABEL: ClassVar[str]
+
+    def prepare_create(
+        self, record: dict, context: None
+    ) -> tuple[dict, Optional[Error]]:
+        raise NotImplementedError("Rows are linked together by process_records")
+
+    @cached_property
+    def _candidates(self) -> dict[str, list[tuple[UUID, str, UUID]]]:
+        """(id, name, folder id) of the objects the user can view, by folded name."""
+        model = Processing._meta.get_field(self.LINK_FIELD).related_model
+        index = defaultdict(list)
+        for pk, name, folder_id in model.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(self.request.user, model)
+        ).values_list("id", "name", "folder_id"):
+            index[name.strip().casefold()].append((pk, name.strip(), folder_id))
+        return dict(index)
+
+    def _resolve_link(
+        self,
+        record: dict,
+        linked: set[UUID],
+        claimed: set[UUID],
+        distances: dict[UUID, int],
+    ) -> tuple[Optional[UUID], Optional[Error]]:
+        """The object a row names, or None when earlier rows claimed every match.
+
+        An exact name wins over another casing, then an object already linked, then
+        the nearest folder going up from the processing's; a tie there is not guessed.
+        """
+        name = str(unescape_excel_formula(record.get("name", ""))).strip()
+        if not name:
+            return None, Error(record=record, error="Name field is mandatory")
+
+        found = self._candidates.get(name.casefold(), [])
+        found = [c for c in found if c[1] == name] or found
+        if not found:
+            return None, Error(
+                record=record, error=f"Unknown {self.LINK_LABEL} '{name}'"
+            )
+        ids = {pk: folder_id for pk, _, folder_id in found if pk not in claimed}
+        if not ids:
+            return None, None
+        if already := linked & ids.keys():
+            return already.pop(), None
+
+        nearest = min(distances.get(f, len(distances)) for f in ids.values())
+        ids = {
+            pk for pk, f in ids.items() if distances.get(f, len(distances)) == nearest
+        }
+        if len(ids) > 1:
+            return None, Error(
+                record=record,
+                error=f"Several objects match {self.LINK_LABEL} '{name}'",
+            )
+        return ids.pop(), None
+
+    def _refusal(self, processing: Processing) -> Optional[str]:
+        """Why *processing* cannot hold these links, or None."""
+        return None
+
+    def process_records(self, records: list[dict]) -> Result:
+        results = Result()
+        rows_by_processing: dict[Processing, list[dict]] = defaultdict(list)
+        for record in records:
+            processing, error = self._resolve_processing(record)
+            if error is not None:
+                results.add_error(error)
+            else:
+                rows_by_processing[processing].append(record)
+
+        for processing, rows in rows_by_processing.items():
+            if refusal := self._refusal(processing):
+                for record in rows:
+                    results.add_error(Error(record=record, error=refusal))
+                continue
+
+            linked = set(
+                getattr(processing, self.LINK_FIELD).values_list("id", flat=True)
+            )
+            distances = {
+                folder.id: distance
+                for distance, folder in enumerate(
+                    processing.folder.get_parent_folders(include_self=True)
+                )
+            }
+            claimed: set[UUID] = set()
+            new_links: dict[UUID, dict] = {}
+            for record in rows:
+                pk, error = self._resolve_link(record, linked, claimed, distances)
+                if error is not None:
+                    results.add_error(error)
+                    continue
+                if pk is None or pk in linked:
+                    results.add_skipped()
+                else:
+                    new_links[pk] = record
+                if pk is not None:
+                    claimed.add(pk)
+            if not new_links:
+                continue
+
+            error = self._write_record(
+                {self.LINK_FIELD: [*linked, *new_links]}, instance=processing
+            )
+            for record in new_links.values():
+                if error:
+                    results.add_error(Error(record=record, error=error))
+                else:
+                    results.add_created()
+        return results
+
+
+class ProcessingControllerLinkConsumer(ProcessingLinkConsumer):
+    LINK_FIELD = "controllers"
+    LINK_LABEL = "controller"
+
+    def _refusal(self, processing: Processing) -> Optional[str]:
+        # The serializer empties the field for this role
+        if processing.role == "privacy_controller":
+            return "Only joint controllers and processors have linked controllers"
+        return None
+
+
+class ProcessingSecurityMeasureLinkConsumer(ProcessingLinkConsumer):
+    LINK_FIELD = "associated_controls"
+    LINK_LABEL = "applied control"
+
+
 PROCESSING_CHILD_SHEETS = {
+    "controllers": ("controllers", ProcessingControllerLinkConsumer),
+    "security measures": ("security_measures", ProcessingSecurityMeasureLinkConsumer),
     "purposes": ("purposes", PurposeRecordConsumer),
     "personal data": ("personal_data", PersonalDataRecordConsumer),
     "data subjects": ("data_subjects", DataSubjectRecordConsumer),

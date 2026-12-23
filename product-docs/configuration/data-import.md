@@ -702,9 +702,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
 
 {% file src="../.gitbook/assets/sample_processing_workbook.xlsx" %}
 
-The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors** and **Transfers**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
-
-An export also carries a **Controllers** sheet (each client's name, country and contacts) and a **Security measures** sheet (the processing's applied controls). Both are there to be read, and the import ignores them.
+The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors**, **Transfers**, **Controllers** and **Security measures**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
 
 Every choice column accepts either the raw key (e.g. `privacy_contract`) or its English label (e.g. `Performance of a Contract`), case-insensitively.
 
@@ -756,8 +754,17 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * guarantees
 * documentation\_link - URL
 
+#### Controllers sheet
+
+* name\* - name of an existing third-party entity, linked to a joint controller or processor processing; `country` and `contacts` are there to be read and are not imported
+
+#### Security measures sheet
+
+* name\* - name of an existing applied control; the other columns are there to be read and are not imported
+
 #### Special considerations
 
+* The **Controllers** and **Security measures** sheets link objects that already exist and that you can view; they never create one or remove a link. When several objects share the name, the one in the processing's domain is used, then the one in the closest parent domain. A name that matches nothing, or several objects equally, is listed in the import report, and the rest of the workbook is still imported.
 * Sub-objects are attached to the processing described on the **Processing** sheet. A `processing` column (name, ref\_id or UUID) on a sub-object row overrides this when present.
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.

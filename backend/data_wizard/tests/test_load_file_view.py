@@ -872,6 +872,180 @@ class TestProcessingMultiSheetEndpoint:
         )
 
 
+@pytest.mark.django_db
+class TestProcessingWorkbookLinks:
+    """The Controllers and Security measures sheets, with real permissions."""
+
+    @pytest.fixture
+    def domains(self, app_ready):
+        def domain(name, parent):
+            return Folder.objects.create(
+                name=name,
+                parent_folder=parent,
+                content_type=Folder.ContentType.DOMAIN,
+                create_iam_groups=True,
+            )
+
+        source = domain("Source", app_ready)
+        target = domain("Target", app_ready)
+        hidden = domain("Hidden", app_ready)
+        for folder in (source, target, hidden):
+            Folder.create_default_ug_and_ra(folder)
+        return source, target, hidden
+
+    @pytest.fixture
+    def analyst_client(self, domains):
+        from iam.models import UserGroup
+        from knox.models import AuthToken
+
+        user = User.objects.create_user("links@datawizard.test")
+        for folder in domains[:2]:
+            UserGroup.objects.get(name="BI-UG-ANA", folder=folder).user_set.add(user)
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=user)[1]}"
+        )
+        return client
+
+    @staticmethod
+    def _import(client, folder, mode="stop", **sheets):
+        titles = {"controllers": "Controllers", "measures": "Security measures"}
+        row = {"name": "Hosting", "ref_id": "PRC-L", "role": "Data Processor"}
+        workbook = {"Processing": [row | sheets.pop("processing", {})]}
+        for key, names in sheets.items():
+            workbook[titles[key]] = [{"name": name} for name in names]
+        workbook["Purposes"] = [{"name": "P1", "legal_basis": "privacy_consent"}]
+        resp = _post(
+            client,
+            make_excel_file(workbook).read(),
+            "a.xlsx",
+            "Processing",
+            folder.id,
+            HTTP_X_ON_CONFLICT=mode,
+        )
+        assert resp.status_code == 200
+        return resp.json()["results"]
+
+    def test_export_reimported_into_another_domain_keeps_links(
+        self, analyst_client, domains
+    ):
+        source, target, _ = domains
+        processing = Processing.objects.create(
+            name="Hosting", ref_id="PRC-L", folder=source, role="privacy_data_processor"
+        )
+        clients = [
+            Entity.objects.create(name=name, folder=source)
+            for name in ("Client A, Inc.", "=Client B")
+        ]
+        control = AppliedControl.objects.create(name="Encryption", folder=source)
+        processing.controllers.set(clients)
+        processing.associated_controls.set([control])
+
+        export = analyst_client.get(
+            f"/api/privacy/processings/{processing.id}/export-xlsx/"
+        )
+        workbook = openpyxl.load_workbook(io.BytesIO(export.getvalue()))
+        header = [cell.value for cell in workbook["Processing"][1]]
+        workbook["Processing"].cell(2, header.index("domain") + 1).value = "Target"
+        moved = io.BytesIO()
+        workbook.save(moved)
+
+        resp = _post(
+            analyst_client, moved.getvalue(), "a.xlsx", "Processing", target.id
+        )
+        results = resp.json()["results"]
+        assert results["controllers"]["created"] == 2
+        assert results["security_measures"]["created"] == 1
+        recreated = Processing.objects.get(ref_id="PRC-L", folder=target)
+        assert set(recreated.controllers.all()) == set(clients)
+        assert list(recreated.associated_controls.all()) == [control]
+
+    def test_names_not_resolved_are_reported_and_do_not_stop_the_file(
+        self, analyst_client, domains
+    ):
+        _, target, hidden = domains
+        Entity.objects.create(name="Hidden client", folder=hidden)
+        AppliedControl.objects.create(name="Hidden control", folder=hidden)
+        known = AppliedControl.objects.create(name="Known", folder=target)
+
+        results = self._import(
+            analyst_client,
+            target,
+            controllers=["Hidden client", "No such client"],
+            measures=["Hidden control", "Known", "No such control"],
+        )
+        # A hidden object and a missing one read the same
+        assert [e["error"] for e in results["controllers"]["errors"]] == [
+            "Unknown controller 'Hidden client'",
+            "Unknown controller 'No such client'",
+        ]
+        assert [e["error"] for e in results["security_measures"]["errors"]] == [
+            "Unknown applied control 'Hidden control'",
+            "Unknown applied control 'No such control'",
+        ]
+        assert results["security_measures"]["created"] == 1
+        assert results["purposes"]["created"] == 1
+        processing = Processing.objects.get(ref_id="PRC-L")
+        assert not processing.controllers.exists()
+        assert list(processing.associated_controls.all()) == [known]
+
+    def test_same_name_prefers_the_nearest_domain(self, analyst_client, domains):
+        source, target, hidden = domains
+        AppliedControl.objects.create(name="MFA", folder=hidden)
+        elsewhere = AppliedControl.objects.create(name="MFA", folder=source)
+        near = AppliedControl.objects.create(name="MFA", folder=target)
+        for ref_id in ("B-1", "B-2"):
+            AppliedControl.objects.create(name="Backup", ref_id=ref_id, folder=target)
+
+        results = self._import(analyst_client, target, measures=["mfa", "Backup"])
+        processing = Processing.objects.get(ref_id="PRC-L")
+        assert list(processing.associated_controls.all()) == [near]
+        assert [e["error"] for e in results["security_measures"]["errors"]] == [
+            "Several objects match applied control 'Backup'"
+        ]
+
+        # Two rows of one name stand for two objects
+        results = self._import(
+            analyst_client, target, "skip", measures=["MFA", "MFA", "MFA"]
+        )
+        assert results["security_measures"]["created"] == 1
+        assert results["security_measures"]["skipped"] == 2
+        assert set(processing.associated_controls.all()) == {near, elsewhere}
+
+    @pytest.mark.parametrize("mode", ["skip", "update"])
+    def test_reimport_adds_links_and_removes_none(self, analyst_client, domains, mode):
+        _, target, hidden = domains
+        first = Entity.objects.create(name="First", folder=target)
+        second = Entity.objects.create(name="Second", folder=target)
+        unseen = Entity.objects.create(name="Unseen", folder=hidden)
+        processing = Processing.objects.create(
+            name="Hosting", ref_id="PRC-L", folder=target, role="privacy_data_processor"
+        )
+        processing.controllers.set([first, unseen])
+
+        results = self._import(
+            analyst_client, target, mode, controllers=["First", "Second"]
+        )
+        assert results["controllers"]["created"] == 1
+        assert results["controllers"]["skipped"] == 1
+        assert set(processing.controllers.all()) == {first, second, unseen}
+
+    def test_controllers_of_a_controller_processing_are_reported(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        Entity.objects.create(name="Client", folder=target)
+        results = self._import(
+            analyst_client,
+            target,
+            processing={"role": "Controller"},
+            controllers=["Client"],
+        )
+        assert results["controllers"]["created"] == 0
+        assert results["controllers"]["failed"] == 1
+        assert not Processing.objects.get(ref_id="PRC-L").controllers.exists()
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Field-contract tests — prove each supported field round-trips correctly
 # through a real file upload, not just a unit-layer consumer call.
