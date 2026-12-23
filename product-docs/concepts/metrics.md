@@ -116,7 +116,7 @@ Parameters:
 The **Tracking** tab of a metric definition shows who recorded what: one row per domain, one column per period. Open it from the definition, from the **Tracking** column of the metric lists, from **Track across domains** on a metric, or from the table icon of a dashboard widget.
 
 * **Late** says a period's value was not recorded before its grace ended. A value entered afterwards stays marked as recorded late. It is not the same as **Stale**, which describes the metric: a period left empty stays late even once a newer value is recorded, and the metric is no longer stale. Late is worked out from the metric's current frequency and grace, so changing them also changes how past periods read.
-* **Outside the usual range** marks a value that moves much more than this metric usually does from one period to the next. It needs at least five earlier values. The same check runs while a value is typed: it is a hint, and the value can still be saved.
+* **Outside the usual range** marks a value that moves much more than this metric usually does from one period to the next. It needs at least five earlier values, and is checked at the metric's own frequency. The same check runs while a value is typed: it is a hint, and the value can still be saved.
 * Domains under the definition's own that do not measure it yet are listed as **Not deployed**.
 
 Only the domains and metrics you can read are shown. If you can read a metric but not its recorded values, you see that a value was recorded, and whether it came in time when one was expected, but not the value itself. Metrics collected hourly or every 15 minutes, and computed metrics, are never late.

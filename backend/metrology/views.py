@@ -884,10 +884,8 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         instance = self.get_object()
-        readable = set(
-            RoleAssignment.get_allowed_folder_ids(
-                request.user, ("view", CustomMetricSample)
-            )
+        readable = RoleAssignment.get_allowed_folder_ids(
+            request.user, ("view", CustomMetricSample)
         )
         return Response({"range": usual_range_at(instance, moment, readable)})
 

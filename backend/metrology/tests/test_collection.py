@@ -358,6 +358,35 @@ class TestCollectionMatrix:
         full = collection(definition, member(parent, VIEW), now=NOW)
         assert row_of(full, instance)["cells"][5]["jump"] is not None
 
+    def test_a_value_of_the_next_period_does_not_take_the_place_of_this_one(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        typed(instance, 11, 80, at(2026, 11, 5))
+        # Recorded by someone else while the table is being read.
+        typed(instance, 12, 10, at(2026, 12, 1))
+
+        result = collection(definition, admin(), now=NOW)
+
+        assert row_of(result, instance)["cells"][-1]["raw"] == 80
+
+    @pytest.mark.parametrize("frequency", ["weekly", "hourly", None])
+    def test_a_jump_is_told_only_at_the_metrics_own_frequency(self, frequency):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        for month, value in zip(range(4, 11), (90, 91, 90, 92, 91, 91, 10)):
+            typed(instance, month, value, at(2026, month + 1, 2))
+        own = collection(definition, admin(), frequency="monthly", now=NOW)
+        assert row_of(own, instance)["cells"][-2]["jump"] is not None
+
+        MetricInstance.objects.filter(pk=instance.pk).update(
+            collection_frequency=frequency
+        )
+        other = collection(definition, admin(), frequency="monthly", now=NOW)
+
+        assert row_of(other, instance)["cells"][-2]["raw"] == 10
+        assert row_of(other, instance)["cells"][-2]["jump"] is None
+        assert other["periods"][-2]["jumps"] == 0
+
     def test_an_owner_the_reader_cannot_see_is_not_no_owner(self):
         parent, definition = group()
         owned = deployed(parent, definition, "Spain")
@@ -541,6 +570,37 @@ class TestStanding:
 
         assert collecting_now(late, [], NOW)["state"] == "late"
         assert ranked.get(pk=late.pk).rank == RANKS["late"]
+
+    def test_the_order_does_not_grow_with_the_graces_in_use(self):
+        parent, definition = group()
+
+        def size():
+            ranked = MetricInstance.objects.annotate(rank=standing_rank(NOW))
+            return len(str(ranked.filter(rank=RANKS["late"]).query))
+
+        deployed(parent, definition, "Spain")
+        before = size()
+        for grace in range(1, 20):
+            deployed(parent, definition, f"D{grace}", collection_grace_days=grace)
+
+        assert size() == before
+
+    @pytest.mark.parametrize("grace", [None, 0, 1, 8, 9, 10, 40])
+    @pytest.mark.parametrize("entered_on", [None, 1, 2, 9, 10])
+    def test_the_order_follows_each_metrics_own_grace(self, grace, entered_on):
+        parent, definition = group()
+        metric = deployed(parent, definition, "Spain", collection_grace_days=grace)
+        if entered_on:
+            typed(metric, 10, 80, at(2026, 11, entered_on))
+
+        rank = (
+            MetricInstance.objects.annotate(rank=standing_rank(NOW))
+            .get(pk=metric.pk)
+            .rank
+        )
+
+        standing = collecting_now(metric, metric.samples.all(), NOW)
+        assert rank == RANKS[standing["state"]]
 
     def test_a_metric_that_owes_nothing_ranks_last(self):
         parent, definition = group()

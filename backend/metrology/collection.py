@@ -21,7 +21,8 @@ correction replaces the value and keeps the day it was first entered.
 import datetime
 from collections import Counter
 
-from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q
+from django.db.models import Case, Count, DateTimeField, DurationField, Exists
+from django.db.models import ExpressionWrapper, IntegerField, OuterRef, Q
 from django.db.models import Subquery, Value, When
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -226,15 +227,10 @@ def ordered_by(request, field="collection"):
 def standing_rank(now=None):
     """collecting_now() as a database expression over metric instances: the
     rank of a metric's standing for the period being collected, late first
-    and metrics that owe nothing last. One branch per frequency and grace in
-    use, each with the period's bounds worked out here, so the database only
-    compares dates and looks a sample up."""
+    and metrics that owe nothing last. One branch per frequency, with the
+    period's bounds worked out here and the due date from the metric's own
+    grace: its size does not depend on what other domains configure."""
     now = now or timezone.now()
-    graces = set(
-        MetricInstance.objects.exclude(collection_grace_days__isnull=True)
-        .values_list("collection_grace_days", flat=True)
-        .distinct()
-    )
     owed = Q(status__in=TRACKED_STATUSES) & Q(
         # No formula, a blank one being none as is_derived reads it.
         Exists(
@@ -247,33 +243,52 @@ def standing_rank(now=None):
     for frequency, default in DEFAULT_GRACE_DAYS.items():
         current = period_start(now, frequency)
         start = shift_period(current, frequency, -1)
-        held = (
+        due = ExpressionWrapper(
+            Value(current, output_field=DateTimeField())
+            + ExpressionWrapper(
+                Coalesce(
+                    OuterRef("collection_grace_days"),
+                    Value(default),
+                    output_field=IntegerField(),
+                )
+                * Value(datetime.timedelta(days=1), output_field=DurationField()),
+                output_field=DurationField(),
+            ),
+            output_field=DateTimeField(),
+        )
+        entered_late = Q(created_at__gte=due) & ~Q(
+            source=CustomMetricSample.Source.DERIVED
+        )
+        # Judged on the value shown, the newest, not on any it replaced.
+        shown = (
             CustomMetricSample.objects.filter(metric_instance=OuterRef("pk"))
             .annotate(moment=Coalesce("period_start", "timestamp"))
             .filter(moment__gte=start, moment__lt=current)
-        )
-        options = [(Q(collection_grace_days__isnull=True), default)]
-        options += [(Q(collection_grace_days=grace), grace) for grace in graces]
-        for which, grace in options:
-            due = current + datetime.timedelta(days=grace)
-            these = (
-                owed & Q(collection_frequency=frequency, created_at__lt=current) & which
-            )
-            entered_late = Q(created_at__gte=due) & ~Q(
-                source=CustomMetricSample.Source.DERIVED
-            )
-            # Judged on the value shown, the newest, not on any it replaced.
-            shown = held.annotate(
+            .annotate(
                 rank=Case(
                     When(entered_late, then=Value(RANKS[RECORDED_LATE])),
                     default=Value(RANKS[RECORDED]),
                     output_field=IntegerField(),
                 )
-            ).order_by("-moment", "-timestamp", "-created_at")
-            missing = Value(RANKS[LATE if now >= due else DUE])
-            branches.append(
-                When(these, then=Coalesce(Subquery(shown.values("rank")[:1]), missing))
             )
+            .order_by("-moment", "-timestamp", "-created_at")
+        )
+        # Past due once as many whole days have gone by as the grace gives.
+        elapsed = (now - current).days
+        past_due = Q(collection_grace_days__lte=elapsed)
+        if default <= elapsed:
+            past_due |= Q(collection_grace_days__isnull=True)
+        missing = Case(
+            When(past_due, then=Value(RANKS[LATE])),
+            default=Value(RANKS[DUE]),
+            output_field=IntegerField(),
+        )
+        branches.append(
+            When(
+                owed & Q(collection_frequency=frequency, created_at__lt=current),
+                then=Coalesce(Subquery(shown.values("rank")[:1]), missing),
+            )
+        )
     return Case(*branches, default=Value(NOT_OWED), output_field=IntegerField())
 
 
@@ -337,18 +352,17 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     current = shown[-1]
     collecting = shown[-2]
 
-    # The newest sample of each period of these instances, the leading periods
-    # included, placed by the moment it answers for, in one query. An
-    # automated metric is read for the columns only: it writes far more, and
-    # nobody types a value there to look at twice.
+    # The newest sample of each period of these instances, placed by the
+    # moment it answers for, in one query. The leading periods are read only
+    # for the metrics whose values are compared: those at this frequency.
     by_instance = {i.id: i for i in instances}
     placed = {}
     samples = (
         CustomMetricSample.objects.filter(metric_instance__in=by_instance)
         .annotate(moment=Coalesce("period_start", "timestamp"))
-        .filter(moment__gte=starts[0])
-        .exclude(
-            moment__lt=shown[0], metric_instance__collection_frequency__in=SUB_DAILY
+        .filter(moment__gte=starts[0], moment__lt=shift_period(current, frequency))
+        .filter(
+            Q(moment__gte=shown[0]) | Q(metric_instance__collection_frequency=frequency)
         )
     )
     for sample in newest_per_period(samples, starts):
@@ -378,6 +392,9 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     for instance in instances:
         owes = tracked(instance, frequency)
         grace = instance.grace_days()
+        # What is usual is said of a metric at its own frequency, as when a
+        # value is typed (usual_range_at).
+        compared = quantitative and instance.collection_frequency == frequency
         cells = []
         values = [
             held.raw_value()
@@ -417,7 +434,7 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
                                 values[position : HISTORY + position], unit, decimals
                             ),
                         )
-                        if quantitative
+                        if compared
                         else None
                     ),
                 )

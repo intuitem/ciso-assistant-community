@@ -223,6 +223,22 @@ class TestEndpoint:
         assert self.ask(instance, "2026-10-17", reader).data == {"range": None}
         assert self.ask(instance, "2026-10-17").data["range"] is not None
 
+    def test_a_value_the_reader_can_read_stands_in_for_a_newer_hidden_one(self):
+        instance = self.metric()
+        elsewhere = make_domain("France", instance.folder.parent_folder)
+        for month in range(4, 10):
+            CustomMetricSample.objects.create(
+                metric_instance=instance,
+                folder=elsewhere,
+                timestamp=at(2026, month, 28),
+                value={"result": 10},
+            )
+
+        reader = member(instance.folder, VIEW)
+        assert self.ask(instance, "2026-10-17", reader).data == {
+            "range": {"low": 87, "high": 95}
+        }
+
     def test_a_metric_the_user_cannot_read_is_not_found(self):
         instance = self.metric()
         other = self.metric()
