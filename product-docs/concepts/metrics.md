@@ -119,7 +119,7 @@ The **Tracking** tab of a metric definition shows who recorded what: one row per
 * **Outside the usual range** marks a value that moves much more than this metric usually does from one period to the next. It needs at least five earlier values. The same check runs while a value is typed: it is a hint, and the value can still be saved.
 * Domains under the definition's own that do not measure it yet are listed as **Not deployed**.
 
-Only the domains and metrics you can read are shown. If you can read a metric but not its recorded values, you see whether each value came in time, not the value itself. Metrics collected hourly or every 15 minutes, and computed metrics, are never late.
+Only the domains and metrics you can read are shown. If you can read a metric but not its recorded values, you see that a value was recorded, and whether it came in time when one was expected, but not the value itself. Metrics collected hourly or every 15 minutes, and computed metrics, are never late.
 
 ### Measuring an applied control
 

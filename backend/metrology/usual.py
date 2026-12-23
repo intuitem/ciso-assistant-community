@@ -140,9 +140,10 @@ def newest_per_period(samples, starts):
     ).filter(newest=1)
 
 
-def usual_range_at(instance, moment):
+def usual_range_at(instance, moment, folders):
     """The usual range of ``instance``'s value for the period holding
-    ``moment``, read from the periods before it. None for a level, and for a
+    ``moment``, read from the periods before it whose value is in one of
+    ``folders``, those the reader may see values of. None for a level, and for a
     metric whose values answer for no period."""
     definition = instance.metric_definition
     frequency = instance.collection_frequency
@@ -166,6 +167,8 @@ def usual_range_at(instance, moment):
     )
     before = [shift_period(start, frequency, -n) for n in range(HISTORY, 0, -1)]
     for sample in newest_per_period(samples, before):
+        if sample.folder_id not in folders:
+            continue
         sample.metric_instance = instance
         held[period_start(sample.moment, frequency)] = sample.raw_value()
     return usual_range(

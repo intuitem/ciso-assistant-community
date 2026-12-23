@@ -330,6 +330,34 @@ class TestCollectionMatrix:
             for month in (9, 10)
         )
 
+    def test_a_value_kept_in_another_domain_is_read_by_that_domains_rule(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+            typed(instance, month, value, at(2026, month + 1, 2))
+        elsewhere = make_domain("France", parent)
+        CustomMetricSample.objects.filter(
+            metric_instance=instance, period_start__lt=at(2026, 9, 1)
+        ).update(folder=elsewhere)
+        typed(instance, 10, 10, at(2026, 11, 2))
+
+        result = collection(definition, member(instance.folder, VIEW), now=NOW)
+
+        cells = row_of(result, instance)["cells"]
+        assert [cell.get("hidden", False) for cell in cells[:-1]] == [
+            True,
+            True,
+            True,
+            True,
+            False,
+            False,
+        ]
+        assert [cell.get("raw") for cell in cells[4:6]] == [91, 10]
+        # Nor is it told through what is usual.
+        assert cells[5]["jump"] is None
+        full = collection(definition, member(parent, VIEW), now=NOW)
+        assert row_of(full, instance)["cells"][5]["jump"] is not None
+
     def test_an_owner_the_reader_cannot_see_is_not_no_owner(self):
         parent, definition = group()
         owned = deployed(parent, definition, "Spain")

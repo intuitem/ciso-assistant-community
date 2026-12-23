@@ -362,8 +362,8 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     quantitative = definition.category == MetricDefinition.Category.QUANTITATIVE
     # Reading a metric does not give its domain's name away.
     readable_folders = set(RoleAssignment.get_viewable_object_ids(user, Folder))
-    # Nor does it give the values recorded for it: without them, a cell only
-    # says whether one came, as the metric itself does.
+    # Nor does it give the values recorded for it, each read by its own
+    # domain's rule: without it, a cell only says whether one came.
     readable_values = set(
         RoleAssignment.get_allowed_folder_ids(user, ("view", CustomMetricSample))
     )
@@ -380,7 +380,9 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
         grace = instance.grace_days()
         cells = []
         values = [
-            held.raw_value() if held is not None else None
+            held.raw_value()
+            if held is not None and held.folder_id in readable_values
+            else None
             for held in (placed.get((instance.id, start)) for start in starts)
         ]
         for position, start in enumerate(shown):
@@ -397,7 +399,7 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
                     if expected
                     else RECORDED
                 )
-            if sample is not None and instance.folder_id not in readable_values:
+            if sample is not None and sample.folder_id not in readable_values:
                 cell["hidden"] = True
             elif sample is not None:
                 raw = values[HISTORY + position]

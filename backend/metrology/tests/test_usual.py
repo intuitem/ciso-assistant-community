@@ -12,7 +12,7 @@ from metrology.views import MetricInstanceViewSet
 
 from .test_collection import VIEW, VIEW_METRICS, deployed, group, typed
 from .test_compose import admin, member
-from .test_metric_formulas import at
+from .test_metric_formulas import at, make_domain
 from .test_one_step_creation import call, unit
 
 
@@ -212,6 +212,16 @@ class TestEndpoint:
         assert self.ask(instance, "2026-10-17", reader).data == {"range": None}
         reader = member(instance.folder, VIEW)
         assert self.ask(instance, "2026-10-17", reader).data["range"] is not None
+
+    def test_values_kept_in_a_domain_the_reader_cannot_read_have_no_say(self):
+        instance = self.metric()
+        CustomMetricSample.objects.filter(
+            metric_instance=instance, period_start__lt=at(2026, 6, 1)
+        ).update(folder=make_domain("France", instance.folder.parent_folder))
+
+        reader = member(instance.folder, VIEW)
+        assert self.ask(instance, "2026-10-17", reader).data == {"range": None}
+        assert self.ask(instance, "2026-10-17").data["range"] is not None
 
     def test_a_metric_the_user_cannot_read_is_not_found(self):
         instance = self.metric()
