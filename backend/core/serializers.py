@@ -2601,7 +2601,7 @@ def makes_domain_manager(actor: User, group: UserGroup) -> bool:
     Manager (BI-RL-DMA) and the actor does not administer the domain from a
     higher level (a global admin, or a parent-domain manager)."""
     if not RoleAssignment.objects.filter(
-        user_group=group, role__name="BI-RL-DMA"
+        user_group=group, role__name="BI-RL-DMA", role__builtin=True
     ).exists():
         return False
     # is_access_allowed walks up from the PARENT folder, so a match means the
