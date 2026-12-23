@@ -2398,6 +2398,7 @@ class ComplianceAssessmentActionPlanSerializer(ActionPlanSerializer):
 
 
 class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
+    assets = FieldsRelatedField(many=True)
     risk_scenarios = serializers.SerializerMethodField(method_name="get_risk_scenarios")
 
     def get_risk_scenarios(self, obj):
@@ -2454,6 +2455,7 @@ class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
             "annual_cost",
             "ranking_score",
             "risk_scenarios",
+            "assets",
             "reference_control",
             "evidences",
             "owner",
@@ -2644,8 +2646,44 @@ class TeamWriteSerializer(BaseModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        self.refuse_outsiders(attrs)
         self.enforce_group_rights(attrs)
         return attrs
+
+    def refuse_outsiders(self, attrs) -> None:
+        joining = self._joining(attrs)
+        service_accounts = set(
+            ServiceAccount.objects.filter(
+                user__in=[user for users in joining.values() for user in users]
+            ).values_list("user_id", flat=True)
+        )
+        errors = {}
+        for field, users in joining.items():
+            if any(user.is_third_party for user in users):
+                errors[field] = ["thirdPartyCannotJoinTeam"]
+            elif any(user.pk in service_accounts for user in users):
+                errors[field] = ["serviceAccountCannotJoinTeam"]
+        if errors:
+            self._deny("team_outsider", errors)
+
+    def _joining(self, attrs) -> dict[str, list[User]]:
+        team = self.instance
+        joining = {}
+        leader = attrs.get("leader")
+        if leader is not None and (team is None or leader.pk != team.leader_id):
+            joining["leader"] = [leader]
+        for field in ("deputies", "members"):
+            if not attrs.get(field):
+                continue
+            current = (
+                set(getattr(team, field).values_list("pk", flat=True))
+                if team
+                else set()
+            )
+            users = [user for user in attrs[field] if user.pk not in current]
+            if users:
+                joining[field] = users
+        return joining
 
     def enforce_group_rights(self, attrs) -> None:
         request = self.context.get("request")
@@ -3055,6 +3093,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
 
     def validate_email(self, email):
         validate_email(email)
+        unchanged = self.instance and self.instance.email.lower() == email.lower()
+        if not unchanged and User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError("user with this email already exists.")
         return email
 
     def validate_language(self, language):
@@ -3288,12 +3329,17 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self, request_user, field_name: str, error_key: str
     ) -> None:
         """Require change_usergroup on the folder of every group the target
-        holds, directly or through a team. DB queries, not the
-        visibility-filtered prefetch: memberships the requester cannot see must
-        still make the target privileged."""
+        holds, directly, through a team or through an IdP group. DB queries,
+        not the visibility-filtered prefetch: memberships the requester cannot
+        see must still make the target privileged."""
         groups = {
             *UserGroup.objects.filter(user=self.instance).select_related("folder"),
             *Team.inherited_user_groups(self.instance).select_related("folder"),
+            # Whether or not IdP groups give their roles today: turning that on
+            # later must not hand them to an account re-bound in the meantime.
+            *UserGroup.objects.filter(idp_groups__users=self.instance).select_related(
+                "folder"
+            ),
         }
         if not groups:
             return
@@ -3427,8 +3473,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
           email lives in the IdP, but no sync channel exists to repair drift, so
           an admin must be able to (e.g. an IdP-side rename would otherwise
           orphan the account and JIT-provision a duplicate);
-        - a user already holding groups, directly or through a team, requires
-          the same change_usergroup rights as giving those groups would.
+        - a user already holding groups, directly, through a team or through
+          an IdP group, requires the same change_usergroup rights as giving
+          those groups would.
         """
         if self.instance is None or "email" not in attrs:
             return
@@ -4686,7 +4733,30 @@ def redact_requirement_assessment(data, instance, context):
     if not is_applicability_readable(ca, role):
         data.pop("not_applicable", None)
         data.pop("anchored_score", None)
+    if isinstance(data.get("requirement"), dict):
+        redact_requirements([data["requirement"]], ca, role)
     return data
+
+
+def redact_requirements(requirements, audit, role):
+    from core.utils import is_field_visible_to
+
+    if not is_field_visible_to(audit, "annotation", role):
+        for requirement in requirements:
+            requirement["annotation"] = None
+            if requirement.get("questions"):
+                requirement["questions"] = {
+                    urn: {
+                        **question,
+                        "annotation": None,
+                        "choices": [
+                            {**choice, "annotation": None}
+                            for choice in question.get("choices", [])
+                        ],
+                    }
+                    for urn, question in requirement["questions"].items()
+                }
+    return requirements
 
 
 def drop_outcome_for_respondent(data, context, audit):
@@ -6929,6 +6999,7 @@ class RequirementAssignmentReadSerializer(BaseModelSerializer):
     actor = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(["id", "review_state"], many=True)
     events = RequirementAssignmentEventSerializer(many=True, read_only=True)
+    last_submission = RequirementAssignmentEventSerializer(read_only=True)
 
     class Meta:
         model = RequirementAssignment
@@ -6939,7 +7010,7 @@ class RequirementAssignmentWriteSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignment
         fields = "__all__"
-        read_only_fields = ["status"]
+        read_only_fields = ["status", "last_sent_at"]
 
     def validate(self, attrs):
         """

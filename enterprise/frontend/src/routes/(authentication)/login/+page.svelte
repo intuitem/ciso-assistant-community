@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
-	import Logo from '#lib/components/Logo/Logo.svelte';
-	import Greetings from './Greetings.svelte';
+	import BrandPanel from './BrandPanel.svelte';
 	import FormCard from './FormCard.svelte';
 	import * as m from '#paraglide/messages.js';
 
@@ -11,28 +10,21 @@
 	}
 
 	let { data, form }: Props = $props();
+
+	const settings = $derived(data.clientSettings.settings);
 </script>
 
 <svelte:head>
-	<title>{data.clientSettings.settings.name || 'CISO Assistant'} | {m.login()}</title>
+	<title>{settings.name || 'CISO Assistant'} | {m.login()}</title>
 </svelte:head>
 
-<div class="lg:relative h-screen w-screen bg-surface-200-800">
-	<div class="lg:absolute top-5 lg:left-5 flex justify-center">
-		<div class="flex justify-center flex-row max-w-48 space-x-4 pb-3">
-			{#if !data.clientSettings.settings.name}
-				<Logo />
-			{/if}
+<main
+	class="flex min-h-screen flex-col bg-surface-200-800 lg:flex-row lg:bg-white lg:dark:bg-surface-950"
+>
+	<BrandPanel clientName={settings.name} clientLogo={Boolean(settings.logo)} />
+	<div class="flex flex-1 items-center justify-center p-6 lg:p-12">
+		<div class="w-full max-w-md">
+			<FormCard {data} {form} />
 		</div>
 	</div>
-	<div
-		class="lg:absolute lg:top-1/2 lg:left-1/2 w-full transform lg:-translate-x-1/2 lg:-translate-y-1/2"
-	>
-		<div class="flex flex-col lg:flex-row w-full lg:pr-8 space-y-4 lg:space-y-0 lg:space-x-4">
-			<Greetings />
-			<div class="flex justify-center lg:pr-5 items-center w-full lg:w-2/5">
-				<FormCard {data} {form} />
-			</div>
-		</div>
-	</div>
-</div>
+</main>

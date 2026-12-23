@@ -11,7 +11,7 @@ export default defineConfig({
 			project: './project.inlang',
 			outdir: './src/paraglide',
 			outputStructure: 'locale-modules',
-			cookieName: 'LOCALE',
+			cookieName: 'CISO_LOCALE',
 			strategy: ['custom-userPreference', 'cookie', 'custom-fallback', 'baseLocale']
 		}),
 		tailwindcss(),
