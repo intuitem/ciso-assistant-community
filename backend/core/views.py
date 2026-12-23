@@ -2915,7 +2915,13 @@ class ThreatViewSet(BaseModelViewSet):
         "filtering_labels",
         "urn",
     ]
-    search_fields = ["ref_id", "name", "provider", "description"]
+    search_fields = [
+        "ref_id",
+        "name",
+        "provider",
+        "description",
+        "filtering_labels__label",
+    ]
 
     def get_queryset(self):
         queryset = (
