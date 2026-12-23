@@ -268,7 +268,6 @@ class FinishACSView(SAMLViewMixin, View):
                     group_names = [g for xs in group_values for g in xs]
                     sync_user_idp_groups(user, group_names)
             token = generate_token(user)
-            # Read before pre_social_login, which may move the link to the user.
             linked_user_id = (
                 SocialAccount.objects.filter(
                     provider=login.account.provider, uid=login.account.uid
@@ -287,11 +286,11 @@ class FinishACSView(SAMLViewMixin, View):
             pre_social_login(request, login)
             if request.user.is_authenticated:
                 get_account_adapter(request).logout(request)
-            login._accept_login(request)  # complete_social_login not working
-            if login.account.pk is None:
-                # allauth only links the account when it matches an email through
-                # its own attribute mapping, which the settings form can store as
-                # one comma-joined name. The user is resolved above: link it.
+            if login.user == user:
+                login._accept_login(request)  # complete_social_login not working
+            if login.account.user_id != user.pk:
+                # allauth looks users up by its own attribute mapping, which can
+                # find nobody or someone else. The user is resolved above: link it.
                 login.connect(request, user)
             record_authentication(request, login)
             stash_saml_slo_state(request, auth, user)
