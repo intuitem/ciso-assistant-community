@@ -19,7 +19,7 @@ export const load: PageServerLoad = async (event) => {
 	const container = await containerRes.json();
 
 	// Determine target locale: explicit ?locale= wins over the user's cookie
-	const userLocale = url.searchParams.get('locale') || cookies.get('LOCALE') || 'en';
+	const userLocale = url.searchParams.get('locale') || cookies.get('CISO_LOCALE') || 'en';
 
 	// Fetch all documents for this container (for locale switcher)
 	// Gracefully degrade if doc_management is unavailable
