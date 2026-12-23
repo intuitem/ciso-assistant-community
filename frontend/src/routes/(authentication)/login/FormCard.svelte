@@ -26,7 +26,6 @@
 	}
 
 	let { data, form }: Props = $props();
-	let submitting = $state(false);
 
 	const modalStore: ModalStore = getModalStore();
 
@@ -43,6 +42,7 @@
 		const modal: ModalSettings = {
 			type: 'component',
 			component: modalComponent,
+			// Data
 			title: m.mfaAuthenticateTitle(),
 			body: m.enterCodeGeneratedByApp()
 		};
@@ -51,11 +51,6 @@
 
 	run(() => {
 		form && form.mfaFlow ? modalMFAAuthenticate() : null;
-	});
-
-	// Reset submitting state when form action returns
-	run(() => {
-		if (form !== undefined) submitting = false;
 	});
 
 	function getSSOCallbackURL(callbackURL: string): string {
@@ -76,6 +71,8 @@
 		);
 	}
 
+	// Skips the form and goes straight to the identity provider. Excluded users
+	// (keep_local_login) can still reach the form via plain `/login`.
 	const autoSSO = $derived(shouldRedirectToSSO(page.url, data.SSOInfo));
 
 	onMount(() => {
@@ -83,7 +80,7 @@
 	});
 </script>
 
-<div class="p-8 sm:p-10 rounded-xl shadow-lg bg-surface-50-950 border border-surface-200-800">
+<div class="p-5 sm:p-10 rounded-xl shadow-lg bg-surface-50-950 border border-surface-200-800">
 	<div data-testid="login" class="flex flex-col w-full space-y-6">
 		{#if autoSSO}
 			<div class="flex flex-col items-center space-y-4 py-8">
@@ -95,12 +92,12 @@
 		{:else}
 			<div class="space-y-1">
 				<h1 class="text-2xl font-bold text-surface-950-50">
-					{m.signIn()}
+					{m.logIntoYourAccount()}
 				</h1>
 				<p class="text-surface-600-400 text-sm">
 					{page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')
 						? m.loginToOpenQuestionnaire()
-						: m.accessYourWorkspace()}
+						: m.youNeedToLogIn()}
 				</p>
 			</div>
 
@@ -111,9 +108,8 @@
 					dataType="form"
 					validators={zod(loginSchema)}
 					action="?/login&next={encodeURIComponent(page.url.searchParams.get('next') || '/')}"
-					onSubmit={() => (submitting = true)}
 				>
-					{#snippet children({ form })}
+					{#snippet children({ form, delayed })}
 						<TextField type="email" {form} field="username" label={m.email()} />
 						<TextField type="password" {form} field="password" label={m.password()} />
 						<div class="flex flex-row justify-end">
@@ -129,9 +125,9 @@
 							class="btn preset-filled-primary-500 font-semibold w-full h-11"
 							data-testid="login-btn"
 							type="submit"
-							disabled={submitting}
+							aria-busy={delayed}
 						>
-							{#if submitting}
+							{#if delayed}
 								<i class="fa-solid fa-circle-notch fa-spin mr-2" aria-hidden="true"></i>
 							{/if}
 							{m.login()}
@@ -146,7 +142,10 @@
 					<span class="text-surface-500 text-xs uppercase tracking-wider">{m.or()}</span>
 					<hr class="flex-1 border-surface-200-800" />
 				</div>
-				<button class="btn preset-tonal-primary font-semibold w-full h-11" onclick={triggerSSO}>
+				<button
+					class="btn preset-tonal-primary font-semibold w-full h-auto min-h-11 whitespace-normal"
+					onclick={triggerSSO}
+				>
 					<i class="fa-solid fa-key mr-2" aria-hidden="true"></i>{m.loginSSO()}
 				</button>
 			{/if}

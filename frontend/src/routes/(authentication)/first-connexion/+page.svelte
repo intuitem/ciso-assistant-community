@@ -37,7 +37,7 @@
 				<div class="text-2xl unstyled text-center">
 					<span> {m.yourStreamlined()} </span>
 					<span class="font-black"> {m.oneStopShop()} </span>
-					<span> {m.forComplianceRiskManagement()}. </span>
+					<span> {m.forCybersecurityProgramManagement()}. </span>
 				</div>
 			</Typewriter>
 		</div>

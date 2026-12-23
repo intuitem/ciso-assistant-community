@@ -976,7 +976,7 @@
 	"thisIsCisoAssistant": "This is CISO Assistant.",
 	"yourStreamlined": "Your streamlined",
 	"oneStopShop": "one-stop shop",
-	"forComplianceRiskManagement": "for compliance and risk management.",
+	"forCybersecurityProgramManagement": "for cybersecurity program management.",
 	"complianceRiskManagement": "compliance & risk management",
 	"complianceRiskManagementDescription": "Manage risks, compliance and organization security.",
 	"complianceDescription": "Run audits, campaigns and audit-related analytics.",
@@ -9123,8 +9123,5 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include sub-domains",
-	"signIn": "Sign in",
-	"accessYourWorkspace": "Access your compliance workspace",
-	"complianceRiskCommandCenter": "Your compliance and risk command center."
+	"domainDetailIncludeSubdomains": "Include sub-domains"
 }

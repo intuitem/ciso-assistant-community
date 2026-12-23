@@ -6,10 +6,6 @@ baseTest.beforeEach(async ({ page }) => {
 	await page.goto('/');
 });
 
-baseTest.skip('login page as expected title', async ({ page }) => {
-	await expect.soft(page.getByRole('heading', { name: 'Hello there 👋' })).toBeVisible();
-});
-
 test('login / logout process is working properly', async ({
 	loginPage,
 	analyticsPage,
