@@ -1244,7 +1244,11 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         EmailAddress.objects.filter(user=self).exclude(
             email__iexact=self.email
         ).delete()
-        address = EmailAddress.objects.filter(user=self).first()
+        address = (
+            EmailAddress.objects.filter(user=self)
+            .order_by("-primary", "-verified")
+            .first()
+        )
         if address is None:
             EmailAddress.objects.create(
                 user=self, email=self.email, verified=True, primary=True

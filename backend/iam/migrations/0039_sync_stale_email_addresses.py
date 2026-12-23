@@ -11,8 +11,12 @@ logger = structlog.get_logger(__name__)
 
 def sync_stale_email_addresses(apps, schema_editor):
     """Drop allauth EmailAddress rows left on a former address after an email
-    change, and give each affected user a row on their current one."""
+    change, and give each affected user a row on their current one.
+
+    Their SSO links go too: a stale row may have linked someone else's identity.
+    The next SSO login links the right one again, by email."""
     EmailAddress = apps.get_model("account", "EmailAddress")
+    SocialAccount = apps.get_model("socialaccount", "SocialAccount")
     User = apps.get_model("iam", "User")
 
     stale = EmailAddress.objects.annotate(
@@ -25,21 +29,26 @@ def sync_stale_email_addresses(apps, schema_editor):
         id__in=list(stale.values_list("id", flat=True))
     ).delete()
     for user in User.objects.filter(id__in=user_ids):
-        if EmailAddress.objects.filter(email__iexact=user.email).exists():
-            continue
-        EmailAddress.objects.create(
-            user=user, email=user.email, verified=True, primary=True
-        )
+        address = (
+            EmailAddress.objects.filter(user=user)
+            .order_by("-primary", "-verified")
+            .first()
+        ) or EmailAddress(user=user, email=user.email)
+        address.verified = address.primary = True
+        address.save()
+    links, _ = SocialAccount.objects.filter(user_id__in=user_ids).delete()
     logger.warning(
         "Removed email addresses left on a former address",
         rows=deleted,
         users=len(user_ids),
+        sso_links=links,
     )
 
 
 class Migration(migrations.Migration):
     dependencies = [
         ("account", "0001_initial"),
+        ("socialaccount", "0001_initial"),
         ("iam", "0038_remove_respondent_groups_outside_enclaves"),
     ]
 

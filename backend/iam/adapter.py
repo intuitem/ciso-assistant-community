@@ -202,6 +202,9 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         )
 
     def pre_social_login(self, request, sociallogin):
+        if sociallogin.provider.id == "saml":
+            # The SAML ACS view resolves, links and syncs the user itself.
+            return
         extra = sociallogin.account.extra_data
         logger.debug(
             "pre_social_login: extra_data received",
@@ -216,12 +219,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         except SSOSettings.DoesNotExist:
             sso_settings = None
 
-        # SAML assertions are resolved by the SAML ACS view; the verification
-        # claim rule is OIDC's. Keyed on this login's provider class, not on the
-        # stored configuration or the configurable provider_id.
-        idp_vouched_for_email = False
-        if sociallogin.provider.id != "saml":
-            idp_vouched_for_email = self._require_verified_email(extra, sso_settings)
+        idp_vouched_for_email = self._require_verified_email(extra, sso_settings)
 
         # Primary lookup (legacy format)
         email_address = extra.get("email") or extra.get("email_address")
@@ -268,11 +266,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             and sso_settings.jit_provisioning_enabled
             and ff_is_enabled("jit_provisioning")
         )
-        if (
-            not email_address
-            and sociallogin.is_existing
-            and sociallogin.provider.id != "saml"
-        ):
+        if not email_address and sociallogin.is_existing:
             # Linked to this IdP subject: the link is the identity. Still sync
             # the groups, so roles the IdP took away do not linger.
             logger.info(
@@ -284,9 +278,6 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 self._sync_groups(sso_settings, extra, sociallogin.user)
             return
         if not email_address:
-            if sociallogin.provider.id == "saml":
-                # The SAML view resolved the user from its own attributes before calling this hook.
-                return
             logger.error(
                 "pre_social_login: no email found in extra_data",
                 extra_data_keys=list(extra.keys()),
@@ -327,11 +318,15 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                     user_id=str(user.id),
                 )
         except User.DoesNotExist:
-            if not jit_provisioning_active:
-                if sociallogin.provider.id == "saml":
-                    # The SAML view refuses unknown users itself, from the
-                    # attributes it reads, which need not be this one.
-                    return
+            if sociallogin.account.pk:
+                # Renamed here before the IdP: the link is the identity.
+                user = sociallogin.user
+                logger.info(
+                    "pre_social_login: unknown email, using the existing link",
+                    provider=sociallogin.account.provider,
+                    user_id=str(user.pk),
+                )
+            elif not jit_provisioning_active:
                 logger.error(
                     "pre_social_login: user not found",
                     provider=sociallogin.account.provider,
@@ -347,22 +342,22 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 raise ValidationError(
                     "User not found.", code=AuthError.USER_DOES_NOT_EXIST
                 )
-
-            user = User.objects.create_user(
-                email=email_address,
-                password=None,
-                first_name=sociallogin.user.first_name,
-                last_name=sociallogin.user.last_name,
-                user_groups=sso_settings.default_user_groups,
-                is_jit_provisioned=True,
-            )
-            logger.info(
-                "pre_social_login: user auto-provisioned via JIT",
-                provider=sociallogin.account.provider,
-                user_id=str(user.id),
-            )
-            sociallogin.user = user
-            sociallogin.connect(request, user)
+            else:
+                user = User.objects.create_user(
+                    email=email_address,
+                    password=None,
+                    first_name=sociallogin.user.first_name,
+                    last_name=sociallogin.user.last_name,
+                    user_groups=sso_settings.default_user_groups,
+                    is_jit_provisioned=True,
+                )
+                logger.info(
+                    "pre_social_login: user auto-provisioned via JIT",
+                    provider=sociallogin.account.provider,
+                    user_id=str(user.id),
+                )
+                sociallogin.user = user
+                sociallogin.connect(request, user)
 
         if jit_provisioning_active:
             self._sync_groups(sso_settings, extra, user)

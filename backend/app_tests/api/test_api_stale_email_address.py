@@ -115,6 +115,20 @@ class TestEmailChange:
         assert _addresses(alice) == [(NEW, True, True)]
         assert _addresses(bob) == []
 
+    def test_rows_differing_by_case_keep_the_primary_one(self, alice):
+        EmailAddress.objects.filter(user=alice).delete()
+        EmailAddress.objects.bulk_create(
+            [
+                EmailAddress(user=alice, email="Alice.New@tests.com"),
+                EmailAddress(user=alice, email=NEW, verified=True, primary=True),
+            ]
+        )
+
+        alice.email = NEW
+        alice.save()
+
+        assert (NEW, True, True) in _addresses(alice)
+
 
 @pytest.mark.django_db
 class TestSSOAfterRename:
@@ -152,6 +166,20 @@ class TestSSOAfterRename:
 
         assert logged_in is not None and logged_in.pk == alice.pk
 
+    @pytest.mark.parametrize("jit", [False, True])
+    def test_linked_user_renamed_before_the_idp_still_logs_in(self, alice, jit):
+        _sso(jit=jit)
+        _sso_login(OLD, "alice-subject")
+        alice.refresh_from_db()
+        alice.email = NEW
+        alice.save()
+
+        logged_in = _sso_login(OLD, "alice-subject")
+
+        assert logged_in is not None and logged_in.pk == alice.pk
+        assert SocialAccount.objects.get(uid="alice-subject").user == alice
+        assert not User.objects.filter(email=OLD).exists()
+
 
 @pytest.mark.django_db
 def test_migration_repairs_stale_rows(app_config):
@@ -166,3 +194,19 @@ def test_migration_repairs_stale_rows(app_config):
 
     assert _addresses(alice) == [(NEW, True, True)]
     assert _addresses(bob) == [("bob@tests.com", True, True)]
+
+
+@pytest.mark.django_db
+def test_migration_promotes_the_current_row_and_drops_links(app_config):
+    alice = User.objects.create_user(email=OLD)
+    bob = User.objects.create_user(email="bob@tests.com")
+    User.objects.filter(pk=alice.pk).update(email=NEW)
+    EmailAddress.objects.create(user=alice, email=NEW, verified=False, primary=False)
+    SocialAccount.objects.create(user=alice, provider="oidc", uid="someone-else")
+    SocialAccount.objects.create(user=bob, provider="oidc", uid="bob-subject")
+
+    migration = import_module("iam.migrations.0039_sync_stale_email_addresses")
+    migration.sync_stale_email_addresses(apps, None)
+
+    assert _addresses(alice) == [(NEW, True, True)]
+    assert list(SocialAccount.objects.values_list("uid", flat=True)) == ["bob-subject"]

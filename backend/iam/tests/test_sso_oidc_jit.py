@@ -16,6 +16,7 @@ class FakeAccount:
     def __init__(self, extra_data, provider="openid_connect"):
         self.extra_data = extra_data
         self.provider = provider
+        self.pk = None
 
 
 class FakeUser:
