@@ -5891,7 +5891,6 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Zahrnúť podriadené organizačné oblasti",
-	"ebiosRMStudies": "Štúdie Ebios RM",
 	"demoDataAlreadyImported": "Ukážkové údaje už boli importované. Odstráňte alebo premenujte svoju existujúcu DEMO oblasť.",
 	"riskCategory": "Kategória rizika",
 	"exportIncidentReport": "Správa o incidente",
@@ -6208,9 +6207,7 @@
 	"markAsAccepted": "Označiť ako schválené",
 	"changesRequestedItemHint": "Kontrolór požiadal o zmeny tejto položky. Podrobnosti sú uvedené v komentároch.",
 	"seeComments": "Zobraziť komentáre",
-	"DOMAIN": "Organizačná oblasť",
 	"GLOBAL": "Globálne",
-	"ENCLAVE": "Pracovný priestor tretej strany",
 	"PERSONAL": "Osobné",
 	"diff": "Rozdiely",
 	"exporting": "Exportuje sa...",
