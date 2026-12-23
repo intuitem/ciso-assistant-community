@@ -774,7 +774,11 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
       ref_id: A.5.1
       name: "Pol\xEDticas para la seguridad de la informaci\xF3n"
-      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+      description: "[...] que integren controles de ciberseguridad espec\xEDficos\
+        \ para detectar y responder a incidentes, para garantizar un enfoque coordinado\
+        \ en la protecci\xF3n del ciberespacio"
+      annotation: "La descripci\xF3n cita solo lo que MinTIC agrega al control de\
+        \ la norma.\n\nFuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45."
     - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.2
       assessable: true
       depth: 4
