@@ -16,7 +16,9 @@
 	<title>CISO Assistant | {m.login()}</title>
 </svelte:head>
 
-<main class="flex min-h-screen flex-col bg-surface-200-800 lg:flex-row">
+<main
+	class="flex min-h-screen flex-col bg-surface-200-800 lg:flex-row lg:bg-white lg:dark:bg-surface-950"
+>
 	<BrandPanel />
 	<div class="flex-1 flex items-center justify-center p-6 lg:p-12">
 		<div class="w-full max-w-md">
