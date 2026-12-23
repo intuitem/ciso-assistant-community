@@ -229,6 +229,7 @@
 				<div class="flex flex-wrap items-start justify-between gap-2 px-4">
 					<!-- Mobile hamburger menu -->
 					<button
+						id="sidebar-menu-btn"
 						aria-label={m.toggleSidebar()}
 						onclick={() => (sidebarOpen = !sidebarOpen)}
 						class="md:hidden mr-1 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
@@ -281,7 +282,7 @@
 						>
 							<i class="fa-solid fa-magnifying-glass text-surface-500"></i>
 							<span class="hidden sm:inline text-surface-500">{m.searchEllipsis()}</span>
-							<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
+							<Kbd keys={['mod', 'K']} class="max-sm:hidden" />
 						</button>
 						{#if data?.featureflags?.focus_mode}
 							<FocusModeSelector orgTree={data?.orgTree} />
