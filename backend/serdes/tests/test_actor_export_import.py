@@ -242,3 +242,69 @@ def test_dump_without_actor_keys_still_imports(domain, admin_user):
 
     assert result["unresolved_actors"] == []
     assert not Evidence.objects.get(folder__name="Actor Imported").owner.exists()
+
+
+@pytest.mark.django_db
+def test_restored_representatives_can_open_their_questionnaire(
+    domain, admin_user, framework
+):
+    from core.utils import UserGroupCodename
+
+    rep = User.objects.create(
+        email="rep@vendor.test", password="x", is_third_party=True
+    )
+    vendor = Entity.objects.create(name="Vendor", folder=domain)
+    audit = ComplianceAssessment.objects.create(
+        name="Vendor questionnaire",
+        framework=framework,
+        perimeter=Perimeter.objects.create(name="Scope", folder=domain),
+        folder=domain,
+        field_visibility=build_initial_field_visibility(framework),
+    )
+    assessment = EntityAssessment.objects.create(
+        name="Vendor review", folder=domain, entity=vendor, compliance_assessment=audit
+    )
+    assessment.representatives.set([rep])
+
+    round_trip(domain, admin_user)
+
+    imported = EntityAssessment.objects.get(name="Vendor review")
+    assert list(imported.representatives.all()) == [rep]
+    enclave = imported.compliance_assessment.folder
+    assert enclave.content_type == Folder.ContentType.ENCLAVE
+    assert rep.user_groups.filter(
+        folder=enclave, name=UserGroupCodename.THIRD_PARTY_RESPONDENT
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_promise_without_its_accountable_actor_is_reopened(domain, admin_user):
+    """Nobody on the owner side would let anyone close it (core.commitment)."""
+    gone = User.objects.create(email="gone@vendor.test", password="x")
+    task = TaskTemplate.objects.create(
+        name="Patch the VPN", folder=domain, task_date=date(2027, 3, 1)
+    )
+    task.assigned_to.set([actor_of(gone)])
+    promise = Commitment.objects.create(
+        target=task,
+        state="committed",
+        committed_eta=date(2027, 3, 1),
+        committed_by=actor_of(gone),
+    )
+    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    domain.delete()
+    gone.delete()
+
+    result = import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+
+    assert result["unresolved_actors"] == ["gone@vendor.test"]
+    imported = TaskTemplate.objects.get(folder__name="Actor Imported")
+    cycles = list(imported.commitments.all())
+    assert [(c.state, c.is_current, c.committed_eta) for c in cycles] == [
+        ("committed", False, promise.committed_eta),
+        ("in_negotiation", True, promise.committed_eta),
+    ]
+    assert cycles[0].created_at == promise.created_at
+    assert imported.commitment_state == "in_negotiation"

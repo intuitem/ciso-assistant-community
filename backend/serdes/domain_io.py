@@ -604,6 +604,7 @@ def import_objects(
             actors = ActorResolver(link_dump_database_ids)
             restore_actor_links(objects, link_dump_database_ids, actors)
             restore_commitments(objects, link_dump_database_ids, actors)
+            grant_imported_respondent_access(objects, link_dump_database_ids)
 
         return {
             "message": "Import successful",
@@ -1997,6 +1998,15 @@ def restore_commitments(
         folder_id = (
             model.objects.filter(id=db_id).values_list("folder_id", flat=True).first()
         )
+        # Accountable in the source but none of them found here: with nobody left on
+        # the owner side, anyone could close the promise (core.commitment.side_allows).
+        actor_field = model.COMMITMENT_ACTOR_FIELD
+        accountable_lost = (
+            bool(obj["fields"].get(actor_field))
+            and not getattr(model.objects.get(id=db_id), actor_field).exists()
+        )
+        if accountable_lost:
+            entries = reopen_orphaned_promise(entries)
         for entry in entries:
             rows.append(
                 Commitment(
@@ -2023,6 +2033,52 @@ def restore_commitments(
         # the history reads updated_at as a closed cycle's closing time.
         if stamps:
             Commitment.objects.filter(id=row.id).update(**stamps)
+
+
+def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:
+    """Reopen a live promise whose accountable side did not survive the import.
+
+    Done as a renegotiation would (core.commitment.apply_transition): the promise
+    closes now, its date carries over to a new cycle in negotiation.
+    """
+    reopened = []
+    for entry in entries:
+        if entry.get("is_current") and entry["state"] == Commitment.State.COMMITTED:
+            # No updated_at: the cycle closes at import time, not at its last edit.
+            reopened.append({**entry, "is_current": False, "updated_at": None})
+            reopened.append(
+                {
+                    "state": Commitment.State.IN_NEGOTIATION,
+                    "committed_eta": entry.get("committed_eta"),
+                    "notes": "Reopened on import: the accountable actor was not found.",
+                    "is_current": True,
+                }
+            )
+        else:
+            reopened.append(entry)
+    return reopened
+
+
+def grant_imported_respondent_access(
+    objects: List[dict], link_dump_database_ids: dict[str, Any]
+) -> None:
+    """Let restored representatives into their questionnaire's enclave.
+
+    restore_actor_links sets them with .set(), which skips the serializer that
+    grants this access; without it the emailed link opens nothing.
+    """
+    from tprm.services import grant_respondent_access
+
+    ids = [
+        link_dump_database_ids[obj["id"]]
+        for obj in objects
+        if obj["model"] == "tprm.entityassessment"
+        and obj["id"] in link_dump_database_ids
+    ]
+    for entity_assessment in EntityAssessment.objects.filter(
+        id__in=ids, compliance_assessment__isnull=False
+    ).select_related("compliance_assessment__folder"):
+        grant_respondent_access(entity_assessment)
 
 
 def split_uuids_urns(ids: List[str]) -> Tuple[List[UUID], List[str]]:
