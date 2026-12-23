@@ -2752,7 +2752,7 @@
 	"importVersionNotCompatibleWithCurrentVersion": "La version de l'import n'est pas compatible avec la version actuelle de l'application.",
 	"errorOccuredDuringImport": "Une erreur s'est produite lors de l'import",
 	"successfullyImportedFolder": "Domaine importé avec succès",
-	"importedFolderWithUnresolvedActors": "Domaine importé, mais ces personnes assignées n'existent pas sur cette instance et ont été retirées : {actors}",
+	"importedFolderWithUnresolvedActors": "Domaine importé, mais ces personnes assignées n'ont pas pu être associées sur cette instance et ont été retirées : {actors}",
 	"documentationScoreResult": "Score de documentation : ",
 	"implementationScoreResult": "Score d'implémentation : ",
 	"scoreResult": "Score : ",

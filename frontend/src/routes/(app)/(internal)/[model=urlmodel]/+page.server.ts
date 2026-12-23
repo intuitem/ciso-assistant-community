@@ -145,7 +145,9 @@ export const actions: Actions = {
 			unresolved.length
 				? {
 						type: 'warning',
-						message: m.importedFolderWithUnresolvedActors({ actors: unresolved.join(', ') })
+						message: m.importedFolderWithUnresolvedActors({ actors: unresolved.join(', ') }),
+						// Stays until dismissed: it is the only report of what to reassign.
+						autohide: false
 					}
 				: {
 						type: 'success',

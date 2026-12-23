@@ -2743,7 +2743,7 @@
 	"importVersionNotCompatibleWithCurrentVersion": "The import version is not compatible with the current version of the application",
 	"errorOccuredDuringImport": "An error occurred during the import",
 	"successfullyImportedFolder": "Folder successfully imported",
-	"importedFolderWithUnresolvedActors": "Folder imported, but these assignees do not exist on this instance and were left out: {actors}",
+	"importedFolderWithUnresolvedActors": "Folder imported, but these assignees could not be matched on this instance and were left out: {actors}",
 	"documentationScoreResult": "Documentation score: ",
 	"implementationScoreResult": "Implementation score: ",
 	"scoreResult": "Score: ",
