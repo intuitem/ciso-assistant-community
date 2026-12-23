@@ -707,6 +707,8 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
 
     model = ManagedDocument
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
+    # a document without its own name is displayed under its container's
+    search_fields = ["name", "description", "container__name"]
     filterset_fields = [
         "container",
         "folder",
