@@ -405,7 +405,15 @@
 			component: modalComponent,
 			// Data
 			title: m.confirmModalTitle(),
-			body: m.sureToSendQuestionnaire({ questionnaire: name })
+			body: [
+				m.sureToSendQuestionnaire({ questionnaire: name }),
+				data.data.questionnaire_sent_at &&
+					m.questionnaireLastSent({
+						date: formatDateOrDateTime(data.data.questionnaire_sent_at, getLocale()) ?? ''
+					})
+			]
+				.filter(Boolean)
+				.join(' ')
 		};
 		modalStore.trigger(modal);
 	}
