@@ -23,6 +23,8 @@ declare global {
 			getFeatureFlags: () => Promise<Record<string, boolean> | undefined>;
 			// Flag names, not their values — unrelated to `featureflags` above.
 			featureFlags: FeatureFlags;
+			// Set by the page that search engines may list; everything else is noindex.
+			indexable?: boolean;
 		}
 		interface PageData {
 			flash?: {

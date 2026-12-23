@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Toegewezen aan team ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Hallo,
+
+  Uw team is toegewezen aan het volgende item:
+
+  - Type: ${object_type}
+  - Naam: ${object_name}
+  - Domein: ${folder_name}
+  - Toegewezen team: ${team_name}
+
+  Meld u aan op uw CISO Assistant-portaal om het te bekijken: [Item bekijken](${object_url})
+
+  Bedankt.

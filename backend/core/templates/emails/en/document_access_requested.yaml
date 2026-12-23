@@ -1,0 +1,11 @@
+subject: "CISO Assistant: access requests are waiting on '${portal_name}'"
+body: |
+  Hello,
+
+  A visitor of the trust center '${portal_name}' asked for a document that needs your approval.
+
+  Log in to CISO Assistant to approve or reject the request: [Open the access requests](${ciso_assistant_url}/portal-editor/requests)
+
+  You get at most one email a day for this trust center.
+
+  Thank you.

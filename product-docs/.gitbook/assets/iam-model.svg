@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 830" width="1700" height="830" font-family="Helvetica, Arial, sans-serif">
+  <title>IAM model: how users, teams, IdP groups and service accounts get roles on domains</title>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#F3FAF3"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#D3ECD5" stroke-width="2"/>
+    </pattern>
+    <marker id="a-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1E1E1E"/></marker>
+    <marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F08C00"/></marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D6342C"/></marker>
+    <marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7048E8"/></marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F9E44"/></marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1971C2"/></marker>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868E96"/></marker>
+  </defs>
+
+  <rect width="1700" height="830" fill="#FFFFFF"/>
+
+  <!-- Panels -->
+  <g stroke="#495057" stroke-width="1.2" fill="url(#hatch)">
+    <rect x="790" y="90" width="260" height="200"/>
+    <rect x="790" y="310" width="440" height="165"/>
+    <rect x="10" y="500" width="1220" height="135"/>
+    <rect x="10" y="655" width="1220" height="150"/>
+    <rect x="1270" y="230" width="410" height="575"/>
+  </g>
+  <g font-size="17" font-style="italic" fill="#343A40">
+    <text x="1038" y="114" text-anchor="end">Groups</text>
+    <text x="1218" y="336" text-anchor="end">Role assignments</text>
+    <text x="24" y="526">Roles</text>
+    <text x="24" y="681">Permissions</text>
+    <text x="1668" y="254" text-anchor="end">Domains</text>
+  </g>
+
+  <!-- Principals and group holders -->
+  <g stroke="#1E1E1E" stroke-width="1.8" fill="#FFFFFF">
+    <rect x="130" y="30" width="150" height="46"/>
+    <rect x="380" y="30" width="150" height="46"/>
+    <rect x="380" y="110" width="150" height="46"/>
+    <rect x="380" y="190" width="150" height="46"/>
+    <rect x="130" y="270" width="150" height="46"/>
+    <rect x="380" y="270" width="150" height="46"/>
+    <rect x="380" y="350" width="150" height="46" stroke-dasharray="7 5"/>
+  </g>
+  <g font-size="17" fill="#1E1E1E" text-anchor="middle">
+    <text x="205" y="59">User</text>
+    <text x="455" y="59">Team</text>
+    <text x="455" y="139">User</text>
+    <text x="455" y="219">Agent</text>
+    <text x="205" y="299">User</text>
+    <text x="455" y="299">IdP group</text>
+    <text x="455" y="379">Service account</text>
+  </g>
+
+  <!-- User → Team, User → IdP group, PAT -->
+  <g stroke="#1E1E1E" stroke-width="1.5" fill="none" marker-end="url(#a-black)">
+    <line x1="280" y1="53" x2="378" y2="53"/>
+    <line x1="280" y1="293" x2="378" y2="293"/>
+    <path d="M380,133 H358 Q350,133 350,141 V205 Q350,213 358,213 H378"/>
+  </g>
+  <text x="340" y="178" font-size="15" text-anchor="end" fill="#1E1E1E">PAT</text>
+
+  <!-- Into the user group -->
+  <g stroke="#1E1E1E" stroke-width="1.5" fill="none" marker-end="url(#a-black)">
+    <line x1="530" y1="53" x2="828" y2="168"/>
+    <line x1="530" y1="133" x2="828" y2="178"/>
+    <line x1="530" y1="213" x2="828" y2="188"/>
+    <line x1="530" y1="293" x2="828" y2="198"/>
+  </g>
+  <text x="640" y="276" font-size="12.5" fill="#495057" transform="rotate(-18 640 276)">mapped to</text>
+
+  <!-- User group -->
+  <rect x="830" y="160" width="170" height="46" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.8"/>
+  <text x="915" y="189" font-size="17" text-anchor="middle" fill="#1E1E1E">EMEA - Reader</text>
+
+  <!-- Role assignment hub -->
+  <rect x="850" y="360" width="130" height="70" fill="#F08C00"/>
+  <text x="915" y="391" font-size="15" text-anchor="middle" fill="#FFFFFF">Reader</text>
+  <text x="915" y="411" font-size="15" text-anchor="middle" fill="#FFFFFF">on EMEA</text>
+
+  <g stroke="#F08C00" stroke-width="3" fill="none" marker-end="url(#a-orange)">
+    <line x1="915" y1="360" x2="915" y2="210"/>
+    <line x1="850" y1="390" x2="534" y2="374" stroke-dasharray="9 6"/>
+    <line x1="980" y1="395" x2="1316" y2="441"/>
+    <line x1="890" y1="430" x2="664" y2="552"/>
+  </g>
+  <text x="690" y="368" font-size="12.5" text-anchor="middle" fill="#B35F00">or, instead of a group</text>
+
+  <!-- Domains -->
+  <g stroke="#1E1E1E" stroke-width="1.8" fill="#FFFFFF">
+    <rect x="1420" y="270" width="120" height="46"/>
+    <rect x="1320" y="420" width="120" height="46"/>
+    <rect x="1530" y="420" width="120" height="46"/>
+    <rect x="1290" y="570" width="120" height="46"/>
+    <rect x="1450" y="570" width="120" height="46"/>
+    <rect x="1290" y="710" width="120" height="46"/>
+  </g>
+  <g font-size="17" fill="#1E1E1E" text-anchor="middle">
+    <text x="1480" y="299">Global</text>
+    <text x="1380" y="449">EMEA</text>
+    <text x="1590" y="449">ASIA</text>
+    <text x="1350" y="599">FR</text>
+    <text x="1510" y="599">BE</text>
+    <text x="1350" y="739">public</text>
+  </g>
+  <g stroke="#1E1E1E" stroke-width="1.5" fill="none" marker-end="url(#a-black)">
+    <line x1="1480" y1="316" x2="1382" y2="418"/>
+    <line x1="1480" y1="316" x2="1588" y2="418"/>
+    <line x1="1380" y1="466" x2="1352" y2="568"/>
+    <line x1="1380" y1="466" x2="1508" y2="568"/>
+    <line x1="1350" y1="616" x2="1350" y2="708"/>
+  </g>
+
+  <!-- Roles -->
+  <g stroke-width="1.8" fill="#FFFFFF">
+    <rect x="40" y="555" width="150" height="46" stroke="#D6342C"/>
+    <rect x="215" y="555" width="170" height="46" stroke="#7048E8"/>
+    <rect x="410" y="555" width="150" height="46" stroke="#2F9E44"/>
+    <rect x="585" y="555" width="150" height="46" stroke="#1971C2"/>
+    <rect x="760" y="555" width="150" height="46" stroke="#1E1E1E"/>
+    <rect x="935" y="555" width="280" height="46" stroke="#868E96" stroke-dasharray="7 5"/>
+  </g>
+  <g font-size="17" text-anchor="middle">
+    <text x="115" y="584" fill="#D6342C">Administrator</text>
+    <text x="300" y="584" fill="#7048E8">Domain manager</text>
+    <text x="485" y="584" fill="#2F9E44">Analyst</text>
+    <text x="660" y="584" fill="#1971C2">Reader</text>
+    <text x="835" y="584" fill="#1E1E1E">Approver</text>
+    <text x="1075" y="576" font-size="14" fill="#495057">Dedicated role</text>
+    <text x="1075" y="594" font-size="13" fill="#495057">(a service account's picked permissions)</text>
+  </g>
+
+  <!-- Permissions -->
+  <g stroke="#1E1E1E" stroke-width="1.8" fill="#FFFFFF">
+    <rect x="40" y="735" width="215" height="46"/>
+    <rect x="275" y="735" width="215" height="46"/>
+    <rect x="510" y="735" width="215" height="46"/>
+    <rect x="745" y="735" width="215" height="46"/>
+    <rect x="980" y="735" width="215" height="46"/>
+  </g>
+  <g font-size="16" fill="#1E1E1E" text-anchor="middle">
+    <text x="147" y="763">change_globalsettings</text>
+    <text x="382" y="763">change_usergroup</text>
+    <text x="617" y="763">change_appliedcontrol</text>
+    <text x="852" y="763">view_appliedcontrol</text>
+    <text x="1087" y="763">approve_riskacceptance</text>
+  </g>
+
+  <!-- Role → permission (examples, not the full lists) -->
+  <g stroke-width="1.5" fill="none" stroke-dasharray="6 5">
+    <g stroke="#D6342C" marker-end="url(#a-red)">
+      <line x1="70" y1="601" x2="120" y2="733"/>
+      <line x1="100" y1="601" x2="340" y2="733"/>
+      <line x1="130" y1="601" x2="575" y2="733"/>
+      <line x1="155" y1="601" x2="800" y2="733"/>
+      <line x1="180" y1="601" x2="1030" y2="733"/>
+    </g>
+    <g stroke="#7048E8" marker-end="url(#a-purple)">
+      <line x1="250" y1="601" x2="375" y2="733"/>
+      <line x1="300" y1="601" x2="600" y2="733"/>
+      <line x1="350" y1="601" x2="818" y2="733"/>
+    </g>
+    <g stroke="#2F9E44" marker-end="url(#a-green)">
+      <line x1="450" y1="601" x2="625" y2="733"/>
+      <line x1="520" y1="601" x2="836" y2="733"/>
+    </g>
+    <g stroke="#1971C2" marker-end="url(#a-blue)">
+      <line x1="660" y1="601" x2="854" y2="733"/>
+    </g>
+    <g stroke="#1E1E1E" marker-end="url(#a-black)">
+      <line x1="790" y1="601" x2="872" y2="733"/>
+      <line x1="870" y1="601" x2="1060" y2="733"/>
+    </g>
+    <g stroke="#868E96" marker-end="url(#a-gray)">
+      <line x1="960" y1="601" x2="655" y2="733"/>
+      <line x1="1000" y1="601" x2="892" y2="733"/>
+    </g>
+  </g>
+</svg>

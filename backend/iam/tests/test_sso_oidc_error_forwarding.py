@@ -27,9 +27,13 @@ def _allauth_redirect_for(code):
 
 @pytest.mark.parametrize(
     "code",
-    [AuthError.EMAIL_NOT_VERIFIED, AuthError.EMAIL_VERIFICATION_CLAIM_MISSING],
+    [
+        AuthError.EMAIL_NOT_VERIFIED,
+        AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
+        AuthError.USER_DOES_NOT_EXIST,
+    ],
 )
-def test_email_verification_refusal_reaches_the_login_page(code):
+def test_explained_refusal_reaches_the_login_page(code):
     # Guards the contract with allauth: the refusal code travels as the `error`
     # query parameter of its redirect. If allauth changes that, the login page
     # would silently fall back to the generic message.

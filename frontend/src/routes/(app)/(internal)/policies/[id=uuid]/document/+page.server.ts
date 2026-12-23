@@ -19,7 +19,7 @@ export const load: PageServerLoad = async (event) => {
 	const policy = await policyRes.json();
 
 	// Determine user's preferred locale
-	const userLocale = cookies.get('LOCALE') || 'en';
+	const userLocale = cookies.get('CISO_LOCALE') || 'en';
 
 	// Fetch all documents for this policy (for locale switcher)
 	// Gracefully degrade if doc_management is unavailable

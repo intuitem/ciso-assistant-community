@@ -104,7 +104,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
 ## P
 
 - **Perimeter** — A scoped subset of a domain that an audit or risk assessment applies to. Unlike a domain, a perimeter does **not** enforce role-based access control. Perimeters were previously called "Projects".
-- **Personal access token** (PAT) — A long-lived authentication token a user can issue from their profile to authenticate API calls. Alternative to session-based login; used by scripts, integrations, the CLI, and the MCP server.
+- **Personal access token** (PAT) — An authentication token a user issues from their profile to authenticate API calls with their own permissions, until its mandatory expiration date. Alternative to session-based login; used by scripts, integrations, the CLI, and the MCP server. See [Personal access tokens](../integrations/pat.md).
 - **Personal data** — In a privacy register, any data referring to an identified or identifiable individual.
 - **Policy** — A specific type of applied control: a document describing what is expected from some part of your stakeholders. Lives in CISO Assistant so its lifecycle can be managed alongside the rest of your controls.
 - **Preset** — A reusable template describing a guided workflow: a set of starter objects to scaffold (audit, risk assessment, etc.) plus an ordered list of steps to follow. Library-backed or authored locally; applied to a domain to produce a [Journey](#j).
@@ -143,7 +143,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
   - **Analyst** — can input and read data, but cannot change a domain's settings.
   - **Reader** — read-only on the domain's items.
   - **Approver** — can validate workflows on objects for a domain (e.g. risk acceptance).
-- **Role assignment** — The attachment of a user (or user group) to a role within a domain. The unit of access control.
+- **Role assignment** — The attachment of a user group (or a service account) to a role within a domain. The unit of access control.
 - **RO/TO couple** — In EBIOS RM, the pairing of a **Risk Origin** (who attacks) with a **Target Objective** (what they want). The seed for strategic and operational scenarios.
 
 ## S
@@ -151,6 +151,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
 - **Scenario selection** — The risk scenarios kept by the **Selection** bar of a risk assessment. The scenario table, the matrices, the action plan and the exports all work on that subset. See [Scenario selection](../features/scenario-selection.md).
 - **Security advisory** — A catalogued security warning published by a vendor or CERT (e.g. CVE entries). Linked to vulnerabilities and affected assets.
 - **Security exception** — A documented, time-bound deviation from a requirement, control or risk treatment, with owners and an expiration date. See [Security exceptions](../concepts/security-exceptions.md).
+- **Service account** — A machine identity for integrations that are not tied to a person. It holds a single direct role assignment, never a user group. See [Service accounts](../integrations/service-accounts.md).
 - **Severity** — The shared ordinal scale used to qualify vulnerabilities, incidents, and findings: undefined / info / low / medium / high / critical. Drives SLA escalation and visual emphasis in dashboards.
 - **Solution** — A product or service provided by an entity.
 - **Stakeholder** — In EBIOS RM, an internal or external party with a relationship to the studied system. Evaluated for trust level and dependency.
@@ -162,7 +163,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
 - **Task node** — Internal model name for a **task occurrence**. See **Task occurrence**.
 - **Task occurrence** — A scheduled instance of a task definition, with a due date, a status (pending → in progress → completed/cancelled), and the evidence collected when the task ran. Internally a `TaskNode`.
 - **Task template** — Internal model name for a **task definition**. See **Task definition**.
-- **Team** — A named grouping of users used for collaborative ownership of objects, with a leader, optional deputies, members, and an optional team email for notification routing. Distinct from a [User group](#u) (which is role-scoped to a domain — see the disambiguation in [Actors and teams](../concepts/actors-and-teams.md)).
+- **Team** — A named grouping of users used for collaborative ownership of objects, with a leader, optional deputies, members, and an optional team email for notification routing. Distinct from a [User group](#u) (which is role-scoped to a domain — see the disambiguation in [Actors and teams](../concepts/actors-and-teams.md)), though user groups can be assigned to a team, giving their roles to everyone in it. See [Teams](../configuration/organization/teams.md#assigning-user-groups-to-a-team).
 - **Terminology** — An organisation's overrides to the platform's default labels, used to align the UI with internal vocabulary.
 - **Third-party workspace** — The folder holding a third party's questionnaire, one per entity per domain. Access granted there does not reach up into the parent domain, which is what makes it safe to give an external party an account. Internally an *enclave* `Folder`.
 - **Threat** — A catalogued source of harm — reusable across scenarios. Optional: assessments can be performed without referencing threats explicitly.
@@ -171,7 +172,7 @@ A glossary of the terms used in CISO Assistant. Where a user-facing term differs
 
 - **URN** — Uniform Resource Name. A unique identifier used to link to catalog objects across libraries.
 - **User** — A person with an account on the platform.
-- **User group** — A combination of a role and a domain, on which you place users. Auto-created when a domain is created.
+- **User group** — A combination of a role and a domain, on which you place users. Its roles also reach the people of the teams it is assigned to and the users of the IdP groups mapped to it. Auto-created when a domain is created.
 
 ## V
 

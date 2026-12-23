@@ -11,11 +11,14 @@
 		type ExportOption
 	} from '#lib/components/Modals/ExportModal.svelte';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
+	import DomainTreeTable from '#lib/components/DomainTree/DomainTreeTable.svelte';
+	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
+	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { buildCustomFieldFilters, listViewFields, quickFilterPresets } from '#lib/utils/table.js';
 	import { NON_CREATABLE_URL_MODELS } from '#lib/utils/crud.js';
 	import { consumeCreateIntent } from '#lib/utils/create-intent.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
-	import { driverInstance, tableRefreshers } from '#lib/utils/stores.js';
+	import { domainsView, driverInstance, tableRefreshers } from '#lib/utils/stores.js';
 	import { m } from '#paraglide/messages.js';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -159,6 +162,14 @@
 	);
 
 	const modalStore: ModalStore = getModalStore();
+
+	// The domains list can be read as a tree. The choice is a browser preference, so
+	// it is only known once mounted: until then the domains page renders neither view,
+	// rather than a table that would fetch its rows and be swapped out.
+	let domainsViewReady = $state(false);
+	const isDomainsPage = $derived(URLModel === 'folders');
+	const isDomainTree = $derived(isDomainsPage && domainsViewReady && $domainsView === 'tree');
+	const canAddDomain = $derived(hasPermissionAnywhere(page.data.user, 'add_folder'));
 
 	function buildTableExportOptions(filterSearch: string): ExportOption[] {
 		const opts: ExportOption[] = [
@@ -358,6 +369,7 @@
 	});
 
 	onMount(() => {
+		domainsViewReady = true;
 		// Add event listener when component mounts
 		window.addEventListener('keydown', handleKeyDown);
 
@@ -368,7 +380,44 @@
 	});
 </script>
 
-{#if data?.table}
+{#snippet domainsViewSwitch()}
+	<SegmentedControl
+		options={[
+			{ value: 'list', label: m.domainTreeListView() },
+			{ value: 'tree', label: m.domainTreeTreeView() }
+		]}
+		value={isDomainTree ? 'tree' : 'list'}
+		onChange={(value) => ($domainsView = value === 'tree' ? 'tree' : 'list')}
+		size="sm"
+		ariaLabel={m.viewMode()}
+		class="flex-nowrap! shrink-0"
+	/>
+{/snippet}
+
+{#if isDomainsPage && !domainsViewReady}
+	<!-- The saved view is not known yet. -->
+{:else if isDomainTree}
+	<div class="shadow-lg">
+		<DomainTreeTable model={data.model} deleteForm={data.deleteForm}>
+			{#snippet toolbar()}
+				{@render domainsViewSwitch()}
+				{#if canAddDomain}
+					<div class="inline-flex overflow-hidden rounded-md border bg-surface-50-950 shadow-xs">
+						<button
+							class="inline-block p-3 btn-mini-primary w-12 focus:relative"
+							data-testid="add-button"
+							id="add-button"
+							title={safeTranslate('add-' + data.model.localName)}
+							aria-label={safeTranslate('add-' + data.model.localName)}
+							onclick={modalAddForm}
+							><i class="fa-solid fa-file-circle-plus"></i>
+						</button>
+					</div>
+				{/if}
+			{/snippet}
+		</DomainTreeTable>
+	</div>
+{:else if data?.table}
 	{#if isSyncing}
 		<div
 			class="h-1 w-full overflow-hidden bg-surface-200-800"
@@ -448,6 +497,11 @@
 								</button>
 							{/each}
 						</div>
+					{/if}
+				{/snippet}
+				{#snippet optButton()}
+					{#if URLModel === 'folders'}
+						{@render domainsViewSwitch()}
 					{/if}
 				{/snippet}
 				{#snippet addButton()}

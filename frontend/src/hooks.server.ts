@@ -16,7 +16,11 @@ import {
 	type HandleServerError
 } from '@sveltejs/kit/hooks';
 
-import { defineCustomServerStrategy, toLocale } from '#paraglide/runtime.js';
+import {
+	defineCustomServerStrategy,
+	extractLocaleFromHeader,
+	toLocale
+} from '#paraglide/runtime.js';
 
 // Runs once at server start. When LOG_FORMAT=json, routes the whole SSR stdout
 // stream (including not-yet-migrated console.* call sites) through JSON output.
@@ -71,17 +75,28 @@ async function fetchDefaultLanguage(): Promise<string> {
 	return DEFAULT_LANGUAGE;
 }
 
+// shortcut: the languages with every trust center text, others would mix with English.
+// Add one here once its messages file is complete.
+const TRUST_LOCALES = ['en', 'fr', 'hu'];
+
 async function ensureDefaultLocale(event: RequestEvent): Promise<string> {
-	const existingLocale = event.cookies.get('LOCALE');
+	const existingLocale = event.cookies.get('CISO_LOCALE');
 	if (existingLocale) return existingLocale;
 
-	const locale = await fetchDefaultLanguage();
+	// Trust center visitors have no account, hence no preference but their browser's.
+	const visitorLocale = event.route.id?.startsWith('/trust')
+		? extractLocaleFromHeader(event.request)
+		: undefined;
+	const locale =
+		visitorLocale && TRUST_LOCALES.includes(visitorLocale)
+			? visitorLocale
+			: await fetchDefaultLanguage();
 	setLocaleCookie(event, locale);
 	return locale;
 }
 
 function setLocaleCookie(event: RequestEvent, locale: string) {
-	event.cookies.set('LOCALE', locale, {
+	event.cookies.set('CISO_LOCALE', locale, {
 		httpOnly: false,
 		sameSite: 'lax',
 		path: '/',
@@ -184,7 +199,8 @@ const noStoreForFeApi: Handle = async ({ event, resolve }) => {
  */
 const noIndex: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
-	response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+	// The primary trust center can opt in; it is the only page that sets this.
+	if (!event.locals.indexable) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	return response;
 };
 
@@ -204,9 +220,9 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 	// this each unmatched path costs two backend round-trips. route.id is set by now.
 	if (!event.route.id) {
 		event.locals.featureFlags = loadFeatureFlags();
-		// %lang% is an unescaped HTML attribute and LOCALE is not httpOnly, so the
+		// %lang% is an unescaped HTML attribute and CISO_LOCALE is not httpOnly, so the
 		// cookie must be validated here the way paraglide would on the normal path.
-		const locale = toLocale(event.cookies.get('LOCALE')) ?? DEFAULT_LANGUAGE;
+		const locale = toLocale(event.cookies.get('CISO_LOCALE')) ?? DEFAULT_LANGUAGE;
 		return resolve(event, {
 			transformPageChunk: ({ html }) => html.replace('%lang%', locale).replace('%theme%', '')
 		});
@@ -316,7 +332,8 @@ export const handleError: HandleServerError = ({ kind, error, event }) => {
 		logger.error('unhandled_server_error', {
 			status: 500,
 			method: event.request.method,
-			path: event.url.pathname,
+			// A trust center personal link is a credential.
+			path: event.url.pathname.replace(/^(\/trust\/access\/)[^/]+/, '$1REDACTED'),
 			error,
 			cause:
 				cause instanceof Error
@@ -329,9 +346,9 @@ export const handleError: HandleServerError = ({ kind, error, event }) => {
 
 export const handleFetch: HandleFetch = async ({ request, fetch, event }) => {
 	const unsafeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-	// Not awaiting getUser(): the LOCALE cookie carries the same preference.
+	// Not awaiting getUser(): the CISO_LOCALE cookie carries the same preference.
 	const currentLang =
-		event.locals.user?.preferences?.lang || event.cookies.get('LOCALE') || DEFAULT_LANGUAGE;
+		event.locals.user?.preferences?.lang || event.cookies.get('CISO_LOCALE') || DEFAULT_LANGUAGE;
 	const toBackend = request.url.startsWith(BASE_API_URL);
 	if (toBackend) {
 		// Default to JSON unless the request is already a multipart upload (FormData)

@@ -371,7 +371,10 @@
 
 		const targetModel = urlModelForDjangoName(rowMetaData[nav.modelField]);
 		const targetId = rowMetaData[nav.idField];
-		if (!targetModel || !targetId) {
+		const path =
+			nav.pathByType?.[rowMetaData.type] ??
+			(targetModel && targetId ? `/${targetModel}/${targetId}` : undefined);
+		if (!path) {
 			// Unmapped model, or a target deleted under the row: still counts as read, so
 			// only the navigation is skipped. Refetching before the PATCH lands would
 			// bring the row back unread.
@@ -380,9 +383,9 @@
 		}
 
 		if (newTab) {
-			window.open(`/${targetModel}/${targetId}`, '_blank', 'noopener');
+			window.open(path, '_blank', 'noopener');
 			marked.finally(() => handler.invalidate());
-		} else goto(`/${targetModel}/${targetId}`, { breadcrumbAction: 'push' });
+		} else goto(path, { breadcrumbAction: 'push' });
 		return true;
 	}
 
@@ -1217,7 +1220,7 @@
 </script>
 
 <div class="card w-full {classesBase}" bind:this={tableWrapEl}>
-	<header class="flex items-center justify-between gap-2 px-2 h-16">
+	<header class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 min-h-16">
 		{#if hasBatchActions && selectedIds.size > 0}
 			<BatchActionBar
 				{selectedIds}
