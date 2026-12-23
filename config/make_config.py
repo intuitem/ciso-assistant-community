@@ -533,6 +533,18 @@ def write_plugin_folder(archive, folder):
         os.chmod(dirpath, 0o755)  # nosec B103
 
 
+def make_folder_readable(folder):
+    """Let the BunkerWeb container read a folder made by hand under a strict umask.
+    Only touches what it cannot read: the folder may belong to someone else."""
+    for dirpath, _, names in os.walk(folder):
+        for path, wanted in [(dirpath, 0o755)] + [
+            (os.path.join(dirpath, name), 0o644) for name in names
+        ]:
+            mode = stat.S_IMODE(os.stat(path).st_mode)
+            if wanted & 0o005 & ~mode:
+                os.chmod(path, mode | wanted)
+
+
 def replace_folder(new, target):
     """Put the new folder in place of the old one, which is kept aside: returns
     its path, or None. The old one comes back if the swap fails."""
@@ -614,6 +626,11 @@ def install_bunkerweb_template():
                 print(f"[yellow]Wrote ./{sums}: the folder had none[/yellow]")
             except OSError as e:
                 problem = f"{BUNKERWEB_SUMS_FILE} cannot be written: {e}"
+        if problem is None:
+            try:
+                make_folder_readable(BUNKERWEB_PLUGIN_DIR)
+            except OSError as e:
+                problem = f"the BunkerWeb container cannot read it: {e}"
         if problem is None:
             print(
                 f"[green]Keeping ./{BUNKERWEB_PLUGIN_DIR}: it already holds the BunkerWeb "
