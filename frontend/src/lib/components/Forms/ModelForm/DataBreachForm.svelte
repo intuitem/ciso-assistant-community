@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
-	import { superForm } from 'sveltekit-superforms';
+	import { superForm, formFieldProxy } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import * as m from '#paraglide/messages.js';
 	import TextField from '#lib/components/Forms/TextField.svelte';
@@ -8,11 +8,11 @@
 	import Select from '#lib/components/Forms/Select.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import { Accordion } from '@skeletonlabs/skeleton-svelte';
-	import type { SuperValidated } from 'sveltekit-superforms';
+	import type { SuperForm } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
 
 	interface Props {
-		form: SuperValidated<any>;
+		form: SuperForm<any>;
 		model: ModelInfo;
 		cacheLocks?: Record<string, CacheLock>;
 		formDataCache?: Record<string, any>;
@@ -28,6 +28,20 @@
 	}: Props = $props();
 
 	let openAccordionItems = $state([]);
+
+	const { value: affectedProcessingsValue } = formFieldProxy(form, 'affected_processings');
+
+	const toIdList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
+	const sortedKey = (ids: string[]): string => [...ids].sort().join(',');
+
+	// Filter only after the user edits the processings, to keep already-linked data.
+	const initialProcessingsKey = sortedKey(toIdList($affectedProcessingsValue));
+
+	let selectedProcessings = $derived(toIdList($affectedProcessingsValue));
+	let processingsFilterEngaged = $derived(sortedKey(selectedProcessings) !== initialProcessingsKey);
+	let personalDataFilterKey = $derived(
+		processingsFilterEngaged ? selectedProcessings.join(',') : '__all__'
+	);
 </script>
 
 <AutocompleteSelect
@@ -125,16 +139,21 @@
 					label={m.affectedProcessings()}
 				/>
 
-				<AutocompleteSelect
-					{form}
-					field="affected_personal_data"
-					multiple
-					optionsEndpoint="personal-data"
-					optionsExtraFields={[['folder', 'str']]}
-					cacheLock={cacheLocks['affected_personal_data']}
-					bind:cachedValue={formDataCache['affected_personal_data']}
-					label={m.affectedPersonalData()}
-				/>
+				{#key personalDataFilterKey}
+					<AutocompleteSelect
+						{form}
+						field="affected_personal_data"
+						multiple
+						optionsEndpoint="personal-data"
+						optionsDetailedUrlParameters={[
+							['processing', processingsFilterEngaged ? selectedProcessings.join(',') : '']
+						]}
+						optionsExtraFields={[['folder', 'str']]}
+						cacheLock={cacheLocks['affected_personal_data']}
+						bind:cachedValue={formDataCache['affected_personal_data']}
+						label={m.affectedPersonalData()}
+					/>
+				{/key}
 
 				<TextField
 					{form}

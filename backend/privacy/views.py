@@ -13,6 +13,7 @@ from core.models import Terminology, ValidationFlow
 from core.views import (
     BaseModelViewSet as AbstractBaseModelViewSet,
     ExportMixin,
+    GenericFilterSet,
     actor_prefetch,
     escape_excel_formula,
 )
@@ -78,13 +79,23 @@ class PurposeViewSet(BaseModelViewSet):
         return Response(dict(ART9_SPECIAL_CATEGORY_CONDITION_CHOICES))
 
 
+class PersonalDataFilter(GenericFilterSet):
+    processing = GenericFilterSet.UUIDInFilter(
+        field_name="processing", lookup_expr="in"
+    )
+
+    class Meta:
+        model = PersonalData
+        fields = ["processing", "category", "assets"]
+
+
 class PersonalDataViewSet(BaseModelViewSet):
     """
     API endpoint that allows personal data to be viewed or edited.
     """
 
     model = PersonalData
-    filterset_fields = ["processing", "category", "assets"]
+    filterset_class = PersonalDataFilter
 
     @action(detail=False, name="Get deletion policy choices")
     def deletion_policy(self, request):
