@@ -2,12 +2,12 @@ urn: urn:intuitem:risk:library:mapping-iso9001-2015-and-uruguay_csf
 locale: es
 ref_id: mapping-iso9001-2015-and-uruguay_csf
 name: ISO 9001:2015 -> Marco de Ciberseguridad Uruguayo v5.0
-description: Crosswalk borrador ISO 9001:2015 hacia el Marco de Ciberseguridad Uruguayo 5.0
-copyright: Uso interno
+description: 'Mapeo direccional de ISO 9001:2015 hacia el Marco de Ciberseguridad de Uruguay 5.0 (Agesic)'
+copyright: community
 version: 1
 publication_date: '2026-12-21'
-provider: custom
-packager: custom
+provider: community
+packager: community
 dependencies:
   - urn:intuitem:risk:library:iso9001-2015
   - urn:intuitem:risk:library:uruguay_csf
@@ -16,7 +16,7 @@ objects:
     - urn: urn:intuitem:risk:req_mapping_set:mapping-iso9001-2015-and-uruguay_csf
       ref_id: mapping-iso9001-2015-and-uruguay_csf
       name: ISO 9001:2015 -> UY CSF 5.0
-      description: Mapeo direccional
+      description: 'Mapeo direccional de ISO 9001:2015 hacia el Marco de Ciberseguridad de Uruguay 5.0 (Agesic)'
       source_framework_urn: urn:intuitem:risk:framework:iso9001-2015
       target_framework_urn: urn:intuitem:risk:framework:uruguay_csf
       requirement_mappings:
@@ -67,8 +67,8 @@ objects:
           relationship: intersect
           strength_of_relationship: 4
           rationale: semantic
-          annotation: Solo coincide la aplicación efectiva de la política; GV.PO-01 no exige explícitamente
-            comunicarla ni ponerla a disposición.
+          annotation: Comunicar y aplicar la política; la materia es distinta (calidad vs. riesgo de ciberseguridad)
+            e ISO exige además ponerla a disposición de las partes interesadas.
         - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:5.3
           target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
           relationship: intersect
@@ -224,19 +224,6 @@ objects:
           rationale: semantic
           annotation: Revisión y control de cambios con registro; ISO sobre producción/servicio, UY sobre
             impacto en el riesgo.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.1.1
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
-          relationship: intersect
-          strength_of_relationship: 6
-          rationale: semantic
-          annotation: Medir y evaluar desempeño; SGC vs. gestión de riesgos de ciberseguridad.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.1.3
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
-          relationship: intersect
-          strength_of_relationship: 5
-          rationale: semantic
-          annotation: Analizar datos de desempeño para decidir ajustes; ISO incluye satisfacción, proveedores
-            y planificación.
         - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.2.1
           target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
           relationship: intersect
@@ -251,38 +238,6 @@ objects:
           rationale: semantic
           annotation: Coincide el aprovechamiento de resultados de auditoría; UY no exige programa, criterios
             ni selección de auditores.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.1
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
-          relationship: intersect
-          strength_of_relationship: 6
-          rationale: semantic
-          annotation: Revisión por la dirección para ajustar el rumbo; UY revisa resultados de la estrategia
-            de riesgos.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.1
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-02
-          relationship: intersect
-          strength_of_relationship: 4
-          rationale: semantic
-          annotation: Revisar que el sistema o estrategia siga siendo adecuado y cubra los requisitos.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.2
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
-          relationship: intersect
-          strength_of_relationship: 5
-          rationale: semantic
-          annotation: Resultados como insumo de revisión; ISO fija una lista de entradas que UY no detalla.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.2
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-03
-          relationship: intersect
-          strength_of_relationship: 4
-          rationale: semantic
-          annotation: El desempeño y la eficacia son insumo de la revisión en ambos.
-        - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:9.3.3
-          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.ov-01
-          relationship: intersect
-          strength_of_relationship: 5
-          rationale: semantic
-          annotation: Decisiones de ajuste derivadas de la revisión; ISO exige además evidencia y necesidades
-            de recursos.
         - source_requirement_urn: urn:intuitem:risk:req_node:iso9001-2015:10.1
           target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
           relationship: intersect
