@@ -9,7 +9,8 @@ it is worth a second look, a typo or a real event. Never an error.
 import math
 import statistics
 
-from django.db.models.functions import Coalesce
+from django.db.models import Case, F, IntegerField, Value, When, Window
+from django.db.models.functions import Coalesce, RowNumber
 
 from metrology.models import CustomMetricSample, MetricDefinition
 from metrology.series import SUB_DAILY, period_start, shift_period
@@ -111,6 +112,34 @@ def unit_name(definition):
     return definition.unit.name if definition.unit else None
 
 
+def newest_per_period(samples, starts):
+    """The newest of ``samples`` (annotated with ``moment``) for each metric
+    and each period of ``starts``, consecutive and in order. Picked by the
+    database: a metric written every few minutes holds thousands a period."""
+    return samples.annotate(
+        newest=Window(
+            RowNumber(),
+            partition_by=[
+                F("metric_instance_id"),
+                Case(
+                    *(
+                        When(moment__gte=start, then=Value(position))
+                        for position, start in reversed(list(enumerate(starts)))
+                    ),
+                    default=Value(-1),
+                    output_field=IntegerField(),
+                ),
+            ],
+            order_by=[
+                F("moment").desc(),
+                F("timestamp").desc(),
+                F("created_at").desc(),
+                F("id").desc(),
+            ],
+        )
+    ).filter(newest=1)
+
+
 def usual_range_at(instance, moment):
     """The usual range of ``instance``'s value for the period holding
     ``moment``, read from the periods before it. None for a level, and for a
@@ -134,11 +163,10 @@ def usual_range_at(instance, moment):
         CustomMetricSample.objects.filter(metric_instance=instance)
         .annotate(moment=Coalesce("period_start", "timestamp"))
         .filter(moment__gte=since, moment__lt=start)
-        .order_by("moment", "timestamp", "created_at")
     )
-    for sample in samples:
+    before = [shift_period(start, frequency, -n) for n in range(HISTORY, 0, -1)]
+    for sample in newest_per_period(samples, before):
         sample.metric_instance = instance
-        # The newest of a period wins, as on the Tracking tab.
         held[period_start(sample.moment, frequency)] = sample.raw_value()
     return usual_range(
         [held[key] for key in sorted(held)],

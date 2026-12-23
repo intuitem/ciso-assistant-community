@@ -143,6 +143,26 @@ class TestEndpoint:
         assert response.data == {"range": {"low": 87, "high": 95}}
         assert self.ask(instance, "2026-06-01").data == {"range": None}
 
+    def test_periods_too_old_to_compare_have_no_say(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        # One short of the five a range needs, and older ones to spare.
+        for month, value in zip(range(6, 10), (90, 91, 90, 92)):
+            typed(instance, month, value, at(2026, month + 1, 2))
+        for month in range(3, 9):
+            CustomMetricSample.objects.create(
+                metric_instance=instance,
+                folder=instance.folder,
+                timestamp=at(2025, month, 28),
+                period_start=at(2025, month, 1),
+                value={"result": 91},
+            )
+
+        assert self.ask(instance, "2026-10-17").data == {"range": None}
+        # With a fifth value, there is one.
+        typed(instance, 10, 91, at(2026, 11, 2))
+        assert self.ask(instance, "2026-11-17").data["range"] is not None
+
     def test_none_for_a_metric_without_periods(self):
         instance = self.metric()
         instance.collection_frequency = None

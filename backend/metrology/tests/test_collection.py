@@ -3,6 +3,7 @@ in time, late or not expected; jumps; and what a reader may see of it."""
 
 import pytest
 from django.core.cache import cache
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from metrology.collection import (
@@ -15,6 +16,7 @@ from metrology.collection import (
 )
 from metrology.models import CustomMetricSample, MetricInstance
 from metrology.series import DEFAULT_GRACE_DAYS, due_date, period_start, shift_period
+from metrology.usual import newest_per_period
 from metrology.views import MetricDefinitionViewSet, MetricInstanceViewSet
 
 from .test_compose import admin, member
@@ -296,6 +298,37 @@ class TestCollectionMatrix:
         assert row_of(result, instance)["instance"]["name"] == instance.name
         named = collection(definition, member(parent, VIEW), now=NOW)
         assert row_of(named, instance)["folder"]["name"] == instance.folder.name
+
+    def test_metrics_sharing_a_domain_the_reader_cannot_see_count_as_one(self):
+        parent, definition = group()
+        first = deployed(parent, definition, "Spain")
+        make_instance(first.folder, definition, name="Second")
+        reader = member(first.folder, VIEW_METRICS[:2])
+
+        result = collection(definition, reader, now=NOW)
+
+        assert [row["folder"] for row in result["rows"]] == [{}, {}]
+        assert result["summary"]["deployed"] == 1
+        assert result["summary"]["not_deployed"] == 0
+
+    def test_the_database_picks_the_newest_value_of_each_period(self):
+        parent, definition = group()
+        instances = [deployed(parent, definition, name) for name in ("A", "B")]
+        for instance in instances:
+            for day in range(1, 29):
+                entered(instance, at(2026, 9, day), at(2026, 9, day))
+                entered(instance, at(2026, 10, day), at(2026, 10, day))
+        samples = CustomMetricSample.objects.annotate(
+            moment=Coalesce("period_start", "timestamp")
+        )
+
+        kept = newest_per_period(samples, [at(2026, 9, 1), at(2026, 10, 1)])
+
+        assert sorted((s.metric_instance_id, s.moment) for s in kept) == sorted(
+            (instance.id, at(2026, month, 28))
+            for instance in instances
+            for month in (9, 10)
+        )
 
     def test_an_owner_the_reader_cannot_see_is_not_no_owner(self):
         parent, definition = group()

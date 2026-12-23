@@ -60,6 +60,8 @@
 		rows: Row[];
 		summary: {
 			tracked: number;
+			/** Domains holding a metric, and those holding none. */
+			deployed: number;
 			not_deployed: number;
 			on_time: number;
 			decided: number;
@@ -82,16 +84,11 @@
 	const rows = $derived(collection.rows);
 	const collectingIndex = $derived(periods.findIndex((p) => p.phase === 'collecting'));
 	const collecting = $derived(collectingIndex >= 0 ? periods[collectingIndex] : null);
-	const deployedDomains = $derived(new Set(rows.filter((r) => r.instance).map(domainKey)).size);
-	const allDomains = $derived(new Set(rows.map(domainKey)).size);
 	const jumpsToCheck = $derived(periods.reduce((total, p) => total + p.jumps, 0));
 	const unitSymbol = $derived(definition?.unit?.name === 'percentage' ? ' %' : '');
 	const closedCount = $derived(periods.filter((p) => p.phase !== 'open').length);
 
-	// A domain the reader cannot see still counts as one, under its metric.
-	function domainKey(row: Row): string | undefined {
-		return row.folder.id ?? row.instance?.id;
-	}
+	// A domain the reader cannot see goes by its metric's name.
 	function domainName(row: Row): string {
 		return row.folder.name ?? row.instance?.name ?? '';
 	}
@@ -232,9 +229,11 @@
 		<div class="flex flex-col">
 			<span class="text-xs text-surface-500">{m.collectionDeployed()}</span>
 			<span class="text-xl font-bold" data-testid="collection-deployed"
-				>{deployedDomains}
+				>{collection.summary.deployed}
 				<span class="text-sm font-medium text-surface-500"
-					>{m.collectionOfDomains({ count: allDomains })}</span
+					>{m.collectionOfDomains({
+						count: collection.summary.deployed + collection.summary.not_deployed
+					})}</span
 				></span
 			>
 		</div>

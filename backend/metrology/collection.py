@@ -35,7 +35,7 @@ from metrology.series import (
     period_start,
     shift_period,
 )
-from metrology.usual import HISTORY, jump, unit_name, usual_range
+from metrology.usual import HISTORY, jump, newest_per_period, unit_name, usual_range
 
 PERIODS = 6
 MAX_PERIODS = 24
@@ -337,8 +337,8 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     current = shown[-1]
     collecting = shown[-2]
 
-    # Every sample of these instances since the leading periods, placed by the
-    # moment it answers for, in one query. The newest of a period wins. An
+    # The newest sample of each period of these instances, the leading periods
+    # included, placed by the moment it answers for, in one query. An
     # automated metric is read for the columns only: it writes far more, and
     # nobody types a value there to look at twice.
     by_instance = {i.id: i for i in instances}
@@ -350,9 +350,8 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
         .exclude(
             moment__lt=shown[0], metric_instance__collection_frequency__in=SUB_DAILY
         )
-        .order_by("moment", "timestamp", "created_at")
     )
-    for sample in samples:
+    for sample in newest_per_period(samples, starts):
         # display_value() walks to the definition: hand it the loaded one.
         sample.metric_instance = by_instance[sample.metric_instance_id]
         placed[(sample.metric_instance_id, period_start(sample.moment, frequency))] = (
@@ -519,6 +518,9 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
             "tracked": sum(
                 1 for row in rows if row["instance"] and row["instance"]["tracked"]
             ),
+            # Domains, counted here: a reader may see metrics in one whose
+            # identity they are not given.
+            "deployed": len(deployed),
             "not_deployed": sum(1 for row in rows if row["instance"] is None),
             "on_time": decided["on_time"],
             "decided": decided["expected"],
