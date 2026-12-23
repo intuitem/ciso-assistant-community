@@ -185,7 +185,7 @@
 				sidebarOpen
 			)}"
 		>
-			<div class="flex flex-wrap items-start justify-between gap-2 px-4">
+			<div class="flex flex-wrap items-start justify-between gap-2 px-2 md:px-4">
 				<!-- Mobile hamburger menu -->
 				<button
 					id="sidebar-menu-btn"
@@ -197,7 +197,7 @@
 				</button>
 				<div class="flex-1 min-w-48">
 					<div
-						class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
+						class="text-xl md:text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
 						id="page-title"
 					>
 						{safeTranslate(displayTitle)}
@@ -257,7 +257,7 @@
 					{/if}
 				</div>
 			</div>
-			<div class="px-4 overflow-x-auto whitespace-nowrap">
+			<div class="px-2 md:px-4 overflow-x-auto whitespace-nowrap">
 				<hr class="my-1" />
 				<Breadcrumbs />
 			</div>
@@ -267,7 +267,7 @@
 		{#if page.data.featureflags?.chat_mode}
 			<ChatWidget />
 		{/if}
-		<main class="p-8 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
+		<main class="p-4 md:p-6 lg:p-8 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
 			{@render children?.()}
 		</main>
 		<!-- ---- / ---- -->
