@@ -24,5 +24,5 @@ A few rules keep this safe:
 * Assigning a group from the group's page also needs the right to edit the team, so only the teams you can edit are offered there. Taking the group back from a team only needs the right on the group.
 * The *Global - Administrator* group cannot be assigned to a team. Add administrators to it directly.
 * A domain manager who holds that role only through a team cannot drop the group from the team, leave the team or delete it. Another administrator has to do it.
-* Third-party users never get roles through a team.
+* Third-party users and [service accounts](../../integrations/service-accounts.md) cannot be added to a team, and third-party users never get roles through one.
 * In the PRO edition, people who get write permissions through a team's user groups take a [contributor seat](../../introduction/editions.md#contributor-seats), as if they were in the group directly.

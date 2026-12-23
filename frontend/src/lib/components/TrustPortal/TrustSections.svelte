@@ -311,7 +311,7 @@
 					{/each}
 				</div>
 			{:else if sectionLayout(section) === 'text'}
-				<div class="mt-5 max-w-prose space-y-8">
+				<div class="mt-5 space-y-8">
 					{#each items as item}
 						<div>
 							{#if item.title}<h3 class="mb-1 font-semibold break-words">{item.title}</h3>{/if}
