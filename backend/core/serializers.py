@@ -3055,6 +3055,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
 
     def validate_email(self, email):
         validate_email(email)
+        unchanged = self.instance and self.instance.email.lower() == email.lower()
+        if not unchanged and User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError("user with this email already exists.")
         return email
 
     def validate_language(self, language):

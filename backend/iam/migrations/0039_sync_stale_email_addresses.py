@@ -29,11 +29,17 @@ def sync_stale_email_addresses(apps, schema_editor):
         id__in=list(stale.values_list("id", flat=True))
     ).delete()
     for user in User.objects.filter(id__in=user_ids):
+        if (
+            EmailAddress.objects.filter(email__iexact=user.email)
+            .exclude(user=user)
+            .exists()
+        ):
+            continue
         address = (
             EmailAddress.objects.filter(user=user)
             .order_by("-primary", "-verified")
             .first()
-        ) or EmailAddress(user=user, email=user.email)
+        ) or EmailAddress(user=user, email=user.email.lower())
         address.verified = address.primary = True
         address.save()
     links, _ = SocialAccount.objects.filter(user_id__in=user_ids).delete()

@@ -19,6 +19,7 @@ from django.test import RequestFactory
 
 from global_settings.models import GlobalSettings
 from iam.models import User
+from iam.scim.views import _save_user_or_scim_error
 
 OLD = "alice@tests.com"
 NEW = "alice.new@tests.com"
@@ -115,6 +116,39 @@ class TestEmailChange:
         assert _addresses(alice) == [(NEW, True, True)]
         assert _addresses(bob) == []
 
+    def test_case_variant_of_another_users_email_is_refused(
+        self, authenticated_client, alice
+    ):
+        bob = User.objects.create_user(email="bob@tests.com")
+
+        response = authenticated_client.patch(
+            f"/api/users/{bob.id}/", {"email": "Alice@tests.com"}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert "email" in response.json()
+        assert _addresses(alice) == [(OLD, True, True)]
+
+    def test_changing_only_the_case_of_ones_own_email_is_allowed(
+        self, authenticated_client, alice
+    ):
+        response = authenticated_client.patch(
+            f"/api/users/{alice.id}/", {"email": "Alice@tests.com"}, format="json"
+        )
+
+        assert response.status_code == 200
+        assert _addresses(alice) == [(OLD, True, True)]
+
+    def test_scim_rename_to_a_case_variant_is_refused(self, app_config):
+        carol = User.objects.create_user(email="Carol@tests.com")
+        bob = User.objects.create_user(email="bob@tests.com")
+        bob.email = "carol@tests.com"
+
+        response = _save_user_or_scim_error(bob)
+
+        assert response.status_code == 409
+        assert _addresses(carol) == [("Carol@tests.com", True, True)]
+
     def test_rows_differing_by_case_keep_the_primary_one(self, alice):
         EmailAddress.objects.filter(user=alice).delete()
         EmailAddress.objects.bulk_create(
@@ -210,3 +244,18 @@ def test_migration_promotes_the_current_row_and_drops_links(app_config):
 
     assert _addresses(alice) == [(NEW, True, True)]
     assert list(SocialAccount.objects.values_list("uid", flat=True)) == ["bob-subject"]
+
+
+@pytest.mark.django_db
+def test_migration_leaves_an_address_another_user_holds(app_config):
+    alice = User.objects.create_user(email=OLD)
+    bob = User.objects.create_user(email="bob@tests.com")
+    User.objects.filter(pk=alice.pk).update(email=NEW)
+    User.objects.filter(pk=bob.pk).update(email=NEW.upper())
+    EmailAddress.objects.filter(user=bob).update(email=NEW)
+
+    migration = import_module("iam.migrations.0039_sync_stale_email_addresses")
+    migration.sync_stale_email_addresses(apps, None)
+
+    assert _addresses(alice) == []
+    assert _addresses(bob) == [(NEW, True, True)]
