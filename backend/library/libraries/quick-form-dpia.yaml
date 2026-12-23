@@ -6,7 +6,7 @@ description: 'A DPIA following the structure of the CNIL PIA method: context, co
   data subjects and validation. Accepting a response records it as the processing''s DPIA and adds the
   measures it picks to the processing.'
 copyright: © intuitem
-version: 10
+version: 11
 publication_date: '2026-10-29'
 provider: intuitem
 packager: intuitem
@@ -35,6 +35,8 @@ objects:
           label: Alvorlighet
         de:
           label: Schweregrad
+        hu:
+          label: Súlyosság
       levels:
       - ref_id: negligible
         label: Negligible
@@ -57,6 +59,10 @@ objects:
             label: Vernachlässigbar
             description: Betroffene Personen sind nicht beeinträchtigt oder haben geringfügige Unannehmlichkeiten,
               die sie problemlos überwinden können.
+          hu:
+            label: Elhanyagolható
+            description: Az érintettek nem szenvednek hátrányt, vagy csekély kellemetlenségeket tapasztalnak,
+              amelyeken gond nélkül túlteszik magukat.
       - ref_id: limited
         label: Limited
         description: Data subjects face significant inconveniences they overcome despite some difficulty.
@@ -76,6 +82,10 @@ objects:
             label: Begrenzt
             description: Betroffene Personen haben erhebliche Unannehmlichkeiten, die sie trotz gewisser
               Schwierigkeiten überwinden können.
+          hu:
+            label: Korlátozott
+            description: Az érintettek számottevő kellemetlenségeket tapasztalnak, amelyeken némi nehézség
+              árán túlteszik magukat.
       - ref_id: significant
         label: Significant
         description: Data subjects face significant consequences they overcome only with serious difficulty.
@@ -95,6 +105,10 @@ objects:
             label: Erheblich
             description: Betroffene Personen erleiden erhebliche Folgen, die sie nur unter großen Schwierigkeiten
               überwinden können.
+          hu:
+            label: Jelentős
+            description: Az érintettek számottevő következményekkel szembesülnek, amelyeken csak komoly
+              nehézségek árán teszik túl magukat.
       - ref_id: maximum
         label: Maximum
         description: Data subjects face significant, possibly irreversible consequences they may not overcome.
@@ -115,6 +129,10 @@ objects:
             label: Maximal
             description: Betroffene Personen erleiden erhebliche, möglicherweise unumkehrbare Folgen,
               die sie unter Umständen nicht überwinden können.
+          hu:
+            label: Maximális
+            description: Az érintettek számottevő, akár visszafordíthatatlan következményekkel szembesülnek,
+              amelyeken nem biztos, hogy túl tudják tenni magukat.
     - ref_id: likelihood
       label: Likelihood
       translations:
@@ -126,6 +144,8 @@ objects:
           label: Sannsynlighet
         de:
           label: Eintrittswahrscheinlichkeit
+        hu:
+          label: Valószínűség
       levels:
       - ref_id: negligible
         label: Negligible
@@ -146,6 +166,9 @@ objects:
             label: Vernachlässigbar
             description: Das befürchtete Ereignis erscheint angesichts der Eigenschaften der unterstützenden
               Assets nicht möglich.
+          hu:
+            label: Elhanyagolható
+            description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény nem tűnik lehetségesnek.
       - ref_id: limited
         label: Limited
         description: The feared event seems difficult to bring about given the properties of the supporting
@@ -166,6 +189,10 @@ objects:
             label: Begrenzt
             description: Das befürchtete Ereignis erscheint angesichts der Eigenschaften der unterstützenden
               Assets schwer herbeizuführen.
+          hu:
+            label: Korlátozott
+            description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény nehezen előidézhetőnek
+              tűnik.
       - ref_id: significant
         label: Significant
         description: The feared event seems possible given the properties of the supporting assets.
@@ -184,6 +211,10 @@ objects:
             label: Erheblich
             description: Das befürchtete Ereignis erscheint angesichts der Eigenschaften der unterstützenden
               Assets möglich.
+          hu:
+            label: Jelentős
+            description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény lehetségesnek
+              tűnik.
       - ref_id: maximum
         label: Maximum
         description: The feared event seems easy to bring about given the properties of the supporting
@@ -204,6 +235,10 @@ objects:
             label: Maximal
             description: Das befürchtete Ereignis erscheint angesichts der Eigenschaften der unterstützenden
               Assets leicht herbeizuführen.
+          hu:
+            label: Maximális
+            description: A támogató eszközök tulajdonságai alapján a nemkívánatos esemény könnyen előidézhetőnek
+              tűnik.
     outcomes_definition:
     - ref_id: privacy_risk
       kind: rating
@@ -217,6 +252,8 @@ objects:
           label: Personvernrisiko
         de:
           label: Datenschutzrisiko
+        hu:
+          label: Adatvédelmi kockázat
       dimensions:
       - severity
       - likelihood
@@ -237,6 +274,9 @@ objects:
           de:
             label: Akzeptabel
             description: Das Risiko kann mit den bestehenden Maßnahmen akzeptiert werden.
+          hu:
+            label: Elfogadható
+            description: A kockázat a meglévő intézkedések mellett elfogadható.
         color: '#BBF7D0'
       - ref_id: to_reduce
         label: To reduce
@@ -256,6 +296,9 @@ objects:
             label: Zu verringern
             description: Zusätzliche Maßnahmen sollten das Risiko verringern, bevor die Verarbeitung
               durchgeführt wird.
+          hu:
+            label: Csökkentendő
+            description: Az adatkezelés megkezdése előtt további intézkedésekkel csökkenteni kell a kockázatot.
         color: '#FEF08A'
       - ref_id: unacceptable
         label: Unacceptable
@@ -276,6 +319,9 @@ objects:
             label: Nicht akzeptabel
             description: Das Risiko ist nicht akzeptabel. Verringern Sie es oder konsultieren Sie die
               Aufsichtsbehörde.
+          hu:
+            label: Elfogadhatatlan
+            description: A kockázat nem elfogadható. Csökkentse, vagy konzultáljon a felügyeleti hatósággal.
         color: '#FCA5A5'
       grid:
       - - acceptable
@@ -317,6 +363,10 @@ objects:
           label: 'Restrisiko nicht akzeptabel: Aufsichtsbehörde konsultieren'
           description: Ein Risiko bleibt auch nach Umsetzung der geplanten Maßnahmen nicht akzeptabel.
             Artikel 36 DSGVO verlangt eine vorherige Konsultation der Aufsichtsbehörde.
+        hu:
+          label: 'Elfogadhatatlan maradványkockázat: konzultáció a felügyeleti hatósággal'
+          description: Egy kockázat a tervezett intézkedések bevezetése után is elfogadhatatlan marad.
+            A GDPR 36. cikke előírja a felügyeleti hatósággal folytatott előzetes konzultációt.
     pages:
     - urn: urn:intuitem:risk:qf_page:dpia:overview
       ref_id: overview
@@ -341,6 +391,8 @@ objects:
               text: Behandling
             de:
               text: Verarbeitung
+            hu:
+              text: Adatkezelés
         urn:intuitem:risk:qf_page:dpia:overview:question:benefits:
           type: text
           text: What benefits are expected from the processing, and in what context is it used?
@@ -354,6 +406,8 @@ objects:
             de:
               text: Welcher Nutzen wird von der Verarbeitung erwartet und in welchem Kontext wird sie
                 eingesetzt?
+            hu:
+              text: Milyen előnyökkel jár várhatóan az adatkezelés, és milyen környezetben alkalmazzák?
         urn:intuitem:risk:qf_page:dpia:overview:question:standards:
           type: text
           text: Which standards apply to the processing? (approved codes of conduct, certifications…)
@@ -369,6 +423,8 @@ objects:
             de:
               text: Welche Standards gelten für die Verarbeitung? (genehmigte Verhaltensregeln, Zertifizierungen
                 …)
+            hu:
+              text: Milyen előírások vonatkoznak az adatkezelésre? (jóváhagyott magatartási kódexek, tanúsítások…)
       translations:
         fr:
           name: 'Contexte : vue d''ensemble'
@@ -401,6 +457,13 @@ objects:
             Benennen Sie die untersuchte Verarbeitung. Zwecke, Daten, beteiligte Stellen und Maßnahmen werden aus ihrem Datensatz übernommen und auf den folgenden Seiten zur Beurteilung angezeigt.
 
             Bewahren Sie die ausgefüllte Antwort als Dokumentation der Folgenabschätzung auf: Artikel 35 DSGVO verlangt dies.
+        hu:
+          name: 'Környezet: áttekintés'
+          description: 'Adja meg a vizsgált adatkezelést. Céljai, adatai, a részt vevő felek és intézkedései
+            a nyilvántartásbeli adataiból származnak: a következő oldalakon ezeket láthatja és értékelheti.
+
+
+            Őrizze meg a kitöltött választ az értékelés dokumentációjaként: a GDPR 35. cikke ezt előírja.'
     - urn: urn:intuitem:risk:qf_page:dpia:data
       ref_id: data
       name: 'Context: data, processes and supports'
@@ -423,6 +486,8 @@ objects:
               text: Hvem har tilgang til opplysningene, utover mottakerne som er oppført?
             de:
               text: Wer kann neben den aufgeführten Empfängern auf die Daten zugreifen?
+            hu:
+              text: A felsorolt címzetteken kívül ki férhet hozzá az adatokhoz?
         urn:intuitem:risk:qf_page:dpia:data:question:lifecycle:
           type: text
           text: How does the data lifecycle unfold, from collection to deletion?
@@ -435,6 +500,8 @@ objects:
               text: Hvordan er livsløpet til opplysningene, fra innsamling til sletting?
             de:
               text: Wie verläuft der Lebenszyklus der Daten von der Erhebung bis zur Löschung?
+            hu:
+              text: Hogyan alakul az adatok életciklusa a gyűjtéstől a törlésig?
         urn:intuitem:risk:qf_page:dpia:data:question:supports:
           type: text
           text: What else does the data rely on, beyond the assets listed? (people, paper…)
@@ -451,6 +518,8 @@ objects:
                 papir …)
             de:
               text: Wovon hängen die Daten neben den aufgeführten Assets noch ab? (Personen, Papier …)
+            hu:
+              text: A felsorolt eszközökön kívül mi mindenre támaszkodnak még az adatok? (emberek, papír…)
       translations:
         fr:
           name: 'Contexte : données, processus et supports'
@@ -472,6 +541,11 @@ objects:
           description: 'Welche Daten über wen und für wen verarbeitet werden. Die Angaben werden aus
             dem Datensatz der Verarbeitung angezeigt. Ändern Sie die Verarbeitung, um Angaben zu korrigieren:
             Beim Absenden dieses Formulars wird eine Kopie der bewerteten Angaben gespeichert.'
+        hu:
+          name: 'Környezet: adatok, folyamatok és támogató eszközök'
+          description: 'A kezelt adatok: kikről szólnak, és ki kapja meg őket. A megjelenített adatok
+            az adatkezelés nyilvántartásbeli adataiból származnak. Javításukhoz az adatkezelést szerkessze:
+            az űrlap beküldésekor a rendszer megőrzi az értékelt adatok másolatát.'
     - urn: urn:intuitem:risk:qf_page:dpia:proportionality
       ref_id: proportionality
       name: 'Core principles: proportionality and necessity'
@@ -498,6 +572,9 @@ objects:
             de:
               text: Sind diese Zwecke festgelegt, eindeutig und legitim, und beruht jeder Zweck auf der
                 passenden Rechtsgrundlage?
+            hu:
+              text: Meghatározottak, egyértelműek és jogszerűek-e ezek a célok, és mindegyik a megfelelő
+                jogalapon nyugszik-e?
         urn:intuitem:risk:qf_page:dpia:proportionality:question:minimisation:
           type: text
           text: Is the data adequate, relevant and limited to what is necessary for the purposes?
@@ -512,6 +589,8 @@ objects:
               text: Er opplysningene adekvate, relevante og begrenset til det som er nødvendig for formålene?
             de:
               text: Sind die Daten dem Zweck angemessen und erheblich sowie auf das notwendige Maß beschränkt?
+            hu:
+              text: Az adatok a célok szempontjából megfelelőek és relevánsak-e, és a szükségesre korlátozódnak-e?
         urn:intuitem:risk:qf_page:dpia:proportionality:question:accuracy:
           type: text
           text: Is the data accurate and kept up to date?
@@ -524,6 +603,8 @@ objects:
               text: Er opplysningene korrekte og oppdaterte?
             de:
               text: Sind die Daten sachlich richtig und werden sie aktuell gehalten?
+            hu:
+              text: Pontosak és naprakészek-e az adatok?
         urn:intuitem:risk:qf_page:dpia:proportionality:question:retention:
           type: text
           text: Why are the retention periods recorded for each kind of data necessary?
@@ -537,6 +618,8 @@ objects:
               text: Hvorfor er lagringstidene som er registrert for hver type opplysninger, nødvendige?
             de:
               text: Warum sind die für jede Datenart festgehaltenen Aufbewahrungsfristen erforderlich?
+            hu:
+              text: Miért szükségesek az egyes adatfajtákhoz rögzített megőrzési idők?
       translations:
         fr:
           name: 'Principes fondamentaux : proportionnalité et nécessité'
@@ -559,6 +642,11 @@ objects:
             werden aus dem Datensatz der Verarbeitung angezeigt. Ändern Sie die Verarbeitung, um Angaben
             zu korrigieren: Beim Absenden dieses Formulars wird eine Kopie der bewerteten Angaben
             gespeichert.'
+        hu:
+          name: 'Alapelvek: szükségesség és arányosság'
+          description: 'Mutassa be, hogy az adatkezelés megfelel az adatvédelem alapelveinek. A megjelenített
+            adatok az adatkezelés nyilvántartásbeli adataiból származnak. Javításukhoz az adatkezelést
+            szerkessze: az űrlap beküldésekor a rendszer megőrzi az értékelt adatok másolatát.'
     - urn: urn:intuitem:risk:qf_page:dpia:rights
       ref_id: rights
       name: 'Core principles: measures protecting data subjects'' rights'
@@ -580,6 +668,8 @@ objects:
               text: Hvordan informeres de registrerte om behandlingen?
             de:
               text: Wie werden betroffene Personen über die Verarbeitung informiert?
+            hu:
+              text: Hogyan tájékoztatják az érintetteket az adatkezelésről?
         urn:intuitem:risk:qf_page:dpia:rights:question:consent:
           type: text
           text: If applicable, how is the data subjects' consent obtained?
@@ -594,6 +684,8 @@ objects:
               text: 'Hvis det er aktuelt: Hvordan innhentes samtykke fra de registrerte?'
             de:
               text: Wie wird gegebenenfalls die Einwilligung der betroffenen Personen eingeholt?
+            hu:
+              text: Adott esetben hogyan szerzik be az érintettek hozzájárulását?
         urn:intuitem:risk:qf_page:dpia:rights:question:access_portability:
           type: text
           text: How can data subjects exercise their rights of access and to data portability?
@@ -609,6 +701,9 @@ objects:
             de:
               text: Wie können betroffene Personen ihr Auskunftsrecht und ihr Recht auf Datenübertragbarkeit
                 ausüben?
+            hu:
+              text: Hogyan gyakorolhatják az érintettek a hozzáférési jogukat és az adathordozhatósághoz
+                való jogukat?
         urn:intuitem:risk:qf_page:dpia:rights:question:rectification_erasure:
           type: text
           text: How can data subjects exercise their rights to rectification and erasure?
@@ -623,6 +718,8 @@ objects:
               text: Hvordan kan de registrerte utøve retten til retting og sletting?
             de:
               text: Wie können betroffene Personen ihre Rechte auf Berichtigung und Löschung ausüben?
+            hu:
+              text: Hogyan gyakorolhatják az érintettek a helyesbítéshez és a törléshez való jogukat?
         urn:intuitem:risk:qf_page:dpia:rights:question:restriction_objection:
           type: text
           text: How can data subjects exercise their rights to restriction and to object?
@@ -639,6 +736,9 @@ objects:
             de:
               text: Wie können betroffene Personen ihr Recht auf Einschränkung der Verarbeitung und ihr
                 Widerspruchsrecht ausüben?
+            hu:
+              text: Hogyan gyakorolhatják az érintettek az adatkezelés korlátozásához való jogukat és
+                a tiltakozáshoz való jogukat?
         urn:intuitem:risk:qf_page:dpia:rights:question:processors:
           type: text
           text: Is a contract setting out their obligations in place with each of these parties?
@@ -652,6 +752,8 @@ objects:
               text: Er det inngått en avtale med hver av disse partene som fastsetter pliktene deres?
             de:
               text: Besteht mit jeder dieser Stellen ein Vertrag, der ihre Verpflichtungen festlegt?
+            hu:
+              text: Van-e ezen felek mindegyikével a kötelezettségeiket rögzítő szerződés?
         urn:intuitem:risk:qf_page:dpia:rights:question:transfers:
           type: text
           text: Do the safeguards listed protect the data transferred outside the EU adequately?
@@ -668,6 +770,8 @@ objects:
                 av EU/EØS?
             de:
               text: Schützen die aufgeführten Garantien die außerhalb der EU übermittelten Daten angemessen?
+            hu:
+              text: Megfelelően védik-e a felsorolt garanciák az EU-n kívülre továbbított adatokat?
       translations:
         fr:
           name: 'Principes fondamentaux : mesures protégeant les droits des personnes'
@@ -690,6 +794,11 @@ objects:
             werden aus dem Datensatz der Verarbeitung angezeigt. Ändern Sie die Verarbeitung, um Angaben
             zu korrigieren: Beim Absenden dieses Formulars wird eine Kopie der bewerteten Angaben
             gespeichert.'
+        hu:
+          name: 'Alapelvek: az érintettek jogait védő intézkedések'
+          description: 'Mutassa be, hogyan gyakorolhatják az érintettek a jogaikat. A megjelenített adatok
+            az adatkezelés nyilvántartásbeli adataiból származnak. Javításukhoz az adatkezelést szerkessze:
+            az űrlap beküldésekor a rendszer megőrzi az értékelt adatok másolatát.'
     - urn: urn:intuitem:risk:qf_page:dpia:measures
       ref_id: measures
       name: 'Risks: existing or planned measures'
@@ -716,6 +825,8 @@ objects:
               text: Hvilke tiltak bør legges til behandlingen?
             de:
               text: Welche Maßnahmen sollen der Verarbeitung hinzugefügt werden?
+            hu:
+              text: Milyen intézkedésekkel kell kiegészíteni az adatkezelést?
         urn:intuitem:risk:qf_page:dpia:measures:question:notes:
           type: text
           text: Anything to add about these measures?
@@ -729,6 +840,8 @@ objects:
               text: Noe å tilføye om disse tiltakene?
             de:
               text: Gibt es weitere Angaben zu diesen Maßnahmen?
+            hu:
+              text: Szeretne még valamit hozzáfűzni ezekhez az intézkedésekhez?
       translations:
         fr:
           name: 'Risques : mesures existantes ou prévues'
@@ -752,6 +865,12 @@ objects:
             Jede ist eine angewendete Maßnahme; Zuständigkeit, Fälligkeit und Status werden wie bei
             anderen Maßnahmen nachverfolgt. In diesem Formular ausgewählte Maßnahmen werden der Verarbeitung
             hinzugefügt, sobald die DSFA angenommen wurde.
+        hu:
+          name: 'Kockázatok: meglévő vagy tervezett intézkedések'
+          description: Az adatkezeléshez már tartozó, meglévő vagy tervezett intézkedések. Mindegyik alkalmazott
+            kontroll, így a felelősét, a határidejét és az állapotát ugyanúgy követi a rendszer, mint
+            bármely másikét. Az ebben az űrlapban kiválasztott intézkedések a hatásvizsgálat elfogadásakor
+            az adatkezeléshez kerülnek.
     - urn: urn:intuitem:risk:qf_page:dpia:illegitimate_access
       ref_id: illegitimate_access
       name: 'Risks: illegitimate access to data'
@@ -772,6 +891,8 @@ objects:
               text: Hva ville de viktigste konsekvensene for de registrerte være hvis dette skjedde?
             de:
               text: Welche wesentlichen Auswirkungen hätte dieses Ereignis auf die betroffenen Personen?
+            hu:
+              text: Melyek lennének a fő hatások az érintettekre, ha ez bekövetkezne?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:threats:
           type: text
           text: What are the main threats that could make it happen?
@@ -784,6 +905,8 @@ objects:
               text: Hvilke trusler kan føre til at det skjer?
             de:
               text: Welche wesentlichen Bedrohungen könnten dieses Ereignis auslösen?
+            hu:
+              text: Melyek a fő fenyegetések, amelyek ezt előidézhetik?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:sources:
           type: text
           text: Which risk sources could be behind it (internal or external people, non-human sources)?
@@ -800,6 +923,9 @@ objects:
             de:
               text: Welche Risikoquellen könnten dahinterstehen (interne oder externe Personen, nichtmenschliche
                 Quellen)?
+            hu:
+              text: Mely kockázatforrások állhatnak a hátterében (belső vagy külső személyek, nem emberi
+                források)?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:measures:
           type: object_reference
           text: Which measures treat this risk?
@@ -817,6 +943,8 @@ objects:
               text: Hvilke tiltak håndterer denne risikoen?
             de:
               text: Welche Maßnahmen behandeln dieses Risiko?
+            hu:
+              text: Mely intézkedések kezelik ezt a kockázatot?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:severity:
           type: unique_choice
           text: How severe is the risk, given the potential impacts and the measures in place?
@@ -835,6 +963,8 @@ objects:
             de:
               text: Wie hoch ist der Schweregrad des Risikos angesichts der möglichen Auswirkungen und
                 der bestehenden Maßnahmen?
+            hu:
+              text: Mennyire súlyos a kockázat a lehetséges hatások és a meglévő intézkedések figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:severity_justification:
           type: text
           text: Justify the severity
@@ -847,6 +977,8 @@ objects:
               text: Begrunn alvorligheten
             de:
               text: Schweregrad begründen
+            hu:
+              text: Indokolja a súlyosságot
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:likelihood:
           type: unique_choice
           text: How likely is the risk, given the threats, the risk sources and the measures in place?
@@ -865,6 +997,9 @@ objects:
             de:
               text: Wie hoch ist die Eintrittswahrscheinlichkeit angesichts der Bedrohungen, Risikoquellen
                 und bestehenden Maßnahmen?
+            hu:
+              text: Mennyire valószínű a kockázat a fenyegetések, a kockázatforrások és a meglévő intézkedések
+                figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:likelihood_justification:
           type: text
           text: Justify the likelihood
@@ -877,6 +1012,8 @@ objects:
               text: Begrunn sannsynligheten
             de:
               text: Eintrittswahrscheinlichkeit begründen
+            hu:
+              text: Indokolja a valószínűséget
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:residual_severity:
           type: unique_choice
           text: Severity once the planned measures are implemented
@@ -894,6 +1031,8 @@ objects:
               text: Alvorlighet når de planlagte tiltakene er gjennomført
             de:
               text: Schweregrad nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Súlyosság a tervezett intézkedések megvalósítása után
         urn:intuitem:risk:qf_page:dpia:illegitimate_access:question:residual_likelihood:
           type: unique_choice
           text: Likelihood once the planned measures are implemented
@@ -911,6 +1050,8 @@ objects:
               text: Sannsynlighet når de planlagte tiltakene er gjennomført
             de:
               text: Eintrittswahrscheinlichkeit nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Valószínűség a tervezett intézkedések megvalósítása után
       translations:
         fr:
           name: 'Risques : accès illégitime à des données'
@@ -933,6 +1074,11 @@ objects:
             schätzen Sie anschließend Schweregrad und Eintrittswahrscheinlichkeit unter Berücksichtigung
             der bestehenden Maßnahmen ein. Wiederholen Sie die Einschätzung für den Zustand nach Umsetzung
             der geplanten Maßnahmen.
+        hu:
+          name: 'Kockázatok: az adatokhoz való jogosulatlan hozzáférés'
+          description: Elemezze az adatokhoz való jogosulatlan hozzáférés okait és következményeit, majd
+            becsülje meg a súlyosságát és a valószínűségét a meglévő intézkedések figyelembevételével.
+            Ezután becsülje meg őket újra úgy, ahogyan a tervezett intézkedések megvalósítása után alakulnak.
     - urn: urn:intuitem:risk:qf_page:dpia:unwanted_modification
       ref_id: unwanted_modification
       name: 'Risks: unwanted modification of data'
@@ -953,6 +1099,8 @@ objects:
               text: Hva ville de viktigste konsekvensene for de registrerte være hvis dette skjedde?
             de:
               text: Welche wesentlichen Auswirkungen hätte dieses Ereignis auf die betroffenen Personen?
+            hu:
+              text: Melyek lennének a fő hatások az érintettekre, ha ez bekövetkezne?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:threats:
           type: text
           text: What are the main threats that could make it happen?
@@ -965,6 +1113,8 @@ objects:
               text: Hvilke trusler kan føre til at det skjer?
             de:
               text: Welche wesentlichen Bedrohungen könnten dieses Ereignis auslösen?
+            hu:
+              text: Melyek a fő fenyegetések, amelyek ezt előidézhetik?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:sources:
           type: text
           text: Which risk sources could be behind it (internal or external people, non-human sources)?
@@ -981,6 +1131,9 @@ objects:
             de:
               text: Welche Risikoquellen könnten dahinterstehen (interne oder externe Personen, nichtmenschliche
                 Quellen)?
+            hu:
+              text: Mely kockázatforrások állhatnak a hátterében (belső vagy külső személyek, nem emberi
+                források)?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:measures:
           type: object_reference
           text: Which measures treat this risk?
@@ -998,6 +1151,8 @@ objects:
               text: Hvilke tiltak håndterer denne risikoen?
             de:
               text: Welche Maßnahmen behandeln dieses Risiko?
+            hu:
+              text: Mely intézkedések kezelik ezt a kockázatot?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:severity:
           type: unique_choice
           text: How severe is the risk, given the potential impacts and the measures in place?
@@ -1016,6 +1171,8 @@ objects:
             de:
               text: Wie hoch ist der Schweregrad des Risikos angesichts der möglichen Auswirkungen und
                 der bestehenden Maßnahmen?
+            hu:
+              text: Mennyire súlyos a kockázat a lehetséges hatások és a meglévő intézkedések figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:severity_justification:
           type: text
           text: Justify the severity
@@ -1028,6 +1185,8 @@ objects:
               text: Begrunn alvorligheten
             de:
               text: Schweregrad begründen
+            hu:
+              text: Indokolja a súlyosságot
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:likelihood:
           type: unique_choice
           text: How likely is the risk, given the threats, the risk sources and the measures in place?
@@ -1046,6 +1205,9 @@ objects:
             de:
               text: Wie hoch ist die Eintrittswahrscheinlichkeit angesichts der Bedrohungen, Risikoquellen
                 und bestehenden Maßnahmen?
+            hu:
+              text: Mennyire valószínű a kockázat a fenyegetések, a kockázatforrások és a meglévő intézkedések
+                figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:likelihood_justification:
           type: text
           text: Justify the likelihood
@@ -1058,6 +1220,8 @@ objects:
               text: Begrunn sannsynligheten
             de:
               text: Eintrittswahrscheinlichkeit begründen
+            hu:
+              text: Indokolja a valószínűséget
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:residual_severity:
           type: unique_choice
           text: Severity once the planned measures are implemented
@@ -1075,6 +1239,8 @@ objects:
               text: Alvorlighet når de planlagte tiltakene er gjennomført
             de:
               text: Schweregrad nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Súlyosság a tervezett intézkedések megvalósítása után
         urn:intuitem:risk:qf_page:dpia:unwanted_modification:question:residual_likelihood:
           type: unique_choice
           text: Likelihood once the planned measures are implemented
@@ -1092,6 +1258,8 @@ objects:
               text: Sannsynlighet når de planlagte tiltakene er gjennomført
             de:
               text: Eintrittswahrscheinlichkeit nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Valószínűség a tervezett intézkedések megvalósítása után
       translations:
         fr:
           name: 'Risques : modification non désirée de données'
@@ -1114,6 +1282,11 @@ objects:
             schätzen Sie anschließend Schweregrad und Eintrittswahrscheinlichkeit unter Berücksichtigung
             der bestehenden Maßnahmen ein. Wiederholen Sie die Einschätzung für den Zustand nach Umsetzung
             der geplanten Maßnahmen.
+        hu:
+          name: 'Kockázatok: az adatok nem kívánt módosítása'
+          description: Elemezze az adatok nem kívánt módosításának okait és következményeit, majd becsülje
+            meg a súlyosságát és a valószínűségét a meglévő intézkedések figyelembevételével. Ezután becsülje
+            meg őket újra úgy, ahogyan a tervezett intézkedések megvalósítása után alakulnak.
     - urn: urn:intuitem:risk:qf_page:dpia:disappearance
       ref_id: disappearance
       name: 'Risks: disappearance of data'
@@ -1134,6 +1307,8 @@ objects:
               text: Hva ville de viktigste konsekvensene for de registrerte være hvis dette skjedde?
             de:
               text: Welche wesentlichen Auswirkungen hätte dieses Ereignis auf die betroffenen Personen?
+            hu:
+              text: Melyek lennének a fő hatások az érintettekre, ha ez bekövetkezne?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:threats:
           type: text
           text: What are the main threats that could make it happen?
@@ -1146,6 +1321,8 @@ objects:
               text: Hvilke trusler kan føre til at det skjer?
             de:
               text: Welche wesentlichen Bedrohungen könnten dieses Ereignis auslösen?
+            hu:
+              text: Melyek a fő fenyegetések, amelyek ezt előidézhetik?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:sources:
           type: text
           text: Which risk sources could be behind it (internal or external people, non-human sources)?
@@ -1162,6 +1339,9 @@ objects:
             de:
               text: Welche Risikoquellen könnten dahinterstehen (interne oder externe Personen, nichtmenschliche
                 Quellen)?
+            hu:
+              text: Mely kockázatforrások állhatnak a hátterében (belső vagy külső személyek, nem emberi
+                források)?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:measures:
           type: object_reference
           text: Which measures treat this risk?
@@ -1179,6 +1359,8 @@ objects:
               text: Hvilke tiltak håndterer denne risikoen?
             de:
               text: Welche Maßnahmen behandeln dieses Risiko?
+            hu:
+              text: Mely intézkedések kezelik ezt a kockázatot?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:severity:
           type: unique_choice
           text: How severe is the risk, given the potential impacts and the measures in place?
@@ -1197,6 +1379,8 @@ objects:
             de:
               text: Wie hoch ist der Schweregrad des Risikos angesichts der möglichen Auswirkungen und
                 der bestehenden Maßnahmen?
+            hu:
+              text: Mennyire súlyos a kockázat a lehetséges hatások és a meglévő intézkedések figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:severity_justification:
           type: text
           text: Justify the severity
@@ -1209,6 +1393,8 @@ objects:
               text: Begrunn alvorligheten
             de:
               text: Schweregrad begründen
+            hu:
+              text: Indokolja a súlyosságot
         urn:intuitem:risk:qf_page:dpia:disappearance:question:likelihood:
           type: unique_choice
           text: How likely is the risk, given the threats, the risk sources and the measures in place?
@@ -1227,6 +1413,9 @@ objects:
             de:
               text: Wie hoch ist die Eintrittswahrscheinlichkeit angesichts der Bedrohungen, Risikoquellen
                 und bestehenden Maßnahmen?
+            hu:
+              text: Mennyire valószínű a kockázat a fenyegetések, a kockázatforrások és a meglévő intézkedések
+                figyelembevételével?
         urn:intuitem:risk:qf_page:dpia:disappearance:question:likelihood_justification:
           type: text
           text: Justify the likelihood
@@ -1239,6 +1428,8 @@ objects:
               text: Begrunn sannsynligheten
             de:
               text: Eintrittswahrscheinlichkeit begründen
+            hu:
+              text: Indokolja a valószínűséget
         urn:intuitem:risk:qf_page:dpia:disappearance:question:residual_severity:
           type: unique_choice
           text: Severity once the planned measures are implemented
@@ -1256,6 +1447,8 @@ objects:
               text: Alvorlighet når de planlagte tiltakene er gjennomført
             de:
               text: Schweregrad nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Súlyosság a tervezett intézkedések megvalósítása után
         urn:intuitem:risk:qf_page:dpia:disappearance:question:residual_likelihood:
           type: unique_choice
           text: Likelihood once the planned measures are implemented
@@ -1273,6 +1466,8 @@ objects:
               text: Sannsynlighet når de planlagte tiltakene er gjennomført
             de:
               text: Eintrittswahrscheinlichkeit nach Umsetzung der geplanten Maßnahmen
+            hu:
+              text: Valószínűség a tervezett intézkedések megvalósítása után
       translations:
         fr:
           name: 'Risques : disparition de données'
@@ -1295,6 +1490,11 @@ objects:
             anschließend Schweregrad und Eintrittswahrscheinlichkeit unter Berücksichtigung der bestehenden
             Maßnahmen ein. Wiederholen Sie die Einschätzung für den Zustand nach Umsetzung der geplanten
             Maßnahmen.
+        hu:
+          name: 'Kockázatok: az adatok eltűnése'
+          description: Elemezze az adatok eltűnésének okait és következményeit, majd becsülje meg a súlyosságát
+            és a valószínűségét a meglévő intézkedések figyelembevételével. Ezután becsülje meg őket újra
+            úgy, ahogyan a tervezett intézkedések megvalósítása után alakulnak.
     - urn: urn:intuitem:risk:qf_page:dpia:by_design
       ref_id: by_design
       name: 'Risks: by-design risks'
@@ -1314,6 +1514,8 @@ objects:
               text: Hvilken risiko skaper behandlingen gjennom selve utformingen?
             de:
               text: Welche Risiken entstehen durch die Gestaltung der Verarbeitung selbst?
+            hu:
+              text: Milyen kockázatok erednek az adatkezelés rendeltetésszerű működéséből?
         urn:intuitem:risk:qf_page:dpia:by_design:question:measures:
           type: object_reference
           text: Which measures treat them?
@@ -1331,6 +1533,8 @@ objects:
               text: Hvilke tiltak håndterer den?
             de:
               text: Welche Maßnahmen behandeln diese Risiken?
+            hu:
+              text: Mely intézkedések kezelik ezeket?
       translations:
         fr:
           name: 'Risques : risques inhérents au traitement'
@@ -1351,6 +1555,11 @@ objects:
           description: Risiken, die die Verarbeitung auch bei bestimmungsgemäßem Ablauf für betroffene
             Personen erzeugt (Profiling, übermäßige Überwachung, unfaire automatisierte Entscheidungen
             …), über Sicherheitsvorfälle hinaus.
+        hu:
+          name: 'Kockázatok: a rendeltetésszerű működésből eredő kockázatok'
+          description: Azok a kockázatok, amelyeket az adatkezelés a biztonsági incidenseken túl akkor
+            is jelent az érintettekre nézve, ha minden rendeltetésszerűen működik (profilalkotás, túlzott
+            megfigyelés, tisztességtelen automatizált döntések…).
     - urn: urn:intuitem:risk:qf_page:dpia:validation
       ref_id: validation
       name: Validation
@@ -1368,6 +1577,8 @@ objects:
               text: Hva er personvernombudets uttalelse?
             de:
               text: Wie lautet die Stellungnahme der oder des Datenschutzbeauftragten?
+            hu:
+              text: Mi az adatvédelmi tisztviselő véleménye?
         urn:intuitem:risk:qf_page:dpia:validation:question:dpo_advice_applied:
           type: text
           text: How was the DPO's advice applied, or why not?
@@ -1382,6 +1593,8 @@ objects:
               text: Hvordan ble personvernombudets råd fulgt, eller hvorfor ble det ikke fulgt?
             de:
               text: Wie wurde der Rat der oder des Datenschutzbeauftragten berücksichtigt oder warum nicht?
+            hu:
+              text: Hogyan érvényesítették az adatvédelmi tisztviselő tanácsát, vagy miért nem?
         urn:intuitem:risk:qf_page:dpia:validation:question:data_subject_views:
           type: text
           text: What are the views of the data subjects or their representatives?
@@ -1395,6 +1608,8 @@ objects:
               text: Hva mener de registrerte eller deres representanter?
             de:
               text: Wie lauten die Stellungnahmen der betroffenen Personen oder ihrer Vertretungen?
+            hu:
+              text: Mi az érintettek vagy képviselőik véleménye?
         urn:intuitem:risk:qf_page:dpia:validation:question:views_not_sought_reason:
           type: text
           text: If their views were not sought, why not?
@@ -1408,6 +1623,8 @@ objects:
               text: 'Hvis synspunktene deres ikke ble innhentet: Hvorfor ikke?'
             de:
               text: Warum wurden gegebenenfalls keine Stellungnahmen eingeholt?
+            hu:
+              text: Ha nem kérték ki a véleményüket, miért nem?
         urn:intuitem:risk:qf_page:dpia:validation:question:decision:
           type: unique_choice
           text: Decision
@@ -1423,6 +1640,8 @@ objects:
                 value: Gå videre
               de:
                 value: Durchführen
+              hu:
+                value: Megvalósítás
           - urn: urn:intuitem:risk:qf_page:dpia:validation:question:decision:choice:proceed_conditionally
             value: Proceed with conditions
             translations:
@@ -1434,6 +1653,8 @@ objects:
                 value: Gå videre med vilkår
               de:
                 value: Unter Auflagen durchführen
+              hu:
+                value: Megvalósítás feltételekkel
           - urn: urn:intuitem:risk:qf_page:dpia:validation:question:decision:choice:consult_sa
             value: Consult the supervisory authority
             translations:
@@ -1445,6 +1666,8 @@ objects:
                 value: Forhåndsdrøft med tilsynsmyndigheten
               de:
                 value: Aufsichtsbehörde konsultieren
+              hu:
+                value: Konzultáció a felügyeleti hatósággal
           - urn: urn:intuitem:risk:qf_page:dpia:validation:question:decision:choice:abandon
             value: Abandon
             translations:
@@ -1456,6 +1679,8 @@ objects:
                 value: Ikke gå videre
               de:
                 value: Nicht durchführen
+              hu:
+                value: Felhagyás
           translations:
             fr:
               text: Décision
@@ -1465,6 +1690,8 @@ objects:
               text: Beslutning
             de:
               text: Entscheidung
+            hu:
+              text: Döntés
         urn:intuitem:risk:qf_page:dpia:validation:question:conditions:
           type: text
           text: Conditions and action plan
@@ -1478,6 +1705,8 @@ objects:
               text: Vilkår og handlingsplan
             de:
               text: Auflagen und Maßnahmenplan
+            hu:
+              text: Feltételek és intézkedési terv
       translations:
         fr:
           name: Validation
@@ -1492,6 +1721,9 @@ objects:
           name: Freigabe
           description: Dokumentieren Sie die eingeholten Stellungnahmen und die Entscheidung über
             die Verarbeitung.
+        hu:
+          name: Validálás
+          description: Rögzítse a kikért véleményeket és az adatkezelésről hozott döntést.
     translations:
       fr:
         name: AIPD
@@ -1506,6 +1738,9 @@ objects:
         name: DSFA
         description: |-
           Datenschutz-Folgenabschätzung einer Verarbeitung.
+      hu:
+        name: Adatvédelmi hatásvizsgálat
+        description: Egy adatkezelés adatvédelmi hatásvizsgálata.
 translations:
   fr:
     name: Analyse d'impact relative à la protection des données (AIPD)
@@ -1529,3 +1764,9 @@ translations:
       Eine DSFA nach der Struktur der PIA-Methode der CNIL: Kontext, Grundprinzipien, Risiken für betroffene Personen und Freigabe. Mit der Annahme einer Antwort wird diese als DSFA der Verarbeitung hinterlegt; die darin ausgewählten Maßnahmen werden der Verarbeitung hinzugefügt.
 
       Hinweis zur Übersetzung: KI-gestützte Übersetzung der englischen Fassung, ohne unabhängige menschliche Prüfung. Im Zweifel gilt die englische Fassung.
+  hu:
+    name: Adatvédelmi hatásvizsgálat (DPIA)
+    description: 'Adatvédelmi hatásvizsgálat a CNIL PIA-módszerének felépítése szerint: környezet, alapelvek,
+      az érintetteket fenyegető kockázatok és validálás. Egy válasz elfogadásakor a rendszer azt az adatkezelés
+      adatvédelmi hatásvizsgálataként rögzíti, a benne kiválasztott intézkedéseket pedig hozzáadja az
+      adatkezeléshez.'

@@ -30,7 +30,25 @@ Once you've retrieved the **Client ID**, the **Client Secret** and the **Issuer 
 <div align="left" data-full-width="false"><figure><img src="../../.gitbook/assets/image (8).png" alt="" width="375"><figcaption></figcaption></figure></div>
 
 {% hint style="warning" %}
-<mark style="color:orange;">Be aware that the user needs to be created on CISO Assistant to be authenticated with SSO.</mark>
+<mark style="color:orange;">By default, a user needs an existing account in CISO Assistant to log in with SSO.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](README.md#auto-provisioning-jit).
+{% endhint %}
+
+{% hint style="info" %}
+CISO Assistant only accepts an email address the identity provider vouches for, through the standard `email_verified` claim or Microsoft's `xms_edov` claim.
+
+* If the provider reports the address as verified, the login proceeds. The address is then read from the provider's `email` claim only: a login that carries a verified status but no `email` claim is refused.
+* If the provider reports it as unverified, the login is always refused. The user sees "Your identity provider reports your email address as unverified" and must fix it at the provider.
+* If the provider does not report verification at all, the login is refused unless **This identity provider does not report whether email addresses are verified** is enabled under **Advanced settings**. The user then sees "Your identity provider did not confirm your email address".
+
+Enable that option only for providers that do not report verification, typically Microsoft Entra ID unless it is configured to provide the `xms_edov` claim. When this option is enabled, CISO Assistant trusts the email address supplied by the provider, so users must not be able to choose or change it themselves. Keep it disabled for Keycloak, Okta, Google Workspace and Auth0, which report verification status.
+{% endhint %}
+
+{% hint style="warning" %}
+**Before upgrading from a version that did not apply this rule**
+
+Existing OIDC configurations are upgraded with **This identity provider does not report whether email addresses are verified** enabled, so providers that do not report verification keep working. That option does not cover users the provider explicitly reports as unverified (`email_verified: false`): they are refused after the upgrade, including users who logged in with SSO before, and no CISO Assistant setting lets them back in.
+
+Check your identity provider before upgrading and mark the affected email addresses as verified there. In Keycloak, this typically concerns users created from the admin console or the admin API, whose **Email verified** flag is off by default, and LDAP-federated users when **Trust Email** is off on the federation. Keep a local administrator account available during the upgrade so that you can still log in if SSO users are refused.
 {% endhint %}
 
 {% hint style="info" %}

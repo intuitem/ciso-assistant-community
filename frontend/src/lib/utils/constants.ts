@@ -253,6 +253,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'closing_date',
 	'commission_date',
 	'created_at',
+	'date_joined',
 	'detected_at',
 	'discovered_on',
 	'due_date',
@@ -278,6 +279,7 @@ export const DATE_FIELDS_TO_FORMAT = [
 	'revoked_at',
 	'start_date',
 	'subjects_notified_on',
+	'target_treatment_date',
 	'timestamp',
 	'updated_at',
 	'validation_deadline'

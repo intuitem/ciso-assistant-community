@@ -2,12 +2,20 @@
 	import { tableSourceMapper } from '#lib/utils/table.js';
 	import { page } from '$app/state';
 	import ModelTable from '#lib/components/ModelTable/ModelTable.svelte';
+	import { tableFilterStates } from '#lib/utils/stores.js';
+	import { filterStateToSearch, tableFilterKey } from '#lib/utils/tableFilterSearch.js';
+	import { withParams } from '#lib/utils/scenarioSelection.js';
 	import type { TableSource } from '#lib/components/ModelTable/types.js';
 	import { m } from '#paraglide/messages.js';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
+	import ActionPlanBudgetOverview from '#lib/components/DataViz/ActionPlanBudgetOverview.svelte';
 
 	let { data } = $props();
+
+	const appliedControlsEndpoint = $derived(
+		`/applied-controls?findings_assessments=${page.params.id}`
+	);
 
 	let activeTab = $state('applied-controls');
 
@@ -29,6 +37,7 @@
 		findings: 'associated_findings',
 		owner: 'owner',
 		status: 'status',
+		progress_field: 'progress',
 		priority: 'priority',
 		category: 'category',
 		csf_function: 'csfFunction',
@@ -78,7 +87,8 @@
 		'owner',
 		'eta',
 		...(showCommitment ? ['commitment_state'] : []),
-		'status'
+		'status',
+		'progress_field'
 	]);
 
 	const taskTemplatesColumns = $derived([
@@ -138,6 +148,9 @@
 	<p>/</p>
 </div>
 
+<ActionPlanBudgetOverview
+	budgetEndpoint={`/findings-assessments/${page.params.id}/action-plan/budget-overview`}
+/>
 <div class="bg-surface-50-950 shadow-sm rounded-lg">
 	<Tabs value={activeTab} onValueChange={(e) => (activeTab = e.value)} class="w-full">
 		<Tabs.List class="border-b border-surface-200-800 px-4">
@@ -160,7 +173,12 @@
 				<div class="flex gap-2 ml-auto items-center">
 					<Anchor
 						breadcrumbAction="push"
-						href={`/applied-controls/analytics?findings_assessments=${page.params.id}&backUrl=${encodeURIComponent(page.url.pathname)}&backLabel=${encodeURIComponent(m.actionPlan())}`}
+						href={withParams(
+							`/applied-controls/analytics?findings_assessments=${page.params.id}&backUrl=${encodeURIComponent(page.url.pathname)}&backLabel=${encodeURIComponent(m.actionPlan())}&backTable=${encodeURIComponent(appliedControlsEndpoint)}`,
+							filterStateToSearch(
+								$tableFilterStates[tableFilterKey(page.url.pathname, appliedControlsEndpoint)]
+							).slice(1)
+						)}
 						label={m.analytics()}
 						class="btn btn-quiet h-fit"
 						title={m.appliedControlsAnalytics()}
@@ -186,7 +204,7 @@
 					rowsPerPage={true}
 					orderBy={{ identifier: 'eta', direction: 'desc' }}
 					tags={false}
-					baseEndpoint="/applied-controls?findings_assessments={page.params.id}"
+					baseEndpoint={appliedControlsEndpoint}
 					columnSelector={true}
 					columnStateKey="applied-controls:findings-action-plan"
 					fields={appliedControlsColumns}
@@ -225,7 +243,6 @@
 					orderBy={{ identifier: 'task_date', direction: 'desc' }}
 					tags={false}
 					baseEndpoint="/task-templates?findings_assessments={page.params.id}"
-					columnSelector={true}
 					columnStateKey="task-templates:findings-action-plan"
 					fields={taskTemplatesColumns}
 				/>

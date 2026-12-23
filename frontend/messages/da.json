@@ -340,6 +340,18 @@
 	"october": "Oktober",
 	"november": "November",
 	"december": "December",
+	"januaryShort": "Jan",
+	"februaryShort": "Feb",
+	"marchShort": "Mar",
+	"aprilShort": "Apr",
+	"mayShort": "Maj",
+	"juneShort": "Jun",
+	"julyShort": "Jul",
+	"augustShort": "Aug",
+	"septemberShort": "Sep",
+	"octoberShort": "Okt",
+	"novemberShort": "Nov",
+	"decemberShort": "Dec",
 	"errorsFound": "fejl fundet",
 	"warningsFound": "advarsel fundet",
 	"infosFound": "info fundet",
@@ -507,10 +519,28 @@
 	"statusOfAssociatedMeasures": "Status for tilknyttede foranstaltninger",
 	"forTheSelectedScope": "For det valgte omfang har du",
 	"untreatedRiskScenarios": "Ikke-håndterede risikoscenarier: {count}",
-	"acceptedRiskScenarios": "{count} accepterede risikoscenarie{r}",
+	"acceptedRiskScenarios": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} accepteret risikoscenarie",
+				"countPlural=other": "{count} accepterede risikoscenarier"
+			}
+		}
+	],
 	"reviewNeeded": "Gennemgang nødvendig",
 	"ok": "Ok",
-	"inconsistenciesFoundComposer": "Fundet {count} uoverensstemmelse{r}. For flere detaljer, tjek",
+	"inconsistenciesFoundComposer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Fundet {count} uoverensstemmelse. For flere detaljer, tjek",
+				"countPlural=other": "Fundet {count} uoverensstemmelser. For flere detaljer, tjek"
+			}
+		}
+	],
 	"current": "Nuværende",
 	"residual": "Rest",
 	"jumpToRiskAssessment": "Gå til risikovurdering",
@@ -533,7 +563,7 @@
 	"thisIsCisoAssistant": "Dette er CISO Assistant",
 	"yourStreamlined": "Din strømlinede",
 	"oneStopShop": "one-stop-shop",
-	"forComplianceRiskManagement": "til compliance og risikostyring",
+	"forCybersecurityProgramManagement": "til styring af dit cybersikkerhedsprogram.",
 	"setPassword": "Sæt adgangskode",
 	"logIntoYourAccount": "Log ind på din konto",
 	"youNeedToLogIn": "Du skal logge ind for at få adgang til alle funktioner",
@@ -712,8 +742,6 @@
 	"evidenceNoFile": "Bevismaterialet har ingen fil uploadet",
 	"requirementAppliedControlHelpText": "Beviser knyttet til de valgte kontroller vil automatisk blive knyttet til kravet",
 	"requirementEvidenceHelpText": "Denne fane giver dig mulighed for at tilføje ekstra beviser til kravet",
-	"providerID": "Udbyder-ID",
-	"clientID": "Klient-ID",
 	"secret": "Hemmelighed",
 	"key": "Nøgle",
 	"settings": "Indstillinger",
@@ -871,7 +899,16 @@
 	"tableMode": "Tabeltilstand",
 	"owner": "Ejer",
 	"owners": "Ejere",
-	"waitingRiskAcceptances": "Hej! Du har i øjeblikket {number} ventende risikogodkendelse{r}. Du finder dem i governance-menuen",
+	"waitingRiskAcceptances": [
+		{
+			"declarations": ["input number", "local numberPlural = number: plural"],
+			"selectors": ["numberPlural"],
+			"match": {
+				"numberPlural=one": "Hej! Du har i øjeblikket {number} ventende risikogodkendelse. Du finder den i governance-menuen",
+				"numberPlural=other": "Hej! Du har i øjeblikket {number} ventende risikogodkendelser. Du finder dem i governance-menuen"
+			}
+		}
+	],
 	"licenseSeats": "Licenspladser",
 	"licenseExpiration": "Licensudløb",
 	"answer": "Svar",
@@ -940,6 +977,7 @@
 	"licenseExpiresToday": "Din licens udløber i dag.",
 	"licenseExpiresTomorrow": "Din licens udløber i morgen.",
 	"licenseExpiresInDays": "Din licens udløber om {days_left} dage.",
+	"licenseGracePeriodMessage": "Din licens er udløbet. Skrivning er fortsat mulig til og med {date}, hvorefter applikationen bliver skrivebeskyttet. Kontakt din administrator for fornyelse.",
 	"proof": "Bevis",
 	"privacy": "Privatliv",
 	"safety": "Sikkerhed",
@@ -1146,7 +1184,6 @@
 	"workshopOne": "Workshop 1",
 	"refIdSemiColon": "Reference-ID:",
 	"addFearedEvent": "Tilføj frygtet hændelse",
-	"addEbiosRmStudy": "Tilføj EBIOS RM-analyse",
 	"noAuthor": "Ingen forfatter tildelt",
 	"noReviewer": "Ingen gennemlæser tildelt",
 	"selectAudit": "Vælg revision",
@@ -1344,6 +1381,8 @@
 	"forceSSOLogin": "Tving SSO-login",
 	"forceSSOLoginHelpText": "Kræv SSO for alle brugere og nulstil alle gemte adgangskoder. Brugere med 'Udeluk fra tvungen SSO' aktiveret vil bevare adgang med adgangskode som en fallback.",
 	"forceSSOLoginHelpText2": "Sørg for, at din SSO fungerer, eller at du har en fallback-konto, før du aktiverer denne mulighed.",
+	"ssoAutoLogin": "Omdiriger automatisk til identitetsudbyderen",
+	"ssoAutoLoginHelpText": "Når nogen åbner applikationen uden at være logget ind, sendes de direkte til identitetsudbyderen. Loginformularen er fortsat tilgængelig på /login.",
 	"enableSpInitiatedSlo": "Aktivér single logout initieret af tjenesteudbyderen",
 	"enableSpInitiatedSloHelpText": "Ved logout lukkes også sessionen hos identitetsudbyderen.",
 	"mappingSuggested": "Forslag til kortlægning",
@@ -1415,6 +1454,8 @@
 	"clamp": "Begræns",
 	"clampDescription": "Begræns værdien inden for de definerede grænser",
 	"reset": "Nulstil",
+	"noRecurrentTasksFound": "Ingen tilbagevendende opgaver fundet",
+	"granularity": "Granularitet",
 	"resetDescription": "Nulstil revisionernes scores",
 	"ruleOfThree": "Regel af Tre",
 	"ruleOfThreeDescription": "Anvend Regel af Tre for at skalere scores mellem nye grænser",
@@ -1486,6 +1527,7 @@
 	"errorUnloadingLibrary": "Fejl under aflæsning af bibliotek",
 	"librarySuccessfullyUnloaded": "Biblioteket blev afindlæst med succes",
 	"campaignsDescription": "Styring af revisionskampagner",
+	"controlPlanDescription": "Samlet overblik over gennemførelsen af tilbagevendende opgaver på tværs af perioder",
 	"libraryFilteringLabels": "Biblioteketiketter",
 	"appliedControlsPlaceholder": "Vælg anvendte kontroller...",
 	"assignmentSettings": "Tildelingsindstillinger",
@@ -1912,6 +1954,7 @@
 	"errorDisablingMFA": "Kunne ikke deaktivere MFA for denne bruger",
 	"userHasNoMFAEnabled": "Denne bruger har ikke MFA aktiveret",
 	"requirementWeight": "Vægt",
+	"sortBy": "Sortér efter",
 	"scim": "SCIM",
 	"scimDescription": "Konfigurer SCIM 2.0-provisionering. Peg din identitetsudbyder mod slutpunktet nedenfor, og godkend den med et bearer-token genereret her.",
 	"scimEndpointUrl": "URL til SCIM-slutpunkt",
@@ -2038,6 +2081,7 @@
 	"requirements": "Krav",
 	"approvedBy": "Godkendt af",
 	"overdue": "Overskredet",
+	"compactView": "Kompakt visning",
 	"customFields": "Brugerdefinerede felter",
 	"customField": "Brugerdefineret felt",
 	"fieldType": "Felttype",
@@ -2151,6 +2195,7 @@
 	"frequency": "Hyppighed",
 	"pending": "Afventer",
 	"completed": "Fuldført",
+	"cancelled": "Annulleret",
 	"taskNode": "Opgaveforekomst",
 	"taskNodes": "Opgaveforekomster",
 	"nextOccurrence": "Næste forekomst",
@@ -2275,6 +2320,7 @@
 	"executiveSummary": "Ledelsesresumé",
 	"lossThresholdLabel": "Tabstærskel",
 	"errorLoadingData": "Fejl ved indlæsning af data",
+	"showHideColumns": "Vis/skjul kolonner",
 	"showAll": "Vis alle",
 	"required": "påkrævet",
 	"backToStudy": "Tilbage til undersøgelsen",
@@ -2313,8 +2359,28 @@
 	"vulnerability": "Sårbarhed",
 	"sla": "SLA",
 	"tasksReview": "Kontrolplan",
+	"startPeriod": "Startperiode",
+	"endPeriod": "Slutperiode",
 	"monthly": "Månedlig",
 	"weekly": "Ugentlig",
+	"quarterly": "Kvartalsvis",
+	"semiannual": "Halvårlig",
+	"controlPlanRolling": "Rullende",
+	"controlPlanThisYear": "I år",
+	"controlPlanLastYear": "Sidste år",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Aktuel periode",
+	"controlPlanOutstanding": "Kræver handling",
+	"controlPlanNothingOutstanding": "Intet kræver handling",
+	"controlPlanGroupBy": "Gruppér efter",
+	"controlPlanNoGrouping": "Ingen gruppering",
+	"controlPlanColumns": "Kolonner",
+	"controlPlanResizeColumn": "Træk for at ændre størrelsen på kolonnen {column}, dobbeltklik for at nulstille den",
+	"controlPlanIncludeSubdomains": "Medtag underdomæner",
+	"aggregatedStatus": "Status",
+	"allStatuses": "Alle statusser",
+	"allActors": "Alle aktører",
 	"count": "Antal",
 	"lastRefresh": "Sidst opdateret",
 	"rawValue": "Værdi",
@@ -2363,6 +2429,7 @@
 	"triggerDisabled": "Deaktiveret",
 	"insertReference": "Indsæt reference",
 	"datasetNameInvalid": "Start med et bogstav eller _, og undgå previous, metrics, now og today",
+	"previewPeriod": "Periode",
 	"tidyUp": "Arranger layout",
 	"lbListLibraryBuilder": "Biblioteksbygger",
 	"rank": "Rang",
@@ -2482,6 +2549,8 @@
 	"briefingControlsWithoutStatusHint": "Angiv en status, så deres fremskridt kan følges",
 	"briefingDegradedControls": "Forringede kontroller",
 	"briefingDegradedControlsHint": "Var aktive, fungerer ikke længere efter hensigten",
+	"briefingStaleMetrics": "Målinger der skal opdateres",
+	"briefingStaleMetricsHint": "Ingen ny værdi inden for deres indsamlingsfrekvens",
 	"briefingAssessedPct": "{pct} % vurderet",
 	"briefingHighRisks": "Høje risici",
 	"briefingHighRisksHint": "Scenarier på de øverste niveauer i deres egen matrix, ud af {count}",
@@ -2517,5 +2586,35 @@
 	"briefingOfAssessedRequirements": "af {total} vurderede krav",
 	"briefingPartialCount": "{count} delvist",
 	"onlyTheReviewerCanDoThis": "Kun bedømmeren kan udføre dette trin",
-	"commitmentChangedMeanwhile": "Denne forpligtelse er ændret i mellemtiden: genindlæs for at se dens aktuelle status"
+	"commitmentChangedMeanwhile": "Denne forpligtelse er ændret i mellemtiden: genindlæs for at se dens aktuelle status",
+	"actionPlanProgress": "Handlingsplanens fremskridt",
+	"actionPlanProgressHint": "Gennemsnitligt fremskridt for kontrollerne i denne handlingsplan.",
+	"addEbiosRMStudy": "Tilføj EBIOS RM-analyse",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Træ",
+	"domainTreeObjects": "Objekter",
+	"domainTreeObjectsBelow": "+{count} nedenfor",
+	"domainTreeNoAccess": "Du har ikke adgang til dette domæne. Det vises for at placere domænerne under det.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domæne nedenfor",
+				"countPlural=other": "{count} domæner nedenfor"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domæne",
+				"countPlural=other": "{count} domæner"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} af {total} domæner matcher",
+	"domainDetailIncludeSubdomains": "Medtag underdomæner"
 }

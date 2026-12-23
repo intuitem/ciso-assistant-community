@@ -5,10 +5,15 @@ name: Evidence — default status In review
 description: Evidence created as Draft moves to In review; any other status picked at creation is kept. Change the
   status in the last step to fit your process.
 copyright: © intuitem
-version: 1
+version: 2
 publication_date: 2026-11-16
 provider: intuitem
 packager: intuitem
+translations:
+  hu:
+    name: "Bizonyíték – alapértelmezett állapot: Felülvizsgálat alatt"
+    description: |-
+      A Piszkozat állapotban létrehozott bizonyíték Felülvizsgálat alatt állapotba kerül; ha létrehozáskor más állapotot választottak, az megmarad. Az utolsó lépésben módosítsa az állapotot a saját folyamata szerint.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-operations-evidence-default-status:workflow:evidence-default-status

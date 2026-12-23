@@ -1657,6 +1657,21 @@ def _reopen_evidence_review(evidence, updated, before, instance):
         revision.clear_review()
 
 
+def _sync_entity_assessment_audit(entity_assessment, updated, before, instance):
+    """What EntityAssessmentWriteSerializer does on a deadline edit: the
+    questionnaire the vendor sees carries the same dates."""
+    if not {"due_date", "eta"} & updated.keys():
+        return
+    audit = entity_assessment.compliance_assessment
+    if audit is None:
+        return
+    from tprm.services import sync_audit_schedule
+
+    # Rendered values may still be strings in memory; sync compares dates.
+    entity_assessment.refresh_from_db(fields=["due_date", "eta"])
+    sync_audit_schedule(entity_assessment, audit)
+
+
 UPDATABLE_MODELS: dict[str, UpdateEntry] = {
     # Triage, not judgment. A run may widen the reviewer pool, tighten the date and
     # leave a note; `status` and `resolution` are absent on purpose — the request
@@ -1785,6 +1800,7 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         # No `conclusion`: that is the reviewer's verdict on the third party.
         fields=["status", "eta", "due_date", "description", "observation"],
         allowed_values={"status": _ASSESSMENT_STATUSES},
+        after_save=_sync_entity_assessment_audit,
     ),
     "task_node": UpdateEntry(
         model=TaskNode,
@@ -3226,6 +3242,15 @@ class ManageGroupMembershipAction(BaseAction):
             else:
                 user.user_groups.remove(group)
         else:
+            from core.utils import is_third_party_respondent_group
+
+            # Same rule as the user form and add-members: a third party holds
+            # rights through respondent groups only.
+            if user.is_third_party and not is_third_party_respondent_group(group):
+                raise ActionError(
+                    "manage_group_membership: a third-party user can only join "
+                    "third-party respondent groups"
+                )
             user.user_groups.add(group)
         return {
             "user_id": str(user.id),

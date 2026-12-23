@@ -8,9 +8,18 @@
 		node: Record<string, any>;
 		depth?: number;
 		index?: number;
+		includeControls?: boolean;
+		includeDescriptions?: boolean;
 	}
 
-	let { nodeId, node, depth = 0, index = 0 }: Props = $props();
+	let {
+		nodeId,
+		node,
+		depth = 0,
+		index = 0,
+		includeControls = true,
+		includeDescriptions = true
+	}: Props = $props();
 
 	let expanded: boolean = $state(true);
 
@@ -66,7 +75,7 @@
 {#if isAssessable}
 	<!-- Leaf row -->
 	<tr
-		class="border-b border-surface-200-800 transition-colors print:break-inside-avoid
+		class="border-b border-surface-200-800 transition-colors
 			{isNotApplicable
 			? 'bg-surface-50-950 text-surface-500'
 			: index % 2 === 0
@@ -94,7 +103,7 @@
 			{:else}
 				<div class="font-medium">{node.name || ''}</div>
 			{/if}
-			{#if node.description}
+			{#if node.description && (includeDescriptions || !node.name)}
 				<div class="text-xs mt-0.5 {isNotApplicable ? 'text-surface-400' : 'text-surface-600-400'}">
 					{node.description}
 				</div>
@@ -123,7 +132,7 @@
 				: 'text-surface-600-400'}"
 		>
 			{#if isNotApplicable && !node.observation}
-				<span class="inline-flex items-center gap-1 text-xs text-amber-600 print:text-amber-800">
+				<span class="inline-flex items-center gap-1 text-xs text-amber-600">
 					<i class="fas fa-exclamation-triangle text-[10px]"></i>
 					{m.observationMissing()}
 				</span>
@@ -132,47 +141,54 @@
 			{/if}
 		</td>
 		<!-- Implementation -->
-		<td class="px-3 py-2 align-top">
-			{#if uniqueAppliedControls.length > 0}
-				<div class="flex flex-col gap-2.5">
-					{#each uniqueAppliedControls as ac}
-						{@const statusBadge = getStatusBadge(ac.status)}
-						<Anchor
-							breadcrumbAction="push"
-							href="/applied-controls/{ac.id}?next={encodeURIComponent(returnUrl)}"
-							class="flex items-start gap-1.5 hover:underline"
-						>
-							<span
-								class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
+		{#if includeControls}<td class="px-3 py-2 align-top">
+				{#if uniqueAppliedControls.length > 0}
+					<div class="flex flex-col gap-2.5">
+						{#each uniqueAppliedControls as ac}
+							{@const statusBadge = getStatusBadge(ac.status)}
+							<Anchor
+								breadcrumbAction="push"
+								href="/applied-controls/{ac.id}?next={encodeURIComponent(returnUrl)}"
+								class="flex items-start gap-1.5 hover:underline"
 							>
-								{statusBadge.label}
-							</span>
-							<span class="text-xs text-surface-700-300 break-words">
-								{ac.ref_id ? `${ac.ref_id} ` : ''}{ac.name}
-							</span>
-						</Anchor>
-					{/each}
-				</div>
-			{:else}
-				<span class="text-xs text-surface-400">--</span>
-			{/if}
-		</td>
+								<span
+									class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium whitespace-nowrap flex-shrink-0 {statusBadge.classes}"
+								>
+									{statusBadge.label}
+								</span>
+								<span class="text-xs text-surface-700-300 break-words">
+									{ac.ref_id ? `${ac.ref_id} ` : ''}{ac.name}
+								</span>
+							</Anchor>
+						{/each}
+					</div>
+				{:else}
+					<span class="text-xs text-surface-400">--</span>
+				{/if}
+			</td>{/if}
 	</tr>
 	<!-- An assessable requirement can still carry sub-requirements -->
 	{#each children as [childId, childNode], i}
-		<svelte:self nodeId={childId} node={childNode} depth={depth + 1} index={i} />
+		<svelte:self
+			nodeId={childId}
+			node={childNode}
+			depth={depth + 1}
+			index={i}
+			{includeControls}
+			{includeDescriptions}
+		/>
 	{/each}
 {:else if hasChildren}
 	<!-- Section header -->
-	<tr class="{sectionStyles} print:break-inside-avoid print:break-after-avoid">
-		<td colspan={5} class="px-3 py-2">
+	<tr class={sectionStyles}>
+		<td colspan={includeControls ? 5 : 4} class="px-3 py-2">
 			<button
 				onclick={() => (expanded = !expanded)}
 				class="flex items-center gap-2.5 w-full text-left"
 				style="padding-left: {depth * 1}rem"
 			>
 				<i
-					class="fas fa-chevron-right text-xs transition-transform duration-200 print:hidden text-surface-500
+					class="fas fa-chevron-right text-xs transition-transform duration-200 text-surface-500
 						{expanded ? 'rotate-90' : ''}"
 				></i>
 				<span class={sectionTextSize}>
@@ -186,7 +202,14 @@
 	</tr>
 	{#if expanded}
 		{#each children as [childId, childNode], i}
-			<svelte:self nodeId={childId} node={childNode} depth={depth + 1} index={i} />
+			<svelte:self
+				nodeId={childId}
+				node={childNode}
+				depth={depth + 1}
+				index={i}
+				{includeControls}
+				{includeDescriptions}
+			/>
 		{/each}
 	{/if}
 {/if}

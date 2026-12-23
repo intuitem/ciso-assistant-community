@@ -19,6 +19,10 @@ The unscoped `n8n-nodes-ciso-assistant` package on npm is not maintained by intu
 
 You need to be the owner or an admin of the n8n instance.
 
+{% hint style="danger" %}
+Run n8n 1.121.1 or later. Older versions are exposed to [CVE-2025-68613](https://github.com/n8n-io/n8n/security/advisories/GHSA-v98v-ff95-f3cp), a remote code execution flaw in n8n that is actively exploited (listed in the [CISA KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)). The n8n instance stores your CISO Assistant token, so a compromised n8n gives access to CISO Assistant.
+{% endhint %}
+
 1. In n8n, go to **Settings → Community Nodes**.
 2. Select **Install**.
 3. Enter the npm package name `@intuitem/n8n-nodes-ciso-assistant`.

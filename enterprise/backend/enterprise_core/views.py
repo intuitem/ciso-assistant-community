@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.utils.formats import date_format
 
 import magic
@@ -59,7 +59,10 @@ from core.models import (
     CustomWordTemplate,
     FindingsAssessment,
     RiskAssessment,
+    RiskScenario,
     SecurityException,
+    RequirementAssessment,
+    Answer,
 )
 from global_settings.models import GlobalSettings
 from resilience.models import BusinessImpactAnalysis
@@ -79,7 +82,12 @@ from .template_registry import (
     WORD_TEMPLATE_REGISTRY,
     DOC_HTML_TEMPLATE_REGISTRY,
 )
-from .license import effective_expiration, get_editors, seat_limit_reachable
+from .license import (
+    effective_expiration,
+    get_editors,
+    nominal_expiration,
+    seat_limit_reachable,
+)
 
 from auditlog.models import LogEntry
 
@@ -277,11 +285,26 @@ class LicenseStatusView(APIView):
             )
 
         now = datetime.now()
+        nominal = nominal_expiration(expiration_date)
         effective = effective_expiration(expiration_date)
 
         if effective > now:
-            days_left = (effective - now).days
-            return Response({"status": "active", "days_left": days_left})
+            # Past the expiration date, writes stay allowed until `effective`
+            in_grace_period = nominal <= now
+            # The countdown runs to the expiration date until it is reached, so
+            # the renewal warning shows ahead of it, then to the end of the
+            # grace period.
+            deadline = effective if in_grace_period else nominal
+            response = {
+                "status": "active",
+                "days_left": (deadline - now).days,
+                "in_grace_period": in_grace_period,
+            }
+            if in_grace_period:
+                # Last day on which writes are allowed
+                last_day = (effective - timedelta(microseconds=1)).date()
+                response["grace_period_end"] = last_day.isoformat()
+            return Response(response)
         else:
             days_expired = (now - effective).days
             return Response({"status": "expired", "days_expired": days_expired})
@@ -937,19 +960,20 @@ class CustomWordTemplateViewSet(BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Typst errors only surface against real data, at render time; a
-            # failing override falls back to the default there.
             try:
                 uploaded.seek(0)
                 if is_typst:
-                    uploaded.read().decode("utf-8")
+                    from core.generators import check_typst_override
+
+                    check_typst_override(template.template_key, uploaded.read())
                 else:
                     from docxtpl import DocxTemplate
                     import io
 
                     DocxTemplate(io.BytesIO(uploaded.read()))
                 uploaded.seek(0)
-            except Exception:
+            except Exception as e:
+                logger.info("Custom template rejected at upload", error=e)
                 return Response(
                     {
                         "file": "invalidTypstTemplate"
@@ -1354,9 +1378,49 @@ class ObjectAuditTrailView(APIView):
         shown = None
         if model_class is User and not self._has_full_user_view(request, obj):
             shown = self.USER_BASE_VIEW_LOG_FIELDS
-        entries = LogEntry.objects.filter(
-            content_type=content_type, object_pk=str(object_id)
-        )
+
+        # Current label of each object in the trail, by pk (UUIDs, so unique across
+        # models). An audit's trail also holds the changes to its requirement
+        # assessments and to their answers. One filter per model in the trail, so
+        # that `object_model` can narrow the trail to one of them.
+        labels = {str(object_id): str(obj) if obj else None}
+        filters = {
+            content_type.model: Q(content_type=content_type, object_pk=str(object_id))
+        }
+        if model_class is ComplianceAssessment:
+            ra_labels = {
+                str(ra.id): str(ra)
+                for ra in RequirementAssessment.objects.filter(
+                    compliance_assessment_id=object_id
+                ).select_related("requirement")
+            }
+            labels.update(ra_labels)
+            filters[RequirementAssessment._meta.model_name] = Q(
+                content_type=ContentType.objects.get_for_model(RequirementAssessment),
+                object_pk__in=list(ra_labels),
+            )
+            filters[Answer._meta.model_name] = Q(
+                content_type=ContentType.objects.get_for_model(Answer),
+                object_pk__in=[
+                    str(pk)
+                    for pk in Answer.objects.filter(
+                        requirement_assessment__compliance_assessment_id=object_id
+                    ).values_list("id", flat=True)
+                ],
+            )
+
+        object_model = (request.query_params.get("object_model") or "").lower()
+        if object_model and object_model not in filters:
+            return Response(
+                {"detail": "Invalid object_model."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        entry_filter = Q()
+        for name, model_filter in filters.items():
+            if not object_model or name == object_model:
+                entry_filter |= model_filter
+
+        entries = LogEntry.objects.filter(entry_filter)
         if shown is not None:
             # Leave out, in the query, updates that touch no shown field: every
             # sign-in logs one (last_login), so filtering after the limit could leave
@@ -1364,20 +1428,47 @@ class ObjectAuditTrailView(APIView):
             entries = entries.filter(
                 ~Q(action=LogEntry.Action.UPDATE) | Q(changes__has_any_keys=list(shown))
             )
-        entries = entries.select_related("actor").order_by("-timestamp")[
-            : self.MAX_ENTRIES
-        ]
-        fk_models = {
-            f.name: f.related_model
-            for f in model_class._meta.get_fields()
-            if getattr(f, "many_to_one", False) and f.related_model
-        }
+
+        # Newest first, one page of MAX_ENTRIES at a time. `before` is the id of the
+        # last entry of the previous page, as served in the X-Next-Before header.
+        raw_before = request.query_params.get("before")
+        if raw_before:
+            cursor = None
+            if raw_before.isdecimal():
+                cursor = entries.filter(pk=int(raw_before)).first()
+            if cursor is None:
+                return Response(
+                    {"detail": "Invalid before."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            entries = entries.filter(
+                Q(timestamp__lt=cursor.timestamp)
+                | Q(timestamp=cursor.timestamp, id__lt=cursor.id)
+            )
+        # One more than the page tells whether another page follows.
+        page = list(
+            entries.select_related("actor", "content_type").order_by(
+                "-timestamp", "-id"
+            )[: self.MAX_ENTRIES + 1]
+        )
+        has_more = len(page) > self.MAX_ENTRIES
+        page = page[: self.MAX_ENTRIES]
+        fk_models_by_type = {}
         label_cache = {}
         results = []
-        for entry in entries:
+        for entry in page:
+            entry_model = entry.content_type.model_class()
+            if entry.content_type_id not in fk_models_by_type:
+                fk_models_by_type[entry.content_type_id] = {
+                    f.name: f.related_model
+                    for f in entry_model._meta.get_fields()
+                    if getattr(f, "many_to_one", False) and f.related_model
+                }
             changes = self._mask(
-                model_name,
-                self._humanize(entry.changes, fk_models, label_cache),
+                entry.content_type.model,
+                self._humanize(
+                    entry.changes, fk_models_by_type[entry.content_type_id], label_cache
+                ),
                 shown,
             )
             # An update touching no shown field would still tell when the others
@@ -1392,14 +1483,23 @@ class ObjectAuditTrailView(APIView):
                 {
                     "id": entry.id,
                     "cid": entry.cid or None,
-                    "action": entry.get_action_display(),
+                    "action": _format_log_action(entry.action),
                     "actor": (entry.additional_data or {}).get("user_email")
                     or (entry.actor.email if entry.actor else None),
                     "timestamp": entry.timestamp,
                     "changes": changes,
+                    "object": {
+                        "model": entry.content_type.model,
+                        "id": entry.object_pk,
+                        "label": labels.get(entry.object_pk) or entry.object_repr,
+                    },
                 }
             )
-        return Response(results)
+        # The body stays a plain list; the cursor of the next page goes in a header.
+        response = Response(results)
+        if has_more:
+            response["X-Next-Before"] = str(page[-1].id)
+        return response
 
     @staticmethod
     def _has_full_user_view(request, user) -> bool:
@@ -1501,6 +1601,18 @@ class TimelineEntriesView(APIView):
         # Applied controls: bar (start_date + eta) or milestone (eta only)
         ac_ids = accessible_ids(AppliedControl)
         ac_owners = owner_ids_map(AppliedControl, "owner", ac_ids)
+        # Viewable risk scenarios each control is an existing or additional
+        # measure of, for the page's scenario filter.
+        rs_ids = accessible_ids(RiskScenario)
+        ac_scenarios: dict = {}
+        for through in (
+            RiskScenario.applied_controls.through,
+            RiskScenario.existing_applied_controls.through,
+        ):
+            for control_id, scenario_id in through.objects.filter(
+                appliedcontrol_id__in=ac_ids, riskscenario_id__in=rs_ids
+            ).values_list("appliedcontrol_id", "riskscenario_id"):
+                ac_scenarios.setdefault(control_id, set()).add(scenario_id)
         for row in (
             AppliedControl.objects.filter(id__in=ac_ids)
             .order_by("created_at")
@@ -1516,6 +1628,7 @@ class TimelineEntriesView(APIView):
                     "eta": row["eta"],
                     "progress_field": row["progress_field"],
                     "owners": ac_owners.get(row["id"], []),
+                    "risk_scenarios": sorted(ac_scenarios.get(row["id"], ()), key=str),
                 }
             )
 

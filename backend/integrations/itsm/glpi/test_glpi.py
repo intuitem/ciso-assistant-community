@@ -355,8 +355,8 @@ def test_rich_text_round_trip():
 # --- Client ------------------------------------------------------------------
 
 
-@patch("integrations.itsm.glpi.client.requests.request")
-@patch("integrations.itsm.glpi.client.requests.post")
+@patch("integrations.itsm.glpi.client.public_request")
+@patch("integrations.itsm.glpi.client.public_post")
 def test_token_is_requested_once_and_shared_between_clients(mock_post, mock_request):
     mock_post.return_value = _token_response()
     mock_request.return_value = _response({})
@@ -374,8 +374,8 @@ def test_token_is_requested_once_and_shared_between_clients(mock_post, mock_requ
     assert mock_request.call_args[1]["allow_redirects"] is False
 
 
-@patch("integrations.itsm.glpi.client.requests.request")
-@patch("integrations.itsm.glpi.client.requests.post")
+@patch("integrations.itsm.glpi.client.public_request")
+@patch("integrations.itsm.glpi.client.public_post")
 def test_rejected_token_is_renewed_once(mock_post, mock_request):
     mock_post.side_effect = [_token_response("old"), _token_response("new")]
     mock_request.side_effect = [_response(status=401), _response({"id": 3})]
@@ -392,7 +392,7 @@ def test_rejected_token_is_renewed_once(mock_post, mock_request):
 
 
 @pytest.mark.parametrize("status", [301, 307])
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_a_redirected_write_is_a_failure(mock_request, status):
     redirect = requests.Response()
     redirect.status_code = status
@@ -481,7 +481,7 @@ def test_each_model_is_offered_its_own_item_types():
     assert offered({"model_key": "asset"}) == ["Computer"]
 
 
-@patch("integrations.itsm.glpi.client.requests.get")
+@patch("integrations.itsm.glpi.client.public_get")
 def test_schema_is_fetched_without_the_token(mock_get):
     """GLPI 11.0.0 and 11.0.1 answer 500 when the public document is asked
     for with a token."""
@@ -544,7 +544,7 @@ def test_an_id_addresses_an_item_of_the_model_s_own_type():
         _client({"table_name": "Computer"})._collection_path()
 
 
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_a_created_item_is_linked_under_its_type(mock_request):
     mock_request.return_value = _response({"id": 12, "href": "/Assets/Computer/12"})
     client = _client(ASSET_SETTINGS, "asset")
@@ -566,7 +566,7 @@ def test_a_created_item_is_linked_under_its_type(mock_request):
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_nothing_is_listed_for_a_model_without_an_item_type(mock_request, mock_sync):
     assert _client({}, "asset").list_remote_objects({"search": "db"}) == []
     mock_request.assert_not_called()
@@ -581,7 +581,7 @@ def _list(mock_request, mock_sync, query, pages, mapped=()):
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_hides_trashed_and_mapped_items(mock_request, mock_sync):
     results = _list(
         mock_request,
@@ -599,7 +599,7 @@ def test_list_hides_trashed_and_mapped_items(mock_request, mock_sync):
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_does_not_offer_an_item_twice_when_pages_shift(mock_request, mock_sync):
     first = [{"id": i, "name": f"T{i}"} for i in range(LIST_PAGE_SIZE + 1, 1, -1)]
     # A ticket created between the two requests pushes #2 onto the next page.
@@ -613,7 +613,7 @@ def test_list_does_not_offer_an_item_twice_when_pages_shift(mock_request, mock_s
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_search_is_quoted_and_cannot_inject_operators(mock_request, mock_sync):
     _list(mock_request, mock_sync, {"search": 'fire";id=gt=0;name=="*'}, [[]])
 
@@ -623,7 +623,7 @@ def test_list_search_is_quoted_and_cannot_inject_operators(mock_request, mock_sy
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_numeric_search_also_matches_the_id(mock_request, mock_sync):
     _list(mock_request, mock_sync, {"search": "42"}, [[]])
 
@@ -633,7 +633,7 @@ def test_list_numeric_search_also_matches_the_id(mock_request, mock_sync):
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_hydration_returns_mapped_items_and_ignores_bad_ids(
     mock_request, mock_sync
 ):
@@ -651,7 +651,7 @@ def test_list_hydration_returns_mapped_items_and_ignores_bad_ids(
 
 
 @patch("integrations.itsm.glpi.client.SyncMapping")
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_list_pages_past_mapped_items(mock_request, mock_sync):
     first = [{"id": i, "name": f"t{i}"} for i in range(LIST_PAGE_SIZE)]
     results = _list(
@@ -823,7 +823,7 @@ def test_a_ticket_and_an_asset_sharing_an_id_are_each_read_as_their_own_type():
     orchestrator.pull_changes.assert_called_once_with("Ticket:4", ticket)
 
 
-@patch("integrations.itsm.glpi.client.requests.request")
+@patch("integrations.itsm.glpi.client.public_request")
 def test_read_item_tells_a_missing_item_from_a_failure(mock_request):
     def answer(status, payload=None):
         response = requests.Response()
@@ -851,8 +851,8 @@ def test_read_item_tells_a_missing_item_from_a_failure(mock_request):
         client.read_item("4")
 
 
-@patch("integrations.itsm.glpi.client.requests.request")
-@patch("integrations.itsm.glpi.client.requests.post")
+@patch("integrations.itsm.glpi.client.public_request")
+@patch("integrations.itsm.glpi.client.public_post")
 def test_a_failed_token_request_is_not_a_missing_item(mock_post, mock_request):
     refused = requests.Response()
     refused.status_code = 404

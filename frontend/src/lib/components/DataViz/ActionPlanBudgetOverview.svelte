@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { getLocale } from '#paraglide/runtime.js';
 	import SimpleCard from './SimpleCard.svelte';
 	import CardGroup from './CardGroup.svelte';
 
@@ -26,6 +27,7 @@
 	interface BudgetData {
 		count: number;
 		count_with_cost: number;
+		average_progress: number | null;
 		total_annual_cost: number;
 		total_annual_cost_display: string;
 		currency: string;
@@ -40,6 +42,12 @@
 	let loading = $state(true);
 	let error = $state(false);
 	let collapsed = $state(false);
+
+	// Locale-aware, so a 60.5 average reads "60,5 %" in French.
+	const formatProgress = (value: number) =>
+		new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(
+			value / 100
+		);
 
 	let latest = 0;
 
@@ -78,6 +86,33 @@
 		</div>
 	</div>
 {:else if !error && budgetData}
+	{#if budgetData.count > 0 && budgetData.average_progress != null}
+		<div class="bg-surface-50-950 p-4 shadow-sm rounded-lg mb-2" data-testid="action-plan-progress">
+			<div class="flex items-center gap-2">
+				<i class="fa-solid fa-bars-progress text-primary-500" aria-hidden="true"></i>
+				<span class="text-lg font-semibold text-surface-800-200">{m.actionPlanProgress()}</span>
+				<span class="ml-auto text-xl font-bold text-surface-800-200"
+					>{formatProgress(budgetData.average_progress)}</span
+				>
+			</div>
+			<div
+				class="mt-2 h-2 w-full rounded-full bg-surface-200-800 overflow-hidden"
+				role="progressbar"
+				aria-label={m.actionPlanProgress()}
+				aria-valuemin={0}
+				aria-valuemax={100}
+				aria-valuenow={budgetData.average_progress}
+			>
+				<div
+					class="h-full rounded-full bg-primary-500"
+					style="width: {budgetData.average_progress}%"
+				></div>
+			</div>
+			<p class="text-xs text-surface-500 italic mt-2">
+				{m.actionPlanProgressHint()}
+			</p>
+		</div>
+	{/if}
 	{#if budgetData.count === 0}
 		<!-- Empty: no controls at all, don't show anything -->
 	{:else if budgetData.count_with_cost === 0}

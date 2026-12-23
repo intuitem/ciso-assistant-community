@@ -71,6 +71,18 @@ class AccountAdapter(DefaultAccountAdapter):
             )
         return super().reauthenticate(user, password)
 
+    def is_reauthentication_required(self, *, app, **kwargs):
+        from allauth.account.internal.flows.reauthentication import (
+            get_reauthentication_flows,
+        )
+        from allauth.core import context
+
+        user = context.request.user
+        if user.is_authenticated and not get_reauthentication_flows(user):
+            # SSO-only accounts have no way to reauthenticate here (allauth < 65.23 behavior)
+            return False
+        return super().is_reauthentication_required(app=app, **kwargs)
+
 
 class MFAAdapter(DefaultMFAAdapter):
     def is_mfa_enabled(self, user, types=None) -> bool:
@@ -95,36 +107,6 @@ class MFAAdapter(DefaultMFAAdapter):
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
     @staticmethod
-    def _find_email_in_dict(data, _depth=0, _max_depth=5):
-        """Recursively search for an email in a dict or list, checking known keys at each level."""
-        if _depth >= _max_depth:
-            return None
-        if isinstance(data, dict):
-            email = data.get("email") or data.get("email_address")
-            if isinstance(email, str) and email:
-                return email
-            if isinstance(email, list):
-                candidate = next((e for e in email if isinstance(e, str) and e), None)
-                if candidate:
-                    return candidate
-            for value in data.values():
-                if isinstance(value, (dict, list)):
-                    email = SocialAccountAdapter._find_email_in_dict(
-                        value, _depth=_depth + 1, _max_depth=_max_depth
-                    )
-                    if email:
-                        return email
-        elif isinstance(data, list):
-            for item in data:
-                if isinstance(item, (dict, list)):
-                    email = SocialAccountAdapter._find_email_in_dict(
-                        item, _depth=_depth + 1, _max_depth=_max_depth
-                    )
-                    if email:
-                        return email
-        return None
-
-    @staticmethod
     def _extract_claim_values(extra, claim_names):
         if not claim_names:
             return []
@@ -142,6 +124,58 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
                 elif isinstance(value, list):
                     values.extend(v for v in value if isinstance(v, str) and v)
         return values
+
+    @staticmethod
+    def _require_verified_email(extra, sso_settings):
+        """Accept the IdP's email only on the IdP's own word (OIDC).
+
+        `email_verified` (standard) and `xms_edov` (Microsoft Entra ID) are read
+        from every claim source. An explicit false anywhere rejects the login.
+        An explicit true accepts it, and so does 1, which some IdPs send in
+        place of the boolean. No claim at all is accepted only when the
+        operator enabled "trust email without verification claim" for this
+        provider, which Entra ID tenants need because Entra emits neither claim
+        by default. Anything else present is not proof and is rejected rather
+        than guessed at.
+
+        Returns True when the IdP vouched for the email, False when the email
+        is trusted by the operator's setting.
+        """
+        from .sso.errors import AuthError
+
+        sources = (extra, extra.get("userinfo") or {}, extra.get("id_token") or {})
+        verdicts = [
+            str(source[claim]).strip().lower()
+            for source in sources
+            for claim in ("email_verified", "xms_edov")
+            if claim in source
+        ]
+        if verdicts:
+            if all(verdict in ("true", "1") for verdict in verdicts):
+                return True
+            logger.error(
+                "pre_social_login: IdP does not vouch for the email, refusing login",
+                verdicts=verdicts,
+            )
+            raise ValidationError(
+                "Email not verified by the identity provider.",
+                code=AuthError.EMAIL_NOT_VERIFIED,
+            )
+        if sso_settings and (sso_settings.settings or {}).get(
+            "trust_email_without_verified_claim"
+        ):
+            logger.debug(
+                "pre_social_login: no email verification claim, trusted by setting"
+            )
+            return False
+        logger.error(
+            "pre_social_login: IdP sent no email verification claim and "
+            "'trust email without verification claim' is off, refusing login"
+        )
+        raise ValidationError(
+            "The identity provider sent no email verification claim.",
+            code=AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
+        )
 
     def on_authentication_error(
         self, request, provider, error=None, exception=None, extra_context=None
@@ -176,6 +210,21 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             extra_data=extra,
             provider=sociallogin.account.provider,
         )
+        from global_settings.utils import ff_is_enabled
+        from .sso.models import SSOSettings
+
+        try:
+            sso_settings = SSOSettings.objects.get()
+        except SSOSettings.DoesNotExist:
+            sso_settings = None
+
+        # SAML assertions are resolved by the SAML ACS view; the verification
+        # claim rule is OIDC's. Keyed on this login's provider class, not on the
+        # stored configuration or the configurable provider_id.
+        idp_vouched_for_email = False
+        if sociallogin.provider.id != "saml":
+            idp_vouched_for_email = self._require_verified_email(extra, sso_settings)
+
         # Primary lookup (legacy format)
         email_address = extra.get("email") or extra.get("email_address")
         # allauth 65.8.0+ stores userinfo under "userinfo" key
@@ -186,25 +235,56 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         if not email_address:
             id_token = extra.get("id_token", {})
             email_address = id_token.get("email") or id_token.get("email_address")
-        # Fallback: check preferred_username / upn (common in Entra ID / Azure AD)
+        # The IdP's verdict is about its email claim. The fallbacks below read
+        # other claims, which that verdict does not cover.
+        if not email_address and idp_vouched_for_email:
+            from .sso.errors import AuthError
+
+            logger.error(
+                "pre_social_login: IdP reports a verified email but sent no "
+                "email claim, refusing login",
+                provider=sociallogin.account.provider,
+            )
+            raise ValidationError(
+                "The identity provider sent no email claim.",
+                code=AuthError.EMAIL_VERIFICATION_CLAIM_MISSING,
+            )
+        # Fallback: preferred_username / upn, which Entra ID sends in place of
+        # the email claim. Only reached when the operator trusts this IdP's
+        # email. Nested claims and other '@' strings are never read as the email.
         if not email_address:
-            for source in [extra, extra.get("userinfo", {}), extra.get("id_token", {})]:
+            for source in (
+                extra,
+                extra.get("userinfo") or {},
+                extra.get("id_token") or {},
+            ):
                 candidate = source.get("preferred_username") or source.get("upn")
-                # preferred_username/upn can be a non-email identifier, only accept if it contains '@'
-                if candidate and "@" in candidate:
+                if isinstance(candidate, str) and "@" in candidate:
                     email_address = candidate
                     break
-        # Fallback: deep search in nested dicts (some IdPs nest email in sub-objects like "attributes")
-        if not email_address:
-            email_address = self._find_email_in_dict(extra)
-        # Fallback: first string value containing '@'
-        if not email_address:
-            email_address = next(
-                (v for v in extra.values() if isinstance(v, str) and "@" in v), None
-            )
         if isinstance(email_address, list):
             # We assume the first email is the primary one
             email_address = email_address[0] if email_address else None
+        jit_provisioning_active = (
+            bool(sso_settings)
+            and sso_settings.jit_provisioning_enabled
+            and ff_is_enabled("jit_provisioning")
+        )
+        if (
+            not email_address
+            and sociallogin.is_existing
+            and sociallogin.provider.id != "saml"
+        ):
+            # Linked to this IdP subject: the link is the identity. Still sync
+            # the groups, so roles the IdP took away do not linger.
+            logger.info(
+                "pre_social_login: no email claim, using the existing link",
+                provider=sociallogin.account.provider,
+                user_id=str(sociallogin.user.pk),
+            )
+            if jit_provisioning_active:
+                self._sync_groups(sso_settings, extra, sociallogin.user)
+            return
         if not email_address:
             logger.error(
                 "pre_social_login: no email found in extra_data",
@@ -215,37 +295,11 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             return Response(
                 {"message": "Email not provided."}, status=HTTP_401_UNAUTHORIZED
             )
-        if any(
-            source.get("email_verified") in (False, "false")
-            for source in (extra, extra.get("userinfo", {}), extra.get("id_token", {}))
-            if isinstance(source, dict)
-        ):
-            logger.error(
-                "pre_social_login: IdP reports email as unverified",
-                provider=sociallogin.account.provider,
-            )
-            return Response(
-                {"message": "Email not verified."}, status=HTTP_401_UNAUTHORIZED
-            )
         logger.debug(
             "pre_social_login: resolved email from IdP",
             idp_email=email_address,
             idp_email_repr=repr(email_address),
             provider=sociallogin.account.provider,
-        )
-
-        from global_settings.utils import ff_is_enabled
-        from .sso.models import SSOSettings
-        from .utils import sync_user_idp_groups
-
-        try:
-            sso_settings = SSOSettings.objects.get()
-        except SSOSettings.DoesNotExist:
-            sso_settings = None
-        jit_provisioning_active = (
-            bool(sso_settings)
-            and sso_settings.jit_provisioning_enabled
-            and ff_is_enabled("jit_provisioning")
         )
 
         try:
@@ -303,12 +357,20 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
             sociallogin.connect(request, user)
 
         if jit_provisioning_active:
-            group_claims = (sso_settings.settings or {}).get(
-                "attribute_mapping", {}
-            ).get("groups") or DEFAULT_ATTRIBUTE_MAPPING_GROUPS
-            if group_claims:
-                group_names = self._extract_claim_values(extra, group_claims)
-                sync_user_idp_groups(user, group_names)
+            self._sync_groups(sso_settings, extra, user)
+        elif user.is_third_party:
+            # no sync without JIT, but a third party never keeps IdP groups
+            # (see sync_user_idp_groups)
+            user.idp_groups.clear()
+
+    def _sync_groups(self, sso_settings, extra, user):
+        from .utils import sync_user_idp_groups
+
+        group_claims = (sso_settings.settings or {}).get("attribute_mapping", {}).get(
+            "groups"
+        ) or DEFAULT_ATTRIBUTE_MAPPING_GROUPS
+        if group_claims:
+            sync_user_idp_groups(user, self._extract_claim_values(extra, group_claims))
 
     def list_apps(self, request, provider=None, client_id=None):
         """SSOSettings's can be setup in the database, or, via

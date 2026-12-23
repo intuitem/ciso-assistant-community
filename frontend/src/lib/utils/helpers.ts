@@ -661,7 +661,9 @@ export const VISIBILITY_FIELDS = [
 	'task_templates',
 	'evidences',
 	'observation',
-	'comments'
+	'audit_observation',
+	'comments',
+	'annotation'
 ] as const;
 
 export type VisibilityField = (typeof VISIBILITY_FIELDS)[number];

@@ -12,6 +12,9 @@ from core.apps import startup
 from core.models import Evidence, EvidenceRevision
 from iam.models import Folder
 
+# The indexing code defers its tasks with on_commit.
+pytestmark = pytest.mark.usefixtures("autocommit_hooks")
+
 
 @pytest.fixture
 def evidence(db):
@@ -56,7 +59,7 @@ def _attach(revision, name):
     revision.save()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_attachment_added_after_creation_is_indexed_once(ingest, remove, evidence):
@@ -76,7 +79,7 @@ def test_attachment_added_after_creation_is_indexed_once(ingest, remove, evidenc
     remove.assert_not_called()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_replaced_attachment_is_reindexed(ingest, remove, evidence):
@@ -110,7 +113,7 @@ def document(evidence):
     return doc
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_only_the_published_document_revision_is_indexed(ingest, remove, document):
@@ -150,7 +153,7 @@ def test_only_the_published_document_revision_is_indexed(ingest, remove, documen
     assert not IndexedDocument.objects.exists()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_nightly_catch_up_indexes_what_signals_missed(
@@ -171,7 +174,7 @@ def test_nightly_catch_up_indexes_what_signals_missed(
     assert IndexedDocument.objects.count() == 2 and ingest.call_count == 2
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.catch_up_indexing")
 def test_turning_chat_mode_on_triggers_catch_up(catch_up, evidence):
     from django.db.models.signals import post_save, pre_save
@@ -198,7 +201,7 @@ def test_turning_chat_mode_on_triggers_catch_up(catch_up, evidence):
                 sig.disconnect(fn, sender=GlobalSettings)
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_cleared_or_failed_attachments_are_reconciled(ingest, remove, evidence):
@@ -222,7 +225,7 @@ def test_cleared_or_failed_attachments_are_reconciled(ingest, remove, evidence):
     assert remove.call_count == 1
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.move_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_moved_evidence_moves_its_chunks(ingest, move, evidence):
@@ -289,7 +292,7 @@ def test_chunks_need_read_access_to_their_source(evidence):
     assert str(orphan.id) not in _readable_document_ids(auditor, folders)
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.ingest_document")
 def test_catch_up_resubmits_stuck_pending_documents(ingest, evidence):
     from datetime import timedelta
@@ -320,7 +323,7 @@ def test_catch_up_resubmits_stuck_pending_documents(ingest, evidence):
     assert fresh.status == IndexedDocument.Status.PENDING
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.ingest_document")
 def test_long_attachment_names_are_indexed(ingest, evidence):
     revision = EvidenceRevision.objects.create(evidence=evidence)
@@ -332,7 +335,7 @@ def test_long_attachment_names_are_indexed(ingest, evidence):
     assert len(doc.file.name) > 100
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.ingest_document")
 def test_indexing_failure_does_not_fail_the_save(ingest, evidence):
     revision = EvidenceRevision.objects.create(evidence=evidence)
@@ -344,7 +347,7 @@ def test_indexing_failure_does_not_fail_the_save(ingest, evidence):
     ingest.assert_not_called()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_chunks_are_checked_against_the_live_source(ingest, remove, evidence, document):
@@ -400,7 +403,7 @@ def test_chunks_are_checked_against_the_live_source(ingest, remove, evidence, do
     assert readable() == set()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.move_document_chunks")
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
@@ -448,7 +451,7 @@ def test_catch_up_realigns_folders_and_drops_orphans(ingest, remove, move, evide
     assert IndexedDocument.objects.get(source_object_id=revision.id).id != doc.id
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_saves_while_chat_is_off_drop_the_indexed_copy(ingest, remove, evidence):
@@ -492,7 +495,7 @@ def test_api_clients_cannot_claim_a_source(evidence, document):
     assert doc.source_content_type is None and doc.source_object_id is None
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.remove_document_chunks")
 @patch("chat.tasks.ingest_document")
 def test_catch_up_reads_each_revision_when_its_turn_comes(ingest, remove, evidence):
@@ -557,7 +560,7 @@ def _stamped_folders(client):
     ]
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 def test_a_document_is_ingested_once_however_often_it_is_submitted(evidence, ingestion):
     from chat.tasks import ingest_document
 
@@ -571,7 +574,7 @@ def test_a_document_is_ingested_once_however_often_it_is_submitted(evidence, ing
     ingestion.client.upsert.assert_called_once()
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 def test_chunks_carry_the_folder_the_document_has_when_they_are_written(
     evidence, ingestion
 ):
@@ -594,7 +597,7 @@ def test_chunks_carry_the_folder_the_document_has_when_they_are_written(
     assert _stamped_folders(ingestion.client)[-1] == str(moved_again.id)
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
 @patch("chat.tasks.ingest_document")
 def test_catch_up_releases_an_abandoned_ingestion(ingest, evidence):
     """A worker stopped mid-run leaves its document in processing for good."""

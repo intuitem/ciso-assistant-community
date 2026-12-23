@@ -819,6 +819,10 @@ ANALYST_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -1375,6 +1379,10 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -2019,6 +2027,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -2226,7 +2238,13 @@ def normalize_third_party_workspaces():
     Here rather than in a migration: it reuses the service the API calls, so it needs
     real models, safe to read only once every migration has run. Idempotent.
     """
-    from tprm.services import normalize_entity_workspaces
+    from tprm.services import normalize_entity_workspaces, return_audits_to_workspaces
+
+    try:
+        # First, so the merge below counts the workspaces these audits return to.
+        return_audits_to_workspaces()
+    except Exception:
+        logger.error("Could not return audits to third-party workspaces", exc_info=True)
 
     try:
         rows = normalize_entity_workspaces(apply=True)
@@ -2379,47 +2397,50 @@ def startup(sender=None, **kwargs):
 
     print("startup handler: initialize database")
 
-    # if root folder does not exist, then create it
-    Folder._init_root_folder()
-    # if main entity does not exist, then create it
-    if not Entity.get_main_entity():
-        main = Entity.objects.create(
-            name="Main", folder=Folder.get_root_folder(), builtin=True
-        )
-        main.owned_folders.add(Folder.get_root_folder())
+    # atomic: a crash before the default role is set must not leave a root that later boots treat as existing
+    with transaction.atomic():
+        # if root folder does not exist, then create it
+        root_created = Folder._init_root_folder()
+        # if main entity does not exist, then create it
+        if not Entity.get_main_entity():
+            main = Entity.objects.create(
+                name="Main", folder=Folder.get_root_folder(), builtin=True
+            )
+            main.owned_folders.add(Folder.get_root_folder())
 
-    # Sync builtin role permissions — all permission rows exist at this point
-    for name, perm_list in (
-        ("BI-RL-AUD", READER_PERMISSIONS_LIST),
-        ("BI-RL-BSL", BASELINE_READER_PERMISSIONS_LIST),
-        ("BI-RL-APP", APPROVER_PERMISSIONS_LIST),
-        ("BI-RL-ANA", ANALYST_PERMISSIONS_LIST),
-        ("BI-RL-DMA", DOMAIN_MANAGER_PERMISSIONS_LIST),
-        ("BI-RL-ADM", ADMINISTRATOR_PERMISSIONS_LIST),
-        (
-            RoleCodename.THIRD_PARTY_RESPONDENT.value,
-            THIRD_PARTY_RESPONDENT_PERMISSIONS_LIST,
-        ),
-        (RoleCodename.AUDITEE.value, AUDITEE_PERMISSIONS_LIST),
-        (RoleCodename.TECHNICAL_TESTER.value, TECHNICAL_TESTER_PERMISSIONS_LIST),
-    ):
-        role, _ = Role.objects.get_or_create(name=name, builtin=True)
-        role.permissions.set(Permission.objects.filter(codename__in=perm_list))
+        # Sync builtin role permissions — all permission rows exist at this point
+        for name, perm_list in (
+            ("BI-RL-AUD", READER_PERMISSIONS_LIST),
+            ("BI-RL-BSL", BASELINE_READER_PERMISSIONS_LIST),
+            ("BI-RL-APP", APPROVER_PERMISSIONS_LIST),
+            ("BI-RL-ANA", ANALYST_PERMISSIONS_LIST),
+            ("BI-RL-DMA", DOMAIN_MANAGER_PERMISSIONS_LIST),
+            ("BI-RL-ADM", ADMINISTRATOR_PERMISSIONS_LIST),
+            (
+                RoleCodename.THIRD_PARTY_RESPONDENT.value,
+                THIRD_PARTY_RESPONDENT_PERMISSIONS_LIST,
+            ),
+            (RoleCodename.AUDITEE.value, AUDITEE_PERMISSIONS_LIST),
+            (RoleCodename.TECHNICAL_TESTER.value, TECHNICAL_TESTER_PERMISSIONS_LIST),
+        ):
+            role, _ = Role.objects.get_or_create(name=name, builtin=True)
+            role.permissions.set(Permission.objects.filter(codename__in=perm_list))
 
-    ConnectionProfile.sync_builtin()
+        ConnectionProfile.sync_builtin()
 
-    # When nothing installed makes the default role configurable, it is
-    # hard-coded: the root folder carries the baseline reader role and nothing
-    # else is configurable (the folder serializer excludes the field).
-    # Re-pinning it at every boot is what makes it hard-coded rather than
-    # merely seeded. Folder trees are one level deep here, so root-only
-    # ambience reproduces exactly what `is_published` used to expose.
-    if not getattr(settings, "CONFIGURABLE_DEFAULT_ROLE", False):
-        root_folder = Folder.get_root_folder()
-        baseline_reader_role = Role.objects.get(name="BI-RL-BSL")
-        if root_folder.default_role_id != baseline_reader_role.id:
-            root_folder.default_role = baseline_reader_role
-            root_folder.save()
+        # When nothing installed makes the default role configurable, it is
+        # hard-coded: the root folder carries the baseline reader role and nothing
+        # else is configurable (the folder serializer excludes the field).
+        # Re-pinning it at every boot is what makes it hard-coded rather than
+        # merely seeded. Folder trees are one level deep here, so root-only
+        # ambience reproduces exactly what `is_published` used to expose.
+        # A root created just now gets the same seed as iam 0029 gives migrated installs.
+        if root_created or not getattr(settings, "CONFIGURABLE_DEFAULT_ROLE", False):
+            root_folder = Folder.get_root_folder()
+            baseline_reader_role = Role.objects.get(name="BI-RL-BSL")
+            if root_folder.default_role_id != baseline_reader_role.id:
+                root_folder.default_role = baseline_reader_role
+                root_folder.save()
 
     # backfill builtin groups (e.g. technical tester) on pre-existing domains
     for folder in Folder.objects.filter(

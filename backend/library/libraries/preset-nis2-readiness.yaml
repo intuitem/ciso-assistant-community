@@ -3,13 +3,16 @@ locale: en
 ref_id: preset-nis2-readiness
 name: "NIS2 Readiness"
 description: "Structured preparation programme for the EU NIS2 directive. Loads the NIS2 implementing regulation (2024/2690) with technical guidance, enables third-party risk management, and creates a step-by-step compliance journey."
-version: 1
+version: 2
 provider: intuitem
 packager: intuitem
 translations:
   fr:
     name: "Préparation NIS2"
     description: "Programme structuré de préparation à la directive européenne NIS2. Charge le règlement d'exécution (2024/2690) avec les orientations techniques, active la gestion des tiers et crée un parcours de conformité étape par étape."
+  hu:
+    name: "NIS2-felkészülés"
+    description: "Strukturált felkészülési program az uniós NIS2-irányelvhez. Betölti az (EU) 2024/2690 NIS2 végrehajtási rendeletet a technikai útmutatással együtt, bekapcsolja a harmadik felek kockázatkezelését, és lépésről lépésre haladó megfelelési útitervet hoz létre."
 
 dependencies:
   - urn:intuitem:risk:library:annex-technical-and-methodological-requirements-nis2
@@ -45,6 +48,8 @@ objects:
         translations:
           fr:
             name: "Analyse de risques NIS2"
+          hu:
+            name: "NIS2-kockázatértékelés"
       - type: compliance_assessment
         name: "NIS2 Implementing Regulation (2024/2690)"
         framework: urn:intuitem:risk:library:annex-technical-and-methodological-requirements-nis2
@@ -53,6 +58,8 @@ objects:
         translations:
           fr:
             name: "Règlement d'exécution NIS2 (2024/2690)"
+          hu:
+            name: "NIS2 végrehajtási rendelet (2024/2690)"
 
       # --- Entities (typical supply chain for NIS2) ---
       - type: entity
@@ -62,6 +69,9 @@ objects:
           fr:
             name: "Fournisseur cloud / hébergeur"
             description: "Fournisseur d'infrastructure cloud ou de services d'hébergement pour les systèmes critiques."
+          hu:
+            name: "Felhő- vagy tárhelyszolgáltató"
+            description: "A kritikus rendszerek felhőinfrastruktúráját vagy tárhelyét biztosító szolgáltató."
       - type: entity
         name: "Managed security services provider (MSSP)"
         description: "External provider of security monitoring, incident detection, or SOC services."
@@ -69,6 +79,9 @@ objects:
           fr:
             name: "Prestataire de services de sécurité managés (MSSP)"
             description: "Prestataire externe de surveillance de sécurité, détection d'incidents ou services SOC."
+          hu:
+            name: "Menedzselt biztonsági szolgáltató (MSSP)"
+            description: "Biztonsági megfigyelést, incidensészlelést vagy SOC-szolgáltatást nyújtó külső szolgáltató."
       - type: entity
         name: "Network equipment supplier"
         description: "Supplier of networking hardware, firewalls, or telecommunications equipment."
@@ -76,6 +89,9 @@ objects:
           fr:
             name: "Fournisseur d'équipements réseau"
             description: "Fournisseur de matériel réseau, pare-feu ou équipements de télécommunication."
+          hu:
+            name: "Hálózati eszközök beszállítója"
+            description: "Hálózati eszközök, tűzfalak vagy távközlési berendezések beszállítója."
       - type: entity
         name: "Business software vendor"
         description: "Vendor of critical business applications (ERP, SCADA, operational technology)."
@@ -83,6 +99,9 @@ objects:
           fr:
             name: "Éditeur de logiciels métier"
             description: "Éditeur d'applications métier critiques (ERP, SCADA, technologies opérationnelles)."
+          hu:
+            name: "Üzleti szoftverek beszállítója"
+            description: "Kritikus üzleti alkalmazások (ERP, SCADA, operatív technológia) beszállítója."
 
       # --- Assets ---
       - type: asset
@@ -94,6 +113,9 @@ objects:
           fr:
             name: "Réseaux et systèmes d'information"
             description: "Infrastructure réseau principale, pare-feu, DNS, annuaires et connectivité utilisés pour fournir les services essentiels."
+          hu:
+            name: "Hálózati és információs rendszerek"
+            description: "Az alapvető szolgáltatások nyújtásához használt központi hálózati infrastruktúra, tűzfalak, DNS, címtárszolgáltatások és hálózati kapcsolatok."
       - type: asset
         name: "Critical business applications"
         description: "Applications and operational technology systems essential to the delivery of services (ERP, SCADA, industrial control systems)."
@@ -103,6 +125,9 @@ objects:
           fr:
             name: "Applications métier critiques"
             description: "Applications et systèmes de technologie opérationnelle essentiels à la fourniture des services (ERP, SCADA, systèmes de contrôle industriel)."
+          hu:
+            name: "Kritikus üzleti alkalmazások"
+            description: "A szolgáltatások nyújtásához nélkülözhetetlen alkalmazások és operatív technológiai rendszerek (ERP, SCADA, ipari vezérlőrendszerek)."
       - type: asset
         name: "Identity and access management"
         description: "Directory services, SSO, MFA, and privileged access management systems."
@@ -112,6 +137,9 @@ objects:
           fr:
             name: "Gestion des identités et des accès"
             description: "Services d'annuaire, SSO, MFA et systèmes de gestion des accès à privilèges."
+          hu:
+            name: "Identitás- és hozzáférés-kezelés"
+            description: "Címtárszolgáltatások, SSO, MFA és privilegizált hozzáférés-kezelési rendszerek."
       - type: asset
         name: "Endpoints and user devices"
         description: "Workstations, laptops, mobile devices, and any user-facing equipment."
@@ -121,6 +149,9 @@ objects:
           fr:
             name: "Terminaux et équipements utilisateurs"
             description: "Postes de travail, ordinateurs portables, appareils mobiles et tout équipement utilisateur."
+          hu:
+            name: "Végpontok és felhasználói eszközök"
+            description: "Munkaállomások, laptopok, mobileszközök és minden más felhasználói berendezés."
       - type: asset
         name: "Essential service data"
         description: "Data critical to the delivery of essential or important services — customer data, operational data, configuration data."
@@ -130,6 +161,9 @@ objects:
           fr:
             name: "Données des services essentiels"
             description: "Données critiques pour la fourniture des services essentiels ou importants — données clients, données opérationnelles, données de configuration."
+          hu:
+            name: "Az alapvető szolgáltatások adatai"
+            description: "Az alapvető vagy fontos szolgáltatások nyújtásához kritikus adatok – ügyféladatok, működési adatok, konfigurációs adatok."
 
       # --- Risk scenarios ---
       - type: risk_scenario
@@ -142,6 +176,9 @@ objects:
           fr:
             name: "Compromission de la chaîne d'approvisionnement impactant les services essentiels"
             description: "Un fournisseur critique (cloud, réseau, logiciel) est compromis, donnant aux attaquants un accès indirect aux réseaux et systèmes d'information de l'organisation."
+          hu:
+            name: "Az ellátási lánc alapvető szolgáltatásokat érintő kompromittálása"
+            description: "Egy kritikus beszállító (felhő, hálózat, szoftver) kompromittálódik, és ezen keresztül a támadók közvetett hozzáférést szereznek a szervezet hálózati és információs rendszereihez."
       - type: risk_scenario
         name: "Ransomware disrupting operations"
         description: "Ransomware encrypts critical systems and data, causing prolonged service disruption and triggering NIS2 incident notification obligations."
@@ -152,6 +189,9 @@ objects:
           fr:
             name: "Rançongiciel perturbant les opérations"
             description: "Un rançongiciel chiffre les systèmes et données critiques, provoquant une interruption prolongée des services et déclenchant les obligations de notification d'incident NIS2."
+          hu:
+            name: "A működést megzavaró zsarolóvírus"
+            description: "Zsarolóvírus titkosítja a kritikus rendszereket és adatokat, ami tartós szolgáltatáskiesést okoz, és NIS2 szerinti incidensbejelentési kötelezettségeket von maga után."
       - type: risk_scenario
         name: "Credential compromise and lateral movement"
         description: "Attackers obtain valid credentials through phishing or password attacks, then move laterally across network and information systems."
@@ -162,6 +202,9 @@ objects:
           fr:
             name: "Compromission d'identifiants et mouvement latéral"
             description: "Des attaquants obtiennent des identifiants valides par hameçonnage ou attaques par mot de passe, puis se déplacent latéralement dans les réseaux et systèmes d'information."
+          hu:
+            name: "Hitelesítő adatok kompromittálása és oldalirányú mozgás"
+            description: "A támadók adathalászattal vagy jelszótámadásokkal érvényes hitelesítő adatokat szereznek, majd oldalirányban mozognak a hálózati és információs rendszerekben."
       - type: risk_scenario
         name: "DDoS on essential services"
         description: "A denial-of-service attack makes essential services unavailable, triggering NIS2 incident reporting obligations."
@@ -172,6 +215,9 @@ objects:
           fr:
             name: "DDoS sur les services essentiels"
             description: "Une attaque par déni de service rend les services essentiels indisponibles, déclenchant les obligations de signalement d'incident NIS2."
+          hu:
+            name: "DDoS-támadás az alapvető szolgáltatások ellen"
+            description: "Szolgáltatásmegtagadással járó támadás elérhetetlenné teszi az alapvető szolgáltatásokat, ami NIS2 szerinti incidensbejelentési kötelezettségeket von maga után."
       - type: risk_scenario
         name: "Data breach of essential service data"
         description: "Exfiltration of critical data following a system compromise, requiring notification to competent authorities under NIS2."
@@ -182,6 +228,9 @@ objects:
           fr:
             name: "Fuite de données des services essentiels"
             description: "Exfiltration de données critiques suite à une compromission de système, nécessitant une notification aux autorités compétentes au titre de NIS2."
+          hu:
+            name: "Az alapvető szolgáltatások adatainak kiszivárgása"
+            description: "Kritikus adatok kiszivárogtatása egy rendszer kompromittálását követően, ami a NIS2 alapján az illetékes hatóságok értesítését teszi szükségessé."
 
       # --- Findings assessment ---
       - type: findings_assessment
@@ -191,6 +240,8 @@ objects:
         translations:
           fr:
             name: "Résultats des scans de vulnérabilités"
+          hu:
+            name: "Sérülékenységszkennelés megállapításai"
 
     journey:
       steps:
@@ -202,6 +253,9 @@ objects:
             fr:
               title: "Identifier les actifs et services critiques"
               description: "Cartographiez les réseaux et systèmes d'information, applications et données qui soutiennent vos services essentiels ou importants"
+            hu:
+              title: "A kritikus eszközök és szolgáltatások azonosítása"
+              description: "Térképezze fel az alapvető vagy fontos szolgáltatásait támogató hálózati és információs rendszereket, alkalmazásokat és adatokat"
         - key: nis2_assessment
           title: "Assess NIS2 compliance"
           description: "Go through the implementing regulation (2024/2690) requirements and evaluate your current posture against each technical and methodological requirement"
@@ -211,6 +265,9 @@ objects:
             fr:
               title: "Évaluer la conformité NIS2"
               description: "Parcourez les exigences du règlement d'exécution (2024/2690) et évaluez votre posture actuelle par rapport à chaque exigence technique et méthodologique"
+            hu:
+              title: "A NIS2-megfelelőség értékelése"
+              description: "Haladjon végig az (EU) 2024/2690 végrehajtási rendelet követelményein, és értékelje jelenlegi biztonsági helyzetét az egyes technikai és módszertani követelményekhez képest"
         - key: risk_assessment
           title: "Conduct a risk assessment"
           description: "Review the pre-created risk scenarios, assess likelihood and impact, and identify additional risks specific to your essential services"
@@ -220,6 +277,9 @@ objects:
             fr:
               title: "Mener une analyse de risque"
               description: "Examinez les scénarios de risque pré-créés, évaluez la vraisemblance et l'impact, et identifiez les risques spécifiques à vos services essentiels"
+            hu:
+              title: "Kockázatértékelés elvégzése"
+              description: "Tekintse át az előre létrehozott kockázati forgatókönyveket, értékelje a valószínűséget és a hatást, és azonosítsa az alapvető szolgáltatásaira jellemző további kockázatokat"
         - key: controls
           title: "Implement and track security controls"
           description: "Review the suggested controls from the NIS2 assessment, assign owners, and track implementation progress"
@@ -228,6 +288,9 @@ objects:
             fr:
               title: "Implémenter et suivre les mesures de sécurité"
               description: "Examinez les mesures suggérées par l'évaluation NIS2, assignez des responsables et suivez l'avancement de la mise en œuvre"
+            hu:
+              title: "Biztonsági kontrollok bevezetése és nyomon követése"
+              description: "Tekintse át a NIS2-audit javasolt kontrolljait, jelölje ki a felelősöket, és kövesse nyomon a bevezetés előrehaladását"
         - key: vendors
           title: "Manage your supply chain"
           description: "Review the pre-created vendor entities, add any missing critical suppliers, and create assessments to evaluate each vendor's security posture"
@@ -236,6 +299,9 @@ objects:
             fr:
               title: "Gérer votre chaîne d'approvisionnement"
               description: "Examinez les entités fournisseurs pré-créées, ajoutez les fournisseurs critiques manquants et créez des évaluations pour évaluer la posture sécurité de chaque fournisseur"
+            hu:
+              title: "Az ellátási lánc kezelése"
+              description: "Tekintse át az előre létrehozott beszállítói szervezeteket, vegye fel a hiányzó kritikus beszállítókat, és hozzon létre szervezetértékeléseket az egyes beszállítók biztonsági helyzetének felmérésére"
         - key: incident_readiness
           title: "Prepare incident management"
           description: "Define your incident response process — NIS2 requires early warning within 24 hours and full notification within 72 hours of a significant incident"
@@ -244,6 +310,9 @@ objects:
             fr:
               title: "Préparer la gestion des incidents"
               description: "Définissez votre processus de réponse aux incidents — NIS2 exige une alerte précoce sous 24 heures et une notification complète sous 72 heures pour un incident significatif"
+            hu:
+              title: "Felkészülés az incidenskezelésre"
+              description: "Határozza meg az incidenskezelési folyamatát – a NIS2 jelentős incidens esetén 24 órán belül korai előrejelzést, 72 órán belül pedig incidensbejelentést ír elő"
         - key: findings
           title: "Track vulnerability and audit findings"
           description: "Import or create findings from vulnerability scans and audits, assign owners, and track remediation"
@@ -253,3 +322,6 @@ objects:
             fr:
               title: "Suivre les résultats de vulnérabilités et d'audits"
               description: "Importez ou créez des résultats de scans de vulnérabilités et d'audits, assignez des responsables et suivez la remédiation"
+            hu:
+              title: "Sérülékenység- és auditmegállapítások nyomon követése"
+              description: "Importáljon vagy hozzon létre megállapításokat sérülékenységszkennelésekből és auditokból, jelölje ki a felelősöket, és kövesse nyomon a javítást"

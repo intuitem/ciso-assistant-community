@@ -599,6 +599,20 @@ def test_action_plan_excel_follows_the_action_plan(admin_client, setup):
     }
 
 
+@pytest.mark.django_db
+def test_action_plan_excel_lists_each_control_progress(admin_client, setup):
+    ra = setup["ra"]
+    AppliedControl.objects.filter(name="only R1").update(progress_field=35)
+    res = admin_client.get(
+        f"/api/risk-assessments/{ra.id}/action_plan_excel/?link_type=additional"
+    )
+    sheet = load_workbook(io.BytesIO(res.content))["Action Plan"]
+    headers = [cell.value for cell in sheet[1]]
+    column = headers.index("Progress (%)")
+    progress = {row[0].value: row[column].value for row in sheet.iter_rows(min_row=2)}
+    assert progress["only R1"] == 35
+
+
 def _pdf_text(content):
     return "".join(page.extract_text() for page in PdfReader(BytesIO(content)).pages)
 

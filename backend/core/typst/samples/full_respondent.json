@@ -1,0 +1,187 @@
+{
+ "payload": {
+  "audit": {
+   "id": "e989513f-25d1-4875-b8a9-41ffa848122c",
+   "name": "Audit Word Export Regression",
+   "description": "-",
+   "ref_id": "-",
+   "observation": "",
+   "version": "1.0",
+   "project": "perimeter-Audit Word Export Regression",
+   "framework": {
+    "name": "Audit Word Export Test Framework",
+    "description": "Minimal framework for Word export regression testing",
+    "ref_id": "AUDIT-WORD-REG",
+    "min_score": 0,
+    "max_score": 100
+   },
+   "selected_implementation_groups": []
+  },
+  "date": "01/12/2026",
+  "generated_at": "2026-12-01 19:22:27 (UTC)",
+  "timezone": "UTC",
+  "contributors": "",
+  "p1_controls": [
+   {
+    "name": "Sample control",
+    "description": "-",
+    "status": "-",
+    "category": "-",
+    "coverage": 4
+   }
+  ],
+  "full_controls": [
+   {
+    "name": "Sample control",
+    "description": "-",
+    "prio": "P1",
+    "status": "-",
+    "eta": "-",
+    "category": "-",
+    "coverage": 4
+   }
+  ],
+  "ac_count": 1,
+  "igs": "",
+  "score_layers": [
+   "implementation_score"
+  ],
+  "requirement_assessments": [
+   {
+    "ref_id": "REQ-1.1",
+    "name": "Requirement 1.1",
+    "description": "First assessable requirement",
+    "observation": "-",
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
+   },
+   {
+    "ref_id": "REQ-1.2",
+    "name": "Requirement 1.2",
+    "description": "Second assessable requirement",
+    "observation": "-",
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
+   },
+   {
+    "ref_id": "REQ-1.3",
+    "name": "Requirement 1.3",
+    "description": "Third assessable requirement",
+    "observation": "-",
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
+   },
+   {
+    "ref_id": "REQ-1.4",
+    "name": "Requirement 1.4",
+    "description": "Fourth assessable requirement",
+    "observation": "-",
+    "answers": [
+     {
+      "question": "Sample question",
+      "answer": "-"
+     }
+    ],
+    "evidences": [
+     "Sample evidence"
+    ],
+    "task_templates": [
+     "Sample task"
+    ],
+    "applied_controls": "Sample control"
+   }
+  ],
+  "ra_count": 4,
+  "hidden_fields": [
+   "documentation_score",
+   "extended_result",
+   "result",
+   "score",
+   "status"
+  ],
+  "commitments": [
+   {
+    "kind": "control",
+    "name": "Sample control",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   },
+   {
+    "kind": "task",
+    "name": "Sample task",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   }
+  ],
+  "tasks": [
+   {
+    "kind": "task",
+    "name": "Sample task",
+    "state": "Committed",
+    "committed_eta": "-",
+    "current_date": "-",
+    "has_slipped": false,
+    "notes": ""
+   }
+  ],
+  "counterparty": null,
+  "profile": "full",
+  "sections": [
+   "summary",
+   "charts",
+   "scope",
+   "drifts",
+   "categories",
+   "controls",
+   "requirements",
+   "answers",
+   "commitments",
+   "tasks"
+  ],
+  "charts": [
+   "chart_controls.png"
+  ]
+ },
+ "images": [
+  "chart_controls.png"
+ ]
+}

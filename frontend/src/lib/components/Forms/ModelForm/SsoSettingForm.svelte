@@ -84,6 +84,13 @@
 	<span class="text-orange-500 italic text-sm"
 		><i class="fa-solid fa-circle-exclamation mr-1"></i>{m.forceSSOLoginHelpText2()}</span
 	>
+	<Checkbox
+		{form}
+		field="auto_login"
+		label={m.ssoAutoLogin()}
+		helpText={m.ssoAutoLoginHelpText()}
+		disabled={!data.is_enabled}
+	/>
 	{#if page.data?.featureFlagSettings?.jit_provisioning}
 		<Checkbox
 			{form}
@@ -150,14 +157,14 @@
 					<HiddenInput
 						{form}
 						field="provider_id"
-						label={m.providerID()}
+						label={m.providerId()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['provider_id']}
 					/>
 					<TextField
 						{form}
 						field="client_id"
-						label={m.clientID()}
+						label={m.clientId()}
 						helpText={m.clientIDHelpText()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['client_id']}
@@ -189,7 +196,7 @@
 					<TextField
 						{form}
 						field="server_url"
-						label={m.serverURL()}
+						label={m.serverUrl()}
 						helpText={m.oidcConfiguration()}
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['server_url']}
@@ -227,6 +234,14 @@
 						disabled={!data.is_enabled}
 						cacheLock={cacheLocks['oauth_pkce_enabled']}
 						helpText={m.oidcPKCEEnabledHelpText()}
+					/>
+					<Checkbox
+						{form}
+						field="trust_email_without_verified_claim"
+						label={m.oidcTrustEmailWithoutVerifiedClaim()}
+						disabled={!data.is_enabled}
+						cacheLock={cacheLocks['trust_email_without_verified_claim']}
+						helpText={m.oidcTrustEmailWithoutVerifiedClaimHelpText()}
 					/>
 					<TextField
 						{form}
@@ -443,6 +458,13 @@
 						{form}
 						field="reject_idp_initiated_sso"
 						label={m.rejectIdPInitiatedSSO()}
+						disabled={!data.is_enabled}
+					/>
+					<Checkbox
+						{form}
+						field="trust_name_id_as_email"
+						label={m.samlTrustNameIdAsEmail()}
+						helpText={m.samlTrustNameIdAsEmailHelpText()}
 						disabled={!data.is_enabled}
 					/>
 					<TextField

@@ -13,7 +13,7 @@ description: >
   After import: enable the trigger. Internal-event triggers register disabled, so nothing
   fires until you say so.
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-09-10
 provider: intuitem
 packager: intuitem
@@ -26,6 +26,12 @@ translations:
       Nach dem Import den Trigger aktivieren. Trigger für interne Ereignisse werden deaktiviert angelegt; bis zur Aktivierung wird nichts ausgelöst.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Eltérés – kivétel létrehozása a jóváhagyott kérelemből
+    description: |-
+      Ez az összekapcsolás teszi a kérelmet többé egy egyszerű jegynél. Akkor indul, amikor egy eltérési kérelmet lezárnak, ellenőrzi, hogy a döntés „accepted” (elfogadva) volt-e, és létrehozza a kérelemben kért kivételt – dátummal, súlyossági besorolással, ahhoz a kontrollhoz csatolva, amelytől eltér.
+      Eseményre reagál, nem felügyelt művelet: a döntést már meghozta egy személy, ez csak a következményét rögzíti. Itt semmi sem hoz ítéletet.
+      Importálás után: engedélyezze az indítót. Az eseményre induló indítók letiltva jönnek létre, így semmi sem indul el, amíg Ön nem engedélyezi.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-derogation-to-exception:workflow:derogation-to-exception

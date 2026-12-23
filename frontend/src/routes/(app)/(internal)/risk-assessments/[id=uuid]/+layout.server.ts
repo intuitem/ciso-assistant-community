@@ -49,7 +49,9 @@ export const load: LayoutServerLoad = async ({ fetch, params, cookies, locals })
 	const headFields = [
 		'ref_id',
 		'name',
+		'assets',
 		'threats',
+		'qualifications',
 		'inherentLevel',
 		'existingControls',
 		'currentLevel',
@@ -61,7 +63,9 @@ export const load: LayoutServerLoad = async ({ fetch, params, cookies, locals })
 	const bodyFields = [
 		'ref_id',
 		'name',
+		'assets',
 		'threats',
+		'qualifications',
 		'inherent_level',
 		'existing_applied_controls',
 		'current_level',

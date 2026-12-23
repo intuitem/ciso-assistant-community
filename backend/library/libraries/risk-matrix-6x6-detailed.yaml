@@ -4,7 +4,7 @@ ref_id: risk-matrix-6x6-detailed
 name: 6x6 detailed
 description: 6x6 detailed example
 copyright: domaine public
-version: 2
+version: 3
 publication_date: 2024-12-17
 provider: intuitem
 packager: intuitem
@@ -12,6 +12,9 @@ translations:
   de:
     name: 6x6 – detaillierte Risikomatrix
     description: Detailliertes 6x6-Risikomatrix-Beispiel
+  hu:
+    name: 6×6-os részletes mátrix
+    description: Részletes 6×6-os példamátrix
 objects:
   risk_matrix:
   - urn: urn:intuitem:risk:matrix:6x6-detailed
@@ -22,6 +25,9 @@ objects:
       de:
         name: 6x6 – detaillierte Risikomatrix
         description: Detailliertes 6x6-Risikomatrix-Beispiel
+      hu:
+        name: 6×6-os részletes mátrix
+        description: Részletes 6×6-os példamátrix
     probability:
     - id: 0
       abbreviation: EX
@@ -34,6 +40,9 @@ objects:
         de:
           name: Außergewöhnlich
           description: Einmal alle 5 Jahre oder 1 von 10.000 (< 1 %)
+        hu:
+          name: Kivételes
+          description: Ötévente egyszer vagy 10 000-ből 1 (< 1%)
       hexcolor: '#00B050'
     - id: 1
       abbreviation: RA
@@ -46,6 +55,9 @@ objects:
         de:
           name: Selten
           description: Einmal pro Jahr oder 1 von 1.000 (< 5 %)
+        hu:
+          name: Ritka
+          description: Évente egyszer vagy 1000-ből 1 (< 5%)
       hexcolor: '#FFFF00'
     - id: 2
       abbreviation: UL
@@ -58,6 +70,9 @@ objects:
         de:
           name: Wenig häufig
           description: Einmal pro Quartal oder 1 von 100 (< 10 %)
+        hu:
+          name: Alkalmi
+          description: Negyedévente egyszer vagy 100-ból 1 (< 10%)
       hexcolor: '#FFC000'
     - id: 3
       abbreviation: LI
@@ -70,6 +85,9 @@ objects:
         de:
           name: Häufig
           description: Einmal pro Monat oder 1 von 50 (< 20 %)
+        hu:
+          name: Gyakori
+          description: Havonta egyszer vagy 50-ből 1 (< 20%)
       hexcolor: '#FF0000'
     - id: 4
       abbreviation: VF
@@ -82,6 +100,9 @@ objects:
         de:
           name: Sehr häufig
           description: Einmal pro Woche oder 1 von 10 (< 90 %)
+        hu:
+          name: Nagyon gyakori
+          description: Hetente egyszer vagy 10-ből 1 (< 90%)
       hexcolor: '#FF0000'
     - id: 5
       abbreviation: RE
@@ -94,6 +115,9 @@ objects:
         de:
           name: Wiederkehrend
           description: Einmal täglich oder 1 von 2 (> 90 %)
+        hu:
+          name: Ismétlődő
+          description: Naponta egyszer vagy 2-ből 1 (> 90%)
       hexcolor: '#FF0000'
     impact:
     - id: 0
@@ -107,6 +131,9 @@ objects:
         de:
           name: Gering
           description: "<10 k€"
+        hu:
+          name: Alacsony
+          description: "10 ezer € alatt"
       hexcolor: '#00B050'
     - id: 1
       abbreviation: MI
@@ -119,6 +146,9 @@ objects:
         de:
           name: Moderat
           description: "zwischen 10 und 50 k€"
+        hu:
+          name: Mérsékelt
+          description: "10 és 50 ezer € között"
       hexcolor: '#FFFF00'
     - id: 2
       abbreviation: SI
@@ -131,6 +161,9 @@ objects:
         de:
           name: Signifikant
           description: "zwischen 50 und 100 k€"
+        hu:
+          name: Számottevő
+          description: "50 és 100 ezer € között"
       hexcolor: '#FFC000'
     - id: 3
       abbreviation: SE
@@ -143,6 +176,9 @@ objects:
         de:
           name: Ernst
           description: "zwischen 100 und 500 k€"
+        hu:
+          name: Súlyos
+          description: "100 és 500 ezer € között"
       hexcolor: '#FF0000'
     - id: 4
       abbreviation: CR
@@ -155,6 +191,9 @@ objects:
         de:
           name: Kritisch
           description: "zwischen 500 und 1.000 k€"
+        hu:
+          name: Kritikus
+          description: "500 ezer és 1 millió € között"
       hexcolor: '#FF0000'
     - id: 5
       abbreviation: CA
@@ -167,6 +206,9 @@ objects:
         de:
           name: Katastrophal
           description: "> 1.000 k€"
+        hu:
+          name: Katasztrofális
+          description: "1 millió € felett"
       hexcolor: '#FF0000'
     risk:
     - id: 0
@@ -180,6 +222,9 @@ objects:
         de:
           name: Niedrig
           description: Vernachlässigbares Risiko
+        hu:
+          name: Alacsony
+          description: Elhanyagolható kockázat
       hexcolor: '#00B050'
     - id: 1
       abbreviation: MO
@@ -192,6 +237,9 @@ objects:
         de:
           name: Moderat
           description: Risiko im Rahmen der laufenden Geschäftstätigkeit (Steuerungsmaßnahmen in Verfahren und Werkzeugen definiert)
+        hu:
+          name: Mérsékelt
+          description: Az üzleti terület napi működéséhez tartozó kockázat (az eljárásokban és az eszközökben rögzített kontrollok)
       hexcolor: '#FFFF00'
     - id: 2
       abbreviation: SI
@@ -204,6 +252,9 @@ objects:
         de:
           name: Signifikant
           description: Risiko mit erforderlichem zufriedenstellendem Kontrollniveau und fachlicher Überwachung
+        hu:
+          name: Számottevő
+          description: Kockázat, amely megfelelő kontrollszintet igényel, és amelyet az üzleti területnek nyomon kell követnie
       hexcolor: '#FFC000'
     - id: 3
       abbreviation: MA
@@ -216,6 +267,9 @@ objects:
         de:
           name: Schwerwiegend
           description: Prioritäres Risiko, dessen Kontrollniveau durch die Fachbereichsleitung in Abstimmung mit dem CISO zu überwachen ist
+        hu:
+          name: Jelentős
+          description: Kiemelt kockázat, amelynek kontrollszintjét az üzleti terület vezetésének az információbiztonsági felelőssel együttműködve kell nyomon követnie
       hexcolor: '#FF0000'
     grid:
     - - 0

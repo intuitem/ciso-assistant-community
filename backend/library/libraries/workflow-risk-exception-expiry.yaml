@@ -6,7 +6,7 @@ description: Marks exceptions whose expiration date has passed as expired, and m
   is a fact about a date; granting or refusing an exception stays human, and the engine refuses those
   values anyway.
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-08-28
 provider: intuitem
 packager: intuitem
@@ -17,6 +17,10 @@ translations:
       Markiert Ausnahmen mit überschrittenem Ablaufdatum als abgelaufen und versendet die Liste per E-Mail. Ob eine Ausnahme abgelaufen ist, ergibt sich aus dem Datum. Ihre Genehmigung oder Ablehnung bleibt einer Person vorbehalten; die Workflow-Engine lässt diese Werte ohnehin nicht zu.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Határidőn túli biztonsági kivételek – megjelölés lejártként
+    description: |-
+      Lejártként jelöli meg azokat a kivételeket, amelyeknek a lejárati dátuma elmúlt, és e-mailben elküldi a listájukat. A lejárat egy dátumból következő tény; egy kivétel megadása vagy elutasítása ember dolga marad, és a munkafolyamat-motor ezeket az értékeket egyébként is elutasítja.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-risk-exception-expiry:workflow:exception-expiry
