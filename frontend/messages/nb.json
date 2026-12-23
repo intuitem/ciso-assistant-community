@@ -4225,7 +4225,6 @@
 	"activateAssignment": "Start",
 	"activateAll": "Start alle",
 	"submitForReview": "Send til kontroll",
-	"submitForReviewConfirm": "Er du sikker på at du vil sende svarene dine til kontroll? Du kan ikke redigere dem før kontrolløren sender dem tilbake.",
 	"closeAssignment": "Lukk",
 	"closeAssignmentConfirm": "Vil du lukke denne kontrollrunden? Respondenten kan ikke lenger redigere svarene sine.",
 	"itemsFlaggedForChanges": "merket for endringer",
