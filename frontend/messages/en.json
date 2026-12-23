@@ -6090,6 +6090,7 @@
 	"leafFolder": "leaf domain",
 	"sortBy": "Sort by",
 	"domainAlphabetical": "Domain (alphabetical)",
+	"toggleSidebar": "Toggle sidebar",
 	"toggleSortDirection": "Toggle sort direction",
 	"clickRowToDrillDown": "click a row to drill down",
 	"noRequirementAssessmentsInScope": "No requirement assessments in scope.",
