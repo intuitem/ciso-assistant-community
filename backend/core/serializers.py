@@ -2398,6 +2398,7 @@ class ComplianceAssessmentActionPlanSerializer(ActionPlanSerializer):
 
 
 class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
+    assets = FieldsRelatedField(many=True)
     risk_scenarios = serializers.SerializerMethodField(method_name="get_risk_scenarios")
 
     def get_risk_scenarios(self, obj):
@@ -2454,6 +2455,7 @@ class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
             "annual_cost",
             "ranking_score",
             "risk_scenarios",
+            "assets",
             "reference_control",
             "evidences",
             "owner",
