@@ -3288,12 +3288,17 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self, request_user, field_name: str, error_key: str
     ) -> None:
         """Require change_usergroup on the folder of every group the target
-        holds, directly or through a team. DB queries, not the
-        visibility-filtered prefetch: memberships the requester cannot see must
-        still make the target privileged."""
+        holds, directly, through a team or through an IdP group. DB queries,
+        not the visibility-filtered prefetch: memberships the requester cannot
+        see must still make the target privileged."""
         groups = {
             *UserGroup.objects.filter(user=self.instance).select_related("folder"),
             *Team.inherited_user_groups(self.instance).select_related("folder"),
+            # Whether or not IdP groups give their roles today: turning that on
+            # later must not hand them to an account re-bound in the meantime.
+            *UserGroup.objects.filter(idp_groups__users=self.instance).select_related(
+                "folder"
+            ),
         }
         if not groups:
             return
@@ -3427,8 +3432,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
           email lives in the IdP, but no sync channel exists to repair drift, so
           an admin must be able to (e.g. an IdP-side rename would otherwise
           orphan the account and JIT-provision a duplicate);
-        - a user already holding groups, directly or through a team, requires
-          the same change_usergroup rights as giving those groups would.
+        - a user already holding groups, directly, through a team or through
+          an IdP group, requires the same change_usergroup rights as giving
+          those groups would.
         """
         if self.instance is None or "email" not in attrs:
             return
@@ -4686,7 +4692,30 @@ def redact_requirement_assessment(data, instance, context):
     if not is_applicability_readable(ca, role):
         data.pop("not_applicable", None)
         data.pop("anchored_score", None)
+    if isinstance(data.get("requirement"), dict):
+        redact_requirements([data["requirement"]], ca, role)
     return data
+
+
+def redact_requirements(requirements, audit, role):
+    from core.utils import is_field_visible_to
+
+    if not is_field_visible_to(audit, "annotation", role):
+        for requirement in requirements:
+            requirement["annotation"] = None
+            if requirement.get("questions"):
+                requirement["questions"] = {
+                    urn: {
+                        **question,
+                        "annotation": None,
+                        "choices": [
+                            {**choice, "annotation": None}
+                            for choice in question.get("choices", [])
+                        ],
+                    }
+                    for urn, question in requirement["questions"].items()
+                }
+    return requirements
 
 
 def drop_outcome_for_respondent(data, context, audit):
@@ -6929,6 +6958,7 @@ class RequirementAssignmentReadSerializer(BaseModelSerializer):
     actor = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(["id", "review_state"], many=True)
     events = RequirementAssignmentEventSerializer(many=True, read_only=True)
+    last_submission = RequirementAssignmentEventSerializer(read_only=True)
 
     class Meta:
         model = RequirementAssignment
@@ -6939,7 +6969,7 @@ class RequirementAssignmentWriteSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignment
         fields = "__all__"
-        read_only_fields = ["status"]
+        read_only_fields = ["status", "last_sent_at"]
 
     def validate(self, attrs):
         """

@@ -44,7 +44,7 @@
 
 	let sidebarOpen = $state(true);
 
-	let classesSidebarOpen = $derived((open: boolean) => (open ? 'ml-64' : 'ml-7'));
+	let classesSidebarOpen = $derived((open: boolean) => (open ? 'md:ml-64' : 'md:ml-7'));
 
 	interface Props {
 		data: LayoutData;
@@ -185,10 +185,19 @@
 				sidebarOpen
 			)}"
 		>
-			<div class="flex items-start justify-between px-4">
-				<div>
+			<div class="flex flex-wrap items-start justify-between gap-2 px-2 md:px-4">
+				<!-- Mobile hamburger menu -->
+				<button
+					id="sidebar-menu-btn"
+					aria-label={m.toggleSidebar()}
+					onclick={() => (sidebarOpen = !sidebarOpen)}
+					class="md:hidden mr-1 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
+				>
+					<i class="fa-solid fa-bars text-lg"></i>
+				</button>
+				<div class="flex-1 min-w-48">
 					<div
-						class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"
+						class="text-xl md:text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
 						id="page-title"
 					>
 						{safeTranslate(displayTitle)}
@@ -204,15 +213,17 @@
 						</div>
 					{/if}
 				</div>
-				<div class="flex items-center gap-2">
+				<div class="flex flex-wrap items-center gap-1 sm:gap-2">
 					{#if sideBarVisibleItems.notifications}
 						<NotificationBell />
 					{/if}
-					<ThemeToggle />
+					<div class="hidden sm:block">
+						<ThemeToggle />
+					</div>
 					{#if data?.featureflags?.custom_portals}
 						<a
 							href="/portal"
-							class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
+							class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-2 py-1 sm:px-3 sm:py-1.5
 				text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 				transition-all duration-150"
 						>
@@ -224,29 +235,29 @@
 						onclick={() => commandPalette?.toggle()}
 						aria-label={m.search()}
 						data-testid="command-palette-trigger"
-						class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
+						class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-2 py-1 sm:px-3 sm:py-1.5
 			text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 			transition-all duration-150 cursor-pointer"
 					>
 						<i class="fa-solid fa-magnifying-glass text-surface-500"></i>
 						<span class="hidden sm:inline text-surface-500">{m.searchEllipsis()}</span>
-						<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
+						<Kbd keys={['mod', 'K']} class="max-sm:hidden" />
 					</button>
 					{#if data?.user?.is_admin && data?.settings?.show_get_started !== false}
 						<button
 							onclick={() => getStartedTrigger.set(true)}
-							class="shrink-0 px-3 py-1.5 rounded-full bg-violet-500 dark:bg-violet-600 text-white text-xs font-semibold shadow-lg
+							class="hidden sm:inline-flex shrink-0 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-violet-500 dark:bg-violet-600 text-white text-xs font-semibold shadow-lg
 				ring-2 ring-violet-400 ring-offset-2 transition-all duration-300 hover:bg-violet-600
 				hover:ring-violet-300 hover:ring-offset-violet-100 hover:shadow-violet-500/50
 				focus:outline-hidden focus:ring-violet-500 cursor-pointer"
 						>
-							<i class="fa-solid fa-rocket mr-1"></i>
-							{m.getStarted()}
+							<i class="fa-solid fa-rocket sm:mr-1"></i>
+							<span class="hidden sm:inline">{m.getStarted()}</span>
 						</button>
 					{/if}
 				</div>
 			</div>
-			<div class="px-4">
+			<div class="px-2 md:px-4 overflow-x-auto whitespace-nowrap">
 				<hr class="my-1" />
 				<Breadcrumbs />
 			</div>
@@ -256,7 +267,7 @@
 		{#if page.data.featureflags?.chat_mode}
 			<ChatWidget />
 		{/if}
-		<main class="p-8 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
+		<main class="p-4 md:p-6 lg:p-8 transition-all duration-300 {classesSidebarOpen(sidebarOpen)}">
 			{@render children?.()}
 		</main>
 		<!-- ---- / ---- -->

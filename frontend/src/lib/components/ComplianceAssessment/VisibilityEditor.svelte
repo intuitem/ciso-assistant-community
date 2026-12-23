@@ -43,7 +43,8 @@
 		applied_controls: m.appliedControls,
 		task_templates: m.taskTemplates,
 		respondent_alignment: m.respondentAlignment,
-		comments: m.comments
+		comments: m.comments,
+		annotation: m.annotation
 	};
 
 	const FEATURE_FLAG_BY_FIELD: Record<string, string> = { comments: 'comments' };
@@ -103,6 +104,7 @@
 		}
 		// Mirrors the backend default for keys older audits lack.
 		if (field === 'audit_observation') return { auditor: 'edit', respondent: 'hidden' };
+		if (field === 'annotation') return { auditor: 'read', respondent: 'read' };
 		return { auditor: 'edit', respondent: 'edit' };
 	}
 
@@ -129,6 +131,9 @@
 	// so Read would not stop that role from writing.
 	const NO_READ_FIELDS = new Set(['comments']);
 
+	// Fields that come from the framework: nobody edits them in an audit.
+	const READ_ONLY_FIELDS = new Set(['annotation']);
+
 	// respondent_alignment is only ever populated by the respondent answering the
 	// auto-question, which is asked only when the respondent can edit it: showing it
 	// to anyone without that would leave it empty forever.
@@ -144,6 +149,7 @@
 		if (NO_READ_FIELDS.has(field) && (pair.auditor === 'read' || pair.respondent === 'read'))
 			return false;
 		if (isAlignmentIncoherent(field, pair)) return false;
+		if (READ_ONLY_FIELDS.has(field)) return pair.auditor !== 'edit' && pair.respondent !== 'edit';
 		if (pair.auditor === 'hidden' && pair.respondent === 'hidden') return true;
 		// A visible field needs a writer, unless its value is computed.
 		return pair.auditor === 'edit' || pair.respondent === 'edit' || COMPUTABLE_FIELDS.has(field);
