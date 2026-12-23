@@ -226,10 +226,10 @@
 				</aside>
 			{/if}
 			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto">
-				<div class="flex items-start justify-between px-4">
-					<div>
+				<div class="flex flex-wrap items-start justify-between gap-2 px-4">
+					<div class="flex-1 min-w-48">
 						<div
-							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent truncate max-w-[40vw] sm:max-w-[50vw] md:max-w-none"
+							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
 							id="page-title"
 						>
 							{safeTranslate(displayTitle)}
@@ -245,7 +245,7 @@
 							</div>
 						{/if}
 					</div>
-					<div class="flex items-center gap-3 shrink-0">
+					<div class="flex flex-wrap items-center gap-2 sm:gap-3">
 						{#if sideBarVisibleItems.notifications}
 							<NotificationBell />
 						{/if}
