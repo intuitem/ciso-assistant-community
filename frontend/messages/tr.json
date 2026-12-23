@@ -1651,6 +1651,8 @@
 	"forceSSOLogin": "SSO girişini zorla",
 	"forceSSOLoginHelpText": "Tüm kullanıcılar için SSO gerektirir ve kaydedilmiş tüm parolaları sıfırlar. 'SSO Zorlamadan Hariç Tut' etkinleştirilmiş kullanıcılar, parola tabanlı geri dönüş erişimini koruyacaktır.",
 	"forceSSOLoginHelpText2": "Bu seçeneği etkinleştirmeden önce SSO'nuzun çalıştığından veya bir geri dönüş hesabınız olduğundan emin olun.",
+	"ssoAutoLogin": "Kimlik sağlayıcısına otomatik olarak yönlendir",
+	"ssoAutoLoginHelpText": "Oturum açmadan uygulamayı açan kişi doğrudan kimlik sağlayıcısına yönlendirilir. Giriş formu /login adresinde kullanılabilir olmaya devam eder.",
 	"enableSpInitiatedSlo": "Hizmet sağlayıcı tarafından başlatılan tekli oturum kapatmayı etkinleştir",
 	"enableSpInitiatedSloHelpText": "Oturum kapatıldığında kimlik sağlayıcısındaki oturumu da sonlandır.",
 	"lastOccurrenceStatus": "Son gerçekleşme durumu",
@@ -3681,8 +3683,6 @@
 	"quickFormTileNoPublication": "Bu kutucukta yapılandırın — etki alanı üzerinde yetki gerektirir",
 	"quickFormTileSource": "Form kaynağı",
 	"portalTileDomainHint": "Boş bırakılırsa etki alanını kutucuğa tıklayan kişi seçer.",
-	"portalTileMissing": "Bir {field} seçin — seçilmezse biri tıkladığında bu kutucuk çalışmaz.",
-	"portalTileIncompleteCount": "Eksik kutucuklar: {count}. Bu portalın kaydedilebilmesi için her kutucuğun bir hedefi olmalıdır.",
 	"quickFormTileSelectForm": "Bir form seçin…",
 	"quickFormTileInlineHint": "Tıklayan kişinin aşağıdaki etki alanında oluşturma yetkisi olmalıdır. Formu, erişimi olmayan kişilere açmak için bunun yerine bir yayın kullanın.",
 	"quickFormTilePublicationHint": "Etki alanı, gözden geçirenler ve taslak politikası yayından alınır.",
@@ -4378,8 +4378,6 @@
 	"group": "Grup",
 	"descriptionMarkdown": "Açıklama (Markdown)",
 	"groupTitle": "Grup başlığı",
-	"newGroup": "Yeni grup",
-	"newItem": "Yeni öğe",
 	"moveItemUp": "Öğeyi yukarı taşı",
 	"moveItemDown": "Öğeyi aşağı taşı",
 	"moveToGroup": "Gruba taşı",
@@ -5536,6 +5534,20 @@
 	"hourly": "Saatlik",
 	"daily": "Günlük",
 	"quarterly": "Üç aylık",
+	"semiannual": "Altı aylık",
+	"controlPlanRolling": "Kayan",
+	"controlPlanThisYear": "Bu yıl",
+	"controlPlanLastYear": "Geçen yıl",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Mevcut dönem",
+	"controlPlanOutstanding": "İşlem gerektiren",
+	"controlPlanNothingOutstanding": "İşlem gerektiren bir şey yok",
+	"controlPlanGroupBy": "Gruplama ölçütü",
+	"controlPlanNoGrouping": "Gruplama yok",
+	"controlPlanColumns": "Sütunlar",
+	"controlPlanResizeColumn": "{column} sütununu yeniden boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın",
+	"controlPlanIncludeSubdomains": "Alt etki alanlarını dahil et",
 	"aggregatedStatus": "Durum",
 	"allStatuses": "Tüm durumlar",
 	"allActors": "Tüm aktörler",
@@ -5655,7 +5667,6 @@
 	"assignmentStatusChangesRequested": "Değişiklik istendi",
 	"activateAssignment": "Başlat",
 	"activateAll": "Tümünü başlat",
-	"submitForReviewConfirm": "Yanıtlarınızı gözden geçirmeye göndermek istediğinizden emin misiniz? Gözden geçiren geri gönderene kadar yanıtlarınızı düzenleyemeyeceksiniz.",
 	"closeAssignment": "Kapat",
 	"closeAssignmentConfirm": "Bu gözden geçirme turu kapatılsın mı? Yanıtlayan kişi artık yanıtlarını düzenleyemeyecek.",
 	"reopenAssignment": "Yeniden aç",
@@ -7700,5 +7711,32 @@
 	"briefingDeltaSince": "{date} tarihinden bu yana {delta}",
 	"briefingNoChangeSince": "{date} tarihinden bu yana değişiklik yok",
 	"briefingOfAssessedRequirements": "değerlendirilen {total} gereklilikten",
-	"briefingPartialCount": "{count} kısmen"
+	"briefingPartialCount": "{count} kısmen",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Ağaç",
+	"domainTreeObjects": "Nesneler",
+	"domainTreeObjectsBelow": "+{count} altında",
+	"domainTreeNoAccess": "Bu etki alanına erişiminiz yok. Altındaki etki alanlarının yerini göstermek için görüntülenir.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Altında {count} etki alanı",
+				"countPlural=other": "Altında {count} etki alanı"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} etki alanı",
+				"countPlural=other": "{count} etki alanı"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} etki alanından {count} tanesi eşleşiyor",
+	"domainDetailIncludeSubdomains": "Alt etki alanlarını dahil et"
 }

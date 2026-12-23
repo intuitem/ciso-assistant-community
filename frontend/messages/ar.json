@@ -1024,6 +1024,8 @@
 	"forceSSOLogin": "فرض تسجيل الدخول عبر SSO",
 	"forceSSOLoginHelpText": "يتطلب SSO لجميع المستخدمين ويعيد تعيين أي كلمات مرور محفوظة. سيحتفظ المستخدمون الذين لديهم 'استبعاد من SSO الإجباري' مفعلًا بإمكانية الوصول الاحتياطي عبر كلمة المرور.",
 	"forceSSOLoginHelpText2": "تأكد من أن SSO الخاص بك يعمل أو أن لديك حسابًا احتياطيًا قبل تفعيل هذا الخيار.",
+	"ssoAutoLogin": "إعادة التوجيه تلقائيًا إلى مزوّد الهوية",
+	"ssoAutoLoginHelpText": "عند فتح التطبيق دون تسجيل الدخول، يُوجَّه المستخدم مباشرةً إلى مزوّد الهوية. يبقى نموذج تسجيل الدخول متاحًا عبر /login.",
 	"enableSpInitiatedSlo": "تفعيل تسجيل الخروج الموحّد الذي يبدأه مزوّد الخدمة",
 	"enableSpInitiatedSloHelpText": "عند تسجيل الخروج، أغلق أيضًا جلسة مزوّد الهوية.",
 	"youCanSetPasswordHere": "يمكنك تعيين كلمة المرور هنا",
@@ -2442,8 +2444,6 @@
 	"quickFormTileNoPublication": "اضبطه في هذه البطاقة — يتطلب صلاحيات على النطاق",
 	"quickFormTileSource": "مصدر النموذج",
 	"portalTileDomainHint": "اتركه فارغًا ليختار النطاقَ من ينقر على البطاقة.",
-	"portalTileMissing": "اختر {field} — بدونه تفشل هذه البطاقة عند النقر عليها.",
-	"portalTileIncompleteCount": "بطاقات غير مكتملة: {count}. تحتاج كل بطاقة إلى هدف قبل أن يمكن حفظ هذه البوابة.",
 	"quickFormTileSelectForm": "اختر نموذجًا…",
 	"quickFormTileInlineHint": "يجب أن تكون لدى الناقر صلاحيات الإنشاء على النطاق أدناه. استخدم نشرة بدلًا من ذلك لإتاحة النموذج لمن لا يملكون صلاحية الوصول إليه.",
 	"quickFormTilePublicationHint": "يأتي النطاق والمراجعون وسياسة المسودات من النشرة.",
@@ -3894,8 +3894,6 @@
 	"group": "المجموعة",
 	"descriptionMarkdown": "الوصف (Markdown)",
 	"groupTitle": "عنوان المجموعة",
-	"newGroup": "مجموعة جديدة",
-	"newItem": "عنصر جديد",
 	"moveItemUp": "نقل العنصر لأعلى",
 	"moveItemDown": "نقل العنصر لأسفل",
 	"moveGroupUp": "نقل المجموعة لأعلى",
@@ -5124,6 +5122,20 @@
 	"hourly": "كل ساعة",
 	"daily": "يوميًا",
 	"quarterly": "ربع سنوي",
+	"semiannual": "نصف سنوي",
+	"controlPlanRolling": "متحرك",
+	"controlPlanThisYear": "هذه السنة",
+	"controlPlanLastYear": "السنة الماضية",
+	"controlPlanQuarterLabel": "الربع {number}",
+	"controlPlanSemesterLabel": "النصف {number}",
+	"controlPlanCurrentPeriod": "الفترة الحالية",
+	"controlPlanOutstanding": "يتطلب إجراء",
+	"controlPlanNothingOutstanding": "لا شيء يتطلب إجراء",
+	"controlPlanGroupBy": "التجميع حسب",
+	"controlPlanNoGrouping": "بدون تجميع",
+	"controlPlanColumns": "الأعمدة",
+	"controlPlanResizeColumn": "اسحب لتغيير حجم العمود {column}، وانقر نقرًا مزدوجًا لإعادة تعيينه",
+	"controlPlanIncludeSubdomains": "تضمين النطاقات الفرعية",
 	"aggregatedStatus": "الحالة",
 	"allStatuses": "جميع الحالات",
 	"allActors": "جميع الجهات",
@@ -5251,7 +5263,6 @@
 	"activateAssignment": "بدء",
 	"activateAll": "بدء الكل",
 	"submitForReview": "إرسال للمراجعة",
-	"submitForReviewConfirm": "هل تريد بالتأكيد إرسال إجاباتك للمراجعة؟ لن تتمكن من تحريرها إلى أن يعيدها المراجع إليك.",
 	"closeAssignment": "إغلاق",
 	"closeAssignmentConfirm": "إغلاق جولة المراجعة هذه؟ لن يتمكن المستجيب بعدها من تحرير إجاباته.",
 	"itemsFlaggedForChanges": "مُعلَّم للتعديل",
@@ -6591,6 +6602,7 @@
 	"technicalDifficulty": "الصعوبة التقنية",
 	"relationsGraph": "مخطط العلاقات",
 	"datasetNameInvalid": "ابدأ بحرف أو _، وتجنب previous وmetrics وnow وtoday",
+	"previewPeriod": "الفترة",
 	"dpias": "تقييمات أثر حماية البيانات (DPIA)",
 	"dpiaScreeningStart": "بدء الفرز الأولي لتقييم أثر حماية البيانات",
 	"tier": "المستوى",
@@ -6665,5 +6677,40 @@
 	"commandKeywordAsk": "اسأل",
 	"commandKeywordSearch": "ابحث",
 	"briefingOfAssessedRequirements": "من أصل {total} متطلبًا مُقيّمًا",
-	"briefingPartialCount": "{count} جزئيًا"
+	"briefingPartialCount": "{count} جزئيًا",
+	"domainTreeListView": "قائمة",
+	"domainTreeTreeView": "شجرة",
+	"domainTreeObjects": "الكائنات",
+	"domainTreeObjectsBelow": "+{count} أدناه",
+	"domainTreeNoAccess": "ليس لديك صلاحية الوصول إلى هذا النطاق. يظهر لتحديد موضع النطاقات التابعة له.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا نطاقات أدناه",
+				"countPlural=one": "نطاق واحد أدناه",
+				"countPlural=two": "نطاقان أدناه",
+				"countPlural=few": "{count} نطاقات أدناه",
+				"countPlural=many": "{count} نطاقًا أدناه",
+				"countPlural=other": "{count} نطاق أدناه"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=zero": "لا نطاقات",
+				"countPlural=one": "نطاق واحد",
+				"countPlural=two": "نطاقان",
+				"countPlural=few": "{count} نطاقات",
+				"countPlural=many": "{count} نطاقًا",
+				"countPlural=other": "{count} نطاق"
+			}
+		}
+	],
+	"domainTreeMatchCount": "يطابق {count} من أصل {total} من النطاقات",
+	"domainDetailIncludeSubdomains": "تضمين النطاقات الفرعية"
 }

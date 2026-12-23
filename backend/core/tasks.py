@@ -1,4 +1,5 @@
 import math
+import re
 from collections import defaultdict
 from datetime import date, timedelta
 from huey import crontab
@@ -1399,7 +1400,10 @@ def send_object_assignment_notification(
     from django.apps import apps
 
     from .email_utils import (
+        MarkdownPlainText,
+        _load_custom_email_template,
         get_locale_for_email,
+        is_email_template_enabled,
         localize_model_name,
         object_url,
         paraglide_model_key,
@@ -1410,7 +1414,28 @@ def send_object_assignment_notification(
     if not obj:
         return
 
-    emails = sorted(_actor_emails(getattr(obj, field).filter(id__in=actor_ids)))
+    actors = list(
+        getattr(obj, field)
+        .filter(id__in=actor_ids)
+        .select_related("user", "team", "entity")
+    )
+    direct_emails: dict[str, str] = {}
+    team_emails: dict[str, str] = {}
+    team_names_by_email: dict[str, set[str]] = defaultdict(set)
+    for actor in actors:
+        actor_emails = [email for email in actor.get_emails() if email]
+        if actor.team_id is not None:
+            team_name = re.sub(r"[\r\n\x00-\x1f\x7f]+", " ", actor.team.name).strip()
+            for email in actor_emails:
+                key = email.lower()
+                team_emails.setdefault(key, email)
+                team_names_by_email[key].add(team_name)
+        else:
+            for email in actor_emails:
+                direct_emails.setdefault(email.lower(), email)
+
+    email_by_key = {**team_emails, **direct_emails}
+    emails = sorted(email_by_key.values())
     if not emails:
         return
 
@@ -1423,21 +1448,38 @@ def send_object_assignment_notification(
         {"object_name": object_name, "object_type_key": type_key},
     )
 
+    if not is_email_template_enabled(notification_type):
+        return
+
     folder = getattr(obj, "folder", None)
     context = {
-        "object_name": object_name,
-        "folder_name": folder.name if folder else "Default",
+        "object_name": MarkdownPlainText(object_name),
+        "folder_name": MarkdownPlainText(folder.name if folder else "Default"),
         "object_url": object_url(obj),
     }
-    for email in emails:
+    for key, email in sorted(email_by_key.items(), key=lambda item: item[1]):
         if check_email_configuration(email):
             locale = get_locale_for_email(email)
-            _send_rendered(
-                notification_type,
-                {**context, "object_type": localize_model_name(type_key, locale)},
-                email,
-                locale,
-            )
+            email_context = {
+                **context,
+                "object_type": localize_model_name(type_key, locale),
+            }
+            # An admin's object_assignment override wins until the team one is customised too.
+            if (
+                notification_type == "object_assignment"
+                and key not in direct_emails
+                and (
+                    _load_custom_email_template("object_assignment_team", locale)
+                    or not _load_custom_email_template("object_assignment", locale)
+                )
+            ):
+                template_name = "object_assignment_team"
+                email_context["team_name"] = MarkdownPlainText(
+                    ", ".join(sorted(team_names_by_email[key]))
+                )
+            else:
+                template_name = notification_type
+            _send_rendered(template_name, email_context, email, locale)
 
 
 def _document_revision(revision_id):
@@ -2434,6 +2476,7 @@ def notify_audit_assignees(audit) -> list:
     # Driven by the assignments, not by `authors`: an actor can be pointed at an
     # assignment without being an author, and iterating authors skips them silently.
     for assignment in audit.requirement_assignments.prefetch_related("actor"):
+        sent = False
         for actor in assignment.actor.all():
             try:
                 specific = actor.specific
@@ -2444,7 +2487,7 @@ def notify_audit_assignees(audit) -> list:
                         actor_type=type(specific).__name__,
                     )
                     continue
-                specific.mailing(
+                delivered = specific.mailing(
                     email_template_name="tprm/third_party_email.html",
                     subject=_(
                         "CISO Assistant: A questionnaire has been assigned to you"
@@ -2452,9 +2495,15 @@ def notify_audit_assignees(audit) -> list:
                     object="auditee-assessments",
                     object_id=assignment.id,
                 )
+                # False when the template is turned off: nothing went out.
+                sent = sent or delivered is not False
             except Exception as e:
                 logger.error("Failed to send email", actor=actor, error=e)
                 failed.append(str(actor))
+        if sent:
+            RequirementAssignment.objects.filter(id=assignment.id).update(
+                last_sent_at=now()
+            )
     return failed
 
 
@@ -2480,28 +2529,34 @@ def notify_campaign_assignees(campaign_id):
 # ---------------------------------------------------------------------------
 
 
-def _quick_form_context(response) -> dict:
+def _quick_form_context(response, locale="en", date_format="auto") -> dict:
+    from .email_utils import format_email_date_or_not_set
+
     return {
         "response_name": response.name,
         "quick_form_name": response.quick_form.name,
-        "due_date": response.due_date.strftime("%Y-%m-%d")
-        if response.due_date
-        else "Not set",
+        "due_date": format_email_date_or_not_set(
+            response.due_date, locale, date_format
+        ),
         "response_id": str(response.id),
         "observation": response.observation or "",
     }
 
 
-def _notify_actors(actors, template_name, context, response) -> None:
-    from .email_utils import render_email_template
+def _notify_actors(actors, template_name, response) -> None:
+    from .email_utils import get_email_preferences, render_email_template
 
     recipient_emails = _actor_emails(actors)
-    notify(template_name, recipient_emails, response, context)
+    notify(template_name, recipient_emails, response, _quick_form_context(response))
 
     for email in sorted(recipient_emails):
         if check_email_configuration(email):
+            locale, date_format = get_email_preferences(email)
             rendered = render_email_template(
-                template_name, context, recipient_email=email
+                template_name,
+                _quick_form_context(response, locale, date_format),
+                locale=locale,
+                recipient_email=email,
             )
             if rendered:
                 send_notification_email(
@@ -2531,7 +2586,6 @@ def send_quick_form_started_notification(response_id):
     _notify_actors(
         response.respondents.all(),
         "quick_form_started",
-        _quick_form_context(response),
         response,
     )
 
@@ -2545,7 +2599,6 @@ def send_quick_form_submitted_notification(response_id):
     _notify_actors(
         response.reviewers.all(),
         "quick_form_submitted",
-        _quick_form_context(response),
         response,
     )
 
@@ -2559,6 +2612,5 @@ def send_quick_form_reopened_notification(response_id):
     _notify_actors(
         response.respondents.all(),
         "quick_form_reopened",
-        _quick_form_context(response),
         response,
     )

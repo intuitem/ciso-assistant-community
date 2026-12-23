@@ -2465,6 +2465,8 @@
 	"forceSSOLogin": "Tving SSO-innlogging",
 	"forceSSOLoginHelpText": "Krev SSO for alle brukere og tilbakestill alle lagrede passord. Brukere med «Unnta fra tvungen SSO» aktivert beholder passordbasert reservetilgang.",
 	"forceSSOLoginHelpText2": "Kontroller at SSO fungerer, eller at du har en reservekonto, før du aktiverer dette alternativet.",
+	"ssoAutoLogin": "Omdiriger automatisk til identitetsleverandøren",
+	"ssoAutoLoginHelpText": "Når noen åpner applikasjonen uten å være logget inn, sendes de rett til identitetsleverandøren. Innloggingsskjemaet er fortsatt tilgjengelig på /login.",
 	"enableSpInitiatedSlo": "Aktiver tjenesteleverandørinitiert single logout",
 	"enableSpInitiatedSloHelpText": "Ved utlogging lukkes også økten hos identitetsleverandøren.",
 	"enableJitProvisioning": "Aktiver automatisk klargjøring",
@@ -3312,6 +3314,7 @@
 	"scenariosWith": "scenarier",
 	"lossExceedanceCurve": "Tapsoverskridelseskurve",
 	"errorLoadingData": "Feil ved lasting av data",
+	"showHideColumns": "Vis/skjul kolonner",
 	"noCurrentALEData": "Ingen nåværende ALE-data tilgjengelig",
 	"noResidualALEData": "Ingen ALE-data for restrisiko tilgjengelig",
 	"riskReductionCannotBeCalculated": "Risikoreduksjon kan ikke beregnes",
@@ -4018,6 +4021,21 @@
 	"granularity": "Granularitet",
 	"monthly": "Månedlig",
 	"weekly": "Ukentlig",
+	"quarterly": "Kvartalsvis",
+	"semiannual": "Halvårlig",
+	"controlPlanRolling": "Rullerende",
+	"controlPlanThisYear": "I år",
+	"controlPlanLastYear": "I fjor",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Gjeldende periode",
+	"controlPlanOutstanding": "Krever handling",
+	"controlPlanNothingOutstanding": "Ingenting krever handling",
+	"controlPlanGroupBy": "Grupper etter",
+	"controlPlanNoGrouping": "Ingen gruppering",
+	"controlPlanColumns": "Kolonner",
+	"controlPlanResizeColumn": "Dra for å endre størrelsen på kolonnen {column}, dobbeltklikk for å tilbakestille den",
+	"controlPlanIncludeSubdomains": "Inkluder underdomener",
 	"aggregatedStatus": "Status",
 	"allStatuses": "Alle statuser",
 	"allActors": "Alle aktører",
@@ -4207,7 +4225,6 @@
 	"activateAssignment": "Start",
 	"activateAll": "Start alle",
 	"submitForReview": "Send til kontroll",
-	"submitForReviewConfirm": "Er du sikker på at du vil sende svarene dine til kontroll? Du kan ikke redigere dem før kontrolløren sender dem tilbake.",
 	"closeAssignment": "Lukk",
 	"closeAssignmentConfirm": "Vil du lukke denne kontrollrunden? Respondenten kan ikke lenger redigere svarene sine.",
 	"itemsFlaggedForChanges": "merket for endringer",
@@ -4596,6 +4613,7 @@
 	"insertReference": "Sett inn referanse",
 	"emailRecipients": "Mottakere (kommaseparert)",
 	"objectToRead": "Objekt som skal leses",
+	"previewPeriod": "Periode",
 	"derivedMetric": "Avledet måling (beregnet fra instansens data)",
 	"derivedMetricHelpText": "Beregn verdien med et uttrykk over objekter eller andre målinger i instansens domene og underdomenene. Instansens domene bestemmer hva formelen ser.",
 	"datasets": "Datasett",
@@ -5464,5 +5482,32 @@
 	"commitmentChangedMeanwhile": "Denne forpliktelsen er endret i mellomtiden: last inn på nytt for å se gjeldende status",
 	"actionPlanProgress": "Handlingsplanens fremdrift",
 	"actionPlanProgressHint": "Gjennomsnittlig fremdrift for tiltakene i denne handlingsplanen.",
-	"enclave": "Tredjepartsområde"
+	"enclave": "Tredjepartsområde",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Tre",
+	"domainTreeObjects": "Objekter",
+	"domainTreeObjectsBelow": "+{count} under",
+	"domainTreeNoAccess": "Du har ikke tilgang til dette domenet. Det vises for å plassere domenene under det.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domene under",
+				"countPlural=other": "{count} domener under"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domene",
+				"countPlural=other": "{count} domener"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{count} av {total} domener samsvarer",
+	"domainDetailIncludeSubdomains": "Inkluder underdomener"
 }

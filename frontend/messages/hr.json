@@ -1668,6 +1668,8 @@
 	"forceSSOLogin": "Prisilna SSO prijava",
 	"forceSSOLoginHelpText": "Zahtijevaj SSO od svih korisnika i resetiraj sve pohranjene lozinke. Korisnici s omogućenim 'Izuzmi iz SSO prijave' će zadržati pričuvnu prijavu putem lozinke.",
 	"forceSSOLoginHelpText2": "Osigurajte da je SSO funkcionalan ili da imate pričuvni račun prije omogućavanja ove opcije.",
+	"ssoAutoLogin": "Automatski preusmjeri na davatelja identiteta",
+	"ssoAutoLoginHelpText": "Kada netko otvori aplikaciju bez prijave, preusmjerava se izravno davatelju identiteta. Obrazac za prijavu ostaje dostupan na /login.",
 	"enableSpInitiatedSlo": "Omogući jedinstvenu odjavu koju pokreće davatelj usluge",
 	"enableSpInitiatedSloHelpText": "Pri odjavi zatvori i sesiju kod davatelja identiteta.",
 	"lastOccurrenceStatus": "Status posljednjeg događaja",
@@ -3072,6 +3074,21 @@
 	"granularity": "Granularnost",
 	"monthly": "Mjesečno",
 	"weekly": "Tjedno",
+	"quarterly": "Tromjesečno",
+	"semiannual": "Polugodišnje",
+	"controlPlanRolling": "Klizno",
+	"controlPlanThisYear": "Ova godina",
+	"controlPlanLastYear": "Prošla godina",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Trenutno razdoblje",
+	"controlPlanOutstanding": "Za obradu",
+	"controlPlanNothingOutstanding": "Ništa za obradu",
+	"controlPlanGroupBy": "Grupiraj po",
+	"controlPlanNoGrouping": "Bez grupiranja",
+	"controlPlanColumns": "Stupci",
+	"controlPlanResizeColumn": "Povucite za promjenu širine stupca {column}, dvostruko kliknite za resetiranje",
+	"controlPlanIncludeSubdomains": "Uključi poddomene",
 	"aggregatedStatus": "Status",
 	"allStatuses": "Svi statusi",
 	"allActors": "Svi akteri",
@@ -3392,7 +3409,6 @@
 	"subjectsNotifiedOn": "Ispitanici obaviješteni dana",
 	"submissionFailed": "Predaja neuspješna",
 	"submitForReview": "Predaj na pregled",
-	"submitForReviewConfirm": "Jeste li sigurni da želite predati vaše odgovore na pregled? Nećete moći uređivati ih dok ih pregledavač ne pošalje natrag.",
 	"sum": "Suma",
 	"sumpageExpiredEvidences": "Istekli dokazi",
 	"supportAssets": "Ovisi o ↓",
@@ -3413,6 +3429,7 @@
 	"targetValue": "Ciljana vrijednost",
 	"taskNodeDuplicateDueDate": "Zadatak već postoji za ovaj predložak na odabrani datum. Molimo odaberite drugi datum.",
 	"taskTemplatesDescription": "Jednokratni ili periodični zadaci za organizaciju vaših kontrola",
+	"controlPlanDescription": "Objedinjeni prikaz izvršenja ponavljajućih zadataka po razdobljima",
 	"tasksStatus": "Status zadataka",
 	"team": "Tim",
 	"teamEmail": "E-pošta tima",
@@ -4005,6 +4022,7 @@
 	"errorDisablingMFA": "Nije moguće onemogućiti MFA za ovog korisnika",
 	"userHasNoMFAEnabled": "Ovaj korisnik nema omogućen MFA",
 	"requirementWeight": "Težina",
+	"sortBy": "Poredaj po",
 	"scim": "SCIM",
 	"scimDescription": "Konfigurirajte SCIM 2.0 provizioniranje. Usmjerite svog davatelja identiteta na krajnju točku u nastavku i autentificirajte ga bearer tokenom generiranim ovdje.",
 	"scimEndpointUrl": "URL SCIM krajnje točke",
@@ -4061,6 +4079,7 @@
 	"percentage": "Postotak (%)",
 	"approvedBy": "Odobrio",
 	"overdue": "Kasni",
+	"compactView": "Kompaktni prikaz",
 	"customFields": "Prilagođena polja",
 	"customField": "Prilagođeno polje",
 	"fieldType": "Vrsta polja",
@@ -4175,6 +4194,7 @@
 	"triggerDisabled": "Onemogućeno",
 	"insertReference": "Umetni referencu",
 	"datasetNameInvalid": "Počnite slovom ili _ i izbjegavajte previous, metrics, now i today",
+	"previewPeriod": "Razdoblje",
 	"tidyUp": "Posloži",
 	"lbListLibraryBuilder": "Graditelj biblioteke",
 	"rank": "Rang",
@@ -4330,5 +4350,44 @@
 	"onlyTheReviewerCanDoThis": "Samo recenzent može izvršiti ovaj korak",
 	"commitmentChangedMeanwhile": "Ova se obveza u međuvremenu promijenila: ponovno učitajte stranicu da biste vidjeli njezino trenutno stanje",
 	"actionPlanProgress": "Napredak akcijskog plana",
-	"actionPlanProgressHint": "Prosječni napredak kontrola u ovom akcijskom planu."
+	"actionPlanProgressHint": "Prosječni napredak kontrola u ovom akcijskom planu.",
+	"domainTreeListView": "Popis",
+	"domainTreeTreeView": "Stablo",
+	"domainTreeObjects": "Objekti",
+	"domainTreeObjectsBelow": "+{count} ispod",
+	"domainTreeNoAccess": "Nemate pristup ovoj domeni. Prikazana je radi smještaja domena ispod nje.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena ispod",
+				"countPlural=few": "{count} domene ispod",
+				"countPlural=other": "{count} domena ispod"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena",
+				"countPlural=few": "{count} domene",
+				"countPlural=other": "{count} domena"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odgovara {count} od {total} domena",
+				"countPlural=few": "Odgovaraju {count} od {total} domena",
+				"countPlural=other": "Odgovara {count} od {total} domena"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Uključi poddomene"
 }

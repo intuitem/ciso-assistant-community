@@ -2366,6 +2366,8 @@
 	"forceSSOLogin": "Vynútiť prihlásenie SSO",
 	"forceSSOLoginHelpText": "Vyžadovať jednotné prihlásenie pre všetkých používateľov a obnoviť všetky uložené heslá. Používatelia so zapnutou možnosťou „Vylúčiť z vynúteného jednotného prihlásenia“ si zachovajú záložný prístup na základe hesla.",
 	"forceSSOLoginHelpText2": "Pred povolením tejto možnosti sa uistite, že vaše jednotné prihlásenie je funkčné alebo že máte záložný účet.",
+	"ssoAutoLogin": "Automaticky presmerovať na poskytovateľa identity",
+	"ssoAutoLoginHelpText": "Keď niekto otvorí aplikáciu bez prihlásenia, je presmerovaný priamo k poskytovateľovi identity. Prihlasovací formulár zostáva dostupný na adrese /login.",
 	"enableSpInitiatedSlo": "Povoliť odhlásenie (SP-initiated Single Logout)",
 	"enableSpInitiatedSloHelpText": "Pri odhlásení sa ukončí aj relácia u poskytovateľa identity (IdP).",
 	"lastOccurrenceStatus": "Stav posledného výskytu",
@@ -3943,6 +3945,21 @@
 	"granularity": "Periodicita",
 	"monthly": "Mesačne",
 	"weekly": "Týždenne",
+	"quarterly": "Štvrťročne",
+	"semiannual": "Polročne",
+	"controlPlanRolling": "Kĺzavé",
+	"controlPlanThisYear": "Tento rok",
+	"controlPlanLastYear": "Minulý rok",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Aktuálne obdobie",
+	"controlPlanOutstanding": "Na vybavenie",
+	"controlPlanNothingOutstanding": "Nič na vybavenie",
+	"controlPlanGroupBy": "Zoskupiť podľa",
+	"controlPlanNoGrouping": "Bez zoskupenia",
+	"controlPlanColumns": "Stĺpce",
+	"controlPlanResizeColumn": "Presunutím zmeníte šírku stĺpca {column}, dvojitým kliknutím ju obnovíte",
+	"controlPlanIncludeSubdomains": "Zahrnúť subdomény",
 	"aggregatedStatus": "Súhrnný stav",
 	"allStatuses": "Všetky stavy",
 	"allActors": "Všetci aktéri",
@@ -4124,7 +4141,6 @@
 	"activateAssignment": "Štart",
 	"activateAll": "Spustiť všetko",
 	"submitForReview": "Odoslať na preskúmanie",
-	"submitForReviewConfirm": "Naozaj chcete odoslať svoje odpovede na preskúmanie? Nebudete ich môcť upravovať, kým ich recenzent nepošle späť.",
 	"closeAssignment": "Zavrieť",
 	"reopenAssignment": "Znovu otvorte",
 	"reopenAssignmentForEditing": "Znovu otvorte na úpravu",
@@ -5047,8 +5063,6 @@
 	"group": "Skupina",
 	"descriptionMarkdown": "Popis (Markdown)",
 	"groupTitle": "Názov skupiny",
-	"newGroup": "Nová skupina",
-	"newItem": "Nová položka",
 	"moveItemUp": "Presunúť položku vyššie",
 	"moveItemDown": "Presunúť položku nižšie",
 	"moveGroupUp": "Presunúť skupinu vyššie",
@@ -5700,6 +5714,7 @@
 	"triggerDisabled": "Zakázané",
 	"insertReference": "Vložiť odkaz",
 	"datasetNameInvalid": "Začnite písmenom alebo _ a vyhnite sa slovám previous, metrics, now a today",
+	"previewPeriod": "Obdobie",
 	"tidyUp": "Usporiadať",
 	"ttpCatalog": "Katalóg TTP",
 	"ttpCatalogs": "Katalógy TTP",
@@ -5837,5 +5852,44 @@
 	"briefingOfAssessedRequirements": "z {total} posúdených požiadaviek",
 	"briefingPartialCount": "{count} čiastočne",
 	"onlyTheReviewerCanDoThis": "Tento krok môže vykonať iba posudzovateľ",
-	"commitmentChangedMeanwhile": "Tento záväzok sa medzitým zmenil: znova načítajte stránku a zobrazte jeho aktuálny stav"
+	"commitmentChangedMeanwhile": "Tento záväzok sa medzitým zmenil: znova načítajte stránku a zobrazte jeho aktuálny stav",
+	"domainTreeListView": "Zoznam",
+	"domainTreeTreeView": "Strom",
+	"domainTreeObjects": "Objekty",
+	"domainTreeObjectsBelow": "+{count} nižšie",
+	"domainTreeNoAccess": "K tejto organizačnej oblasti nemáte prístup. Zobrazuje sa kvôli umiestneniu oblastí pod ňou.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} oblasť nižšie",
+				"countPlural=few": "{count} oblasti nižšie",
+				"countPlural=other": "{count} oblastí nižšie"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} oblasť",
+				"countPlural=few": "{count} oblasti",
+				"countPlural=other": "{count} oblastí"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Zodpovedá {count} z {total} oblastí",
+				"countPlural=few": "Zodpovedajú {count} z {total} oblastí",
+				"countPlural=other": "Zodpovedá {count} z {total} oblastí"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Zahrnúť subdomény"
 }
