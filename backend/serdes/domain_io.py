@@ -2079,9 +2079,17 @@ def grant_imported_respondent_access(
         if obj["model"] == "tprm.entityassessment"
         and obj["id"] in link_dump_database_ids
     ]
-    for entity_assessment in EntityAssessment.objects.filter(
-        id__in=ids, compliance_assessment__isnull=False
-    ).select_related("compliance_assessment__folder"):
+    # Only assessments with restored representatives: with none, both calls fall
+    # back to the entity's contacts, granting access nobody chose on import.
+    for entity_assessment in (
+        EntityAssessment.objects.filter(
+            id__in=ids,
+            compliance_assessment__isnull=False,
+            representatives__isnull=False,
+        )
+        .distinct()
+        .select_related("compliance_assessment__folder")
+    ):
         grant_respondent_access(entity_assessment)
         # Only fills a gap, as when the audit is mailed (core.views mailing).
         ensure_audit_assignment(entity_assessment.compliance_assessment)
