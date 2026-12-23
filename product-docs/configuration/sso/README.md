@@ -28,6 +28,10 @@ Turn it on from **Settings > SSO**:
 2. **Default user groups**: the user group(s) automatically granted to accounts created this way. Pick the lowest-privilege group(s) that make sense for a brand-new user (e.g. a read-only or analyst group scoped to the right folder). You can always add more groups to a user by hand afterward.
 
 {% hint style="warning" %}
+With **SAML**, the account is created from the email **attribute** of the login response, not from the NameID. Your identity provider must send the user's email as an attribute named `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`. If it uses another name, set it in **Email attribute mapping**, in the SSO advanced settings. When the email is only in the NameID, the first login is still rejected with _"User not found."_
+{% endhint %}
+
+{% hint style="warning" %}
 **Default user groups** is applied once, at account creation, and nowhere else. Changing or removing it afterward does not touch any user already auto-provisioned — they keep whatever groups they were given on their first login, however long ago that was. It is not a standing policy you can dial up or down later, and it is not how you take a permission back. If you need group membership that stays in sync with the identity provider over time — including revoking it — that's what [IdP group mapping](scim.md) does; auto-provisioning's default groups are just a one-time starting point for brand-new accounts.
 {% endhint %}
 
