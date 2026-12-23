@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import SideBarFooter from './SideBarFooter.svelte';
 	import SideBarHeader from './SideBarHeader.svelte';
 	import SideBarNavigation from './SideBarNavigation.svelte';
@@ -324,13 +325,32 @@
 	});
 
 	let classesSidebarOpen = $derived((open: boolean) => (open ? '' : '-ml-56 pointer-events-none'));
+
+	// Auto-close sidebar on mobile after navigation
+	afterNavigate(() => {
+		if (typeof window !== 'undefined' && window.innerWidth < 768) {
+			open = false;
+		}
+	});
 </script>
 
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && open && window.innerWidth < 768) open = false;
+	}}
+/>
+
 <div data-testid="sidebar" class="sidebar">
+	<!-- Backdrop for mobile overlay -->
+	{#if open}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="fixed inset-0 bg-black/50 z-[60] md:hidden" onclick={() => (open = false)}></div>
+	{/if}
 	<aside
-		class="flex w-64 shadow transition-all duration-300 fixed h-screen overflow-visible top-0 left-0 z-20 {classesSidebarOpen(
-			open
-		)}"
+		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70]
+			transition-transform duration-300 md:transition-all md:duration-300
+			{open ? 'translate-x-0' : '-translate-x-full'}
+			md:translate-x-0 {classesSidebarOpen(open)}"
 	>
 		<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-surface-50-950 py-4 px-3">
 			<SideBarHeader />
