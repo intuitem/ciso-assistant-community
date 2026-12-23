@@ -1200,13 +1200,13 @@
 			value={group}
 			onValueChange={(e) => (group = e.value)}
 			orientation="vertical"
-			class="w-full"
+			class="w-full max-lg:flex-col"
 		>
-			<Tabs.List class="shrink-0 gap-3">
+			<Tabs.List class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto">
 				{#each relatedModels as [urlmodel, model]}
 					<Tabs.Trigger
 						value={urlmodel}
-						class="justify-between w-full rounded-md px-3 py-2 transition-colors
+						class="justify-between w-full max-lg:w-auto max-lg:shrink-0 rounded-md px-3 py-2 transition-colors
 			       aria-[selected=true]:!bg-surface-200-800
 			       "
 						data-testid="tabs-control"
