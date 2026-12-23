@@ -80,7 +80,9 @@
 	});
 </script>
 
-<div class="p-5 sm:p-10 rounded-xl shadow-lg bg-surface-50-950 border border-surface-200-800">
+<div
+	class="p-5 sm:p-10 rounded-xl shadow-lg bg-surface-50-950 border border-surface-200-800 lg:border-0 lg:bg-transparent lg:shadow-none"
+>
 	<div data-testid="login" class="flex flex-col w-full space-y-6">
 		{#if autoSSO}
 			<div class="flex flex-col items-center space-y-4 py-8">
@@ -94,11 +96,9 @@
 				<h1 class="text-2xl font-bold text-surface-950-50">
 					{m.logIntoYourAccount()}
 				</h1>
-				<p class="text-surface-600-400 text-sm">
-					{page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')
-						? m.loginToOpenQuestionnaire()
-						: m.youNeedToLogIn()}
-				</p>
+				{#if page.url.searchParams.get('next')?.startsWith('/auditee-assessments/')}
+					<p class="text-surface-600-400 text-sm">{m.loginToOpenQuestionnaire()}</p>
+				{/if}
 			</div>
 
 			<div class="w-full">
@@ -121,8 +121,9 @@
 								{m.forgtPassword()}?
 							</a>
 						</div>
+						<!-- Brand purple of BrandPanel, not the theme primary (indigo). -->
 						<button
-							class="btn preset-filled-primary-500 font-semibold w-full h-11"
+							class="btn bg-[#5d4495] text-white hover:brightness-125 font-semibold w-full h-11"
 							data-testid="login-btn"
 							type="submit"
 							aria-busy={delayed}
@@ -143,7 +144,7 @@
 					<hr class="flex-1 border-surface-200-800" />
 				</div>
 				<button
-					class="btn preset-tonal-primary font-semibold w-full h-auto min-h-11 whitespace-normal"
+					class="btn preset-outlined-surface-500 hover:bg-surface-100-900 hover:filter-none! font-semibold w-full h-auto min-h-11 whitespace-normal"
 					onclick={triggerSSO}
 				>
 					<i class="fa-solid fa-key mr-2" aria-hidden="true"></i>{m.loginSSO()}
