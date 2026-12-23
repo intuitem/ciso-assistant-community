@@ -2062,11 +2062,13 @@ def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:
 def grant_imported_respondent_access(
     objects: List[dict], link_dump_database_ids: dict[str, Any]
 ) -> None:
-    """Let restored representatives into their questionnaire's enclave.
+    """Let restored representatives into their questionnaire and onto its rows.
 
     restore_actor_links sets them with .set(), which skips the serializer that
-    grants this access; without it the emailed link opens nothing.
+    grants this access. Assignments do not travel either, and a respondent sees
+    no row they are not assigned (core.utils.respondent_hidden_rows).
     """
+    from core.utils import ensure_audit_assignment
     from tprm.services import grant_respondent_access
 
     ids = [
@@ -2079,6 +2081,8 @@ def grant_imported_respondent_access(
         id__in=ids, compliance_assessment__isnull=False
     ).select_related("compliance_assessment__folder"):
         grant_respondent_access(entity_assessment)
+        # Only fills a gap, as when the audit is mailed (core.views mailing).
+        ensure_audit_assignment(entity_assessment.compliance_assessment)
 
 
 def split_uuids_urns(ids: List[str]) -> Tuple[List[UUID], List[str]]:

@@ -261,6 +261,7 @@ def test_restored_representatives_can_open_their_questionnaire(
         folder=domain,
         field_visibility=build_initial_field_visibility(framework),
     )
+    audit.create_requirement_assessments()
     assessment = EntityAssessment.objects.create(
         name="Vendor review", folder=domain, entity=vendor, compliance_assessment=audit
     )
@@ -275,6 +276,15 @@ def test_restored_representatives_can_open_their_questionnaire(
     assert rep.user_groups.filter(
         folder=enclave, name=UserGroupCodename.THIRD_PARTY_RESPONDENT
     ).exists()
+    # Assignments do not travel, and a respondent sees only the rows assigned to them.
+    imported_audit = imported.compliance_assessment
+    assignment = imported_audit.requirement_assignments.get()
+    assert list(assignment.actor.all()) == [actor_of(rep)]
+    assert (
+        assignment.requirement_assessments.count()
+        == imported_audit.requirement_assessments.count()
+        > 0
+    )
 
 
 @pytest.mark.django_db
