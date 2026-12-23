@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 import operator
 import re
+import sys
 from decimal import ROUND_HALF_UP, Decimal
 
 import celpy
@@ -352,15 +353,13 @@ def _lower(value):
     return celtypes.StringType(_text(value, "lower").lower())
 
 
-def _substring(value, start, length=None):
+def _substring(value, start, length=sys.maxsize):
     text = _text(value, "substring")
     if _kind(start) != "int":
         raise ValueError("substring() start must be an int")
     start = int(start)
     if start < 0:
         raise ValueError("substring() start must be zero or positive")
-    if length is None:
-        return celtypes.StringType(text[start:])
     if _kind(length) != "int":
         raise ValueError("substring() length must be an int")
     length = int(length)

@@ -149,6 +149,8 @@ class TestEvaluate:
             evaluate("substring('Acme', -1)", {})
         with pytest.raises(ExpressionError, match=r"substring\(\) length"):
             evaluate("substring('Acme', 1, -1)", {})
+        with pytest.raises(ExpressionError, match=r"substring\(\) length"):
+            evaluate("substring('Acme', 0, null)", {})
         with pytest.raises(ExpressionError, match=r"replace\(\) old text"):
             evaluate("replace('Acme', '', 'x')", {})
         assert evaluate("upper('éàü')", {}) == "ÉÀÜ"
