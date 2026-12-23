@@ -271,6 +271,11 @@ export const getSearchTarget = (opt: Option): string => {
 		}
 	}
 
+	// Filtering labels, so "wifi rouge" matches the wifi asset labelled rouge
+	if (Array.isArray(opt.searchLabels)) {
+		components.push(...opt.searchLabels.filter(Boolean).map(String));
+	}
+
 	// Combine all components with spaces
 	const searchTarget = components.join(' ');
 

@@ -23,6 +23,7 @@
 			classes?: string;
 		};
 		contentType?: string;
+		searchLabels?: string[];
 	}
 
 	type FieldContext = 'form-input' | 'filter-input';
@@ -562,7 +563,8 @@
 					translatedLabel: translateChoiceLabel(fullLabel, valueField),
 					path,
 					infoString,
-					contentType: object?.content_type || ''
+					contentType: object?.content_type || '',
+					searchLabels: object?.filtering_labels?.map((l: { str: string }) => l.str)
 				};
 
 				if (includeAllOptionFields) {

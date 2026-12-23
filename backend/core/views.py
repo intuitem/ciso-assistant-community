@@ -3163,7 +3163,14 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         CustomFieldSearchFilter if b is filters.SearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    search_fields = ["name", "description", "ref_id", "folder__name"]
+    # Each search word must match one field, so "wifi rouge" finds the wifi asset labelled rouge.
+    search_fields = [
+        "name",
+        "description",
+        "ref_id",
+        "folder__name",
+        "filtering_labels__label",
+    ]
     ordering = ["folder__name", "name"]
     autocomplete_fields = ["type"]
 
