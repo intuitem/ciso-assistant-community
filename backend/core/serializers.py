@@ -2646,8 +2646,44 @@ class TeamWriteSerializer(BaseModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        self.refuse_outsiders(attrs)
         self.enforce_group_rights(attrs)
         return attrs
+
+    def refuse_outsiders(self, attrs) -> None:
+        joining = self._joining(attrs)
+        service_accounts = set(
+            ServiceAccount.objects.filter(
+                user__in=[user for users in joining.values() for user in users]
+            ).values_list("user_id", flat=True)
+        )
+        errors = {}
+        for field, users in joining.items():
+            if any(user.is_third_party for user in users):
+                errors[field] = ["thirdPartyCannotJoinTeam"]
+            elif any(user.pk in service_accounts for user in users):
+                errors[field] = ["serviceAccountCannotJoinTeam"]
+        if errors:
+            self._deny("team_outsider", errors)
+
+    def _joining(self, attrs) -> dict[str, list[User]]:
+        team = self.instance
+        joining = {}
+        leader = attrs.get("leader")
+        if leader is not None and (team is None or leader.pk != team.leader_id):
+            joining["leader"] = [leader]
+        for field in ("deputies", "members"):
+            if not attrs.get(field):
+                continue
+            current = (
+                set(getattr(team, field).values_list("pk", flat=True))
+                if team
+                else set()
+            )
+            users = [user for user in attrs[field] if user.pk not in current]
+            if users:
+                joining[field] = users
+        return joining
 
     def enforce_group_rights(self, attrs) -> None:
         request = self.context.get("request")
