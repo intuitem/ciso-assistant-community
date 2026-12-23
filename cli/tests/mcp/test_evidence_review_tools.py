@@ -149,12 +149,14 @@ def _read_pdf(tmp_path, is_http):
     with (
         patch.dict(REVISIONS, {"results": [rev]}),
         patch.object(t, "make_get_request", side_effect=_get()),
-        patch.object(t, "fetch_bytes", return_value=(200, b"%PDF-1.7")),
+        patch.object(t, "fetch_bytes", return_value=(200, b"%PDF-1.7")) as fetch,
         patch.object(t, "resolve_evidence_id", return_value=UUID_A),
         patch.object(t.config, "IS_HTTP", is_http),
         patch.object(t, "_DOWNLOAD_DIR", tmp_path),
     ):
-        return run(t.read_evidence(UUID_A))
+        out = run(t.read_evidence(UUID_A))
+    assert fetch.call_args.args[0] == f"/evidence-revisions/{UUID_B}/attachment/"
+    return out
 
 
 def test_read_pdf_saved_locally_under_stdio(tmp_path):
@@ -168,6 +170,9 @@ def test_read_pdf_embedded_over_http(tmp_path):
     out = _read_pdf(tmp_path, is_http=True)
     text, extra = out
     assert isinstance(extra, EmbeddedResource)
+    assert extra.resource.uri == (
+        f"ciso-assistant://evidence-revisions/{UUID_B}/policy.pdf"
+    )
     assert extra.resource.mime_type == "application/pdf"
     assert base64.b64decode(extra.resource.blob) == b"%PDF-1.7"
     assert "attached" in text
