@@ -604,7 +604,7 @@ def import_objects(
             actors = ActorResolver(link_dump_database_ids)
             restore_actor_links(objects, link_dump_database_ids, actors)
             restore_commitments(objects, link_dump_database_ids, actors)
-            grant_imported_respondent_access(objects, link_dump_database_ids)
+            grant_imported_respondent_access(objects, link_dump_database_ids, actors)
 
         return {
             "message": "Import successful",
@@ -2062,7 +2062,9 @@ def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:
 
 
 def grant_imported_respondent_access(
-    objects: List[dict], link_dump_database_ids: dict[str, Any]
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
 ) -> None:
     """Let restored representatives into their questionnaire and onto its rows.
 
@@ -2079,6 +2081,13 @@ def grant_imported_respondent_access(
         if obj["model"] == "tprm.entityassessment"
         and obj["id"] in link_dump_database_ids
     ]
+    # An email can match an internal account here: the API never makes one a
+    # representative, and grant_respondent_access would only log it.
+    internal = EntityAssessment.representatives.through.objects.filter(
+        entityassessment_id__in=ids, user__is_third_party=False
+    )
+    actors.unresolved.update(internal.values_list("user__email", flat=True))
+    internal.delete()
     # Only assessments with restored representatives: with none, both calls fall
     # back to the entity's contacts, granting access nobody chose on import.
     for entity_assessment in (
