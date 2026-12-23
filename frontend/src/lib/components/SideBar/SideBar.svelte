@@ -347,7 +347,7 @@
 		<div class="fixed inset-0 bg-black/50 z-[60] md:hidden" onclick={() => (open = false)}></div>
 	{/if}
 	<aside
-		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70]
+		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70] md:z-20
 			transition-transform duration-300 md:transition-all md:duration-300
 			{open ? 'translate-x-0' : '-translate-x-full'}
 			md:translate-x-0 {classesSidebarOpen(open)}"

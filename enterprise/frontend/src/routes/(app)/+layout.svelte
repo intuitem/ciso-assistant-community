@@ -226,18 +226,18 @@
 				</aside>
 			{/if}
 			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto">
-				<div class="flex items-start justify-between px-4">
+				<div class="flex flex-wrap items-start justify-between gap-2 px-4">
 					<!-- Mobile hamburger menu -->
 					<button
 						aria-label={m.toggleSidebar()}
 						onclick={() => (sidebarOpen = !sidebarOpen)}
-						class="md:hidden mr-3 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
+						class="md:hidden mr-1 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
 					>
 						<i class="fa-solid fa-bars text-lg"></i>
 					</button>
-					<div class="min-w-0 flex-1">
+					<div class="flex-1 min-w-48">
 						<div
-							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent"
+							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
 							id="page-title"
 						>
 							{safeTranslate(displayTitle)}
@@ -253,15 +253,17 @@
 							</div>
 						{/if}
 					</div>
-					<div class="flex items-center gap-3 shrink-0">
+					<div class="flex flex-wrap items-center gap-2 sm:gap-3">
 						{#if sideBarVisibleItems.notifications}
 							<NotificationBell />
 						{/if}
-						<ThemeToggle />
+						<div class="hidden sm:block">
+							<ThemeToggle />
+						</div>
 						{#if data?.featureflags?.custom_portals}
 							<a
 								href="/portal"
-								class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-3 py-1.5
+								class="flex items-center gap-2 shrink-0 rounded-lg border border-surface-200-800 bg-surface-100-900/80 px-2 py-1 sm:px-3 sm:py-1.5
 					text-xs text-surface-600-400 hover:bg-surface-200-800 hover:border-surface-300-700 hover:text-surface-700-300
 					transition-all duration-150"
 							>
@@ -287,13 +289,13 @@
 						{#if data?.user?.is_admin && data?.settings?.show_get_started !== false}
 							<button
 								onclick={() => getStartedTrigger.set(true)}
-								class="shrink-0 px-3 py-1.5 rounded-full bg-violet-500 text-white text-xs font-semibold shadow-lg
+								class="hidden sm:inline-flex shrink-0 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full bg-violet-500 text-white text-xs font-semibold shadow-lg
 				ring-2 ring-violet-400 ring-offset-2 transition-all duration-300 hover:bg-violet-600
 				hover:ring-violet-300 hover:ring-offset-violet-100 hover:shadow-violet-500/50
 				focus:outline-hidden focus:ring-violet-500 cursor-pointer"
 							>
-								<i class="fa-solid fa-rocket mr-1"></i>
-								{m.getStarted()}
+								<i class="fa-solid fa-rocket sm:mr-1"></i>
+								<span class="hidden sm:inline">{m.getStarted()}</span>
 							</button>
 						{/if}
 					</div>
