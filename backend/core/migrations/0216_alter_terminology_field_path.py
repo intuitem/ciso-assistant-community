@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0214_team_user_groups"),
+        ("core", "0215_requirementassignment_last_sent_at"),
     ]
 
     operations = [
