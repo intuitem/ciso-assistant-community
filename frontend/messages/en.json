@@ -9160,6 +9160,7 @@
 	"collectionOtherFrequency": "Collected {frequency}",
 	"collectionNotCollected": "Not collected",
 	"collectionRecorded": "Recorded",
+	"collectionValueHidden": "You do not have access to the recorded value.",
 	"collectionStillOpen": "{period} is still in progress. Its value is due {date}.",
 	"collectionWaiting": "{period} has ended. Its value is due {date}.",
 	"collectionSelectedValue": "Selected value",

@@ -20,6 +20,8 @@
 		source?: string;
 		/** Set when the value falls outside the metric's usual range. */
 		jump?: { low: number; high: number; direction: 'up' | 'down' } | null;
+		/** A value came, and the reader may not see it. */
+		hidden?: boolean;
 	};
 	type Row = {
 		/** Empty when the reader may see the metric but not its domain. */
@@ -34,6 +36,8 @@
 			grace_days: number;
 			target: number | null;
 			owners: string[];
+			/** Nobody owns it, not even someone the reader cannot see. */
+			unassigned: boolean;
 		} | null;
 		cells: Cell[];
 	};
@@ -363,13 +367,13 @@
 											<div class="text-xs text-surface-500">
 												{#if row.instance.owners.length}
 													{row.instance.owners.join(', ')}
-												{:else if row.instance.tracked}
+												{:else if row.instance.tracked && row.instance.unassigned}
 													<span class="text-amber-700 dark:text-amber-400 font-semibold"
 														>{m.collectionNoOwner()}</span
 													>
 												{/if}
 												{#if rowNote(row)}
-													{#if row.instance.owners.length || row.instance.tracked}·{/if}
+													{#if row.instance.owners.length || (row.instance.tracked && row.instance.unassigned)}·{/if}
 													{rowNote(row)}
 												{/if}
 											</div>
@@ -407,6 +411,21 @@
 																>{cell.jump.direction === 'up' ? '▲' : '▼'}</span
 															>
 														{/if}
+													{:else if cell.hidden}
+														<i
+															class={cell.state === 'recorded_late'
+																? 'fa-regular fa-clock text-amber-600 dark:text-amber-400'
+																: 'fa-solid fa-check text-success-700 dark:text-success-400'}
+															title={cell.state === 'recorded_late'
+																? m.collectionLegendRecordedLate()
+																: m.collectionRecorded()}
+															aria-hidden="true"
+														></i>
+														<span class="sr-only"
+															>{cell.state === 'recorded_late'
+																? m.collectionLegendRecordedLate()
+																: m.collectionRecorded()}</span
+														>
 													{:else if cell.state === 'late'}
 														{m.collectionLate()}
 													{:else if cell.state === 'due'}
@@ -490,6 +509,8 @@
 									class="text-2xl font-bold {cell.jump ? 'text-rose-700 dark:text-rose-400' : ''}"
 									>{cell.value}</span
 								>
+							{:else if cell.hidden}
+								<span class="text-2xl font-bold">{m.collectionRecorded()}</span>
 							{:else if cell.state === 'late'}
 								<span class="text-2xl font-bold text-amber-700 dark:text-amber-400"
 									>{m.collectionLate()}</span
@@ -552,7 +573,14 @@
 						</dl>
 					{:else}
 						<p class="text-sm m-0">
-							{#if cell.state === 'late'}
+							{#if cell.hidden}
+								{#if cell.due}
+									{cell.state === 'recorded_late'
+										? m.collectionRecordedLateOn({ due: day(cell.due, true) })
+										: m.collectionRecordedInTime({ due: day(cell.due, true) })}.
+								{/if}
+								{m.collectionValueHidden()}
+							{:else if cell.state === 'late'}
 								{m.collectionNothingRecorded({ period: label(selection.period) })}.
 								<span class="font-semibold text-amber-700 dark:text-amber-400"
 									>{m.collectionLateBy({ date: day(cell.due, true), days: daysLate(cell) })}</span

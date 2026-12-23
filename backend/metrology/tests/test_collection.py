@@ -34,7 +34,9 @@ def frozen_now(monkeypatch):
     return NOW
 
 
-VIEW = ["view_metricinstance", "view_metricdefinition", "view_folder"]
+# The baseline reader's: metrics, not the values recorded for them.
+VIEW_METRICS = ["view_metricinstance", "view_metricdefinition", "view_folder"]
+VIEW = [*VIEW_METRICS, "view_custommetricsample"]
 
 
 def group():
@@ -295,6 +297,61 @@ class TestCollectionMatrix:
         named = collection(definition, member(parent, VIEW), now=NOW)
         assert row_of(named, instance)["folder"]["name"] == instance.folder.name
 
+    def test_an_owner_the_reader_cannot_see_is_not_no_owner(self):
+        parent, definition = group()
+        owned = deployed(parent, definition, "Spain")
+        owned.owner.add(admin().actor)
+        nobody = deployed(parent, definition, "France")
+
+        result = collection(definition, member(parent, VIEW), now=NOW)
+
+        assert row_of(result, owned)["instance"]["owners"] == []
+        assert row_of(result, owned)["instance"]["unassigned"] is False
+        assert row_of(result, nobody)["instance"]["unassigned"] is True
+
+    def test_a_reader_without_the_values_sees_only_whether_they_came(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        for month, value in zip(range(4, 10), (90, 91, 90, 92, 91, 91)):
+            typed(instance, month, value, at(2026, month + 1, 2))
+        typed(instance, 10, 10, at(2026, 11, 9), observation="Lost a site")
+
+        result = collection(definition, member(parent, VIEW_METRICS), now=NOW)
+
+        cell = row_of(result, instance)["cells"][-2]
+        assert cell == {"state": "recorded_late", "due": "2026-11-05", "hidden": True}
+        assert result["periods"][-2]["jumps"] == 0
+        assert result["periods"][-2]["recorded_late"] == 1
+
+        full = collection(definition, member(parent, VIEW), now=NOW)
+        cell = row_of(full, instance)["cells"][-2]
+        assert (cell["raw"], cell["observation"]) == (10, "Lost a site")
+        assert full["periods"][-2]["jumps"] == 1
+
+    def test_not_deployed_is_said_only_where_metrics_can_be_read(self):
+        parent, definition = group()
+        mine = deployed(parent, definition, "Spain")
+        hidden = deployed(parent, definition, "France")
+        empty = make_domain("Italy", parent)
+        reader = member(mine.folder, VIEW)
+        # Sees every domain, and metrics in Spain only.
+        member(parent, ["view_folder"]).user_groups.first().user_set.add(reader)
+
+        result = collection(definition, reader, now=NOW)
+
+        assert [row["folder"].get("id") for row in result["rows"]] == [
+            str(mine.folder_id)
+        ]
+        everything = collection(definition, member(parent, VIEW), now=NOW)
+        assert {
+            row["folder"]["id"]: row["instance"] is not None
+            for row in everything["rows"]
+        } == {
+            str(mine.folder_id): True,
+            str(hidden.folder_id): True,
+            str(empty.id): False,
+        }
+
     def test_a_default_frequency_nobody_uses_gives_way_to_one_in_use(self):
         parent, definition = group()
         definition.default_collection_frequency = "monthly"
@@ -411,6 +468,18 @@ class TestStanding:
                 assert collecting_now(instance, samples, NOW)["state"] == expected
             assert states(tab, instance)[-2] == expected
             assert ranks[instance.pk] == RANKS[expected]
+
+    @pytest.mark.parametrize("expression", ["", "  ", "\t\n"])
+    def test_a_blank_formula_is_none_for_the_order_too(self, expression):
+        parent, definition = group()
+        definition.expression = expression
+        definition.save()
+        late = deployed(parent, definition, "Spain")
+
+        ranked = MetricInstance.objects.annotate(rank=standing_rank(NOW))
+
+        assert collecting_now(late, [], NOW)["state"] == "late"
+        assert ranked.get(pk=late.pk).rank == RANKS["late"]
 
     def test_a_metric_that_owes_nothing_ranks_last(self):
         parent, definition = group()

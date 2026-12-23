@@ -9173,6 +9173,7 @@
 	"collectionOtherFrequency": "Collectée : {frequency}",
 	"collectionNotCollected": "Non collectée",
 	"collectionRecorded": "Saisie",
+	"collectionValueHidden": "Vous n'avez pas accès à la valeur saisie.",
 	"collectionStillOpen": "{period} est en cours. Sa valeur est attendue le {date}.",
 	"collectionWaiting": "{period} est terminée. Sa valeur est attendue le {date}.",
 	"collectionSelectedValue": "Valeur sélectionnée",

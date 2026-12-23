@@ -22,8 +22,8 @@ import datetime
 from collections import Counter
 
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q
-from django.db.models import Subquery, TextField, Value, When
-from django.db.models.functions import Coalesce, Trim
+from django.db.models import Subquery, Value, When
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from iam.models import Folder, RoleAssignment
@@ -236,12 +236,11 @@ def standing_rank(now=None):
         .distinct()
     )
     owed = Q(status__in=TRACKED_STATUSES) & Q(
+        # No formula, a blank one being none as is_derived reads it.
         Exists(
-            MetricDefinition.objects.annotate(
-                formula=Coalesce(
-                    Trim("expression"), Value(""), output_field=TextField()
-                )
-            ).filter(pk=OuterRef("metric_definition_id"), formula="")
+            MetricDefinition.objects.filter(
+                pk=OuterRef("metric_definition_id")
+            ).exclude(expression__regex=r"\S")
         )
     )
     branches = []
@@ -364,6 +363,11 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     quantitative = definition.category == MetricDefinition.Category.QUANTITATIVE
     # Reading a metric does not give its domain's name away.
     readable_folders = set(RoleAssignment.get_viewable_object_ids(user, Folder))
+    # Nor does it give the values recorded for it: without them, a cell only
+    # says whether one came, as the metric itself does.
+    readable_values = set(
+        RoleAssignment.get_allowed_folder_ids(user, ("view", CustomMetricSample))
+    )
     readable_actors = set(
         RoleAssignment.get_viewable_object_ids(user, instances[0].owner.model)
         if instances
@@ -389,13 +393,16 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
             # The last day the value is in time; late from the day after.
             cell = {"state": NONE, "due": _last_day(due) if expected else None}
             if sample is not None:
+                cell["state"] = (
+                    owed_state(sample, start, current, due, now)
+                    if expected
+                    else RECORDED
+                )
+            if sample is not None and instance.folder_id not in readable_values:
+                cell["hidden"] = True
+            elif sample is not None:
                 raw = values[HISTORY + position]
                 cell.update(
-                    state=(
-                        owed_state(sample, start, current, due, now)
-                        if expected
-                        else RECORDED
-                    ),
                     sample=str(sample.id),
                     value=sample.display_value(),
                     raw=raw,
@@ -444,18 +451,24 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
                         for actor in instance.owner.all()
                         if actor.id in readable_actors
                     ],
+                    # Someone may own it whom the reader cannot see.
+                    "unassigned": not instance.owner.all(),
                 },
                 "cells": cells,
             }
         )
 
-    # Domains under the definition that measure nothing of it yet.
+    # Domains under the definition that measure nothing of it yet, said only
+    # where the reader would see a metric: elsewhere there may be one.
     deployed = {i.folder_id for i in instances}
     missing = (
         definition.folder.get_sub_folders()
         .filter(
             content_type=Folder.ContentType.DOMAIN,
             id__in=readable_folders,
+        )
+        .filter(
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("view", MetricInstance))
         )
         .exclude(id__in=deployed)
         .order_by("name")

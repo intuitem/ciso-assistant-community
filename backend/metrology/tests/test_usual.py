@@ -10,7 +10,7 @@ from metrology.models import CustomMetricSample
 from metrology.usual import jump, usual_range
 from metrology.views import MetricInstanceViewSet
 
-from .test_collection import VIEW, deployed, group, typed
+from .test_collection import VIEW, VIEW_METRICS, deployed, group, typed
 from .test_compose import admin, member
 from .test_metric_formulas import at
 from .test_one_step_creation import call, unit
@@ -184,6 +184,14 @@ class TestEndpoint:
         assert self.ask(instance, "1969-07-10").data == {
             "range": {"low": 7, "high": 15}
         }
+
+    def test_none_for_a_reader_without_the_values(self):
+        instance = self.metric()
+
+        reader = member(instance.folder, VIEW_METRICS)
+        assert self.ask(instance, "2026-10-17", reader).data == {"range": None}
+        reader = member(instance.folder, VIEW)
+        assert self.ask(instance, "2026-10-17", reader).data["range"] is not None
 
     def test_a_metric_the_user_cannot_read_is_not_found(self):
         instance = self.metric()

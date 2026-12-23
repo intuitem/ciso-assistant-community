@@ -867,8 +867,9 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
         """The range this metric's value usually falls in for the period
         holding the day `period` (YYYY-MM-DD, today by default), from its
         own values before it. `range` is null when there are fewer than five,
-        and for metrics whose values answer for no period. A value outside
-        it is accepted: it is only worth a second look."""
+        for metrics whose values answer for no period, and for a user who
+        cannot read the values. A value outside it is accepted: it is only
+        worth a second look."""
         from metrology.usual import usual_range_at
 
         asked = request.query_params.get("period")
@@ -882,7 +883,16 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
                     {"period": ["Expected a day, YYYY-MM-DD"]},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        return Response({"range": usual_range_at(self.get_object(), moment)})
+        instance = self.get_object()
+        readable = Folder.objects.filter(
+            id=instance.folder_id,
+            id__in=RoleAssignment.get_allowed_folder_ids(
+                request.user, ("view", CustomMetricSample)
+            ),
+        ).exists()
+        return Response(
+            {"range": usual_range_at(instance, moment) if readable else None}
+        )
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get collection standing choices")
