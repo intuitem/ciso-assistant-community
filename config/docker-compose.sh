@@ -104,6 +104,35 @@ if [ ! -f "$DOCKER_COMPOSE_FILE" ]; then
   exit 1
 fi
 
+# make_config.py downloads the BunkerWeb template folder. Without it Docker
+# would create an empty one and BunkerWeb would start without any route.
+# make_config.py also writes SHA256SUMS in it, once its own checks have passed
+# (the shell cannot read the template JSON): the folder must match it.
+# Returns 1 when the folder is incomplete and 2 when no checksum tool exists:
+# without one the folder cannot be checked, so the script stops instead of guessing.
+bunkerweb_templates_complete() {
+  [ -f ./bunkerweb-templates/plugin.json ] || return 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    (cd ./bunkerweb-templates && sha256sum -c SHA256SUMS >/dev/null 2>&1)
+  elif command -v shasum >/dev/null 2>&1; then
+    (cd ./bunkerweb-templates && shasum -a 256 -c SHA256SUMS >/dev/null 2>&1)
+  else
+    return 2
+  fi
+}
+
+if grep -q '\./bunkerweb-templates:' "$DOCKER_COMPOSE_FILE"; then
+  templates_status=0
+  bunkerweb_templates_complete || templates_status=$?
+  if [ "$templates_status" -eq 2 ]; then
+    echo "Neither sha256sum nor shasum was found, so the BunkerWeb template folder ./bunkerweb-templates cannot be checked. Install one of them and run this script again."
+    exit 1
+  elif [ "$templates_status" -ne 0 ]; then
+    echo "The BunkerWeb template folder ./bunkerweb-templates is missing or incomplete. Run 'python3 make_config.py' again."
+    exit 1
+  fi
+fi
+
 if [ -d ./db ]; then
   echo "The database seems already created. You should launch '${COMPOSE[*]} up -d' instead."
   if uses_rootless_podman; then
