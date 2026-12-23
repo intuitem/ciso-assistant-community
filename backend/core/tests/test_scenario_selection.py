@@ -141,6 +141,7 @@ def test_action_plan_shows_control_assets_and_masks_hidden_ones(setup, domain):
     rows = _plan(_client(_reader(domain)), setup["ra"])
 
     assets = rows["R1 and R3"]["assets"]
+    assert len(assets) == 2
     assert {"id": str(visible.id), "str": str(visible)} in assets
     assert {} in assets
     assert rows["only R1"]["assets"] == []

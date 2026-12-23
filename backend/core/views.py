@@ -5228,6 +5228,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         serializer = RiskAssessmentActionPlanSerializer(
             queryset, many=True, context=context
         )
+        # The workbook omits assets, so avoid fetching them for each control.
+        serializer.child.fields.pop("assets", None)
 
         wb = Workbook()
         ws = wb.active
