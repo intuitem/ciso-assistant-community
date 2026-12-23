@@ -45,7 +45,7 @@ export const FUNCTIONS: { name: string; signature: string }[] = [
 	{ name: 'upper', signature: 'upper(text)' },
 	{ name: 'lower', signature: 'lower(text)' },
 	{ name: 'substring', signature: 'substring(text, start, length?)' },
-	{ name: 'replace', signature: "replace(text, old, new)" },
+	{ name: 'replace', signature: 'replace(text, old, new)' },
 	{ name: 'size', signature: 'size(list | string | map)' },
 	{ name: 'has', signature: 'has(a.b)' },
 	{ name: 'int', signature: 'int(x)' },

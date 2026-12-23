@@ -369,12 +369,17 @@ def _substring(value, start, length=None):
     return celtypes.StringType(text[start : start + length])
 
 
+MAX_TEXT_LENGTH = 100_000
+
+
 def _replace(value, old, new):
     text = _text(value, "replace")
     old = _text(old, "replace")
     new = _text(new, "replace")
     if not old:
         raise ValueError("replace() old text must not be empty")
+    if len(text) + text.count(old) * (len(new) - len(old)) > MAX_TEXT_LENGTH:
+        raise ValueError(f"replace() result exceeds {MAX_TEXT_LENGTH} characters")
     return celtypes.StringType(text.replace(old, new))
 
 

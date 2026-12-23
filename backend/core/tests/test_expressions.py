@@ -167,6 +167,14 @@ class TestEvaluate:
         with pytest.raises(ExpressionError):
             evaluate("upper()", {})
 
+    def test_replace_result_is_capped(self):
+        expression = "'aaaaaaaaaa'"
+        for _ in range(4):
+            expression = f"replace({expression}, 'a', 'aaaaaaaaaa')"
+        assert len(evaluate(expression, {})) == 100_000
+        with pytest.raises(ExpressionError, match=r"replace\(\) result exceeds"):
+            evaluate(f"replace({expression}, 'a', 'aa')", {})
+
     def test_rounding_helpers(self):
         assert evaluate("round(2.567, 2)", {}) == 2.57
         assert evaluate("round(2.5)", {}) == 3  # half up, not banker's
