@@ -94,7 +94,7 @@
 		font-size: 13px;
 		margin: 0;
 		padding: 0;
-		transition: all, 0.2s;
+		transition: background-color 0.2s;
 		line-height: 32px;
 		border: 1px solid var(--color-surface-200-800);
 		border-right: none;
