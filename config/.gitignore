@@ -3,3 +3,4 @@ certs/
 traefik_data/
 caddy_data/
 .venv
+bunkerweb-templates/
