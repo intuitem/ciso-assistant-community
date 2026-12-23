@@ -18205,7 +18205,7 @@ class ComplianceAssessmentViewSet(
                     {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
                 )
             (index_content, evidences, archive_names) = generate_html(
-                compliance_assessment
+                compliance_assessment, request.user
             )
             zip_name = f"{sanitize_filename(compliance_assessment.name)}-{sanitize_filename(compliance_assessment.framework.name)}-{datetime.now():%Y-%m-%d-%H-%M}.zip"
 
@@ -20612,8 +20612,15 @@ def build_evidence_archive_names(evidences: Sequence[Evidence]) -> dict:
 
 def generate_html(
     compliance_assessment: ComplianceAssessment,
+    user: User,
 ) -> Tuple[str, list[Evidence], dict]:
     selected_evidences = []
+    # Linked controls and evidence may live in other domains: the report and its
+    # zip show only what `user` can open, as every other read does.
+    viewable_controls = set(
+        RoleAssignment.get_viewable_object_ids(user, AppliedControl)
+    )
+    viewable_evidences = set(RoleAssignment.get_viewable_object_ids(user, Evidence))
 
     requirement_nodes = (
         RequirementNode.objects.filter(framework=compliance_assessment.framework)
@@ -20741,16 +20748,26 @@ def generate_html(
                 )
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
-                direct_evidences = sorted_by_name(assessment.evidences.all())
+                direct_evidences = sorted_by_name(
+                    e for e in assessment.evidences.all() if e.id in viewable_evidences
+                )
                 if direct_evidences:
                     selected_evidences += direct_evidences
                     node_data["direct_evidences"] = direct_evidences
 
-                measures = sorted_by_name(assessment.applied_controls.all())
+                measures = sorted_by_name(
+                    c
+                    for c in assessment.applied_controls.all()
+                    if c.id in viewable_controls
+                )
                 if measures:
                     applied_controls = []
                     for measure in measures:
-                        evidences = sorted_by_name(measure.evidences.all())
+                        evidences = sorted_by_name(
+                            e
+                            for e in measure.evidences.all()
+                            if e.id in viewable_evidences
+                        )
                         applied_controls.append(
                             {
                                 "measure": measure,
