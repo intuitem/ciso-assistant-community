@@ -37,7 +37,9 @@
 
 	// A mostly white logo on a transparent background would vanish on the white card.
 	function checkLogo(event: Event) {
-		const ctx = new OffscreenCanvas(64, 64).getContext('2d');
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 64;
+		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 		ctx.drawImage(event.target as HTMLImageElement, 0, 0, 64, 64);
 		const { data } = ctx.getImageData(0, 0, 64, 64);
