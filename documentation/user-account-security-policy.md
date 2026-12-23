@@ -28,7 +28,7 @@ Rewriting an email is an identity **re-binding** (takeover class), so beyond `ch
 
 - A **SCIM-managed** account's email (and names) are immutable through the API for everyone, admins included — SCIM is the authoritative write channel and a legitimate rename arrives through the SCIM endpoint itself.
 - A **JIT-provisioned or SSO-only** account's email is admin-only: the authoritative address lives in the IdP, but no sync channel exists to repair drift, so an admin must be able to (an IdP-side rename would otherwise orphan the account and JIT-provision a duplicate). "SSO-only" is *no local password path* — Force SSO on and `keep_local_login` off — not the `is_local` property, which also reads False for a merely deactivated local account.
-- A user **holding any group membership** requires `change_usergroup` on **all** their groups' folders — you may re-bind an identity only if you already control every grant it carries.
+- A user **holding any group membership** requires `change_usergroup` on **all** their groups' folders — you may re-bind an identity only if you already control every grant it carries. A group counts whether it is held directly, through a team, or through an IdP group mapped to it. The IdP path counts even while IdP groups give no role (feature off), so that turning it on later does not hand roles to an account re-bound in the meantime.
 - Only group-less local users' emails are freely editable by user managers.
 
 ### 3. Lifecycle operations share one altitude
