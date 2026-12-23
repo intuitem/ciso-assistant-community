@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Έχετε ${control_count} ληγμένα μέτρα ελέγχου"
+subject: "CISO Assistant: Αριθμός ληγμένων μέτρων ελέγχου: ${control_count}"
 body: |
   Γεια σας,
 

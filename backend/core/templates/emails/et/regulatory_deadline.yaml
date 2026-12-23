@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${deadline_count} regulatiivse teavituse tähtaega"
+subject: "CISO Assistant: Regulatiivsete teavituste tähtajad (${deadline_count})"
 body: |
   Tere!
 

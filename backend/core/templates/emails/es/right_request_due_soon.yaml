@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} solicitudes de interesados que vencen en ${days_remaining} días"
+subject: "CISO Assistant: ${request_count} solicitud(es) de interesados que vence(n) en ${days_remaining} día(s)"
 body: |
   Hola,
 
-  Las siguientes solicitudes de interesados vencen en ${days_remaining} días:
+  Las siguientes solicitudes de interesados vencen en ${days_remaining} día(s):
 
   ${request_list}
 

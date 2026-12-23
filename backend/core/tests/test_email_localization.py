@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.email_utils import (
+    _is_rtl_locale,
     format_control_list,
     format_email_date,
     format_task_node_list,
@@ -12,6 +13,7 @@ from core.email_utils import (
     load_email_template,
     localize_assignment_decision,
     localize_day_unit,
+    render_email_template,
 )
 from global_settings.models import GlobalSettings
 from iam.models import User
@@ -34,6 +36,34 @@ from iam.models import User
 )
 def test_localize_day_unit(days, locale, expected):
     assert localize_day_unit(days, locale) == expected
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("ar", True),
+        ("ar-SA", True),
+        ("he", True),
+        ("en", False),
+        ("fr-FR", False),
+        (None, False),
+    ],
+)
+def test_is_rtl_locale(locale, expected):
+    assert _is_rtl_locale(locale) is expected
+
+
+@pytest.mark.django_db
+def test_render_wraps_html_body_in_rtl_div_for_rtl_locale():
+    rendered_ar = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale="ar"
+    )
+    rendered_en = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale="en"
+    )
+    assert rendered_ar["html_body"].startswith('<div dir="rtl">')
+    assert rendered_ar["html_body"].endswith("</div>")
+    assert "dir=" not in rendered_en["html_body"]
 
 
 @pytest.mark.parametrize(
@@ -167,7 +197,7 @@ def test_task_list_falls_back_to_english_for_unsupported_locale():
         status="pending",
     )
 
-    task_list = format_task_node_list([task_node], locale="es", date_format="long_dmy")
+    task_list = format_task_node_list([task_node], locale="xx", date_format="long_dmy")
 
     assert "Due: 30 September 2026" in task_list
     assert "Status: Pending" in task_list

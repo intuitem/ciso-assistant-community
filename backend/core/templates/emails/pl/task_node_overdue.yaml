@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Masz ${task_count} zaległe zadania"
+subject: "CISO Assistant: Liczba zaległych zadań: ${task_count}"
 body: |
   Dzień dobry,
 

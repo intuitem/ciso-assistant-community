@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Evidencia que vence en ${days_remaining} días"
+subject: "CISO Assistant: Evidencia que vence en ${days_remaining} día(s)"
 body: |
   Hola,
 
-  Tiene ${evidence_count} evidencias que vencen en ${days_remaining} días:
+  Tiene ${evidence_count} evidencia(s) que vence(n) en ${days_remaining} día(s):
 
   ${evidence_list}
 

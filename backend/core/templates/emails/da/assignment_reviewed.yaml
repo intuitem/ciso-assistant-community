@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Din opgave i '${assessment_name}' er blevet ${decision}"
+subject: "CISO Assistant: Din opgave i '${assessment_name}' har fået afgørelsen: ${decision}"
 body: |
   Hej,
 

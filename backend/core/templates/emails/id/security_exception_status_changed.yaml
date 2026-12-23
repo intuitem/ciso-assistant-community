@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Pengecualian keamanan '${exception_name}' kini ${new_status}"
+subject: "CISO Assistant: Pengecualian keamanan '${exception_name}': status baru ${new_status}"
 body: |
   Halo,
 

@@ -6,9 +6,9 @@ body: |
 
   - Nume: ${assessment_name}
   - Descriere: ${assessment_description}
-  - Cadru de referință: ${framework_name}
+  - Cadru: ${framework_name}
   - Stare: ${assessment_status}
-  - Data limită: ${assessment_due_date}
+  - Data scadenței: ${assessment_due_date}
   - Domeniu: ${folder_name}
 
   Conectați-vă la portalul CISO Assistant pentru a revizui acest audit: [Accesați CISO Assistant](${ciso_assistant_url})

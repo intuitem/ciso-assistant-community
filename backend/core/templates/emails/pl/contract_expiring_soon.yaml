@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${contract_count} umowy wygasają za ${days_remaining} dni"
+subject: "CISO Assistant: Liczba umów wygasających za ${days_remaining} d.: ${contract_count}"
 body: |
   Dzień dobry,
 
-  Następujące umowy wygasają za ${days_remaining} dni:
+  Następujące umowy wygasają za ${days_remaining} d.:
 
   ${contract_list}
 

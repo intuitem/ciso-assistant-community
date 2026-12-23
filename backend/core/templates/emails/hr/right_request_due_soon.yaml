@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Zahtjevi ispitanika s rokom za ${days_remaining} dana: ${request_count}"
+subject: "CISO Assistant: Zahtjevi ispitanika s rokom za ${days_remaining} d.: ${request_count}"
 body: |
   Pozdrav,
 
-  Sljedeći zahtjevi ispitanika imaju rok za ${days_remaining} dana:
+  Sljedeći zahtjevi ispitanika imaju rok za ${days_remaining} d.:
 
   ${request_list}
 

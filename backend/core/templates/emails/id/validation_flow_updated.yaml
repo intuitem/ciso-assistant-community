@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Validasi '${validation_ref_id}' telah ${new_status}"
+subject: "CISO Assistant: Validasi '${validation_ref_id}': status baru ${new_status}"
 body: |
   Halo,
 

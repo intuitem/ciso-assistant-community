@@ -6,7 +6,7 @@ body: |
 
   - Yanıt: ${response_name}
   - Form: ${quick_form_name}
-  - Son tarih: ${due_date}
+  - Son Tarih: ${due_date}
 
   Formu doldurmak için lütfen CISO Assistant'ta oturum açın: [Formu aç](${ciso_assistant_url}/quick-form-responses/${response_id})
 

@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${contract_count} عقد تنتهي صلاحيته خلال ${days_remaining} يوم"
+subject: "CISO Assistant: عدد العقود التي تنتهي صلاحيتها خلال ${days_remaining} يوم: ${contract_count}"
 body: |
   مرحبًا،
 

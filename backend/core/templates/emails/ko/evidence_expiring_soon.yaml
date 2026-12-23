@@ -1,11 +1,11 @@
-subject: "CISO Assistant: ${days_remaining}일 후 만료되는 증거"
+subject: "CISO Assistant: ${days_remaining}일 후 만료되는 증적"
 body: |
   안녕하세요,
 
-  ${days_remaining}일 후 만료되는 증거가 ${evidence_count}건 있습니다:
+  ${days_remaining}일 후 만료되는 증적이 ${evidence_count}건 있습니다:
 
   ${evidence_list}
 
-  CISO Assistant 포털에 로그인하여 이 증거를 검토하고 업데이트해 주세요: [CISO Assistant로 이동](${ciso_assistant_url})
+  CISO Assistant 포털에 로그인하여 이 증적을 검토하고 업데이트해 주세요: [CISO Assistant로 이동](${ciso_assistant_url})
 
   감사합니다.

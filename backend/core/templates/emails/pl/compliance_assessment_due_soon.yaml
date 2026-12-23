@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Audyt do wykonania za ${days_remaining} dni"
+subject: "CISO Assistant: Audyt do wykonania za ${days_remaining} d."
 body: |
   Dzień dobry,
 
-  Masz ${assessment_count} audyty do wykonania za ${days_remaining} dni:
+  Liczba audytów do wykonania za ${days_remaining} d.: ${assessment_count}
 
   ${assessment_list}
 

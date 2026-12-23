@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Počet žádostí subjektů údajů s termínem za ${days_remaining} dní: ${request_count}"
+subject: "CISO Assistant: Počet žádostí subjektů údajů s termínem za ${days_remaining} d.: ${request_count}"
 body: |
   Dobrý den,
 
-  Následující žádosti subjektů údajů mají termín za ${days_remaining} dní:
+  Následující žádosti subjektů údajů mají termín za ${days_remaining} d.:
 
   ${request_list}
 

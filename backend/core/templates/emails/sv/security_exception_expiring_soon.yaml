@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Säkerhetsundantag som löper ut om ${days_remaining} dagar"
+subject: "CISO Assistant: Säkerhetsundantag som löper ut om ${days_remaining} dag/dagar"
 body: |
   Hej,
 
-  Du har ${exception_count} säkerhetsundantag som löper ut om ${days_remaining} dagar:
+  Du har ${exception_count} säkerhetsundantag som löper ut om ${days_remaining} dag/dagar:
 
   ${exception_list}
 

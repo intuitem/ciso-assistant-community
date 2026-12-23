@@ -2,7 +2,7 @@ subject: "CISO Assistant: Tõend on aegunud ${expired_since} päeva eest"
 body: |
   Tere!
 
-  Teil on ${evidence_count} tõendit, mis on aegunud ${expired_since} päeva eest:
+  Järgmised tõendid on aegunud ${expired_since} päeva eest (kokku ${evidence_count}):
 
   ${evidence_list}
 

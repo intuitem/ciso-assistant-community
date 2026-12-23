@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Kontrol etkin olarak işaretlendiğinde veya tahmini bitiş tarihini güncellediğinizde bu hatırlatma sona erecektir.
-  Kontrollerinize doğrudan ulaşmak için CISO Assistant portalınızda oturum açın ve 'atamalarım' bölümüne bakın: [CISO Assistant'a git](${ciso_assistant_url})
+  Kontrollerinize doğrudan ulaşmak için CISO Assistant portalınızda oturum açın ve 'Görevlerim' bölümüne bakın: [CISO Assistant'a git](${ciso_assistant_url})
 
   Teşekkür ederiz.

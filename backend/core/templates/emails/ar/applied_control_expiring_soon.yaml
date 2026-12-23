@@ -2,7 +2,7 @@ subject: "CISO Assistant: ضابط ينتهي خلال ${days_remaining} يوم"
 body: |
   مرحبًا،
 
-  لديك ${control_count} ضابط تنتهي صلاحيته خلال ${days_remaining} يوم:
+  عدد الضوابط التي تنتهي صلاحيتها خلال ${days_remaining} يوم: ${control_count}
 
   ${control_list}
 

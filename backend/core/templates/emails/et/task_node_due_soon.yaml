@@ -2,7 +2,7 @@ subject: "CISO Assistant: Ülesande tähtaeg saabub ${days_remaining} päeva pä
 body: |
   Tere!
 
-  Teil on ${task_count} ülesannet, mille tähtaeg saabub ${days_remaining} päeva pärast:
+  Järgmiste ülesannete tähtaeg saabub ${days_remaining} päeva pärast (kokku ${task_count}):
 
   ${task_list}
 

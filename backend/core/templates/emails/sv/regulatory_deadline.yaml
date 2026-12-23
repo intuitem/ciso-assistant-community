@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${deadline_count} tidsfrister för anmälan till tillsynsmyndighet"
+subject: "CISO Assistant: ${deadline_count} tidsfrist(er) för anmälan till tillsynsmyndighet"
 body: |
   Hej,
 

@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Tiene ${task_count} tareas vencidas"
+subject: "CISO Assistant: Tiene ${task_count} tarea(s) vencida(s)"
 body: |
   Hola,
 

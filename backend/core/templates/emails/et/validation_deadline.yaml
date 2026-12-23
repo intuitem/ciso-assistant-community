@@ -2,7 +2,7 @@ subject: "CISO Assistant: Valideerimistaotluse tähtaeg ${days} päeva pärast"
 body: |
   Tere!
 
-  See on meeldetuletus, et ${validation_count} valideerimistaotluse tähtaeg läheneb ${days} päeva pärast:
+  See on meeldetuletus, et järgmiste valideerimistaotluste tähtaeg läheneb ${days} päeva pärast (kokku ${validation_count}):
 
   ${validation_list}
 

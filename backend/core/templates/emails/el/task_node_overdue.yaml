@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Έχετε ${task_count} εκπρόθεσμες εργασίες"
+subject: "CISO Assistant: Αριθμός εκπρόθεσμων εργασιών: ${task_count}"
 body: |
   Γεια σας,
 

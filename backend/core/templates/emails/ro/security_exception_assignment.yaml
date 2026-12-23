@@ -6,7 +6,7 @@ body: |
 
   - Nume: ${exception_name}
   - ID de referință: ${exception_ref_id}
-  - Gravitate: ${exception_severity}
+  - Severitate: ${exception_severity}
   - Stare: ${exception_status}
   - Data expirării: ${expiration_date}
   - Domeniu: ${folder_name}

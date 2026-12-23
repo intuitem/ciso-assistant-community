@@ -6,7 +6,7 @@ body: |
 
   - Nazwa: ${assessment_name}
   - Opis: ${assessment_description}
-  - Framework: ${framework_name}
+  - Standard: ${framework_name}
   - Status: ${assessment_status}
   - Termin: ${assessment_due_date}
   - Domena: ${folder_name}

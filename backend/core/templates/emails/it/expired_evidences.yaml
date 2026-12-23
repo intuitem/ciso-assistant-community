@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Evidenza scaduta da ${expired_since} giorni"
+subject: "CISO Assistant: Evidenza scaduta da ${expired_since} giorno/i"
 body: |
   Salve,
 
-  Hai ${evidence_count} evidenze scadute da ${expired_since} giorni:
+  Hai ${evidence_count} evidenza/e scaduta/e da ${expired_since} giorno/i:
 
   ${evidence_list}
 

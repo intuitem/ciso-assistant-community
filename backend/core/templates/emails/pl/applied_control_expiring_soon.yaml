@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Środek kontroli wygasa za ${days_remaining} dni"
+subject: "CISO Assistant: Środek kontroli wygasa za ${days_remaining} d."
 body: |
   Dzień dobry,
 
-  Masz ${control_count} środki kontroli wygasające za ${days_remaining} dni:
+  Liczba środków kontroli wygasających za ${days_remaining} d.: ${control_count}
 
   ${control_list}
 

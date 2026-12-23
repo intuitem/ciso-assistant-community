@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Termen limită pentru cererea de validare în ${days} zile"
+subject: "CISO Assistant: Termen limită pentru cererea de validare în ${days} zi/zile"
 body: |
   Bună ziua,
 
-  Vă reamintim că ${validation_count} cereri de validare se apropie de termenul limită în ${days} zile:
+  Vă reamintim că ${validation_count} cerere/cereri de validare se apropie de termenul limită în ${days} zi/zile:
 
   ${validation_list}
 

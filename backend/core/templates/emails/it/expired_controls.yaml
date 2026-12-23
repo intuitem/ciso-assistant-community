@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Hai ${control_count} controlli scaduti"
+subject: "CISO Assistant: Hai ${control_count} controllo/i scaduto/i"
 body: |
   Salve,
 
@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Questo promemoria si interromperà quando il controllo verrà contrassegnato come attivo o quando aggiornerai l'ETA.
-  Accedi al tuo portale CISO Assistant e consulta la sezione 'i miei incarichi' per raggiungere direttamente i tuoi controlli: [Vai a CISO Assistant](${ciso_assistant_url})
+  Accedi al tuo portale CISO Assistant e consulta la sezione 'I miei incarichi' per raggiungere direttamente i tuoi controlli: [Vai a CISO Assistant](${ciso_assistant_url})
 
   Grazie.

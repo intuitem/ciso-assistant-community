@@ -1,4 +1,4 @@
-subject: "CISO Assistant: لديك ${control_count} ضابط منتهي الصلاحية"
+subject: "CISO Assistant: عدد الضوابط المنتهية الصلاحية: ${control_count}"
 body: |
   مرحبًا،
 

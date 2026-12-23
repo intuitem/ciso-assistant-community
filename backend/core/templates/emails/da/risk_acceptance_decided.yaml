@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Risikoacceptance '${acceptance_name}': ${decision}"
+subject: "CISO Assistant: Risikogodkendelse '${acceptance_name}': ${decision}"
 body: |
   Hej,
 
-  En risikoacceptance, der dækker risikoscenarier, du ejer, har fået en ny tilstand:
+  En risikogodkendelse, der dækker risikoscenarier, du ejer, har fået en ny tilstand:
 
   - Navn: ${acceptance_name}
   - Tilstand: ${decision}

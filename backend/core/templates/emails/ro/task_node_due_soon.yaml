@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Sarcină cu termen în ${days_remaining} zile"
+subject: "CISO Assistant: Sarcină cu termen în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Aveți ${task_count} sarcini cu termen în ${days_remaining} zile:
+  Aveți ${task_count} sarcină/sarcini cu termen în ${days_remaining} zi/zile:
 
   ${task_list}
 

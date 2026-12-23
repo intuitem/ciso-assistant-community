@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Audit in scadenza tra ${days_remaining} giorni"
+subject: "CISO Assistant: Audit in scadenza tra ${days_remaining} giorno/i"
 body: |
   Salve,
 
-  Hai ${assessment_count} audit in scadenza tra ${days_remaining} giorni:
+  Hai ${assessment_count} audit in scadenza tra ${days_remaining} giorno/i:
 
   ${assessment_list}
 

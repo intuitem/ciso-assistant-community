@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${deadline_count} موعد نهائي للإبلاغ التنظيمي"
+subject: "CISO Assistant: عدد المواعيد النهائية للإبلاغ التنظيمي: ${deadline_count}"
 body: |
   مرحبًا،
 

@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Ovaj podsjetnik prestat će kada kontrola bude označena kao aktivna ili kada ažurirate procijenjeni rok.
-  Prijavite se na svoj CISO Assistant portal i otvorite odjeljak 'moji zadaci' kako biste izravno došli do svojih kontrola: [Idi na CISO Assistant](${ciso_assistant_url})
+  Prijavite se na svoj CISO Assistant portal i otvorite odjeljak 'Moji zadaci' kako biste izravno došli do svojih kontrola: [Idi na CISO Assistant](${ciso_assistant_url})
 
   Hvala.

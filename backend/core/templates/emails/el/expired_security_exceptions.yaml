@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Εξαιρέσεις ασφαλείας ληγμένες εδώ και ${expired_since} ημέρες"
+subject: "CISO Assistant: Εξαιρέσεις ασφαλείας ληγμένες εδώ και ${expired_since} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${exception_count} εξαιρέσεις ασφαλείας ληγμένες εδώ και ${expired_since} ημέρες:
+  Αριθμός ληγμένων εξαιρέσεων ασφαλείας εδώ και ${expired_since} ημ.: ${exception_count}
 
   ${exception_list}
 

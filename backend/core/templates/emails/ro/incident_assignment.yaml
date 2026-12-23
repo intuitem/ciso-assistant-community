@@ -6,7 +6,7 @@ body: |
 
   - Nume: ${incident_name}
   - ID de referință: ${incident_ref_id}
-  - Gravitate: ${incident_severity}
+  - Severitate: ${incident_severity}
   - Stare: ${incident_status}
   - Domeniu: ${folder_name}
 

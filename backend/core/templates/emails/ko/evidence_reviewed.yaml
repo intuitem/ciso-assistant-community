@@ -1,8 +1,8 @@
-subject: "CISO Assistant: 증거 '${evidence_name}': ${decision}"
+subject: "CISO Assistant: 증적 '${evidence_name}': ${decision}"
 body: |
   안녕하세요,
 
-  소유하신 증거가 검토되었습니다:
+  소유하신 증적이 검토되었습니다:
 
   - 이름: ${evidence_name}
   - 상태: ${decision}

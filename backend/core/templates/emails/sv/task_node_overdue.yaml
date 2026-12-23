@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Du har ${task_count} försenade uppgifter"
+subject: "CISO Assistant: Du har ${task_count} försenad(e) uppgift(er)"
 body: |
   Hej,
 

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Excepción de seguridad vencida desde hace ${expired_since} días"
+subject: "CISO Assistant: Excepción de seguridad vencida desde hace ${expired_since} día(s)"
 body: |
   Hola,
 
-  Tiene ${exception_count} excepciones de seguridad vencidas desde hace ${expired_since} días:
+  Tiene ${exception_count} excepción(es) de seguridad vencida(s) desde hace ${expired_since} día(s):
 
   ${exception_list}
 

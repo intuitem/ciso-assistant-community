@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Důkaz s prošlou platností před ${expired_since} dny"
+subject: "CISO Assistant: Důkaz s prošlou platností před ${expired_since} d."
 body: |
   Dobrý den,
 
-  Počet důkazů s prošlou platností před ${expired_since} dny: ${evidence_count}
+  Počet důkazů s prošlou platností před ${expired_since} d.: ${evidence_count}
 
   ${evidence_list}
 

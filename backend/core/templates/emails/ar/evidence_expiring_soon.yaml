@@ -2,7 +2,7 @@ subject: "CISO Assistant: دليل تنتهي صلاحيته خلال ${days_rem
 body: |
   مرحبًا،
 
-  لديك ${evidence_count} دليل تنتهي صلاحيته خلال ${days_remaining} يوم:
+  عدد الأدلة التي تنتهي صلاحيتها خلال ${days_remaining} يوم: ${evidence_count}
 
   ${evidence_list}
 

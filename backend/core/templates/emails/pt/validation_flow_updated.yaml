@@ -1,4 +1,4 @@
-subject: "CISO Assistant: A validação '${validation_ref_id}' foi ${new_status}"
+subject: "CISO Assistant: Validação '${validation_ref_id}': novo status ${new_status}"
 body: |
   Olá,
 

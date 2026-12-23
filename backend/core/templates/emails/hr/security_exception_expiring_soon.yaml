@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Sigurnosne iznimke koje istječu za ${days_remaining} dana"
+subject: "CISO Assistant: Sigurnosne iznimke koje istječu za ${days_remaining} d."
 body: |
   Pozdrav,
 
-  Broj sigurnosnih iznimki koje istječu za ${days_remaining} dana: ${exception_count}
+  Broj sigurnosnih iznimki koje istječu za ${days_remaining} d.: ${exception_count}
 
   ${exception_list}
 

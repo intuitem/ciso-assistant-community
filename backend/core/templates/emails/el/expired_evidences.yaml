@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Τεκμήρια ληγμένα εδώ και ${expired_since} ημέρες"
+subject: "CISO Assistant: Τεκμήρια ληγμένα εδώ και ${expired_since} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${evidence_count} τεκμήρια ληγμένα εδώ και ${expired_since} ημέρες:
+  Αριθμός ληγμένων τεκμηρίων εδώ και ${expired_since} ημ.: ${evidence_count}
 
   ${evidence_list}
 

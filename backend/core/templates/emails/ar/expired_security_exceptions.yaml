@@ -2,7 +2,7 @@ subject: "CISO Assistant: استثناء أمني منتهي الصلاحية م
 body: |
   مرحبًا،
 
-  لديك ${exception_count} استثناء أمني منتهي الصلاحية منذ ${expired_since} يوم:
+  عدد الاستثناءات الأمنية المنتهية الصلاحية منذ ${expired_since} يوم: ${exception_count}
 
   ${exception_list}
 

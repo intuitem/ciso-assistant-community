@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Termín žiadosti o validáciu o ${days} dní"
+subject: "CISO Assistant: Termín žiadosti o validáciu o ${days} d."
 body: |
   Dobrý deň,
 
-  Pripomíname, že počet žiadostí o validáciu, ktorým sa o ${days} dní blíži termín: ${validation_count}
+  Pripomíname, že počet žiadostí o validáciu, ktorým sa o ${days} d. blíži termín: ${validation_count}
 
   ${validation_list}
 

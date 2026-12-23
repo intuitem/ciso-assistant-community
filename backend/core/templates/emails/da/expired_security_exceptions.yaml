@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Sikkerhedsundtagelse udløbet for ${expired_since} dage siden"
+subject: "CISO Assistant: Sikkerhedsundtagelse udløbet for ${expired_since} dag(e) siden"
 body: |
   Hej,
 
-  Du har ${exception_count} sikkerhedsundtagelser, der er udløbet for ${expired_since} dage siden:
+  Du har ${exception_count} sikkerhedsundtagelse(r), der er udløbet for ${expired_since} dag(e) siden:
 
   ${exception_list}
 

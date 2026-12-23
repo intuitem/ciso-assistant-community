@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Šis priminimas nustos siunčiamas, kai kontrolės priemonė bus pažymėta kaip aktyvi arba kai atnaujinsite numatomą datą.
-  Prisijunkite prie savo CISO Assistant portalo ir skiltyje „Mano užduotys“ pasiekite savo kontrolės priemones: [Eiti į CISO Assistant](${ciso_assistant_url})
+  Prisijunkite prie savo CISO Assistant portalo ir skiltyje „Priskyrimai“ pasiekite savo kontrolės priemones: [Eiti į CISO Assistant](${ciso_assistant_url})
 
   Ačiū.

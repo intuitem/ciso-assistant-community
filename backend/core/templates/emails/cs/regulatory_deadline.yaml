@@ -6,6 +6,6 @@ body: |
 
   ${deadline_list}
 
-  Jakmile je oznámení odesláno úřadu, zaznamenejte jeho datum u incidentu nebo narušení ochrany údajů: [Otevřít CISO Assistant](${ciso_assistant_url})
+  Jakmile je oznámení odesláno úřadu, zaznamenejte jeho datum u incidentu nebo porušení zabezpečení osobních údajů: [Otevřít CISO Assistant](${ciso_assistant_url})
 
   Děkujeme.

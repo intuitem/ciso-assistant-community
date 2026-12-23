@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Du er blevet tilføjet som reviewer af '${assessment_name}'"
+subject: "CISO Assistant: Du er blevet tilføjet som gennemlæser af '${assessment_name}'"
 body: |
   Hej,
 
-  Du er blevet tilføjet som reviewer af følgende audit:
+  Du er blevet tilføjet som gennemlæser af følgende audit:
 
   - Navn: ${assessment_name}
   - Beskrivelse: ${assessment_description}

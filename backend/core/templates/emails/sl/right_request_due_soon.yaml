@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Zahteve posameznikov, na katere se nanašajo podatki, ki zapadejo čez ${days_remaining} dni (${request_count})"
+subject: "CISO Assistant: Zahteve posameznikov, na katere se nanašajo podatki, ki zapadejo čez ${days_remaining} d. (${request_count})"
 body: |
   Pozdravljeni,
 
-  Naslednje zahteve posameznikov, na katere se nanašajo podatki, zapadejo čez ${days_remaining} dni:
+  Naslednje zahteve posameznikov, na katere se nanašajo podatki, zapadejo čez ${days_remaining} d.:
 
   ${request_list}
 

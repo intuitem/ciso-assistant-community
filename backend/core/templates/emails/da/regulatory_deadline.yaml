@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${deadline_count} frister for lovpligtig anmeldelse"
+subject: "CISO Assistant: ${deadline_count} frist(er) for lovpligtig anmeldelse"
 body: |
   Hej,
 

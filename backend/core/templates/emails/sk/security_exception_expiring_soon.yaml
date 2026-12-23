@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Bezpečnostná výnimka vyprší o ${days_remaining} dní"
+subject: "CISO Assistant: Bezpečnostná výnimka vyprší o ${days_remaining} d."
 body: |
   Dobrý deň,
 
-  Počet bezpečnostných výnimiek, ktorým o ${days_remaining} dní vyprší platnosť: ${exception_count}
+  Počet bezpečnostných výnimiek, ktorým o ${days_remaining} d. vyprší platnosť: ${exception_count}
 
   ${exception_list}
 

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Εργασίες με προθεσμία σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Εργασίες με προθεσμία σε ${days_remaining} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${task_count} εργασίες με προθεσμία σε ${days_remaining} ημέρες:
+  Αριθμός εργασιών με προθεσμία σε ${days_remaining} ημ.: ${task_count}
 
   ${task_list}
 

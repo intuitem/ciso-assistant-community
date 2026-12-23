@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Εξαιρέσεις ασφαλείας λήγουν σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Εξαιρέσεις ασφαλείας λήγουν σε ${days_remaining} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${exception_count} εξαιρέσεις ασφαλείας που λήγουν σε ${days_remaining} ημέρες:
+  Αριθμός εξαιρέσεων ασφαλείας που λήγουν σε ${days_remaining} ημ.: ${exception_count}
 
   ${exception_list}
 

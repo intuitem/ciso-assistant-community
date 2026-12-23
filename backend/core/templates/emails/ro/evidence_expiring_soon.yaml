@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Dovezi care expiră în ${days_remaining} zile"
+subject: "CISO Assistant: Dovezi care expiră în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Aveți ${evidence_count} dovezi care expiră în ${days_remaining} zile:
+  Aveți ${evidence_count} dovadă/dovezi care expiră în ${days_remaining} zi/zile:
 
   ${evidence_list}
 

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Audit cu termen în ${days_remaining} zile"
+subject: "CISO Assistant: Audit cu termen în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Aveți ${assessment_count} audituri cu termen în ${days_remaining} zile:
+  Aveți ${assessment_count} audit/audituri cu termen în ${days_remaining} zi/zile:
 
   ${assessment_list}
 

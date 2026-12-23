@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Dowód wygasł ${expired_since} dni temu"
+subject: "CISO Assistant: Dowód wygasł ${expired_since} d. temu"
 body: |
   Dzień dobry,
 
-  Masz ${evidence_count} dowody, które wygasły ${expired_since} dni temu:
+  Liczba dowodów, które wygasły ${expired_since} d. temu: ${evidence_count}
 
   ${evidence_list}
 

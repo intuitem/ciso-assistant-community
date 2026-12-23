@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Μέτρα ελέγχου λήγουν σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Μέτρα ελέγχου λήγουν σε ${days_remaining} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${control_count} μέτρα ελέγχου που λήγουν σε ${days_remaining} ημέρες:
+  Αριθμός μέτρων ελέγχου που λήγουν σε ${days_remaining} ημ.: ${control_count}
 
   ${control_list}
 

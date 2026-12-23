@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} cereri ale persoanelor vizate cu termen în ${days_remaining} zile"
+subject: "CISO Assistant: ${request_count} cerere/cereri ale persoanelor vizate cu termen în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Următoarele cereri ale persoanelor vizate au termen în ${days_remaining} zile:
+  Următoarele cereri ale persoanelor vizate au termen în ${days_remaining} zi/zile:
 
   ${request_list}
 

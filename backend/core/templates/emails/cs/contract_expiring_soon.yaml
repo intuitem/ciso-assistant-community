@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Počet smluv s platností končící za ${days_remaining} dní: ${contract_count}"
+subject: "CISO Assistant: Počet smluv s platností končící za ${days_remaining} d.: ${contract_count}"
 body: |
   Dobrý den,
 
-  Následujícím smlouvám končí platnost za ${days_remaining} dní:
+  Následujícím smlouvám končí platnost za ${days_remaining} d.:
 
   ${contract_list}
 

@@ -5,7 +5,7 @@ body: |
   Twoje przypisanie do następującego audytu zostało rozpoczęte i czeka na Twój wkład:
 
   - Audyt: ${assessment_name}
-  - Framework: ${framework_name}
+  - Standard: ${framework_name}
   - Termin: ${due_date}
 
   Zaloguj się do portalu CISO Assistant, aby rozpocząć ocenę: [Przejdź do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)

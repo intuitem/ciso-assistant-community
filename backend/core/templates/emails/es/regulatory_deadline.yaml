@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${deadline_count} plazos de notificación regulatoria"
+subject: "CISO Assistant: ${deadline_count} plazo(s) de notificación regulatoria"
 body: |
   Hola,
 

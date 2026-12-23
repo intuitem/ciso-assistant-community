@@ -8,7 +8,7 @@ body: |
   - Versjon: ${version_number}
   - Status: ${decision}
   - Av: ${actor_name}
-  - Kommentarer fra gjennomgåer: ${reviewer_comments}
+  - Kommentarer fra den som har gjennomgått: ${reviewer_comments}
   - Domene: ${folder_name}
 
   Logg inn på CISO Assistant-portalen din for å se den: [Gå til CISO Assistant](${ciso_assistant_url})

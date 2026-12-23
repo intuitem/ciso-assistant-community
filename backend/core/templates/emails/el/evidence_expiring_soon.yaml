@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Τεκμήρια λήγουν σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Τεκμήρια λήγουν σε ${days_remaining} ημ."
 body: |
   Γεια σας,
 
-  Έχετε ${evidence_count} τεκμήρια που λήγουν σε ${days_remaining} ημέρες:
+  Αριθμός τεκμηρίων που λήγουν σε ${days_remaining} ημ.: ${evidence_count}
 
   ${evidence_list}
 

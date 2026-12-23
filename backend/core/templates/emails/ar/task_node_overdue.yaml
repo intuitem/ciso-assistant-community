@@ -1,4 +1,4 @@
-subject: "CISO Assistant: لديك ${task_count} مهمة متأخرة"
+subject: "CISO Assistant: عدد المهام المتأخرة: ${task_count}"
 body: |
   مرحبًا،
 

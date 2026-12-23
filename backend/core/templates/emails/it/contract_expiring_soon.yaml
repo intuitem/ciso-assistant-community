@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${contract_count} contratti in scadenza tra ${days_remaining} giorni"
+subject: "CISO Assistant: ${contract_count} contratto/i in scadenza tra ${days_remaining} giorno/i"
 body: |
   Salve,
 
-  I seguenti contratti scadono tra ${days_remaining} giorni:
+  I seguenti contratti scadono tra ${days_remaining} giorno/i:
 
   ${contract_list}
 

@@ -2,7 +2,7 @@ subject: "CISO Assistant: تدقيق مستحق خلال ${days_remaining} يو�
 body: |
   مرحبًا،
 
-  لديك ${assessment_count} تدقيق مستحق خلال ${days_remaining} يوم:
+  عدد عمليات التدقيق المستحقة خلال ${days_remaining} يوم: ${assessment_count}
 
   ${assessment_list}
 

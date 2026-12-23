@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Turvaeranding aegub ${days_remaining} päeva pärast"
+subject: "CISO Assistant: Turvaerand aegub ${days_remaining} päeva pärast"
 body: |
   Tere!
 
-  Teil on ${exception_count} turvaerandit, mis aeguvad ${days_remaining} päeva pärast:
+  Järgmised turvaerandid aeguvad ${days_remaining} päeva pärast (kokku ${exception_count}):
 
   ${exception_list}
 

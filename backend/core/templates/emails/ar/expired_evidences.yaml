@@ -2,7 +2,7 @@ subject: "CISO Assistant: دليل منتهي الصلاحية منذ ${expired_
 body: |
   مرحبًا،
 
-  لديك ${evidence_count} دليل منتهي الصلاحية منذ ${expired_since} يوم:
+  عدد الأدلة المنتهية الصلاحية منذ ${expired_since} يوم: ${evidence_count}
 
   ${evidence_list}
 

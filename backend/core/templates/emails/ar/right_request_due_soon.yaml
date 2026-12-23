@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${request_count} طلب لصاحب البيانات مستحق خلال ${days_remaining} يوم"
+subject: "CISO Assistant: عدد طلبات أصحاب البيانات المستحقة خلال ${days_remaining} يوم: ${request_count}"
 body: |
   مرحبًا،
 

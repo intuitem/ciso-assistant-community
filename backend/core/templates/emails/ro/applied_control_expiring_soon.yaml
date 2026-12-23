@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Control care expiră în ${days_remaining} zile"
+subject: "CISO Assistant: Control care expiră în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Aveți ${control_count} controale care expiră în ${days_remaining} zile:
+  Aveți ${control_count} control/controale care expiră în ${days_remaining} zi/zile:
 
   ${control_list}
 

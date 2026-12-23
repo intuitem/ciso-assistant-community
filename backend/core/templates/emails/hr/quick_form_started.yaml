@@ -6,7 +6,7 @@ body: |
 
   - Odgovor: ${response_name}
   - Obrazac: ${quick_form_name}
-  - Rok: ${due_date}
+  - Krajnji rok: ${due_date}
 
   Prijavite se u CISO Assistant kako biste ga ispunili: [Otvori obrazac](${ciso_assistant_url}/quick-form-responses/${response_id})
 

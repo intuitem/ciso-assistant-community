@@ -2,7 +2,7 @@ subject: "CISO Assistant: Prazo da solicitação de validação em ${days} dia(s
 body: |
   Olá,
 
-  Este é um lembrete de que ${validation_count} solicitações de validação estão se aproximando do prazo em ${days} dias:
+  Este é um lembrete de que o prazo de ${validation_count} solicitação(ões) de validação vence em ${days} dia(s):
 
   ${validation_list}
 

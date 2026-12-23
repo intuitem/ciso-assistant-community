@@ -2,7 +2,7 @@ subject: "CISO Assistant: El documento '${document_name}' espera su revisión"
 body: |
   Hola,
 
-  ${actor_name} ha enviado una revisión del siguiente documento para su revisión:
+  ${actor_name} ha enviado una nueva versión del siguiente documento para su revisión:
 
   - Documento: ${document_name}
   - Versión: ${version_number}

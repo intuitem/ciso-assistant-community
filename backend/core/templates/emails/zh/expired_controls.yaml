@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   当控制措施被标记为有效或您更新预计完成时间后，此提醒将停止。
-  请登录您的 CISO Assistant 门户，在“我的任务分配”部分直接访问您的控制措施：[前往 CISO Assistant](${ciso_assistant_url})
+  请登录您的 CISO Assistant 门户，在“我的分配”部分直接访问您的控制措施：[前往 CISO Assistant](${ciso_assistant_url})
 
   谢谢。

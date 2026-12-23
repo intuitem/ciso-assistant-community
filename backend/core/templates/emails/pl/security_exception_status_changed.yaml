@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Wyjątek bezpieczeństwa '${exception_name}' ma teraz status ${new_status}"
+subject: "CISO Assistant: Wyjątek bezpieczeństwa '${exception_name}' ma teraz status: ${new_status}"
 body: |
   Dzień dobry,
 

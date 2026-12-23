@@ -6,7 +6,7 @@ body: |
 
   - Відповідь: ${response_name}
   - Форма: ${quick_form_name}
-  - Крайній термін: ${due_date}
+  - Дата виконання: ${due_date}
 
   Будь ласка, увійдіть до CISO Assistant, щоб заповнити її: [Відкрити форму](${ciso_assistant_url}/quick-form-responses/${response_id})
 

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Tilføjet som reviewer: ${object_type} '${object_name}'"
+subject: "CISO Assistant: Tilføjet som gennemlæser: ${object_type} '${object_name}'"
 body: |
   Hej,
 
-  Du er blevet tilføjet som reviewer af følgende element:
+  Du er blevet tilføjet som gennemlæser af følgende element:
 
   - Type: ${object_type}
   - Navn: ${object_name}

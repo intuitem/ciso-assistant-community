@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Teil on ${task_count} tähtaja ületanud ülesannet"
+subject: "CISO Assistant: Teil on tähtaja ületanud ülesandeid (${task_count})"
 body: |
   Tere!
 

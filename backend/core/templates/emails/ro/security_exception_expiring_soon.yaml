@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Excepție de securitate care expiră în ${days_remaining} zile"
+subject: "CISO Assistant: Excepție de securitate care expiră în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Aveți ${exception_count} excepții de securitate care expiră în ${days_remaining} zile:
+  Aveți ${exception_count} excepție/excepții de securitate care expiră în ${days_remaining} zi/zile:
 
   ${exception_list}
 

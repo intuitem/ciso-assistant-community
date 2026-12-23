@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${contract_count} kontrakter udløber om ${days_remaining} dage"
+subject: "CISO Assistant: ${contract_count} kontrakt(er) udløber om ${days_remaining} dag(e)"
 body: |
   Hej,
 
-  Følgende kontrakter udløber om ${days_remaining} dage:
+  Følgende kontrakter udløber om ${days_remaining} dag(e):
 
   ${contract_list}
 

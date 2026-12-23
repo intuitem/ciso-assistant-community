@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Audit se termínem za ${days_remaining} dní"
+subject: "CISO Assistant: Audit s termínem za ${days_remaining} d."
 body: |
   Dobrý den,
 
-  Počet auditů s termínem za ${days_remaining} dní: ${assessment_count}
+  Počet auditů s termínem za ${days_remaining} d.: ${assessment_count}
 
   ${assessment_list}
 

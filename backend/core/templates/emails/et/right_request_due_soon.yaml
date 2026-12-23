@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${request_count} andmesubjekti taotluse tähtaeg saabub ${days_remaining} päeva pärast"
+subject: "CISO Assistant: Andmesubjekti taotluste tähtaeg saabub ${days_remaining} päeva pärast (${request_count})"
 body: |
   Tere!
 

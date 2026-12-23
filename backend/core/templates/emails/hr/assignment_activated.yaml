@@ -6,7 +6,7 @@ body: |
 
   - Revizija: ${assessment_name}
   - Okvir: ${framework_name}
-  - Rok: ${due_date}
+  - Krajnji rok: ${due_date}
 
   Prijavite se na svoj CISO Assistant portal kako biste započeli procjenu: [Idi na CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
 

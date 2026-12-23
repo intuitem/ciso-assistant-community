@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} żądania osób, których dane dotyczą, z terminem za ${days_remaining} dni"
+subject: "CISO Assistant: Liczba żądań osób, których dane dotyczą, z terminem za ${days_remaining} d.: ${request_count}"
 body: |
   Dzień dobry,
 
-  Następujące żądania osób, których dane dotyczą, mają termin za ${days_remaining} dni:
+  Następujące żądania osób, których dane dotyczą, mają termin za ${days_remaining} d.:
 
   ${request_list}
 

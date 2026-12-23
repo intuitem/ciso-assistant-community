@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Rok zahteve za validacijo čez ${days} dni"
+subject: "CISO Assistant: Rok zahteve za validacijo čez ${days} d."
 body: |
   Pozdravljeni,
 
-  Opomnik: število zahtev za validacijo, ki se jim bliža rok (čez ${days} dni): ${validation_count}
+  Opomnik: število zahtev za validacijo, ki se jim bliža rok (čez ${days} d.): ${validation_count}
 
   ${validation_list}
 

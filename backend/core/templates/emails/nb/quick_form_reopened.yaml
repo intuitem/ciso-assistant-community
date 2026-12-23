@@ -6,7 +6,7 @@ body: |
 
   - Svar: ${response_name}
   - Skjema: ${quick_form_name}
-  - Merknad fra gjennomgåer: ${observation}
+  - Merknad fra den som har gjennomgått: ${observation}
 
   Logg inn på CISO Assistant for å oppdatere svarene dine: [Åpne skjemaet](${ciso_assistant_url}/quick-form-responses/${response_id})
 

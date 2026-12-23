@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Evidenza in scadenza tra ${days_remaining} giorni"
+subject: "CISO Assistant: Evidenza in scadenza tra ${days_remaining} giorno/i"
 body: |
   Salve,
 
-  Hai ${evidence_count} evidenze in scadenza tra ${days_remaining} giorni:
+  Hai ${evidence_count} evidenza/e in scadenza tra ${days_remaining} giorno/i:
 
   ${evidence_list}
 

@@ -1,4 +1,4 @@
-subject: "CISO Assistant：验证“${validation_ref_id}”已${new_status}"
+subject: "CISO Assistant：验证“${validation_ref_id}”状态更新为${new_status}"
 body: |
   您好，
 

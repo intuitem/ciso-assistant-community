@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Revizije s rokom za ${days_remaining} dana"
+subject: "CISO Assistant: Revizije s rokom za ${days_remaining} d."
 body: |
   Pozdrav,
 
-  Broj revizija s rokom za ${days_remaining} dana: ${assessment_count}
+  Broj revizija s rokom za ${days_remaining} d.: ${assessment_count}
 
   ${assessment_list}
 

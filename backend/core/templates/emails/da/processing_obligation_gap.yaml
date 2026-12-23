@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${processing_count} behandlingsaktiviteter med mangler i GDPR-fortegnelsen"
+subject: "CISO Assistant: ${processing_count} behandlingsaktivitet(er) med mangler i GDPR-fortegnelsen"
 body: |
   Hej,
 

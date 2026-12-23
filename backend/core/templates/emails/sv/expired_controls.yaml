@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Du har ${control_count} utgångna kontroller"
+subject: "CISO Assistant: Du har ${control_count} kontroll(er) som har gått ut"
 body: |
   Hej,
 

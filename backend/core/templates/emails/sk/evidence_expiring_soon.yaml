@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Dôkaz vyprší o ${days_remaining} dní"
+subject: "CISO Assistant: Dôkaz vyprší o ${days_remaining} d."
 body: |
   Dobrý deň,
 
-  Počet dôkazov, ktorým o ${days_remaining} dní vyprší platnosť: ${evidence_count}
+  Počet dôkazov, ktorým o ${days_remaining} d. vyprší platnosť: ${evidence_count}
 
   ${evidence_list}
 

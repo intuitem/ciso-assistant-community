@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Ti è stato assegnato '${exception_name}'"
+subject: "CISO Assistant: Ti è stata assegnata '${exception_name}'"
 body: |
   Salve,
 

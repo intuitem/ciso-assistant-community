@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Bevis som löper ut om ${days_remaining} dagar"
+subject: "CISO Assistant: Bevis som löper ut om ${days_remaining} dag/dagar"
 body: |
   Hej,
 
-  Du har ${evidence_count} bevis som löper ut om ${days_remaining} dagar:
+  Du har ${evidence_count} bevis som löper ut om ${days_remaining} dag/dagar:
 
   ${evidence_list}
 

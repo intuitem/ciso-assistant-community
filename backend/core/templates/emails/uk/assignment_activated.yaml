@@ -6,7 +6,7 @@ body: |
 
   - Аудит: ${assessment_name}
   - Фреймворк: ${framework_name}
-  - Крайній термін: ${due_date}
+  - Дата виконання: ${due_date}
 
   Будь ласка, увійдіть до порталу CISO Assistant, щоб розпочати оцінювання: [Перейти до CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
 

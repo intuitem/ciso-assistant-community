@@ -8,7 +8,7 @@ body: |
   - Opis: ${assessment_description}
   - Okvir: ${framework_name}
   - Status: ${assessment_status}
-  - Rok: ${assessment_due_date}
+  - Krajnji rok: ${assessment_due_date}
   - Domena: ${folder_name}
 
   Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovom revizijom: [Idi na CISO Assistant](${ciso_assistant_url})

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Wyjątek bezpieczeństwa wygasł ${expired_since} dni temu"
+subject: "CISO Assistant: Wyjątek bezpieczeństwa wygasł ${expired_since} d. temu"
 body: |
   Dzień dobry,
 
-  Masz ${exception_count} wyjątki bezpieczeństwa, które wygasły ${expired_since} dni temu:
+  Liczba wyjątków bezpieczeństwa, które wygasły ${expired_since} d. temu: ${exception_count}
 
   ${exception_list}
 

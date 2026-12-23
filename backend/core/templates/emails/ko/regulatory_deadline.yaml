@@ -6,6 +6,6 @@ body: |
 
   ${deadline_list}
 
-  기관에 통지를 보낸 후에는 인시던트 또는 데이터 침해 건에 그 날짜를 기록하세요: [CISO Assistant 열기](${ciso_assistant_url})
+  기관에 통지를 보낸 후에는 사고 또는 데이터 침해 건에 그 날짜를 기록하세요: [CISO Assistant 열기](${ciso_assistant_url})
 
   감사합니다.

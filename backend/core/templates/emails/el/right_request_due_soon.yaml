@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} αιτήματα υποκειμένων δεδομένων με προθεσμία σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Αριθμός αιτημάτων υποκειμένων δεδομένων με προθεσμία σε ${days_remaining} ημ.: ${request_count}"
 body: |
   Γεια σας,
 
-  Τα ακόλουθα αιτήματα υποκειμένων δεδομένων έχουν προθεσμία σε ${days_remaining} ημέρες:
+  Τα ακόλουθα αιτήματα υποκειμένων δεδομένων έχουν προθεσμία σε ${days_remaining} ημ.:
 
   ${request_list}
 

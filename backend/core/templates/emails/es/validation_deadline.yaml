@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Plazo de solicitud de validación en ${days} días"
+subject: "CISO Assistant: Plazo de solicitud de validación en ${days} día(s)"
 body: |
   Hola,
 
-  Este es un recordatorio de que ${validation_count} solicitudes de validación se están acercando a su fecha límite dentro de ${days} días:
+  Este es un recordatorio de que el plazo de ${validation_count} solicitud(es) de validación vence dentro de ${days} día(s):
 
   ${validation_list}
 

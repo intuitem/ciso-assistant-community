@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} richieste degli interessati in scadenza tra ${days_remaining} giorni"
+subject: "CISO Assistant: ${request_count} richiesta/e degli interessati in scadenza tra ${days_remaining} giorno/i"
 body: |
   Salve,
 
-  Le seguenti richieste degli interessati scadono tra ${days_remaining} giorni:
+  Le seguenti richieste degli interessati scadono tra ${days_remaining} giorno/i:
 
   ${request_list}
 

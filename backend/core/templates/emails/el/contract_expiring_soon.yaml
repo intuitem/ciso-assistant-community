@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${contract_count} συμβάσεις λήγουν σε ${days_remaining} ημέρες"
+subject: "CISO Assistant: Αριθμός συμβάσεων που λήγουν σε ${days_remaining} ημ.: ${contract_count}"
 body: |
   Γεια σας,
 
-  Οι ακόλουθες συμβάσεις λήγουν σε ${days_remaining} ημέρες:
+  Οι ακόλουθες συμβάσεις λήγουν σε ${days_remaining} ημ.:
 
   ${contract_list}
 

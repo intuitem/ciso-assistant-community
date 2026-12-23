@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${processing_count} czynności przetwarzania z lukami w rejestrze RODO"
+subject: "CISO Assistant: Liczba czynności przetwarzania z lukami w rejestrze RODO: ${processing_count}"
 body: |
   Dzień dobry,
 

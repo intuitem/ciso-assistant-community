@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Dokazila, ki potečejo čez ${days_remaining} dni"
+subject: "CISO Assistant: Dokazila, ki potečejo čez ${days_remaining} d."
 body: |
   Pozdravljeni,
 
-  Število dokazil, ki potečejo čez ${days_remaining} dni: ${evidence_count}
+  Število dokazil, ki potečejo čez ${days_remaining} d.: ${evidence_count}
 
   ${evidence_list}
 

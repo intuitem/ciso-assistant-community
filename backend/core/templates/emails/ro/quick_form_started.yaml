@@ -6,7 +6,7 @@ body: |
 
   - Răspuns: ${response_name}
   - Formular: ${quick_form_name}
-  - Data limită: ${due_date}
+  - Data scadenței: ${due_date}
 
   Vă rugăm să vă conectați la CISO Assistant pentru a-l completa: [Deschideți formularul](${ciso_assistant_url}/quick-form-responses/${response_id})
 

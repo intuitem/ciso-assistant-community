@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Control que vence en ${days_remaining} días"
+subject: "CISO Assistant: Control que vence en ${days_remaining} día(s)"
 body: |
   Hola,
 
-  Tiene ${control_count} controles que vencen en ${days_remaining} días:
+  Tiene ${control_count} control(es) que vence(n) en ${days_remaining} día(s):
 
   ${control_list}
 

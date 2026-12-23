@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Teil on ${control_count} aegunud kontrollimeedet"
+subject: "CISO Assistant: Teil on aegunud kontrollimeetmeid (${control_count})"
 body: |
   Tere!
 
@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   See meeldetuletus lõpeb, kui kontrollimeede märgitakse aktiivseks või kui uuendate tähtaega (ETA).
-  Oma kontrollimeetmeteni jõudmiseks logige sisse oma CISO Assistanti portaali ja avage jaotis 'minu ülesanded': [Ava CISO Assistant](${ciso_assistant_url})
+  Oma kontrollimeetmeteni jõudmiseks logige sisse oma CISO Assistanti portaali ja avage jaotis 'Määramised': [Ava CISO Assistant](${ciso_assistant_url})
 
   Täname!

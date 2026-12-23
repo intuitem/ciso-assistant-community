@@ -2,7 +2,7 @@ subject: "CISO Assistant: Frist for valideringsforespørsel om ${days} dag(er)"
 body: |
   Hei,
 
-  Dette er en påminnelse om at ${validation_count} valideringsforespørsel(er) nærmer seg fristen om ${days} dag(er):
+  Dette er en påminnelse om følgende valideringsforespørsler (${validation_count}) som nærmer seg fristen om ${days} dag(er):
 
   ${validation_list}
 

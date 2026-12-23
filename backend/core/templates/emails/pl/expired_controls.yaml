@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Masz ${control_count} wygasłe środki kontroli"
+subject: "CISO Assistant: Liczba wygasłych środków kontroli: ${control_count}"
 body: |
   Dzień dobry,
 
@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   To przypomnienie przestanie się pojawiać, gdy środek kontroli zostanie oznaczony jako aktywny lub gdy zaktualizujesz ETA.
-  Zaloguj się do portalu CISO Assistant i sprawdź sekcję „moje przypisania”, aby przejść bezpośrednio do swoich środków kontroli: [Przejdź do CISO Assistant](${ciso_assistant_url})
+  Zaloguj się do portalu CISO Assistant i sprawdź sekcję „Przypisania”, aby przejść bezpośrednio do swoich środków kontroli: [Przejdź do CISO Assistant](${ciso_assistant_url})
 
   Dziękujemy.

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${contract_count} contracte expiră în ${days_remaining} zile"
+subject: "CISO Assistant: ${contract_count} contract/contracte expiră în ${days_remaining} zi/zile"
 body: |
   Bună ziua,
 
-  Următoarele contracte expiră în ${days_remaining} zile:
+  Următoarele contracte expiră în ${days_remaining} zi/zile:
 
   ${contract_list}
 

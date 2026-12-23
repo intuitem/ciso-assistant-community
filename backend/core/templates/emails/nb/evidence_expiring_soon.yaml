@@ -1,11 +1,11 @@
-subject: "CISO Assistant: Dokumentasjon utløper om ${days_remaining} dag(er)"
+subject: "CISO Assistant: Bevis utløper om ${days_remaining} dag(er)"
 body: |
   Hei,
 
-  Du har ${evidence_count} dokumentasjon(er) som utløper om ${days_remaining} dag(er):
+  Du har ${evidence_count} bevis som utløper om ${days_remaining} dag(er):
 
   ${evidence_list}
 
-  Logg inn på CISO Assistant-portalen din for å gjennomgå og oppdatere denne dokumentasjonen: [Gå til CISO Assistant](${ciso_assistant_url})
+  Logg inn på CISO Assistant-portalen din for å gjennomgå og oppdatere disse bevisene: [Gå til CISO Assistant](${ciso_assistant_url})
 
   Takk.

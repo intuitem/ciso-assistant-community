@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Ta opomnik se bo ustavil, ko bo kontrola označena kot aktivna ali ko posodobite predviden rok (ETA).
-  Prijavite se v svoj portal CISO Assistant in odprite razdelek 'moje naloge', da pridete neposredno do svojih kontrol: [Odpri CISO Assistant](${ciso_assistant_url})
+  Prijavite se v svoj portal CISO Assistant in odprite razdelek 'Dodelitve', da pridete neposredno do svojih kontrol: [Odpri CISO Assistant](${ciso_assistant_url})
 
   Hvala.

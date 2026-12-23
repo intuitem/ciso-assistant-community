@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Bezpečnostní výjimka '${exception_name}' má nyní stav ${new_status}"
+subject: "CISO Assistant: Bezpečnostní výjimka '${exception_name}' má nyní stav: ${new_status}"
 body: |
   Dobrý den,
 

@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   이 알림은 통제가 활성 상태로 표시되거나 완료 예정일을 업데이트하면 중단됩니다.
-  CISO Assistant 포털에 로그인하여 '내 배정' 섹션에서 통제로 바로 이동하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+  CISO Assistant 포털에 로그인하여 '할당' 섹션에서 통제로 바로 이동하세요: [CISO Assistant로 이동](${ciso_assistant_url})
 
   감사합니다.

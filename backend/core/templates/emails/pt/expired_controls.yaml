@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Este lembrete será interrompido assim que o controle for marcado como ativo ou você atualizar a ETA.
-  Faça login no seu portal CISO Assistant e verifique a seção 'minhas atribuições' para acessar seus controles diretamente: [Ir para o CISO Assistant](${ciso_assistant_url})
+  Faça login no seu portal CISO Assistant e verifique a seção 'Minhas tarefas' para acessar seus controles diretamente: [Ir para o CISO Assistant](${ciso_assistant_url})
 
   Obrigado.

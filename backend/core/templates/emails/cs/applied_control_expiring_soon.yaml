@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Opatření s platností končící za ${days_remaining} dní"
+subject: "CISO Assistant: Opatření s platností končící za ${days_remaining} d."
 body: |
   Dobrý den,
 
-  Počet opatření s platností končící za ${days_remaining} dní: ${control_count}
+  Počet opatření s platností končící za ${days_remaining} d.: ${control_count}
 
   ${control_list}
 

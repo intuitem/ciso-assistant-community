@@ -2,7 +2,7 @@ subject: "CISO Assistant: Audit tähtajaga ${days_remaining} päeva pärast"
 body: |
   Tere!
 
-  Teil on ${assessment_count} auditit, mille tähtaeg saabub ${days_remaining} päeva pärast:
+  Järgmiste auditite tähtaeg saabub ${days_remaining} päeva pärast (kokku ${assessment_count}):
 
   ${assessment_list}
 

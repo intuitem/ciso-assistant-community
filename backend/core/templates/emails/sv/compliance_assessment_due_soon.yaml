@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Revisioner förfaller om ${days_remaining} dagar"
+subject: "CISO Assistant: Revisioner förfaller om ${days_remaining} dag/dagar"
 body: |
   Hej,
 
-  Du har ${assessment_count} revisioner som förfaller om ${days_remaining} dagar:
+  Du har ${assessment_count} revision(er) som förfaller om ${days_remaining} dag/dagar:
 
   ${assessment_list}
 

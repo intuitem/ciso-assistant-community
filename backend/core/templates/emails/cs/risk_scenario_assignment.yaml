@@ -8,7 +8,7 @@ body: |
   - Popis: ${scenario_description}
   - Referenční ID: ${scenario_ref_id}
   - Hodnocení rizik: ${risk_assessment_name}
-  - Ošetření: ${scenario_treatment}
+  - Zvládání rizik: ${scenario_treatment}
   - Doména: ${folder_name}
 
   Přihlaste se do svého portálu CISO Assistant, kde můžete tento rizikový scénář zobrazit a spravovat: [Přejít do CISO Assistant](${ciso_assistant_url})

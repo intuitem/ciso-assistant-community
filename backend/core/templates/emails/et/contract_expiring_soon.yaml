@@ -1,4 +1,4 @@
-subject: "CISO Assistant: ${contract_count} lepingut aegub ${days_remaining} päeva pärast"
+subject: "CISO Assistant: Lepingud aeguvad ${days_remaining} päeva pärast (${contract_count})"
 body: |
   Tere!
 

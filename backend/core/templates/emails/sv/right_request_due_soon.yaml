@@ -1,8 +1,8 @@
-subject: "CISO Assistant: ${request_count} begäranden från registrerade förfaller om ${days_remaining} dagar"
+subject: "CISO Assistant: ${request_count} begäran(den) från registrerade förfaller om ${days_remaining} dag/dagar"
 body: |
   Hej,
 
-  Följande begäranden från registrerade förfaller om ${days_remaining} dagar:
+  Följande begäranden från registrerade förfaller om ${days_remaining} dag/dagar:
 
   ${request_list}
 

@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Pogodbe, ki potečejo čez ${days_remaining} dni (${contract_count})"
+subject: "CISO Assistant: Pogodbe, ki potečejo čez ${days_remaining} d. (${contract_count})"
 body: |
   Pozdravljeni,
 
-  Naslednje pogodbe potečejo čez ${days_remaining} dni:
+  Naslednje pogodbe potečejo čez ${days_remaining} d.:
 
   ${contract_list}
 

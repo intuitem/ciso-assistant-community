@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Kontrola vyprší o ${days_remaining} dní"
+subject: "CISO Assistant: Kontrola vyprší o ${days_remaining} d."
 body: |
   Dobrý deň,
 
-  Počet kontrol, ktorým o ${days_remaining} dní vyprší platnosť: ${control_count}
+  Počet kontrol, ktorým o ${days_remaining} d. vyprší platnosť: ${control_count}
 
   ${control_list}
 

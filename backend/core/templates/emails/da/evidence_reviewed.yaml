@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Dokumentation '${evidence_name}': ${decision}"
+subject: "CISO Assistant: Bevis '${evidence_name}': ${decision}"
 body: |
   Hej,
 
-  En dokumentation, du ejer, er blevet gennemgået:
+  Et bevis, du ejer, er blevet gennemgået:
 
   - Navn: ${evidence_name}
   - Status: ${decision}

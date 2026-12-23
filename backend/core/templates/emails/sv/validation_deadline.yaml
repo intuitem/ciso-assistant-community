@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Tidsfrist för valideringsbegäran om ${days} dagar"
+subject: "CISO Assistant: Tidsfrist för valideringsbegäran om ${days} dag/dagar"
 body: |
   Hej,
 
-  Detta är en påminnelse om att ${validation_count} valideringsbegäran närmar sig sin tidsfrist om ${days} dagar:
+  Antal valideringsbegäranden med tidsfrist om ${days} dag/dagar: ${validation_count}
 
   ${validation_list}
 

@@ -8,7 +8,7 @@ body: |
   - Açıklama: ${assessment_description}
   - Çerçeve: ${framework_name}
   - Durum: ${assessment_status}
-  - Son tarih: ${assessment_due_date}
+  - Son Tarih: ${assessment_due_date}
   - Alan: ${folder_name}
 
   Bu denetimi incelemek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})

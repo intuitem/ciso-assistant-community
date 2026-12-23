@@ -6,6 +6,6 @@ body: |
 
   ${contract_list}
 
-  Revise sua renovação e a conformidade do fornecedor: [Abrir o CISO Assistant](${ciso_assistant_url})
+  Revise a renovação desses contratos e a conformidade do fornecedor: [Abrir o CISO Assistant](${ciso_assistant_url})
 
   Obrigado.

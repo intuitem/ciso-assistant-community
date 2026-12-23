@@ -1,8 +1,8 @@
-subject: "CISO Assistant: Opgave forfalder om ${days_remaining} dage"
+subject: "CISO Assistant: Opgave forfalder om ${days_remaining} dag(e)"
 body: |
   Hej,
 
-  Du har ${task_count} opgaver, der forfalder om ${days_remaining} dage:
+  Du har ${task_count} opgave(r), der forfalder om ${days_remaining} dag(e):
 
   ${task_list}
 

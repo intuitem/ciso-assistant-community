@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Aceitação de risco '${acceptance_name}': ${decision}"
+subject: "CISO Assistant: Aceite de risco '${acceptance_name}': ${decision}"
 body: |
   Olá,
 
