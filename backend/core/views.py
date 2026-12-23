@@ -5244,6 +5244,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         serializer = RiskAssessmentActionPlanSerializer(
             queryset, many=True, context=context
         )
+        # The workbook omits assets, so avoid fetching them for each control.
+        serializer.child.fields.pop("assets", None)
 
         wb = Workbook()
         ws = wb.active
@@ -8774,7 +8776,7 @@ class RiskAssessmentActionPlanList(ActionPlanList):
         self.link_type = resolve_link_type(self.request)
         return action_plan_controls(
             self.request.user, self.selection.scenarios, self.link_type
-        )
+        ).prefetch_related("assets")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -8834,7 +8836,8 @@ class RiskAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, RiskAssessmentActionPlanList
 ):
     def get(self, request, *args, **kwargs):
-        qs = self.filter_queryset(self.get_queryset())
+        # The unpaginated budget overview does not need the table's assets.
+        qs = self.filter_queryset(self.get_queryset().prefetch_related(None))
         return Response(self.compute_budget_overview(qs, request.user))
 
 
@@ -10103,6 +10106,7 @@ class TeamViewSet(BaseModelViewSet):
             if team is None:
                 raise NotFound()
             serializer.instance = team
+            serializer.refuse_outsiders(serializer.validated_data)
             serializer.enforce_group_rights(serializer.validated_data)
             return super().perform_update(serializer)
 
@@ -10674,6 +10678,12 @@ class UserGroupViewSet(BaseModelViewSet):
         ):
             return Response(
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        # A service account holds its configured role only.
+        if users.filter(service_account__isnull=False).exists():
+            return Response(
+                {"error": "serviceAccountCannotJoinUserGroup"},
                 status=status.HTTP_403_FORBIDDEN,
             )
         try:
