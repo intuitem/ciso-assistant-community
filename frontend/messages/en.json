@@ -9123,5 +9123,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include sub-domains"
+	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"signIn": "Sign in",
+	"accessYourWorkspace": "Access your compliance workspace",
+	"complianceRiskCommandCenter": "Your compliance and risk command center."
 }

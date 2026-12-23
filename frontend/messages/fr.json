@@ -9137,5 +9137,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
+	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"signIn": "Se connecter",
+	"accessYourWorkspace": "Accédez à votre espace de conformité",
+	"complianceRiskCommandCenter": "Votre centre de gestion de la conformité et des risques."
 }
