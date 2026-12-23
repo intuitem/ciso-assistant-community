@@ -85,6 +85,16 @@ def owed_state(sample, start, current, due, now):
     return LATE if now >= due else DUE
 
 
+def _recency(sample):
+    """What the samples of one period are compared by, the newest being the
+    one shown: the model's own ordering, whatever order they came in."""
+    return (
+        sample.period_start or sample.timestamp,
+        sample.timestamp,
+        sample.created_at,
+    )
+
+
 def collecting_now(instance, samples, now=None):
     """Where ``instance`` stands for the period being collected, the last
     one that ended: recorded, recorded late, due or late. None for a metric
@@ -100,13 +110,15 @@ def collecting_now(instance, samples, now=None):
     if current <= instance.created_at:
         return None
     due = due_date(start, frequency, instance.grace_days())
-    held = None
-    for sample in samples:
-        moment = sample.period_start or sample.timestamp
-        if start <= moment < current and (
-            held is None or sample.timestamp > held.timestamp
-        ):
-            held = sample
+    held = max(
+        (
+            sample
+            for sample in samples
+            if start <= (sample.period_start or sample.timestamp) < current
+        ),
+        key=_recency,
+        default=None,
+    )
     return {
         "state": owed_state(held, start, current, due, now),
         "period": start.isoformat(),
@@ -128,19 +140,23 @@ def summaries(definitions, user, now=None):
             id__in=RoleAssignment.get_viewable_object_ids(user, MetricInstance),
         ).select_related("metric_definition")
     )
-    starts = [
-        shift_period(
-            period_start(now, i.collection_frequency), i.collection_frequency, -1
-        )
-        for i in instances
-        if collected(i.collection_frequency)
-    ]
+    # Each metric's own period only: beside a yearly metric, a daily one is
+    # not read for a year, and an automated one is not read at all.
+    owed = Q()
+    for frequency in {i.collection_frequency for i in instances}:
+        if collected(frequency):
+            current = period_start(now, frequency)
+            owed |= Q(
+                metric_instance__collection_frequency=frequency,
+                moment__gte=shift_period(current, frequency, -1),
+                moment__lt=current,
+            )
     held = {}
-    if starts:
+    if owed:
         samples = (
             CustomMetricSample.objects.filter(metric_instance__in=instances)
             .annotate(moment=Coalesce("period_start", "timestamp"))
-            .filter(moment__gte=min(starts))
+            .filter(owed)
         )
         for sample in samples:
             held.setdefault(sample.metric_instance_id, []).append(sample)
@@ -244,14 +260,21 @@ def standing_rank(now=None):
             these = (
                 owed & Q(collection_frequency=frequency, created_at__lt=current) & which
             )
-            after_due = held.filter(created_at__gte=due).exclude(
+            entered_late = Q(created_at__gte=due) & ~Q(
                 source=CustomMetricSample.Source.DERIVED
             )
-            branches += [
-                When(these & Q(Exists(after_due)), then=Value(RANKS[RECORDED_LATE])),
-                When(these & Q(Exists(held)), then=Value(RANKS[RECORDED])),
-                When(these, then=Value(RANKS[LATE if now >= due else DUE])),
-            ]
+            # Judged on the value shown, the newest, not on any it replaced.
+            shown = held.annotate(
+                rank=Case(
+                    When(entered_late, then=Value(RANKS[RECORDED_LATE])),
+                    default=Value(RANKS[RECORDED]),
+                    output_field=IntegerField(),
+                )
+            ).order_by("-moment", "-timestamp", "-created_at")
+            missing = Value(RANKS[LATE if now >= due else DUE])
+            branches.append(
+                When(these, then=Coalesce(Subquery(shown.values("rank")[:1]), missing))
+            )
     return Case(*branches, default=Value(NOT_OWED), output_field=IntegerField())
 
 
@@ -388,12 +411,13 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
                 )
             elif expected:
                 cell["state"] = owed_state(None, start, current, due, now)
-            if expected or sample is not None:
+            # A value nobody owed is shown, and says nothing about who was
+            # in time.
+            if expected:
                 totals[start][cell["state"]] += 1
-                if expected:
-                    totals[start]["expected"] += 1
-                if cell.get("jump") is not None:
-                    totals[start]["jumps"] += 1
+                totals[start]["expected"] += 1
+            if cell.get("jump") is not None:
+                totals[start]["jumps"] += 1
             cells.append(cell)
         rows.append(
             {

@@ -38,12 +38,12 @@
 		if (change.frequency) params.set('frequency', change.frequency);
 		return `${page.url.pathname}?${params}`;
 	}
-	const lateNow = $derived(
-		collection?.periods?.find((period: any) => period.phase === 'collecting')?.late ?? 0
-	);
+	// Each metric at its own frequency, as the lists count them: both tabs
+	// have it, the matrix is read for Tracking only.
+	const lateNow = $derived(definition?.collection?.late ?? 0);
 </script>
 
-{#if collection}
+{#if definition?.collection}
 	<div class="flex items-center gap-6 border-b border-surface-200-800 mb-4" role="tablist">
 		<a
 			href={hrefFor({ tab: 'overview' })}

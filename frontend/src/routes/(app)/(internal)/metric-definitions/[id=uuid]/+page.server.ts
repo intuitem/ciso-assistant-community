@@ -14,17 +14,22 @@ export const load: PageServerLoad = async (event) => {
 		id: event.params.id
 	});
 
-	// Who recorded what, period by period: the Tracking tab. The page
-	// still opens when it cannot be read.
 	const asked = Number(event.url.searchParams.get('periods'));
 	const periods = PERIOD_COUNTS.includes(asked) ? asked : PERIOD_COUNTS[0];
 	const params = new URLSearchParams({ periods: String(periods) });
 	const frequency = event.url.searchParams.get('frequency');
 	if (frequency) params.set('frequency', frequency);
-	const collection = await event
-		.fetch(`${BASE_API_URL}/metrology/metric-definitions/${event.params.id}/collection/?${params}`)
-		.then((res) => (res.ok ? res.json() : null))
-		.catch(() => null);
+	// Who recorded what, period by period: read for the Tracking tab only.
+	// The page still opens when it cannot be read.
+	const collection =
+		event.url.searchParams.get('tab') === 'tracking'
+			? await event
+					.fetch(
+						`${BASE_API_URL}/metrology/metric-definitions/${event.params.id}/collection/?${params}`
+					)
+					.then((res) => (res.ok ? res.json() : null))
+					.catch(() => null)
+			: null;
 
 	return { ...detail, collection, collectionPeriods: periods };
 };

@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from metrology.collection import (
+    NOT_OWED,
     RANKS,
     collecting_now,
     collection,
@@ -13,6 +14,7 @@ from metrology.collection import (
     summaries,
 )
 from metrology.models import CustomMetricSample, MetricInstance
+from metrology.series import DEFAULT_GRACE_DAYS, due_date, period_start, shift_period
 from metrology.views import MetricDefinitionViewSet, MetricInstanceViewSet
 
 from .test_compose import admin, member
@@ -60,6 +62,15 @@ def typed(instance, month, value, when, **fields):
         period_start=at(2026, month, 1),
         **fields,
     )[0]
+    CustomMetricSample.objects.filter(pk=sample.pk).update(created_at=when)
+    return sample
+
+
+def entered(instance, dated, when, **fields):
+    """A value without a period, dated ``dated`` and entered at ``when``."""
+    sample = CustomMetricSample.record(instance, dated, value={"result": 1}, **fields)[
+        0
+    ]
     CustomMetricSample.objects.filter(pk=sample.pk).update(created_at=when)
     return sample
 
@@ -182,6 +193,26 @@ class TestCollectionMatrix:
         assert states(result, draft)[-2] == "recorded"
         assert result["periods"][-2]["expected"] == 0
 
+    def test_values_nobody_owed_are_not_counted_as_on_time(self):
+        parent, definition = group()
+        late = deployed(parent, definition, "Spain")
+        draft = deployed(
+            parent, definition, "France", status=MetricInstance.Status.DRAFT
+        )
+        quarterly = deployed(parent, definition, "Italy", frequency="quarterly")
+        new = deployed(parent, definition, "Nordics", since=at(2026, 11, 9))
+        for instance in (draft, quarterly, new):
+            typed(instance, 10, 5, at(2026, 11, 2))
+
+        result = collection(definition, admin(), periods=1, now=NOW)
+
+        assert states(result, late)[0] == "late"
+        for instance in (draft, quarterly, new):
+            assert states(result, instance)[0] == "recorded"
+        october = result["periods"][0]
+        assert (october["expected"], october["recorded"], october["late"]) == (1, 0, 1)
+        assert result["summary"]["on_time_rate"] == 0
+
     def test_a_value_outside_the_metric_s_usual_range_is_a_jump(self):
         parent, definition = group()
         definition.unit = unit("percentage")
@@ -289,6 +320,96 @@ class TestStanding:
 
         assert collecting_now(hourly, [], NOW) is None
         assert collecting_now(new, [], NOW) is None
+
+    @pytest.mark.parametrize("frequency", DEFAULT_GRACE_DAYS)
+    def test_the_list_its_order_and_the_tab_read_the_same_value(self, frequency):
+        """Several values can fall in one period: a period's own, and plain
+        ones dated inside it. All three judge the one that is shown."""
+        parent, definition = group()
+        start = shift_period(period_start(NOW, frequency), frequency, -1)
+        due = due_date(start, frequency, 0)
+        inside = [start + (due - start) * part for part in (0.25, 0.5)]
+        early, after = due - (due - start) / 10, due + (due - start) / 100
+
+        def metric(name):
+            return deployed(
+                parent,
+                definition,
+                name,
+                since=at(2020, 1, 1),
+                frequency=frequency,
+                collection_grace_days=0,
+            )
+
+        # An older value entered late, behind a newer one entered in time.
+        superseded = metric("Spain")
+        entered(superseded, inside[0], after)
+        entered(superseded, inside[1], early)
+        # The other way round.
+        corrected = metric("France")
+        entered(corrected, inside[0], early)
+        entered(corrected, inside[1], after)
+        # The period's own value typed after it ended, and a plain one in it.
+        mixed = metric("Italy")
+        own = CustomMetricSample.record(
+            mixed, after, value={"result": 2}, period_start=start
+        )[0]
+        CustomMetricSample.objects.filter(pk=own.pk).update(created_at=after)
+        entered(mixed, inside[1], early)
+        # A formula's value is never late, one typed over it can be.
+        computed = metric("Nordics")
+        entered(computed, inside[1], after, source=CustomMetricSample.Source.DERIVED)
+        empty = metric("Germany")
+
+        tab = collection(definition, admin(), frequency=frequency, now=NOW)
+        ranks = dict(
+            MetricInstance.objects.annotate(rank=standing_rank(NOW)).values_list(
+                "pk", "rank"
+            )
+        )
+        for instance, expected in (
+            (superseded, "recorded"),
+            (corrected, "recorded_late"),
+            (mixed, "recorded"),
+            (computed, "recorded"),
+            (empty, "late"),
+        ):
+            newest_last = instance.samples.order_by("timestamp")
+            for samples in (instance.samples.all(), newest_last):
+                assert collecting_now(instance, samples, NOW)["state"] == expected
+            assert states(tab, instance)[-2] == expected
+            assert ranks[instance.pk] == RANKS[expected]
+
+    def test_a_metric_that_owes_nothing_ranks_last(self):
+        parent, definition = group()
+        new = deployed(parent, definition, "Spain", since=at(2026, 11, 10))
+
+        ranked = MetricInstance.objects.annotate(rank=standing_rank(NOW))
+
+        assert ranked.get(pk=new.pk).rank == NOT_OWED
+
+    def test_summaries_load_only_the_period_each_metric_owes(self, monkeypatch):
+        parent, definition = group()
+        read = {}
+
+        def spy(instance, samples, now=None):
+            read[instance.pk] = len(samples)
+            return collecting_now(instance, samples, now)
+
+        monkeypatch.setattr("metrology.collection.collecting_now", spy)
+        # A yearly metric reaches back to January 2025.
+        deployed(parent, definition, "Spain", frequency="yearly")
+        daily = deployed(parent, definition, "France", frequency="daily")
+        hourly = deployed(parent, definition, "Italy", frequency="hourly")
+        for instance in (daily, hourly):
+            for day in range(1, 12):
+                entered(instance, at(2026, 11, day), at(2026, 11, day))
+
+        result = summaries([definition], admin(), NOW)
+
+        assert result[definition.id]["metrics"] == 3
+        assert result[definition.id]["recorded"] == 1
+        assert (read[daily.pk], read[hourly.pk]) == (1, 0)
 
     def test_summaries_count_each_definition_s_metrics(self):
         parent, definition = group()

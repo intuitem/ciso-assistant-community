@@ -873,8 +873,7 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
         if asked:
             try:
                 day = date.fromisoformat(asked)
-                # The periods before it have to exist too.
-                moment = datetime(max(day.year, 1970), day.month, day.day, tzinfo=UTC)
+                moment = datetime(day.year, day.month, day.day, tzinfo=UTC)
             except ValueError:
                 return Response(
                     {"period": ["Expected a day, YYYY-MM-DD"]},

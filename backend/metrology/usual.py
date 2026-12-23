@@ -114,11 +114,16 @@ def usual_range_at(instance, moment):
     ):
         return None
     start = period_start(moment, frequency)
+    try:
+        since = shift_period(start, frequency, -HISTORY)
+    except ValueError, OverflowError:
+        # The calendar has no periods before it: nothing to compare with.
+        return None
     held = {}
     samples = (
         CustomMetricSample.objects.filter(metric_instance=instance)
         .annotate(moment=Coalesce("period_start", "timestamp"))
-        .filter(moment__gte=shift_period(start, frequency, -HISTORY), moment__lt=start)
+        .filter(moment__gte=since, moment__lt=start)
         .order_by("moment", "timestamp", "created_at")
     )
     for sample in samples:

@@ -2,6 +2,7 @@
 
 import pytest
 
+from metrology.models import CustomMetricSample
 from metrology.usual import jump, usual_range
 from metrology.views import MetricInstanceViewSet
 
@@ -133,6 +134,21 @@ class TestEndpoint:
         assert self.ask(instance, "october").status_code == 400
         assert self.ask(instance, "0001-01-01").data == {"range": None}
         assert self.ask(instance, None).status_code == 200
+
+    def test_a_period_before_1970_is_not_judged_by_later_ones(self):
+        instance = self.metric()
+        for month, value in zip(range(1, 7), (10, 11, 10, 12, 11, 11)):
+            CustomMetricSample.record(
+                instance,
+                at(1969, month, 3),
+                value={"result": value},
+                period_start=at(1969, month, 1),
+            )
+
+        assert self.ask(instance, "1965-07-10").data == {"range": None}
+        assert self.ask(instance, "1969-07-10").data == {
+            "range": {"low": 7, "high": 15}
+        }
 
     def test_a_metric_the_user_cannot_read_is_not_found(self):
         instance = self.metric()
