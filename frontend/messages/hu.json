@@ -4722,7 +4722,7 @@
 	"recordAValue": "Érték rögzítése",
 	"forPeriod": "Időszak",
 	"replacesPeriodValue": "Az erre az időszakra már rögzített érték felülíródik.",
-	"periodHasValue": "{period}: {value} (rögzítve: {date}). A mentés felülírja.",
+	"periodHasValue": "{period}: {value} (először rögzítve: {date}). A mentés felülírja.",
 	"periodHasNoValue": "{period}: még nincs érték.",
 	"valueSaved": "Érték mentve",
 	"valueNotSaved": "Az értéket nem sikerült menteni",

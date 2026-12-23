@@ -373,9 +373,17 @@ class MetricInstance(
         status: a metric deprecated or put back to draft meanwhile keeps it."""
         self.__dict__.pop("_latest_sample", None)
         status = self.Status.STALE if self.is_stale() else self.Status.ACTIVE
-        MetricInstance.objects.filter(
-            pk=self.pk, status__in=[self.Status.ACTIVE, self.Status.STALE]
-        ).exclude(status=status).update(status=status, updated_at=timezone.now())
+        now = timezone.now()
+        written = (
+            MetricInstance.objects.filter(
+                pk=self.pk, status__in=[self.Status.ACTIVE, self.Status.STALE]
+            )
+            .exclude(status=status)
+            .update(status=status, updated_at=now)
+        )
+        if written:
+            # Whoever saved this object goes on with it: the API answers with it.
+            self.status, self.updated_at = status, now
 
     def grace_days(self):
         """Days after a period ends before its value is late."""

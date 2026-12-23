@@ -270,11 +270,22 @@ class TestStaleFromTheEndOfTheGrace:
         instance.collection_grace_days = 15
         instance.save()
         assert status_of(instance) == MetricInstance.Status.ACTIVE
+        # The saved object says so too: it is what the API answers with.
+        assert instance.status == MetricInstance.Status.ACTIVE
 
         instance = MetricInstance.objects.get(pk=instance.pk)
         instance.collection_frequency = "weekly"
         instance.save()
         assert status_of(instance) == MetricInstance.Status.STALE
+
+    def test_a_draft_stays_one_when_its_grace_changes(self, clock):
+        instance = self.metric(clock, status=MetricInstance.Status.DRAFT)
+        clock(at(2026, 11, 9))
+
+        instance.collection_grace_days = 15
+        instance.save()
+
+        assert instance.status == status_of(instance) == MetricInstance.Status.DRAFT
 
     def test_a_metric_without_a_frequency_is_never_stale(self, clock):
         instance = recorded(self.metric(clock, None), at(2025, 1, 1), at(2025, 1, 2))

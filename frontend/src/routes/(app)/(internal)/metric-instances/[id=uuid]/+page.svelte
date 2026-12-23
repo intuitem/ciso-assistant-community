@@ -235,16 +235,19 @@
 	{#snippet widgets()}
 		<div class="h-full flex flex-col space-y-4">
 			{#if !metricInstance?.is_derived}
-				<RecordValueStrip
-					{metricInstance}
-					{samples}
-					initialPeriodDay={page.url.searchParams.get('period')}
-					onSaved={async () => {
-						refreshSampleTables();
-						await invalidate('metric-instance:samples');
-						await refreshAll();
-					}}
-				/>
+				<!-- Another metric or period asked for starts a fresh form. -->
+				{#key `${metricInstance?.id} ${page.url.searchParams.get('period')}`}
+					<RecordValueStrip
+						{metricInstance}
+						{samples}
+						initialPeriodDay={page.url.searchParams.get('period')}
+						onSaved={async () => {
+							refreshSampleTables();
+							await invalidate('metric-instance:samples');
+							await refreshAll();
+						}}
+					/>
+				{/key}
 			{/if}
 			<!-- Current Value -->
 			<div class="card p-4 bg-surface-50-950 shadow-sm">

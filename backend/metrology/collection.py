@@ -302,8 +302,10 @@ def _frequency(definition, instances, asked):
     )
     if asked in DEFAULT_GRACE_DAYS:
         return asked, in_use
-    if collected(definition.default_collection_frequency):
-        return definition.default_collection_frequency, in_use
+    default = definition.default_collection_frequency
+    if collected(default) and (default in in_use or not in_use):
+        return default, in_use
+    # At a frequency none of its metrics has, nothing would look owed.
     if in_use:
         return in_use.most_common(1)[0][0], in_use
     return FALLBACK_FREQUENCY, in_use
@@ -360,6 +362,8 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
 
     unit, decimals = unit_name(definition), definition.display_decimals()
     quantitative = definition.category == MetricDefinition.Category.QUANTITATIVE
+    # Reading a metric does not give its domain's name away.
+    readable_folders = set(RoleAssignment.get_viewable_object_ids(user, Folder))
     readable_actors = set(
         RoleAssignment.get_viewable_object_ids(user, instances[0].owner.model)
         if instances
@@ -421,7 +425,11 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
             cells.append(cell)
         rows.append(
             {
-                "folder": {"id": str(instance.folder_id), "name": instance.folder.name},
+                "folder": (
+                    {"id": str(instance.folder_id), "name": instance.folder.name}
+                    if instance.folder_id in readable_folders
+                    else {}
+                ),
                 "instance": {
                     "id": str(instance.id),
                     "name": instance.name,
@@ -447,7 +455,7 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
         definition.folder.get_sub_folders()
         .filter(
             content_type=Folder.ContentType.DOMAIN,
-            id__in=RoleAssignment.get_viewable_object_ids(user, Folder),
+            id__in=readable_folders,
         )
         .exclude(id__in=deployed)
         .order_by("name")

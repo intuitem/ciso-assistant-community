@@ -283,6 +283,38 @@ class TestCollectionMatrix:
 
         assert [row["folder"]["id"] for row in result["rows"]] == [str(mine.folder_id)]
 
+    def test_a_domain_the_reader_cannot_see_is_not_named(self):
+        parent, definition = group()
+        instance = deployed(parent, definition, "Spain")
+        reader = member(parent, ["view_metricinstance", "view_metricdefinition"])
+
+        result = collection(definition, reader, now=NOW)
+
+        assert row_of(result, instance)["folder"] == {}
+        assert row_of(result, instance)["instance"]["name"] == instance.name
+        named = collection(definition, member(parent, VIEW), now=NOW)
+        assert row_of(named, instance)["folder"]["name"] == instance.folder.name
+
+    def test_a_default_frequency_nobody_uses_gives_way_to_one_in_use(self):
+        parent, definition = group()
+        definition.default_collection_frequency = "monthly"
+        definition.save()
+        quarterly = deployed(
+            parent, definition, "Spain", frequency="quarterly", since=at(2025, 3, 1)
+        )
+
+        result = collection(definition, admin(), now=NOW)
+        assert result["frequency"] == "quarterly"
+        assert states(result, quarterly)[-2] == "late"
+
+        # The default leads again as soon as one metric uses it, and when
+        # nothing is collected yet.
+        deployed(parent, definition, "France", frequency="quarterly")
+        deployed(parent, definition, "Italy")
+        assert collection(definition, admin(), now=NOW)["frequency"] == "monthly"
+        MetricInstance.objects.filter(metric_definition=definition).delete()
+        assert collection(definition, admin(), now=NOW)["frequency"] == "monthly"
+
     def test_the_frequency_asked_for_picks_the_periods(self):
         parent, definition = group()
         quarterly = deployed(

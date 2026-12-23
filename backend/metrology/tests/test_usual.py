@@ -1,6 +1,10 @@
 """The range a metric's next value usually falls in, from its own history."""
 
+import math
+
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from metrology.models import CustomMetricSample
 from metrology.usual import jump, usual_range
@@ -89,6 +93,24 @@ class TestRule:
         assert jump(float("nan"), usual) is None
 
 
+@pytest.mark.parametrize("unit", ["percentage", "count", None])
+@pytest.mark.parametrize("decimals", [None, 0, 3])
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1e308, -1e308, 1e308, -1e308, 1e308],
+        [1e308] * 5,
+        [10**400] * 5,
+        [0, 1e-320, 0, 1e-320, 0],
+    ],
+)
+def test_numbers_too_large_or_small_to_compare_never_raise(values, decimals, unit):
+    usual = usual_range(values, unit, decimals)
+
+    assert usual is None or all(math.isfinite(bound) for bound in usual.values())
+    assert jump(10**400, usual) is None
+
+
 @pytest.mark.django_db
 class TestEndpoint:
     def metric(self, **extra):
@@ -134,6 +156,19 @@ class TestEndpoint:
         assert self.ask(instance, "october").status_code == 400
         assert self.ask(instance, "0001-01-01").data == {"range": None}
         assert self.ask(instance, None).status_code == 200
+
+    def test_only_the_periods_before_are_loaded(self):
+        instance = self.metric()
+
+        with CaptureQueriesContext(connection) as queries:
+            assert self.ask(instance, "2026-10-17").status_code == 200
+
+        reads = [
+            query["sql"]
+            for query in queries
+            if f'FROM "{CustomMetricSample._meta.db_table}"' in query["sql"]
+        ]
+        assert len(reads) == 1
 
     def test_a_period_before_1970_is_not_judged_by_later_ones(self):
         instance = self.metric()

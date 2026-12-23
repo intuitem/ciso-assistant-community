@@ -22,7 +22,8 @@
 		jump?: { low: number; high: number; direction: 'up' | 'down' } | null;
 	};
 	type Row = {
-		folder: { id: string; name: string };
+		/** Empty when the reader may see the metric but not its domain. */
+		folder: { id?: string; name?: string };
 		instance: {
 			id: string;
 			name: string;
@@ -77,14 +78,19 @@
 	const rows = $derived(collection.rows);
 	const collectingIndex = $derived(periods.findIndex((p) => p.phase === 'collecting'));
 	const collecting = $derived(collectingIndex >= 0 ? periods[collectingIndex] : null);
-	const deployedDomains = $derived(
-		new Set(rows.filter((r) => r.instance).map((r) => r.folder.id)).size
-	);
-	const allDomains = $derived(new Set(rows.map((r) => r.folder.id)).size);
+	const deployedDomains = $derived(new Set(rows.filter((r) => r.instance).map(domainKey)).size);
+	const allDomains = $derived(new Set(rows.map(domainKey)).size);
 	const jumpsToCheck = $derived(periods.reduce((total, p) => total + p.jumps, 0));
 	const unitSymbol = $derived(definition?.unit?.name === 'percentage' ? ' %' : '');
 	const closedCount = $derived(periods.filter((p) => p.phase !== 'open').length);
 
+	// A domain the reader cannot see still counts as one, under its metric.
+	function domainKey(row: Row): string | undefined {
+		return row.folder.id ?? row.instance?.id;
+	}
+	function domainName(row: Row): string {
+		return row.folder.name ?? row.instance?.name ?? '';
+	}
 	function day(value: string | null | undefined, withYear = false): string {
 		if (!value) return '';
 		return new Date(value).toLocaleDateString(locale, {
@@ -177,20 +183,25 @@
 		return parts.join(' · ');
 	}
 
-	// Chosen by row and column so it follows the data when the page reloads.
-	let selected = $state<{ row: number; column: number } | null>(null);
+	// Kept as the metric and the period, not as a position: showing more
+	// periods moves the columns, and the same value stays selected.
+	let selected = $state<{ metric: string; period: string; frequency: string } | null>(null);
 	const selection = $derived.by(() => {
-		if (!selected) return null;
-		const row = rows[selected.row];
-		const cell = row?.cells[selected.column];
-		const period = periods[selected.column];
-		return row && cell && period ? { row, cell, period, index: selected.column } : null;
+		if (!selected || selected.frequency !== frequency) return null;
+		const { metric, period: start } = selected;
+		const row = rows.find((r) => r.instance?.id === metric);
+		const index = periods.findIndex((p) => p.start === start);
+		const cell = row?.cells[index];
+		return row && cell ? { row, cell, period: periods[index], index } : null;
 	});
-	function select(row: number, column: number) {
-		selected = selected?.row === row && selected?.column === column ? null : { row, column };
+	function isSelected(row: Row, column: number): boolean {
+		return selection?.row === row && selection?.index === column;
 	}
-	function isSelected(row: number, column: number): boolean {
-		return selected?.row === row && selected?.column === column;
+	function select(row: Row, column: number) {
+		if (!row.instance) return;
+		selected = isSelected(row, column)
+			? null
+			: { metric: row.instance.id, period: periods[column].start, frequency };
 	}
 
 	function cellClass(cell: Cell): string {
@@ -279,7 +290,7 @@
 		{/if}
 		<span class="flex-1"></span>
 		<div class="flex flex-wrap gap-2">
-			{#if collection.frequencies.length > 1}
+			{#if collection.frequencies.some((option) => option !== frequency)}
 				{#each collection.frequencies as option}
 					<a
 						href={hrefFor({ frequency: option })}
@@ -340,14 +351,14 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each rows as row, r}
+							{#each rows as row}
 								<tr class="border-b border-surface-100-900" data-testid="collection-row">
 									<td class="px-3 py-2.5 align-middle">
 										{#if row.instance}
 											<a
 												href="/metric-instances/{row.instance.id}"
 												class="font-semibold text-primary-700 dark:text-primary-300 hover:underline whitespace-nowrap"
-												title={row.instance.name}>{row.folder.name}</a
+												title={row.instance.name}>{domainName(row)}</a
 											>
 											<div class="text-xs text-surface-500">
 												{#if row.instance.owners.length}
@@ -363,7 +374,7 @@
 												{/if}
 											</div>
 										{:else}
-											<span class="font-semibold text-surface-500">{row.folder.name}</span>
+											<span class="font-semibold text-surface-500">{domainName(row)}</span>
 											<div class="text-xs text-surface-500">{m.collectionNotDeployed()}</div>
 										{/if}
 									</td>
@@ -374,11 +385,11 @@
 													type="button"
 													class="block w-full h-12 px-3 text-right tabular-nums whitespace-nowrap {cellClass(
 														cell
-													)} {isSelected(r, c)
+													)} {isSelected(row, c)
 														? 'outline outline-2 -outline-offset-2 outline-primary-500 rounded-md'
 														: ''}"
-													aria-pressed={isSelected(r, c)}
-													onclick={() => select(r, c)}
+													aria-pressed={isSelected(row, c)}
+													onclick={() => select(row, c)}
 													data-testid="collection-cell"
 													data-state={cell.state}
 												>
@@ -472,7 +483,7 @@
 					<div class="flex items-start justify-between gap-2">
 						<div class="flex flex-col gap-0.5">
 							<span class="text-xs text-surface-500"
-								>{row.folder.name} · {label(selection.period)}</span
+								>{domainName(row)} · {label(selection.period)}</span
 							>
 							{#if cell.sample}
 								<span
@@ -584,7 +595,7 @@
 									? 'preset-filled-primary-500'
 									: 'preset-tonal-primary'} justify-center"
 								data-testid="collection-open-metric"
-								>{m.collectionOpenMetricIn({ domain: row.folder.name })}</a
+								>{m.collectionOpenMetricIn({ domain: domainName(row) })}</a
 							>
 						{/if}
 					</div>

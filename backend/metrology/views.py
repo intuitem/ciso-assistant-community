@@ -545,15 +545,18 @@ class MetricInstanceViewSet(ExportMixin, BaseModelViewSet):
         # querying per row. It pulls every sample for the page's instances, which
         # is the right trade at current volumes; if sample counts per instance grow
         # large, swap it for a latest-sample Subquery annotation.
-        return queryset.select_related(
+        queryset = queryset.select_related(
             "folder", "metric_definition__unit", "evidences"
         ).prefetch_related(
             "owner",
             "organisation_objectives",
             "applied_controls",
             "filtering_labels",
-            "samples",
         )
+        # The usual range reads the few periods it needs itself.
+        if getattr(self, "action", None) == "usual_range":
+            return queryset
+        return queryset.prefetch_related("samples")
 
     @action(detail=False, methods=["get"], url_path="input-candidates")
     def input_candidates(self, request):

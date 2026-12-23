@@ -72,7 +72,8 @@
 		const shown = formatMetricNumber(value?.result, definition);
 		return unitSymbol ? `${shown} ${unitSymbol}` : shown;
 	});
-	// The day it was entered: its timestamp is a day inside the period.
+	// The day the period was first recorded: a correction keeps it, and the
+	// timestamp is only a day inside the period.
 	const existingDate = $derived(
 		existing ? new Date(existing.created_at ?? existing.timestamp).toLocaleDateString() : ''
 	);

@@ -39,11 +39,13 @@ def _smallest_move(unit, level):
 
 
 def _is_number(value):
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(value)
-    )
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        # An integer no float can hold.
+        return False
 
 
 def _outward(low, high, move, decimals):
@@ -67,6 +69,14 @@ def usual_range(values, unit, decimals=None):
     values = [value for value in values if _is_number(value)]
     if len(values) < MIN_VALUES:
         return None
+    try:
+        return _range(values, unit, decimals)
+    except OverflowError, ValueError:
+        # Too large to compare: no range, rather than no page.
+        return None
+
+
+def _range(values, unit, decimals):
     moves = [abs(after - before) for before, after in zip(values, values[1:])]
     move = max(
         statistics.median(moves), _smallest_move(unit, statistics.median(values))

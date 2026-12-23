@@ -1,6 +1,7 @@
 import { getModelInfo } from '#lib/utils/crud.js';
 import { loadDetail } from '#lib/utils/load.js';
 import { BASE_API_URL } from '#lib/utils/constants.js';
+import { discardBody } from '#lib/utils/responses.js';
 import type { PageServerLoad } from './$types';
 import { type Actions } from '@sveltejs/kit';
 import { nestedDeleteFormAction } from '#lib/utils/actions.js';
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async (event) => {
 					.fetch(
 						`${BASE_API_URL}/metrology/metric-definitions/${event.params.id}/collection/?${params}`
 					)
-					.then((res) => (res.ok ? res.json() : null))
+					.then((res) => (res.ok ? res.json() : discardBody(res).then(() => null)))
 					.catch(() => null)
 			: null;
 
