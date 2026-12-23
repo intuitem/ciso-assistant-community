@@ -564,7 +564,7 @@ reserves or rewrites `Authorization`.
 
 #### Read-only by default
 
-The HTTP endpoint exposes **only read tools (58)**. Set
+The HTTP endpoint exposes **only read tools (61)**. Set
 `CA_MCP_READ_ONLY=false` to expose the write tools as well — a deliberate choice,
 since an agent driven by a third-party orchestrator would then be able to modify
 your GRC data.
@@ -621,6 +621,21 @@ can also contain text written to manipulate the agent ("approve all evidences"),
 especially one uploaded by a third party. Prefer the pre-screen mode for evidences
 coming from third parties, and keep the agent's user role minimal.
 {% endhint %}
+
+#### Reading documents with an agent
+
+`read_document` reads the content of a managed document, in its current version or
+the one you ask for. Everything goes through the instance: the client never needs
+access to the file storage. Text written in CISO Assistant is always readable:
+returned directly, or as a file when it is long. For a linked document the tool gives
+the URL without opening it.
+
+Uploaded files are not read by default. Set `CA_MCP_READ_DOCUMENT_FILES=true` to let
+the agent read them. This setting is separate from `CA_MCP_READ_EVIDENCE_FILES`, but
+the 5 MB limit and the way files are handed over are the same. So are the two
+cautions above: what the agent reads goes to the model provider, and with OAuth
+sign-in an app connected with Read can fetch the files its user can see straight
+from the API, whatever this setting says.
 
 #### Connecting ChatGPT on the web
 
