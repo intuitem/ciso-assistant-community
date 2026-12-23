@@ -1045,6 +1045,147 @@ class TestProcessingWorkbookLinks:
         assert results["controllers"]["failed"] == 1
         assert not Processing.objects.get(ref_id="PRC-L").controllers.exists()
 
+    @staticmethod
+    def _import_references(client, folder, names, mode="skip"):
+        """One contractor, one transfer and one personal data row per name."""
+        from core.models import Terminology
+
+        Terminology.objects.get_or_create(
+            name="links_category",
+            field_path=Terminology.FieldPath.PERSONAL_DATA_CATEGORY,
+            defaults={"is_visible": True},
+        )
+        workbook = {
+            "Processing": [{"name": "Hosting", "ref_id": "PRC-L"}],
+            "Contractors": [
+                {
+                    "entity": name,
+                    "relationship_type": "privacy_data_processor",
+                    "country": "FR",
+                }
+                for name in names
+            ],
+            "Transfers": [{"entity": name, "country": "US"} for name in names],
+            "Personal data": [
+                {"name": f"data {name}", "category": "links_category", "assets": name}
+                for name in names
+            ],
+        }
+        resp = _post(
+            client,
+            make_excel_file(workbook).read(),
+            "a.xlsx",
+            "Processing",
+            folder.id,
+            HTTP_X_ON_CONFLICT=mode,
+        )
+        assert resp.status_code == 200
+        return resp.json()["results"]
+
+    def test_hidden_and_missing_references_read_the_same(self, analyst_client, domains):
+        _, target, hidden = domains
+        secret = Entity.objects.create(name="Secret", folder=hidden)
+        Asset.objects.create(name="Secret", folder=hidden)
+
+        names = ["Secret", "Missing", str(secret.id)]
+        results = self._import_references(analyst_client, target, names)
+        for sheet, label in (
+            ("contractors", "entity"),
+            ("transfers", "entity"),
+            ("personal_data", "asset"),
+        ):
+            assert [e["error"] for e in results[sheet]["errors"]] == [
+                f"Unknown {label} '{name}'" for name in names
+            ], sheet
+
+    def test_references_ignore_hidden_namesakes_and_prefer_the_nearest(
+        self, analyst_client, domains
+    ):
+        source, target, hidden = domains
+        entities, assets = {}, {}
+        for folder in (hidden, source, target):
+            entities[folder] = Entity.objects.create(name="ACME", folder=folder)
+            assets[folder] = Asset.objects.create(name="ACME", folder=folder)
+        # Neither domain is above the target: no reason to pick one
+        subdomain = Folder.objects.create(
+            name="Source child",
+            parent_folder=source,
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        for folder in (source, subdomain):
+            Entity.objects.create(name="Twin", folder=folder)
+            Asset.objects.create(name="Twin", folder=folder)
+
+        by_id = str(entities[source].id)
+        results = self._import_references(
+            analyst_client, target, ["acme", "Twin", by_id]
+        )
+        processing = Processing.objects.get(ref_id="PRC-L")
+        expected = {entities[target], entities[source]}
+        assert {c.entity for c in processing.contractors_involved.all()} == expected
+        assert {t.entity for t in processing.data_transfers.all()} == expected
+        assert list(processing.personal_data.get().assets.all()) == [assets[target]]
+        assert "Several objects match entity 'Twin'" in [
+            e["error"] for e in results["contractors"]["errors"]
+        ]
+        assert "Several objects match asset 'Twin'" in [
+            e["error"] for e in results["personal_data"]["errors"]
+        ]
+
+    def test_reimport_keeps_the_entity_and_asset_already_linked(
+        self, analyst_client, domains
+    ):
+        source, target, _ = domains
+        entity = Entity.objects.create(name="ACME", folder=source)
+        asset = Asset.objects.create(name="ACME", folder=source)
+        self._import_references(analyst_client, target, ["ACME"])
+        Entity.objects.create(name="ACME", folder=target)
+        Asset.objects.create(name="ACME", folder=target)
+
+        results = self._import_references(analyst_client, target, ["ACME"], "update")
+        assert results["contractors"]["updated"] == 1
+        assert results["transfers"]["updated"] == 1
+        processing = Processing.objects.get(ref_id="PRC-L")
+        assert processing.contractors_involved.get().entity == entity
+        assert processing.data_transfers.get().entity == entity
+        assert list(processing.personal_data.get().assets.all()) == [asset]
+
+    def test_flat_controllers_column_only_sees_viewable_entities(
+        self, analyst_client, domains
+    ):
+        source, target, hidden = domains
+        for folder in (hidden, source):
+            Entity.objects.create(name="Client A, Inc.", folder=folder)
+        near = Entity.objects.create(name="Client A, Inc.", folder=target)
+        other = Entity.objects.create(name="Client B", folder=source)
+        Entity.objects.create(name="Secret", folder=hidden)
+
+        def load(ref_id, controllers):
+            workbook = make_excel_file(
+                {
+                    "Sheet1": [
+                        {
+                            "name": ref_id,
+                            "ref_id": ref_id,
+                            "role": "Data Processor",
+                            "controllers": controllers,
+                        }
+                    ]
+                }
+            )
+            resp = _post(
+                analyst_client, workbook.read(), "a.xlsx", "Processing", target.id
+            )
+            return resp.json()["results"]
+
+        assert load("OK", "Client A, Inc.\nClient B")["created"] == 1
+        linked = Processing.objects.get(ref_id="OK").controllers.all()
+        assert set(linked) == {near, other}
+        for name in ("Secret", "Missing"):
+            assert load("KO", name)["errors"][0]["error"] == (
+                f"Unknown controllers: {name}"
+            )
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Field-contract tests — prove each supported field round-trips correctly

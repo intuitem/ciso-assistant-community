@@ -764,11 +764,12 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 
 #### Special considerations
 
-* The **Controllers** and **Security measures** sheets link objects that already exist and that you can view; they never create one or remove a link. When several objects share the name, the one in the processing's domain is used, then the one in the closest parent domain. A name that matches nothing, or several objects equally, is listed in the import report, and the rest of the workbook is still imported.
+* The **Controllers** and **Security measures** sheets link objects that already exist and that you can view; they never create one or remove a link. A name that cannot be matched is listed in the import report, and the rest of the workbook is still imported.
 * Sub-objects are attached to the processing described on the **Processing** sheet. A `processing` column (name, ref\_id or UUID) on a sub-object row overrides this when present.
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.
-* Referenced records (entities, assets, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
+* Referenced records (entities, assets, applied controls, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
+* Entities, assets and applied controls are matched among those you can view. When several share the name, the one in the processing's domain is used, then the one in the closest parent domain; if several still match equally, the reference is unresolved.
 * Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record.
 
 
