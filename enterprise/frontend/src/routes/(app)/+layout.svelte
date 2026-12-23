@@ -54,7 +54,7 @@
 
 	let sidebarOpen = $state(true);
 
-	let classesSidebarOpen = $derived((open: boolean) => (open ? 'ml-64' : 'ml-7'));
+	let classesSidebarOpen = $derived((open: boolean) => (open ? 'md:ml-64' : 'md:ml-7'));
 
 	// Apply the theme persisted in the user's server-side preferences (ui.theme).
 	// Falls back to localStorage / system preference when no server value is set.
@@ -227,6 +227,14 @@
 			{/if}
 			<AppBar class="border-b border-surface-200-800 bg-surface-50-950 w-auto">
 				<div class="flex flex-wrap items-start justify-between gap-2 px-4">
+					<!-- Mobile hamburger menu -->
+					<button
+						aria-label={m.toggleSidebar()}
+						onclick={() => (sidebarOpen = !sidebarOpen)}
+						class="md:hidden mr-1 mt-1 p-1.5 rounded-lg text-surface-600-400 hover:bg-surface-200-800 transition-colors cursor-pointer"
+					>
+						<i class="fa-solid fa-bars text-lg"></i>
+					</button>
 					<div class="flex-1 min-w-48">
 						<div
 							class="text-2xl font-bold pb-1 bg-linear-to-r from-pink-500 to-violet-600 bg-clip-text text-transparent break-words"
