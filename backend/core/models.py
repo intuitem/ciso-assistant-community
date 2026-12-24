@@ -7596,6 +7596,8 @@ class Commitment(AbstractBaseModel, FolderMixin):
 
     # A cycle is over once it reaches one of these: reopening starts a new row.
     CLOSING_STATES = (State.COMMITTED, State.DECLINED, State.FULFILLED)
+    # Stored as a note, but a message key: the front end and the reports translate it.
+    REOPENED_ON_IMPORT = "reopenedOnImport"
 
     content_type = models.ForeignKey(
         "contenttypes.ContentType", on_delete=models.CASCADE

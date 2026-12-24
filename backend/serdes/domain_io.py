@@ -2182,7 +2182,7 @@ def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:
                 {
                     "state": Commitment.State.IN_NEGOTIATION,
                     "committed_eta": entry.get("committed_eta"),
-                    "notes": "Reopened on import: the accountable actor was not found.",
+                    "notes": Commitment.REOPENED_ON_IMPORT,
                     "is_current": True,
                 }
             )

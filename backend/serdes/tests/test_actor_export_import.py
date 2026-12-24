@@ -344,6 +344,12 @@ def test_promise_without_its_accountable_actor_is_reopened(domain, admin_user):
     ]
     assert cycles[0].created_at == promise.created_at
     assert imported.commitment_state == "in_negotiation"
+    # A message key, translated where it is shown.
+    from core.generators import _note_text
+
+    assert cycles[1].notes == Commitment.REOPENED_ON_IMPORT
+    assert _note_text(cycles[1].notes, "fr").startswith("Rouvert à l'import")
+    assert _note_text("Auditor delayed", "fr") == "Auditor delayed"
 
 
 @pytest.mark.django_db
