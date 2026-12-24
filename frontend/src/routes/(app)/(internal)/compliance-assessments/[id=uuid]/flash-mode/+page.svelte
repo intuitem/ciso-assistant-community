@@ -297,9 +297,12 @@
 		const target = event.target as HTMLElement | null;
 		const tag = target?.tagName?.toLowerCase();
 		const isEditable = target?.isContentEditable;
+		// Letters mean nothing to a radio button.
+		const isRadio = (target as HTMLInputElement | null)?.type === 'radio';
 		if (
 			(tag === 'input' || tag === 'textarea' || tag === 'select' || isEditable) &&
-			target?.id !== 'jumpInput'
+			target?.id !== 'jumpInput' &&
+			!isRadio
 		) {
 			return;
 		}
@@ -501,6 +504,7 @@
 									colorMap={complianceResultTailwindColorMap}
 									disabled={isReadOnly}
 									field="result"
+									ariaLabel={m.result()}
 									onChange={(newValue) => {
 										const newResult = result === newValue ? 'not_assessed' : newValue;
 										updateResult(newResult);

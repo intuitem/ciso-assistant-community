@@ -1265,7 +1265,10 @@
 			return;
 		}
 		if (event.metaKey || event.ctrlKey) return;
-		if (document.activeElement?.tagName !== 'BODY') return;
+		const focused = document.activeElement;
+		// Arrow keys choose within a radio group; letters mean nothing to it.
+		const isRadio = (focused as HTMLInputElement | null)?.type === 'radio';
+		if (focused?.tagName !== 'BODY' && !(isRadio && !event.key.startsWith('Arrow'))) return;
 		if (event.key === 'ArrowRight' || event.key === 'n') {
 			event.preventDefault();
 			step(1);
@@ -2036,6 +2039,7 @@
 													key="id"
 													labelKey="label"
 													field="status"
+													ariaLabel={m.status()}
 													disabled={!canEditStatus}
 													initialValue={requirementAssessment.status ?? 'to_do'}
 													onChange={(newValue) => {
@@ -2071,6 +2075,7 @@
 														key="id"
 														labelKey="label"
 														field="result"
+														ariaLabel={m.result()}
 														colorMap={complianceResultTailwindColorMap}
 														disabled={!canEditResult}
 														initialValue={requirementAssessment.result}
@@ -2109,6 +2114,7 @@
 													key="id"
 													labelKey="label"
 													field="extended_result"
+													ariaLabel={m.extendedResult()}
 													disabled={!canEditExtendedResult}
 													initialValue={requirementAssessment.extended_result ?? null}
 													onChange={(newValue) => {
