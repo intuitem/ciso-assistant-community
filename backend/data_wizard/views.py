@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from contextlib import suppress
+from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -881,6 +882,19 @@ class AssigneeNames(ViewableNames):
                 .values_list("actor__id", "name", "folder_id")
             ):
                 yield pk, name, folder_id, ""
+
+    def including(self, actors: Iterable[Actor]) -> "AssigneeNames":
+        """These names and those of *actors*, already assigned: an export shows every
+        team, so a file can name one the user cannot view."""
+        names = copy(self)
+        names._index = dict(self._index)
+        for actor in actors:
+            if actor.pk not in self.ids:
+                name = str(actor).strip()
+                entry = (actor.pk, name, actor.specific.folder_id, "")
+                key = name.casefold()
+                names._index[key] = [*names._index.get(key, []), entry]
+        return names
 
 
 def _keep_unseen_links(data: dict, instance, viewable: ViewableFilter, *fields) -> dict:
@@ -4160,12 +4174,12 @@ class ProcessingRecordConsumer(RecordConsumer):
         # Resolve M2M: assigned_to (by user email, team name or entity name → Actor)
         warnings = []
         if assignees:
-            linked = set(
-                existing.assigned_to.values_list("id", flat=True) if existing else ()
+            assigned = list(existing.assigned_to.all()) if existing else []
+            linked = {actor.pk for actor in assigned}
+            names = self.assignee_names.including(
+                filter(self._viewable.allows, assigned)
             )
-            actors, problems = self.assignee_names.match_all(
-                self.assignee_names.split(assignees), domain, linked
-            )
+            actors, problems = names.match_all(names.split(assignees), domain, linked)
             if problems:
                 # Any of the current assignees may be the one meant: keep them all
                 actors |= linked

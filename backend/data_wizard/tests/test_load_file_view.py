@@ -1771,6 +1771,41 @@ class TestProcessingWorkbookLinks:
         assert "Nobody" in str(results["warnings"])
         assert set(processing.assigned_to.all()) == actors
 
+    def test_assigned_teams_match_even_when_not_viewable(self, analyst_client, domains):
+        from core.models import Actor, Team
+
+        _, target, hidden = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        secret, other = (
+            Actor.objects.get(team=Team.objects.create(name=name, folder=hidden))
+            for name in ("Hidden team", "Other hidden team")
+        )
+        bob = Actor.objects.get(team=Team.objects.create(name="Bob", folder=target))
+        unseen = Actor.objects.get(
+            entity=Entity.objects.create(name="Secret entity", folder=hidden)
+        )
+        processing.assigned_to.set([secret, bob, unseen])
+
+        def reimport(cell=None):
+            def edit(workbook):
+                sheet = workbook["Processing"]
+                column = [c.value for c in sheet[1]].index("assigned_to") + 1
+                assert set(sheet.cell(2, column).value.split("\n")) >= {"Hidden team"}
+                if cell:
+                    sheet.cell(2, column).value = cell
+
+            result = self._reimport(analyst_client, processing, edit)["processing"]
+            return str(result.get("warnings") or ""), set(processing.assigned_to.all())
+
+        assert reimport() == ("", {secret, bob, unseen})
+        assert reimport("Hidden team") == ("", {secret, unseen})
+        # Names the export does not show are neither linked nor confirmed
+        for name in ("Other hidden team", "Secret entity"):
+            warning, actors = reimport(f"Hidden team\n{name}")
+            assert name in warning
+            assert actors == {secret, unseen}
+        assert other not in processing.assigned_to.all()
+
     @pytest.mark.parametrize("sheet", ["Contractors", "Transfers"])
     def test_a_blank_entity_that_collides_does_not_stop_the_file(
         self, analyst_client, domains, sheet
