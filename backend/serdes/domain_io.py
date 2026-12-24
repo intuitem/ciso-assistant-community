@@ -85,6 +85,7 @@ from .utils import (
     build_dependency_graph,
     get_domain_export_objects,
     get_self_referencing_field,
+    restrict_export_to_viewable,
     import_export_serializer_class,
     sort_objects_by_self_reference,
     topological_sort,
@@ -112,7 +113,7 @@ def export_domain(
         user=user.username,
     )
 
-    objects = get_domain_export_objects(instance)
+    objects = restrict_export_to_viewable(get_domain_export_objects(instance), user)
 
     for model in objects.keys():
         if not RoleAssignment.is_access_allowed(
