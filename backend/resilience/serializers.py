@@ -4,7 +4,7 @@ from core.serializers import (
     BaseModelSerializer,
     AssessmentReadSerializer,
 )
-from core.serializer_fields import FieldsRelatedField
+from core.serializer_fields import FieldsRelatedField, HashSlugRelatedField
 from .models import (
     BusinessImpactAnalysis,
     EscalationThreshold,
@@ -48,6 +48,31 @@ class BusinessImpactAnalysisWriteSerializer(
     class Meta:
         model = BusinessImpactAnalysis
         fields = "__all__"
+
+
+class BusinessImpactAnalysisImportExportSerializer(BaseModelSerializer):
+    risk_matrix = serializers.SlugRelatedField(slug_field="urn", read_only=True)
+    folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    perimeter = HashSlugRelatedField(slug_field="pk", read_only=True)
+
+    class Meta:
+        model = BusinessImpactAnalysis
+        fields = [
+            "ref_id",
+            "name",
+            "version",
+            "description",
+            "folder",
+            "perimeter",
+            "eta",
+            "due_date",
+            "status",
+            "observation",
+            "risk_matrix",
+            "is_locked",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class AssetAssessmentReadSerializer(BaseModelSerializer):
@@ -111,6 +136,34 @@ class AssetAssessmentWriteSerializer(BaseModelSerializer):
         super().delete(instance)
 
 
+class AssetAssessmentImportExportSerializer(BaseModelSerializer):
+    folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    bia = HashSlugRelatedField(slug_field="pk", read_only=True)
+    asset = HashSlugRelatedField(slug_field="pk", read_only=True)
+    dependencies = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+    associated_controls = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
+    evidences = HashSlugRelatedField(slug_field="pk", read_only=True, many=True)
+
+    class Meta:
+        model = AssetAssessment
+        fields = [
+            "folder",
+            "bia",
+            "asset",
+            "dependencies",
+            "associated_controls",
+            "evidences",
+            "recovery_documented",
+            "recovery_tested",
+            "recovery_targets_met",
+            "observation",
+            "created_at",
+            "updated_at",
+        ]
+
+
 class EscalationThresholdReadSerializer(BaseModelSerializer):
     asset_assessment = FieldsRelatedField()
     folder = FieldsRelatedField()
@@ -156,6 +209,29 @@ class EscalationThresholdWriteSerializer(BaseModelSerializer):
         validated_data["folder"] = bia.folder
 
         return super().create(validated_data)
+
+
+class EscalationThresholdImportExportSerializer(BaseModelSerializer):
+    folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    asset_assessment = HashSlugRelatedField(slug_field="pk", read_only=True)
+    qualifications = serializers.SlugRelatedField(
+        slug_field="name", read_only=True, many=True
+    )
+
+    class Meta:
+        model = EscalationThreshold
+        fields = [
+            "folder",
+            "asset_assessment",
+            "point_in_time",
+            "quali_impact",
+            "qualifications",
+            "quanti_impact",
+            "quanti_impact_unit",
+            "justification",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class DoraIncidentReportReadSerializer(BaseModelSerializer):

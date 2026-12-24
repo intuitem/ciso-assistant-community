@@ -70,6 +70,7 @@ from ebios_rm.models import (
     StrategicScenario,
 )
 from iam.models import Folder, RoleAssignment, User
+from resilience.models import AssetAssessment, BusinessImpactAnalysis
 from sec_intel.models import CWE, SecurityAdvisory, Tactic, Technique, TTPCatalog
 from tprm.models import (
     Contract,
@@ -984,6 +985,34 @@ def process_model_relationships(
                 else None
             )
 
+        case "businessimpactanalysis":
+            _fields["perimeter"] = Perimeter.objects.filter(
+                id=link_dump_database_ids.get(_fields["perimeter"])
+            ).first()
+            _fields["risk_matrix"] = RiskMatrix.objects.get(
+                urn=_fields.get("risk_matrix")
+            )
+
+        case "assetassessment":
+            _fields["bia"] = BusinessImpactAnalysis.objects.get(
+                id=link_dump_database_ids.get(_fields["bia"])
+            )
+            _fields["asset"] = Asset.objects.get(
+                id=link_dump_database_ids.get(_fields["asset"])
+            )
+            for field in ("dependencies", "associated_controls", "evidences"):
+                many_to_many_map_ids[f"{field}_ids"] = get_mapped_ids(
+                    _fields.pop(field, []), link_dump_database_ids
+                )
+
+        case "escalationthreshold":
+            _fields["asset_assessment"] = AssetAssessment.objects.get(
+                id=link_dump_database_ids.get(_fields["asset_assessment"])
+            )
+            many_to_many_map_ids["qualifications"] = import_terminologies(
+                _fields.pop("qualifications", []), Terminology.FieldPath.QUALIFICATIONS
+            )
+
         case "complianceassessment":
             _fields["perimeter"] = Perimeter.objects.filter(
                 id=link_dump_database_ids.get(_fields["perimeter"])
@@ -1542,6 +1571,19 @@ def set_many_to_many_relations(
                     getattr(obj, model_class[1]).set(
                         model_class[0].objects.filter(id__in=ids)
                     )
+
+        case "assetassessment":
+            for key, mcls, attr in (
+                ("dependencies_ids", Asset, "dependencies"),
+                ("associated_controls_ids", AppliedControl, "associated_controls"),
+                ("evidences_ids", Evidence, "evidences"),
+            ):
+                if ids := many_to_many_map_ids.get(key):
+                    getattr(obj, attr).set(mcls.objects.filter(id__in=ids))
+
+        case "escalationthreshold":
+            if qualifications := many_to_many_map_ids.get("qualifications"):
+                obj.qualifications.set(qualifications)
 
         case "ebiosrmstudy":
             if asset_ids := many_to_many_map_ids.get("asset_ids"):
