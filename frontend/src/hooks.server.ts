@@ -154,6 +154,7 @@ function logoutUser(event: RequestEvent) {
 	if (allauthSessionToken) {
 		event.cookies.delete('allauth_session_token', { path: '/' });
 	}
+	event.cookies.delete('ciso-theme-pending', { path: '/' });
 	redirect(302, `/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`);
 }
 
