@@ -313,7 +313,7 @@
 	"eventsHistory": "Events history",
 	"viewHistory": "View history",
 	"linkedModels": "Associated objects",
-	"notes": "notes",
+	"notes": "Notes",
 	"complianceAssessments": "Audits",
 	"complianceAssessment": "Audit",
 	"evidences": "Evidences",
@@ -4766,7 +4766,7 @@
 	"metricDefinitions": "Metric definitions",
 	"addMetricDefinition": "Add metric definition",
 	"metricInstance": "Metric Instance",
-	"metricInstances": "Metrics Instances",
+	"metricInstances": "Metric instances",
 	"addMetricInstance": "Add a metric instance",
 	"customMetricSample": "Custom metric sample",
 	"customMetricSamples": "Custom metric samples",
@@ -9208,5 +9208,13 @@
 	"recorded": "Recorded",
 	"recordedLate": "Recorded late",
 	"outsideUsualRange": "Outside this metric's usual range, {low} to {high}.",
-	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation."
+	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation.",
+	"targetType": "Object type",
+	"isBreached": "Breached",
+	"committedEta": "Committed date",
+	"committedAt": "Commitment taken at",
+	"isCurrent": "Current",
+	"isDerived": "Calculated",
+	"inputs": "Inputs",
+	"assetRefId": "Asset ID"
 }

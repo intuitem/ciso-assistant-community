@@ -5121,7 +5121,7 @@
 	"deleted": "Supprimé",
 	"events": "Événements",
 	"noResourceMatchQuery": "Aucune ressource correspondant à votre requête n'a été trouvée.",
-	"notes": "notes",
+	"notes": "Notes",
 	"parentAssessmentLocked": "L'évaluation parente est verrouillée",
 	"payloadFormat": "Format de payload",
 	"payloadFormatHelpText": "Sélectionnez le format de payload du webhook.",
@@ -9226,5 +9226,13 @@
 	"recorded": "Saisie",
 	"recordedLate": "Saisie en retard",
 	"outsideUsualRange": "Hors de la plage habituelle de cette métrique, {low} à {high}.",
-	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation."
+	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation.",
+	"targetType": "Type d'objet",
+	"isBreached": "Non tenue",
+	"committedEta": "Date engagée",
+	"committedAt": "Engagement pris le",
+	"isCurrent": "Actuel",
+	"isDerived": "Calculée",
+	"inputs": "Entrées",
+	"assetRefId": "ID de l'actif"
 }
