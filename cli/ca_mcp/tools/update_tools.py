@@ -2010,7 +2010,8 @@ async def update_findings_assessment(
             )
             # The perimeter's folder can win over the one asked for.
             folder = binder.get("folder")
-            if "folder" in payload and folder and str(folder) != payload["folder"]:
+            asked = payload.get("folder")
+            if asked and folder and str(folder).lower() != asked.lower():
                 result += (
                     "\nWarning: it was not moved to the folder asked for, because of "
                     f"its perimeter. It is in folder {folder}."

@@ -285,7 +285,9 @@ class TestUpdateFindingsAssessment:
             "due_date": None,
         }
 
-    @pytest.mark.parametrize("saved, warns", [(UUID_F, False), (UUID_B, True)])
+    @pytest.mark.parametrize(
+        "saved, warns", [(UUID_F, False), (UUID_F.upper(), False), (UUID_B, True)]
+    )
     def test_warns_when_the_folder_asked_for_is_not_used(self, saved, warns):
         binder = {"id": UUID_A, "name": "Q4", "folder": saved}
         result, _ = self._run(response=_response(200, binder), folder_id="Global")
