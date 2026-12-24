@@ -9,7 +9,6 @@ import structlog
 import re
 from abc import ABC, abstractmethod
 from collections import Counter, defaultdict
-from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -1210,6 +1209,9 @@ class RecordConsumer[Context = None](ABC):
         self.target_id = base_context.target_id
         self.container_name = base_context.container_name
         self.side_effects: dict[str, list[str]] = {}
+        # The object each row stands for, by row index; a failed row has none
+        self.row_ids: dict[int, UUID] = {}
+        self._last_saved_id: Optional[UUID] = None
 
     def __init_subclass__(cls):
         provided_class = getattr(cls, "SERIALIZER_CLASS", None)
@@ -1339,7 +1341,7 @@ class RecordConsumer[Context = None](ABC):
                 self.request.user, model_class, pk
             )
 
-        for record in records:
+        for index, record in enumerate(records):
             record_data, error = self.prepare_create(record, context)
             if error is not None:
                 if error.is_warning:
@@ -1394,6 +1396,7 @@ class RecordConsumer[Context = None](ABC):
             if existing:
                 match self.on_conflict:
                     case ConflictMode.SKIP:
+                        self.row_ids[index] = existing.pk
                         results.add_skipped()
                         continue
                     case ConflictMode.STOP:
@@ -1410,6 +1413,7 @@ class RecordConsumer[Context = None](ABC):
                         if error:
                             results.add_error(Error(record=record, error=error))
                         else:
+                            self.row_ids[index] = existing.pk
                             results.add_updated()
                         continue
 
@@ -1420,6 +1424,7 @@ class RecordConsumer[Context = None](ABC):
                     results.stopped = True
                     break
             else:
+                self.row_ids[index] = self._last_saved_id
                 results.add_created()
 
         for key, names in self.side_effects.items():
@@ -1462,6 +1467,7 @@ class RecordConsumer[Context = None](ABC):
                     return readable_error(serializer.errors)
                 saved = serializer.save()
                 self.after_write(saved, created=instance is None)
+                self._last_saved_id = saved.pk
             except Exception as e:
                 transaction.set_rollback(True)
                 return readable_error(e)
@@ -3896,6 +3902,14 @@ class ElementaryActionRecordConsumer(RecordConsumer):
         return data, None
 
 
+def _unescape_records(records: list[dict]) -> list[dict]:
+    """The rows without the quote an export puts before a text like "=A1"."""
+    return [
+        {key: unescape_excel_formula(value) for key, value in record.items()}
+        for record in records
+    ]
+
+
 class ProcessingRecordConsumer(RecordConsumer):
     """
     Consumer for importing Processing (privacy) records.
@@ -3923,6 +3937,9 @@ class ProcessingRecordConsumer(RecordConsumer):
     _ROLE_BY_DISPLAY: ClassVar[Mapping[str, str]] = MappingProxyType(
         {v.lower(): k for k, v in Processing.ROLE_CHOICES}
     )
+
+    def process_records(self, records: list[dict]) -> Result:
+        return super().process_records(_unescape_records(records))
 
     def _build_update_data(self, record: dict, record_data: dict) -> dict:
         update_data = super()._build_update_data(record, record_data)
@@ -4082,6 +4099,9 @@ class ProcessingChildConsumerMixin:
 
     def create_context(self):
         return None, None
+
+    def process_records(self, records: list[dict]) -> Result:
+        return super().process_records(_unescape_records(records))
 
     _parse_bool = staticmethod(_bool_cell_or_false)
 
@@ -4520,11 +4540,6 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
     ) -> tuple[dict, Optional[Error]]:
         raise NotImplementedError("Rows are linked together by process_records")
 
-    @cached_property
-    def _names(self) -> ViewableNames:
-        model = Processing._meta.get_field(self.LINK_FIELD).related_model
-        return ViewableNames(self.request.user, model)
-
     def _resolve_link(
         self, record: dict, folder_id: UUID, linked: set[UUID], claimed: set[UUID]
     ) -> tuple[Optional[UUID], Optional[str]]:
@@ -4583,6 +4598,9 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
                 results.add_error(Error(record=record, error=refusal))
             return
 
+        # Read again for each processing: the links added skip the serializer's check
+        model = Processing._meta.get_field(self.LINK_FIELD).related_model
+        self._names = ViewableNames(self.request.user, model)
         linked = set(getattr(processing, self.LINK_FIELD).values_list("id", flat=True))
         claimed: set[UUID] = set()
         new_links: dict[UUID, dict] = {}
@@ -6677,19 +6695,11 @@ class LoadFileView(APIView):
             )
             parent_records = parent_df.to_dict(orient="records")
 
+            parent_consumer = ProcessingRecordConsumer(base_context)
             overall_results = {
-                "processing": (
-                    ProcessingRecordConsumer(base_context)
-                    .process_records(parent_records)
-                    .to_dict()
-                )
+                "processing": parent_consumer.process_records(parent_records).to_dict()
             }
-            # A failed row may name an existing processing: in stop mode its sheets
-            # must not be written there.
-            if overall_results["processing"].get("stopped") or (
-                on_conflict == ConflictMode.STOP
-                and overall_results["processing"].get("failed")
-            ):
+            if overall_results["processing"].get("stopped"):
                 return overall_results
 
             if len(parent_records) > 1:
@@ -6698,28 +6708,9 @@ class LoadFileView(APIView):
                     "sub-object sheets are attached to the first row"
                 )
 
-            processing = None
-            if parent_records:
-                hint = parent_records[0]
-                domain_name = str(hint.get("domain") or "").lower()
-                scope_folder = folders_map.get(domain_name, folder_id)
-                viewable_processings = RoleAssignment.get_viewable_object_ids(
-                    request.user, Processing
-                )
-
-                queryset = Processing.objects.filter(id__in=viewable_processings)
-                if hint.get("internal_id"):
-                    # Identifies the row above; a malformed id failed there
-                    with suppress(ValidationError, ValueError):
-                        processing = queryset.filter(pk=hint["internal_id"]).first()
-                if scope_folder:
-                    queryset = queryset.filter(folder_id=scope_folder)
-                if processing is None and hint.get("ref_id"):
-                    processing = queryset.filter(ref_id=hint["ref_id"]).first()
-                if processing is None and hint.get("name"):
-                    processing = queryset.filter(name__iexact=str(hint["name"])).first()
-
-            if processing is None:
+            # Not looked up again: another processing may share its name or reference
+            processing_id = parent_consumer.row_ids.get(0)
+            if processing_id is None:
                 overall_results["error"] = (
                     "Could not resolve the processing record; sub-object sheets were not imported"
                 )
@@ -6741,7 +6732,7 @@ class LoadFileView(APIView):
                     if not record.get("processing") and not record.get(
                         "processing_name"
                     ):
-                        record["processing"] = str(processing.id)
+                        record["processing"] = str(processing_id)
 
                 child_result = (
                     consumer_class(base_context)

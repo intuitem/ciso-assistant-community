@@ -1523,6 +1523,156 @@ class TestProcessingWorkbookLinks:
         assert update("Support") == (0, 1, "Backup", "before")
         assert update("Backup") == (1, 0, "Backup", "after")
 
+    def test_update_keeps_names_that_look_like_formulas(self, analyst_client, domains):
+        from privacy.models import DataContractor
+
+        _, target, hidden = domains
+        processing = Processing.objects.create(name="=Hosting", folder=target)
+        purpose = processing.purposes.create(
+            name="+Billing", legal_basis="privacy_consent"
+        )
+        contractor = DataContractor.objects.create(
+            processing=processing,
+            name="=Backup",
+            entity=Entity.objects.create(name="Secret", folder=hidden),
+            relationship_type="privacy_data_processor",
+            country="FR",
+        )
+        results = self._reimport(analyst_client, processing)
+        for sheet in ("processing", "purposes", "contractors"):
+            assert (results[sheet]["updated"], results[sheet]["errors"]) == (1, [])
+        for row, name in (
+            (processing, "=Hosting"),
+            (purpose, "+Billing"),
+            (contractor, "=Backup"),
+        ):
+            row.refresh_from_db()
+            assert row.name == name
+
+    def test_a_row_without_entity_is_never_written_over_beside_a_namesake(
+        self, analyst_client, domains
+    ):
+        """The exporter could not see ACME, this user can: the blank row of ACME and
+        the one that has no entity look the same."""
+        from privacy.models import DataContractor
+
+        target = domains[1]
+        processing = Processing.objects.create(
+            name="Hosting", ref_id="PRC-L", folder=target
+        )
+        row = {
+            "name": "Backup",
+            "relationship_type": "privacy_data_processor",
+            "country": "FR",
+        }
+        acme = Entity.objects.create(name="ACME", folder=target)
+        for description, entity in (("none", None), ("acme", acme)):
+            DataContractor.objects.create(
+                processing=processing, description=description, entity=entity, **row
+            )
+        workbook = make_excel_file(
+            {
+                "Processing": [{"name": "Hosting", "ref_id": "PRC-L"}],
+                "Contractors": [
+                    {**row, "entity": "", "description": text}
+                    for text in ("acme edited", "none edited")
+                ],
+            }
+        )
+        resp = _post(
+            analyst_client,
+            workbook.read(),
+            "a.xlsx",
+            "Processing",
+            target.id,
+            HTTP_X_ON_CONFLICT="update",
+        )
+        result = resp.json()["results"]["contractors"]
+        assert (result["updated"], result["failed"]) == (0, 2)
+        rows = processing.contractors_involved.values_list("description", flat=True)
+        assert set(rows) == {"none", "acme"}
+
+    @pytest.mark.parametrize("mode", ["stop", "skip", "update"])
+    def test_sheets_are_not_imported_when_the_processing_row_fails(
+        self, analyst_client, domains, mode
+    ):
+        target = domains[1]
+        existing = Processing.objects.create(
+            name="Hosting", ref_id="PRC-L", folder=target, role="privacy_data_processor"
+        )
+        AppliedControl.objects.create(name="Known", folder=target)
+        results = self._import(
+            analyst_client,
+            target,
+            mode,
+            processing={"internal_id": "not-an-id"},
+            measures=["Known"],
+        )
+        assert results["processing"]["failed"] == 1
+        assert not existing.purposes.exists()
+        assert not existing.associated_controls.exists()
+
+    def test_links_need_view_at_the_time_they_are_added(
+        self, analyst_client, domains, monkeypatch
+    ):
+        from data_wizard.views import ProcessingSecurityMeasureLinkConsumer as Consumer
+
+        _, target, hidden = domains
+        control = AppliedControl.objects.create(name="Known", folder=target)
+        first, second = (
+            Processing.objects.create(name=name, folder=target) for name in "AB"
+        )
+        link_rows = Consumer._link_rows
+
+        def link_then_hide(self, *args):
+            link_rows(self, *args)
+            AppliedControl.objects.filter(pk=control.pk).update(folder=hidden)
+
+        monkeypatch.setattr(Consumer, "_link_rows", link_then_hide)
+        workbook = {
+            "Processing": [{"name": "A"}],
+            "Security measures": [
+                {"name": "Known", "processing": str(processing.id)}
+                for processing in (first, second)
+            ],
+        }
+        resp = _post(
+            analyst_client,
+            make_excel_file(workbook).read(),
+            "a.xlsx",
+            "Processing",
+            target.id,
+            HTTP_X_ON_CONFLICT="skip",
+        )
+        result = resp.json()["results"]["security_measures"]
+        assert (result["created"], result["failed"]) == (1, 1)
+        assert first.associated_controls.exists()
+        assert not second.associated_controls.exists()
+
+    def test_sheets_go_to_the_processing_the_row_wrote(
+        self, analyst_client, domains, monkeypatch
+    ):
+        """It is replaced under the same reference before its sheets are read."""
+        from data_wizard.views import ProcessingRecordConsumer
+
+        target = domains[1]
+        AppliedControl.objects.create(name="Known", folder=target)
+        process = ProcessingRecordConsumer.process_records
+
+        def process_then_replace(self, records):
+            result = process(self, records)
+            Processing.objects.get(ref_id="PRC-L").delete()
+            Processing.objects.create(name="Hosting", ref_id="PRC-L", folder=target)
+            return result
+
+        monkeypatch.setattr(
+            ProcessingRecordConsumer, "process_records", process_then_replace
+        )
+        self._import(analyst_client, target, measures=["Known"])
+        successor = Processing.objects.get(ref_id="PRC-L")
+        assert not successor.associated_controls.exists()
+        assert not successor.purposes.exists()
+
     def test_sheets_follow_the_internal_id_of_the_processing(
         self, analyst_client, domains
     ):
