@@ -3,6 +3,8 @@
 import EvidenceFileName from '#lib/components/ModelTable/field/EvidenceFileName.svelte';
 import NotificationTitle from '#lib/components/ModelTable/field/NotificationTitle.svelte';
 import CommitmentTarget from '#lib/components/ModelTable/field/CommitmentTarget.svelte';
+import CollectionStanding from '#lib/components/ModelTable/field/CollectionStanding.svelte';
+import CollectionSummary from '#lib/components/ModelTable/field/CollectionSummary.svelte';
 import ScheduleDisplay from '#lib/components/ModelTable/field/ScheduleDisplay.svelte';
 import LanguageDisplay from '#lib/components/ModelTable/field/LanguageDisplay.svelte';
 import FrameworkName from '#lib/components/ModelTable/field/FrameworkName.svelte';
@@ -4466,6 +4468,12 @@ const FIELD_COMPONENT_MAP = {
 	},
 	commitments: {
 		target: CommitmentTarget
+	},
+	'metric-definitions': {
+		collection: CollectionSummary
+	},
+	'metric-instances': {
+		collection: CollectionStanding
 	},
 	'task-templates': {
 		schedule: ScheduleDisplay
