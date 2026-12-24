@@ -463,11 +463,16 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
 
     campaigns = Campaign.objects.filter(folder__in=folders).distinct()
     perimeters = Perimeter.objects.filter(folder__in=folders).distinct()
-    # Campaign.perimeters is unrestricted, so a campaign can target another
-    # domain. Export those rows so its M2M resolves, but never scope the
-    # assessments below on them or the dump swallows that domain's data.
+    business_impact_analyses = BusinessImpactAnalysis.objects.filter(
+        Q(perimeter__in=perimeters) | Q(folder__in=folders)
+    ).distinct()
+    # A campaign or a BIA can target another domain's perimeter. Export those
+    # rows so the links resolve, but never scope the assessments on them or the
+    # dump swallows that domain's data.
     exported_perimeters = Perimeter.objects.filter(
-        Q(folder__in=folders) | Q(campaigns__in=campaigns)
+        Q(folder__in=folders)
+        | Q(campaigns__in=campaigns)
+        | Q(pk__in=business_impact_analyses.values("perimeter"))
     ).distinct()
 
     # Computed early: the audits these reference live in enclave sub-folders
@@ -501,9 +506,6 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         ebios_rm_study__in=ebios_rm_studies
     ).distinct()
 
-    business_impact_analyses = BusinessImpactAnalysis.objects.filter(
-        Q(perimeter__in=perimeters) | Q(folder__in=folders)
-    ).distinct()
     asset_assessments = AssetAssessment.objects.filter(
         bia__in=business_impact_analyses
     ).distinct()
