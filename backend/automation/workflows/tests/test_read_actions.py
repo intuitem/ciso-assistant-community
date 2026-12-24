@@ -1401,7 +1401,12 @@ class TestTermFields:
         )
         instance = start_instance(version)
         assert instance.status == WorkflowInstance.Status.COMPLETED
+        # Every type is a key, zeroes included, as for a choice column.
         assert read_output(instance)["by_document_type"] == {
             "policy": 2,
             "procedure": 1,
+            "charter": 0,
+            "record": 0,
+            "meeting_minutes": 0,
+            "other": 0,
         }

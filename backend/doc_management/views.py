@@ -57,13 +57,13 @@ from .models import (
 )
 
 
-def document_type_filter():
+def document_type_filter(field_name="document_type__name"):
     # Filters by term name, the value the API exposes for document_type.
     return df.ModelMultipleChoiceFilter(
         queryset=Terminology.objects.filter(
             field_path=Terminology.FieldPath.DOCUMENT_TYPE
         ),
-        field_name="document_type__name",
+        field_name=field_name,
         to_field_name="name",
     )
 
@@ -723,6 +723,21 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
         )
 
 
+class ManagedDocumentFilter(GenericFilterSet):
+    # Keeps its public name: the term's name behind it, as before the FK.
+    container__document_type = document_type_filter("container__document_type__name")
+
+    class Meta:
+        model = ManagedDocument
+        fields = [
+            "container",
+            "folder",
+            "locale",
+            "container__policies",
+            "container__document_type",
+        ]
+
+
 class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
     """
     API endpoint that allows managed documents to be viewed or edited.
@@ -730,13 +745,7 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
 
     model = ManagedDocument
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
-    filterset_fields = [
-        "container",
-        "folder",
-        "locale",
-        "container__policies",
-        "container__document_type__name",
-    ]
+    filterset_class = ManagedDocumentFilter
     serializers_module = "doc_management.serializers"
 
     @action(detail=False, methods=["get"])

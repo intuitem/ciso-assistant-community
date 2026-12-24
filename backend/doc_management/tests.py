@@ -219,6 +219,41 @@ class TestContainerGrouping:
         assert not s.is_valid()
         assert "field_path" in s.errors
 
+    def test_used_document_type_cannot_be_renamed(self):
+        from core.models import Terminology
+        from core.serializers import TerminologyWriteSerializer
+
+        term = Terminology.objects.create(
+            name="guideline",
+            field_path=Terminology.FieldPath.DOCUMENT_TYPE,
+            folder=Folder.get_root_folder(),
+        )
+
+        def rename(name):
+            s = TerminologyWriteSerializer(
+                instance=term, data={"name": name}, partial=True, context={}
+            )
+            return s.is_valid(), s.errors
+
+        assert rename("guide")[0]
+        DocumentContainer.objects.create(name="In use", document_type=term)
+        valid, errors = rename("guide")
+        assert not valid and "name" in errors
+        assert rename("guideline")[0]
+
+    def test_managed_documents_filter_by_document_type_name(self):
+        from django.http import QueryDict
+
+        from doc_management.views import ManagedDocumentFilter
+
+        charter = self._create(locale="en", name="C", document_type="charter")
+        self._create(locale="en", name="R", document_type="record")
+        qs = ManagedDocumentFilter(
+            QueryDict("container__document_type=charter"),
+            queryset=ManagedDocument.objects.all(),
+        ).qs
+        assert list(qs) == [charter]
+
     def test_container_without_type_defaults_to_policy(self):
         container = DocumentContainer.objects.create(name="No type")
         assert container.document_type.name == "policy"

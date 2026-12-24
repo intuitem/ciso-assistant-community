@@ -2385,7 +2385,7 @@ async def get_documents(
             params["folder"] = resolve_folder_id(folder)
             filters["folder"] = folder
         if document_type:
-            params["container__document_type__name"] = document_type
+            params["container__document_type"] = document_type
             filters["document_type"] = document_type
         if locale:
             params["locale"] = locale
