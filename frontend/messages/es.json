@@ -5147,5 +5147,6 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Incluir subdominios"
+	"domainDetailIncludeSubdomains": "Incluir subdominios",
+	"validated": "Validado"
 }

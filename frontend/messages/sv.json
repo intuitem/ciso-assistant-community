@@ -2360,5 +2360,9 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} av {total} domäner matchar",
-	"domainDetailIncludeSubdomains": "Inkludera underdomäner"
+	"domainDetailIncludeSubdomains": "Inkludera underdomäner",
+	"accepted": "Accepterad",
+	"approved": "Godkänd",
+	"change_requested": "Ändring begärd",
+	"validated": "Validerad"
 }

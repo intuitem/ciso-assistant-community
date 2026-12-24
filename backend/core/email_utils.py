@@ -1591,13 +1591,20 @@ def localize_regulatory_label(key: str, locale: Optional[str]) -> str:
 
 
 def _language_code(locale: Optional[str]) -> str:
-    """Normalize a locale such as ``de-DE`` to a supported language code."""
+    """Normalize a locale such as ``de-DE`` to a supported language code.
+
+    "Supported" means it keys ``_DAY_UNITS``, whose keys mirror the template
+    directories; anything else resolves to ``"en"``.
+    """
     language = (locale or "en").split("-")[0].lower()
     return language if language in _DAY_UNITS else "en"
 
 
 # Language codes whose Django date formats live under a different locale name.
 _DJANGO_DATE_LOCALE = {"zh": "zh-hans"}
+
+# Served by Django's "E" date specifier (genitive month) instead of "F".
+_GENITIVE_MONTH_LANGUAGES = frozenset({"cs", "pl", "uk", "hr", "lt", "el"})
 
 
 def localize_day_unit(days: int, locale: Optional[str]) -> str:
@@ -1721,7 +1728,9 @@ def format_email_date(value, locale: Optional[str], preference: str = "auto") ->
     language = _language_code(locale)
     with override(_DJANGO_DATE_LOCALE.get(language, language)):
         if preference == "long_dmy":
-            return django_date_format(value, "j F Y")
+            # "E" elsewhere would wrongly capitalize the month (e.g. fr, nb).
+            month = "E" if language in _GENITIVE_MONTH_LANGUAGES else "F"
+            return django_date_format(value, f"j {month} Y")
         if preference == "long_mdy":
             return django_date_format(value, "F j, Y")
         return django_date_format(value, "SHORT_DATE_FORMAT")
@@ -1868,9 +1877,8 @@ def markdown_to_html(text: str) -> str:
 _RTL_LANGUAGES = frozenset({"ar", "he", "fa", "ur"})
 
 
-def _is_rtl_locale(locale: Optional[str]) -> bool:
-    """Whether the locale's language is written right-to-left."""
-    language = (locale or "en").split("-")[0].lower()
+def _is_rtl_language(language: str) -> bool:
+    """Whether the given supported-language code is written right-to-left."""
     return language in _RTL_LANGUAGES
 
 
@@ -1937,7 +1945,9 @@ def render_email_template(
         body = Template(template_data["body"]).safe_substitute(full_context)
         html_body_raw = Template(template_data["body"]).safe_substitute(html_context)
         html_body = markdown_to_html(html_body_raw)
-        if _is_rtl_locale(locale):
+        # An RTL locale with no template (e.g. ur) renders in English, so key the
+        # direction off the resolved language rather than the requested locale.
+        if _is_rtl_language(_language_code(locale)):
             html_body = f'<div dir="rtl">{html_body}</div>'
 
         return {"subject": subject, "body": body, "html_body": html_body}

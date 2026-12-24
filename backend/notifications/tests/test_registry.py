@@ -17,6 +17,36 @@ from core.email_utils import TEMPLATE_BASE_PATH
 from notifications.registry import NOTIFICATION_REGISTRY
 
 LOCALES = ("en", "fr", "de", "nl", "hu")
+# Email templates and labels exist for every supported language, unlike the in-app
+# titles/settings, so the email parity checks cover all of them rather than LOCALES.
+EMAIL_LOCALES = (
+    "ar",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "fr",
+    "hr",
+    "hu",
+    "id",
+    "it",
+    "ko",
+    "lt",
+    "nb",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "sv",
+    "tr",
+    "uk",
+    "zh",
+)
 CATEGORIES = {"assignments", "approvals", "deadlines", "updates", "account"}
 MODES = {"condition", "event"}
 CHANNELS = {"in_app", "email"}
@@ -39,7 +69,7 @@ def test_email_template_is_present_exactly_when_email_is_a_channel(key, meta):
         assert meta["email_template"], f"{key} has an email channel but no template"
         # the settings switch disables email by type key, delivery checks the template
         assert meta["email_template"] == key, f"{key} -> {meta['email_template']}"
-        for locale in LOCALES:
+        for locale in EMAIL_LOCALES:
             path = Path(TEMPLATE_BASE_PATH) / locale / f"{meta['email_template']}.yaml"
             assert path.exists(), f"{key} -> missing {path}"
     else:

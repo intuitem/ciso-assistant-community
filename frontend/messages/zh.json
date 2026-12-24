@@ -294,7 +294,7 @@
 	"submitted": "已提交",
 	"rejected": "已拒绝",
 	"revoked": "已撤销",
-	"change_requested": "已请求变更",
+	"change_requested": "已要求变更",
 	"locale": "语言环境",
 	"defaultLocale": "默认语言环境",
 	"annotation": "注释",
@@ -4057,5 +4057,6 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} 个域中有 {count} 个匹配",
-	"domainDetailIncludeSubdomains": "包含子域"
+	"domainDetailIncludeSubdomains": "包含子域",
+	"validated": "已验证"
 }

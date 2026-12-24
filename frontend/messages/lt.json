@@ -4817,5 +4817,6 @@
 		}
 	],
 	"domainTreeMatchCount": "Atitinka {count} iš {total} sričių",
-	"domainDetailIncludeSubdomains": "Įtraukti posričius"
+	"domainDetailIncludeSubdomains": "Įtraukti posričius",
+	"validated": "Validuota"
 }

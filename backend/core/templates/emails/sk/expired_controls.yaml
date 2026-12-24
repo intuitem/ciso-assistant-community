@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Táto pripomienka sa zastaví, keď bude kontrola označená ako aktívna alebo keď aktualizujete predpokladaný termín.
-  Prihláste sa do portálu CISO Assistant a v sekcii „Moje zadania“ sa dostanete priamo k svojim kontrolám: [Prejsť do CISO Assistant](${ciso_assistant_url})
+  Prihláste sa do portálu CISO Assistant a v sekcii „Zadania“ sa dostanete priamo k svojim kontrolám: [Prejsť do CISO Assistant](${ciso_assistant_url})
 
   Ďakujeme.

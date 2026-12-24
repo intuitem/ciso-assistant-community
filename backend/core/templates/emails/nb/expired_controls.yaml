@@ -7,6 +7,6 @@ body: |
   ${control_list}
 
   Denne påminnelsen stopper når kontrollen er markert som aktiv eller du oppdaterer forventet ferdigstillelse.
-  Logg inn på CISO Assistant-portalen din og åpne «mine oppdrag» for å gå direkte til kontrollene dine: [Gå til CISO Assistant](${ciso_assistant_url})
+  Logg inn på CISO Assistant-portalen din og åpne «Tildelt meg» for å gå direkte til kontrollene dine: [Gå til CISO Assistant](${ciso_assistant_url})
 
   Takk.

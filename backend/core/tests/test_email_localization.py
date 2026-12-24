@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.email_utils import (
-    _is_rtl_locale,
+    _is_rtl_language,
     format_control_list,
     format_email_date,
     format_task_node_list,
@@ -39,18 +39,18 @@ def test_localize_day_unit(days, locale, expected):
 
 
 @pytest.mark.parametrize(
-    ("locale", "expected"),
+    ("language", "expected"),
     [
         ("ar", True),
-        ("ar-SA", True),
         ("he", True),
+        ("fa", True),
+        ("ur", True),
         ("en", False),
-        ("fr-FR", False),
-        (None, False),
+        ("fr", False),
     ],
 )
-def test_is_rtl_locale(locale, expected):
-    assert _is_rtl_locale(locale) is expected
+def test_is_rtl_language(language: str, expected: bool) -> None:
+    assert _is_rtl_language(language) is expected
 
 
 @pytest.mark.django_db
@@ -64,6 +64,17 @@ def test_render_wraps_html_body_in_rtl_div_for_rtl_locale():
     assert rendered_ar["html_body"].startswith('<div dir="rtl">')
     assert rendered_ar["html_body"].endswith("</div>")
     assert "dir=" not in rendered_en["html_body"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("locale", ["ur", "he", "fa"])
+def test_render_does_not_wrap_rtl_div_when_falling_back_to_english(locale: str) -> None:
+    # These RTL locales have no template, so the body is served in English and
+    # must not be flipped right-to-left.
+    rendered = render_email_template(
+        "expired_controls", {"control_count": "3"}, locale=locale
+    )
+    assert "dir=" not in rendered["html_body"]
 
 
 @pytest.mark.parametrize(
@@ -182,6 +193,36 @@ def test_task_list_localizes_dynamic_details(locale, expected_due, expected_stat
 )
 def test_email_date_honors_recipient_preference(preference, expected):
     assert format_email_date(date(2026, 9, 30), "de", preference) == expected
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("cs", "5 prosince 2026"),
+        ("pl", "5 grudnia 2026"),
+        ("uk", "5 грудня 2026"),
+        ("hr", "5 prosinca 2026"),
+        ("lt", "5 gruodžio 2026"),
+        ("el", "5 Δεκεμβρίου 2026"),
+    ],
+)
+def test_long_dmy_date_uses_genitive_month(locale: str, expected: str) -> None:
+    assert format_email_date(date(2026, 12, 5), locale, "long_dmy") == expected
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("fr", "5 décembre 2026"),
+        ("nb", "5 desember 2026"),
+    ],
+)
+def test_long_dmy_date_keeps_nominative_month_elsewhere(
+    locale: str, expected: str
+) -> None:
+    # The genitive form (Django "E") capitalizes the month wrongly here, so these
+    # locales must keep the nominative "F".
+    assert format_email_date(date(2026, 12, 5), locale, "long_dmy") == expected
 
 
 def test_task_list_falls_back_to_english_for_unsupported_locale():

@@ -1,4 +1,4 @@
-subject: "CISO Assistant: Oppdraget ditt for «${assessment_name}» er ${decision}"
+subject: "CISO Assistant: Oppdraget ditt for «${assessment_name}»: ${decision}"
 body: |
   Hei,
 

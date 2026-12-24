@@ -2492,5 +2492,9 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} dari {total} domain cocok",
-	"domainDetailIncludeSubdomains": "Sertakan subdomain"
+	"domainDetailIncludeSubdomains": "Sertakan subdomain",
+	"accepted": "Diterima",
+	"approved": "Disetujui",
+	"change_requested": "Perubahan diminta",
+	"validated": "Divalidasi"
 }
