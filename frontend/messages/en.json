@@ -9123,5 +9123,15 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include sub-domains"
+	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"domainExportHasHiddenObjects": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "This domain links {count} object you cannot view, so it cannot be exported completely. Ask someone who can view everything it links to export it.",
+				"countPlural=other": "This domain links {count} objects you cannot view, so it cannot be exported completely. Ask someone who can view everything it links to export it."
+			}
+		}
+	]
 }

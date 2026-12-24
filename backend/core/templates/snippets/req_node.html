@@ -79,8 +79,11 @@
                 <td>
                   {% if control.evidences %}
                     {% include "snippets/evidence_list.html" with evidences=control.evidences %}
-                  {% else %}
+                  {% elif not control.hidden_evidences %}
                     <span class="muted">{% trans "No evidence" %}</span>
+                  {% endif %}
+                  {% if control.hidden_evidences %}
+                    <span class="muted hidden-links">{% blocktrans count counter=control.hidden_evidences %}{{ counter }} hidden link{% plural %}{{ counter }} hidden links{% endblocktrans %}</span>
                   {% endif %}
                 </td>
               </tr>
@@ -88,10 +91,18 @@
           </tbody>
         </table>
       {% endif %}
-      {% if node.direct_evidences %}
+      {% if node.hidden_controls %}
+        <p class="muted hidden-links">{% trans "Applied controls" %}: {% blocktrans count counter=node.hidden_controls %}{{ counter }} hidden link{% plural %}{{ counter }} hidden links{% endblocktrans %}</p>
+      {% endif %}
+      {% if node.direct_evidences or node.hidden_direct_evidences %}
         <div class="direct-evidences">
           <p class="label">{% trans "Associated evidence:" %}</p>
-          {% include "snippets/evidence_list.html" with evidences=node.direct_evidences %}
+          {% if node.direct_evidences %}
+            {% include "snippets/evidence_list.html" with evidences=node.direct_evidences %}
+          {% endif %}
+          {% if node.hidden_direct_evidences %}
+            <p class="muted hidden-links">{% blocktrans count counter=node.hidden_direct_evidences %}{{ counter }} hidden link{% plural %}{{ counter }} hidden links{% endblocktrans %}</p>
+          {% endif %}
         </div>
       {% endif %}
     </article>

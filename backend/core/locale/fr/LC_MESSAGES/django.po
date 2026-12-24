@@ -1955,3 +1955,10 @@ msgstr "CISO Assistant : un questionnaire vous a été assigné"
 
 #~ msgid "Non compliant (major)"
 #~ msgstr "Non conforme (majeur)"
+
+#: core/templates/snippets/req_node.html
+#, python-format
+msgid "%(counter)s hidden link"
+msgid_plural "%(counter)s hidden links"
+msgstr[0] "%(counter)s lien non visible"
+msgstr[1] "%(counter)s liens non visibles"

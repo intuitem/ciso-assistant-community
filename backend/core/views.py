@@ -20616,11 +20616,23 @@ def generate_html(
 ) -> Tuple[str, list[Evidence], dict]:
     selected_evidences = []
     # Linked controls and evidence may live in other domains: the report and its
-    # zip show only what `user` can open, as every other read does.
+    # zip name only what `user` can open, as every other read does, and count the
+    # rest. Worked out for this audit's links only.
     viewable_controls = set(
-        RoleAssignment.get_viewable_object_ids(user, AppliedControl)
+        AppliedControl.objects.filter(
+            requirement_assessments__compliance_assessment=compliance_assessment,
+            id__in=RoleAssignment.get_viewable_object_ids(user, AppliedControl),
+        ).values_list("id", flat=True)
     )
-    viewable_evidences = set(RoleAssignment.get_viewable_object_ids(user, Evidence))
+    viewable_evidences = set(
+        Evidence.objects.filter(
+            Q(requirement_assessments__compliance_assessment=compliance_assessment)
+            | Q(
+                applied_controls__requirement_assessments__compliance_assessment=compliance_assessment
+            ),
+            id__in=RoleAssignment.get_viewable_object_ids(user, Evidence),
+        ).values_list("id", flat=True)
+    )
 
     requirement_nodes = (
         RequirementNode.objects.filter(framework=compliance_assessment.framework)
@@ -20725,7 +20737,9 @@ def generate_html(
             "assessments": None,
             "bar_graph": None,
             "direct_evidences": [],
+            "hidden_direct_evidences": 0,
             "applied_controls": [],
+            "hidden_controls": 0,
             "result": "",
             "status": "",
             "heading_level": min(depth + 2, 4),
@@ -20748,30 +20762,34 @@ def generate_html(
                 )
                 node_data["result"] = assessment.get_result_display()
                 node_data["status"] = assessment.get_status_display()
+                all_direct_evidences = assessment.evidences.all()
                 direct_evidences = sorted_by_name(
-                    e for e in assessment.evidences.all() if e.id in viewable_evidences
+                    e for e in all_direct_evidences if e.id in viewable_evidences
+                )
+                node_data["hidden_direct_evidences"] = len(all_direct_evidences) - len(
+                    direct_evidences
                 )
                 if direct_evidences:
                     selected_evidences += direct_evidences
                     node_data["direct_evidences"] = direct_evidences
 
+                all_measures = assessment.applied_controls.all()
                 measures = sorted_by_name(
-                    c
-                    for c in assessment.applied_controls.all()
-                    if c.id in viewable_controls
+                    c for c in all_measures if c.id in viewable_controls
                 )
+                node_data["hidden_controls"] = len(all_measures) - len(measures)
                 if measures:
                     applied_controls = []
                     for measure in measures:
+                        all_evidences = measure.evidences.all()
                         evidences = sorted_by_name(
-                            e
-                            for e in measure.evidences.all()
-                            if e.id in viewable_evidences
+                            e for e in all_evidences if e.id in viewable_evidences
                         )
                         applied_controls.append(
                             {
                                 "measure": measure,
                                 "evidences": evidences,
+                                "hidden_evidences": len(all_evidences) - len(evidences),
                             }
                         )
                         selected_evidences += evidences

@@ -7,7 +7,7 @@ from django.db.models import Model, Q
 from django.db.models.deletion import Collector
 from collections import defaultdict
 
-from iam.models import Folder
+from iam.models import Folder, RoleAssignment
 from rest_framework.exceptions import ValidationError
 
 from core.models import (
@@ -423,47 +423,35 @@ def sort_objects_by_self_reference(
     return [object_map[obj_id] for obj_id in reversed(sorted_ids)]
 
 
-def restrict_export_to_viewable(
-    objects: dict[str, models.QuerySet], user
-) -> dict[str, models.QuerySet]:
-    """Keep the objects `user` can view, as every read does: linked objects from
-    other domains are only exported for a user who can open them.
+# Under SQLite's limit of variables per query.
+HIDDEN_CHECK_CHUNK = 5000
 
-    Then drop what points at a dropped object through a required link, which the
-    import could not rebuild, until nothing changes. Folders are left out of
-    that: the import remaps them. Optional links and many-to-many references to a
-    dropped object are left in the dump, as hashes the import skips."""
-    from iam.models import RoleAssignment
 
-    kept = {}
+def hidden_export_objects(objects: dict[str, models.QuerySet], user) -> dict[str, int]:
+    """How many of the collected objects of each model `user` cannot view.
+
+    A domain export copies what its objects link to, wherever it lives. It must
+    not hand out what every other read refuses, and it must not leave it out
+    either, or the dump would not import faithfully: the export is refused
+    instead (see the reports-read-through-a-scope decision)."""
+    hidden = {}
     for name, queryset in objects.items():
         try:
             viewable = RoleAssignment.get_viewable_object_ids(user, queryset.model)
         except Folder.IAMNotImplementedError:
-            # No folder of its own (e.g. a solution's subcontractor): it goes
-            # with the object it requires, below.
-            kept[name] = queryset
+            # No folder of its own (a solution's subcontractor): the objects it
+            # requires are in the export and checked themselves.
             continue
-        kept[name] = queryset.filter(pk__in=viewable)
-    exported_as = {queryset.model: name for name, queryset in kept.items()}
-    changed = True
-    while changed:
-        changed = False
-        for name, queryset in kept.items():
-            for field in queryset.model._meta.concrete_fields:
-                target = exported_as.get(field.related_model)
-                if (
-                    not field.is_relation
-                    or field.null
-                    or target is None
-                    or field.related_model is Folder
-                ):
-                    continue
-                narrowed = queryset.filter(**{f"{field.name}__in": kept[target]})
-                if narrowed.count() != queryset.count():
-                    kept[name] = queryset = narrowed
-                    changed = True
-    return kept
+        # Flat queries: the collected querysets are already deep, and nesting
+        # them once more overflows SQLite's parser.
+        collected = list(queryset.values_list("pk", flat=True).distinct())
+        visible = sum(
+            viewable.filter(pk__in=collected[i : i + HIDDEN_CHECK_CHUNK]).count()
+            for i in range(0, len(collected), HIDDEN_CHECK_CHUNK)
+        )
+        if len(collected) > visible:
+            hidden[name] = len(collected) - visible
+    return hidden
 
 
 def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model]]:

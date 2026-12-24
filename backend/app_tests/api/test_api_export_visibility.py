@@ -1,4 +1,4 @@
-"""Exports hold only what the exporting user can open.
+"""Exports never hand out what the exporting user cannot open.
 
 A control or an evidence from another domain can be linked to an audit or a
 domain's objects; a user who cannot open it must not get it, nor its file,
@@ -121,6 +121,8 @@ class TestAuditExport:
         assert not any(HIDDEN_FILE in content for content in members.values())
         assert SHOWN_CONTROL.encode() in members["index.html"]
         assert any(SHOWN_FILE in content for content in members.values())
+        # Counted instead of named: the hidden control and the hidden evidence.
+        assert members["index.html"].count(b"1 hidden link") == 2
 
     def test_user_who_sees_both_domains_gets_everything(self, world, audit):
         client = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
@@ -132,27 +134,21 @@ class TestAuditExport:
 
         assert HIDDEN_CONTROL.encode() in members["index.html"]
         assert any(HIDDEN_FILE in content for content in members.values())
-
-
-def _domain_dump(response):
-    from serdes.domain_io import process_uploaded_file
-
-    body = (
-        b"".join(response.streaming_content) if response.streaming else response.content
-    )
-    return process_uploaded_file(io.BytesIO(body))
+        assert b"hidden link" not in members["index.html"]
 
 
 @pytest.fixture
 def risk_in_d1(world):
     from core.models import RiskAssessment, RiskMatrix, RiskScenario
 
-    level = lambda n: {
-        "abbreviation": n[0],
-        "name": n,
-        "description": n,
-        "hexcolor": "#ccc",
-    }  # noqa: E731
+    def level(name):
+        return {
+            "abbreviation": name[0],
+            "name": name,
+            "description": name,
+            "hexcolor": "#ccc",
+        }
+
     matrix = RiskMatrix.objects.create(
         name="m",
         folder=world["d1"],
@@ -183,7 +179,29 @@ def entity_assessment_on_hidden_entity(world):
 
 @pytest.mark.django_db
 class TestDomainExport:
-    def test_hidden_control_and_file_stay_out(self, world, risk_in_d1):
+    def test_export_linking_hidden_objects_is_refused(self, world, risk_in_d1):
+        reader = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
+
+        response = reader.get(f"/api/folders/{world['d1'].id}/export/")
+
+        assert response.status_code == 403
+        body = response.json()
+        assert body["error"] == "domainExportHasHiddenObjects"
+        assert body["hidden"]["appliedcontrol"] == "1"
+        assert body["hidden"]["evidence"] == "1"
+        assert HIDDEN_CONTROL.encode() not in response.content
+
+    def test_object_requiring_a_hidden_one_refuses_the_export(
+        self, world, entity_assessment_on_hidden_entity
+    ):
+        reader = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
+
+        response = reader.get(f"/api/folders/{world['d1'].id}/export/")
+
+        assert response.status_code == 403
+        assert response.json()["hidden"] == {"entity": "1"}
+
+    def test_domain_linking_only_visible_objects_exports(self, world):
         reader = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
 
         response = reader.get(f"/api/folders/{world['d1'].id}/export/")
@@ -191,23 +209,8 @@ class TestDomainExport:
         assert response.status_code == 200
         members = _zip(response)
         data = next(v for k, v in members.items() if k.endswith(".json"))
-        assert HIDDEN_CONTROL.encode() not in data
-        assert not any(HIDDEN_FILE in content for content in members.values())
         assert SHOWN_CONTROL.encode() in data
         assert any(SHOWN_FILE in content for content in members.values())
-
-    def test_object_needing_a_hidden_one_stays_out(
-        self, world, entity_assessment_on_hidden_entity
-    ):
-        reader = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
-
-        dump = _domain_dump(reader.get(f"/api/folders/{world['d1'].id}/export/"))
-
-        models_in_dump = {obj["model"] for obj in dump["objects"]}
-        assert "tprm.entityassessment" not in models_in_dump
-        assert not any(
-            obj["fields"].get("name") == "HIDDEN-ENTITY-D2" for obj in dump["objects"]
-        )
 
     def test_user_who_sees_both_domains_gets_everything(
         self, world, risk_in_d1, entity_assessment_on_hidden_entity
@@ -224,25 +227,3 @@ class TestDomainExport:
         assert HIDDEN_CONTROL.encode() in data
         assert any(HIDDEN_FILE in content for content in members.values())
         assert b"HIDDEN-ENTITY-D2" in data
-
-    def test_partial_export_imports(
-        self, world, risk_in_d1, entity_assessment_on_hidden_entity
-    ):
-        from core.models import RiskMatrix, RiskScenario
-        from serdes.domain_io import import_objects
-
-        reader = _client("reader@tests.com", "BI-UG-AUD", world["d1"])
-        dump = _domain_dump(reader.get(f"/api/folders/{world['d1'].id}/export/"))
-        admin = User.objects.create_superuser("admin@tests.com")
-        UserGroup.objects.get(name="BI-UG-ADM", builtin=True).user_set.add(admin)
-        # As a migration does: the source risk objects are gone when it loads.
-        risk_in_d1.risk_assessment.delete()
-        RiskMatrix.objects.filter(name="m").delete()
-
-        result = import_objects(
-            dump, domain_name="Imported", load_missing_libraries=True, user=admin
-        )
-
-        assert result["message"] == "Import successful"
-        imported = RiskScenario.objects.get(risk_assessment__folder__name="Imported")
-        assert [c.name for c in imported.applied_controls.all()] == [SHOWN_CONTROL]

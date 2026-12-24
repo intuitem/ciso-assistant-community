@@ -9137,5 +9137,15 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
+	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"domainExportHasHiddenObjects": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ce domaine est lié à {count} objet que vous ne pouvez pas voir : il ne peut donc pas être exporté en entier. Demandez l'export à une personne qui voit tout ce qu'il relie.",
+				"countPlural=other": "Ce domaine est lié à {count} objets que vous ne pouvez pas voir : il ne peut donc pas être exporté en entier. Demandez l'export à une personne qui voit tout ce qu'il relie."
+			}
+		}
+	]
 }

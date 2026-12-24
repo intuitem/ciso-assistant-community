@@ -85,7 +85,7 @@ from .utils import (
     build_dependency_graph,
     get_domain_export_objects,
     get_self_referencing_field,
-    restrict_export_to_viewable,
+    hidden_export_objects,
     import_export_serializer_class,
     sort_objects_by_self_reference,
     topological_sort,
@@ -113,7 +113,7 @@ def export_domain(
         user=user.username,
     )
 
-    objects = restrict_export_to_viewable(get_domain_export_objects(instance), user)
+    objects = get_domain_export_objects(instance)
 
     for model in objects.keys():
         if not RoleAssignment.is_access_allowed(
@@ -127,6 +127,18 @@ def export_domain(
                 model=model,
             )
             raise PermissionDenied({"error": "userDoesNotHavePermissionToExportDomain"})
+
+    hidden = hidden_export_objects(objects, user)
+    if hidden:
+        logger.warning(
+            "Domain export refused: it links objects the user cannot view",
+            user=user,
+            domain_id=instance.id,
+            hidden=hidden,
+        )
+        raise PermissionDenied(
+            {"error": "domainExportHasHiddenObjects", "hidden": hidden}
+        )
 
     logger.debug(
         "Retrieved domain objects for export",
