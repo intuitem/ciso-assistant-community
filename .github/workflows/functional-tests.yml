@@ -5,7 +5,8 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize]
+    # closed (unless merged), converted_to_draft: start no job, only cancel the running ones
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths:
       - "backend/**"
       - "frontend/**"
@@ -17,7 +18,8 @@ on:
 # Cancel older in-progress runs for the same PR or the same ref (branch)
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A merged PR keeps its running tests: nothing runs them again on main
+  cancel-in-progress: ${{ !github.event.pull_request.merged }}
 
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
@@ -35,6 +37,7 @@ env:
 
 jobs:
   build_community_frontend:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     outputs:
       build_done: "true"
@@ -83,6 +86,7 @@ jobs:
           retention-days: 1
 
   build_enterprise_frontend:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     outputs:
       build_done: "true"
@@ -161,6 +165,7 @@ jobs:
           echo "test_files=$ENTERPRISE_TEST_FILES" >> $GITHUB_OUTPUT
 
   setup-pg-dump-community:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       DJANGO_DEBUG: "True"
@@ -223,6 +228,7 @@ jobs:
           retention-days: 1
 
   setup-pg-dump-enterprise:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       DJANGO_DEBUG: "True"
