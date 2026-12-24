@@ -16,7 +16,7 @@
 </script>
 
 <script lang="ts">
-	import { fade } from 'svelte/transition';
+	import { fade } from '#lib/components/utils/transitions.js';
 
 	interface Props {
 		label?: string;
