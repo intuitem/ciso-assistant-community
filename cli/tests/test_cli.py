@@ -329,3 +329,48 @@ def test_backup_full_reports_attachments_the_server_did_not_send():
         assert "were not in the server's response" in result.output.replace("\n", " ")
         assert "Backup incomplete: 1 missing" in result.output.replace("\n", " ")
         assert "Full backup completed successfully" not in result.output
+
+
+def test_backup_full_drops_a_stale_manifest_entry_for_a_rejected_download():
+    body = b"evidence bytes"
+    digest = hashlib.sha256(body).hexdigest()
+    metadata = _metadata([("rev-1", "ev-1", 1, "report.pdf", digest)])
+    tampered = _block("rev-1", "ev-1", 1, "report.pdf", b"tampered bytes", digest)
+
+    with tempfile.TemporaryDirectory() as dest:
+        attachments = os.path.join(dest, "attachments", "evidence-revisions")
+        os.makedirs(attachments)
+        with open(os.path.join(attachments, "ev-1_v1_report.pdf"), "wb") as f:
+            f.write(b"tampered bytes")
+        manifest = os.path.join(dest, "backup-manifest.jsonl")
+        with open(manifest, "w") as f:
+            f.write(
+                json.dumps(
+                    {
+                        "id": "rev-1",
+                        "evidence_id": "ev-1",
+                        "version": 1,
+                        "filename": "report.pdf",
+                        "hash": digest,
+                        "downloaded": True,
+                    }
+                )
+                + "\n"
+            )
+
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch("clica.requests.post", return_value=_stream([tampered])),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        assert result.exit_code == 1
+        assert os.path.getsize(manifest) == 0

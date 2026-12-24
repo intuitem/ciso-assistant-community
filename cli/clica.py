@@ -1134,12 +1134,12 @@ def backup_full(dest_dir, batch_size, resume):
             f"[bold green]✓ Downloaded {total_downloaded} attachments ({total_bytes / 1024 / 1024:.1f} MB total)[/bold green]"
         )
 
-    # Rebuild manifest removing duplicates and missing files
-    if existing_manifest or total_downloaded > 0:
-        rprint("[dim]Cleaning up manifest...[/dim]")
-        with open(manifest_file, "w") as f:
-            for entry in existing_manifest.values():
-                f.write(json.dumps(entry) + "\n")
+    # Rewrite the manifest from what was verified on disk in this run, so a
+    # rejected download cannot leave an older entry that --resume would trust.
+    rprint("[dim]Cleaning up manifest...[/dim]")
+    with open(manifest_file, "w") as f:
+        for entry in existing_manifest.values():
+            f.write(json.dumps(entry) + "\n")
     if failed_batches or unreadable_blocks or corrupt_files or missing_attachments:
         rprint(
             f"[bold red]Backup incomplete: {missing_attachments} missing, "
