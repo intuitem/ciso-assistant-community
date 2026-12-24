@@ -12,8 +12,11 @@
 		/** The metric's values, newest first: what the chosen period already holds. */
 		samples?: any[];
 		onSaved?: () => void | Promise<void>;
+		/** A day (YYYY-MM-DD) inside the period to propose instead of today's:
+		 * the page was opened to record that period. */
+		initialPeriodDay?: string | null;
 	}
-	let { metricInstance, samples = [], onSaved }: Props = $props();
+	let { metricInstance, samples = [], onSaved, initialPeriodDay = null }: Props = $props();
 
 	const toastStore = getToastStore();
 	const definition = $derived(metricInstance?.metric_definition);
@@ -32,7 +35,13 @@
 	let choice = $state('');
 	let observation = $state('');
 	// Any day inside the period names it; the label shows which.
-	let periodDay = $state(new Date().toISOString().slice(0, 10));
+	const today = new Date().toISOString().slice(0, 10);
+	// A past day asked for by the page wins over today; anything else is ignored.
+	let periodDay = $state(
+		initialPeriodDay && /^\d{4}-\d{2}-\d{2}$/.test(initialPeriodDay) && initialPeriodDay <= today
+			? initialPeriodDay
+			: today
+	);
 	let saving = $state(false);
 	let error = $state('');
 	// An empty or unparsable date names no period: nothing is derived, and
@@ -63,7 +72,54 @@
 		const shown = formatMetricNumber(value?.result, definition);
 		return unitSymbol ? `${shown} ${unitSymbol}` : shown;
 	});
-	const existingDate = $derived(existing ? new Date(existing.timestamp).toLocaleDateString() : '');
+	// The day the period was first recorded: a correction keeps it, and the
+	// timestamp is only a day inside the period.
+	const existingDate = $derived(
+		existing ? new Date(existing.created_at ?? existing.timestamp).toLocaleDateString() : ''
+	);
+
+	// The range this metric's value usually falls in for the chosen period,
+	// from the periods before it. A value outside it is saved all the same:
+	// this is the moment to catch a typo, or to say why in the observation.
+	const periodKey = $derived(period ? period.toISOString().slice(0, 10) : '');
+	let usual = $state<{ low: number; high: number } | null>(null);
+	$effect(() => {
+		const id = metricInstance?.id;
+		const key = periodKey;
+		usual = null;
+		if (!id || !key || isQualitative) return;
+		const asked = new AbortController();
+		fetch(`/fe-api/metrology/usual-range/${id}?period=${key}`, { signal: asked.signal })
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => {
+				if (!asked.signal.aborted) usual = data?.range ?? null;
+			})
+			// No range, no hint: recording never depends on it.
+			.catch(() => {});
+		return () => asked.abort();
+	});
+	// Judged once the typing pauses: the 9 of 91 is not a value yet.
+	const TYPING_PAUSE_MS = 500;
+	let settled = $state('');
+	$effect(() => {
+		const typed = String(value ?? '');
+		if (!typed) {
+			settled = '';
+			return;
+		}
+		const pause = setTimeout(() => (settled = typed), TYPING_PAUSE_MS);
+		return () => clearTimeout(pause);
+	});
+	const unusual = $derived.by(() => {
+		if (!usual || isQualitative) return '';
+		const typed = parseFloat(settled);
+		if (Number.isNaN(typed) || (typed >= usual.low && typed <= usual.high)) return '';
+		const high = formatMetricNumber(usual.high, definition);
+		return m.outsideUsualRangeCheck({
+			low: formatMetricNumber(usual.low, definition),
+			high: unitSymbol ? `${high} ${unitSymbol}` : high
+		});
+	});
 
 	async function save() {
 		// One request at a time: a second Enter must not race the first.
@@ -199,6 +255,13 @@
 			{/if}
 		</p>
 	{/if}
+	<div class="w-full empty:hidden" role="status">
+		{#if unusual}
+			<p class="text-sm m-0 text-amber-700 dark:text-amber-400" data-testid="record-value-unusual">
+				<i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{unusual}
+			</p>
+		{/if}
+	</div>
 	{#if error}
 		<p class="w-full text-xs text-error-500 m-0" role="alert">{error}</p>
 	{/if}

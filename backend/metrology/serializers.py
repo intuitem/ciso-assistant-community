@@ -180,10 +180,31 @@ class MetricDefinitionReadSerializer(ReferentialSerializer):
     unit = FieldsRelatedField(["name", "id"])
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     is_derived = serializers.BooleanField(read_only=True)
+    # Where the definition's metrics stand for the period being collected.
+    collection = serializers.SerializerMethodField()
 
     class Meta:
         model = MetricDefinition
         exclude = ["translations"]
+
+    def get_collection(self, obj):
+        # Computed once for the whole page, not per row.
+        root = self.root
+        cache = getattr(root, "_collection_summaries", None)
+        if cache is None:
+            from metrology.collection import summaries
+
+            request = self.context.get("request")
+            if request is None:
+                return None
+            page = root.instance if isinstance(root.instance, (list, tuple)) else None
+            if page is None:
+                try:
+                    page = list(root.instance)
+                except TypeError:
+                    page = [obj]
+            cache = root._collection_summaries = summaries(page, request.user)
+        return cache.get(obj.id)
 
 
 # MetricInstance serializers
@@ -380,10 +401,19 @@ class MetricInstanceReadSerializer(BaseModelSerializer):
     raw_value = serializers.SerializerMethodField()
     unit = serializers.SerializerMethodField()
     last_refresh = serializers.DateTimeField(read_only=True)
+    # Where the metric stands for the period being collected: recorded,
+    # recorded late, due or late. Null when nobody types its values.
+    collection = serializers.SerializerMethodField()
 
     class Meta:
         model = MetricInstance
         fields = "__all__"
+
+    def get_collection(self, obj):
+        from metrology.collection import collecting_now
+
+        # The list prefetches samples: read from that cache, no query per row.
+        return collecting_now(obj, obj.samples.all())
 
     def get_current_value(self, obj):
         """Get the current value (formatted with unit) from the latest sample"""
