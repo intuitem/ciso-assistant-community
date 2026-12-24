@@ -3,6 +3,7 @@
 	import BrandPanel from './BrandPanel.svelte';
 	import FormCard from './FormCard.svelte';
 	import { m } from '#paraglide/messages.js';
+	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
 
 	interface Props {
 		data: PageData;
@@ -21,6 +22,9 @@
 >
 	<BrandPanel />
 	<div class="flex-1 flex items-center justify-center p-6 lg:p-12">
+		<div class="absolute top-6 right-6 flex items-center gap-4">
+			<ThemeToggle syncToBackend={false} />
+		</div>
 		<div class="w-full max-w-md">
 			<FormCard {data} {form} />
 		</div>
