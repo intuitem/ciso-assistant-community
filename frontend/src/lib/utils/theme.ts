@@ -66,11 +66,10 @@ export async function setTheme(mode: ThemeMode, syncToBackend = true) {
 
 	// Save pending theme if the user is changing the theme on a page not needing to be logged in
 	if (!syncToBackend) {
-        setCookie(PENDING_THEME_COOKIE, mode);
-        return;
-    }
+		setCookie(PENDING_THEME_COOKIE, mode);
+		return;
+	}
 
-	
 	try {
 		const response = await fetch('/fe-api/user-preferences', {
 			method: 'PATCH',
@@ -86,20 +85,19 @@ export async function setTheme(mode: ThemeMode, syncToBackend = true) {
 	} catch (e) {
 		console.warn('Failed to sync theme preference to server:', e);
 	}
-	
 }
 
 function isValidThemeMode(value: unknown): value is ThemeMode {
-    return THEMES.some((theme) => theme === value);
+	return THEMES.some((theme) => theme === value);
 }
 
 export function initThemeFromUser(preferences: { ui?: { theme?: ThemeMode } } | undefined) {
 	if (!browser) return;
 
-	const pendingTheme = getCookie(PENDING_THEME_COOKIE)
+	const pendingTheme = getCookie(PENDING_THEME_COOKIE);
 
-	if(isValidThemeMode(pendingTheme)) {
-		setTheme(pendingTheme)
+	if (isValidThemeMode(pendingTheme)) {
+		setTheme(pendingTheme);
 		return;
 	}
 
