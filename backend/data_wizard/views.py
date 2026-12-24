@@ -1066,6 +1066,8 @@ class Error:
     record: dict
     error: str
     is_warning: bool = False
+    # A reference that does not resolve is not a conflict: "stop" goes on after it
+    is_unresolved_reference: bool = False
 
     def to_dict(self) -> dict:
         return {"record": self.record, "error": self.error}
@@ -1343,7 +1345,10 @@ class RecordConsumer[Context = None](ABC):
                     results.warnings.append(error)
                 else:
                     results.add_error(error)
-                    if self.on_conflict == ConflictMode.STOP:
+                    if (
+                        self.on_conflict == ConflictMode.STOP
+                        and not error.is_unresolved_reference
+                    ):
                         results.stopped = True
                         break
                     continue
@@ -4038,7 +4043,9 @@ class ProcessingRecordConsumer(RecordConsumer):
                 )
                 if names
             ]
-            return {}, Error(record=record, error="; ".join(reasons))
+            return {}, Error(
+                record=record, error="; ".join(reasons), is_unresolved_reference=True
+            )
         data["controllers"] = list(dict.fromkeys(controllers))
 
         # Resolve M2M: assigned_to (by user email → Actor)
@@ -4149,6 +4156,17 @@ class ProcessingChildConsumerMixin:
     def after_write(self, instance, created: bool) -> None:
         self._claimed.add(instance.pk)
 
+    def _row_by_internal_id(self, record: dict):
+        """The row that process_records will update for this internal_id, if any."""
+        model = self.SERIALIZER_CLASS.Meta.model
+        try:
+            row = model.objects.filter(pk=record.get("internal_id") or None).first()
+        except ValidationError, ValueError:
+            return None
+        if row and RoleAssignment.is_object_readable(self.request.user, model, row.pk):
+            return row
+        return None
+
     def _rows_without_entity(self, name: Any, **identity) -> list:
         """The existing rows a blank entity can stand for: those that have none, or
         one the user cannot view, which an export leaves blank."""
@@ -4168,8 +4186,9 @@ class ProcessingChildConsumerMixin:
     ) -> tuple[Optional[UUID], Optional[Error]]:
         """*identity* holds the other fields that tell the processing's rows apart."""
         value = record.get("entity")
+        row = self._row_by_internal_id(record)
         if value in (None, ""):
-            if self.on_conflict == ConflictMode.UPDATE:
+            if self.on_conflict == ConflictMode.UPDATE and row is None:
                 rows = self._rows_without_entity(
                     record.get("name"), processing=processing, **identity
                 )
@@ -4192,16 +4211,22 @@ class ProcessingChildConsumerMixin:
         # The entity a matching row already names is kept, so that importing a file
         # twice finds the same rows.
         model = self.SERIALIZER_CLASS.Meta.model
-        linked = set(
-            model.objects.filter(processing=processing, **identity).values_list(
-                "entity_id", flat=True
+        linked = (
+            {row.entity_id}
+            if row
+            else set(
+                model.objects.filter(processing=processing, **identity).values_list(
+                    "entity_id", flat=True
+                )
             )
         )
         entity_id, reason = self.entity_names.resolve(
             value, "entity", processing.folder_id, linked
         )
         if reason:
-            return None, Error(record=record, error=reason)
+            return None, Error(
+                record=record, error=reason, is_unresolved_reference=True
+            )
         return entity_id, None
 
     def find_existing(self, record_data: dict):
@@ -4292,6 +4317,7 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
             return {}, Error(
                 record=record,
                 error=f"Unknown personal data category '{category_value}'",
+                is_unresolved_reference=True,
             )
 
         deletion_policy, error = self._resolve_choice(
@@ -4313,7 +4339,7 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         asset_names = record.get("assets")
         if asset_names:
             names = [n.strip() for n in str(asset_names).split(",") if n.strip()]
-            existing = self.find_existing(data)
+            existing = self._row_by_internal_id(record) or self.find_existing(data)
             linked = (
                 set(existing.assets.values_list("id", flat=True)) if existing else set()
             )
@@ -4328,7 +4354,9 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
                         break
                     if not 0 < len(matches) <= count:
                         reason = self.asset_names.reason(matches, asset_name, "asset")
-                        return {}, Error(record=record, error=reason)
+                        return {}, Error(
+                            record=record, error=reason, is_unresolved_reference=True
+                        )
                     assets |= matches
                     count -= len(matches)
             data["assets"] = list(assets)
@@ -4510,13 +4538,6 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
             return None, None
         return None, self._names.reason(matches, name, self.LINK_LABEL)
 
-    def resolve_deferred(self, data: dict, instance=None) -> dict:
-        """Adds the current links, read under a lock: one that another request added
-        since the rows were matched is kept."""
-        Processing.objects.select_for_update().get(pk=instance.pk)
-        links = getattr(instance, self.LINK_FIELD).values_list("id", flat=True)
-        return {self.LINK_FIELD: list({*links, *data[self.LINK_FIELD]})}
-
     def _refusal(self, processing: Processing) -> Optional[str]:
         """Why *processing* cannot hold these links, or None."""
         return None
@@ -4532,41 +4553,58 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
                 rows_by_processing[processing].append(record)
 
         for processing, rows in rows_by_processing.items():
-            if refusal := self._refusal(processing):
-                for record in rows:
-                    results.add_error(Error(record=record, error=refusal))
-                continue
-
-            linked = set(
-                getattr(processing, self.LINK_FIELD).values_list("id", flat=True)
-            )
-            claimed: set[UUID] = set()
-            new_links: dict[UUID, dict] = {}
-            for record in rows:
-                pk, reason = self._resolve_link(
-                    record, processing.folder_id, linked, claimed
+            # Matched, checked and saved on the locked row: the one resolved above
+            # may have been edited or moved since, and saving it would undo that.
+            with transaction.atomic():
+                current = (
+                    Processing.objects.select_for_update()
+                    .filter(pk=processing.pk)
+                    .first()
                 )
-                if reason:
-                    results.add_error(Error(record=record, error=reason))
+                if current is None:
+                    for record in rows:
+                        results.add_error(
+                            Error(record=record, error="Unknown processing")
+                        )
                     continue
-                if pk is None or pk in linked:
-                    results.add_skipped()
-                else:
-                    new_links[pk] = record
-                if pk is not None:
-                    claimed.add(pk)
-            if not new_links:
-                continue
-
-            error = self._write_record(
-                {self.LINK_FIELD: list(new_links)}, instance=processing
-            )
-            for record in new_links.values():
-                if error:
-                    results.add_error(Error(record=record, error=error))
-                else:
-                    results.add_created()
+                self._link_rows(current, rows, results)
         return results
+
+    def _link_rows(
+        self, processing: Processing, rows: list[dict], results: Result
+    ) -> None:
+        if refusal := self._refusal(processing):
+            for record in rows:
+                results.add_error(Error(record=record, error=refusal))
+            return
+
+        linked = set(getattr(processing, self.LINK_FIELD).values_list("id", flat=True))
+        claimed: set[UUID] = set()
+        new_links: dict[UUID, dict] = {}
+        for record in rows:
+            pk, reason = self._resolve_link(
+                record, processing.folder_id, linked, claimed
+            )
+            if reason:
+                results.add_error(Error(record=record, error=reason))
+                continue
+            if pk is None or pk in linked:
+                results.add_skipped()
+            else:
+                new_links[pk] = record
+            if pk is not None:
+                claimed.add(pk)
+        if not new_links:
+            return
+
+        error = self._write_record(
+            {self.LINK_FIELD: [*linked, *new_links]}, instance=processing
+        )
+        for record in new_links.values():
+            if error:
+                results.add_error(Error(record=record, error=error))
+            else:
+                results.add_created()
 
 
 class ProcessingControllerLinkConsumer(ProcessingLinkConsumer):
@@ -6642,7 +6680,12 @@ class LoadFileView(APIView):
                     .to_dict()
                 )
             }
-            if overall_results["processing"].get("stopped"):
+            # A failed row may name an existing processing: in stop mode its sheets
+            # must not be written there.
+            if overall_results["processing"].get("stopped") or (
+                on_conflict == ConflictMode.STOP
+                and overall_results["processing"].get("failed")
+            ):
                 return overall_results
 
             if len(parent_records) > 1:

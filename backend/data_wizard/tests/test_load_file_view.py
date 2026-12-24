@@ -1355,24 +1355,134 @@ class TestProcessingWorkbookLinks:
             assert (result["skipped"], result["updated"]) == (0, 0), sheet
             assert manager.get().description == "row 0"
 
-    def test_links_added_meanwhile_survive(self, analyst_client, domains, monkeypatch):
+    def test_changes_made_during_the_import_survive(
+        self, analyst_client, domains, monkeypatch
+    ):
+        """Another request edits the processing once the import has resolved it."""
         from data_wizard.views import ProcessingSecurityMeasureLinkConsumer as Consumer
 
-        target = domains[1]
+        source, target, _ = domains
         known = AppliedControl.objects.create(name="Known", folder=target)
         meanwhile = AppliedControl.objects.create(name="Meanwhile", folder=target)
-        write = Consumer._write_record
+        resolve = Consumer._resolve_processing
 
-        def write_after_another_request(self, data, instance=None):
-            instance.associated_controls.through.objects.create(
-                processing_id=instance.pk, appliedcontrol_id=meanwhile.pk
-            )
-            return write(self, data, instance)
+        def resolve_then_edit(self, record):
+            processing, error = resolve(self, record)
+            edited = Processing.objects.get(pk=processing.pk)
+            edited.name, edited.folder = "Renamed", source
+            edited.save()
+            edited.associated_controls.add(meanwhile)
+            return processing, error
 
-        monkeypatch.setattr(Consumer, "_write_record", write_after_another_request)
-        self._import(analyst_client, target, measures=["Known"])
+        monkeypatch.setattr(Consumer, "_resolve_processing", resolve_then_edit)
+        results = self._import(analyst_client, target, measures=["Known"])
+        assert results["security_measures"]["created"] == 1
         processing = Processing.objects.get(ref_id="PRC-L")
+        assert (processing.name, processing.folder) == ("Renamed", source)
         assert set(processing.associated_controls.all()) == {known, meanwhile}
+
+    def test_an_unresolved_reference_does_not_stop_the_file(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        for model in (Entity, Asset):
+            model.objects.create(name="Known", folder=target)
+        for ref_id in "12":
+            Asset.objects.create(name="Twin", ref_id=ref_id, folder=target)
+
+        results = self._import_references(
+            analyst_client, target, ["Missing", "Twin", "Known"], "stop"
+        )
+        for sheet in ("contractors", "transfers", "personal_data"):
+            result = results[sheet]
+            assert (result["created"], result["failed"]) == (1, 2), sheet
+            assert not result["stopped"], sheet
+
+        # A conflict still does
+        results = self._import_references(analyst_client, target, ["Known"], "stop")
+        assert results["processing"]["stopped"]
+
+    def test_stop_never_reaches_the_sheets_of_a_failed_processing(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        existing = Processing.objects.create(
+            name="Hosting", ref_id="PRC-L", folder=target, role="privacy_data_processor"
+        )
+        results = self._import(
+            analyst_client, target, processing={"controllers": "Missing"}
+        )
+        assert results["processing"]["failed"] == 1
+        assert not existing.purposes.exists()
+
+    def test_flat_list_goes_on_after_unknown_controllers(self, analyst_client, domains):
+        rows = [
+            {"name": name, "role": "Data Processor", "controllers": controllers}
+            for name, controllers in (("KO", "Missing"), ("OK", ""))
+        ]
+        resp = _post(
+            analyst_client,
+            make_excel_file({"Sheet1": rows}).read(),
+            "a.xlsx",
+            "Processing",
+            domains[1].id,
+        )
+        results = resp.json()["results"]
+        assert (results["created"], results["failed"]) == (1, 1)
+
+    def test_internal_id_tells_rows_apart(self, analyst_client, domains):
+        from privacy.models import DataContractor
+
+        source, target, hidden = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        contractors = [
+            DataContractor.objects.create(
+                processing=processing,
+                entity=Entity.objects.create(name=f"Secret {i}", folder=hidden),
+                relationship_type="privacy_data_processor",
+                country="FR",
+            )
+            for i in range(2)
+        ]
+        far = Asset.objects.create(name="DB", folder=source)
+        row = self._personal_data(processing, "old name", far)
+        Asset.objects.create(name="DB", folder=target)
+
+        workbook = {
+            "Processing": [{"name": "Hosting"}],
+            "Contractors": [
+                {
+                    "internal_id": str(contractor.id),
+                    "entity": "",
+                    "relationship_type": "privacy_data_processor",
+                    "country": "FR",
+                    "description": f"row {i}",
+                }
+                for i, contractor in enumerate(contractors)
+            ],
+            "Personal data": [
+                {
+                    "internal_id": str(row.id),
+                    "name": "new name",
+                    "category": "links_category",
+                    "assets": "DB",
+                }
+            ],
+        }
+        resp = _post(
+            analyst_client,
+            make_excel_file(workbook).read(),
+            "a.xlsx",
+            "Processing",
+            target.id,
+            HTTP_X_ON_CONFLICT="update",
+        )
+        results = resp.json()["results"]
+        assert results["personal_data"]["updated"] == 1
+        assert list(row.assets.all()) == [far]
+        for i, contractor in enumerate(contractors):
+            contractor.refresh_from_db()
+            assert contractor.description == f"row {i}", results["contractors"]
 
     def test_the_nearest_domain_wins_over_the_exact_casing(
         self, analyst_client, domains
