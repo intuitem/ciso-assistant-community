@@ -1044,7 +1044,20 @@ def backup_full(dest_dir, batch_size, resume):
 
             # Parse streaming response
             buffer = b""
-            for chunk in res.iter_content(chunk_size=10240 * 1024):  # NOTE: 10MB chunks
+            chunks = res.iter_content(chunk_size=10240 * 1024)  # NOTE: 10MB chunks
+            while True:
+                try:
+                    chunk = next(chunks)
+                except StopIteration:
+                    break
+                except requests.RequestException as exc:
+                    failed_batches += 1
+                    rprint(
+                        f"[bold red]Error reading batch {i // batch_size + 1}: {exc}[/bold red]",
+                        file=sys.stderr,
+                    )
+                    break
+
                 buffer += chunk
 
                 while len(buffer) >= 4:
@@ -1125,7 +1138,7 @@ def backup_full(dest_dir, batch_size, resume):
             if missing:
                 missing_attachments += len(missing)
                 rprint(
-                    f"[bold yellow]Warning: {len(missing)} attachment(s) in batch {i // batch_size + 1} were not in the server's response[/bold yellow]"
+                    f"[bold yellow]Warning: {len(missing)} attachment(s) in batch {i // batch_size + 1} could not be read from the server's response[/bold yellow]"
                 )
 
             rprint(

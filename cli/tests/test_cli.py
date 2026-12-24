@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import requests
 import struct
 import sys
 import tempfile
@@ -192,7 +193,7 @@ def _stream(blocks):
     mocked_response = MagicMock()
     mocked_response.status_code = 200
     mocked_response.text = ""
-    mocked_response.iter_content.return_value = [b"".join(blocks)]
+    mocked_response.iter_content.return_value = iter([b"".join(blocks)])
     return mocked_response
 
 
@@ -326,7 +327,9 @@ def test_backup_full_reports_attachments_the_server_did_not_send():
             )
 
         assert result.exit_code == 1
-        assert "were not in the server's response" in result.output.replace("\n", " ")
+        assert "could not be read from the server's response" in result.output.replace(
+            "\n", " "
+        )
         assert "Backup incomplete: 1 missing" in result.output.replace("\n", " ")
         assert "Full backup completed successfully" not in result.output
 
@@ -414,3 +417,50 @@ def test_backup_full_keeps_an_attachment_the_server_never_hashed():
         )
         with open(saved, "rb") as f:
             assert f.read() == body
+
+
+def test_backup_full_survives_a_stream_that_breaks_mid_batch():
+    body = b"evidence bytes"
+    digest = hashlib.sha256(body).hexdigest()
+    metadata = _metadata(
+        [
+            ("rev-1", "ev-1", 1, "kept.pdf", digest),
+            ("rev-2", "ev-2", 1, "lost.pdf", digest),
+        ]
+    )
+
+    def broken_stream():
+        yield _block("rev-1", "ev-1", 1, "kept.pdf", body)
+        raise requests.ConnectionError("connection reset by peer")
+
+    stream = MagicMock()
+    stream.status_code = 200
+    stream.text = ""
+    stream.iter_content.return_value = broken_stream()
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch("clica.requests.post", return_value=stream),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        summary = result.output.replace("\n", " ")
+        assert result.exit_code == 1
+        assert "Error reading batch 1" in summary
+        assert "Backup incomplete" in summary
+        saved = os.path.join(
+            dest, "attachments", "evidence-revisions", "ev-1_v1_kept.pdf"
+        )
+        with open(saved, "rb") as f:
+            assert f.read() == body
+        with open(os.path.join(dest, "backup-manifest.jsonl")) as f:
+            assert [json.loads(line)["id"] for line in f] == ["rev-1"]
