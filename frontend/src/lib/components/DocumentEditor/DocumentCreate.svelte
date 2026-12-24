@@ -5,7 +5,6 @@
 	import { m } from '#paraglide/messages.js';
 	import { goto } from '$app/navigation';
 	import { LOCALE_MAP } from '#lib/utils/locales.js';
-	import { DOCUMENT_TYPES } from '#lib/utils/documentTypes.js';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import NumberField from '#lib/components/Forms/NumberField.svelte';
 	import Select from '#lib/components/Forms/Select.svelte';
@@ -61,7 +60,6 @@
 	});
 	const { form } = _form;
 
-	const documentTypeOptions = DOCUMENT_TYPES.map((t) => ({ label: t.label(), value: t.key }));
 	const localeOptions = Object.keys(LOCALE_MAP).map((c) => ({ label: c.toUpperCase(), value: c }));
 	const sourceMeta: Record<string, { label: () => string; icon: string }> = {
 		author: { label: () => m.author(), icon: 'fa-pen' },
@@ -140,9 +138,11 @@
 	<TextField form={_form} field="name" label={m.name()} />
 
 	{#if !functionType}
-		<Select
+		<AutocompleteSelect
 			form={_form}
-			options={documentTypeOptions}
+			optionsEndpoint="document-containers/document_type"
+			optionsLabelField="label"
+			optionsValueField="value"
 			field="document_type"
 			label={m.documentType()}
 		/>

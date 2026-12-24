@@ -23,7 +23,11 @@ from core.models import (
     RequirementAssessment,
     RequirementNode,
 )
-from doc_management.models import DocumentContainer, ManagedDocument
+from doc_management.models import (
+    DocumentContainer,
+    ManagedDocument,
+    create_default_document_types,
+)
 from iam.models import Folder
 from automation.workflows import actions as workflow_actions
 from automation.workflows import tasks as workflow_tasks
@@ -241,6 +245,8 @@ def install(domain):
 @pytest.mark.django_db
 class TestAuditReviewSample:
     def run_it(self, domain, audit, dispatch, capture, llm):
+        # The library names the container's type ("record") as startup seeds it.
+        create_default_document_types()
         version = install(domain)
         with capture(execute=True):
             instance = create_instance(
@@ -284,7 +290,7 @@ class TestAuditReviewSample:
         assert len(fake.calls) == 1
 
         container = DocumentContainer.objects.get(folder=domain)
-        assert container.document_type == DocumentContainer.DocumentType.RECORD
+        assert container.document_type.name == "record"
         assert "ISO 27001 — 2026" in container.name
 
         document = ManagedDocument.objects.get(container=container)

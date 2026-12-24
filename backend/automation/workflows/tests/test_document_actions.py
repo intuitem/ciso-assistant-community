@@ -449,7 +449,7 @@ class TestReadingDocuments:
         row = instance.node_outputs["fetch_rows"]["results"][0]
         # The variant has no title of its own; the container names it.
         assert row["name"] == "Access control"
-        assert row["document_type"] == DocumentContainer.DocumentType.POLICY
+        assert row["document_type"] == "policy"
         assert row["current_revision"]["version_number"] == 1
         assert row["current_revision"]["id"] == str(revision.id)
         assert row["container"]["id"] == str(document.container_id)

@@ -8363,21 +8363,36 @@ class TerminologyWriteSerializer(BaseModelSerializer):
     BUILTIN_EDITABLE_FIELDS = {"is_visible", "hexcolor", "order"}
     builtin = serializers.BooleanField(read_only=True)
 
+    @staticmethod
+    def _in_use(term):
+        return any(
+            rel.related_model._base_manager.filter(**{rel.field.name: term}).exists()
+            for rel in term._meta.related_objects
+        )
+
     def validate_field_path(self, value):
         # Objects keep pointing at the term; under another path they fail limit_choices_to on save.
         term = self.instance
-        if (
-            term
-            and value != term.field_path
-            and any(
-                rel.related_model._base_manager.filter(
-                    **{rel.field.name: term}
-                ).exists()
-                for rel in term._meta.related_objects
-            )
-        ):
+        if term and value != term.field_path and self._in_use(term):
             raise serializers.ValidationError(
                 "This term is in use and cannot move to another field."
+            )
+        return value
+
+    def validate_name(self, value):
+        # Document type names are keys stored by portal tiles, template
+        # frontmatter and workflows: renaming one in use breaks them silently.
+        # The label can still change through translations.
+        term = self.instance
+        if (
+            term
+            and value != term.name
+            and term.field_path == Terminology.FieldPath.DOCUMENT_TYPE
+            and self._in_use(term)
+        ):
+            raise serializers.ValidationError(
+                "This document type is in use and cannot be renamed: "
+                "change its translations instead."
             )
         return value
 

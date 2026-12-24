@@ -12,7 +12,8 @@ export const TERMINOLOGY_FIELDS = {
 	'processing.nature': 'processingNature',
 	'personal_data.category': 'personalDataCategory',
 	'entity_score.provider': 'entityScoreProvider',
-	'asset.lifecycle_stage': 'assetLifecycleStage'
+	'asset.lifecycle_stage': 'assetLifecycleStage',
+	'document.type': 'documentType'
 } as const;
 
 export type TerminologyField = keyof typeof TERMINOLOGY_FIELDS;

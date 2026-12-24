@@ -25,6 +25,7 @@ import contextlib
 import contextvars
 from datetime import timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -34,6 +35,7 @@ from iam.models import Folder
 
 from core.reads import subtree_folder_ids
 from core.reads import validate_filter_tree as _validate_filter_tree
+from core.reads.filters import get_model_field, is_term_field
 from . import authz
 from .models import Condition, WorkflowInstance, WorkflowNode, WorkflowTrigger
 
@@ -291,24 +293,54 @@ def _evaluate_group(group, payload, state_cache):
 def _evaluate_condition(condition, payload, state_cache):
     field = condition.get("field", "")
     changes = payload.get("changes") or {}
+    model_key = ("model", payload.get("app_label"), payload.get("model"))
+    if model_key not in state_cache:
+        try:
+            state_cache[model_key] = _model_class(payload)
+        except Exception:  # noqa: BLE001 — matching must never break the producer
+            state_cache[model_key] = None
+    model = state_cache[model_key]
+    as_value = (
+        _term_name if model and is_term_field(get_model_field(model, field)) else None
+    )
+
+    def compare(value):
+        return _compare(condition, as_value(value) if as_value else value)
 
     if condition.get("changed"):
         # Transition semantics: the field must have changed in THIS operation
         # and its new value must satisfy the condition.
         if field not in changes:
             return False
-        return _compare(condition, _new_value(changes[field]))
+        return compare(_new_value(changes[field]))
 
     # State semantics: evaluate against the live object; deleted objects fall
     # back to the diff's old values.
     if payload.get("operation") == "deleted":
         if field in changes:
-            return _compare(condition, _old_value(changes[field]))
+            return compare(_old_value(changes[field]))
         return False
     value = _current_value(field, payload, state_cache)
     if value is _MISSING:
         return False
-    return _compare(condition, value)
+    return compare(value)
+
+
+def _term_name(value):
+    """A term compares by name, as the API exchanges it: the live object
+    holds the term, the audit diff its id."""
+    from core.models import Terminology
+
+    if isinstance(value, Terminology):
+        return value.name
+    if value in (None, ""):
+        return None
+    try:
+        return (
+            Terminology.objects.filter(pk=value).values_list("name", flat=True).first()
+        )
+    except ValueError, ValidationError:
+        return None
 
 
 _MISSING = object()
@@ -348,26 +380,28 @@ def _fetch_object(payload, state_cache):
         return state_cache[key]
     obj = None
     try:
-        from django.contrib.contenttypes.models import ContentType
-
-        # ContentType is only unique per (app_label, model); model-name-only
-        # resolution picks an arbitrary app on a cross-app name collision.
-        # The producer sends app_label; model-only stays as a fallback for
-        # payloads predating it.
-        lookup = {"model": payload.get("model")}
-        if payload.get("app_label"):
-            lookup["app_label"] = payload["app_label"]
-        content_type = ContentType.objects.filter(**lookup).first()
-        if content_type is not None:
-            obj = (
-                content_type.model_class()
-                .objects.filter(pk=payload.get("object_id"))
-                .first()
-            )
+        model = _model_class(payload)
+        if model is not None:
+            obj = model.objects.filter(pk=payload.get("object_id")).first()
     except Exception:  # noqa: BLE001 — matching must never break the producer
         obj = None
     state_cache[key] = obj
     return obj
+
+
+def _model_class(payload):
+    """The model an event payload is about, or None."""
+    from django.contrib.contenttypes.models import ContentType
+
+    # ContentType is only unique per (app_label, model); model-name-only
+    # resolution picks an arbitrary app on a cross-app name collision.
+    # The producer sends app_label; model-only stays as a fallback for
+    # payloads predating it.
+    lookup = {"model": payload.get("model")}
+    if payload.get("app_label"):
+        lookup["app_label"] = payload["app_label"]
+    content_type = ContentType.objects.filter(**lookup).first()
+    return content_type.model_class() if content_type else None
 
 
 def _identity_can_view(identity, event_key, payload, folder_id):

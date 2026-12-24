@@ -27,11 +27,11 @@ import re
 import statistics
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
 
 from django.conf import settings
-from django.db.models import Avg, Count, Max, Min, Sum
+from django.db.models import Avg, Count, F, Max, Min, Sum
 
 from .filters import (
     KIND_DATE,
@@ -40,6 +40,7 @@ from .filters import (
     ReadError,
     field_kind,
     get_model_field,
+    is_term_field,
 )
 
 ENGINE_DB = "db"
@@ -326,15 +327,16 @@ def _choice_keys(entry, field):
     return [_group_key(value) for value, _label in choices]
 
 
-def _empty_result(spec, entry):
+def _empty_result(spec, entry, term_keys):
     if spec.group_by is None:
         return 0 if spec.fn.name == "count" else None
     if spec.fn.name == "count":
-        return dict.fromkeys(_choice_keys(entry, spec.group_by), 0)
+        keys = term_keys.get(spec.group_by) or _choice_keys(entry, spec.group_by)
+        return dict.fromkeys(keys, 0)
     return {}
 
 
-def _run_db(entry, queryset, specs):
+def _run_db(entry, queryset, specs, term_keys):
     results = {}
     scalars = [s for s in specs if s.group_by is None]
     if scalars:
@@ -355,7 +357,7 @@ def _run_db(entry, queryset, specs):
             .annotate(**{s.alias: s.fn.build(s.field) for s in members})
         )
         for spec in members:
-            results[spec.alias] = _empty_result(spec, entry)
+            results[spec.alias] = _empty_result(spec, entry, term_keys)
         for row in rows:
             key = _group_key(row[group_by])
             for spec in members:
@@ -459,13 +461,45 @@ def _run_python(entry, queryset, specs, computed):
     return results
 
 
+def _group_terms_by_name(entry, queryset, specs):
+    """A term column groups by the term's name, as filters compare it, not
+    by its id: the name joins the rows so both engines group on it. Also
+    returns every term name of each such column, so a count breakdown keeps
+    its zero keys as it does for a choice column."""
+    terms = {}
+    for s in specs:
+        column = get_model_field(entry.model, s.group_by) if s.group_by else None
+        if is_term_field(column):
+            terms[s.group_by] = column
+    if not terms:
+        return queryset, specs, {}
+    queryset = queryset.annotate(**{f"{t}_term_name": F(f"{t}__name") for t in terms})
+    term_keys = {
+        f"{t}_term_name": list(
+            column.related_model.objects.filter(
+                **column.get_limit_choices_to()
+            ).values_list("name", flat=True)
+        )
+        for t, column in terms.items()
+    }
+    return (
+        queryset,
+        [
+            replace(s, group_by=f"{s.group_by}_term_name") if s.group_by in terms else s
+            for s in specs
+        ],
+        term_keys,
+    )
+
+
 def run_aggregates(entry, queryset, specs, computed=None):
     """Every spec over ``queryset``, as ``{alias: value}`` in spec order."""
+    queryset, specs, term_keys = _group_terms_by_name(entry, queryset, specs)
     db_specs = [s for s in specs if s.engine == ENGINE_DB]
     py_specs = [s for s in specs if s.engine == ENGINE_PYTHON]
     results = {}
     if db_specs:
-        results.update(_run_db(entry, queryset, db_specs))
+        results.update(_run_db(entry, queryset, db_specs, term_keys))
     if py_specs:
         results.update(_run_python(entry, queryset, py_specs, computed or {}))
     return {spec.alias: results[spec.alias] for spec in specs}

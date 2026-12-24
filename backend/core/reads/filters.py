@@ -131,6 +131,14 @@ def get_model_field(model: type[Model], name: str) -> Field | None:
     return None
 
 
+def is_term_field(field: Field | None) -> bool:
+    """Whether ``field`` is a foreign key to a Terminology term."""
+    return (
+        isinstance(field, ForeignKey)
+        and field.related_model._meta.label == "core.Terminology"
+    )
+
+
 def column_kind(field: Field | None) -> str | None:
     """The kind of a concrete column; None for an unknown column (fail
     closed). Boolean before integer: BooleanField is not an IntegerField in
@@ -237,6 +245,9 @@ def condition_to_q(condition, entry, allowed_fields, resolve=_identity):
         return Q(
             **{f"{field}__isnull": _as_bool(value) if value not in (None, "") else True}
         )
+    if is_term_field(get_model_field(entry.model, field)):
+        # A term is exchanged by name, as in the API, never by id.
+        field = f"{field}__name"
     if op in ("in", "not_in"):
         value = _as_list(value)
         if not isinstance(value, list):

@@ -2462,16 +2462,6 @@ async def prepare_evidence_upload(
         return f"Error in prepare_evidence_upload: {str(e)}{note}"
 
 
-DOCUMENT_TYPES = [
-    "policy",
-    "procedure",
-    "charter",
-    "record",
-    "meeting_minutes",
-    "other",
-]
-
-
 async def create_document(
     name: str,
     document_type: str = "policy",
@@ -2491,7 +2481,8 @@ async def create_document(
 
     Args:
         name: Document name
-        document_type: policy | procedure | charter | record | meeting_minutes | other
+        document_type: Document type name: policy | procedure | charter | record |
+            meeting_minutes | other, or a custom type defined in terminologies
         description: Description
         folder_id: Folder ID/name
         content: Markdown content for the initial draft revision
@@ -2503,9 +2494,6 @@ async def create_document(
     """
     try:
         from ..resolvers import resolve_policy_id
-
-        if document_type not in DOCUMENT_TYPES:
-            return f"Error: Invalid document_type '{document_type}'. Must be one of: {', '.join(DOCUMENT_TYPES)}"
 
         if not folder_id and GLOBAL_FOLDER_ID:
             folder_id = GLOBAL_FOLDER_ID

@@ -752,13 +752,6 @@ class TestCreateDocument:
             server.create_document_draft, is_read=False
         ).destructive_hint
 
-    def test_invalid_document_type(self):
-        post = Mock()
-        with patch.object(write_tools, "make_post_request", post):
-            result = run(write_tools.create_document(name="Doc", document_type="bogus"))
-        post.assert_not_called()
-        assert "Invalid document_type" in result
-
 
 # ---------------------------------------------------------------------------
 # _get_latest_revision
