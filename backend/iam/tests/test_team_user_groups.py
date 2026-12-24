@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 from core.models import Actor, Team
 from core.serializers import TeamWriteSerializer
 from core.startup import startup
-from iam.models import Folder, Role, RoleAssignment, User, UserGroup
+from iam.models import Folder, Role, RoleAssignment, ServiceAccount, User, UserGroup
 
 GRANTED = "view_asset"
 
@@ -716,3 +716,178 @@ class TestAssignmentFromTheGroup:
         ) == {str(free.id), str(hidden_group.id)}
         # A group the requester cannot read excludes nothing.
         assert listed(exclude_user_groups=str(domains["group_c"].id)) == everything
+
+
+OUTSIDERS = {
+    "third party": "thirdPartyCannotJoinTeam",
+    "service account": "serviceAccountCannotJoinTeam",
+}
+
+
+def _outsider(kind):
+    if kind == "third party":
+        return User.objects.create_user(email="tp@tests.com", is_third_party=True)
+    account = User.objects.create_user(email="sa@tests.com")
+    ServiceAccount.objects.create(
+        name="sa", user=account, role=Role.objects.create(name="sa role")
+    )
+    return account
+
+
+def _in_position(position, user):
+    return str(user.id) if position == "leader" else [str(user.id)]
+
+
+def _put_in(team, position, user):
+    if position == "leader":
+        team.leader = user
+        team.save()
+    else:
+        getattr(team, position).add(user)
+
+
+def _people(team):
+    team = Team.objects.get(pk=team.pk)
+    return {
+        team.leader_id,
+        *team.deputies.values_list("pk", flat=True),
+        *team.members.values_list("pk", flat=True),
+    } - {None}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", OUTSIDERS)
+@pytest.mark.parametrize("position", TeamWriteSerializer.PEOPLE_FIELDS)
+class TestTeamPeople:
+    """A team's leader, deputies and members are internal users. The form
+    does not offer a third party or a service account; the API refuses them."""
+
+    def test_refused_in_a_new_team(self, setup, admin_client, kind, position):
+        outsider = _outsider(kind)
+
+        response = admin_client.post(
+            _team_url(),
+            {
+                "name": "team",
+                "folder": str(setup["a"].id),
+                position: _in_position(position, outsider),
+            },
+            format="json",
+        )
+
+        assert response.status_code == 403, response.json()
+        assert OUTSIDERS[kind] in response.json()[position]
+        assert not Team.objects.filter(name="team").exists()
+
+    def test_refused_in_an_existing_team(self, setup, admin_client, kind, position):
+        outsider = _outsider(kind)
+        team = Team.objects.create(name="team", folder=setup["a"])
+
+        response = admin_client.patch(
+            _team_url(team),
+            {position: _in_position(position, outsider)},
+            format="json",
+        )
+
+        assert response.status_code == 403, response.json()
+        assert OUTSIDERS[kind] in response.json()[position]
+        assert _people(team) == set()
+
+    def test_one_already_there_stays_through_an_edit_and_can_leave(
+        self, setup, admin_client, kind, position
+    ):
+        outsider = _outsider(kind)
+        team = Team.objects.create(name="team", folder=setup["a"])
+        _put_in(team, position, outsider)
+
+        echoed = admin_client.patch(
+            _team_url(team),
+            {"name": "renamed", position: _in_position(position, outsider)},
+            format="json",
+        )
+        assert echoed.status_code == 200, echoed.json()
+        assert _people(team) == {outsider.pk}
+
+        emptied = admin_client.patch(
+            _team_url(team),
+            {position: None if position == "leader" else []},
+            format="json",
+        )
+        assert emptied.status_code == 200, emptied.json()
+        assert _people(team) == set()
+
+    def test_one_taken_out_meanwhile_is_not_put_back(
+        self, setup, admin_client, monkeypatch, kind, position
+    ):
+        """The rule holds on the team as it is at save: an edit validated while
+        they were still there must not put them back."""
+        outsider = _outsider(kind)
+        team = Team.objects.create(name="team", folder=setup["a"])
+        _put_in(team, position, outsider)
+        validate = TeamWriteSerializer.validate
+
+        def validate_then_another_request_takes_them_out(self, attrs):
+            attrs = validate(self, attrs)
+            if position == "leader":
+                Team.objects.filter(pk=team.pk).update(leader=None)
+            else:
+                getattr(team, position).remove(outsider)
+            return attrs
+
+        monkeypatch.setattr(
+            TeamWriteSerializer,
+            "validate",
+            validate_then_another_request_takes_them_out,
+        )
+        response = admin_client.patch(
+            _team_url(team),
+            {position: _in_position(position, outsider)},
+            format="json",
+        )
+
+        assert response.status_code == 403, response.json()
+        assert OUTSIDERS[kind] in response.json()[position]
+        assert _people(team) == set()
+
+    def test_cannot_move_to_another_position(self, setup, admin_client, kind, position):
+        outsider = _outsider(kind)
+        team = Team.objects.create(name="team", folder=setup["a"])
+        _put_in(team, position, outsider)
+        other = "members" if position != "members" else "deputies"
+
+        response = admin_client.patch(
+            _team_url(team), {other: [str(outsider.id)]}, format="json"
+        )
+
+        assert response.status_code == 403, response.json()
+        assert OUTSIDERS[kind] in response.json()[other]
+
+
+@pytest.mark.django_db
+class TestServiceAccountAndUserGroups:
+    def test_group_refuses_a_service_account(self, setup, admin_client):
+        account = _outsider("service account")
+        human = User.objects.create_user(email="human@tests.com")
+
+        response = admin_client.post(
+            _members_url(setup["group_a"]),
+            {"users": [str(account.id), str(human.id)]},
+            format="json",
+        )
+
+        assert response.status_code == 403, response.json()
+        assert response.json() == {"error": "serviceAccountCannotJoinUserGroup"}
+        assert not setup["group_a"].user_set.exists()
+
+    def test_one_already_in_a_group_can_be_removed(self, setup, admin_client):
+        account = _outsider("service account")
+        setup["group_a"].user_set.add(account)
+
+        response = admin_client.post(
+            _members_url(setup["group_a"], "remove"),
+            {"users": [str(account.id)]},
+            format="json",
+        )
+
+        assert response.status_code == 200, response.json()
+        assert not setup["group_a"].user_set.exists()

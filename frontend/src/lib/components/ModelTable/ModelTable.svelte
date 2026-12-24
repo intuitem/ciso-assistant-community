@@ -1220,7 +1220,7 @@
 </script>
 
 <div class="card w-full {classesBase}" bind:this={tableWrapEl}>
-	<header class="flex items-center justify-between gap-2 px-2 h-16">
+	<header class="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 min-h-16">
 		{#if hasBatchActions && selectedIds.size > 0}
 			<BatchActionBar
 				{selectedIds}
