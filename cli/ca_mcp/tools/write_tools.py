@@ -2056,6 +2056,52 @@ def _invalid_severity_error(label) -> str:
     return f"Error: invalid severity '{label}' (allowed: {', '.join(SEVERITY_LEVELS)})"
 
 
+def _findings_assessment_payload(
+    folder_id=None,
+    perimeter_id=None,
+    compliance_assessment_id=None,
+    authors=None,
+    reviewers=None,
+    evidences=None,
+    **values,
+) -> dict:
+    """The API fields of the arguments given, with their references resolved.
+    An empty perimeter, audit or date is sent as null, which clears it.
+    Shared with update_findings_assessment."""
+    from ..resolvers import (
+        resolve_actor_ids,
+        resolve_compliance_assessment_id,
+        resolve_evidence_id,
+    )
+
+    payload = {k: v for k, v in values.items() if v is not None}
+    for field in ("start_date", "reported_at", "eta", "due_date"):
+        if payload.get(field) == "":
+            payload[field] = None
+    # The resolvers do not refuse an empty name: it would match any object.
+    if folder_id is not None:
+        if not folder_id.strip():
+            raise ValueError("Folder reference is empty")
+        payload["folder"] = resolve_folder_id(folder_id)
+    if perimeter_id is not None:
+        payload["perimeter"] = (
+            resolve_perimeter_id(perimeter_id) if perimeter_id.strip() else None
+        )
+    if compliance_assessment_id is not None:
+        payload["compliance_assessment"] = (
+            resolve_compliance_assessment_id(compliance_assessment_id)
+            if compliance_assessment_id.strip()
+            else None
+        )
+    if authors is not None:
+        payload["authors"] = resolve_actor_ids(authors)
+    if reviewers is not None:
+        payload["reviewers"] = resolve_actor_ids(reviewers)
+    if evidences is not None:
+        payload["evidences"] = [resolve_evidence_id(x) for x in evidences]
+    return payload
+
+
 async def create_findings_assessment(
     name: str,
     folder_id: str = None,
@@ -2065,6 +2111,20 @@ async def create_findings_assessment(
     reported_at: str = None,
     description: str = None,
     ref_id: str = None,
+    version: str = None,
+    perimeter_id: str = None,
+    compliance_assessment_id: str = None,
+    authors: list[str] = None,
+    reviewers: list[str] = None,
+    eta: str = None,
+    due_date: str = None,
+    objectives: str = None,
+    budget: float = None,
+    expenses: float = None,
+    reference_link: str = None,
+    observation: str = None,
+    evidences: list[str] = None,
+    filtering_labels: list[str] = None,
 ) -> str:
     """Create a new findings assessment (findings binder, e.g. a pentest report)
 
@@ -2073,31 +2133,58 @@ async def create_findings_assessment(
 
     Args:
         name: Findings assessment name (required)
-        folder_id: Folder ID/name (default: Global)
+        folder_id: Folder ID/name (default: Global, or the perimeter's folder when perimeter_id is given)
         category: -- | pentest | threat_hunting | red_teaming | audit | self_identified | posture | responsible_disclosure (default: --)
         status: planned | in_progress | in_review | done | deprecated
         start_date: Start date (YYYY-MM-DD)
         reported_at: Report date (YYYY-MM-DD)
         description: Description
         ref_id: Reference ID
+        version: Version (default: 1.0)
+        perimeter_id: Perimeter ID/name
+        compliance_assessment_id: ID/name of the audit whose findings the binder captures
+        authors: List of authors as actor UUIDs, emails or names
+        reviewers: List of reviewers as actor UUIDs, emails or names
+        eta: Estimated completion date (YYYY-MM-DD)
+        due_date: Due date (YYYY-MM-DD)
+        objectives: Objectives
+        budget: Budget (>= 0)
+        expenses: Budget consumed so far (>= 0)
+        reference_link: External URL (e.g. report, ticket)
+        observation: Observation
+        evidences: List of evidence IDs/names
+        filtering_labels: List of label UUIDs
     """
     try:
-        if not folder_id and GLOBAL_FOLDER_ID:
-            folder_id = GLOBAL_FOLDER_ID
+        # With a perimeter, the backend uses its folder; sending Global would
+        # require rights on Global.
+        if not folder_id:
+            folder_id = None if perimeter_id else GLOBAL_FOLDER_ID or None
 
-        payload = {"name": name}
-        if folder_id:
-            payload["folder"] = resolve_folder_id(folder_id)
-
-        optional = {
-            "category": category,
-            "status": status,
-            "start_date": start_date,
-            "reported_at": reported_at,
-            "description": description,
-            "ref_id": ref_id,
-        }
-        payload.update({k: v for k, v in optional.items() if v is not None})
+        payload = _findings_assessment_payload(
+            name=name,
+            folder_id=folder_id,
+            category=category,
+            status=status,
+            start_date=start_date,
+            reported_at=reported_at,
+            description=description,
+            ref_id=ref_id,
+            version=version,
+            perimeter_id=perimeter_id,
+            compliance_assessment_id=compliance_assessment_id,
+            authors=authors,
+            reviewers=reviewers,
+            eta=eta,
+            due_date=due_date,
+            objectives=objectives,
+            budget=budget,
+            expenses=expenses,
+            reference_link=reference_link,
+            observation=observation,
+            evidences=evidences,
+            filtering_labels=filtering_labels,
+        )
 
         res = make_post_request("/findings-assessments/", payload)
 

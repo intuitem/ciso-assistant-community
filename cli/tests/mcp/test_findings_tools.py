@@ -1,5 +1,6 @@
 """Unit tests for the MCP findings tools: findings assessments (binders) in the
-generic registry, create_findings_assessment, create_finding, update_finding,
+generic registry, create/update/delete_findings_assessment, create_finding,
+update_finding,
 the binder/status options of create_evidence and their registration.
 
 Network calls and resolvers are mocked at their import sites.
@@ -30,7 +31,13 @@ from tests.mcp.helpers import (  # noqa: E402
 
 GLOBAL = "99999999-9999-9999-9999-999999999999"
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
-NEW_TOOLS = {"create_findings_assessment", "create_finding", "update_finding"}
+NEW_TOOLS = {
+    "create_findings_assessment",
+    "update_findings_assessment",
+    "delete_findings_assessment",
+    "create_finding",
+    "update_finding",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -179,6 +186,156 @@ class TestCreateFindingsAssessment:
             result = run(write_tools.create_findings_assessment(name="Q4"))
         assert result == f"Error creating findings assessment: 400 - {body}"
         assert post.call_count == 1
+
+    def test_resolves_references_and_leaves_folder_to_perimeter(self):
+        with (
+            patch.object(
+                write_tools,
+                "make_post_request",
+                return_value=_response(201, {"id": UUID_A, "name": "Q4"}),
+            ) as post,
+            patch.object(write_tools, "GLOBAL_FOLDER_ID", GLOBAL),
+            patch.object(write_tools, "resolve_perimeter_id", return_value=UUID_B),
+            patch.object(
+                resolvers, "resolve_compliance_assessment_id", return_value=UUID_C
+            ),
+            patch.object(resolvers, "resolve_actor_id", side_effect=lambda x: f"a-{x}"),
+            patch.object(
+                resolvers, "resolve_evidence_id", side_effect=lambda x: f"e-{x}"
+            ),
+        ):
+            run(
+                write_tools.create_findings_assessment(
+                    name="Q4",
+                    perimeter_id="Shop",
+                    compliance_assessment_id="ISO",
+                    authors=["ann"],
+                    reviewers=["bob"],
+                    evidences=["Report"],
+                    budget=0,
+                )
+            )
+        assert post.call_args.args[1] == {
+            "name": "Q4",
+            "perimeter": UUID_B,
+            "compliance_assessment": UUID_C,
+            "authors": ["a-ann"],
+            "reviewers": ["a-bob"],
+            "evidences": ["e-Report"],
+            "budget": 0,
+        }
+
+
+# ---------------------------------------------------------------------------
+# update_findings_assessment / delete_findings_assessment
+# ---------------------------------------------------------------------------
+
+
+class TestUpdateFindingsAssessment:
+    def _run(self, response=None, **kwargs):
+        response = response or _response(200, {"id": UUID_A, "name": "Q4"})
+        with (
+            patch.object(
+                update_tools, "make_patch_request", return_value=response
+            ) as patch_request,
+            patch.object(
+                resolvers, "resolve_findings_assessment_id", return_value=UUID_A
+            ),
+            patch.object(write_tools, "resolve_folder_id", return_value=UUID_F),
+            patch.object(resolvers, "resolve_actor_id", side_effect=lambda x: f"a-{x}"),
+        ):
+            result = run(
+                update_tools.update_findings_assessment(
+                    findings_assessment_id="Q4", **kwargs
+                )
+            )
+        return result, patch_request
+
+    def test_sends_only_given_fields(self):
+        result, patch_request = self._run(
+            status="done", folder_id="Security", authors=["ann"]
+        )
+        assert result == f"Updated findings assessment: Q4 (ID: {UUID_A})"
+        patch_request.assert_called_once_with(
+            f"/findings-assessments/{UUID_A}/",
+            {"status": "done", "folder": UUID_F, "authors": ["a-ann"]},
+        )
+
+    def test_falsy_values_are_sent(self):
+        _, patch_request = self._run(
+            is_locked=False, evidences=[], reviewers=[], description="", expenses=0
+        )
+        assert patch_request.call_args.args[1] == {
+            "is_locked": False,
+            "evidences": [],
+            "reviewers": [],
+            "description": "",
+            "expenses": 0,
+        }
+
+    def test_empty_string_clears_references_and_dates(self):
+        with patch.object(resolvers, "fetch_all_results") as fetch:
+            _, patch_request = self._run(
+                perimeter_id="", compliance_assessment_id=" ", due_date=""
+            )
+        fetch.assert_not_called()
+        assert patch_request.call_args.args[1] == {
+            "perimeter": None,
+            "compliance_assessment": None,
+            "due_date": None,
+        }
+
+    def test_empty_folder_is_refused(self):
+        result, patch_request = self._run(folder_id="")
+        assert "Folder reference is empty" in result
+        patch_request.assert_not_called()
+
+    def test_no_fields(self):
+        result, patch_request = self._run()
+        assert result == "Error: No fields provided to update"
+        patch_request.assert_not_called()
+
+    def test_locked_binder_returns_backend_body(self):
+        body = '{"non_field_errors": ["Cannot modify when it is locked."]}'
+        result, _ = self._run(response=_response(400, text=body), name="New")
+        assert result == f"Error updating findings assessment: 400 - {body}"
+
+    def test_unknown_binder_sends_no_request(self):
+        with (
+            patch.object(update_tools, "make_patch_request") as patch_request,
+            patch.object(resolvers, "fetch_all_results", return_value=([], None)),
+        ):
+            result = run(update_tools.update_findings_assessment("Nope", status="done"))
+        assert "Findings assessment 'Nope' not found" in result
+        patch_request.assert_not_called()
+
+
+class TestDeleteFindingsAssessment:
+    def _run(self, response):
+        with (
+            patch.object(
+                update_tools, "make_delete_request", return_value=response
+            ) as delete,
+            patch.object(
+                resolvers, "resolve_findings_assessment_id", return_value=UUID_A
+            ),
+        ):
+            result = run(update_tools.delete_findings_assessment("Q4"))
+        delete.assert_called_once_with(f"/findings-assessments/{UUID_A}/")
+        return result
+
+    def test_deletes(self):
+        assert self._run(_response(204)) == (
+            f"Deleted findings assessment and its findings (ID: {UUID_A})"
+        )
+
+    def test_backend_error(self):
+        assert self._run(_response(403, text="forbidden")) == (
+            "Error deleting findings assessment: 403 - forbidden"
+        )
+
+    def test_is_a_delete_tool(self):
+        assert server.needed_actions("delete_findings_assessment") == {"delete"}
 
 
 # ---------------------------------------------------------------------------
