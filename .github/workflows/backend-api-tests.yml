@@ -4,7 +4,7 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    # closed, converted_to_draft: start no job, only cancel the PR's running ones (see concurrency)
+    # closed (unless merged), converted_to_draft: start no job, only cancel the running ones
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths:
       - "backend/**"
@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A merged PR keeps its running tests: nothing runs them again on main
+  cancel-in-progress: ${{ !github.event.pull_request.merged }}
 
 env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
