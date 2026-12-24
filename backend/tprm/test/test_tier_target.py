@@ -562,6 +562,13 @@ class TestAssessFromTheObject:
         setup["form"].save(update_fields=["enabled"])
         assert self._options(client, setup) == []
 
+    def test_a_disabled_form_cannot_be_started(self, setup):
+        _user, client = _admin()
+        setup["form"].enabled = False
+        setup["form"].save(update_fields=["enabled"])
+        assert self._start(client, setup).status_code == 404
+        assert not QuickFormResponse.objects.exists()
+
     def test_start_files_in_the_subjects_domain_without_a_publication(self, setup):
         user, client = _admin()
         result = self._start(client, setup)

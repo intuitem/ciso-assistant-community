@@ -497,7 +497,7 @@
 	"thisIsCisoAssistant": "Dies ist CISO Assistant.",
 	"yourStreamlined": "Ihre optimierte",
 	"oneStopShop": "One-Stop-Plattform",
-	"forComplianceRiskManagement": "für Compliance und Risikomanagement.",
+	"forCybersecurityProgramManagement": "für das Management Ihres Cybersicherheitsprogramms.",
 	"setPassword": "Passwort festlegen",
 	"logIntoYourAccount": "Melden Sie sich in Ihrem Konto an",
 	"youNeedToLogIn": "Sie müssen sich anmelden, um alle Funktionen nutzen zu können",
@@ -1026,6 +1026,8 @@
 	"forceSSOLogin": "SSO-Anmeldung erzwingen",
 	"forceSSOLoginHelpText": "SSO für alle Benutzer verpflichtend machen und lokale Passwörter zurücksetzen. Benutzer mit ‚Von erzwungenem SSO ausgenommen‘ behalten Zugriff per Passwort.",
 	"forceSSOLoginHelpText2": "Stellen Sie sicher, dass Ihr SSO funktioniert oder ein Fallback-Konto existiert, bevor Sie dies aktivieren.",
+	"ssoAutoLogin": "Automatisch zum Identitätsanbieter weiterleiten",
+	"ssoAutoLoginHelpText": "Wer die Anwendung ohne Anmeldung öffnet, wird direkt zum Identitätsanbieter weitergeleitet. Das Anmeldeformular bleibt unter /login erreichbar.",
 	"enableSpInitiatedSlo": "Vom Service Provider initiiertes Single Logout aktivieren",
 	"enableSpInitiatedSloHelpText": "Beim Abmelden auch die Sitzung beim Identitätsanbieter beenden.",
 	"mappingSuggested": "Vorgeschlagene Zuordnung",
@@ -4616,8 +4618,6 @@
 	"group": "Gruppe",
 	"descriptionMarkdown": "Beschreibung (Markdown)",
 	"groupTitle": "Gruppentitel",
-	"newGroup": "Neue Gruppe",
-	"newItem": "Neuer Artikel",
 	"moveItemUp": "Element nach oben verschieben",
 	"moveItemDown": "Element nach unten verschieben",
 	"moveGroupUp": "Gruppe nach oben verschieben",
@@ -5206,7 +5206,6 @@
 	"activateAssignment": "Start",
 	"activateAll": "Alle starten",
 	"submitForReview": "Zur Überprüfung einreichen",
-	"submitForReviewConfirm": "Sind Sie sicher, dass Sie Ihre Antworten zur Überprüfung einreichen möchten? Sie können sie erst dann bearbeiten, wenn der Prüfer sie zurücksendet.",
 	"closeAssignment": "Schließen",
 	"closeAssignmentConfirm": "Diese Bewertungsrunde schließen? Der Befragte kann seine Antworten nicht mehr bearbeiten.",
 	"itemsFlaggedForChanges": "für Änderungen markiert",
@@ -6425,8 +6424,6 @@
 	"quickFormTileNoPublication": "Auf dieser Kachel konfigurieren – erfordert Rechte für den Bereich",
 	"quickFormTileSource": "Formularquelle",
 	"portalTileDomainHint": "Leer lassen, damit die Person beim Öffnen der Kachel den Bereich auswählt.",
-	"portalTileMissing": "{field} auswählen – ohne diese Angabe schlägt die Kachel beim Öffnen fehl.",
-	"portalTileIncompleteCount": "Unvollständige Kacheln: {count}. Jede Kachel benötigt ein Ziel, bevor dieses Portal gespeichert werden kann.",
 	"quickFormTileSelectForm": "Formular auswählen…",
 	"quickFormTileInlineHint": "Die Person benötigt Erstellrechte für den unten ausgewählten Bereich. Mit einer Veröffentlichung kann das Formular auch für Personen ohne Bereichszugriff geöffnet werden.",
 	"quickFormTilePublicationHint": "Bereich, Prüfer und Entwurfsregeln stammen aus der Veröffentlichung.",
@@ -7839,6 +7836,7 @@
 	"controlPlanGroupBy": "Gruppieren nach",
 	"controlPlanNoGrouping": "Keine Gruppierung",
 	"controlPlanColumns": "Spalten",
+	"controlPlanResizeColumn": "Ziehen, um die Größe der Spalte {column} zu ändern, Doppelklick zum Zurücksetzen",
 	"onlyStatusesCounted": "Nur Audits mit Status {statuses} werden gezählt.",
 	"triggerRunInline": "Sofort ausführen",
 	"roleAssignment": "Rollenzuweisung",
@@ -8551,5 +8549,87 @@
 	"dataImportCouldNotSave": "Speichern fehlgeschlagen: {detail}",
 	"dataImportMappingSaved": "Zuordnung „{name}“ gespeichert.",
 	"dataImportCouldNotDelete": "Diese Zuordnung konnte nicht gelöscht werden.",
-	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren"
+	"dataImportNotAllowedHere": "Sie dürfen diese Objekte hier nicht importieren",
+	"notificationTitleDocumentAccessRequested": "Zugriffsanfragen für das Trust Center „{portal_name}“ warten auf Ihre Genehmigung",
+	"templateDocumentAccessRequestedName": "Dokumentzugriff angefordert",
+	"templateDocumentAccessRequestedDescription": "Wird an die Personen gesendet, die den Zugriff genehmigen können, wenn ein Besucher des Trust Centers ein Dokument anfordert",
+	"templateDocumentAccessGrantedName": "Dokumentzugriff gewährt",
+	"templateDocumentAccessGrantedDescription": "Wird an einen Besucher des Trust Centers mit seinen persönlichen Links zu Dokumenten gesendet",
+	"domainTreeListView": "Liste",
+	"domainTreeTreeView": "Baum",
+	"domainTreeObjects": "Objekte",
+	"domainTreeObjectsBelow": "+{count} darunter",
+	"domainTreeNoAccess": "Sie haben keinen Zugriff auf diesen Bereich. Er wird angezeigt, um die darunterliegenden Bereiche einzuordnen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich darunter",
+				"countPlural=other": "{count} Bereiche darunter"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bereich",
+				"countPlural=other": "{count} Bereiche"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} von {total} Bereichen stimmt überein",
+				"countPlural=other": "{count} von {total} Bereichen stimmen überein"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Unterbereiche einbeziehen",
+	"userIsThirdPartyNotice": "Dies ist ein Konto einer Drittpartei: Es sieht eine eingeschränkte Oberfläche und kann keine persönlichen Zugriffstoken verwenden.",
+	"thirdPartyUserGroupsHelpText": "Eine Drittpartei erhält Zugang über die Befragtengruppe des jeweiligen Arbeitsbereichs, in dem sie antwortet. Nur diese Gruppen können hinzugefügt werden.",
+	"thirdPartyUserGroupsLimitedToRespondent": "Eine Drittpartei kann nur zu Befragtengruppen von Drittparteien hinzugefügt werden.",
+	"exportWord": "Word exportieren",
+	"soaAuditDetails": "Auditdetails",
+	"soaDescriptions": "Beschreibungen",
+	"soaForPublication": "Zur Veröffentlichung",
+	"soaPublicExtract": "Öffentlicher Auszug",
+	"soaPublicExtractDesc": "Kurzfassung für Kunden, ohne angewendete Maßnahmen (PDF oder XLSX)",
+	"soaExtractHelp": "Diese Angaben erscheinen oben im Dokument. Leere Angaben werden weggelassen, und es wird nichts gespeichert.",
+	"soaExtractWarning": "Begründungen werden genau so ausgegeben, wie sie im Audit geschrieben wurden. Prüfen Sie sie vor der Veröffentlichung auf interne Notizen.",
+	"soaCertifiedScope": "Zertifizierter Geltungsbereich",
+	"soaCertificate": "Zertifikat",
+	"soaContact": "Kontakt",
+	"cannotChangeThirdPartyStatus": "Ob ein Benutzer eine Drittpartei ist, kann nicht geändert werden.",
+	"auditProgressTooltip": "Fortschritt des gesamten Audits, unabhängig von den Berichtsfiltern",
+	"progressWholeAudit": "Fortschritt (gesamtes Audit)",
+	"auditCannotEnterThirdPartyWorkspace": "Ein Audit kann nicht direkt in einem Arbeitsbereich einer Drittpartei angelegt werden. Verknüpfen Sie es stattdessen mit einer Entitätsbewertung.",
+	"entityAssessmentEntityLockedByAudit": "Die Entität kann nicht geändert werden, solange ein Audit verknüpft ist: Das Audit liegt im Arbeitsbereich dieser Drittpartei.",
+	"canUsePat": "Darf persönliche Zugriffstoken verwenden",
+	"canUsePatHelpText": "Erlaubt diesem Benutzer, persönliche Zugriffstoken für die API zu erstellen. Wenn Sie das Kontrollkästchen deaktivieren, werden seine vorhandenen Token sofort gelöscht.",
+	"defaultCanUsePat": "Neue Benutzer dürfen persönliche Zugriffstoken verwenden",
+	"defaultCanUsePatHelpText": "Ausgangszustand des Kontrollkästchens „Darf persönliche Zugriffstoken verwenden“ beim Anlegen eines Benutzers. Bestehende Benutzer bleiben unverändert.",
+	"usePatRequiresAdmin": "Nur ein Administrator kann ändern, wer persönliche Zugriffstoken verwenden darf.",
+	"errorPatNotAllowed": "Ihr Administrator hat Ihrem Konto die Verwendung persönlicher Zugriffstoken nicht erlaubt.",
+	"allowPersonalAccessTokens": "Persönliche Zugriffstoken erlauben",
+	"blockPersonalAccessTokens": "Persönliche Zugriffstoken abschalten",
+	"blockPersonalAccessTokensConfirm": "Die persönlichen Zugriffstoken der {count} ausgewählten Benutzer werden sofort gelöscht.",
+	"perLevelBreakdown": "Aufschlüsselung je Stufe",
+	"perLevelComplianceTooltip": "Konformität der auf dieser Stufe eingeführten Anforderungen",
+	"introductionLevel": "Einführungsstufe",
+	"introducedRequirementsCount": "{count} eingeführte Anforderungen",
+	"showAuditRequirements": "Anforderungen dieses Audits anzeigen",
+	"alphabetical": "Alphabetisch",
+	"timelineScenarioFilterHelpText": "Zeigt nur die angewendeten Maßnahmen, die mit diesen Szenarien verknüpft sind",
+	"administratorGroupCannotBeAssignedToTeam": "Die Administratorgruppe kann keinem Team zugewiesen werden. Fügen Sie Administratoren direkt der Gruppe hinzu.",
+	"teamHasUserGroupsYouCannotManage": "Dieses Team enthält Benutzergruppen, die Sie nicht verwalten dürfen.",
+	"teamUserGroups": "Benutzergruppen des Teams",
+	"missingPermissionOnTeam": "Ihnen fehlt die erforderliche Berechtigung für eines dieser Teams.",
+	"teamsAdded": "Teams hinzugefügt",
+	"teamsRemoved": "Teams entfernt"
 }

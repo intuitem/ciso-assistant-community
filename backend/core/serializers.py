@@ -2398,6 +2398,7 @@ class ComplianceAssessmentActionPlanSerializer(ActionPlanSerializer):
 
 
 class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
+    assets = FieldsRelatedField(many=True)
     risk_scenarios = serializers.SerializerMethodField(method_name="get_risk_scenarios")
 
     def get_risk_scenarios(self, obj):
@@ -2454,6 +2455,7 @@ class RiskAssessmentActionPlanSerializer(ActionPlanSerializer):
             "annual_cost",
             "ranking_score",
             "risk_scenarios",
+            "assets",
             "reference_control",
             "evidences",
             "owner",
@@ -2596,7 +2598,38 @@ class ActorReadSerializer(BaseModelSerializer):
         fields = ["id", "str", "type", "specific"]
 
 
+def makes_domain_manager(actor: User, group: UserGroup) -> bool:
+    """Whether `group` is what makes `actor` a domain manager: it grants Domain
+    Manager (BI-RL-DMA) and the actor does not administer the domain from a
+    higher level (a global admin, or a parent-domain manager)."""
+    if not RoleAssignment.objects.filter(
+        user_group=group, role__name="BI-RL-DMA"
+    ).exists():
+        return False
+    # is_access_allowed walks up from the PARENT folder, so a match means the
+    # actor holds group-management rights at a strictly higher level (global or
+    # parent domain) — never via this group's own scope.
+    parent = group.folder.parent_folder
+    return parent is None or not RoleAssignment.is_access_allowed(
+        actor, Permission.objects.get(codename="change_usergroup"), parent
+    )
+
+
+def holds_group_only_through(actor: User, group: UserGroup, team_ids) -> bool:
+    """Whether `actor` holds `group` through these teams and nothing else: no
+    direct membership, and no other team passing it on."""
+    holding_teams = Team.for_user(actor).filter(user_groups=group)
+    return (
+        not group.user_set.filter(pk=actor.pk).exists()
+        and holding_teams.exists()
+        and not holding_teams.exclude(pk__in=team_ids).exists()
+    )
+
+
 class TeamWriteSerializer(BaseModelSerializer):
+    PEOPLE_FIELDS = ("leader", "deputies", "members")
+    _kept_unseen: frozenset = frozenset()
+
     class Meta:
         model = Team
         fields = [
@@ -2608,7 +2641,238 @@ class TeamWriteSerializer(BaseModelSerializer):
             "leader",
             "deputies",
             "members",
+            "user_groups",
         ]
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        self.refuse_outsiders(attrs)
+        self.enforce_group_rights(attrs)
+        return attrs
+
+    def refuse_outsiders(self, attrs) -> None:
+        joining = self._joining(attrs)
+        service_accounts = set(
+            ServiceAccount.objects.filter(
+                user__in=[user for users in joining.values() for user in users]
+            ).values_list("user_id", flat=True)
+        )
+        errors = {}
+        for field, users in joining.items():
+            if any(user.is_third_party for user in users):
+                errors[field] = ["thirdPartyCannotJoinTeam"]
+            elif any(user.pk in service_accounts for user in users):
+                errors[field] = ["serviceAccountCannotJoinTeam"]
+        if errors:
+            self._deny("team_outsider", errors)
+
+    def _joining(self, attrs) -> dict[str, list[User]]:
+        team = self.instance
+        joining = {}
+        leader = attrs.get("leader")
+        if leader is not None and (team is None or leader.pk != team.leader_id):
+            joining["leader"] = [leader]
+        for field in ("deputies", "members"):
+            if not attrs.get(field):
+                continue
+            current = (
+                set(getattr(team, field).values_list("pk", flat=True))
+                if team
+                else set()
+            )
+            users = [user for user in attrs[field] if user.pk not in current]
+            if users:
+                joining[field] = users
+        return joining
+
+    def enforce_group_rights(self, attrs) -> None:
+        request = self.context.get("request")
+        if request is None:
+            return
+
+        current = (
+            set(UserGroup.objects.filter(teams=self.instance).select_related("folder"))
+            if self.instance
+            else set()
+        )
+        assigned = current
+        if "user_groups" in attrs:
+            assigned = self._submitted_user_groups(attrs, current, request.user)
+            if not self._may_manage(request.user, current ^ assigned):
+                self._deny(
+                    "team_group_assignment",
+                    {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
+                )
+        changed_people = self._changed_people(attrs)
+        if assigned and changed_people and not self._may_manage(request.user, assigned):
+            self._deny(
+                "team_membership",
+                {
+                    field: ["teamHasUserGroupsYouCannotManage"]
+                    for field in changed_people
+                },
+            )
+        if self.instance is not None and current:
+            leaves = not self._stays_in_team(request.user, attrs)
+            self._refuse_self_lockout(
+                request.user,
+                self.instance,
+                current if leaves else current - assigned,
+                {
+                    field: ["attemptToRemoveSelfFromDomainAdminGroup"]
+                    for field in (changed_people if leaves else ["user_groups"])
+                },
+            )
+
+    def _stays_in_team(self, user: User, attrs) -> bool:
+        leader = attrs["leader"] if "leader" in attrs else self.instance.leader
+        if leader is not None and leader.pk == user.pk:
+            return True
+        for field in ("deputies", "members"):
+            if field in attrs:
+                if any(person.pk == user.pk for person in attrs[field] or []):
+                    return True
+            elif getattr(self.instance, field).filter(pk=user.pk).exists():
+                return True
+        return False
+
+    def _refuse_self_lockout(
+        self, requester: User, team: Team, lost_groups, errors
+    ) -> None:
+        # The rule of UserGroupViewSet.remove_members, for the same loss
+        # reached from the team: dropping the group, leaving, deleting.
+        if not lost_groups or not Team.for_user(requester).filter(pk=team.pk).exists():
+            return
+        if any(
+            holds_group_only_through(requester, group, [team.pk])
+            and makes_domain_manager(requester, group)
+            for group in lost_groups
+        ):
+            self._deny("team_self_lockout", errors)
+
+    def assign_user_group(self, group: UserGroup) -> Team:
+        # One link, for the group's add-members: writing the team's whole list
+        # there would undo what another request changed on it in between.
+        team = self.instance
+        if self._unassignable(group):
+            self._deny(
+                "team_unassignable_group",
+                {"user_groups": ["administratorGroupCannotBeAssignedToTeam"]},
+            )
+        request = self.context.get("request")
+        if request is not None and not self._may_manage(request.user, {group}):
+            self._deny(
+                "team_group_assignment",
+                {"user_groups": ["missingPermissionToManageUserGroupMembership"]},
+            )
+        self._check_object_perm(team, "change")
+        team.user_groups.add(group)
+        return team
+
+    def delete(self, instance):
+        request = self.context.get("request")
+        assigned = set(
+            UserGroup.objects.filter(teams=instance).select_related("folder")
+        )
+        if request is not None and not self._may_manage(request.user, assigned):
+            self._deny("team_delete", {"error": "teamHasUserGroupsYouCannotManage"})
+        if request is not None:
+            self._refuse_self_lockout(
+                request.user,
+                instance,
+                assigned,
+                {"error": "attemptToRemoveSelfFromDomainAdminGroup"},
+            )
+        super().delete(instance)
+
+    def to_representation(self, instance):
+        # After a write the viewset's filtered prefetch is gone, so the answer
+        # would otherwise list groups the requester cannot see.
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None and data.get("user_groups"):
+            viewable_ids = {
+                str(pk)
+                for pk in RoleAssignment.get_viewable_object_ids(
+                    request.user, UserGroup
+                )
+            }
+            data["user_groups"] = [
+                group_id
+                for group_id in data["user_groups"]
+                if str(group_id) in viewable_ids
+            ]
+        return data
+
+    def _submitted_user_groups(self, attrs, current, requester) -> set[UserGroup]:
+        # What an earlier pass kept is worked out again from the current groups.
+        submitted = set(attrs["user_groups"] or []) - self._kept_unseen
+        if any(
+            group not in current and self._unassignable(group) for group in submitted
+        ):
+            self._deny(
+                "team_unassignable_group",
+                {"user_groups": ["administratorGroupCannotBeAssignedToTeam"]},
+            )
+        self._kept_unseen = frozenset()
+        if current:
+            # Groups the requester cannot see are absent from a full PUT echo;
+            # keep them rather than reading the omission as a removal.
+            viewable_ids = {
+                str(pk)
+                for pk in RoleAssignment.get_viewable_object_ids(requester, UserGroup)
+            }
+            self._kept_unseen = frozenset(
+                g for g in current if str(g.id) not in viewable_ids
+            )
+        submitted |= self._kept_unseen
+        attrs["user_groups"] = list(submitted)
+        return submitted
+
+    @staticmethod
+    def _unassignable(group: UserGroup) -> bool:
+        return group.builtin and group.name == Team.UNASSIGNABLE_USER_GROUP
+
+    def _changed_people(self, attrs) -> list[str]:
+        if self.instance is None:
+            return [field for field in self.PEOPLE_FIELDS if attrs.get(field)]
+        changed = []
+        if "leader" in attrs:
+            leader = attrs["leader"]
+            if (leader.pk if leader else None) != self.instance.leader_id:
+                changed.append("leader")
+        for field in ("deputies", "members"):
+            if field in attrs:
+                submitted = {user.pk for user in attrs[field] or []}
+                current = set(
+                    getattr(self.instance, field).values_list("pk", flat=True)
+                )
+                if submitted != current:
+                    changed.append(field)
+        return changed
+
+    @staticmethod
+    def _may_manage(requester: User, groups: set[UserGroup]) -> bool:
+        if not groups:
+            return True
+        perm = UserWriteSerializer._change_usergroup_perm()
+        return all(
+            RoleAssignment.is_access_allowed(user=requester, perm=perm, folder=g.folder)
+            for g in groups
+        )
+
+    def _deny(self, guard: str, errors: dict) -> None:
+        """Log the denied team operation as a security event, then raise it."""
+        request = self.context.get("request")
+        requester = getattr(request, "user", None) if request else None
+        logger.warning(
+            "denied privileged team operation",
+            guard=guard,
+            errors=errors,
+            requester=getattr(requester, "email", None),
+            target=str(self.instance) if self.instance else None,
+        )
+        raise PermissionDenied(errors)
 
 
 class TeamReadSerializer(BaseModelSerializer):
@@ -2616,6 +2880,7 @@ class TeamReadSerializer(BaseModelSerializer):
     leader = FieldsRelatedField()
     deputies = FieldsRelatedField(many=True)
     members = FieldsRelatedField(many=True)
+    user_groups = FieldsRelatedField(many=True)
 
     class Meta:
         model = Team
@@ -2628,6 +2893,7 @@ class TeamReadSerializer(BaseModelSerializer):
             "leader",
             "deputies",
             "members",
+            "user_groups",
         ]
 
 
@@ -2680,6 +2946,29 @@ def has_full_user_view(request, user: User) -> bool:
     return user.folder_id in folder_ids
 
 
+def team_user_groups_by_user(request, users) -> dict:
+    """For each of `users`, the user groups held through teams"""
+    if request is None:
+        return {}
+    group_ids = Team.inherited_user_group_ids(user.pk for user in users)
+    if not group_ids:
+        return {}
+    viewable = {
+        group.pk: {"str": str(group), "builtin": group.builtin, "id": group.pk}
+        for group in UserGroup.objects.filter(id__in=set().union(*group_ids.values()))
+        .filter(id__in=RoleAssignment.get_viewable_object_ids(request.user, UserGroup))
+        .select_related("folder")
+        .only("id", "builtin", "name", "folder", "folder__name")
+    }
+    return {
+        user_id: sorted(
+            (viewable[pk] for pk in ids if pk in viewable),
+            key=lambda group: group["str"].lower(),
+        )
+        for user_id, ids in group_ids.items()
+    }
+
+
 class UserFullViewMixin:
     full_view_fields = USER_FULL_VIEW_FIELDS
 
@@ -2695,10 +2984,19 @@ class UserFullViewMixin:
 
 class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
     user_groups = FieldsRelatedField(fields=["builtin", "id"], many=True)
+    team_user_groups = serializers.SerializerMethodField()
     idp_groups = FieldsRelatedField(many=True)
     has_mfa_enabled = serializers.BooleanField(read_only=True)
     folder = FieldsRelatedField()
     language = serializers.SerializerMethodField()
+
+    def get_team_user_groups(self, obj) -> list[dict]:
+        # A list works them out for its whole page (see UserViewSet); a single
+        # user is looked up here.
+        by_user = self.context.get("optimized_data", {}).get("team_user_groups")
+        if by_user is None:
+            by_user = team_user_groups_by_user(self.context.get("request"), [obj])
+        return by_user.get(obj.pk, [])
 
     def get_language(self, obj):
         # The label, not the code: this feeds the detail view. The edit form reads the
@@ -2720,6 +3018,7 @@ class UserReadSerializer(UserFullViewMixin, BaseModelSerializer):
             "date_joined",
             "user_groups",
             "idp_groups",
+            "team_user_groups",
             "keep_local_login",
             "can_connect_apps",
             "can_use_pat",
@@ -2794,6 +3093,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
 
     def validate_email(self, email):
         validate_email(email)
+        unchanged = self.instance and self.instance.email.lower() == email.lower()
+        if not unchanged and User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError("user with this email already exists.")
         return email
 
     def validate_language(self, language):
@@ -3027,11 +3329,18 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         self, request_user, field_name: str, error_key: str
     ) -> None:
         """Require change_usergroup on the folder of every group the target
-        belongs to. DB query, not the visibility-filtered prefetch: memberships
-        the requester cannot see must still make the target privileged."""
-        groups = list(
-            UserGroup.objects.filter(user=self.instance).select_related("folder")
-        )
+        holds, directly, through a team or through an IdP group. DB queries,
+        not the visibility-filtered prefetch: memberships the requester cannot
+        see must still make the target privileged."""
+        groups = {
+            *UserGroup.objects.filter(user=self.instance).select_related("folder"),
+            *Team.inherited_user_groups(self.instance).select_related("folder"),
+            # Whether or not IdP groups give their roles today: turning that on
+            # later must not hand them to an account re-bound in the meantime.
+            *UserGroup.objects.filter(idp_groups__users=self.instance).select_related(
+                "folder"
+            ),
+        }
         if not groups:
             return
         perm = self._change_usergroup_perm()
@@ -3164,8 +3473,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
           email lives in the IdP, but no sync channel exists to repair drift, so
           an admin must be able to (e.g. an IdP-side rename would otherwise
           orphan the account and JIT-provision a duplicate);
-        - a user already holding group memberships requires the same
-          change_usergroup rights as editing those memberships would.
+        - a user already holding groups, directly, through a team or through
+          an IdP group, requires the same change_usergroup rights as giving
+          those groups would.
         """
         if self.instance is None or "email" not in attrs:
             return
@@ -3532,6 +3842,7 @@ class FolderWriteSerializer(BaseModelSerializer):
             if auto_groups_exist and (
                 User.objects.filter(user_groups__in=auto_groups).exists()
                 or auto_groups.filter(idp_groups__isnull=False).exists()
+                or auto_groups.filter(teams__isnull=False).exists()
             ):
                 raise serializers.ValidationError(
                     {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
@@ -4353,6 +4664,17 @@ class CampaignWriteSerializer(BaseModelSerializer):
             )
         return value
 
+    def validate_perimeters(self, value):
+        """An internal campaign creates its audits in the folder of each perimeter,
+        and an audit only gets into a third-party workspace through an entity
+        assessment."""
+        if any(
+            perimeter.folder.content_type == Folder.ContentType.ENCLAVE
+            for perimeter in value
+        ):
+            raise serializers.ValidationError("auditCannotEnterThirdPartyWorkspace")
+        return value
+
     class Meta:
         model = Campaign
         fields = "__all__"
@@ -4411,7 +4733,30 @@ def redact_requirement_assessment(data, instance, context):
     if not is_applicability_readable(ca, role):
         data.pop("not_applicable", None)
         data.pop("anchored_score", None)
+    if isinstance(data.get("requirement"), dict):
+        redact_requirements([data["requirement"]], ca, role)
     return data
+
+
+def redact_requirements(requirements, audit, role):
+    from core.utils import is_field_visible_to
+
+    if not is_field_visible_to(audit, "annotation", role):
+        for requirement in requirements:
+            requirement["annotation"] = None
+            if requirement.get("questions"):
+                requirement["questions"] = {
+                    urn: {
+                        **question,
+                        "annotation": None,
+                        "choices": [
+                            {**choice, "annotation": None}
+                            for choice in question.get("choices", [])
+                        ],
+                    }
+                    for urn, question in requirement["questions"].items()
+                }
+    return requirements
 
 
 def drop_outcome_for_respondent(data, context, audit):
@@ -4676,7 +5021,54 @@ class ComplianceAssessmentWriteSerializer(
 
         return validate_field_visibility(value)
 
+    def _destination_folder(self, attrs) -> Folder | None:
+        """The folder this request leaves the audit in. A submitted perimeter wins
+        over the folder on update(); a folder left to the root gives way to the
+        perimeter, submitted or kept (Assessment.resolve_auto_ref_id_parent)."""
+        instance = self.instance
+        # An omitted key keeps the stored value; an explicit null clears it.
+        perimeter = attrs.get("perimeter", getattr(instance, "perimeter", None))
+        folder = attrs.get("folder", getattr(instance, "folder", None))
+        if (
+            perimeter
+            and perimeter.folder
+            and (
+                (instance is not None and "perimeter" in attrs)
+                or folder in (None, Folder.get_root_folder())
+            )
+        ):
+            return perimeter.folder
+        return folder
+
     def validate(self, attrs):
+        # In a third-party workspace, an audit is shared with its respondents:
+        # it gets there through an entity assessment, which creates or links it.
+        # Whatever the route: created there, moved there, or following a perimeter.
+        destination = self._destination_folder(attrs)
+        if (
+            destination is not None
+            and destination.content_type == Folder.ContentType.ENCLAVE
+            and (self.instance is None or destination.id != self.instance.folder_id)
+        ):
+            raise serializers.ValidationError(
+                {"folder": "auditCannotEnterThirdPartyWorkspace"}
+            )
+        # Nor does an audit leave it: it is what the third party answers, and
+        # everything about it is sent and granted there. Linked or not: one whose
+        # entity assessment is gone still has its answers, its assignments and
+        # the third party's contacts in the workspace, and moving it would leave
+        # them behind, in the third party's reach. Its answers are kept in a
+        # domain by cloning it.
+        if (
+            self.instance is not None
+            and destination is not None
+            and destination.id != self.instance.folder_id
+            and self.instance.folder.content_type == Folder.ContentType.ENCLAVE
+        ):
+            raise serializers.ValidationError(
+                {"folder": "linkedAuditCannotLeaveThirdPartyWorkspace"}
+            )
+
         # Drop implementation groups that don't exist in the framework.
         if "selected_implementation_groups" in attrs or (
             "framework" in attrs and self.instance
@@ -6607,6 +6999,7 @@ class RequirementAssignmentReadSerializer(BaseModelSerializer):
     actor = FieldsRelatedField(many=True)
     requirement_assessments = FieldsRelatedField(["id", "review_state"], many=True)
     events = RequirementAssignmentEventSerializer(many=True, read_only=True)
+    last_submission = RequirementAssignmentEventSerializer(read_only=True)
 
     class Meta:
         model = RequirementAssignment
@@ -6617,7 +7010,7 @@ class RequirementAssignmentWriteSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignment
         fields = "__all__"
-        read_only_fields = ["status"]
+        read_only_fields = ["status", "last_sent_at"]
 
     def validate(self, attrs):
         """
@@ -7016,7 +7409,12 @@ class FindingWriteSerializer(AssignmentNotificationMixin, BaseModelSerializer):
             )
         # Same rule as the findings-binder endpoint, for direct API writes.
         target_requirement_assessment = attrs.get("requirement_assessment")
-        if target_requirement_assessment and target_requirement_assessment.is_locked:
+        if (
+            target_requirement_assessment
+            and target_requirement_assessment.is_locked
+            and target_requirement_assessment
+            != getattr(self.instance, "requirement_assessment", None)
+        ):
             raise serializers.ValidationError(
                 {
                     "requirement_assessment": "⚠️ Cannot bind a finding to a requirement of a locked audit."
@@ -7448,17 +7846,13 @@ class CommentWriteSerializer(BaseModelSerializer):
 
 
 class CommentReadSerializer(CommentWriteSerializer):
-    # Not __str__: it names the author, who is masked from readers who cannot view them.
-    str = serializers.SerializerMethodField()
+    str = serializers.CharField(source="__str__")
     author = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     folder = FieldsRelatedField()
     requirement_assessment = FieldsRelatedField()
     risk_scenario = FieldsRelatedField()
     applied_control = FieldsRelatedField()
     finding = FieldsRelatedField()
-
-    def get_str(self, obj):
-        return f"Comment on {obj.created_at}"
 
     class Meta:
         model = Comment

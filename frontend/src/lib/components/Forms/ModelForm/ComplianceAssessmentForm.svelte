@@ -29,6 +29,8 @@
 		initialData?: Record<string, any>;
 		object?: any;
 		context: string;
+		// True while the selected framework's settings load: saving then would send the previous one's.
+		loading?: boolean;
 	}
 
 	let {
@@ -38,7 +40,8 @@
 		formDataCache = $bindable({}),
 		initialData = {},
 		object = {},
-		context
+		context,
+		loading = $bindable(false)
 	}: Props = $props();
 
 	const formData = form.form;
@@ -314,14 +317,15 @@
 			pickedScale = null;
 			baselineScale = null;
 		}
+		loading = Boolean(id);
 		if (!id) {
 			frameworkScoring = null;
 			frameworkHasRequiredEvidence = false;
 		}
 		if (id) {
 			await fetch(`/frameworks/${id}`)
-				.then((r) => r.json())
-				.then((r) => {
+				.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+				.then(async (r) => {
 					if (request !== frameworkRequest) return;
 					is_dynamic = r['is_dynamic'] || false;
 					const implementation_groups = r['implementation_groups_definition'] || [];
@@ -347,7 +351,6 @@
 						scores_definition: r['scores_definition'],
 						is_scale_bound: r['is_scale_bound']
 					};
-					if (!object.id) loadBaselineScale(id, request);
 
 					defaultImplementationGroups = withLowerLevels(
 						implementation_groups
@@ -367,7 +370,27 @@
 							anchor_na_to_target: defaultScoring?.anchor_na_to_target ?? false,
 							target_score: proposedTarget
 						}));
+						await loadBaselineScale(id, request);
 					}
+				})
+				.catch((error) => {
+					console.error('Failed to load the framework settings', error);
+					if (request !== frameworkRequest || object?.id) return;
+					// Nothing of the previous framework may be saved: the backend applies its defaults.
+					frameworkScoring = null;
+					defaultScoring = null;
+					implementationGroupsChoices = [];
+					writeScale(null, false);
+					form.form.update((d) => ({
+						...d,
+						selected_implementation_groups: [],
+						score_calculation_method: 'average',
+						anchor_na_to_target: false,
+						target_score: null
+					}));
+				})
+				.finally(() => {
+					if (request === frameworkRequest) loading = false;
 				});
 		}
 	}

@@ -47,6 +47,15 @@ class EnterpriseCoreConfig(AppConfig):
     label = "enterprise_core"
 
     def ready(self):
+        from notifications.registry import NOTIFICATION_REGISTRY
+
+        NOTIFICATION_REGISTRY["document_access_requested"] = {
+            "category": "approvals",
+            "mode": "event",
+            "channels": ["in_app", "email"],
+            "email_template": "document_access_requested",
+            "context": ["portal_name"],
+        }
         # avoid post_migrate handler if we are in the main, as it interferes with restore
         if not os.environ.get("RUN_MAIN"):
             post_migrate.connect(startup, sender=self)

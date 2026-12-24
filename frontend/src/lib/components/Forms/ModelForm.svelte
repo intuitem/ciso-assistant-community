@@ -108,6 +108,7 @@
 	import AutocompleteSelect from './AutocompleteSelect.svelte';
 
 	import { modelSchema } from '#lib/utils/schemas.js';
+	import { getModelInfo } from '#lib/utils/crud.js';
 	import type { ModelInfo, urlModel, CacheLock } from '#lib/utils/types.js';
 	import { superForm, superValidate, type SuperValidated } from 'sveltekit-superforms';
 	import type { FormDataShape } from '#lib/utils/schemas.js';
@@ -224,8 +225,9 @@
 		}
 	}
 
+	const modelName = model.name ?? getModelInfo(URLModel).name;
 	const defaultFolderWritePermission =
-		context === 'edit' ? `change_${model.name}` : `add_${model.name}`;
+		context === 'edit' ? `change_${modelName}` : `add_${modelName}`;
 	setContext('folderTreeDefaultWritePermission', defaultFolderWritePermission);
 	// Pickers keep links to objects the user cannot see only when this form edits an
 	// existing object: on a create, clone or duplicate every id is a new link.
@@ -306,6 +308,7 @@
 	});
 
 	let isLoading = $state(false);
+	let dependenciesLoading = $state(false);
 	const _form = superForm(form, {
 		dataType: shape?.attachment ? 'form' : 'json',
 		enctype: shape?.attachment ? 'multipart/form-data' : 'application/x-www-form-urlencoded',
@@ -643,6 +646,7 @@
 				{initialData}
 				{object}
 				{context}
+				bind:loading={dependenciesLoading}
 				{...rest}
 			/>
 		{:else if URLModel === 'campaigns'}
@@ -1222,6 +1226,7 @@
 						: ''}"
 					data-testid="save-button"
 					type="submit"
+					disabled={dependenciesLoading}
 					onclick={(e) => {
 						// a full-graph duplicate is a long request: show a busy state and block re-clicks
 						if (duplicate) {
@@ -1271,7 +1276,8 @@
 				<button
 					class="btn preset-filled-primary-500 font-semibold w-full"
 					data-testid="save-button"
-					type="submit">{m.save()}</button
+					type="submit"
+					disabled={dependenciesLoading}>{m.save()}</button
 				>
 			{/if}
 		</div>

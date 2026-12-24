@@ -554,7 +554,7 @@
 	"thisIsCisoAssistant": "Це CISO Assistant.",
 	"yourStreamlined": "Ви оптимізовані",
 	"oneStopShop": "все-в-одному",
-	"forComplianceRiskManagement": "для відповідності та управління ризиками.",
+	"forCybersecurityProgramManagement": "для управління програмою кібербезпеки.",
 	"setPassword": "Встановити пароль",
 	"logIntoYourAccount": "Увійдіть у свій обліковий запис",
 	"youNeedToLogIn": "Вам потрібно увійти, щоб отримати доступ до всіх функцій",
@@ -3042,8 +3042,6 @@
 	"quickFormTileNoPublication": "Налаштуйте на цій плитці — потрібні права на домен",
 	"quickFormTileSource": "Джерело форми",
 	"portalTileDomainHint": "Залиште порожнім, і домен вибере той, хто натисне плитку.",
-	"portalTileMissing": "Виберіть {field} — без цього плитка не працюватиме, коли її натиснуть.",
-	"portalTileIncompleteCount": "Незавершені плитки: {count}. Кожна плитка повинна мати ціль, перш ніж портал можна буде зберегти.",
 	"quickFormTileSelectForm": "Виберіть форму…",
 	"quickFormTileInlineHint": "Користувач, який натискає плитку, повинен мати права на створення в домені нижче. Щоб відкрити форму для людей без доступу до нього, використовуйте публікацію.",
 	"quickFormTilePublicationHint": "Домен, рецензенти та політика чернеток визначаються публікацією.",
@@ -4250,8 +4248,6 @@
 	"group": "Група",
 	"descriptionMarkdown": "Опис (Markdown)",
 	"groupTitle": "Назва групи",
-	"newGroup": "Нова група",
-	"newItem": "Новий елемент",
 	"moveItemUp": "Перемістити елемент вгору",
 	"moveItemDown": "Перемістити елемент вниз",
 	"moveGroupUp": "Перемістити групу вгору",
@@ -5167,6 +5163,20 @@
 	"hourly": "Щогодини",
 	"daily": "Щодня",
 	"quarterly": "Щокварталу",
+	"semiannual": "Щопівроку",
+	"controlPlanRolling": "Ковзний",
+	"controlPlanThisYear": "Цей рік",
+	"controlPlanLastYear": "Минулий рік",
+	"controlPlanQuarterLabel": "К{number}",
+	"controlPlanSemesterLabel": "П{number}",
+	"controlPlanCurrentPeriod": "Поточний період",
+	"controlPlanOutstanding": "Потребують дій",
+	"controlPlanNothingOutstanding": "Нічого не потребує дій",
+	"controlPlanGroupBy": "Групувати за",
+	"controlPlanNoGrouping": "Без групування",
+	"controlPlanColumns": "Стовпці",
+	"controlPlanResizeColumn": "Перетягніть, щоб змінити ширину стовпця {column}, клацніть двічі, щоб скинути",
+	"controlPlanIncludeSubdomains": "Включити піддомени",
 	"allStatuses": "Всі статуси",
 	"allActors": "Всі учасники",
 	"allAppliedControls": "Всі застосовані заходи",
@@ -5282,7 +5292,6 @@
 	"assignmentStatusChangesRequested": "Запитано зміни",
 	"activateAll": "Почати всі",
 	"submitForReview": "Надіслати на перевірку",
-	"submitForReviewConfirm": "Ви впевнені, що хочете надіслати свої відповіді на перевірку? Ви не зможете редагувати їх, доки рецензент не поверне їх назад.",
 	"reopenAssignment": "Перевідкрити",
 	"reviewerObservation": "Зауваження рецензента",
 	"reviewerObservationPlaceholder": "Опишіть, які зміни потрібні...",
@@ -5615,6 +5624,8 @@
 	"emailChangeRequiresUserGroupManagementRights": "Для зміни електронної пошти користувача, який є членом груп, потрібні права керування всіма його групами користувачів.",
 	"isScimManaged": "Керується SCIM",
 	"isJitProvisioned": "Створено автоматично під час входу (JIT)",
+	"ssoAutoLogin": "Автоматично перенаправляти до постачальника ідентифікації",
+	"ssoAutoLoginHelpText": "Якщо хтось відкриває застосунок без входу, його одразу перенаправляють до постачальника ідентифікації. Форма входу залишається доступною за адресою /login.",
 	"enableSpInitiatedSlo": "Увімкнути єдиний вихід, ініційований постачальником послуг",
 	"enableSpInitiatedSloHelpText": "Під час виходу також завершувати сеанс у постачальника ідентифікації.",
 	"includeInactive": "Включити неактивних",
@@ -7178,6 +7189,7 @@
 	"standard": "Стандартний",
 	"lowImpact": "Низький вплив",
 	"datasetNameInvalid": "Починайте з літери або _ і уникайте слів previous, metrics, now та today",
+	"previewPeriod": "Період",
 	"dpias": "DPIA",
 	"dpiaScreeningStart": "Запустити попередню перевірку DPIA",
 	"processingRole": "Роль за GDPR",
@@ -7233,5 +7245,47 @@
 	"briefingDeltaSince": "{delta} з {date}",
 	"briefingNoChangeSince": "Без змін з {date}",
 	"briefingOfAssessedRequirements": "з {total} оцінених вимог",
-	"briefingPartialCount": "{count} частково"
+	"briefingPartialCount": "{count} частково",
+	"domainTreeListView": "Список",
+	"domainTreeTreeView": "Дерево",
+	"domainTreeObjects": "Об'єкти",
+	"domainTreeObjectsBelow": "+{count} нижче",
+	"domainTreeNoAccess": "У вас немає доступу до цього домену. Його показано, щоб розмістити домени під ним.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} домен нижче",
+				"countPlural=few": "{count} домени нижче",
+				"countPlural=many": "{count} доменів нижче",
+				"countPlural=other": "{count} домену нижче"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} домен",
+				"countPlural=few": "{count} домени",
+				"countPlural=many": "{count} доменів",
+				"countPlural=other": "{count} домену"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Збігається {count} з {total} доменів",
+				"countPlural=few": "Збігаються {count} з {total} доменів",
+				"countPlural=many": "Збігаються {count} з {total} доменів",
+				"countPlural=other": "Збігаються {count} з {total} доменів"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Включити піддомени"
 }

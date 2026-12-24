@@ -46,12 +46,6 @@ test('user can map iso27001-2022 audit to a new csf-1.1 audit', async ({
 	logedPage,
 	complianceAssessmentsPage
 }) => {
-	const IDAM1Score = {
-		ratio: 0.66,
-		progress: '75',
-		value: 1
-	};
-
 	const OrgContextScore = {
 		value: 75 / 5 + 1
 	};
@@ -131,6 +125,14 @@ test('user can map iso27001-2022 audit to a new csf-1.1 audit', async ({
 		if (page) {
 			await page.waitForLoadState('networkidle');
 		}
+		// Hold the framework's settings back: saving before they load would send the source audit's scale.
+		const frameworkSettings = /\/frameworks\/[0-9a-f-]{36}$/;
+		let releaseSettings = () => {};
+		const settingsHeld = new Promise<void>((resolve) => (releaseSettings = resolve));
+		await page.route(frameworkSettings, async (route) => {
+			await settingsHeld;
+			await route.continue();
+		});
 		await applyMappingForm.fill({
 			name: 'Mapped-' + vars.assessmentName,
 			description: vars.description,
@@ -140,6 +142,8 @@ test('user can map iso27001-2022 audit to a new csf-1.1 audit', async ({
 		// Enable scoring on the new CA via the visibility editor in the modal.
 		// (The More dropdown is auto-expanded by form.fill() above.)
 		await page.getByTestId('visibility-score-auditor-edit').click();
+		await expect(applyMappingForm.saveButton).toBeDisabled();
+		releaseSettings();
 		await applyMappingForm.saveButton.click();
 		await expect(applyMappingForm.formTitle).not.toBeVisible();
 		await complianceAssessmentsPage.isToastVisible(
@@ -148,11 +152,11 @@ test('user can map iso27001-2022 audit to a new csf-1.1 audit', async ({
 		);
 	});
 	await test.step('verify that mapping worked correctly', async () => {
-		const IDAM1TreeViewItem = await complianceAssessmentsPage.itemDetail.treeViewItem('ID.AM-1', [
+		const IDGV4TreeViewItem = await complianceAssessmentsPage.itemDetail.treeViewItem('ID.GV-4', [
 			'ID - Identify',
-			'ID.AM - Asset Management'
+			'ID.GV - Governance'
 		]);
-		await IDAM1TreeViewItem.content.click();
+		await IDGV4TreeViewItem.content.click();
 
 		await page.waitForURL('/requirement-assessments/**');
 		for (const spinner of await page.locator('.loading-spinner').all()) {
@@ -161,10 +165,17 @@ test('user can map iso27001-2022 audit to a new csf-1.1 audit', async ({
 			});
 		}
 
-		await expect(page.getByTestId('progress-ring-svg')).toHaveAttribute(
-			'data-value',
-			IDAM1Score.value.toString()
+		// ISO 27001 4.1 reaches ID.GV-4 through Adobe CCF RM-02; both links are partial.
+		await expect(page.getByTestId('form-input-result')).toHaveValue('partially_compliant');
+		// The new audit is on CSF's 1-4 scale, not the source audit's.
+		await expect(page.getByTestId('score-field').getByTestId('progress-ring-svg')).toHaveAttribute(
+			'data-max',
+			'4'
 		);
+		await page.getByRole('button', { name: m.showInferences() }).click();
+		await expect(
+			page.getByRole('link', { name: 'Understanding the organization and its context' })
+		).toBeVisible();
 
 		await page.getByTestId('save-no-continue-button').click();
 		await complianceAssessmentsPage.isToastVisible('successfully saved', 'i');
