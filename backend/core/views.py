@@ -1385,6 +1385,22 @@ def task_node_read_queryset(queryset):
     )
 
 
+def _render_report_pdf_with_logo_fallback(template, payload, images, source=None):
+    """Render a Typst report, retrying once without the Branding logo if one was
+    set and the first attempt fails; unrelated failures propagate."""
+    try:
+        return render_pdf(template, payload, images=images, source=source)
+    except Exception as e:
+        # Don't retry a timeout: it would just double a slow template's compile time.
+        if isinstance(e, subprocess.TimeoutExpired) or not payload.get("logo"):
+            raise
+        images = {
+            name: data for name, data in images.items() if name != payload["logo"]
+        }
+        payload = {**payload, "logo": ""}
+        return render_pdf(template, payload, images=images, source=source)
+
+
 def check_folder_add_permission(user, folder, *models):
     """Raise PermissionDenied unless *user* may create each of *models* in *folder*.
 
@@ -5288,6 +5304,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         serializer = RiskAssessmentActionPlanSerializer(
             queryset, many=True, context=context
         )
+        # The workbook omits assets, so avoid fetching them for each control.
+        serializer.child.fields.pop("assets", None)
 
         wb = Workbook()
         ws = wb.active
@@ -8818,7 +8836,7 @@ class RiskAssessmentActionPlanList(ActionPlanList):
         self.link_type = resolve_link_type(self.request)
         return action_plan_controls(
             self.request.user, self.selection.scenarios, self.link_type
-        )
+        ).prefetch_related("assets")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -8878,7 +8896,8 @@ class RiskAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, RiskAssessmentActionPlanList
 ):
     def get(self, request, *args, **kwargs):
-        qs = self.filter_queryset(self.get_queryset())
+        # The unpaginated budget overview does not need the table's assets.
+        qs = self.filter_queryset(self.get_queryset().prefetch_related(None))
         return Response(self.compute_budget_overview(qs, request.user))
 
 
@@ -10147,6 +10166,7 @@ class TeamViewSet(BaseModelViewSet):
             if team is None:
                 raise NotFound()
             serializer.instance = team
+            serializer.refuse_outsiders(serializer.validated_data)
             serializer.enforce_group_rights(serializer.validated_data)
             return super().perform_update(serializer)
 
@@ -10718,6 +10738,12 @@ class UserGroupViewSet(BaseModelViewSet):
         ):
             return Response(
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        # A service account holds its configured role only.
+        if users.filter(service_account__isnull=False).exists():
+            return Response(
+                {"error": "serviceAccountCannotJoinUserGroup"},
                 status=status.HTTP_403_FORBIDDEN,
             )
         try:
@@ -16510,7 +16536,10 @@ class ComplianceAssessmentViewSet(
         if custom:
             try:
                 with custom.file.open("rb") as f:
-                    pdf = render_pdf(template, payload, images=images, source=f.read())
+                    source = f.read()
+                pdf = _render_report_pdf_with_logo_fallback(
+                    template, payload, images, source=source
+                )
             except Exception as e:
                 logger.warning(
                     "Custom Typst template failed",
@@ -16526,7 +16555,7 @@ class ComplianceAssessmentViewSet(
                 )
                 return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
         else:
-            pdf = render_pdf(template, payload, images=images)
+            pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
         safe_name = slugify(audit.name) or "audit"
