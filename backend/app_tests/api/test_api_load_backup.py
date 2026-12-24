@@ -1,6 +1,8 @@
 import gzip
+import importlib
 import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 import pytest
@@ -14,6 +16,8 @@ from django.conf import settings
 from django.test import override_settings
 from iam.models import Folder, Role, User, UserGroup
 from knox.models import AuthToken
+
+pytestmark = pytest.mark.usefixtures("no_builtin_libraries")
 
 
 @pytest.fixture
@@ -40,6 +44,14 @@ def non_backup_user_client():
     _auth_token = AuthToken.objects.create(user=user)
     client.credentials(HTTP_AUTHORIZATION=f"Token {_auth_token[1]}")
     return client
+
+
+@pytest.mark.parametrize("command", ["storelibraries", "autoloadlibraries"])
+def test_library_commands_import_off_the_main_thread(command):
+    """Without RUN_MAIN (runserver --noreload), a restore runs them in a request thread."""
+    module = importlib.import_module(f"library.management.commands.{command}")
+    with ThreadPoolExecutor() as pool:
+        pool.submit(importlib.reload, module).result()
 
 
 def create_mock_backup_data(

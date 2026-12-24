@@ -105,7 +105,8 @@ jobs:
           uv run --project ../enterprise/backend python manage.py makemigrations --check --dry-run --verbosity=3 --settings="$SETTINGS_MODULE"
           if [ $? -ne 0 ]; then echo "::error Migrations were not made, please run the makemigrations command." && exit 1; fi
 
-  # bootstrap_schema (fresh installs) must build the same database as a full migration replay
+  # bootstrap_schema (fresh installs) must build the same database as a full migration replay.
+  # Keep the replay: the other workflows bootstrap, so only this job runs every migration.
   fresh-schema-check:
     runs-on: ubuntu-24.04
     strategy:
