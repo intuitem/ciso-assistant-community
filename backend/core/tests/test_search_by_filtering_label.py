@@ -1,10 +1,15 @@
 import pytest
 from rest_framework.test import APIClient
 
-from core.models import Asset, FilteringLabel, Threat
+from core.models import AppliedControl, Asset, FilteringLabel, Threat
 from iam.models import Folder, User, UserGroup, UserGroupCodename
 
-ENDPOINTS = [(Asset, "/api/assets/"), (Threat, "/api/threats/")]
+# Assets and threats, plus one other labelled model: the label search is shared.
+ENDPOINTS = [
+    (Asset, "/api/assets/"),
+    (Threat, "/api/threats/"),
+    (AppliedControl, "/api/applied-controls/"),
+]
 
 
 def _domain(name):
@@ -29,7 +34,8 @@ def _client(email, group):
 def _search(client, url, term):
     response = client.get(url, {"search": term})
     assert response.status_code == 200, response.content
-    return {row["id"] for row in response.json()["results"]}
+    data = response.json()
+    return {row["id"] for row in data.get("results", data)}
 
 
 @pytest.mark.django_db
@@ -44,6 +50,7 @@ def test_search_matches_name_and_filtering_label_together(model, url):
     wifi_blue = model.objects.create(name="wifi", folder=_domain("site-b"))
     wifi_blue.filtering_labels.add(blue)
     client = _client("admin@label-search.test", UserGroup.objects.get(name="BI-UG-ADM"))
+    url += "autocomplete/"  # the endpoint the pickers call
 
     assert _search(client, url, "wifi rouge") == {str(wifi_red.id)}
     assert _search(client, url, "rouge wifi") == {str(wifi_red.id)}
@@ -64,3 +71,18 @@ def test_search_ignores_labels_the_requester_cannot_see(model, url):
     assert _search(client, url, "visible") == {str(obj.id)}
     # Matching only the hidden label must not reveal that the object carries it.
     assert _search(client, url, "secret") == set()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model, url", ENDPOINTS)
+def test_search_matches_two_labels_of_one_object(model, url):
+    root = Folder.get_root_folder()
+    both = model.objects.create(name="wifi", folder=root)
+    both.filtering_labels.add(
+        FilteringLabel.objects.create(label="rouge", folder=root),
+        FilteringLabel.objects.create(label="bleu", folder=root),
+    )
+    client = _client("admin@label-search.test", UserGroup.objects.get(name="BI-UG-ADM"))
+
+    # Each word matches a different label of the same object.
+    assert _search(client, url, "rouge bleu") == {str(both.id)}

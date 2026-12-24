@@ -1,6 +1,7 @@
 from django.contrib.contenttypes.models import ContentType
-from rest_framework.filters import BaseFilterBackend, SearchFilter
+from rest_framework.filters import BaseFilterBackend
 
+from core.search_filters import LabelSearchFilter
 from global_settings.utils import ff_is_enabled
 
 from .models import CustomFieldDefinition, CustomFieldValue, coerce_value
@@ -78,7 +79,7 @@ class CustomFieldFilterBackend(BaseFilterBackend):
         return coerce_value(definition.field_type, raw)
 
 
-class CustomFieldSearchFilter(SearchFilter):
+class CustomFieldSearchFilter(LabelSearchFilter):
     """Extends DRF search to also match ``searchable`` custom text values.
 
     The default model-field search and the custom-field search are OR-ed so an
