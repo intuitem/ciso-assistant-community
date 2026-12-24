@@ -2475,6 +2475,7 @@ def notify_audit_assignees(audit) -> list:
     # Driven by the assignments, not by `authors`: an actor can be pointed at an
     # assignment without being an author, and iterating authors skips them silently.
     for assignment in audit.requirement_assignments.prefetch_related("actor"):
+        sent = False
         for actor in assignment.actor.all():
             try:
                 specific = actor.specific
@@ -2485,7 +2486,7 @@ def notify_audit_assignees(audit) -> list:
                         actor_type=type(specific).__name__,
                     )
                     continue
-                specific.mailing(
+                delivered = specific.mailing(
                     email_template_name="tprm/third_party_email.html",
                     subject=_(
                         "CISO Assistant: A questionnaire has been assigned to you"
@@ -2493,9 +2494,15 @@ def notify_audit_assignees(audit) -> list:
                     object="auditee-assessments",
                     object_id=assignment.id,
                 )
+                # False when the template is turned off: nothing went out.
+                sent = sent or delivered is not False
             except Exception as e:
                 logger.error("Failed to send email", actor=actor, error=e)
                 failed.append(str(actor))
+        if sent:
+            RequirementAssignment.objects.filter(id=assignment.id).update(
+                last_sent_at=now()
+            )
     return failed
 
 

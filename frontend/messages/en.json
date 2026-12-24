@@ -976,7 +976,7 @@
 	"thisIsCisoAssistant": "This is CISO Assistant.",
 	"yourStreamlined": "Your streamlined",
 	"oneStopShop": "one-stop shop",
-	"forComplianceRiskManagement": "for compliance and risk management.",
+	"forCybersecurityProgramManagement": "for cybersecurity program management.",
 	"complianceRiskManagement": "compliance & risk management",
 	"complianceRiskManagementDescription": "Manage risks, compliance and organization security.",
 	"complianceDescription": "Run audits, campaigns and audit-related analytics.",
@@ -1776,6 +1776,7 @@
 	"entityAssessmentRepresentativesHelpText": "The third party users who are responsible for questionnaire completion",
 	"sendQuestionnaire": "Send questionnaire",
 	"resendQuestionnaire": "Resend questionnaire",
+	"questionnaireLastSent": "Last sent: {date}",
 	"sureToSendQuestionnaire": "Are you sure you want to send the questionnaire: {questionnaire}?",
 	"theFollowingRepresentativesWillReceiveTheQuestionnaireColon": "The following representatives will receive the questionnaire:",
 	"mailSuccessfullySent": "The mail has been successfully sent",
@@ -5416,7 +5417,6 @@
 	"activateAssignment": "Start",
 	"activateAll": "Start All",
 	"submitForReview": "Submit for Review",
-	"submitForReviewConfirm": "Are you sure you want to submit your responses for review? You will not be able to edit them until the reviewer sends them back.",
 	"closeAssignment": "Close",
 	"closeAssignmentConfirm": "Close this review round? The respondent will no longer be able to edit their answers.",
 	"itemsFlaggedForChanges": "flagged for changes",
@@ -6090,6 +6090,7 @@
 	"leafFolder": "leaf domain",
 	"sortBy": "Sort by",
 	"domainAlphabetical": "Domain (alphabetical)",
+	"toggleSidebar": "Toggle sidebar",
 	"toggleSortDirection": "Toggle sort direction",
 	"clickRowToDrillDown": "click a row to drill down",
 	"noRequirementAssessmentsInScope": "No requirement assessments in scope.",
@@ -8897,6 +8898,79 @@
 	"domainBoardCarried": "Objects that move with the domains: {count}",
 	"domainBoardAccessWarning": "This changes who has access. Roles held on the new parent domains will apply to the moved domains, and access inherited from the old parents will be lost. All changes are applied together and can't be undone automatically.",
 	"domainBoardDeleteWarning": "Deleted domains can't be recovered. The server checks again that they are empty before deleting them.",
+	"showMore": "Show more",
+	"showLess": "Show less",
+	"showAllCount": "Show all ({count})",
+	"savedAtTime": "Saved at {time}",
+	"savesAutomatically": "Answers save automatically",
+	"notSaved": "Not saved",
+	"notSavedRetrying": "Not saved yet. We will try again.",
+	"changesNotSaved": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} change is not saved yet.",
+				"countPlural=other": "{count} changes are not saved yet."
+			}
+		}
+	],
+	"keepPageOpen": "Keep this page open: we will try again automatically.",
+	"signInAgainToSave": "Your session has ended. Sign in again in another tab, and we will save your changes automatically.",
+	"changeRefused": "This change was refused, so the stored answer is shown again.",
+	"textRefused": "Not saved. Your text is still here, so you can copy it.",
+	"leaveWithUnsavedChanges": "Some changes are not saved and will be lost if you leave. Leave anyway?",
+	"requiredQuestionsCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} required question",
+				"countPlural=other": "{count} required questions"
+			}
+		}
+	],
+	"evidenceFilesCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} evidence",
+				"countPlural=other": "{count} evidences"
+			}
+		}
+	],
+	"leftToDo": "{items} left",
+	"nothingRequiredMissing": "Nothing required is missing",
+	"reviewAndSubmit": "Review and submit",
+	"viewSummary": "View summary",
+	"checkAnswersBeforeSubmission": "Check your answers before you submit",
+	"unansweredRequiredQuestions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} required question has no answer. You can still submit, but the reviewer may send it back.",
+				"countPlural=other": "{count} required questions have no answer. You can still submit, but the reviewer may send it back."
+			}
+		}
+	],
+	"submitWithUnanswered": "Submit with {count} unanswered",
+	"unsavedBlocksSubmission": "Some changes are not saved yet. You can submit once they are.",
+	"addMissingEvidenceToSubmit": "Add the missing evidence to submit.",
+	"afterSubmissionHint": "After you submit, you can only change your answers if the reviewer sends them back.",
+	"notAnswered": "Not answered",
+	"answersSubmitted": "Your answers have been submitted",
+	"submittedOnDate": "Submitted on {date}",
+	"submittedByOnDate": "Submitted by {name} on {date}",
+	"whatHappensNext": "What happens next",
+	"whatHappensNextBody": "The reviewer now has your answers. You will be told if changes are needed.",
+	"downloadSubmission": "Download my answers (ZIP)",
+	"downloadSubmissionDesc": "The attestation and your evidence files, to keep as a record",
+	"roundSubmittedMeanwhile": "{name} submitted this questionnaire on {date}. You can read the answers, but no longer change them.",
+	"roundLockedMeanwhile": "This questionnaire can no longer be edited. You can still read the answers.",
+	"observationForReviewer": "Anything the reviewer should know",
+	"loginToOpenQuestionnaire": "Sign in to open your questionnaire.",
 	"trustApplicableCompliance": "compliant, {count} of {total} applicable requirements",
 	"trustBackToPortal": "Back to {name}",
 	"portalIntroduction": "Introduction",
@@ -9013,6 +9087,9 @@
 	"teamHasUserGroupsYouCannotManage": "This team has user groups you are not allowed to manage.",
 	"teamUserGroups": "Team user groups",
 	"missingPermissionOnTeam": "You don't have the required permission on one of these teams.",
+	"thirdPartyCannotJoinTeam": "A third-party user cannot be the leader, a deputy or a member of a team.",
+	"serviceAccountCannotJoinTeam": "A service account cannot be the leader, a deputy or a member of a team.",
+	"serviceAccountCannotJoinUserGroup": "A service account cannot be added to a user group. It only holds its configured role.",
 	"teamsAdded": "Teams added",
 	"teamsRemoved": "Teams removed",
 	"domainTreeListView": "List",

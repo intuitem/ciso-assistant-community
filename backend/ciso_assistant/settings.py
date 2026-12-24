@@ -191,6 +191,11 @@ structlog.configure(
 )
 
 logging.config.dictConfig(LOGGING)
+# Keep the ids set by the proxy or client, so request logs can be joined with
+# proxy logs and audit events (django-structlog ignores them by default since 11.0)
+DJANGO_STRUCTLOG_TRUST_UPSTREAM_REQUEST_ID = True
+DJANGO_STRUCTLOG_TRUST_UPSTREAM_CORRELATION_ID = True
+
 logger = structlog.getLogger(__name__)
 
 FEATURE_FLAGS = {}

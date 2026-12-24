@@ -1,0 +1,1467 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
+urn: urn:intuitem:risk:library:mspi-co-v5
+locale: es
+ref_id: MSPI-CO-V5
+name: "Modelo de Seguridad y Privacidad de la Informaci\xF3n (MSPI) v5.0 - Colombia"
+description: "Documento Maestro del Modelo de Seguridad y Privacidad de la Informaci\xF3\
+  n (MSPI), versi\xF3n 5 del 21/04/2025, del Ministerio de Tecnolog\xEDas de la Informaci\xF3\
+  n y las Comunicaciones (MinTIC) de Colombia. Es el Anexo 1 de la Resoluci\xF3n 500\
+  \ de 2021, actualizado por la Resoluci\xF3n 02277 de 2025, y est\xE1 dirigido a\
+  \ las entidades del Estado.\nContiene los 21 lineamientos del modelo (diagn\xF3\
+  stico y cuatro fases) y los 93 controles que lista su anexo, tomados de ISO/IEC\
+  \ 27001:2022. De los controles se incluyen el n\xFAmero y el nombre, no el texto.\n\
+  https://www.mintic.gov.co/portal/715/articles-403045_recurso_1.pdf"
+copyright: "MinTIC, Direcci\xF3n de Gobierno Digital. Documento Maestro del MSPI v5.0,\
+  \ Licencia Creative Commons Atribuci\xF3n 4.0 Internacional (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.\
+  \ Adaptado al formato de CISO Assistant, sin aval de MinTIC. Los nombres de los\
+  \ controles A.5 a A.8 corresponden a ISO/IEC 27001:2022, cuyo texto no se reproduce."
+version: 1
+publication_date: 2026-12-23
+provider: MinTIC
+packager: community
+labels:
+- MSPI
+- COLOMBIA
+- MINTIC
+translations:
+  en:
+    name: Information Security and Privacy Model (MSPI) v5.0 - Colombia
+    description: 'Master document of the Information Security and Privacy Model (MSPI),
+      version 5 of 21/04/2025, issued by Colombia''s Ministry of Information Technologies
+      and Communications (MinTIC). It is Annex 1 of Resolution 500 of 2021, as updated
+      by Resolution 02277 of 2025, and is addressed to State entities.
+
+      Contains the 21 guidelines of the model (diagnosis and four phases) and the
+      93 controls listed in its annex, taken from ISO/IEC 27001:2022. Controls carry
+      their number and name only, not their text. Requirement texts are in Spanish
+      (official version).
+
+      https://www.mintic.gov.co/portal/715/articles-403045_recurso_1.pdf'
+objects:
+  frameworks:
+  - urn: urn:intuitem:risk:framework:mspi-co-v5
+    ref_id: MSPI-CO-V5
+    name: "Modelo de Seguridad y Privacidad de la Informaci\xF3n (MSPI) v5.0 - Colombia"
+    description: "Documento Maestro del Modelo de Seguridad y Privacidad de la Informaci\xF3\
+      n (MSPI), versi\xF3n 5 del 21/04/2025, del Ministerio de Tecnolog\xEDas de la\
+      \ Informaci\xF3n y las Comunicaciones (MinTIC) de Colombia. Es el Anexo 1 de\
+      \ la Resoluci\xF3n 500 de 2021, actualizado por la Resoluci\xF3n 02277 de 2025,\
+      \ y est\xE1 dirigido a las entidades del Estado.\nContiene los 21 lineamientos\
+      \ del modelo (diagn\xF3stico y cuatro fases) y los 93 controles que lista su\
+      \ anexo, tomados de ISO/IEC 27001:2022. De los controles se incluyen el n\xFA\
+      mero y el nombre, no el texto.\nhttps://www.mintic.gov.co/portal/715/articles-403045_recurso_1.pdf"
+    translations:
+      en:
+        name: Information Security and Privacy Model (MSPI) v5.0 - Colombia
+        description: 'Master document of the Information Security and Privacy Model
+          (MSPI), version 5 of 21/04/2025, issued by Colombia''s Ministry of Information
+          Technologies and Communications (MinTIC). It is Annex 1 of Resolution 500
+          of 2021, as updated by Resolution 02277 of 2025, and is addressed to State
+          entities.
+
+          Contains the 21 guidelines of the model (diagnosis and four phases) and
+          the 93 controls listed in its annex, taken from ISO/IEC 27001:2022. Controls
+          carry their number and name only, not their text. Requirement texts are
+          in Spanish (official version).
+
+          https://www.mintic.gov.co/portal/715/articles-403045_recurso_1.pdf'
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:6
+      assessable: true
+      depth: 1
+      ref_id: '6'
+      name: "Diagn\xF3stico"
+      description: "Identificar a trav\xE9s de la herramienta de autodiagn\xF3stico\
+        \ (instrumento de evaluaci\xF3n MSPI) el estado actual de la entidad respecto\
+        \ a la Seguridad y Privacidad de la Informaci\xF3n."
+      annotation: "La fase de diagn\xF3stico permite a las entidades establecer el\
+        \ estado actual de la implementaci\xF3n de la seguridad y privacidad de la\
+        \ informaci\xF3n, para tal fin se debe realizar un \u201CDiagn\xF3stico\u201D\
+        \ utilizando el \u201Cinstrumento de evaluaci\xF3n MSPI\u201D con el que se\
+        \ identifica de forma espec\xEDfica los controles implementados, se mide el\
+        \ nivel de madurez de la implementaci\xF3n del modelo de seguridad y privacidad\
+        \ de la informaci\xF3n y se obtienen insumos fundamentales para la fase de\
+        \ planificaci\xF3n.\n\nEste autodiagn\xF3stico se debe realizar antes de iniciar\
+        \ la fase de planificaci\xF3n y actualizar la informaci\xF3n tras terminar\
+        \ la fase de evaluaci\xF3n de desempe\xF1o, para identificar los cambios en\
+        \ el nivel de madurez de la implementaci\xF3n del Modelo en la entidad, el\
+        \ resultado que se obtenga despu\xE9s de la fase de evaluaci\xF3n de desempe\xF1\
+        o se incluir\xE1 como un insumo, en la fase de mejoramiento continuo.\n\n\
+        Prop\xF3sito: Identificar el nivel de madurez de Seguridad y Privacidad de\
+        \ la informaci\xF3n en el que se encuentra la entidad, como punto de partida\
+        \ para la implementaci\xF3n del MSPI.\n\nEntradas recomendadas:\n\n- Para\
+        \ la identificaci\xF3n del estado de implementaci\xF3n del MSPI, se debe utilizar\
+        \ la herramienta de autodiagn\xF3stico del MSPI.\n- Revisar aspectos internos\
+        \ tales como el talento humano, procesos y procedimientos, estructura organizacional,\
+        \ cadena de servicio, recursos disponibles, cultura organizacional, entre\
+        \ otros.\n\nFuente: Documento Maestro MSPI v5.0, p. 22-23."
+      typical_evidence: "- Documento de la herramienta de autodiagn\xF3stico diligenciada,\
+        \ identificando las brechas en la implementaci\xF3n del MSPI en toda la entidad,\
+        \ y sus acciones de mejora."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7
+      assessable: false
+      depth: 1
+      ref_id: '7'
+      name: "Fase 1: Planificaci\xF3n"
+      description: "Para el desarrollo de esta fase se deben utilizar los resultados\
+        \ de la fase anterior y proceder a elaborar el Plan de Seguridad y Privacidad\
+        \ de la Informaci\xF3n, con el objetivo de que la entidad realice la planeaci\xF3\
+        n del tiempo, recursos y presupuesto de las actividades que va a desarrollar\
+        \ relacionadas con el MSPI. Los documentos que se deben generar en esta fase\
+        \ son:\n\n- Alcance MSPI.\n- Acto administrativo con las funciones de seguridad\
+        \ y privacidad de la informaci\xF3n.\n- Adoptar la Pol\xEDtica de seguridad\
+        \ y privacidad de la informaci\xF3n mediante acto administrativo con el cual\
+        \ la entidad lo adopto colocar el n\xFAmero de resoluci\xF3n o acto administrativo.\n\
+        - Documento de roles y responsabilidades asociadas a la seguridad y privacidad\
+        \ de la informaci\xF3n.\n- Procedimiento de inventario y Clasificaci\xF3n\
+        \ de la Informaci\xF3n e infraestructura cr\xEDtica.\n- Metodolog\xEDa de\
+        \ inventario y clasificaci\xF3n de la informaci\xF3n e infraestructura cr\xED\
+        tica.\n- Pol\xEDtica de Gesti\xF3n de Riesgos de la entidad con los lineamientos\
+        \ para la gesti\xF3n de riesgos de seguridad y privacidad de la informaci\xF3\
+        n y dem\xE1s documentaci\xF3n asociada que determinan dichos lineamientos\
+        \ para la administraci\xF3n y gesti\xF3n del riesgo.\n- Plan de tratamiento\
+        \ de riesgos de seguridad de la informaci\xF3n.\n- Declaraci\xF3n de aplicabilidad.\n\
+        - Manual de pol\xEDticas de Seguridad de la Informaci\xF3n.\n- Plan de Cambio,\
+        \ Cultura y Apropiaci\xF3n."
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 23.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7
+      ref_id: '7.1'
+      name: Contexto
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 24.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1
+      ref_id: 7.1.1
+      name: "Comprensi\xF3n de la organizaci\xF3n y de su contexto"
+      description: "Determinar los elementos externos e internos que son relevantes\
+        \ con las actividades que realiza la entidad en el desarrollo de su misi\xF3\
+        n y que podr\xEDan influir en las capacidades para lograr los objetivos del\
+        \ modelo, alineado con los objetivos estrat\xE9gicos de la entidad, teniendo\
+        \ en cuenta procesos necesarios y sus interacciones."
+      annotation: "Prop\xF3sito: Conocer en detalle las caracter\xEDsticas de la entidad\
+        \ y su entorno con el fin de implementar el Modelo de Seguridad y Privacidad\
+        \ adaptado a las condiciones espec\xEDficas de cada entidad.\n\nEntradas recomendadas:\n\
+        \n- Para establecer el contexto de las entidades, deben tener en cuenta los\
+        \ aspectos relacionados en el Manual Operativo MIPG.\n- Modelo estrat\xE9\
+        gico, modelo de procesos, modelo de servicios y modelo organizacional siguiendo\
+        \ el Marco de Referencia de Arquitectura Empresarial definido por MinTIC.\n\
+        - Plan estrat\xE9gico de la entidad\n- Procedimientos e informes de auditoria\
+        \ al MSPI\n\nFuente: Documento Maestro MSPI v5.0, p. 24."
+      typical_evidence: "Documentos obligatorios:\n\n- Contexto de la entidad (Pol\xED\
+        tica de Planeaci\xF3n Institucional)."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1
+      ref_id: 7.1.2
+      name: Necesidades y expectativas de los interesados
+      description: "Se deben identificar las partes interesadas internas y externas\
+        \ que puedan influir o verse afectadas por la seguridad y privacidad de la\
+        \ informaci\xF3n, as\xED como sus necesidades y expectativas. Esta identificaci\xF3\
+        n debe incluir los requisitos legales, reglamentarios y contractuales, e integrarse\
+        \ adecuadamente al SGSI."
+      annotation: "Prop\xF3sito: Conocer las necesidades y expectativas que se tiene\
+        \ respecto a la implementaci\xF3n del modelo de seguridad y privacidad de\
+        \ la informaci\xF3n para identificar las acciones y actividades necesarias\
+        \ para satisfacerlas.\n\nEntradas recomendadas:\n\n- 7.1.1. Comprensi\xF3\
+        n de la organizaci\xF3n y de su contexto.\n- Pol\xEDtica de Planeaci\xF3n\
+        \ institucional: 7.1.1. Comprensi\xF3n de la organizaci\xF3n y de su contexto.\n\
+        - Plan Nacional de Desarrollo.\n- Pol\xEDtica de Gobierno Digital.\n- Pol\xED\
+        tica de seguridad digital\n- Entrevistas con los l\xEDderes de procesos de\
+        \ la entidad.\n- Listado de entidades de orden nacional o territorial que\
+        \ se relacionan directamente el cumplimiento misional de la entidad.\n- Listado\
+        \ de proveedores de la entidad.\n- Listado de operadores de la entidad.\n\
+        - Normatividad que le aplique a la entidad de acuerdo con funcionalidad respectivamente.\n\
+        \nFuente: Documento Maestro MSPI v5.0, p. 24-25."
+      typical_evidence: "Documentos obligatorios:\n\n- Compendio de necesidades y\
+        \ expectativas de las partes interesada. (Pol\xEDtica de Planeaci\xF3n Institucional).\n\
+        - An\xE1lisis de partes interesadas en seguridad de la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.1
+      ref_id: 7.1.3
+      name: "Definici\xF3n del alcance del MSPI"
+      description: "Determinar con claridad los l\xEDmites, el alcance y la aplicabilidad\
+        \ del MSPI en el marco del modelo de operaci\xF3n por procesos de la entidad.\
+        \ Esta definici\xF3n debe especificar a qu\xE9 procesos, recursos humanos,\
+        \ financieros, t\xE9cnicos y tecnol\xF3gicos se aplicar\xE1 la implementaci\xF3\
+        n del modelo. Se recomienda iniciar con los procesos misionales, dado su impacto\
+        \ estrat\xE9gico y su nivel de exposici\xF3n a riesgos de seguridad y privacidad\
+        \ de la informaci\xF3n."
+      annotation: "Prop\xF3sito: Identificar qu\xE9 activos de informaci\xF3n, software,\
+        \ hardware, roles, sistemas de informaci\xF3n, \xE1reas seguras (generada\
+        \ o utilizada en los procesos de la entidad) ser\xE1 protegida mediante la\
+        \ adopci\xF3n del MSPI.\n\nEntradas recomendadas:\n\n- 7.1.1 Comprensi\xF3\
+        n de la organizaci\xF3n y de su contexto.\n- 7.1.2 Necesidades y expectativas\
+        \ de los interesados\n- Modelo de procesos, modelo organizacional, modelo\
+        \ de servicios y cat\xE1logo de servicios tecnol\xF3gicos; siguiendo el Marco\
+        \ de Referencia de Arquitectura Empresarial definido por MinTIC.\n- Presupuesto\
+        \ disponible para implementar el MSPI.\n- Listado de las sedes f\xEDsicas\
+        \ donde opera la entidad.\n\nFuente: Documento Maestro MSPI v5.0, p. 25-26."
+      typical_evidence: "- Alcance del MSPI, (Este alcance puede estar integrado al\
+        \ Manual del Sistema Integrado de Gesti\xF3n, o en el documento del Modelo\
+        \ de Planeaci\xF3n y Gesti\xF3n)."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7
+      ref_id: '7.2'
+      name: Liderazgo
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 27.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2
+      ref_id: 7.2.1
+      name: Liderazgo y Compromiso
+      description: "Las entidades deben asignar, mediante acto administrativo, al\
+        \ comit\xE9 institucional de gesti\xF3n y desempe\xF1o (o su equivalente)\
+        \ las funciones relacionadas con la seguridad y privacidad de la informaci\xF3\
+        n, asegurando la adopci\xF3n, implementaci\xF3n y mejora continua del MSPI.\
+        \ En este comit\xE9 debe incluirse como miembro permanente al responsable\
+        \ de seguridad de la informaci\xF3n, con el fin de garantizar su implementaci\xF3\
+        n efectiva y el cumplimiento de acciones claves como:\n\n- Establecer y publicar\
+        \ la adopci\xF3n de la pol\xEDtica general, los objetivos y las pol\xEDticas\
+        \ espec\xEDficas de seguridad y privacidad de la informaci\xF3n.\n- Garantizar\
+        \ la adopci\xF3n de los requisitos del MSPI en los procesos de la entidad.\n\
+        - Comunicar en la entidad la importancia del MSPI.\n- Planear y disponer de\
+        \ los recursos necesarios (presupuesto, personal, tiempo etc.) para la adopci\xF3\
+        n del MSPI.\n- Asegurar que el MSPI consiga los resultados previstos.\n- Realizar\
+        \ revisiones peri\xF3dicas de la adopci\xF3n del MSPI (al menos dos veces\
+        \ por a\xF1o y en las que el Nominador deber\xE1 estar presente)."
+      annotation: "Prop\xF3sito: Garantizar el liderazgo y el compromiso del comit\xE9\
+        \ institucional de gesti\xF3n y desempe\xF1o o quien haga sus veces para conseguir\
+        \ los objetivos definidos para la implementaci\xF3n del MSPI.\n\nEntradas\
+        \ recomendadas:\n\n- 7.1.3 Definici\xF3n del alcance del MSPI seg\xFAn lo\
+        \ que arroje el autodiagn\xF3stico de cada entidad.\n- Modelo de procesos\
+        \ y modelo organizacional articulado con el Marco de Referencia de Arquitectura\
+        \ Empresarial definido por MinTIC.\n- 7.1.2 Necesidades y expectativas de\
+        \ los interesados\n\nFuente: Documento Maestro MSPI v5.0, p. 27."
+      typical_evidence: "- Evidencia en el acto administrativo que soporta la conformaci\xF3\
+        n del comit\xE9 de gesti\xF3n y desempe\xF1o o quien haga sus veces, se\xF1\
+        alando las funciones de seguridad y privacidad de la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2
+      ref_id: 7.2.2
+      name: "Pol\xEDtica de seguridad y privacidad de la informaci\xF3n"
+      description: "Se debe establecer en la pol\xEDtica de seguridad y privacidad\
+        \ de la informaci\xF3n los lineamientos y compromisos que se adoptaran para\
+        \ asegurar la confidencialidad, integridad y disponibilidad de la informaci\xF3\
+        n, para ello debe tener en cuenta:\n\n- Misi\xF3n de la entidad.\n- Normatividad\
+        \ vigente la cual se debe contar para el funcionamiento de la entidad.\n-\
+        \ Establecer compromiso del cumplimiento de los requisitos relacionados con\
+        \ la seguridad y privacidad de la informaci\xF3n, as\xED como tambi\xE9n el\
+        \ de la mejora continua que permita la reevaluaci\xF3n y actualizaci\xF3n\
+        \ peri\xF3dica de las medidas de seguridad para adaptarlas a la constante\
+        \ evoluci\xF3n de los riesgos y sistemas de protecci\xF3n. El personal calificado\
+        \ de la entidad supervisar\xE1, revisar\xE1 y auditar\xE1 la seguridad de\
+        \ la informaci\xF3n. una vez el MSPI sea adoptado.\n- Estar alineada con el\
+        \ contexto de la entidad, as\xED como la identificaci\xF3n de las \xE1reas\
+        \ que hacen parte de la implementaci\xF3n de seguridad de la informaci\xF3\
+        n.\n- Se deben asignar los roles y responsabilidades que se identifiquen.\n\
+        - Ser incluidos y aprobados los temas de seguridad de la informaci\xF3n y\
+        \ seguridad digital en el comit\xE9 gesti\xF3n y desempe\xF1o institucional.\n\
+        - Ser comunicada al interior de la entidad y a los interesados que aplique."
+      annotation: "Prop\xF3sito: La pol\xEDtica establece la base respecto al comportamiento\
+        \ personal y profesional de los funcionarios, contratistas o terceros sobre\
+        \ la informaci\xF3n obtenida, generada o procesada por la entidad.\n\nOrientar\
+        \ y apoyar por parte de la alta direcci\xF3n de la entidad a trav\xE9s del\
+        \ comit\xE9 de gesti\xF3n institucional, la gesti\xF3n de la seguridad de\
+        \ la informaci\xF3n de acuerdo con la misi\xF3n de la entidad, normatividad\
+        \ y reglamentaci\xF3n pertinente\n\nEntradas recomendadas:\n\n- Comprensi\xF3\
+        n de la organizaci\xF3n y de su contexto.\n- Necesidades y expectativas de\
+        \ los interesados.\n- Definici\xF3n del alcance del MSPI.\n- Requerimientos\
+        \ normativos y buenas pr\xE1cticas de seguridad y privacidad de la informaci\xF3\
+        n.\n\nFuente: Documento Maestro MSPI v5.0, p. 28-29."
+      typical_evidence: "- Acto administrativo o acta de aprobaci\xF3n del Comit\xE9\
+        \ Institucional de Gesti\xF3n y Desempe\xF1o con la adopci\xF3n de la Pol\xED\
+        tica de seguridad y privacidad de la informaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.2
+      ref_id: 7.2.3
+      name: Roles y responsabilidades
+      description: "Articular roles y responsabilidades con las \xE1reas de la entidad\
+        \ para la adopci\xF3n del MSPI, asegurando el monitoreo, reporte y aprobaci\xF3\
+        n ante el comit\xE9 institucional. Los l\xEDderes de proceso deber\xE1n gestionar\
+        \ los riesgos de seguridad y privacidad de la informaci\xF3n.\n\nDesignar\
+        \ un responsable del MSPI con un equipo de apoyo, dependiente de un \xE1rea\
+        \ estrat\xE9gica distinta a la de Tecnolog\xEDa. Si no existe el cargo, deber\xE1\
+        \ delegarse por acto administrativo e integrarse con voz y voto al comit\xE9\
+        \ de gesti\xF3n institucional de gesti\xF3n y desempe\xF1o y con voz al comit\xE9\
+        \ de control interno.\n\nSi no hay personal de planta, varias entidades podr\xE1\
+        n compartir un responsable de seguridad mediante contrato de servicios, justificando\
+        \ la falta de recursos, conforme al art\xEDculo 5 de la Resoluci\xF3n 500\
+        \ sobre Estrategia de Seguridad Digital."
+      annotation: "Prop\xF3sito: Es fundamental que los funcionarios y contratistas\
+        \ conozcan sus responsabilidades, comprendan el impacto de sus acciones en\
+        \ la seguridad de la informaci\xF3n y entiendan c\xF3mo contribuyen a la implementaci\xF3\
+        n efectiva del MSPI.\n\nEntradas recomendadas:\n\n- 7.1.3 Definici\xF3n del\
+        \ alcance del MSPI\n- Modelo de procesos, y modelo organizacional, desarrollados\
+        \ para la Arquitectura Misional de la entidad, siguiendo el Marco de Referencia\
+        \ de Arquitectura Empresarial definido por MinTIC.\n\nFuente: Documento Maestro\
+        \ MSPI v5.0, p. 29."
+      typical_evidence: "- Roles y responsabilidades en seguridad de la informaci\xF3\
+        n de las diferentes \xE1reas o procesos de la entidad.\n- Definici\xF3n del\
+        \ rol de: responsable de seguridad de la informaci\xF3n, indicando sus funciones\
+        \ y responsabilidades"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7
+      ref_id: '7.3'
+      name: Planeacion
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 30.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3
+      ref_id: 7.3.1
+      name: "Identificaci\xF3n de activos de informaci\xF3n e infraestructura critica\
+        \ cibern\xE9tica"
+      description: "Las entidades deben definir y aplicar un proceso de identificaci\xF3\
+        n y clasificaci\xF3n de los activos de informaci\xF3n, que permita:\n\n- Identificar\
+        \ los activos de informaci\xF3n que agregan valor al proceso y requieren protecci\xF3\
+        n, seg\xFAn el alcance y los procesos cubiertos por el MSPI.\n- Clasificar\
+        \ los activos de informaci\xF3n de acuerdo con los tres principios de seguridad\
+        \ de la informaci\xF3n: Integridad, confidencialidad y disponibilidad para\
+        \ garantizar que la informaci\xF3n recibe los niveles de protecci\xF3n adecuados.\n\
+        - Actualizar el inventario y la clasificaci\xF3n de los activos por los propietarios\
+        \ y custodios de los activos de forma peri\xF3dica o toda vez que exista un\
+        \ cambio en el proceso.\n- Identificar los activos de informaci\xF3n con informaci\xF3\
+        n personal en el inventario de activos de informaci\xF3n.\n- Realizar la identificaci\xF3\
+        n y el inventario de infraestructura cr\xEDtica y servicios esenciales de\
+        \ la entidad."
+      annotation: "Prop\xF3sito: Estructurar una metodolog\xEDa que permita identificar\
+        \ y clasificar los activos de informaci\xF3n\n\nEntradas recomendadas:\n\n\
+        - 7.1.3 Definici\xF3n del alcance del MSPI\n- Modelo de procesos, y modelo\
+        \ organizacional, desarrollados para la Arquitectura Misional de la entidad,\
+        \ siguiendo el Marco de Referencia de Arquitectura Empresarial definido por\
+        \ MinTIC.\n- Lineamientos para el Inventario y Clasificaci\xF3n de Activos\
+        \ de Informaci\xF3n e Infraestructura Critica Cibern\xE9tica Nacional\n\n\
+        Fuente: Documento Maestro MSPI v5.0, p. 30-31."
+      typical_evidence: "- Procedimiento de inventario y clasificaci\xF3n de activos\
+        \ de informaci\xF3n, del Modelo de Seguridad y Privacidad de la Informaci\xF3\
+        n.\n- Documento metodol\xF3gico de inventario y clasificaci\xF3n de la informaci\xF3\
+        n.\n- Inventario de activos de informaci\xF3n de cada proceso incluido en\
+        \ el alcance debidamente identificados, clasificados y valorados."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3
+      ref_id: 7.3.2
+      name: "Valoraci\xF3n de los riesgos de seguridad de la informaci\xF3n"
+      description: "Las entidades deben definir y aplicar un proceso de valoraci\xF3\
+        n de riesgos de la seguridad y privacidad de la informaci\xF3n, que permita:\n\
+        \n- Identificar los riesgos que causen la p\xE9rdida de confidencialidad,\
+        \ integridad, disponibilidad, privacidad de la informaci\xF3n, as\xED como\
+        \ la continuidad de la operaci\xF3n de la entidad dentro del alcance del MSPI.\n\
+        - Identificar los propietarios de los riesgos.\n- Definir criterios para valorar\
+        \ las consecuencias de la materializaci\xF3n de los riesgos, y la probabilidad\
+        \ de su ocurrencia.\n- Determinar el apetito de riesgos definido por la entidad.\n\
+        - Establecer criterios de aceptaci\xF3n de los riesgos.\n- Valorar los riesgos\
+        \ que afecten la confidencialidad, integridad y disponibilidad de la informaci\xF3\
+        n dentro del alcance del MSPI.\n- Determinar los niveles de riesgo.\n- Realizar\
+        \ la comparaci\xF3n entre los resultados del an\xE1lisis y los criterios de\
+        \ los riesgos establecidos en este mismo numeral.\n- Priorizaci\xF3n de los\
+        \ riesgos analizados para su tratamiento.\n- Se debe asegurar que las valoraciones\
+        \ repetidas de los riesgos de seguridad y privacidad de la informaci\xF3n\
+        \ produzcan resultados consistentes, v\xE1lidos y comparables.\n- Se recomienda\
+        \ realizar una evaluaci\xF3n de riesgos espec\xEDfica frente a amenazas avanzadas\
+        \ persistentes (APT) y vulnerabilidades emergentes, con el fin de ajustar\
+        \ las estrategias de seguridad a los ataques de alta sofisticaci\xF3n.\n-\
+        \ Se deben considerar los nuevos riesgos asociados a los dominios incluidos\
+        \ en la ISO/IEC 27001:2022, tales como amenazas avanzadas, entornos de nube,\
+        \ y riesgos en la cadena de suministro digital."
+      annotation: "Prop\xF3sito: Estructurar una metodolog\xEDa que permita identificar\
+        \ y clasificar los activos de informaci\xF3n\n\nEntradas recomendadas:\n\n\
+        - 7.1.3 Definici\xF3n del alcance del MSPI.\n- 7.2.2 Pol\xEDtica de seguridad\
+        \ y privacidad de la informaci\xF3n.\n- Directorio de servicios de componentes\
+        \ de informaci\xF3n, de acuerdo con el Marco de Referencia de Arquitectura\
+        \ Empresarial definido por MinTIC.\n- Inventario de activos de informaci\xF3\
+        n de la entidad usando:\n  - Proceso de valoraci\xF3n de riesgos de la seguridad\
+        \ de la informaci\xF3n de acuerdo con lo definido en la Gu\xEDa del DAPF\n\
+        \  - b) Reportes de debilidades o vulnerabilidades en los activos de informaci\xF3\
+        n realizados por los colaboradores de la entidad o del resultado de auditorias\n\
+        \nFuente: Documento Maestro MSPI v5.0, p. 31-32."
+      typical_evidence: "- Procedimiento y metodolog\xEDa de gesti\xF3n de riesgos\
+        \ institucional incluyendo el cap\xEDtulo de seguridad y privacidad de la\
+        \ informaci\xF3n aprobado por el comit\xE9 institucional de gesti\xF3n y desempe\xF1\
+        o.\n- Instrumento para la identificaci\xF3n y valoraci\xF3n de los riesgos\
+        \ de seguridad y privacidad de la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.3
+      ref_id: 7.3.3
+      name: "Plan de tratamiento de los riesgos de seguridad de la informaci\xF3n"
+      description: "Las entidades deben definir y aplicar un proceso de tratamiento\
+        \ de riesgos de la seguridad de la informaci\xF3n, que permita:\n\n- Seleccionar\
+        \ las opciones (controles) pertinentes y apropiadas para el tratamiento de\
+        \ riesgos.\n- Elaborar una declaraci\xF3n de aplicabilidad que contenga: los\
+        \ controles adoptados por la entidad, su estado de implementaci\xF3n y la\
+        \ justificaci\xF3n de posible exclusi\xF3n de acuerdo con los riesgos identificados\
+        \ y las capacidades t\xE9cnicas y humanas con las que cuenta.\n- Definir un\
+        \ plan de tratamiento de riesgos que contenga, fechas, acciones de tratamientos\
+        \ de riesgos a tratar y responsables con el objetivo de realizar trazabilidad.\n\
+        - Los due\xF1os de los riesgos que deben ser los due\xF1os de los procesos\
+        \ afectados por estos riesgos, o las personas designadas por ellos. Deben\
+        \ realizar la aprobaci\xF3n formal del plan de tratamiento de riesgos y la\
+        \ aprobaci\xF3n debe llevarse a la revisi\xF3n por direcci\xF3n en el Comit\xE9\
+        \ Institucional y de Desempe\xF1o, o quien haga sus veces."
+      annotation: "Prop\xF3sito: Estructurar una metodolog\xEDa que permita definir\
+        \ las acciones que debe seguir la entidad para poder gestionar los riesgos\
+        \ de seguridad y privacidad de la informaci\xF3n\n\nEntradas recomendadas:\n\
+        \n- Inventario de activos de informaci\xF3n de la entidad.\n- 7.3.2 Valoraci\xF3\
+        n de los riesgos de seguridad de la informaci\xF3n.\n\nFuente: Documento Maestro\
+        \ MSPI v5.0, p. 33-34."
+      typical_evidence: "- Plan de tratamiento de riesgos, aprobado por los due\xF1\
+        os de los riesgos y el comit\xE9 institucional de gesti\xF3n y desempe\xF1\
+        o (Decreto 612 de 2018 Publicaci\xF3n antes de 31 de enero de cada vigencia).\n\
+        - La aceptaci\xF3n de los riesgos residuales e indicaci\xF3n en que parte\
+        \ se deben aceptar.\n- Declaraci\xF3n de aplicabilidad, aceptada y aprobadas\
+        \ en el comit\xE9 institucional de gesti\xF3n y desempe\xF1o"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7
+      ref_id: '7.4'
+      name: Soporte
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 34.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4
+      ref_id: 7.4.1
+      name: Recursos
+      description: "Las entidades deben asegurar los recursos financieros, humanos\
+        \ y t\xE9cnicos necesarios para adoptar, implementar y mantener el MSPI como\
+        \ un proceso transversal conforme al alcance definido."
+      annotation: "Prop\xF3sito: Determinar y proporcionar los recursos necesarios\
+        \ para el establecimiento, implementaci\xF3n, mantenimiento y mejora continua\
+        \ del MSPI.\n\nEntradas recomendadas:\n\n- 7.1 Contexto\n- 7.1.3 Definici\xF3\
+        n del alcance del MSPI.\n- 7.2.2 Pol\xEDtica de seguridad y privacidad de\
+        \ la informaci\xF3n.\n- 7.2.3 Roles y responsabilidades\n- 7.3.3 Plan de tratamiento\
+        \ de los riesgos de seguridad de la informaci\xF3n.\n- Plan de Seguridad y\
+        \ Privacidad de la Informaci\xF3n.\n- Matriz de riesgos de seguridad y privacidad\
+        \ de la informaci\xF3n.\n- Declaraci\xF3n de aplicabilidad.\n- Inventarios\
+        \ de activos de informaci\xF3n, sistemas de informaci\xF3n, infraestructura\
+        \ de TI y de sus administradores\n\nFuente: Documento Maestro MSPI v5.0, p.\
+        \ 34."
+      typical_evidence: "- Incluir dentro de los proyectos de inversi\xF3n de la entidad\
+        \ aquellas actividades relacionadas con la adopci\xF3n de MSPI de acuerdo\
+        \ con el alcance establecido (esto involucra tambi\xE9n al personal de seguridad\
+        \ de la informaci\xF3n a contratar para el desarrollo de las actividades del\
+        \ SGSI).\n- Actualizaci\xF3n del PETI de acuerdo con los recursos necesarios\
+        \ para realizar la gesti\xF3n adecuada de los riesgos de seguridad de la informaci\xF3\
+        n identificados y el plan de seguridad y privacidad de la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4
+      ref_id: 7.4.2
+      name: "Competencia, toma de conciencia y comunicaci\xF3n"
+      description: "Las entidades deben definir un plan de comunicaci\xF3n, capacitaci\xF3\
+        n, sensibilizaci\xF3n y concientizaci\xF3n para:\n\n- Asegurar que las personas\
+        \ cuenten con los conocimientos, educaci\xF3n y formaci\xF3n o experiencia\
+        \ adecuada para la implementaci\xF3n y gesti\xF3n del modelo de seguridad\
+        \ y privacidad de la informaci\xF3n.\n- Involucrar al 100% de los colaboradores\
+        \ de la entidad en la implementaci\xF3n y gesti\xF3n del MSPI.\n- Concientizar\
+        \ a los colaboradores y partes interesadas en la importancia de la protecci\xF3\
+        n de la informaci\xF3n.\n- Identificar las necesidades de comunicaciones internas\
+        \ y externas relacionadas con la seguridad y privacidad de la informaci\xF3\
+        n. Se deber\xE1 definir qu\xE9 ser\xE1 comunicado, cu\xE1ndo, a qui\xE9n,\
+        \ qui\xE9n debe comunicar y finalmente definir los procesos para lograrlo.\n\
+        - Tener un enfoque pr\xE1ctico en la respuesta a incidentes, especialmente\
+        \ en t\xE9cnicas de phishing, ingenier\xEDa social y ciberhigiene, para fortalecer\
+        \ la capacidad de respuesta ante ataques dirigidos.\n- Cuando proceda, tomar\
+        \ las acciones para adquirir y/o fortalecer la competencia de los responsables\
+        \ del MSPI.\n- Evaluar la eficacia de las acciones de concientizaci\xF3n y\
+        \ sensibilizaci\xF3n realizadas."
+      annotation: "Prop\xF3sito: Garantizar una correcta comunicaci\xF3n, sensibilizaci\xF3\
+        n y concientizaci\xF3n con respecto a la seguridad y privacidad de la informaci\xF3\
+        n, en la que todos los funcionarios conozcan la pol\xEDtica, su rol en el\
+        \ MSPI y las implicaciones de no aplicar las reglas de seguridad y privacidad.\n\
+        \nEntradas recomendadas:\n\n- 7.1.3 Definici\xF3n del alcance del MSPI.\n\
+        - 7.2.3 Roles y responsabilidades\n- Manual de funciones de la entidad.\n\
+        - Plan de capacitaci\xF3n Institucional.\n\nFuente: Documento Maestro MSPI\
+        \ v5.0, p. 35-36."
+      typical_evidence: "- Plan de cambio, cultura, apropiaci\xF3n, capacitaci\xF3\
+        n y sensibilizaci\xF3n de Seguridad y Privacidad de la Informaci\xF3n y seguridad\
+        \ digital. Este se puede incluir en el Plan Institucional de Capacitaciones\
+        \ - PIC.\n- Plan de comunicaciones del modelo de seguridad y privacidad de\
+        \ la informaci\xF3n"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4.3
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:7.4
+      ref_id: 7.4.3
+      name: "Informaci\xF3n documentada"
+      description: "El modelo de seguridad y privacidad de la informaci\xF3n de la\
+        \ entidad debe incluir:\n\n- Informaci\xF3n documentada de los lineamientos\
+        \ establecidos.\n- Documentos que la entidad considere necesarios para la\
+        \ eficacia del SGSI.\n- Reglas claras para crear y actualizar documentos:\
+        \ identificaci\xF3n, formato, soporte, y control de versiones.\n- La informaci\xF3\
+        n documentada debe estar disponible y ser adecuada para su uso, donde y cuando\
+        \ se necesite adem\xE1s de estar adecuadamente protegida"
+      annotation: "Prop\xF3sito: Mantener una documentaci\xF3n adecuada para que pueda\
+        \ ser consultada en cualquier momento por las partes interesadas y le permita\
+        \ conocer los detalles del sistema de gesti\xF3n de seguridad de la informaci\xF3\
+        n.\n\nEntradas recomendadas:\n\n- Lineamientos de las diferentes Fases del\
+        \ MSPI\n\nFuente: Documento Maestro MSPI v5.0, p. 36."
+      typical_evidence: "- Pol\xEDticas, manuales, procesos procedimientos gu\xED\
+        as, entre otros.\n- Inventario de activos, matriz de riesgos, planes de tratamiento,\
+        \ declaraci\xF3n de aplicabilidad, proceso de gesti\xF3n de eventos, vulnerabilidades."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:8
+      assessable: false
+      depth: 1
+      ref_id: '8'
+      name: "Fase 2: Operaci\xF3n"
+      description: "Tras finalizar la fase 7 de planeaci\xF3n del MSPI, se iniciar\xE1\
+        \ la implementaci\xF3n de los procesos de seguridad de la informaci\xF3n:\
+        \ gesti\xF3n de activos, riesgos, incidentes, vulnerabilidades, tratamiento\
+        \ y evaluaci\xF3n de controles. Se fomentar\xE1 la cultura de seguridad y\
+        \ se definir\xE1n criterios de cumplimiento y mecanismos de control para procesos\
+        \ y servicios externos relevantes, asegurando su alineaci\xF3n con el SGSI.\
+        \ Los documentos que se deben generar en esta fase son:\n\n- Actualizaci\xF3\
+        n del inventario de informaci\xF3n.\n- Actualizaci\xF3n de la matriz de riesgos\
+        \ de seguridad de la informaci\xF3n.\n- Plan de implementaci\xF3n de controles\
+        \ de seguridad.\n- Actualizaci\xF3n de la gesti\xF3n de eventos e incidentes\
+        \ de seguridad de la informaci\xF3n.\n- Actualizaci\xF3n de la gesti\xF3n\
+        \ de vulnerabilidades.\n- Evidencia de la implementaci\xF3n de los controles\
+        \ de seguridad de la informaci\xF3n."
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 37.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:8.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:8
+      ref_id: '8.1'
+      name: "Control y planeaci\xF3n operacional"
+      description: "Las entidades deben realizar la planificaci\xF3n e implementaci\xF3\
+        n de las acciones determinadas en el plan de tratamiento de riesgos y el plan\
+        \ de Seguridad y Privacidad de la Informaci\xF3n, esta informaci\xF3n debe\
+        \ estar documentada para cada proceso seg\xFAn lo planificado, los planes\
+        \ de tratamiento deben ser definidos y aprobados por los lideres de proceso,\
+        \ Los proyectos o controles de seguridad que no pueden implementarse en el\
+        \ corto plazo o mediano plazo se deben escalar al comit\xE9 institucional\
+        \ de gesti\xF3n y desempe\xF1o para toma de decisiones y asignaci\xF3n de\
+        \ recursos. Las acciones que la entidad considere relevantes deben ser aprobadas\
+        \ por el comit\xE9 institucional de gesti\xF3n y desempe\xF1o. De igual manera,\
+        \ deben reforzar los mecanismos de monitoreo continuo, incluyendo la implementaci\xF3\
+        n de sistemas de alerta temprana que permitan a las entidades detectar y responder\
+        \ a incidentes en tiempo real, garantizando la resiliencia frente a ciberataques."
+      annotation: "Prop\xF3sito: Implementar los planes y controles para lograr los\
+        \ objetivos del MSPI\n\nEntradas recomendadas:\n\n- 7.3.2 Valoraci\xF3n de\
+        \ los riesgos de seguridad de la informaci\xF3n.\n- Anexo A 27001:2022\n-\
+        \ Plan de 7.3.3 Plan de tratamiento de los riesgos de seguridad de la informaci\xF3\
+        n.\n- Plan de Seguridad y Privacidad de la Informaci\xF3n\n\nFuente: Documento\
+        \ Maestro MSPI v5.0, p. 37-38."
+      typical_evidence: "- Plan de seguridad y privacidad de la informaci\xF3n que\
+        \ defina la implementaci\xF3n de controles de seguridad y privacidad de la\
+        \ informaci\xF3n y contenga como m\xEDnimo: controles, actividades, fechas,\
+        \ responsable de implementaci\xF3n y presupuesto.\n- Evidencia de la implementaci\xF3\
+        n de los controles de seguridad y privacidad de la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:8.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:8
+      ref_id: '8.2'
+      name: Plan de tratamiento de riesgos
+      description: "- La entidad debe realizar evaluaciones de riesgos de seguridad\
+        \ de la informaci\xF3n a intervalos planificados o cuando se propongan u ocurran\
+        \ cambios significativos.\n- La entidad debe conservar informaci\xF3n documentada\
+        \ de los resultados de las evaluaciones de riesgos de seguridad de la informaci\xF3\
+        n.\n- La entidad debe implementar el plan de tratamiento de riesgos de seguridad\
+        \ de la informaci\xF3n.\n- La entidad debe conservar informaci\xF3n documentada\
+        \ de los resultados del tratamiento de riesgos de seguridad de la informaci\xF3\
+        n."
+      annotation: "Prop\xF3sito: Establecer un proceso formal de identificaci\xF3\
+        n, evaluaci\xF3n y tratamiento de los riesgos de seguridad de la informaci\xF3\
+        n\n\nEntradas recomendadas:\n\n- Inventario de activos de informaci\xF3n\n\
+        - Incidentes de seguridad de la informaci\xF3n\n- Eventos y reportes de amenazas\
+        \ y vulnerabilidades de seguridad e la informaci\xF3n\n\nFuente: Documento\
+        \ Maestro MSPI v5.0, p. 38."
+      typical_evidence: "- Matriz de riesgos de seguridad de la informaci\xF3n.\n\
+        - Planes de tratamiento de los riesgos de seguridad e la informaci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:8.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:8
+      ref_id: '8.3'
+      name: "Definici\xF3n de indicadores de gesti\xF3n"
+      description: "La entidad debe definir indicadores que le permitan medir la evoluci\xF3\
+        n y avance en el nivel de madurez de la seguridad de la informaci\xF3n."
+      annotation: "Prop\xF3sito: Establecer indicadores para medir la gesti\xF3n y\
+        \ madurez de la entidad en la implementaci\xF3n del modelo de seguridad y\
+        \ privacidad de la informaci\xF3n\n\nEntradas recomendadas:\n\n- Pol\xEDtica\
+        \ de seguridad de la informaci\xF3n\n\nFuente: Documento Maestro MSPI v5.0,\
+        \ p. 39."
+      typical_evidence: "- Indicadores de gesti\xF3n de seguridad de la informaci\xF3\
+        n"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:9
+      assessable: false
+      depth: 1
+      ref_id: '9'
+      name: "Fase 3: Evaluaci\xF3n de desempe\xF1o"
+      description: "Una vez culminada las actividades de la fase de operaci\xF3n del\
+        \ MSPI, se eval\xFAa la efectividad de las acciones tomadas a trav\xE9s de\
+        \ los indicadores definidos en la fase de implementaci\xF3n que debe incluir\
+        \ la correcta interacci\xF3n entre el MSPI, MIPG y los requerimientos de la\
+        \ Ley 1581 de 2012 \u201CProtecci\xF3n de datos personales\u201D, Ley 1712\
+        \ de 2014 \u201CLey de Transparencia y Acceso a la Informaci\xF3n P\xFAblica\u201D\
+        , Decreto 2106 de 2019 o cualquier norma que las reglamente, adicione, modifique\
+        \ o derogue."
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 39.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:9.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:9
+      ref_id: '9.1'
+      name: "Seguimiento, medici\xF3n, an\xE1lisis y evaluaci\xF3n"
+      description: "Las entidades deben conocer sus avances en la implementaci\xF3\
+        n del modelo de Gobierno Digital, estableciendo tiempos y recursos para su\
+        \ monitoreo y reporte ante el Comit\xE9 de Gesti\xF3n y Desempe\xF1o, conforme\
+        \ al MIPG\n\nEs importante incluir dentro del plan de auditor\xEDas los temas\
+        \ relacionados con seguridad digital como lo establece el MIPG. Los mecanismos\
+        \ utilizados para medir, analizar, monitorizar, evaluar y realizar seguimiento\
+        \ a la eficacia del Sistema deben ser comparables y reproducibles.\n\nDeber\xE1\
+        n incluir retroalimentaci\xF3n peri\xF3dica que recoja la percepci\xF3n de\
+        \ seguridad y las vulnerabilidades encontradas por los usuarios en cada entidad."
+      annotation: "Prop\xF3sito: Evaluar el desempe\xF1o de seguridad de la informaci\xF3\
+        n y la eficacia del MSPI.\n\nEntradas recomendadas:\n\n- Documento con los\
+        \ resultados de la valoraci\xF3n de los riesgos.\n- Documento con los resultados\
+        \ del tratamiento de riesgos de seguridad de la informaci\xF3n.\n- Resultado\
+        \ de la implementaci\xF3n de controles\n- Diagn\xF3stico del MSPI\n- Plan\
+        \ de seguridad y privacidad de la informaci\xF3n\n- Plan de concientizaci\xF3\
+        n y sensibilizaci\xF3n.\n- Reporte de incidentes presentados\n\nFuente: Documento\
+        \ Maestro MSPI v5.0, p. 40."
+      typical_evidence: "- Hoja de vida de indicadores, los cuales deben incluirse\
+        \ en el tablero de control del plan de acci\xF3n, tal como lo ordena el Decreto\
+        \ 612 de 2018.\n- Informe con la evaluaci\xF3n y medici\xF3n de la efectividad\
+        \ de la implementaci\xF3n de los controles definidos en el plan de tratamiento\
+        \ de riesgos."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:9.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:9
+      ref_id: '9.2'
+      name: "Auditor\xEDa Interna"
+      description: "Realizar m\xEDnimo una auditor\xEDa interna al a\xF1o con el fin\
+        \ de obtener informaci\xF3n sobre el cumplimiento del MSPI."
+      annotation: "Prop\xF3sito: Identificar no conformidades, desviaciones y oportunidades\
+        \ de mejora del MSPI\n\nEntradas recomendadas:\n\n- Todos los documentos producto\
+        \ de las salidas de las fases anteriores del MSPI.\n- El informe de los resultados\
+        \ de las evaluaciones independientes, seguimientos y auditor\xEDas.\n- Informes\
+        \ y compromisos adquiridos en los comit\xE9s institucional de gesti\xF3n y\
+        \ desempe\xF1o.\n- El informe de los incidentes de seguridad y privacidad\
+        \ de la informaci\xF3n reportados y la soluci\xF3n de estos.\n- Informe sobre\
+        \ los cambios PESTEL (legales, procesos, reglamentarios, regulatorios, tecnol\xF3\
+        gicos, ambientales, o aquellos en el marco del contexto de la organizaci\xF3\
+        n) en la entidad.\n- Indicadores definidos y aprobados para la evaluaci\xF3\
+        n del MSPI.\n\nFuente: Documento Maestro MSPI v5.0, p. 41."
+      typical_evidence: "- Resultados de las auditor\xEDas internas.\n- No conformidades,\
+        \ hallazgos u oportunidades de mejora de las auditor\xEDas internas.\n- Plan\
+        \ de auditor\xEDas que evidencia la programaci\xF3n de las auditorias de seguridad\
+        \ y privacidad de la informaci\xF3n, este plan debe estar aprobado por el\
+        \ Comit\xE9 de Coordinaci\xF3n de Control Interno."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:9.3
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:9
+      ref_id: '9.3'
+      name: "Revisi\xF3n por la direcci\xF3n"
+      description: "La Pol\xEDtica y el Manual de Seguridad y Privacidad deben ser\
+        \ revisados y aprobados por el Comit\xE9 de Gesti\xF3n y Desempe\xF1o o por\
+        \ decisi\xF3n del nominador, considerando los cambios en las necesidades de\
+        \ las partes interesadas."
+      annotation: "Prop\xF3sito: Revisar el MSPI de la entidad, por parte de la alta\
+        \ direcci\xF3n (comit\xE9 Institucional de Gesti\xF3n y Desempe\xF1o), en\
+        \ los intervalos planificados, que permita determinar su conveniencia, adecuaci\xF3\
+        n y eficacia.\n\nEntradas recomendadas:\n\n- Los documentos de alto nivel\
+        \ del MSPI deber\xE1n ser aprobados, incluyendo los actos administrativos\
+        \ que se necesiten para constituirlos al interior de la entidad.\n\nFuente:\
+        \ Documento Maestro MSPI v5.0, p. 42."
+      typical_evidence: "- Revisi\xF3n a la implementaci\xF3n.\n- Acta y documento\
+        \ de Revisi\xF3n por la Direcci\xF3n.\n- Compromisos de la Revisi\xF3n por\
+        \ la Direcci\xF3n."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:10
+      assessable: false
+      depth: 1
+      ref_id: '10'
+      name: 'Fase 4: Mejoramiento continuo'
+      description: "Una vez culminadas las actividades del MSPI de la fase evaluaci\xF3\
+        n y desempe\xF1o, se deben consolidar los resultados obtenidos de la fase\
+        \ de evaluaci\xF3n de desempe\xF1o y dise\xF1ar el plan de mejoramiento continuo\
+        \ de seguridad y privacidad de la informaci\xF3n, tomando las acciones oportunas\
+        \ para mitigar las debilidades identificadas."
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 42.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:10.1
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:10
+      ref_id: '10.1'
+      name: Mejora continua
+      description: Las entidades deben contar con un plan de mejoramiento continuo
+        que integre oportunidades de mejora, no conformidades y desviaciones, con
+        acciones correctivas claras, responsables, tiempos y recursos definidos para
+        fortalecer el MSPI.
+      annotation: "Prop\xF3sito: Identificar las acciones asociadas a la mejora continua\
+        \ del MSPI y de los procesos.\n\nEntradas recomendadas:\n\n- Resultados de\
+        \ la ejecuci\xF3n del plan de seguimiento, evaluaci\xF3n y an\xE1lisis para\
+        \ el MSPI.\n- Resultados de auditor\xEDas y revisiones independientes al MSPI.\n\
+        \nFuente: Documento Maestro MSPI v5.0, p. 42-43."
+      typical_evidence: "- Plan anual de mejora del MSPI que incluya los controles\
+        \ de seguridad a implementar, oportunidades de mejora, no conformidades y\
+        \ dem\xE1s desviaciones identificadas en la gesti\xF3n de los diferentes procesos\
+        \ de seguridad y privacidad de la informaci\xF3n que componen el SGSI.\n-\
+        \ Plan estrat\xE9gico de seguridad y privacidad de la informaci\xF3n actualizado."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:10.2
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:10
+      ref_id: '10.2'
+      name: Acciones Correctivas y no conformidades
+      description: "Ante una no conformidad, la entidad debe corregirla, mitigar sus\
+        \ efectos y evaluar acciones para evitar su repetici\xF3n."
+      annotation: "Prop\xF3sito: Identificar las no conformidades asociadas a la evaluaci\xF3\
+        n del MSPI y de los procesos.\n\nEntradas recomendadas:\n\n- Resultados de\
+        \ la ejecuci\xF3n del plan de seguimiento, evaluaci\xF3n y an\xE1lisis para\
+        \ el MSPI.\n- Resultados de auditor\xEDas y revisiones independientes al MSPI.\n\
+        - Incidentes de seguridad de la informaci\xF3n\n\nFuente: Documento Maestro\
+        \ MSPI v5.0, p. 43."
+      typical_evidence: "- Plan anual de mejora del MSPI que incluya los controles\
+        \ de seguridad a implementar\n- Plan estrat\xE9gico de seguridad y privacidad\
+        \ de la informaci\xF3n actualizado.\n- Planes de acci\xF3n para la remediaci\xF3\
+        n de las no conformidades"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:11
+      assessable: false
+      depth: 1
+      ref_id: '11'
+      name: Anexo
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, p. 44-52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:11.1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:11
+      ref_id: '11.1'
+      name: Controles y objetivos de control
+      description: "La siguiente tabla muestra los controles de seguridad detallando\
+        \ cada uno de los dominios establecidos en el anexo A de la norma NTC: ISO/IEC\
+        \ 27001:2022, los cuales tratan los 4 temas en los que se agrupan los 93 controles\
+        \ de seguridad de la informaci\xF3n [...]"
+      annotation: "El texto de cada control no se incluye porque proviene de la norma\
+        \ ISO/IEC 27001:2022. Se puede leer en la Tabla 2 del Documento Maestro, en\
+        \ la p\xE1gina que indica cada control.\n\nFuente: Documento Maestro MSPI\
+        \ v5.0, p. 44."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:11.1
+      ref_id: A.5
+      name: Controles organizacionales
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.1
+      name: "Pol\xEDticas para la seguridad de la informaci\xF3n"
+      description: "[...] que integren controles de ciberseguridad espec\xEDficos\
+        \ para detectar y responder a incidentes, para garantizar un enfoque coordinado\
+        \ en la protecci\xF3n del ciberespacio"
+      annotation: "La descripci\xF3n cita solo lo que MinTIC agrega al control de\
+        \ la norma.\n\nFuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.2
+      name: "Roles y responsabilidades en la seguridad de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.3
+      name: "Segregaci\xF3n de tareas"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.4
+      name: "Responsabilidades de gesti\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.5
+      name: Contacto con las autoridades
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.6
+      name: "Contacto con grupos de inter\xE9s especial"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.7
+      name: Inteligencia de amenazas
+      description: "Se sugiere establecer un procedimiento formal de Inteligencia\
+        \ de amenazas de la seguridad de la informaci\xF3n."
+      annotation: "La descripci\xF3n cita solo lo que MinTIC agrega al control de\
+        \ la norma.\n\nFuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.8
+      name: "Seguridad de la informaci\xF3n en la gesti\xF3n de proyectos"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.9
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.9
+      name: "Inventario de activos de informaci\xF3n y otros asociados a la misma"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.10
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.10
+      name: "Uso aceptable de activos de informaci\xF3n y otros asociados a la misma"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.11
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.11
+      name: "Devoluci\xF3n de activos"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.12
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.12
+      name: "Clasificaci\xF3n de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 45.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.13
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.13
+      name: "Etiquetado de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.14
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.14
+      name: "Intercambio de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.15
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.15
+      name: Control de Acceso
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.16
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.16
+      name: "Gesti\xF3n de la identidad"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.17
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.17
+      name: "Informaci\xF3n de autenticaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.18
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.18
+      name: Derechos de acceso
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.19
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.19
+      name: "Seguridad de la informaci\xF3n en la relaci\xF3n con proveedores"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.20
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.20
+      name: "Requisitos de seguridad de la informaci\xF3n en contratos con terceros"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.21
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.21
+      name: "Gesti\xF3n de la seguridad de la informaci\xF3n en la cadena de suministro\
+        \ de las TIC (Tecnolog\xEDas de Informaci\xF3n y Comunicaci\xF3n)"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.22
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.22
+      name: "Gesti\xF3n del cambio, revisi\xF3n y monitoreo de los servicios del proveedor\
+        \ o suministrador"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.23
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.23
+      name: "Seguridad de la informaci\xF3n para el uso de servicios en la nube (cloud)"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 46.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.24
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.24
+      name: "Planeamiento y preparaci\xF3n de la gesti\xF3n de incidentes de seguridad\
+        \ de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.25
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.25
+      name: "Evaluaci\xF3n y decisi\xF3n en los eventos de seguridad de la informaci\xF3\
+        n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.26
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.26
+      name: "Respuesta a los incidentes de seguridad de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.27
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.27
+      name: "Aprendizaje sobre los incidentes de seguridad de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.28
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.28
+      name: "Recolecci\xF3n de evidencia"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.29
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.29
+      name: "Seguridad de la informaci\xF3n durante interrupciones"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.30
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.30
+      name: "Preparaci\xF3n de las TIC para la continuidad de negocio"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.31
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.31
+      name: Requisitos legales, estatutarios, regulatorios y contractuales
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.32
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.32
+      name: Derechos de propiedad intelectual
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.33
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.33
+      name: "Protecci\xF3n de registros"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.34
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.34
+      name: "Privacidad y protecci\xF3n de la PII (Informaci\xF3n Identificable Personal)"
+      description: "Se recomienda incluir dentro del procedimiento de gesti\xF3n de\
+        \ incidentes las actividades pertinentes para atender de manera diligente\
+        \ los incidentes relacionados con informaci\xF3n personal de acuerdo a lo\
+        \ establecido en la ley 1581 del 2012."
+      annotation: "La descripci\xF3n cita solo lo que MinTIC agrega al control de\
+        \ la norma.\n\nFuente: Documento Maestro MSPI v5.0, Tabla 2, p. 47-48."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.35
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.35
+      name: "Revisi\xF3n independiente de la seguridad de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.36
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.36
+      name: "Cumplimiento con las pol\xEDticas, reglas y normas de la seguridad de\
+        \ la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5.37
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.5
+      ref_id: A.5.37
+      name: Procedimientos operacionales documentados
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:11.1
+      ref_id: A.6
+      name: Controles de personas
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.1
+      name: "Revisi\xF3n de antecedentes"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.2
+      name: "T\xE9rminos y condiciones de empleo"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.3
+      name: "Concientizaci\xF3n, educaci\xF3n y entrenamiento en seguridad de la informaci\xF3\
+        n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.4
+      name: Proceso disciplinario
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.5
+      name: "Responsabilidades luego de la finalizaci\xF3n o cambio de empleo"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.6
+      name: "Acuerdos de confidencialidad o no revelaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 48.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.7
+      name: Trabajo remoto
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6.8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.6
+      ref_id: A.6.8
+      name: "Reportes de eventos de seguridad de la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:11.1
+      ref_id: A.7
+      name: "Controles f\xEDsicos"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.1
+      name: "Per\xEDmetros de seguridad f\xEDsica"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.2
+      name: "Entrada f\xEDsica"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.3
+      name: Seguridad de oficinas, despachos e instalaciones
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.4
+      name: "Supervisi\xF3n de la seguridad f\xEDsica"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.5
+      name: "Protecci\xF3n contra amenazas f\xEDsicas y ambientales"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.6
+      name: "Trabajo en \xE1reas seguras"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.7
+      name: Escritorio y pantalla limpios
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.8
+      name: "Emplazamiento y protecci\xF3n de equipos"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.9
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.9
+      name: Seguridad de activos fuera de las instalaciones
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.10
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.10
+      name: Medios de almacenamiento
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.11
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.11
+      name: Servicios de suministro
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.12
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.12
+      name: Seguridad del cableado
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 49-50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.13
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.13
+      name: Mantenimiento de equipos
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7.14
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.7
+      ref_id: A.7.14
+      name: "Eliminaci\xF3n o reutilizaci\xF3n segura de equipos"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:11.1
+      ref_id: A.8
+      name: "Controles tecnol\xF3gicos"
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.1
+      name: Dispositivos terminales de usuario
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.2
+      name: Derechos de acceso privilegiado
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.3
+      name: "Restricci\xF3n de acceso a la informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.4
+      name: "Acceso al c\xF3digo fuente"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.5
+      name: "Autenticaci\xF3n segura"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.6
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.6
+      name: "Gesti\xF3n de la capacidad"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.7
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.7
+      name: "Protecci\xF3n contra c\xF3digo malicioso (malware)"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.8
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.8
+      name: "Gesti\xF3n de vulnerabilidades t\xE9cnicas"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.9
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.9
+      name: "Gesti\xF3n de la configuraci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.10
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.10
+      name: "Borrado de informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.11
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.11
+      name: Enmascarado de datos
+      description: "Se deben aplicar medidas como el cifrado, el control de acceso\
+        \ y el monitoreo del acceso y uso de estos datos, en alineaci\xF3n con legislaciones\
+        \ de privacidad relevantes ej: GDPR en Europa. Adem\xE1s, se deben aplicar\
+        \ t\xE9cnicas de anonimizaci\xF3n de datos cuando sea posible, siguiendo los\
+        \ lineamientos de la gu\xEDa de anonimizaci\xF3n de datos estructurados del\
+        \ archivo general de la naci\xF3n u otras gu\xEDas aplicables al respecto,\
+        \ reduciendo la cantidad de informaci\xF3n personal que se almacena o se transmite\
+        \ innecesariamente."
+      annotation: "La descripci\xF3n cita solo lo que MinTIC agrega al control de\
+        \ la norma.\n\nFuente: Documento Maestro MSPI v5.0, Tabla 2, p. 50-51."
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.12
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.12
+      name: "Prevenci\xF3n de filtraci\xF3n de datos"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.13
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.13
+      name: "Respaldo de informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.14
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.14
+      name: "Redundancia de las instalaciones de procesamiento de informaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.15
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.15
+      name: Registro
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.16
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.16
+      name: "Actividades de supervisi\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.17
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.17
+      name: "Sincronizaci\xF3n de reloj (clock)"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.18
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.18
+      name: Uso de programas utilitarios privilegiados
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.19
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.19
+      name: "Instalaci\xF3n de software en sistemas operacionales"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.20
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.20
+      name: Seguridad en redes
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.21
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.21
+      name: Seguridad de servicios de red
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 51-52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.22
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.22
+      name: "Segregaci\xF3n de redes"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.23
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.23
+      name: Filtrado web
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.24
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.24
+      name: "Uso de criptograf\xEDa"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.25
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.25
+      name: Ciclo de vida de desarrollo seguro
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.26
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.26
+      name: Requerimientos de seguridad en aplicaciones
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.27
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.27
+      name: "Principios de arquitectura de sistemas e ingenier\xEDa seguras"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.28
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.28
+      name: "Generaci\xF3n de c\xF3digo seguro"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.29
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.29
+      name: "Prueba segura en el desarrollo y aceptaci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.30
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.30
+      name: Desarrollo tercerizado
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.31
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.31
+      name: "Separaci\xF3n de entornos de desarrollo, prueba y producci\xF3n"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.32
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.32
+      name: "Gesti\xF3n de cambios"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.33
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.33
+      name: "Informaci\xF3n de prueba"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
+    - urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8.34
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:mspi-co-v5:a.8
+      ref_id: A.8.34
+      name: "Protecci\xF3n de sistemas de informaci\xF3n durante pruebas de auditor\xED\
+        a"
+      annotation: 'Fuente: Documento Maestro MSPI v5.0, Tabla 2, p. 52.'
