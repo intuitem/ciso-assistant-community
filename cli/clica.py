@@ -999,6 +999,10 @@ def backup_full(dest_dir, batch_size, resume):
 
     total_downloaded = 0
     total_bytes = 0
+    failed_batches = 0
+    unreadable_blocks = 0
+    corrupt_files = 0
+    missing_attachments = 0
 
     if not to_download:
         rprint("[green]✓ All attachments already downloaded[/green]")
@@ -1011,6 +1015,7 @@ def backup_full(dest_dir, batch_size, resume):
         for i in range(0, len(to_download), batch_size):
             batch = to_download[i : i + batch_size]
             batch_ids = [meta["id"] for meta in batch]
+            received_ids = set()
 
             rprint(
                 f"[dim]Downloading batch {i // batch_size + 1}/{(len(to_download) + batch_size - 1) // batch_size}...[/dim]"
@@ -1027,6 +1032,7 @@ def backup_full(dest_dir, batch_size, resume):
             )
 
             if res.status_code != 200:
+                failed_batches += 1
                 rprint(
                     f"[bold red]Error downloading batch: {res.status_code}[/bold red]",
                     file=sys.stderr,
@@ -1063,6 +1069,7 @@ def backup_full(dest_dir, batch_size, resume):
                             continue
 
                     if not header:
+                        unreadable_blocks += 1
                         rprint(
                             "[yellow]Warning: Could not parse header in block[/yellow]"
                         )
@@ -1076,10 +1083,21 @@ def backup_full(dest_dir, batch_size, resume):
                     filename = header["filename"]
                     file_hash = header["hash"]
 
+                    if (
+                        file_hash
+                        and hashlib.sha256(file_bytes).hexdigest() != file_hash
+                    ):
+                        corrupt_files += 1
+                        rprint(
+                            f"[bold yellow]Warning: {filename} does not match its recorded hash, not saved[/bold yellow]"
+                        )
+                        continue
+
                     file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
                     with open(file_path, "wb") as f:
                         f.write(file_bytes)
 
+                    received_ids.add(header["id"])
                     total_downloaded += 1
                     total_bytes += len(file_bytes)
 
@@ -1097,6 +1115,17 @@ def backup_full(dest_dir, batch_size, resume):
 
                     existing_manifest[header["id"]] = manifest_entry
 
+            missing = [
+                revision_id
+                for revision_id in batch_ids
+                if revision_id not in received_ids
+            ]
+            if missing:
+                missing_attachments += len(missing)
+                rprint(
+                    f"[bold yellow]Warning: {len(missing)} attachment(s) in batch {i // batch_size + 1} were not in the server's response[/bold yellow]"
+                )
+
             rprint(
                 f"[green]✓ Batch {i // batch_size + 1} completed ({total_downloaded} files, {total_bytes / 1024 / 1024:.1f} MB)[/green]"
             )
@@ -1111,6 +1140,19 @@ def backup_full(dest_dir, batch_size, resume):
         with open(manifest_file, "w") as f:
             for entry in existing_manifest.values():
                 f.write(json.dumps(entry) + "\n")
+    if failed_batches or unreadable_blocks or corrupt_files or missing_attachments:
+        rprint(
+            f"[bold red]Backup incomplete: {missing_attachments} missing, "
+            f"{corrupt_files} failed hash verification, {unreadable_blocks} unreadable blocks, "
+            f"{failed_batches} failed batches[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(
+            "[bold red]The backup directory is not a complete copy. Re-run backup-full to fetch the missing files.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     rprint("[bold green]Full backup completed successfully![/bold green]")
     rprint(f"[dim]Location: {dest_path}[/dim]")
 

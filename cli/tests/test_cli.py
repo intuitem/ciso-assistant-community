@@ -1,4 +1,7 @@
+import hashlib
+import json
 import os
+import struct
 import sys
 import tempfile
 from click.testing import CliRunner
@@ -6,7 +9,7 @@ from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
-from clica import ensure_identifier, import_risk_assessment  # noqa: E402
+from clica import backup_full, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
 def response(payload):
@@ -170,3 +173,159 @@ class TestImportRiskAssessmentCommand:
             assert "Missing option '--matrix'" in result.output
         finally:
             os.unlink(file_path)
+
+
+def _block(revision_id, evidence_id, version, filename, body, recorded_hash=None):
+    header = {
+        "id": revision_id,
+        "evidence_id": evidence_id,
+        "version": version,
+        "filename": filename,
+        "hash": recorded_hash or hashlib.sha256(body).hexdigest(),
+        "size": len(body),
+    }
+    header_bytes = json.dumps(header).encode("utf-8")
+    return struct.pack(">I", len(header_bytes) + len(body)) + header_bytes + body
+
+
+def _stream(blocks):
+    mocked_response = MagicMock()
+    mocked_response.status_code = 200
+    mocked_response.text = ""
+    mocked_response.iter_content.return_value = [b"".join(blocks)]
+    return mocked_response
+
+
+def _dump():
+    mocked_response = MagicMock()
+    mocked_response.status_code = 200
+    mocked_response.content = b"backup-gzip-bytes"
+    return mocked_response
+
+
+def _metadata(entries):
+    return {
+        "results": [
+            {
+                "id": revision_id,
+                "evidence_id": evidence_id,
+                "version": version,
+                "filename": filename,
+                "attachment_hash": recorded_hash,
+            }
+            for revision_id, evidence_id, version, filename, recorded_hash in entries
+        ],
+        "next": None,
+    }
+
+
+def test_backup_full_reports_success_when_every_attachment_matches():
+    body = b"evidence bytes"
+    metadata = _metadata(
+        [("rev-1", "ev-1", 1, "report.pdf", hashlib.sha256(body).hexdigest())]
+    )
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch(
+                "clica.requests.post",
+                return_value=_stream([_block("rev-1", "ev-1", 1, "report.pdf", body)]),
+            ),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        assert result.exit_code == 0, result.output
+        assert "Full backup completed successfully" in result.output
+        saved = os.path.join(
+            dest, "attachments", "evidence-revisions", "ev-1_v1_report.pdf"
+        )
+        with open(saved, "rb") as f:
+            assert f.read() == body
+        with open(os.path.join(dest, "backup-manifest.jsonl")) as f:
+            assert json.loads(f.readline())["id"] == "rev-1"
+
+
+def test_backup_full_refuses_an_attachment_that_does_not_match_its_hash():
+    body = b"evidence bytes"
+    metadata = _metadata(
+        [("rev-1", "ev-1", 1, "report.pdf", hashlib.sha256(body).hexdigest())]
+    )
+    tampered = _block(
+        "rev-1",
+        "ev-1",
+        1,
+        "report.pdf",
+        b"tampered bytes",
+        hashlib.sha256(body).hexdigest(),
+    )
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch("clica.requests.post", return_value=_stream([tampered])),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        assert result.exit_code == 1
+        assert "does not match its recorded hash" in result.output
+        assert "Backup incomplete:" in result.output
+        assert "1 failed hash" in result.output.replace("\n", " ")
+        assert "Full backup completed successfully" not in result.output
+        assert not os.path.exists(
+            os.path.join(
+                dest, "attachments", "evidence-revisions", "ev-1_v1_report.pdf"
+            )
+        )
+        manifest = os.path.join(dest, "backup-manifest.jsonl")
+        assert not os.path.exists(manifest) or os.path.getsize(manifest) == 0
+
+
+def test_backup_full_reports_attachments_the_server_did_not_send():
+    body = b"evidence bytes"
+    digest = hashlib.sha256(body).hexdigest()
+    metadata = _metadata(
+        [
+            ("rev-1", "ev-1", 1, "kept.pdf", digest),
+            ("rev-2", "ev-2", 1, "lost.pdf", digest),
+        ]
+    )
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch(
+                "clica.requests.post",
+                return_value=_stream([_block("rev-1", "ev-1", 1, "kept.pdf", body)]),
+            ),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        assert result.exit_code == 1
+        assert "were not in the server's response" in result.output.replace("\n", " ")
+        assert "Backup incomplete: 1 missing" in result.output.replace("\n", " ")
+        assert "Full backup completed successfully" not in result.output
