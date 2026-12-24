@@ -4,6 +4,8 @@ permissions:
 on:
   pull_request:
     branches: ["main"]
+    # closed: starts no job, only cancels the PR's running ones (see concurrency)
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths:
       - "backend/**"
       - ".github/workflows/backend-coverage.yaml"
@@ -18,6 +20,7 @@ env:
   PYTHON_VERSION: "3.12"
 jobs:
   build:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       backend-directory: ./backend

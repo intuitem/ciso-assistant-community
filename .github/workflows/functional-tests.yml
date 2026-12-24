@@ -5,7 +5,8 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize]
+    # closed: starts no job, only cancels the PR's running ones (see concurrency)
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths:
       - "backend/**"
       - "frontend/**"
@@ -35,6 +36,7 @@ env:
 
 jobs:
   build_community_frontend:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     outputs:
       build_done: "true"
@@ -83,6 +85,7 @@ jobs:
           retention-days: 1
 
   build_enterprise_frontend:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     outputs:
       build_done: "true"
@@ -161,6 +164,7 @@ jobs:
           echo "test_files=$ENTERPRISE_TEST_FILES" >> $GITHUB_OUTPUT
 
   setup-pg-dump-community:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       DJANGO_DEBUG: "True"
@@ -222,6 +226,7 @@ jobs:
           retention-days: 1
 
   setup-pg-dump-enterprise:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       DJANGO_DEBUG: "True"

@@ -4,7 +4,8 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize]
+    # closed: starts no job, only cancels the PR's running ones (see concurrency)
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths:
       - "backend/**"
       - ".github/workflows/backend-api-tests.yml"
@@ -24,6 +25,7 @@ env:
 jobs:
   # JOB 1: Build DB and Cache Deps
   setup:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       DJANGO_DEBUG: "True"
@@ -110,31 +112,15 @@ jobs:
           path: ${{ env.BACKEND_DIR }}/db/prebuilt-pg.sql
           retention-days: 1
 
-  # JOB 2: Generate Matrix
-  list-files:
-    runs-on: ubuntu-24.04
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Find Test Files
-        id: set-matrix
-        working-directory: ${{ env.BACKEND_DIR }}
-        run: |
-          FILES=$(find app_tests/api -name "test_*.py" ! -name "test_utils.py" | sort | jq -R -s -c 'split("\n")[:-1]')
-          echo "matrix=$FILES" >> $GITHUB_OUTPUT
-
-  # JOB 3: Run Parallel Tests
+  # JOB 2: Run Parallel Tests
   test:
-    needs: [setup, list-files]
+    needs: setup
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      max-parallel: 16
       matrix:
-        test-file: ${{ fromJson(needs.list-files.outputs.matrix) }}
+        # Every 8th file each: one job per file spent most of its time on setup
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
         backend: [sqlite, postgres]
     services:
       postgres:
@@ -208,10 +194,11 @@ jobs:
           psql -h localhost -U postgres -d postgres -c "CREATE DATABASE test_postgres;"
           psql -h localhost -U postgres -d test_postgres -f db/prebuilt-pg.sql > /dev/null
 
-      - name: Run Test File
+      - name: Run Test Files
         working-directory: ${{ env.BACKEND_DIR }}
         env:
-          TEST_FILE: ${{ matrix.test-file }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 8
           JOB_INDEX: ${{ strategy.job-index }}
           BACKEND: ${{ matrix.backend }}
         run: |
@@ -221,7 +208,8 @@ jobs:
             export POSTGRES_PASSWORD=postgres
           fi
           # Use --reuse-db to prevent pytest from destroying/recreating the DB
-          uv run pytest "$TEST_FILE" --reuse-db --html="pytest-report-${JOB_INDEX}.html" --self-contained-html
+          mapfile -t FILES < <(find app_tests/api -name "test_*.py" ! -name "test_utils.py" | LC_ALL=C sort | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i')
+          uv run pytest "${FILES[@]:?}" --reuse-db --continue-on-collection-errors --durations=10 --html="pytest-report-${JOB_INDEX}.html" --self-contained-html
 
       - name: Prepare Artifact Name
         if: ${{ !cancelled() }}
