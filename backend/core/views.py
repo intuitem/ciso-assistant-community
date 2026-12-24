@@ -46,6 +46,7 @@ from django.db.models import (
     ProtectedError,
     QuerySet,
     Prefetch,
+    FilteredRelation,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.contrib.contenttypes.models import ContentType
@@ -2900,12 +2901,58 @@ class PerimeterViewSet(BaseModelViewSet):
         return Response(my_map)
 
 
+class VisibleLabelSearchMixin:
+    """Search filtering_labels among the labels the requester can read only:
+    a hidden label must not decide which objects a search returns."""
+
+    LABEL_FIELD = "filtering_labels__label"
+    VISIBLE_FIELD = "visible_labels__label"
+
+    def get_search_fields(self, view, request):
+        fields = super().get_search_fields(view, request) or []
+        return [self.VISIBLE_FIELD if f == self.LABEL_FIELD else f for f in fields]
+
+    def filter_queryset(self, request, queryset, view):
+        if self.get_search_terms(request):
+            # shortcut: FilteredRelation rejects subqueries, so the ids are listed;
+            # fine for tag-sized label sets, switch to a pk__in subquery if they grow.
+            viewable = list(
+                RoleAssignment.get_viewable_object_ids(request.user, FilteringLabel)
+            )
+            queryset = queryset.annotate(
+                visible_labels=FilteredRelation(
+                    "filtering_labels", condition=Q(filtering_labels__in=viewable)
+                )
+            )
+        return super().filter_queryset(request, queryset, view)
+
+    def must_call_distinct(self, queryset, search_fields):
+        # DRF can't resolve the annotated m2m name, and m2m always needs distinct.
+        return self.VISIBLE_FIELD in search_fields or super().must_call_distinct(
+            queryset, search_fields
+        )
+
+
+class VisibleLabelSearchFilter(VisibleLabelSearchMixin, filters.SearchFilter):
+    pass
+
+
+class VisibleLabelCustomFieldSearchFilter(
+    VisibleLabelSearchMixin, CustomFieldSearchFilter
+):
+    pass
+
+
 class ThreatViewSet(BaseModelViewSet):
     """
     API endpoint that allows threats to be viewed or edited.
     """
 
     model = Threat
+    filter_backends = [
+        VisibleLabelSearchFilter if b is filters.SearchFilter else b
+        for b in BaseModelViewSet.filter_backends
+    ]
     filterset_fields = [
         "folder",
         "provider",
@@ -3166,7 +3213,7 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     model = Asset
     filterset_class = AssetFilter
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        VisibleLabelCustomFieldSearchFilter if b is filters.SearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     # Each search word must match one field, so "wifi rouge" finds the wifi asset labelled rouge.
