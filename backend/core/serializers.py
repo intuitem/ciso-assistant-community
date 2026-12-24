@@ -7409,7 +7409,12 @@ class FindingWriteSerializer(AssignmentNotificationMixin, BaseModelSerializer):
             )
         # Same rule as the findings-binder endpoint, for direct API writes.
         target_requirement_assessment = attrs.get("requirement_assessment")
-        if target_requirement_assessment and target_requirement_assessment.is_locked:
+        if (
+            target_requirement_assessment
+            and target_requirement_assessment.is_locked
+            and target_requirement_assessment
+            != getattr(self.instance, "requirement_assessment", None)
+        ):
             raise serializers.ValidationError(
                 {
                     "requirement_assessment": "⚠️ Cannot bind a finding to a requirement of a locked audit."
