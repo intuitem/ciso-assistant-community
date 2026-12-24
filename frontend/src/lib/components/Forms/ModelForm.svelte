@@ -308,6 +308,7 @@
 	});
 
 	let isLoading = $state(false);
+	let dependenciesLoading = $state(false);
 	const _form = superForm(form, {
 		dataType: shape?.attachment ? 'form' : 'json',
 		enctype: shape?.attachment ? 'multipart/form-data' : 'application/x-www-form-urlencoded',
@@ -645,6 +646,7 @@
 				{initialData}
 				{object}
 				{context}
+				bind:loading={dependenciesLoading}
 				{...rest}
 			/>
 		{:else if URLModel === 'campaigns'}
@@ -1224,6 +1226,7 @@
 						: ''}"
 					data-testid="save-button"
 					type="submit"
+					disabled={dependenciesLoading}
 					onclick={(e) => {
 						// a full-graph duplicate is a long request: show a busy state and block re-clicks
 						if (duplicate) {
@@ -1273,7 +1276,8 @@
 				<button
 					class="btn preset-filled-primary-500 font-semibold w-full"
 					data-testid="save-button"
-					type="submit">{m.save()}</button
+					type="submit"
+					disabled={dependenciesLoading}>{m.save()}</button
 				>
 			{/if}
 		</div>
