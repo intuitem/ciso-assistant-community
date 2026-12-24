@@ -26,9 +26,11 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.files.storage import default_storage
 from django.db import models, transaction
 from django.db.models import Q, QuerySet
+from django.db.models.signals import m2m_changed, pre_save
 from django.forms import ValidationError
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.encoding import smart_str
 from django.utils.text import slugify
 from rest_framework.exceptions import PermissionDenied
 
@@ -621,6 +623,12 @@ def import_objects(
             "message": "Import successful",
             # Accounts are never created on import: these assignments were dropped.
             "unresolved_actors": sorted(actors.unresolved),
+            # Left out at export, by whoever could not see them (ExportSerializer).
+            "hidden_actors": hidden_actors
+            if isinstance(
+                hidden_actors := parsed_data.get("meta", {}).get("hidden_actors"), int
+            )
+            else 0,
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path
@@ -2033,7 +2041,7 @@ def restore_actor_links(
     Entity actors may be created after the objects naming them. Written straight
     to the tables, a few queries per field rather than per row: that keeps save()
     side effects and assignment notifications (sent by the API serializers) out of
-    the import, and no m2m_changed receiver listens to these fields.
+    the import. The audit trail is written apart (log_m2m_additions).
     """
     for model, rows in imported_rows(objects, link_dump_database_ids).items():
         for field in actor_fields(model):
@@ -2042,12 +2050,23 @@ def restore_actor_links(
                 through = field.remote_field.through
                 source = f"{field.m2m_field_name()}_id"
                 target = f"{field.m2m_reverse_field_name()}_id"
-                links = [
-                    through(**{source: db_id, target: actor.pk})
+                added = {
+                    db_id: targets
                     for db_id, fields in rows
-                    for actor in actors.many(fields.get(field.name), as_user)
-                ]
-                through.objects.bulk_create(links, batch_size=BATCH_SIZE)
+                    if (targets := actors.many(fields.get(field.name), as_user))
+                }
+                through.objects.bulk_create(
+                    [
+                        through(**{source: db_id, target: actor.pk})
+                        for db_id, targets in added.items()
+                        for actor in targets
+                    ],
+                    batch_size=BATCH_SIZE,
+                )
+                # bulk_create sends no m2m_changed: auditlog, its listener on the
+                # fields it tracks, would miss who the import assigned.
+                if added and m2m_changed.has_listeners(through):
+                    log_m2m_additions(model, field.name, added)
                 continue
             by_target: dict[Any, list] = defaultdict(list)
             for db_id, fields in rows:
@@ -2061,6 +2080,49 @@ def restore_actor_links(
                 by_target[actor.pk].append(db_id)
             for pk, ids in by_target.items():
                 model.objects.filter(id__in=ids).update(**{field.attname: pk})
+
+
+def log_m2m_additions(
+    model: type[models.Model], field_name: str, added: dict[Any, set]
+) -> None:
+    """The entries auditlog writes on m2m_changed (LogEntryManager.log_m2m_changes),
+    in one insert. pre_save goes out by hand: auditlog's set_actor hooks it to stamp
+    the user behind the request, here whoever imports."""
+    from auditlog import get_logentry_model
+    from auditlog.cid import get_cid
+
+    log_entry = get_logentry_model()
+    content_type = ContentType.objects.get_for_model(model)
+    cid = get_cid()
+    entries = []
+    for instance in model.objects.filter(id__in=added):
+        get_additional_data = getattr(instance, "get_additional_data", None)
+        entry = log_entry(
+            content_type=content_type,
+            object_pk=str(instance.pk),
+            object_repr=smart_str(instance),
+            action=log_entry.Action.UPDATE,
+            changes={
+                field_name: {
+                    "type": "m2m",
+                    "operation": "add",
+                    "objects": sorted(smart_str(a) for a in added[instance.pk]),
+                }
+            },
+            additional_data=get_additional_data()
+            if callable(get_additional_data)
+            else None,
+            cid=cid,
+        )
+        pre_save.send(
+            sender=log_entry,
+            instance=entry,
+            raw=False,
+            using=log_entry.objects.db,
+            update_fields=None,
+        )
+        entries.append(entry)
+    log_entry.objects.bulk_create(entries, batch_size=BATCH_SIZE)
 
 
 def imported_rows(

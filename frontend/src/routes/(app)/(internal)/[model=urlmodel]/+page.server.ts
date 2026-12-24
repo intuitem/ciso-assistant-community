@@ -142,13 +142,19 @@ export const actions: Actions = {
 		// Accounts are never created on import: say whose assignments were dropped.
 		const unresolved: string[] = res.unresolved_actors ?? [];
 		// The flash travels in one cookie, which the browser drops past ~4 KB: keep it short.
-		const hidden = unresolved.length - 10;
-		const actors = unresolved.slice(0, 10).join(', ') + (hidden > 0 ? ` (+${hidden})` : '');
+		const more = unresolved.length - 10;
+		const actors = unresolved.slice(0, 10).join(', ') + (more > 0 ? ` (+${more})` : '');
+		// Left out of the file by an exporter who could not see them.
+		const hiddenActors: number = res.hidden_actors ?? 0;
+		const warnings = [
+			unresolved.length ? m.importedFolderWithUnresolvedActors({ actors }) : '',
+			hiddenActors ? m.importedFolderWithHiddenActors({ count: hiddenActors }) : ''
+		].filter(Boolean);
 		setFlash(
-			unresolved.length
+			warnings.length
 				? {
 						type: 'warning',
-						message: m.importedFolderWithUnresolvedActors({ actors }),
+						message: warnings.join(' '),
 						// Stays until dismissed: it is the only report of what to reassign.
 						autohide: false
 					}

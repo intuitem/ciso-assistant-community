@@ -2753,6 +2753,7 @@
 	"errorOccuredDuringImport": "Une erreur s'est produite lors de l'import",
 	"successfullyImportedFolder": "Domaine importé avec succès",
 	"importedFolderWithUnresolvedActors": "Domaine importé, mais ces personnes assignées n'ont pas pu être associées sur cette instance et ont été retirées : {actors}",
+	"importedFolderWithHiddenActors": "{count} personnes assignées ont été retirées du fichier d'export : le compte qui a exporté le domaine ne pouvait pas les voir.",
 	"reopenedOnImport": "Rouvert à l'import : le responsable n'a pas été trouvé.",
 	"documentationScoreResult": "Score de documentation : ",
 	"implementationScoreResult": "Score d'implémentation : ",

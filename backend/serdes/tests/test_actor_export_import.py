@@ -397,7 +397,7 @@ def test_exact_email_wins_and_case_alone_is_ambiguous(domain, admin_user):
 
 
 @pytest.mark.django_db
-def test_export_masks_actors_the_exporter_cannot_see(domain):
+def test_export_masks_actors_the_exporter_cannot_see(domain, admin_user):
     """As the API does: a reader of the domain alone does not see accounts, which
     live in the root folder, so their emails stay out of the dump."""
     reader = User.objects.create(email="reader@client.test", password="x")
@@ -429,6 +429,12 @@ def test_export_masks_actors_the_exporter_cannot_see(domain):
     assert exported["fields"]["commitments"][0]["committed_by"] == {}
     assert dump["meta"]["hidden_actors"] == 2
     assert b"alice@client.test" not in response.content
+    # The importer is told, since nothing in the dump says who they were.
+    domain.delete()
+    result = import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+    assert result["hidden_actors"] == 2
 
 
 @pytest.mark.django_db
@@ -618,3 +624,39 @@ def restore_queries(domain, count: int) -> int:
 @pytest.mark.django_db
 def test_restore_passes_do_not_query_per_object(domain):
     assert restore_queries(domain, 20) == restore_queries(domain, 5)
+
+
+@pytest.mark.django_db
+def test_restored_owners_are_in_the_audit_trail(domain, admin_user):
+    """Written in bulk, the links send no m2m_changed: the log entries auditlog
+    would have written come from the import, stamped with whoever imports."""
+    from auditlog.context import set_actor
+    from auditlog.models import LogEntry
+
+    from core.models import AppliedControl
+
+    alice = User.objects.create(email="alice@client.test", password="x")
+    control = AppliedControl.objects.create(name="MFA", folder=domain)
+    control.owner.set([actor_of(alice)])
+    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    domain.delete()
+
+    with set_actor(admin_user):
+        import_objects(
+            dump,
+            domain_name="Actor Imported",
+            load_missing_libraries=True,
+            user=admin_user,
+        )
+
+    imported = AppliedControl.objects.get(folder__name="Actor Imported")
+    (entry,) = LogEntry.objects.get_for_object(imported).filter(
+        changes__has_key="owner"
+    )
+    assert entry.changes["owner"] == {
+        "type": "m2m",
+        "operation": "add",
+        "objects": [str(actor_of(alice))],
+    }
+    assert entry.actor == admin_user
+    assert entry.object_repr == str(imported)
