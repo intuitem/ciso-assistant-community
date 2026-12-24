@@ -129,6 +129,30 @@ class TestFindingsFromRequirements:
         finding.refresh_from_db()
         assert finding.requirement_assessment is None
 
+    def test_a_finding_already_on_a_locked_audit_can_still_be_closed(
+        self, setup, audit
+    ):
+        # #5390: the edit form resends the unchanged requirement_assessment.
+        assessment, requirement_assessment = audit
+        finding = Finding.objects.create(
+            name="Bound",
+            folder=setup["domain"],
+            requirement_assessment=requirement_assessment,
+        )
+        assessment.is_locked = True
+        assessment.save()
+        res = setup["client"].patch(
+            f"/api/findings/{finding.id}/",
+            {
+                "requirement_assessment": str(requirement_assessment.id),
+                "status": "closed",
+            },
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        finding.refresh_from_db()
+        assert finding.status == "closed"
+
     def test_the_binder_is_created_once_and_bound_to_the_audit(self, setup, audit):
         assessment, requirement_assessment = audit
         set_flag(True)

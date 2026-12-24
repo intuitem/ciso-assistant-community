@@ -1902,6 +1902,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'entity', urlModel: 'representatives' },
 			{ field: 'provider_entity', urlModel: 'solutions' },
 			{ field: 'provider_entity', urlModel: 'contracts' },
+			{ field: 'entities', urlModel: 'incidents', disableDelete: true },
 			{ field: 'entity', urlModel: 'entity-scores' },
 			{
 				field: 'entity',

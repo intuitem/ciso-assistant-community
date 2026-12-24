@@ -58,7 +58,7 @@ export class LoginPage extends BasePage {
 		if (email === LoginPage.defaultEmail && password === LoginPage.defaultPassword) {
 			await this.page.waitForURL(/^.*\/((?!login).)*$/, { timeout: 10000 });
 		} else {
-			await this.page.waitForURL(/^.*\/login(\?next=\/.*)?$/);
+			await this.page.waitForURL(/^.*\/login(\?next=(\/|%2F).*)?$/);
 		}
 	}
 
@@ -66,7 +66,7 @@ export class LoginPage extends BasePage {
 		switch (redirect) {
 			case State.Unset:
 				// url can be /login or /login?next=/
-				await expect(this.page).toHaveURL(/^.*\/login(\?next=\/.*)?$/);
+				await expect(this.page).toHaveURL(/^.*\/login(\?next=(\/|%2F).*)?$/);
 				break;
 			case State.False:
 				// url must be /login
@@ -74,7 +74,7 @@ export class LoginPage extends BasePage {
 				break;
 			case State.True:
 				//url must be /login?next=/
-				await expect(this.page).toHaveURL(/^.*\/login\?next=\/.*$/);
+				await expect(this.page).toHaveURL(/^.*\/login\?next=(\/|%2F).*$/);
 				break;
 		}
 	}
