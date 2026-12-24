@@ -9140,7 +9140,16 @@
 	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
 	"trackAcrossDomains": "Suivre dans tous les domaines",
 	"collectionDeployed": "Déployée",
-	"collectionOfDomains": "sur {count} domaines",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "sur {count} domaine",
+				"countPlural=other": "sur {count} domaines"
+			}
+		}
+	],
 	"collectionOnTime": "à temps",
 	"collectionRecordedLate": "saisies en retard",
 	"collectionLate": "en retard",
@@ -9154,7 +9163,16 @@
 	"collectionNoOwner": "Sans responsable",
 	"collectionRecordedOn": "saisie le {date}",
 	"collectionNothingRecorded": "Aucune valeur saisie pour {period}",
-	"collectionLateBy": "Attendue le {date}, {days} jours de retard",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Attendue le {date}, {count} jour de retard",
+				"countPlural=other": "Attendue le {date}, {count} jours de retard"
+			}
+		}
+	],
 	"collectionDueOn": "Attendue le {date}",
 	"collectionRecordedLateOn": "Saisie après l'échéance du {due}",
 	"collectionRecordedInTime": "Saisie à temps, échéance le {due}",
@@ -9182,7 +9200,16 @@
 	"collectionStandingRecorded": "{period} saisie",
 	"collectionStandingDue": "{period} attendue le {date}",
 	"collectionSummaryOnTime": "{count}/{total} à temps",
-	"collectionSummaryMetrics": "{count} métriques",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} métrique",
+				"countPlural=other": "{count} métriques"
+			}
+		}
+	],
 	"late": "En retard",
 	"due": "Attendue",
 	"recorded": "Saisie",

@@ -3,9 +3,12 @@ in time, late or not expected; jumps; and what a reader may see of it."""
 
 import pytest
 from django.core.cache import cache
+from django.db import connection
 from django.db.models.functions import Coalesce
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from core.models import Actor, Team
 from metrology.collection import (
     NOT_OWED,
     RANKS,
@@ -15,7 +18,13 @@ from metrology.collection import (
     summaries,
 )
 from metrology.models import CustomMetricSample, MetricInstance
-from metrology.series import DEFAULT_GRACE_DAYS, due_date, period_start, shift_period
+from metrology.series import (
+    DEFAULT_GRACE_DAYS,
+    due_date,
+    last_due_period,
+    period_start,
+    shift_period,
+)
 from metrology.usual import newest_per_period
 from metrology.views import MetricDefinitionViewSet, MetricInstanceViewSet
 
@@ -476,6 +485,37 @@ class TestCollectionMatrix:
         assert states(result, quarterly)[-2] == "late"
 
 
+class TestQueries:
+    def test_owners_are_not_read_one_by_one(self):
+        parent, definition = group()
+        user = admin()
+
+        def deploy(name):
+            instance = deployed(parent, definition, name)
+            owner = member(instance.folder, VIEW)
+            team = Team.objects.create(name=name, folder=instance.folder, leader=owner)
+            instance.owner.set(
+                [
+                    Actor.objects.get_or_create(user=owner)[0],
+                    Actor.objects.get_or_create(team=team)[0],
+                ]
+            )
+
+        def count():
+            with CaptureQueriesContext(connection) as queries:
+                result = collection(definition, user, now=NOW)
+            assert all(len(r["instance"]["owners"]) == 2 for r in result["rows"])
+            return len(queries)
+
+        deploy("Spain")
+        count()
+        before = count()
+        for name in ("France", "Germany", "Italy"):
+            deploy(name)
+
+        assert count() == before
+
+
 class TestStanding:
     def test_a_metric_s_standing_for_the_period_being_collected(self):
         parent, definition = group()
@@ -491,6 +531,112 @@ class TestStanding:
             "frequency": "monthly",
             "due": "2026-11-05",
         }
+
+    def test_a_daily_metric_never_filled_in_is_late_with_the_default_grace(
+        self, frozen_now
+    ):
+        """Yesterday's value is not late before tomorrow: what is late is the
+        day before."""
+        parent, definition = group()
+        daily = deployed(parent, definition, "Spain", frequency="daily")
+
+        standing = collecting_now(daily, [], NOW)
+
+        assert (standing["state"], standing["period"], standing["due"]) == (
+            "late",
+            "2026-11-10T00:00:00+00:00",
+            "2026-11-11",
+        )
+        assert summaries([definition], admin(), NOW)[definition.id]["late"] == 1
+        for viewset, row in (
+            (MetricInstanceViewSet, daily),
+            (MetricDefinitionViewSet, definition),
+        ):
+            response = call(viewset, "get", "list", {"collection": "late"}, admin())
+            assert str(row.id) in {r["id"] for r in response.data["results"]}
+
+    @pytest.mark.parametrize(
+        "since,days,expected",
+        [
+            # The last day due came, yesterday's may still come.
+            (at(2026, 4, 8), [10], "due"),
+            # Yesterday's came: a gap before it is behind the metric.
+            (at(2026, 4, 8), [11], "recorded"),
+            (at(2026, 4, 8), [9], "late"),
+            # Created yesterday, it owed nothing the day before.
+            (at(2026, 11, 11, 8), [], "due"),
+            (at(2026, 11, 10, 8), [], "late"),
+        ],
+    )
+    def test_a_daily_metric_s_standing_with_the_default_grace(
+        self, since, days, expected
+    ):
+        parent, definition = group()
+        daily = deployed(parent, definition, "Spain", since=since, frequency="daily")
+        for day in days:
+            entered(daily, at(2026, 11, day), at(2026, 11, day))
+
+        ranked = MetricInstance.objects.annotate(rank=standing_rank(NOW))
+
+        assert collecting_now(daily, daily.samples.all(), NOW)["state"] == expected
+        assert ranked.get(pk=daily.pk).rank == RANKS[expected]
+        assert summaries([definition], admin(), NOW)[definition.id][expected] == 1
+
+    @pytest.mark.parametrize("frequency", DEFAULT_GRACE_DAYS)
+    @pytest.mark.parametrize(
+        "now",
+        [
+            NOW,
+            at(2026, 1, 1),
+            at(2026, 3, 1, 9),
+            at(2026, 3, 31, 23, 59),
+            at(2028, 2, 29, 12),
+        ],
+    )
+    def test_a_grace_longer_than_the_period_reads_the_same_everywhere(
+        self, frequency, now
+    ):
+        """Each metric has a value for every period but the one being
+        collected and the last one due, or for all but the former."""
+        parent, definition = group()
+        current = period_start(now, frequency)
+        collecting = shift_period(current, frequency, -1)
+        expected = {}
+        for grace in (None, 0, 1, 6, 7, 8, 28, 29, 30, 31, 32, 90, 92, 365, 366, 400):
+            for missed in (False, True):
+                metric = deployed(
+                    parent,
+                    definition,
+                    f"D{grace}{missed}",
+                    since=at(2015, 1, 1),
+                    frequency=frequency,
+                    collection_grace_days=grace,
+                )
+                last_due = last_due_period(now, frequency, metric.grace_days())
+                for start in {
+                    last_due,
+                    shift_period(last_due, frequency, -1),
+                    shift_period(last_due, frequency),
+                } - {collecting, current, last_due if missed else None}:
+                    entered(metric, start, start)
+                due = due_date(collecting, frequency, metric.grace_days())
+                covered = due >= shift_period(current, frequency)
+                expected[metric.pk] = (
+                    "late" if now >= due or (covered and missed) else "due"
+                )
+
+        ranks = dict(
+            MetricInstance.objects.annotate(rank=standing_rank(now)).values_list(
+                "pk", "rank"
+            )
+        )
+        for metric in MetricInstance.objects.filter(pk__in=expected):
+            standing = collecting_now(metric, metric.samples.all(), now)
+            assert standing["state"] == expected[metric.pk], metric.grace_days()
+            assert ranks[metric.pk] == RANKS[expected[metric.pk]], metric.grace_days()
+        counted = summaries([definition], admin(), now)[definition.id]
+        for state in ("late", "due"):
+            assert counted[state] == list(expected.values()).count(state)
 
     def test_no_standing_for_a_metric_nobody_types(self):
         parent, definition = group()
@@ -610,7 +756,7 @@ class TestStanding:
 
         assert ranked.get(pk=new.pk).rank == NOT_OWED
 
-    def test_summaries_load_only_the_period_each_metric_owes(self, monkeypatch):
+    def test_summaries_load_only_the_periods_each_metric_owes(self, monkeypatch):
         parent, definition = group()
         read = {}
 
@@ -631,7 +777,8 @@ class TestStanding:
 
         assert result[definition.id]["metrics"] == 3
         assert result[definition.id]["recorded"] == 1
-        assert (read[daily.pk], read[hourly.pk]) == (1, 0)
+        # Yesterday's, and the day before's, the last one due.
+        assert (read[daily.pk], read[hourly.pk]) == (2, 0)
 
     def test_summaries_count_each_definition_s_metrics(self):
         parent, definition = group()
@@ -693,7 +840,7 @@ class TestOrdering:
         recorded = deployed(parent, definition, "Spain")
         after_due = deployed(parent, definition, "France")
         late = deployed(parent, definition, "Germany")
-        lenient = deployed(parent, definition, "Nordics", collection_grace_days=30)
+        lenient = deployed(parent, definition, "Nordics", collection_grace_days=20)
         draft = deployed(
             parent, definition, "Italy", status=MetricInstance.Status.DRAFT
         )

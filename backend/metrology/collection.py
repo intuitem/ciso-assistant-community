@@ -22,9 +22,9 @@ import datetime
 from collections import Counter
 
 from django.db.models import Case, Count, DateTimeField, DurationField, Exists
-from django.db.models import ExpressionWrapper, IntegerField, OuterRef, Q
+from django.db.models import ExpressionWrapper, F, IntegerField, OuterRef, Q
 from django.db.models import Subquery, Value, When
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Trunc
 from django.utils import timezone
 
 from iam.models import Folder, RoleAssignment
@@ -33,6 +33,7 @@ from metrology.series import (
     DEFAULT_GRACE_DAYS,
     SUB_DAILY,
     due_date,
+    last_due_period,
     period_start,
     shift_period,
 )
@@ -96,12 +97,35 @@ def _recency(sample):
     )
 
 
+def _newest_in(samples, start, end):
+    """The value shown for the period from ``start`` to ``end``, or None."""
+    return max(
+        (s for s in samples if start <= (s.period_start or s.timestamp) < end),
+        key=_recency,
+        default=None,
+    )
+
+
+def _due_before(frequency, grace, now):
+    """The last period due, for a grace that covers the whole period being
+    collected: the value of that one is never late while it is collected (a
+    daily metric with a day of grace), so a miss only shows on an earlier
+    one. None for a shorter grace."""
+    current = period_start(now, frequency)
+    collecting = shift_period(current, frequency, -1)
+    if due_date(collecting, frequency, grace) < shift_period(current, frequency):
+        return None
+    return last_due_period(now, frequency, grace)
+
+
 def collecting_now(instance, samples, now=None):
     """Where ``instance`` stands for the period being collected, the last
-    one that ended: recorded, recorded late, due or late. None for a metric
-    nobody types (computed, inactive, sub-daily or without a frequency) and
-    for one created after that period. ``samples`` are the instance's own,
-    in any order: a prefetched list costs nothing."""
+    one that ended: recorded, recorded late, due or late. When its grace is
+    too long for that value to be late yet, it is late if the last period
+    due has none, and that is the period named. None for a metric nobody
+    types (computed, inactive, sub-daily or without a frequency) and for one
+    created after that period. ``samples`` are the instance's own, in any
+    order: a prefetched list costs nothing."""
     frequency = instance.collection_frequency
     if not collected(frequency) or not tracked(instance, frequency):
         return None
@@ -110,18 +134,16 @@ def collecting_now(instance, samples, now=None):
     start = shift_period(current, frequency, -1)
     if current <= instance.created_at:
         return None
-    due = due_date(start, frequency, instance.grace_days())
-    held = max(
-        (
-            sample
-            for sample in samples
-            if start <= (sample.period_start or sample.timestamp) < current
-        ),
-        key=_recency,
-        default=None,
-    )
+    grace = instance.grace_days()
+    due = due_date(start, frequency, grace)
+    state = owed_state(_newest_in(samples, start, current), start, current, due, now)
+    earlier = _due_before(frequency, grace, now) if state == DUE else None
+    if earlier is not None:
+        end = shift_period(earlier, frequency)
+        if end > instance.created_at and _newest_in(samples, earlier, end) is None:
+            state, start, due = LATE, earlier, due_date(earlier, frequency, grace)
     return {
-        "state": owed_state(held, start, current, due, now),
+        "state": state,
         "period": start.isoformat(),
         "frequency": frequency,
         "due": _last_day(due),
@@ -141,17 +163,24 @@ def summaries(definitions, user, now=None):
             id__in=RoleAssignment.get_viewable_object_ids(user, MetricInstance),
         ).select_related("metric_definition")
     )
-    # Each metric's own period only: beside a yearly metric, a daily one is
+    # Each metric's own periods only: beside a yearly metric, a daily one is
     # not read for a year, and an automated one is not read at all.
-    owed = Q()
-    for frequency in {i.collection_frequency for i in instances}:
+    read = set()
+    for instance in instances:
+        frequency = instance.collection_frequency
         if collected(frequency):
             current = period_start(now, frequency)
-            owed |= Q(
-                metric_instance__collection_frequency=frequency,
-                moment__gte=shift_period(current, frequency, -1),
-                moment__lt=current,
-            )
+            read.add((frequency, shift_period(current, frequency, -1)))
+            earlier = _due_before(frequency, instance.grace_days(), now)
+            if earlier is not None:
+                read.add((frequency, earlier))
+    owed = Q()
+    for frequency, start in read:
+        owed |= Q(
+            metric_instance__collection_frequency=frequency,
+            moment__gte=start,
+            moment__lt=shift_period(start, frequency),
+        )
     held = {}
     if owed:
         samples = (
@@ -224,6 +253,48 @@ def ordered_by(request, field="collection"):
     return field in {term.strip().lstrip("-") for term in ordering.split(",")}
 
 
+# What cuts time at the start of each frequency's periods, in the database.
+_TRUNCATIONS = {
+    "daily": "day",
+    "weekly": "week",
+    "monthly": "month",
+    "quarterly": "quarter",
+    "yearly": "year",
+}
+
+
+def _shifted(moment, sign, days):
+    """``moment`` moved by ``days``, an expression or a number of them."""
+    days = ExpressionWrapper(
+        days * Value(datetime.timedelta(days=1), output_field=DurationField()),
+        output_field=DurationField(),
+    )
+    return ExpressionWrapper(
+        moment + days if sign > 0 else moment - days, output_field=DateTimeField()
+    )
+
+
+def _last_due_bounds(now, frequency, default, ref):
+    """last_due_period() and its end as database expressions, from each
+    metric's own grace, read through ``ref`` (F, or OuterRef in a subquery)."""
+    truncation = _TRUNCATIONS[frequency]
+    grace = Coalesce(
+        ref("collection_grace_days"), Value(default), output_field=IntegerField()
+    )
+
+    def starting(moment):
+        return Trunc(
+            moment,
+            truncation,
+            output_field=DateTimeField(),
+            tzinfo=datetime.timezone.utc,
+        )
+
+    end = starting(_shifted(Value(now, output_field=DateTimeField()), -1, grace))
+    # Any moment of the period before: its last day is.
+    return starting(_shifted(end, -1, Value(1, output_field=IntegerField()))), end
+
+
 def standing_rank(now=None):
     """collecting_now() as a database expression over metric instances: the
     rank of a metric's standing for the period being collected, late first
@@ -243,18 +314,14 @@ def standing_rank(now=None):
     for frequency, default in DEFAULT_GRACE_DAYS.items():
         current = period_start(now, frequency)
         start = shift_period(current, frequency, -1)
-        due = ExpressionWrapper(
-            Value(current, output_field=DateTimeField())
-            + ExpressionWrapper(
-                Coalesce(
-                    OuterRef("collection_grace_days"),
-                    Value(default),
-                    output_field=IntegerField(),
-                )
-                * Value(datetime.timedelta(days=1), output_field=DurationField()),
-                output_field=DurationField(),
+        due = _shifted(
+            Value(current, output_field=DateTimeField()),
+            1,
+            Coalesce(
+                OuterRef("collection_grace_days"),
+                Value(default),
+                output_field=IntegerField(),
             ),
-            output_field=DateTimeField(),
         )
         entered_late = Q(created_at__gte=due) & ~Q(
             source=CustomMetricSample.Source.DERIVED
@@ -278,8 +345,21 @@ def standing_rank(now=None):
         past_due = Q(collection_grace_days__lte=elapsed)
         if default <= elapsed:
             past_due |= Q(collection_grace_days__isnull=True)
+        # A grace that covers the whole period: is the last one due empty?
+        length = (shift_period(current, frequency) - current).days
+        covered = Q(collection_grace_days__gte=length)
+        if default >= length:
+            covered |= Q(collection_grace_days__isnull=True)
+        due_start, due_end = _last_due_bounds(now, frequency, default, OuterRef)
+        came = Exists(
+            CustomMetricSample.objects.filter(metric_instance=OuterRef("pk"))
+            .annotate(moment=Coalesce("period_start", "timestamp"))
+            .filter(moment__gte=due_start, moment__lt=due_end)
+        )
+        owed_then = Q(created_at__lt=_last_due_bounds(now, frequency, default, F)[1])
         missing = Case(
             When(past_due, then=Value(RANKS[LATE])),
+            When(covered & owed_then & ~came, then=Value(RANKS[LATE])),
             default=Value(RANKS[DUE]),
             output_field=IntegerField(),
         )
@@ -343,7 +423,7 @@ def collection(definition, user, *, frequency=None, periods=PERIODS, now=None):
     instances = list(
         MetricInstance.objects.filter(metric_definition=definition, id__in=readable)
         .select_related("folder", "metric_definition__unit")
-        .prefetch_related("owner")
+        .prefetch_related("owner__user", "owner__team", "owner__entity")
         .order_by("folder__name", "name")
     )
     frequency, in_use = _frequency(definition, instances, frequency)

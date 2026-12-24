@@ -9127,7 +9127,16 @@
 	"domainDetailIncludeSubdomains": "Include sub-domains",
 	"trackAcrossDomains": "Track across domains",
 	"collectionDeployed": "Deployed",
-	"collectionOfDomains": "of {count} domains",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "of {count} domain",
+				"countPlural=other": "of {count} domains"
+			}
+		}
+	],
 	"collectionOnTime": "on time",
 	"collectionRecordedLate": "recorded late",
 	"collectionLate": "late",
@@ -9141,7 +9150,16 @@
 	"collectionNoOwner": "No owner",
 	"collectionRecordedOn": "recorded {date}",
 	"collectionNothingRecorded": "Nothing recorded for {period}",
-	"collectionLateBy": "Due {date}, {days} days late",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Due {date}, {count} day late",
+				"countPlural=other": "Due {date}, {count} days late"
+			}
+		}
+	],
 	"collectionDueOn": "Due {date}",
 	"collectionRecordedLateOn": "Recorded after its due date, {due}",
 	"collectionRecordedInTime": "Recorded in time, due {due}",
@@ -9169,7 +9187,16 @@
 	"collectionStandingRecorded": "{period} recorded",
 	"collectionStandingDue": "{period} due {date}",
 	"collectionSummaryOnTime": "{count}/{total} on time",
-	"collectionSummaryMetrics": "{count} metrics",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} metric",
+				"countPlural=other": "{count} metrics"
+			}
+		}
+	],
 	"late": "Late",
 	"due": "Due",
 	"recorded": "Recorded",

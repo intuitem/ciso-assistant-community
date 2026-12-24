@@ -85,6 +85,7 @@
 	const collectingIndex = $derived(periods.findIndex((p) => p.phase === 'collecting'));
 	const collecting = $derived(collectingIndex >= 0 ? periods[collectingIndex] : null);
 	const jumpsToCheck = $derived(periods.reduce((total, p) => total + p.jumps, 0));
+	const qualitative = $derived(definition?.category === 'qualitative');
 	const unitSymbol = $derived(definition?.unit?.name === 'percentage' ? ' %' : '');
 	const closedCount = $derived(periods.filter((p) => p.phase !== 'open').length);
 
@@ -124,7 +125,7 @@
 		return label(period);
 	}
 	function shown(cell: Cell): string {
-		if (cell.raw !== null && cell.raw !== undefined && definition?.category !== 'qualitative') {
+		if (cell.raw !== null && cell.raw !== undefined && !qualitative) {
 			return formatMetricNumber(cell.raw, definition);
 		}
 		return cell.value ?? '';
@@ -157,7 +158,9 @@
 		}
 		return null;
 	}
+	// Levels have a rank, not a distance: no difference is shown for them.
 	function delta(row: Row, index: number): string {
+		if (qualitative) return '';
 		const cell = row.cells[index];
 		const previous = before(row, index);
 		if (!previous || cell?.raw === null || cell?.raw === undefined) return '';
@@ -166,13 +169,20 @@
 		return `${change < 0 ? '−' : '+'}${text} ${m.collectionVsPrevious({ period: shortLabel(previous.period) })}`;
 	}
 
+	// A level's target is its position: shown by name, as its values are.
+	function targetText(target: number): string {
+		if (!qualitative) return `${formatMetricNumber(target, definition)}${unitSymbol}`;
+		const name = definition?.choices_definition?.[target - 1]?.name;
+		return name ? `[${target}] ${name}` : String(target);
+	}
+
 	function rowNote(row: Row): string {
 		if (!row.instance) return m.collectionNotDeployed();
 		const parts: string[] = [];
 		if (row.instance.is_derived) parts.push(m.collectionComputed());
 		else if (!row.instance.tracked) {
 			parts.push(
-				row.instance.status === 'active' && row.instance.frequency
+				['active', 'stale'].includes(row.instance.status) && row.instance.frequency
 					? m.collectionOtherFrequency({
 							frequency: safeTranslate(row.instance.frequency).toLowerCase()
 						})
@@ -566,7 +576,7 @@
 							{#if row.instance?.target !== null && row.instance?.target !== undefined}
 								<dt class="text-surface-500">{m.target()}</dt>
 								<dd class="m-0">
-									{formatMetricNumber(row.instance.target, definition)}{unitSymbol}
+									{targetText(row.instance.target)}
 								</dd>
 							{/if}
 						</dl>
@@ -582,7 +592,7 @@
 							{:else if cell.state === 'late'}
 								{m.collectionNothingRecorded({ period: label(selection.period) })}.
 								<span class="font-semibold text-amber-700 dark:text-amber-400"
-									>{m.collectionLateBy({ date: day(cell.due, true), days: daysLate(cell) })}</span
+									>{m.collectionLateBy({ date: day(cell.due, true), count: daysLate(cell) })}</span
 								>
 							{:else if cell.state === 'due'}
 								{m.collectionWaiting({
