@@ -4,8 +4,8 @@ permissions:
 on:
   pull_request:
     branches: [main, develop]
-    # closed: starts no job, only cancels the PR's running ones (see concurrency)
-    types: [opened, synchronize, reopened, ready_for_review, closed]
+    # closed, converted_to_draft: start no job, only cancel the PR's running ones (see concurrency)
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths:
       - "backend/**"
       - ".github/workflows/backend-api-tests.yml"
