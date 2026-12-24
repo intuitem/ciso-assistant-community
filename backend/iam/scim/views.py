@@ -737,6 +737,13 @@ def _save_user_or_scim_error(user):
             return _scim_error_response(
                 f"Invalid email address: {user.email}", 400, "invalidValue"
             )
+        same_email = User.objects.filter(email__iexact=user.email)
+        if same_email.exists() and not same_email.filter(pk=user.pk).exists():
+            return _scim_error_response(
+                "A user with this email or externalId already exists",
+                409,
+                "uniqueness",
+            )
     try:
         with transaction.atomic():
             if not user.is_active and _would_orphan_admins(user):
