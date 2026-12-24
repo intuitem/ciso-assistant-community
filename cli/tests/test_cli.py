@@ -214,7 +214,8 @@ def test_restore_full_says_when_only_the_database_will_be_restored():
         summary = result.output.replace("\n", " ")
         assert result.exit_code == 0, result.output
         assert "only the database will be restored" in summary
-        assert "Full restore completed successfully" in summary
+        assert "Database restored successfully" in summary
+        assert "Full restore completed successfully" not in summary
         assert list(post.call_args.kwargs["files"]) == ["backup"]
 
 
@@ -272,3 +273,51 @@ def test_restore_full_uploads_an_attachment_that_matches_its_hash():
         assert "Found 1 attachments to restore" in summary
         assert "Full restore completed successfully" in summary
         assert "attachments" in post.call_args.kwargs["files"]
+
+
+def test_restore_full_counts_the_manifest_when_its_directory_is_gone():
+    entry = {
+        "id": "rev-1",
+        "evidence_id": "ev-1",
+        "version": 1,
+        "filename": "lost.pdf",
+        "hash": hashlib.sha256(b"evidence bytes").hexdigest(),
+    }
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest)
+        with open(os.path.join(dest, "backup-manifest.jsonl"), "w") as f:
+            f.write(json.dumps(entry) + "\n")
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.post", return_value=_restore_response()),
+        ):
+            result = CliRunner().invoke(restore_full, ["--src-dir", dest])
+
+        summary = result.output.replace("\n", " ")
+        assert result.exit_code == 1
+        assert (
+            "Restore incomplete: 1 attachment(s) missing from the backup directory"
+            in summary
+        )
+
+
+def test_restore_full_fails_when_the_server_skips_attachments():
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest)
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.post",
+                return_value=_restore_response({"status": "partial_success"}),
+            ),
+        ):
+            result = CliRunner().invoke(restore_full, ["--src-dir", dest])
+
+        summary = result.output.replace("\n", " ")
+        assert result.exit_code == 1
+        assert "Restore completed with warnings" in summary
+        assert "Restore incomplete: the server skipped some attachments" in summary
