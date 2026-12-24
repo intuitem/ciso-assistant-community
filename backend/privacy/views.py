@@ -477,6 +477,12 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
         def entity_name(entity):
             return txt(entity.name) if entity and viewable.allows(entity) else ""
 
+        def blank_entity_first(rows):
+            # A row without entity is refused once the processing has a similar one,
+            # not the other way round: this order lets the import recreate the most.
+            rows = rows.select_related("entity").order_by("created_at", "id")
+            return sorted(rows, key=lambda row: bool(entity_name(row.entity)))
+
         processing_rows = [
             {
                 "ref_id": txt(processing.ref_id),
@@ -607,8 +613,8 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "country": contractor.country,
                         "documentation_link": txt(contractor.documentation_link),
                     }
-                    for contractor in processing.contractors_involved.select_related(
-                        "entity"
+                    for contractor in blank_entity_first(
+                        processing.contractors_involved
                     )
                 ],
             ),
@@ -633,7 +639,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "guarantees": txt(transfer.guarantees),
                         "documentation_link": txt(transfer.documentation_link),
                     }
-                    for transfer in processing.data_transfers.select_related("entity")
+                    for transfer in blank_entity_first(processing.data_transfers)
                 ],
             ),
             (

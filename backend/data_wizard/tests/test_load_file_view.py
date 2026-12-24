@@ -1816,7 +1816,7 @@ class TestProcessingWorkbookLinks:
         processing = Processing.objects.create(name="Hosting", folder=source)
         control = AppliedControl.objects.create(name="Encryption", folder=source)
         processing.associated_controls.add(control)
-        for name, folder in (("Seen", source), ("Secret", hidden)):
+        for name, folder in (("Seen", source), ("Secret", hidden), ("Other", hidden)):
             entity = Entity.objects.create(name=name, folder=folder)
             common = {"processing": processing, "name": name, "entity": entity}
             if sheet == "Contractors":
@@ -1841,11 +1841,20 @@ class TestProcessingWorkbookLinks:
         )
         results = resp.json()["results"]
         result = results[sheet.lower()]
-        assert (result["created"], result["failed"]) == (1, 1)
+        # Blank rows come first in the export, so only the second one collides
+        assert (result["created"], result["failed"]) == (2, 1)
         assert "Entity is blank" in result["errors"][0]["error"]
         copy = Processing.objects.get(folder=target)
         assert list(copy.associated_controls.all()) == [control]
-        assert copy.data_transfers.count() == 1
+        rows = {
+            "Contractors": copy.contractors_involved,
+            "Transfers": copy.data_transfers,
+        }[sheet]
+        assert set(rows.values_list("name", "entity__name")) == {
+            ("Secret", None),
+            ("Seen", "Seen"),
+        }
+        assert copy.data_transfers.exists()
 
     def test_padded_names_match_the_rows_they_created(self, analyst_client, domains):
         target = domains[1]
