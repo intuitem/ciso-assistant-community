@@ -1218,8 +1218,44 @@ class User(ActorSyncMixin, AbstractBaseUser, AbstractBaseModel, FolderMixin):
         ):
             # A new unusable hash would change the auth hash and revoke OAuth tokens
             self.set_unusable_password()
-        super().save(*args, **kwargs)
+        update_fields = kwargs.get("update_fields")
+        previous_email = None
+        if not self._state.adding and (
+            update_fields is None or "email" in update_fields
+        ):
+            previous_email = (
+                User.objects.filter(pk=self.pk).values_list("email", flat=True).first()
+            )
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if previous_email is not None and previous_email != self.email:
+                self._sync_email_addresses()
         logger.info("user saved", user=self)
+
+    def _sync_email_addresses(self):
+        """Point allauth's EmailAddress rows at the current email, and only it.
+
+        allauth finds users by these rows (SSO email authentication): a row left
+        on a former address would log whoever holds that address next into this
+        account."""
+        EmailAddress.objects.filter(email__iexact=self.email).exclude(
+            user=self
+        ).delete()
+        EmailAddress.objects.filter(user=self).exclude(
+            email__iexact=self.email
+        ).delete()
+        address = (
+            EmailAddress.objects.filter(user=self)
+            .order_by("-primary", "-verified")
+            .first()
+        )
+        if address is None:
+            EmailAddress.objects.create(
+                user=self, email=self.email, verified=True, primary=True
+            )
+        elif not (address.verified and address.primary):
+            address.verified = address.primary = True
+            address.save(update_fields=["verified", "primary"])
 
     def __str__(self):
         return (
