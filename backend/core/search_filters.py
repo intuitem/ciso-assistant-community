@@ -11,20 +11,22 @@ class LabelSearchFilter(SearchFilter):
     """
 
     def filter_queryset(self, request, queryset, view):
+        from core.models import FilteringLabel
+        from iam.models import RoleAssignment
+
         search_fields = self.get_search_fields(view, request)
         search_terms = self.get_search_terms(request)
+        # Libraries label with LibraryFilteringLabel: they keep the plain search.
         if not (
             search_fields
             and search_terms
             and isinstance(queryset, QuerySet)
             and any(
-                f.name == "filtering_labels" for f in queryset.model._meta.get_fields()
+                f.name == "filtering_labels" and f.related_model is FilteringLabel
+                for f in queryset.model._meta.get_fields()
             )
         ):
             return super().filter_queryset(request, queryset, view)
-
-        from core.models import FilteringLabel
-        from iam.models import RoleAssignment
 
         visible_labels = FilteringLabel.objects.filter(
             id__in=RoleAssignment.get_viewable_object_ids(request.user, FilteringLabel)

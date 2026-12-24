@@ -1,7 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 
-from core.models import AppliedControl, Asset, FilteringLabel, Threat
+from core.models import AppliedControl, Asset, FilteringLabel, StoredLibrary, Threat
 from iam.models import Folder, User, UserGroup, UserGroupCodename
 
 # Assets and threats, plus one other labelled model: the label search is shared.
@@ -86,3 +86,20 @@ def test_search_matches_two_labels_of_one_object(model, url):
 
     # Each word matches a different label of the same object.
     assert _search(client, url, "rouge bleu") == {str(both.id)}
+
+
+@pytest.mark.django_db
+def test_search_still_works_on_libraries_labelled_with_library_labels():
+    library = StoredLibrary.objects.create(
+        urn="urn:test:wifi",
+        locale="en",
+        version=1,
+        name="wifi",
+        folder=Folder.get_root_folder(),
+        hash_checksum="wifi-checksum",
+        content={},
+    )
+    client = _client("admin@label-search.test", UserGroup.objects.get(name="BI-UG-ADM"))
+
+    assert _search(client, "/api/stored-libraries/", "wifi") == {str(library.id)}
+    _search(client, "/api/requirement-mapping-sets/", "wifi")  # 200, not a 500
