@@ -31,21 +31,6 @@
 
 	const chart_id = `${name}_calendar_div`;
 
-	// Generate sample data if none provided
-	function generateSampleData(year: number): Array<[string, number]> {
-		const data: Array<[string, number]> = [];
-		const startDate = new Date(year, 0, 1);
-		const endDate = new Date(year, 11, 31);
-
-		for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-			const dateStr = d.toISOString().split('T')[0];
-			const value = Math.floor(Math.random() * 10); // Random value 0-9
-			data.push([dateStr, value]);
-		}
-
-		return data;
-	}
-
 	onMount(() => {
 		let dispose: (() => void) | undefined;
 		let active = true;
@@ -54,7 +39,6 @@
 			if (!active) return;
 			const el = document.getElementById(chart_id);
 			if (!el) return;
-			const chartData: Array<[string, number]> = data.length > 0 ? data : generateSampleData(year);
 			dispose = mountThemeAwareChart(
 				echarts,
 				el,
@@ -132,7 +116,7 @@
 							{
 								type: 'heatmap',
 								coordinateSystem: 'calendar',
-								data: chartData
+								data
 							},
 							{
 								type: 'effectScatter',
@@ -165,9 +149,9 @@
 									clickedDate = params.value[0];
 									clickedValue = params.value[1];
 								} else if (params.seriesType === 'effectScatter') {
-									// Current day marker click - find the corresponding value from chartData
+									// Current day marker click - find the corresponding value from data
 									clickedDate = params.value[0];
-									const dataPoint = chartData.find(([date]) => date === clickedDate);
+									const dataPoint = data.find(([date]) => date === clickedDate);
 									clickedValue = dataPoint ? dataPoint[1] : 0;
 								} else {
 									return;
