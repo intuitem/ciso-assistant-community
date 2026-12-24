@@ -22,7 +22,7 @@ from core.models import (
     TaskTemplate,
     Terminology,
 )
-from iam.models import Folder
+from iam.models import Folder, User
 from tprm.models import Entity, EntityAssessment, Solution
 from automation.workflows.actions import (
     UPDATABLE_MODELS,
@@ -39,6 +39,7 @@ from automation.workflows.models import (
 )
 from automation.workflows.validation import validate_graph
 from automation.workflows.tests.helpers import publisher_user
+from automation.workflows.tests.test_run_authz import grant
 
 
 def node(type_, **kwargs):
@@ -238,6 +239,26 @@ class TestEntityAssessmentSchedule:
         assert assessment.eta.isoformat() == new_eta
         assert audit.due_date.isoformat() == new_due
         assert audit.eta.isoformat() == new_eta
+
+    def test_reviewers_reach_the_questionnaire(self):
+        domain = make_domain("Entity reviewers")
+        today = timezone.localdate()
+        audit = self.make_audit(domain, today, today)
+        assessment = self.make_assessment(domain, compliance_assessment=audit)
+        reviewer = Actor.objects.get(user=publisher_user())
+        for operation, expected in (("add", [reviewer]), ("remove", [])):
+            version = update_flow(
+                domain,
+                {
+                    "model": "entity_assessment",
+                    "id": str(assessment.id),
+                    "m2m": {"reviewers": {"op": operation, "values": str(reviewer.id)}},
+                },
+            )
+            instance = start_instance(version)
+            assert instance.status == WorkflowInstance.Status.COMPLETED
+            assert list(assessment.reviewers.all()) == expected
+            assert list(audit.reviewers.all()) == expected
 
     def test_other_writes_leave_the_questionnaire_dates_alone(self):
         domain = make_domain("Entity note")
@@ -749,6 +770,34 @@ class TestRelationWrites:
         )
         assert start_instance(version).status == WorkflowInstance.Status.FAILED
         assert list(assessment.solutions.all()) == linked
+
+    @pytest.mark.parametrize("can_view", [True, False])
+    def test_a_solution_must_be_viewable_by_the_run_identity(self, can_view):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        solution = Solution.objects.create(name="Support", provider_entity=entity)
+        user = User.objects.create_user(email="limited@tests.local")
+        codenames = ["view_entityassessment", "change_entityassessment"]
+        grant(user, domain, codenames + ["view_solution"] * can_view)
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "m2m": {"solutions": {"op": "add", "values": str(solution.id)}},
+            },
+        )
+        version.run_as = user
+        version.save()
+        status = start_instance(version).status
+        if can_view:
+            assert status == WorkflowInstance.Status.COMPLETED
+        else:
+            assert status == WorkflowInstance.Status.FAILED
+        assert assessment.solutions.exists() is can_view
 
 
 @pytest.mark.django_db

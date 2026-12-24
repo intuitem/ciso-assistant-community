@@ -1604,6 +1604,8 @@ class UpdateEntry:
     #: field names, their pre-save values, instance) after save() so a run
     #: leaves the same trail.
     after_save: Callable | None = None
+    #: Same, for relations: called (obj, written relation names) once they are set.
+    after_relations: Callable | None = None
 
 
 _ACTOR = (Actor, "actors")
@@ -1672,6 +1674,13 @@ def _sync_entity_assessment_audit(entity_assessment, updated, before, instance):
     # Rendered values may still be strings in memory; sync compares dates.
     entity_assessment.refresh_from_db(fields=["due_date", "eta"])
     sync_audit_schedule(entity_assessment, audit)
+
+
+def _sync_entity_assessment_reviewers(entity_assessment, relations):
+    """Also from EntityAssessmentWriteSerializer: both share their reviewers."""
+    audit = entity_assessment.compliance_assessment
+    if "reviewers" in relations and audit is not None:
+        audit.reviewers.set(entity_assessment.reviewers.all())
 
 
 UPDATABLE_MODELS: dict[str, UpdateEntry] = {
@@ -1807,6 +1816,7 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         allowed_values={"status": _ASSESSMENT_STATUSES},
         m2m_fields={"reviewers": _ACTOR, "solutions": _SOLUTIONS},
         after_save=_sync_entity_assessment_audit,
+        after_relations=_sync_entity_assessment_reviewers,
     ),
     "task_node": UpdateEntry(
         model=TaskNode,
@@ -1988,6 +1998,8 @@ class UpdateObjectAction(BaseAction):
             relations[field_name] = self._apply_m2m(
                 entry, obj, field_name, spec or {}, context, instance
             )
+        if relations and entry.after_relations is not None:
+            entry.after_relations(obj, relations.keys())
         return {
             "object_id": str(obj.id),
             "str": str(obj),
@@ -1996,6 +2008,9 @@ class UpdateObjectAction(BaseAction):
         }
 
     def _apply_m2m(self, entry, obj, field_name, spec, context, instance):
+        from . import authz
+        from .engine import run_identity
+
         relation = entry.m2m_fields.get(field_name)
         if relation is None:
             raise FatalActionError(
@@ -2018,6 +2033,11 @@ class UpdateObjectAction(BaseAction):
                 targets = targets.complex_filter(
                     entry.model._meta.get_field(field_name).get_limit_choices_to()
                 )
+                if target_model is Solution:
+                    # The API refuses to link a solution the caller cannot view.
+                    targets = targets.filter(
+                        id__in=authz.viewable_ids(run_identity(instance), Solution)
+                    )
             rows = list(targets)
         except ValueError, ValidationError:
             raise FatalActionError(f"update_object: '{field_name}' has invalid ids")
