@@ -1002,6 +1002,7 @@ def backup_full(dest_dir, batch_size, resume):
     failed_batches = 0
     unreadable_blocks = 0
     corrupt_files = 0
+    unverified_files = 0
     missing_attachments = 0
 
     if not to_download:
@@ -1016,6 +1017,7 @@ def backup_full(dest_dir, batch_size, resume):
             batch = to_download[i : i + batch_size]
             batch_ids = [meta["id"] for meta in batch]
             received_ids = set()
+            rejected_ids = set()
 
             rprint(
                 f"[dim]Downloading batch {i // batch_size + 1}/{(len(to_download) + batch_size - 1) // batch_size}...[/dim]"
@@ -1083,11 +1085,11 @@ def backup_full(dest_dir, batch_size, resume):
                     filename = header["filename"]
                     file_hash = header["hash"]
 
-                    if (
-                        file_hash
-                        and hashlib.sha256(file_bytes).hexdigest() != file_hash
-                    ):
+                    if not file_hash:
+                        unverified_files += 1
+                    elif hashlib.sha256(file_bytes).hexdigest() != file_hash:
                         corrupt_files += 1
+                        rejected_ids.add(header["id"])
                         rprint(
                             f"[bold yellow]Warning: {filename} does not match its recorded hash, not saved[/bold yellow]"
                         )
@@ -1118,7 +1120,7 @@ def backup_full(dest_dir, batch_size, resume):
             missing = [
                 revision_id
                 for revision_id in batch_ids
-                if revision_id not in received_ids
+                if revision_id not in received_ids and revision_id not in rejected_ids
             ]
             if missing:
                 missing_attachments += len(missing)
@@ -1140,6 +1142,12 @@ def backup_full(dest_dir, batch_size, resume):
     with open(manifest_file, "w") as f:
         for entry in existing_manifest.values():
             f.write(json.dumps(entry) + "\n")
+    if unverified_files:
+        rprint(
+            f"[bold yellow]Warning: {unverified_files} attachment(s) have no recorded hash on the server, "
+            "so their contents were not verified[/bold yellow]"
+        )
+
     if failed_batches or unreadable_blocks or corrupt_files or missing_attachments:
         rprint(
             f"[bold red]Backup incomplete: {missing_attachments} missing, "

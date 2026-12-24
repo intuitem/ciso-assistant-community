@@ -285,8 +285,8 @@ def test_backup_full_refuses_an_attachment_that_does_not_match_its_hash():
 
         assert result.exit_code == 1
         assert "does not match its recorded hash" in result.output
-        assert "Backup incomplete:" in result.output
-        assert "1 failed hash" in result.output.replace("\n", " ")
+        summary = result.output.replace("\n", " ")
+        assert "Backup incomplete: 0 missing, 1 failed hash verification" in summary
         assert "Full backup completed successfully" not in result.output
         assert not os.path.exists(
             os.path.join(
@@ -374,3 +374,43 @@ def test_backup_full_drops_a_stale_manifest_entry_for_a_rejected_download():
 
         assert result.exit_code == 1
         assert os.path.getsize(manifest) == 0
+
+
+def test_backup_full_keeps_an_attachment_the_server_never_hashed():
+    body = b"evidence bytes"
+    metadata = _metadata([("rev-1", "ev-1", 1, "legacy.pdf", None)])
+    header = {
+        "id": "rev-1",
+        "evidence_id": "ev-1",
+        "version": 1,
+        "filename": "legacy.pdf",
+        "hash": None,
+        "size": len(body),
+    }
+    header_bytes = json.dumps(header).encode("utf-8")
+    block = struct.pack(">I", len(header_bytes) + len(body)) + header_bytes + body
+
+    with tempfile.TemporaryDirectory() as dest:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                side_effect=[_dump(), response(metadata)],
+            ),
+            patch("clica.requests.post", return_value=_stream([block])),
+        ):
+            result = CliRunner().invoke(
+                backup_full, ["--dest-dir", dest, "--no-resume"]
+            )
+
+        summary = result.output.replace("\n", " ")
+        assert result.exit_code == 0
+        assert "1 attachment(s) have no recorded hash on the server" in summary
+        assert "Full backup completed successfully" in result.output
+        saved = os.path.join(
+            dest, "attachments", "evidence-revisions", "ev-1_v1_legacy.pdf"
+        )
+        with open(saved, "rb") as f:
+            assert f.read() == body
