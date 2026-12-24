@@ -12,7 +12,6 @@ test('user usual routine actions are working correctly', async ({
 }) => {
 	test.slow();
 
-	await page.waitForLoadState('networkidle');
 	const modalBackdrop = page.getByTestId('modal-backdrop');
 
 	await test.step('Dismiss any blocking modals', async () => {

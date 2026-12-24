@@ -1,13 +1,9 @@
-import signal
-
 import structlog
 from django.core.management.base import BaseCommand
 
 from core.models import StoredLibrary
 
 logger = structlog.getLogger(__name__)
-
-signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
 class Command(BaseCommand):
