@@ -159,18 +159,21 @@ class TestContainerGrouping:
         from doc_management.views import ManagedDocumentViewSet
         from rest_framework.test import APIRequestFactory, force_authenticate
 
-        for ref_id, locale in [
-            ("tr", "en"),
-            ("tr", "es"),
-            ("only_en", "en"),
-            ("only_es", "es"),
+        for ref_id, locale, document_type in [
+            ("tr", "en", "charter"),
+            ("tr", "es", "charter"),
+            ("only_en", "en", "charter"),
+            ("only_es", "es", "charter"),
+            # Creation would resolve this one to the Spanish policy.
+            ("mixed", "en", "charter"),
+            ("mixed", "es", "policy"),
         ]:
             DocumentTemplate.objects.create(
                 ref_id=ref_id,
                 locale=locale,
                 name=f"{ref_id} {locale}",
                 content="x",
-                document_type="charter",
+                document_type=document_type,
                 builtin=True,
                 folder=Folder.get_root_folder(),
             )
@@ -190,8 +193,9 @@ class TestContainerGrouping:
             return {(t["id"], t["lang"]) for t in view(request).data}
 
         assert listed("es") == {("tr", "es"), ("only_en", "en"), ("only_es", "es")}
-        assert listed("en") == {("tr", "en"), ("only_en", "en")}
-        assert listed("de") == {("tr", "en"), ("only_en", "en")}
+        english = {("tr", "en"), ("only_en", "en"), ("mixed", "en")}
+        assert listed("en") == english
+        assert listed("de") == english
 
     def test_references_computed_from_content_links(self):
         from doc_management.models import DocumentReference

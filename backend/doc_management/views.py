@@ -735,17 +735,17 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
         )
 
         def for_locale(locale):
-            qs = DocumentTemplate.objects.filter(locale=locale).filter(
+            return DocumentTemplate.objects.filter(locale=locale).filter(
                 models.Q(id__in=accessible_ids) | models.Q(builtin=True)
             )
-            if document_type:
-                qs = qs.filter(document_type=document_type)
-            return qs
 
-        # Same per-template English fallback as document creation.
+        # Same per-template English fallback as document creation, which ignores
+        # the type: filter on it last.
         qs = for_locale(lang)
         if lang != "en":
             qs = qs | for_locale("en").exclude(ref_id__in=qs.values("ref_id"))
+        if document_type:
+            qs = qs.filter(document_type=document_type)
         templates = [
             {
                 "id": t.ref_id,
