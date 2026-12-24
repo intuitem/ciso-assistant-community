@@ -24,7 +24,7 @@ export const load: PageServerLoad = async (event) => {
 	let policyDocument = null;
 	let currentRevisionContent = null;
 	try {
-		const userLocale = event.cookies.get('LOCALE') || 'en';
+		const userLocale = event.cookies.get('CISO_LOCALE') || 'en';
 		const allDocs = await fetchAllPages(
 			event.fetch,
 			`${BASE_API_URL}/managed-documents/?container__policies=${event.params.id}`

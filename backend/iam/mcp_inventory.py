@@ -48,6 +48,8 @@ OPERATIONS = {
     ("GET", "document-containers-detail"): READ,
     ("GET", "document-containers-list"): READ,
     ("GET", "document-revisions-detail"): READ,
+    # the uploaded file itself: Read covers it, as it does evidence files
+    ("GET", "document-revisions-file"): READ,
     ("GET", "document-revisions-list"): READ,
     ("GET", "document-templates-detail"): READ,
     ("GET", "document-templates-list"): READ,

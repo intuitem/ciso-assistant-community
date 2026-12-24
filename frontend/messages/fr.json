@@ -1101,16 +1101,16 @@
 	"isActiveHelpText": "Utilisez cette fonctionnalité pour désactiver ou réactiver l'accès à la plateforme. Notez que le mot de passe sera réinitialisé si un utilisateur est désactivé.",
 	"helloThere": "Bonjour 👋",
 	"thisIsCisoAssistant": "Voici CISO Assistant.",
-	"yourStreamlined": "Votre solution",
-	"oneStopShop": "tout-en-un",
-	"forComplianceRiskManagement": "pour la conformité et la gestion des risques.",
+	"yourStreamlined": "Votre guichet",
+	"oneStopShop": "unique",
+	"forCybersecurityProgramManagement": "pour le pilotage de votre programme de cybersécurité",
 	"complianceRiskManagement": "Risque & Conformité",
 	"complianceRiskManagementDescription": "Surveillez les risques, la conformité et la sécurité organisationnelle.",
 	"complianceDescription": "Réalisez des audits, des campagnes et les analyses associées.",
 	"riskManagement": "Gestion des risques",
 	"riskManagementDescription": "Évaluez et traitez les risques : scénarios, vulnérabilités et impacts.",
 	"setPassword": "Définir le mot de passe",
-	"logIntoYourAccount": "Connectez-vous à votre compte",
+	"logIntoYourAccount": "Connexion",
 	"youNeedToLogIn": "Vous devez vous connecter pour accéder à toutes les fonctionnalités",
 	"forgtPassword": "Mot de passe oublié ",
 	"login": "Se connecter",
@@ -1866,6 +1866,7 @@
 	"entityAssessmentRepresentativesHelpText": "Les utilisateurs tiers qui sont responsables de la complétion du questionnaire",
 	"sendQuestionnaire": "Envoyer le questionnaire",
 	"resendQuestionnaire": "Renvoyer le questionnaire",
+	"questionnaireLastSent": "Dernier envoi : {date}",
 	"sureToSendQuestionnaire": "Êtes-vous sûr de vouloir envoyer le questionnaire : {questionnaire} ?",
 	"theFollowingRepresentativesWillReceiveTheQuestionnaireColon": "Les représentants suivants recevront le questionnaire :",
 	"mailSuccessfullySent": "Le courrier a été envoyé avec succès",
@@ -5213,7 +5214,7 @@
 	"recordAValue": "Saisir une valeur",
 	"forPeriod": "Pour la période",
 	"replacesPeriodValue": "Une valeur déjà saisie pour cette période est remplacée.",
-	"periodHasValue": "{period} contient {value}, saisi le {date}. Enregistrer le remplace.",
+	"periodHasValue": "{period} contient {value}, saisi pour la première fois le {date}. Enregistrer le remplace.",
 	"periodHasNoValue": "Pas encore de valeur pour {period}.",
 	"valueSaved": "Valeur enregistrée",
 	"valueNotSaved": "La valeur n'a pas pu être enregistrée",
@@ -5335,7 +5336,6 @@
 	"activateAssignment": "Démarrer",
 	"activateAll": "Tout démarrer",
 	"submitForReview": "Soumettre pour revue",
-	"submitForReviewConfirm": "Êtes-vous sûr de vouloir soumettre vos réponses pour revue ? Vous ne pourrez plus les modifier tant que le relecteur ne les aura pas renvoyées.",
 	"closeAssignment": "Clôturer",
 	"closeAssignmentConfirm": "Clôturer ce cycle de revue ? Le répondant ne pourra plus modifier ses réponses.",
 	"itemsFlaggedForChanges": "signalées à corriger",
@@ -8902,6 +8902,88 @@
 	"domainBoardCarried": "Objets déplacés avec les domaines : {count}",
 	"domainBoardAccessWarning": "Cela change qui a accès. Les rôles détenus sur les nouveaux domaines parents s'appliqueront aux domaines déplacés, et les accès hérités des anciens parents seront perdus. Toutes les modifications sont appliquées ensemble et ne peuvent pas être annulées automatiquement.",
 	"domainBoardDeleteWarning": "Les domaines supprimés ne peuvent pas être récupérés. Le serveur vérifie à nouveau qu'ils sont vides avant de les supprimer.",
+	"showMore": "Afficher plus",
+	"showLess": "Afficher moins",
+	"showAllCount": "Tout afficher ({count})",
+	"savedAtTime": "Enregistré à {time}",
+	"savesAutomatically": "Enregistrement automatique",
+	"notSaved": "Non enregistré",
+	"notSavedRetrying": "Pas encore enregistré. Nous allons réessayer.",
+	"changesNotSaved": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} modification n'est pas encore enregistrée.",
+				"countPlural=other": "{count} modifications ne sont pas encore enregistrées."
+			}
+		}
+	],
+	"keepPageOpen": "Gardez cette page ouverte : nous réessayons automatiquement.",
+	"signInAgainToSave": "Votre session a expiré. Reconnectez-vous dans un autre onglet : vos modifications seront enregistrées automatiquement.",
+	"changeRefused": "Cette modification a été refusée : la réponse enregistrée est de nouveau affichée.",
+	"textRefused": "Non enregistré. Votre texte est toujours là, vous pouvez le copier.",
+	"leaveWithUnsavedChanges": "Des modifications ne sont pas enregistrées et seront perdues si vous quittez la page. Quitter quand même ?",
+	"requiredQuestionsCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question obligatoire",
+				"countPlural=other": "{count} questions obligatoires"
+			}
+		}
+	],
+	"evidenceFilesCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} preuve",
+				"countPlural=other": "{count} preuves"
+			}
+		}
+	],
+	"leftToDo": "Reste {items}",
+	"nothingRequiredMissing": "Rien d'obligatoire ne manque",
+	"reviewAndSubmit": "Vérifier et soumettre",
+	"viewSummary": "Voir le récapitulatif",
+	"checkAnswersBeforeSubmission": "Vérifiez vos réponses avant de soumettre",
+	"unansweredRequiredQuestions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question obligatoire est sans réponse. Vous pouvez quand même soumettre, mais le relecteur pourra vous renvoyer le questionnaire.",
+				"countPlural=other": "{count} questions obligatoires sont sans réponse. Vous pouvez quand même soumettre, mais le relecteur pourra vous renvoyer le questionnaire."
+			}
+		}
+	],
+	"submitWithUnanswered": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Soumettre avec {count} question sans réponse",
+				"countPlural=other": "Soumettre avec {count} questions sans réponse"
+			}
+		}
+	],
+	"unsavedBlocksSubmission": "Des modifications ne sont pas encore enregistrées. Vous pourrez soumettre ensuite.",
+	"addMissingEvidenceToSubmit": "Ajoutez les preuves manquantes pour soumettre.",
+	"afterSubmissionHint": "Une fois soumises, vos réponses ne sont modifiables que si le relecteur vous les renvoie.",
+	"notAnswered": "Sans réponse",
+	"answersSubmitted": "Vos réponses ont été soumises",
+	"submittedOnDate": "Soumis le {date}",
+	"submittedByOnDate": "Soumis par {name} le {date}",
+	"whatHappensNext": "Et maintenant ?",
+	"whatHappensNextBody": "Le relecteur a reçu vos réponses. Vous serez prévenu si des modifications sont nécessaires.",
+	"downloadSubmission": "Télécharger mes réponses (ZIP)",
+	"downloadSubmissionDesc": "L’attestation et vos preuves, à conserver comme trace de votre réponse",
+	"roundSubmittedMeanwhile": "{name} a soumis ce questionnaire le {date}. Vous pouvez lire les réponses, mais plus les modifier.",
+	"roundLockedMeanwhile": "Ce questionnaire n'est plus modifiable. Vous pouvez toujours lire les réponses.",
+	"observationForReviewer": "Tout ce que le relecteur doit savoir",
+	"loginToOpenQuestionnaire": "Connectez-vous pour ouvrir votre questionnaire.",
 	"trustApplicableCompliance": "conforme, {count} exigences applicables sur {total}",
 	"trustBackToPortal": "Retour à {name}",
 	"portalIntroduction": "Introduction",
@@ -9018,6 +9100,9 @@
 	"teamHasUserGroupsYouCannotManage": "Cette équipe a des groupes d'utilisateurs que vous n'êtes pas autorisé à gérer.",
 	"teamUserGroups": "Groupes hérités des équipes",
 	"missingPermissionOnTeam": "Vous n'avez pas la permission requise sur l'une de ces équipes.",
+	"thirdPartyCannotJoinTeam": "Un utilisateur tiers ne peut pas être responsable, adjoint ou membre d'une équipe.",
+	"serviceAccountCannotJoinTeam": "Un compte de service ne peut pas être responsable, adjoint ou membre d'une équipe.",
+	"serviceAccountCannotJoinUserGroup": "Un compte de service ne peut pas être ajouté à un groupe d'utilisateurs. Il ne détient que son rôle configuré.",
 	"teamsAdded": "Équipes ajoutées",
 	"teamsRemoved": "Équipes retirées",
 	"domainTreeListView": "Liste",
@@ -9055,5 +9140,83 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
+	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"trackAcrossDomains": "Suivre dans tous les domaines",
+	"collectionDeployed": "Déployée",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "sur {count} domaine",
+				"countPlural=other": "sur {count} domaines"
+			}
+		}
+	],
+	"collectionOnTime": "à temps",
+	"collectionRecordedLate": "saisies en retard",
+	"collectionLate": "en retard",
+	"collectionLatePill": "{count} en retard",
+	"collectionToCheck": "Écarts à vérifier",
+	"collectionOnTimeRate": "À temps, {count} dernières périodes",
+	"collectionDue": "attendue le {date}",
+	"collectionDueShort": "attendue",
+	"collectionInProgress": "en cours",
+	"collectionNotDeployed": "Non déployée",
+	"collectionNoOwner": "Sans responsable",
+	"collectionRecordedOn": "saisie le {date}",
+	"collectionNothingRecorded": "Aucune valeur saisie pour {period}",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Attendue le {date}, {count} jour de retard",
+				"countPlural=other": "Attendue le {date}, {count} jours de retard"
+			}
+		}
+	],
+	"collectionDueOn": "Attendue le {date}",
+	"collectionRecordedLateOn": "Saisie après l'échéance du {due}",
+	"collectionRecordedInTime": "Saisie à temps, échéance le {due}",
+	"collectionVsPrevious": "vs {period}",
+	"collectionOpenValue": "Ouvrir la valeur",
+	"collectionOpenMetricIn": "Ouvrir la métrique · {domain}",
+	"collectionLegendLate": "En retard : échéance passée, aucune valeur saisie",
+	"collectionLegendRecordedLate": "Saisie après l'échéance",
+	"collectionLegendJump": "Hors de la plage habituelle de la métrique",
+	"collectionLegendNotExpected": "Non attendue",
+	"collectionRecordedRow": "Saisies à temps",
+	"collectionPeriodsChip": "{count} périodes",
+	"collectionEmpty": "Aucun domaine ne mesure encore cette définition.",
+	"collectionSelectHint": "Sélectionnez une cellule pour voir sa valeur, sa date de saisie et son observation.",
+	"collectionComputed": "Calculée",
+	"collectionOtherFrequency": "Collectée : {frequency}",
+	"collectionNotCollected": "Non collectée",
+	"collectionRecorded": "Saisie",
+	"collectionValueHidden": "Vous n'avez pas accès à la valeur saisie.",
+	"collectionStillOpen": "{period} est en cours. Sa valeur est attendue le {date}.",
+	"collectionWaiting": "{period} est terminée. Sa valeur est attendue le {date}.",
+	"collectionSelectedValue": "Valeur sélectionnée",
+	"collectionStandingLate": "{period} en retard",
+	"collectionStandingRecordedLate": "{period} saisie en retard",
+	"collectionStandingRecorded": "{period} saisie",
+	"collectionStandingDue": "{period} attendue le {date}",
+	"collectionSummaryOnTime": "{count}/{total} à temps",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} métrique",
+				"countPlural=other": "{count} métriques"
+			}
+		}
+	],
+	"late": "En retard",
+	"due": "Attendue",
+	"recorded": "Saisie",
+	"recordedLate": "Saisie en retard",
+	"outsideUsualRange": "Hors de la plage habituelle de cette métrique, {low} à {high}.",
+	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation."
 }

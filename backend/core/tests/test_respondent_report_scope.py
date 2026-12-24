@@ -5,7 +5,9 @@ import io
 import json
 import zipfile
 
+import openpyxl
 import pytest
+from pypdf import PdfReader
 from django.contrib.auth.models import Permission
 from django.core.files.base import ContentFile
 from django.db import connection
@@ -25,6 +27,7 @@ from core.models import (
     FindingsAssessment,
     Framework,
     Question,
+    QuestionChoice,
     RequirementAssignment,
     RiskAssessment,
     RiskMatrix,
@@ -35,6 +38,7 @@ from core.models import (
     ValidationFlow,
 )
 from core.startup import startup
+from core.tasks import notify_audit_assignees
 from core.utils import UserGroupCodename
 from core.views import ComplianceAssessmentViewSet, RequirementAssessmentViewSet
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
@@ -596,6 +600,194 @@ def test_evidence_and_tasks_of_other_rows_are_hidden(setup):
     audit.save()
     listed = json.dumps(client.get("/api/evidences/").json())
     assert "EV_RA1" not in listed and "EV_AUDIT" not in listed
+
+
+def _archive(client, audit):
+    response = client.get(_url(audit, "submission-archive"))
+    assert response.status_code == 200
+    return zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content)))
+
+
+@pytest.mark.django_db
+def test_submission_archive_holds_only_what_the_respondent_may_read(setup):
+    client, audit, ra1, ra2, _, a1 = setup
+    for ra, name in ((ra1, "own"), (ra2, "other")):
+        evidence = Evidence.objects.create(name=name, folder=audit.folder)
+        EvidenceRevision.objects.create(
+            evidence=evidence,
+            folder=audit.folder,
+            link=f"https://{name}.test",
+            attachment=ContentFile(name.encode(), name=f"{name}.txt"),
+        )
+        ra.evidences.add(evidence)
+    assert client.get(_url(audit, "submission-archive")).status_code == 403
+
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    with _archive(client, audit) as z:
+        files = [n for n in z.namelist() if n.startswith("evidences/")]
+        assert len(files) == 1 and z.read(files[0]) == b"own"
+        name = files[0].removeprefix("evidences/")
+        assert z.read("evidences.txt").decode() == f"own: {name}, https://own.test"
+        text = "".join(
+            page.extract_text()
+            for page in PdfReader(io.BytesIO(z.read("attestation.pdf"))).pages
+        )
+    assert "OBS_RA1" in text
+    assert "OBS_RA2" not in text
+    assert "Non-compliant" not in text
+
+    audit.field_visibility = {
+        **(audit.field_visibility or {}),
+        "evidences": {"auditor": "edit", "respondent": "hidden"},
+    }
+    audit.save()
+    with _archive(client, audit) as z:
+        assert z.namelist() == ["attestation.pdf"]
+
+
+@pytest.mark.django_db
+def test_submission_archive_leaves_out_unsent_assignments(setup):
+    client, audit, ra1, ra2, _, a1 = setup
+    for ra, name in ((ra1, "sent"), (ra2, "unsent")):
+        evidence = Evidence.objects.create(name=name, folder=audit.folder)
+        EvidenceRevision.objects.create(
+            evidence=evidence, folder=audit.folder, link=f"https://{name}.test"
+        )
+        ra.evidences.add(evidence)
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    unsent = RequirementAssignment.objects.create(
+        compliance_assessment=audit,
+        folder=audit.folder,
+        status=RequirementAssignment.Status.DRAFT,
+    )
+    unsent.actor.set([a1.actor])
+    unsent.requirement_assessments.set([ra2])
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
+    ra2.evidences.add(Evidence.objects.get(name="sent"))
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
+    unsent.requirement_assessments.add(ra1)
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
+    ra2.assignments.exclude(pk=unsent.pk).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    with _archive(client, audit) as z:
+        assert z.read("evidences.txt").decode() == "sent: https://sent.test"
+
+
+@pytest.mark.django_db
+def test_submission_archive_fails_when_a_file_is_missing(setup):
+    client, audit, ra1, *_, a1 = setup
+    evidence = Evidence.objects.create(name="own", folder=audit.folder)
+    revision = EvidenceRevision.objects.create(
+        evidence=evidence,
+        folder=audit.folder,
+        attachment=ContentFile(b"own", name="own.txt"),
+    )
+    ra1.evidences.add(evidence)
+    RequirementAssignment.objects.filter(actor=a1.actor).update(
+        status=RequirementAssignment.Status.SUBMITTED
+    )
+    revision.attachment.storage.delete(revision.attachment.name)
+    response = client.get(_url(audit, "submission-archive"))
+    assert response.status_code == 500
+    assert response.json() == {"error": "submissionArchiveFailed"}
+
+
+@pytest.mark.django_db
+def test_hidden_annotation_is_not_served_to_respondents(setup):
+    client, audit, ra1, *_ = setup
+    ra1.requirement.annotation = "Reviewer note"
+    ra1.requirement.save()
+    question = Question.objects.create(
+        requirement_node=ra1.requirement,
+        urn=f"{ra1.requirement.urn}:question:1",
+        type="unique_choice",
+        annotation="Question note",
+    )
+    QuestionChoice.objects.create(
+        question=question,
+        urn=f"{question.urn}:choice:1",
+        value="Yes",
+        annotation="Choice note",
+    )
+    notes = ("Reviewer note", "Question note", "Choice note")
+    assignment = ra1.assignments.get()
+    auditor = APIClient()
+    auditor.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    urls = [
+        f"/api/requirement-assignments/{assignment.id}/requirements_list/",
+        _url(audit, "requirements_list"),
+        f"/api/requirement-assessments/{ra1.id}/",
+        _url(audit, "compliance_assessment_csv"),
+    ]
+
+    assert all("Reviewer note" in client.get(url).content.decode() for url in urls)
+
+    audit.field_visibility["annotation"] = {"auditor": "read", "respondent": "hidden"}
+    audit.save()
+    for url in urls:
+        response = client.get(url)
+        assert response.status_code == 200
+        assert not any(note in response.content.decode() for note in notes)
+        assert "Reviewer note" in auditor.get(url).content.decode()
+    served = auditor.get(urls[1]).content.decode()
+    assert "Question note" in served and "Choice note" in served
+    xlsx = lambda c: str(
+        [
+            *openpyxl.load_workbook(
+                io.BytesIO(c.get(_url(audit, "xlsx")).content)
+            ).active.values
+        ]
+    )
+    assert "Reviewer note" not in xlsx(client)
+    assert "Reviewer note" in xlsx(auditor)
+
+
+@pytest.mark.django_db
+def test_last_sent_date_follows_the_emails(setup, monkeypatch):
+    _, audit, *_ = setup
+    admin = APIClient()
+    admin.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    ea = EntityAssessment.objects.get(compliance_assessment=audit)
+
+    def sent_at():
+        detail = admin.get(f"/api/entity-assessments/{ea.id}/").json()
+        row = next(
+            r
+            for r in admin.get("/api/entity-assessments/").json()["results"]
+            if r["id"] == str(ea.id)
+        )
+        assert row["questionnaire_sent_at"] == detail["questionnaire_sent_at"]
+        return detail["questionnaire_sent_at"]
+
+    def unreachable(*args, **kwargs):
+        raise OSError
+
+    for mailing in (unreachable, lambda *a, **k: False):
+        monkeypatch.setattr(User, "mailing", mailing)
+        notify_audit_assignees(audit)
+        assert sent_at() is None
+
+    monkeypatch.setattr(User, "mailing", lambda *a, **k: None)
+    notify_audit_assignees(audit)
+    first = sent_at()
+    assert first
+    notify_audit_assignees(audit)
+    assert sent_at() > first
 
 
 @pytest.mark.django_db

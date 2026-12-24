@@ -37,6 +37,7 @@ Options that don't make sense are greyed out:
 - A visible field needs someone who can edit it. **Result** and **Score** are the exception, since they can be computed from the answers: _Read_ for both roles is allowed there.
 - **Respondent alignment** is only filled in by the respondent, so whenever it is shown, the respondent has _Edit_.
 - **Comments** have no _Read_ level: a role either takes part in the thread or doesn't see it.
+- **Annotation** has no _Edit_ level: it comes from the framework.
 
 A field set to _Read_ shows as disabled for that role in table mode, on the requirement edit page and in the respondent view. Changes that role sends anyway to the requirement assessment or its answers through the API are ignored.
 
@@ -60,6 +61,7 @@ In the order they appear on the panel (mirroring the respondent view). Defaults 
 | **Evidences** | Edit / Edit | Files / links proving the requirement. |
 | **Observation** | Edit / Edit | Free-text commentary. |
 | **Comments** | Edit / Edit | Per-row comments. Only visible when the `comments` feature flag is on. No _Read_ level. |
+| **Annotation** | Read / Read | The framework's notes on a requirement, its questions and their choices. Hiding it from respondents removes it from the questionnaire, but anyone who can open the framework itself still reads it there. |
 
 ### Parent / child constraints
 
@@ -76,7 +78,7 @@ Defaults cascade:
 
 1. **Audit-level override** — what you set in this panel. Wins if present.
 2. **Framework defaults** — each framework can ship its own `field_visibility` shape. When you pick a framework on the create form, the panel previews the framework's defaults.
-3. **Platform defaults** — the safety net (`Score`, `Documentation score`, `Respondent alignment` and `Task templates` default to _Hidden_ for both roles; `Status` and `Extended result` to _Edit_ for the auditor and _Hidden_ for the respondent; everything else to _Edit_ for both).
+3. **Platform defaults** — the safety net (`Score`, `Documentation score`, `Respondent alignment` and `Task templates` default to _Hidden_ for both roles; `Status` and `Extended result` to _Edit_ for the auditor and _Hidden_ for the respondent; `Annotation` to _Read_ for both; everything else to _Edit_ for both).
 
 Open the panel on an existing audit and change access as needed; changes save on the next form submit.
 

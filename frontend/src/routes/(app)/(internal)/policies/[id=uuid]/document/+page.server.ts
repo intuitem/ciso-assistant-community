@@ -19,7 +19,7 @@ export const load: PageServerLoad = async (event) => {
 	const policy = await policyRes.json();
 
 	// Determine user's preferred locale
-	const userLocale = cookies.get('LOCALE') || 'en';
+	const userLocale = cookies.get('CISO_LOCALE') || 'en';
 
 	// Fetch all documents for this policy (for locale switcher)
 	// Gracefully degrade if doc_management is unavailable
@@ -74,7 +74,7 @@ export const load: PageServerLoad = async (event) => {
 	let templates: any[] = [];
 	try {
 		const templatesRes = await fetch(
-			`${BASE_API_URL}/managed-documents/templates/?document_type=policy`
+			`${BASE_API_URL}/managed-documents/templates/?document_type=policy&lang=${encodeURIComponent(userLocale)}`
 		);
 		if (templatesRes.ok) {
 			templates = await templatesRes.json();

@@ -1020,7 +1020,7 @@
 	"thisIsCisoAssistant": "Ez a CISO Assistant.",
 	"yourStreamlined": "Az Ön letisztult",
 	"oneStopShop": "egyablakos megoldása",
-	"forComplianceRiskManagement": "a megfelelőség- és kockázatkezeléshez.",
+	"forCybersecurityProgramManagement": "a kiberbiztonsági program irányításához.",
 	"complianceRiskManagement": "megfelelőség- és kockázatkezelés",
 	"complianceRiskManagementDescription": "Kockázatok, megfelelőség és a szervezet biztonságának kezelése.",
 	"complianceDescription": "Auditok, kampányok és audithoz kapcsolódó elemzések futtatása.",
@@ -1780,6 +1780,7 @@
 	"entityAssessmentRepresentativesHelpText": "A harmadik félhez tartozó felhasználók, akik a kérdőív kitöltéséért felelősek",
 	"sendQuestionnaire": "Kérdőív elküldése",
 	"resendQuestionnaire": "Kérdőív újraküldése",
+	"questionnaireLastSent": "Utoljára elküldve: {date}",
 	"sureToSendQuestionnaire": "Biztosan el szeretné küldeni a(z) {questionnaire} kérdőívet?",
 	"theFollowingRepresentativesWillReceiveTheQuestionnaireColon": "A következő képviselők kapják meg a kérdőívet:",
 	"mailSuccessfullySent": "Az e-mail sikeresen elküldve",
@@ -4722,7 +4723,7 @@
 	"recordAValue": "Érték rögzítése",
 	"forPeriod": "Időszak",
 	"replacesPeriodValue": "Az erre az időszakra már rögzített érték felülíródik.",
-	"periodHasValue": "{period}: {value} (rögzítve: {date}). A mentés felülírja.",
+	"periodHasValue": "{period}: {value} (először rögzítve: {date}). A mentés felülírja.",
 	"periodHasNoValue": "{period}: még nincs érték.",
 	"valueSaved": "Érték mentve",
 	"valueNotSaved": "Az értéket nem sikerült menteni",
@@ -5351,7 +5352,6 @@
 	"activateAssignment": "Indítás",
 	"activateAll": "Összes indítása",
 	"submitForReview": "Beküldés felülvizsgálatra",
-	"submitForReviewConfirm": "Biztosan beküldi a válaszait felülvizsgálatra? Addig nem szerkesztheti őket, amíg a felülvizsgáló vissza nem küldi.",
 	"closeAssignment": "Lezárás",
 	"closeAssignmentConfirm": "Lezárja ezt a felülvizsgálati kört? A válaszadó a továbbiakban nem szerkesztheti a válaszait.",
 	"itemsFlaggedForChanges": "módosításra jelölve",
@@ -6021,6 +6021,7 @@
 	"leafFolder": "legalsó szintű tartomány",
 	"sortBy": "Rendezés",
 	"domainAlphabetical": "Tartomány (betűrendben)",
+	"toggleSidebar": "Oldalsáv megnyitása vagy bezárása",
 	"toggleSortDirection": "Rendezési irány váltása",
 	"clickRowToDrillDown": "kattintson egy sorra a részletezéshez",
 	"noRequirementAssessmentsInScope": "Nincs követelményértékelés a terjedelemben.",
@@ -8969,6 +8970,79 @@
 	"domainBoardCarried": "A tartományokkal együtt áthelyeződő objektumok: {count}",
 	"domainBoardAccessWarning": "Ez megváltoztatja, hogy ki mihez férhet hozzá. Az új szülőtartományokon meglévő szerepkörök az áthelyezett tartományokra is érvényesek lesznek, a régi szülőtartományoktól örökölt hozzáférés pedig megszűnik. Minden módosítás egyszerre lép érvénybe, és automatikusan nem vonható vissza.",
 	"domainBoardDeleteWarning": "A törölt tartományok nem állíthatók helyre. A kiszolgáló a törlés előtt újra ellenőrzi, hogy üresek-e.",
+	"showMore": "Több megjelenítése",
+	"showLess": "Kevesebb megjelenítése",
+	"showAllCount": "Összes megjelenítése ({count})",
+	"savedAtTime": "Mentve: {time}",
+	"savesAutomatically": "A válaszok mentése automatikus",
+	"notSaved": "Nincs mentve",
+	"notSavedRetrying": "Még nincs mentve. A rendszer újra megpróbálja.",
+	"changesNotSaved": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} módosítás még nincs mentve.",
+				"countPlural=other": "{count} módosítás még nincs mentve."
+			}
+		}
+	],
+	"keepPageOpen": "Hagyja nyitva ezt az oldalt: a rendszer automatikusan újra megpróbálja.",
+	"signInAgainToSave": "Lejárt a munkamenete. Jelentkezzen be újra egy másik lapon, és a rendszer automatikusan menti a módosításait.",
+	"changeRefused": "A rendszer elutasította ezt a módosítást, ezért ismét a mentett válasz látható.",
+	"textRefused": "Nincs mentve. A beírt szöveg még itt van, így kimásolhatja.",
+	"leaveWithUnsavedChanges": "Néhány módosítás nincs mentve, és elvész, ha elhagyja az oldalt. Mégis elhagyja?",
+	"requiredQuestionsCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kötelező kérdés",
+				"countPlural=other": "{count} kötelező kérdés"
+			}
+		}
+	],
+	"evidenceFilesCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} bizonyíték",
+				"countPlural=other": "{count} bizonyíték"
+			}
+		}
+	],
+	"leftToDo": "Hátravan: {items}",
+	"nothingRequiredMissing": "Semmi kötelező nem hiányzik",
+	"reviewAndSubmit": "Ellenőrzés és beküldés",
+	"viewSummary": "Összefoglaló megtekintése",
+	"checkAnswersBeforeSubmission": "Ellenőrizze a válaszait beküldés előtt",
+	"unansweredRequiredQuestions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} kötelező kérdésre nincs válasz. Így is beküldheti, de a felülvizsgáló visszaküldheti Önnek.",
+				"countPlural=other": "{count} kötelező kérdésre nincs válasz. Így is beküldheti, de a felülvizsgáló visszaküldheti Önnek."
+			}
+		}
+	],
+	"submitWithUnanswered": "Beküldés {count} megválaszolatlan kérdéssel",
+	"unsavedBlocksSubmission": "Néhány módosítás még nincs mentve. Ha a mentés megtörtént, beküldheti.",
+	"addMissingEvidenceToSubmit": "A beküldéshez adja hozzá a hiányzó bizonyítékokat.",
+	"afterSubmissionHint": "Beküldés után csak akkor módosíthatja a válaszait, ha a felülvizsgáló visszaküldi őket Önnek.",
+	"notAnswered": "Nincs megválaszolva",
+	"answersSubmitted": "A válaszok beküldése megtörtént",
+	"submittedOnDate": "Beküldve: {date}",
+	"submittedByOnDate": "Beküldte: {name}, {date}",
+	"whatHappensNext": "Mi következik?",
+	"whatHappensNextBody": "A felülvizsgáló megkapta a válaszait. Ha módosításra van szükség, Ön értesítést kap.",
+	"downloadSubmission": "Válaszaim letöltése (ZIP)",
+	"downloadSubmissionDesc": "A nyilatkozat és a bizonyítékfájljai, saját nyilvántartásra",
+	"roundSubmittedMeanwhile": "{name} beküldte ezt a kérdőívet ({date}). Ön a válaszokat elolvashatja, de már nem módosíthatja.",
+	"roundLockedMeanwhile": "Ez a kérdőív már nem szerkeszthető. A válaszokat továbbra is elolvashatja.",
+	"observationForReviewer": "Amit a felülvizsgálónak tudnia kell",
+	"loginToOpenQuestionnaire": "Bejelentkezés után megnyílik a kérdőív.",
 	"trustApplicableCompliance": "megfelelőség, {count} / {total} alkalmazható követelmény",
 	"trustBackToPortal": "Vissza ide: {name}",
 	"portalIntroduction": "Bevezetés",
@@ -9013,6 +9087,9 @@
 	"teamHasUserGroupsYouCannotManage": "A csapatnak olyan felhasználói csoportjai vannak, amelyeket Ön nem kezelhet.",
 	"teamUserGroups": "Csapatok felhasználói csoportjai",
 	"missingPermissionOnTeam": "Az egyik csapaton nincs meg a szükséges jogosultsága.",
+	"thirdPartyCannotJoinTeam": "Harmadik félhez tartozó felhasználó nem lehet egy csapat vezetője, helyettese vagy tagja.",
+	"serviceAccountCannotJoinTeam": "Szolgáltatásfiók nem lehet egy csapat vezetője, helyettese vagy tagja.",
+	"serviceAccountCannotJoinUserGroup": "Szolgáltatásfiók nem vehető fel felhasználói csoportba. Csak a számára beállított szerepkörrel rendelkezik.",
 	"teamsAdded": "Csapatok hozzáadva",
 	"teamsRemoved": "Csapatok eltávolítva",
 	"domainTreeListView": "Lista",

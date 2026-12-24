@@ -24,6 +24,8 @@ from core.models import (
 from iam.models import Folder, User, UserGroup
 from knox.models import AuthToken
 
+pytestmark = pytest.mark.usefixtures("no_builtin_libraries")
+
 
 @pytest.fixture
 def authenticated_client(app_config):
