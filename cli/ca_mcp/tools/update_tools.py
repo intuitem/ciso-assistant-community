@@ -2004,10 +2004,18 @@ async def update_findings_assessment(
 
         if res.status_code == 200:
             binder = res.json()
-            return (
+            result = (
                 f"Updated findings assessment: {binder.get('name')} "
                 f"(ID: {binder.get('id')})"
             )
+            # The perimeter's folder can win over the one asked for.
+            folder = binder.get("folder")
+            if "folder" in payload and folder and str(folder) != payload["folder"]:
+                result += (
+                    "\nWarning: it was not moved to the folder asked for, because of "
+                    f"its perimeter. It is in folder {folder}."
+                )
+            return result
         else:
             return f"Error updating findings assessment: {res.status_code} - {res.text}"
     except Exception as e:
@@ -2021,16 +2029,22 @@ async def delete_findings_assessment(findings_assessment_id: str) -> str:
     first. To keep the history, set the status to deprecated instead.
 
     Args:
-        findings_assessment_id: Findings assessment UUID or exact name (an ambiguous name is refused)
+        findings_assessment_id: Findings assessment UUID. Names are refused: by the
+            time of the call, a name could point to another one than the user confirmed
     """
+    if not _is_uuid(findings_assessment_id):
+        return (
+            "Error: delete_findings_assessment needs the UUID, not a name. Find it "
+            "with list_objects('findings_assessments') and confirm it with the user."
+        )
     try:
-        from ..resolvers import resolve_findings_assessment_id
-
-        resolved_id = resolve_findings_assessment_id(findings_assessment_id)
-        res = make_delete_request(f"/findings-assessments/{resolved_id}/")
+        res = make_delete_request(f"/findings-assessments/{findings_assessment_id}/")
 
         if res.status_code == 204:
-            return f"Deleted findings assessment and its findings (ID: {resolved_id})"
+            return (
+                "Deleted findings assessment and its findings "
+                f"(ID: {findings_assessment_id})"
+            )
         else:
             return f"Error deleting findings assessment: {res.status_code} - {res.text}"
     except Exception as e:

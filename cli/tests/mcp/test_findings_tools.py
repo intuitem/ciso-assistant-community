@@ -285,6 +285,13 @@ class TestUpdateFindingsAssessment:
             "due_date": None,
         }
 
+    @pytest.mark.parametrize("saved, warns", [(UUID_F, False), (UUID_B, True)])
+    def test_warns_when_the_folder_asked_for_is_not_used(self, saved, warns):
+        binder = {"id": UUID_A, "name": "Q4", "folder": saved}
+        result, _ = self._run(response=_response(200, binder), folder_id="Global")
+        assert ("Warning: it was not moved" in result) is warns
+        assert (saved in result) is warns
+
     def test_empty_folder_is_refused(self):
         result, patch_request = self._run(folder_id="")
         assert "Folder reference is empty" in result
@@ -312,15 +319,10 @@ class TestUpdateFindingsAssessment:
 
 class TestDeleteFindingsAssessment:
     def _run(self, response):
-        with (
-            patch.object(
-                update_tools, "make_delete_request", return_value=response
-            ) as delete,
-            patch.object(
-                resolvers, "resolve_findings_assessment_id", return_value=UUID_A
-            ),
-        ):
-            result = run(update_tools.delete_findings_assessment("Q4"))
+        with patch.object(
+            update_tools, "make_delete_request", return_value=response
+        ) as delete:
+            result = run(update_tools.delete_findings_assessment(UUID_A))
         delete.assert_called_once_with(f"/findings-assessments/{UUID_A}/")
         return result
 
@@ -333,6 +335,12 @@ class TestDeleteFindingsAssessment:
         assert self._run(_response(403, text="forbidden")) == (
             "Error deleting findings assessment: 403 - forbidden"
         )
+
+    def test_name_is_refused(self):
+        with patch.object(update_tools, "make_delete_request") as delete:
+            result = run(update_tools.delete_findings_assessment("Q4"))
+        assert result.startswith("Error: delete_findings_assessment needs the UUID")
+        delete.assert_not_called()
 
     def test_is_a_delete_tool(self):
         assert server.needed_actions("delete_findings_assessment") == {"delete"}
