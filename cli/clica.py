@@ -1155,6 +1155,8 @@ def restore_full(src_dir, verify_hashes):
 
     # Prepare attachments data if available
     attachments_data = None
+    missing_files = 0
+    hash_mismatches = 0
     if attachments_dir.exists() and manifest_file.exists():
         rprint("[dim]Loading manifest and preparing attachments...[/dim]")
 
@@ -1178,6 +1180,7 @@ def restore_full(src_dir, verify_hashes):
             file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
 
             if not file_path.exists():
+                missing_files += 1
                 continue
 
             # Verify hash if requested
@@ -1189,6 +1192,7 @@ def restore_full(src_dir, verify_hashes):
                 actual_hash = hash_obj.hexdigest()
 
                 if actual_hash != expected_hash:
+                    hash_mismatches += 1
                     rprint(
                         f"[yellow]Warning: Hash mismatch for {filename}, skipping[/yellow]"
                     )
@@ -1240,6 +1244,17 @@ def restore_full(src_dir, verify_hashes):
             rprint(
                 f"[dim]Prepared {len(to_upload)} attachments for upload ({total_size_mb:.1f} MB)[/dim]"
             )
+
+        if missing_files or hash_mismatches:
+            rprint(
+                f"[bold yellow]Warning: {missing_files} attachment(s) are missing from the backup "
+                f"directory and {hash_mismatches} failed hash verification, so they will not be restored[/bold yellow]"
+            )
+    else:
+        rprint(
+            f"[bold yellow]Warning: {attachments_dir} or {manifest_file.name} is missing, so only the "
+            "database will be restored and no attachments will be touched[/bold yellow]"
+        )
 
     # Send SINGLE request with both database and attachments
     url = f"{API_URL}/serdes/full-restore/"
@@ -1307,10 +1322,20 @@ def restore_full(src_dir, verify_hashes):
 
     if result.get("status") == "partial_success":
         rprint("[bold yellow]Restore completed with warnings[/bold yellow]")
+    elif missing_files or hash_mismatches:
+        rprint("[bold green]Database restored successfully[/bold green]")
     else:
         rprint("[bold green]Full restore completed successfully![/bold green]")
 
     rprint("[dim]Note: You will need to regenerate your Personal Access Token[/dim]")
+
+    if missing_files or hash_mismatches:
+        rprint(
+            f"[bold red]Restore incomplete: {missing_files} attachment(s) missing from the backup directory, "
+            f"{hash_mismatches} failed hash verification[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 @cli.command(name="export-domain")
