@@ -87,7 +87,7 @@ from tprm.models import (
 )
 from tprm.tiers import set_entity_tier, set_solution_tier
 
-from .serializers import ExportSerializer
+from .serializers import CommitmentImportSerializer, ExportSerializer
 from .utils import (
     actor_fields,
     build_dependency_graph,
@@ -250,7 +250,9 @@ def process_uploaded_file(dump_file: str | Path) -> Any:
                     exc_info=e,
                 )
                 raise ValidationError({"error": "invalidSchemaVersionFormat"})
-        compare_schema_versions(schema_version, import_version)
+        # v2 dumps only lack what v3 added (actors, commitments, assignments), which
+        # the import treats as absent; an older instance still refuses a v3 dump.
+        compare_schema_versions(schema_version, import_version, oldest_schema_ver=2)
 
         # Collect every file living under `attachments/` (including the
         # evidence-revisions/ subdir used by the current exporter).
@@ -697,6 +699,11 @@ def validate_batch(
                         "errors": serializer.errors,
                     }
                 )
+            if "commitments" in fields:
+                if errors := validate_commitments(model, obj["fields"]):
+                    validation_errors.append(
+                        {"model": model_name, "id": obj_id, "errors": errors}
+                    )
 
         except Exception as e:
             logger.error(
@@ -710,6 +717,28 @@ def validate_batch(
                     "errors": [str(e)],
                 }
             )
+
+
+def validate_commitments(model: type[models.Model], fields: dict) -> dict:
+    """Check an object's exported commitment cycles, and swap in the cleaned values
+    restore_commitments will store ("false" would otherwise read as true)."""
+    entries = fields["commitments"]
+    if entries is None:
+        return {}
+    if not issubclass(model, CommitmentMixin):
+        return {"commitments": "This object takes no commitment."}
+    if not isinstance(entries, list):
+        return {"commitments": "Expected a list."}
+    checks = [CommitmentImportSerializer(data=entry) for entry in entries]
+    errors = {i: c.errors for i, c in enumerate(checks) if not c.is_valid()}
+    if errors:
+        return {"commitments": errors}
+    cleaned = [c.validated_data for c in checks]
+    # Also a database constraint, but caught there it fails the whole import blindly.
+    if sum(bool(entry.get("is_current")) for entry in cleaned) > 1:
+        return {"commitments": "More than one current cycle."}
+    fields["commitments"] = cleaned
+    return {}
 
 
 def create_model_objects(

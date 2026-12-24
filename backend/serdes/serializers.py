@@ -199,6 +199,29 @@ def _actor_prefetches(fields_to_actors: list, has_commitments: bool) -> list[str
     ]
 
 
+class CommitmentImportSerializer(serializers.ModelSerializer):
+    """One exported cycle (`_commitment_data`), checked before restore_commitments
+    stores it with bulk_create, which validates nothing."""
+
+    committed_by = serializers.DictField(allow_null=True, required=False)
+    created_at = serializers.DateTimeField(allow_null=True, required=False)
+    updated_at = serializers.DateTimeField(allow_null=True, required=False)
+
+    class Meta:
+        model = Commitment
+        fields = [
+            "state",
+            "committed_eta",
+            "committed_by",
+            "committed_at",
+            "notes",
+            "is_current",
+            "created_at",
+            "updated_at",
+        ]
+        extra_kwargs = {"state": {"required": True}}
+
+
 def _isoformat(value):
     return value.isoformat() if value else None
 

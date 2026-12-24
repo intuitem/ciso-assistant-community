@@ -6,10 +6,15 @@ own id map. What finds no match is dropped and reported, never created.
 """
 
 import io
+import json
+import zipfile
 from datetime import date
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from core.models import (
     Actor,
@@ -411,7 +416,10 @@ def test_export_masks_actors_the_exporter_cannot_see(domain):
 
     dump = process_uploaded_file(io.BytesIO(response.content))
     (exported,) = [o for o in dump["objects"] if o["model"] == "core.tasktemplate"]
-    assert exported["fields"]["assigned_to"] == [{}, {"user": "reader@client.test"}]
+    assert sorted(exported["fields"]["assigned_to"], key=len) == [
+        {},
+        {"user": "reader@client.test"},
+    ]
     assert exported["fields"]["commitments"][0]["committed_by"] == {}
     assert dump["meta"]["hidden_actors"] == 2
     assert b"alice@client.test" not in response.content
@@ -467,3 +475,98 @@ def test_requirement_assignments_keep_their_rows_status_and_actors(
         for ra in a.requirement_assessments.all()
     )
     assert result["unresolved_actors"] == []
+
+
+def exported(domain, user):
+    """The export's data.json, as an editable dict."""
+    with zipfile.ZipFile(io.BytesIO(export_domain(domain, user).content)) as zipf:
+        return json.loads(zipf.read("data.json"))
+
+
+def as_zip(dump: dict) -> io.BytesIO:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as zipf:
+        zipf.writestr("data.json", json.dumps(dump))
+    buffer.seek(0)
+    return buffer
+
+
+def task_commitments(dump: dict) -> list:
+    (task,) = [o for o in dump["objects"] if o["model"] == "core.tasktemplate"]
+    return task["fields"]["commitments"]
+
+
+@pytest.fixture
+def promised_task(domain):
+    task = TaskTemplate.objects.create(
+        name="Rotate keys", folder=domain, task_date=date(2027, 3, 1)
+    )
+    Commitment.objects.create(
+        target=task, state="committed", committed_eta=date(2027, 3, 1)
+    )
+    return task
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "tamper",
+    [
+        lambda entries: entries[0].update(state="banana"),
+        lambda entries: entries[0].update(committed_eta="next spring"),
+        lambda entries: entries.append({"state": "in_negotiation", "is_current": True}),
+    ],
+    ids=["unknown state", "bad date", "two current cycles"],
+)
+def test_invalid_commitments_are_refused_before_anything_is_created(
+    domain, admin_user, promised_task, tamper
+):
+    dump = exported(domain, admin_user)
+    tamper(task_commitments(dump))
+    domain.delete()
+
+    with pytest.raises(ValidationError) as error:
+        import_objects(
+            dump, domain_name="Tampered", load_missing_libraries=True, user=admin_user
+        )
+
+    assert "commitments" in str(error.value)
+    assert not Folder.objects.filter(name="Tampered").exists()
+
+
+@pytest.mark.django_db
+def test_commitment_values_are_stored_as_validated(domain, admin_user, promised_task):
+    """Raw, the string "false" is truthy: two current cycles would hit the database."""
+    dump = exported(domain, admin_user)
+    entries = task_commitments(dump)
+    entries.insert(0, {"state": "declined", "is_current": "false"})
+    domain.delete()
+
+    import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+
+    imported = TaskTemplate.objects.get(folder__name="Actor Imported")
+    assert {(c.state, c.is_current) for c in imported.commitments.all()} == {
+        ("declined", False),
+        ("committed", True),
+    }
+
+
+@pytest.mark.django_db
+def test_v2_dumps_still_import_and_newer_ones_are_refused(domain, admin_user):
+    Evidence.objects.create(name="Kept", folder=domain)
+    dump = exported(domain, admin_user)
+    domain.delete()
+
+    dump["meta"]["schema_version"] = 2
+    import_objects(
+        process_uploaded_file(as_zip(dump)),
+        domain_name="From v2",
+        load_missing_libraries=True,
+        user=admin_user,
+    )
+    assert Evidence.objects.filter(folder__name="From v2", name="Kept").exists()
+
+    dump["meta"]["schema_version"] = settings.SCHEMA_VERSION + 1
+    with pytest.raises(DRFValidationError, match="backupGreaterVersionError"):
+        process_uploaded_file(as_zip(dump))
