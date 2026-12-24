@@ -1,0 +1,412 @@
+<!doctype html>
+<!--
+  Source of the "Decoupling Concept" video in the root README. Same visual style as ../system-architecture.html.
+  Wording, timing and links all live in the FILM block below; the drawing code reads from it.
+
+    npx hyperframes preview                                       live preview
+    npx hyperframes check                                         layout, contrast and runtime checks
+    npx hyperframes render --quality high -o decoupling.mp4       export
+
+  GitHub only plays videos it hosts: drop the MP4 in the README web editor and use the URL it returns.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>CISO Assistant · Decoupling</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      const FILM = {
+        subtitle: "One control can answer many requirements, across all your frameworks.",
+        // One entry per beat, in order: start (seconds) and caption.
+        beats: {
+          title: { at: 0, text: "" },
+          tree: { at: 3.4, text: "A framework is a tree: sections that organise requirements." },
+          audit: { at: 8.4, text: "An audit focuses on the requirements you assess." },
+          catalog: { at: 12.4, text: "Pick from suggested reference controls, or define your own." },
+          plan: { at: 17.0, text: "Together, your applied controls form the action plan." },
+          links: { at: 21.0, text: "Link requirements to controls. Suggested controls are already linked." },
+          evidence: { at: 26.0, text: "Attach evidence to controls, and share it between them." },
+          sync: { at: 30.0, text: "Sync the audit: results follow the status of the controls." },
+          progress: { at: 34.4, text: "Once a control is active, sync again to update its requirements." },
+          next: { at: 39.8, text: "Next year's audit starts from the last one, links included." },
+          frameworks: { at: 44.6, text: "A new framework? Link it to the controls you already run." },
+          end: { at: 50.0, text: "Implement once. Prove it everywhere." },
+        },
+        framework: { name: "ISO/IEC 27001:2022", sub: "framework" },
+        sections: [
+          { ref: "A.5", name: "Organisational controls" },
+          { ref: "A.8", name: "Technological controls" },
+        ],
+        requirements: [
+          { ref: "A.5.1", section: 0, name: "Policies for information security" },
+          { ref: "A.5.17", section: 0, name: "Authentication information" },
+          { ref: "A.5.29", section: 0, name: "Information security during disruption" },
+          { ref: "A.5.30", section: 0, name: "ICT readiness for business continuity" },
+          { ref: "A.8.5", section: 1, name: "Secure authentication" },
+          { ref: "A.8.13", section: 1, name: "Information backup" },
+        ],
+        // satisfies: requirement refs. The three library controls and their links are the suggestions shipped in
+        // iso27001-2022.yaml. status: before the "progress" beat; all end up active.
+        controls: [
+          { name: "Main policy", tag: "POLICY", status: "active", satisfies: ["A.5.1"], evidences: ["Signed policy"] },
+          { name: "Multi-Factor Authentication", tag: "TECHNICAL", status: "inProgress", satisfies: ["A.5.17", "A.8.5"], evidences: ["MFA coverage", "MFA settings"] },
+          { name: "Disaster recovery test", tag: "PROCESS", status: "inProgress", own: true, satisfies: ["A.5.29", "A.5.30", "A.8.13"], evidences: ["Test report"] },
+          { name: "Backup and restore policy", tag: "POLICY", status: "active", satisfies: ["A.8.13"], evidences: ["Test report", "Backup log"] },
+        ],
+        audits: [
+          { name: "ISO/IEC 27001:2022", sub: "audit 2026" },
+          { name: "ISO/IEC 27001:2022", sub: "audit 2027 · links carried over" },
+          { name: "NIST CSF 2.0", sub: "new framework · same controls" },
+          { name: "NIS2", sub: "new framework · same controls" },
+        ],
+      };
+      // Labels as in frontend/messages/en.json
+      const STATUS = { toDo: ["To do", "#56657c"], inProgress: ["In progress", "#9a3f06"], active: ["Active", "#047857"] };
+      const RESULT = {
+        none: ["Not assessed", "#56657c"],
+        bad: ["Non compliant", "#be123c"],
+        partial: ["Partially compliant", "#9a3f06"],
+        ok: ["Compliant", "#047857"],
+      };
+      // Same rule as RequirementAssessment sync in backend/core/models.py
+      const resultOf = (statuses) => {
+        const active = statuses.filter((s) => s === "active").length;
+        return active === statuses.length ? "ok" : active ? "partial" : "bad";
+      };
+    </script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: #f8fafc; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #f8fafc; color: #0f172b; font-family: "Inter", sans-serif; }
+      #stage, svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .mono, .tag, .sub, .state, .zone b { font-family: "JetBrains Mono", monospace; }
+      .zone { position: absolute; border-radius: 16px; background: rgba(15, 23, 43, 0.02); border: 1.6px solid rgba(15, 23, 43, 0.1); }
+      .zone b { position: absolute; left: 24px; top: 18px; font-size: 21px; font-weight: 400; letter-spacing: 0.1em; color: #56657c; white-space: nowrap; }
+      .node { position: absolute; border-radius: 12px; border: 2.4px solid #0f172b; background: #fff; box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); transform-origin: 0 0; }
+      .node.lib { background: #ecedf1; border-color: #45556c; }
+      .node.focal { background: #eaebfa; border-color: #4f46e5; }
+      .node.opt { background: #f2f6f9; border: 2.4px dashed #90a1b9; }
+      .tag { position: absolute; left: 14px; top: 12px; height: 32px; padding: 0 10px; border: 1.6px solid rgba(15, 23, 43, 0.4); border-radius: 5px; font-size: 20px; line-height: 29px; letter-spacing: 0.06em; white-space: nowrap; }
+      .lib .tag { color: #45556c; }
+      .focal .tag { color: #4338ca; border-color: rgba(79, 70, 229, 0.55); }
+      .opt .tag { color: #56657c; }
+      .name { position: absolute; left: 14px; right: 14px; bottom: 11px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; line-height: 36px; white-space: nowrap; }
+      .state { position: absolute; font-size: 22px; line-height: 28px; white-space: nowrap; }
+      .state i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; background: currentColor; }
+      .control .state { right: 16px; top: 13px; }
+      .req .tag { top: 24px; width: 100px; padding: 0; text-align: center; }
+      .req .name { left: 130px; top: 9px; bottom: auto; font-size: 24px; }
+      .req .state { left: 130px; top: 47px; }
+      .big .name { text-align: center; bottom: 40px; }
+      .sub { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 22px; line-height: 26px; color: #45556c; }
+      .bar { position: absolute; border-radius: 6px; background: rgba(15, 23, 43, 0.16); }
+      .focal .bar { background: rgba(79, 70, 229, 0.3); }
+      .col-head { position: absolute; text-align: center; font-size: 36px; line-height: 46px; font-weight: 600; letter-spacing: -0.02em; }
+      .col-head span { display: block; font-size: 24px; line-height: 34px; font-weight: 400; letter-spacing: 0; color: #45556c; }
+      #headline { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+      #headline h1 { font-size: 104px; line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; }
+      #headline p { font-size: 40px; line-height: 1.4; margin-top: 16px; color: #45556c; }
+      .caption { position: absolute; left: 60px; right: 60px; top: 930px; text-align: center; font-size: 46px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; }
+      path { fill: none; stroke: #45556c; stroke-width: 2.4; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="53" data-width="1920" data-height="1080">
+      <div id="film" class="clip" data-start="0" data-duration="53" data-track-index="1">
+        <div id="stage"></div>
+      </div>
+    </div>
+    <script>
+      const T = Object.fromEntries(Object.entries(FILM.beats).map(([k, b]) => [k, b.at]));
+      const stage = document.getElementById("stage");
+      const tl = gsap.timeline({ paused: true });
+      const EASE = "power2.out", MOVE = "power2.inOut";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 1920 1080");
+
+      // ---------- drawing ----------
+      const add = (cls, html, [x, y, w, h] = []) => {
+        const el = document.createElement("div");
+        el.className = cls;
+        el.innerHTML = html;
+        if (x !== undefined) Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+        stage.appendChild(el);
+        return el;
+      };
+      const zone = (label, box) => add("zone", `<b>${label}</b>`, box);
+      const tag = (t) => `<span class="tag">${t}</span>`;
+      const name = (t) => `<div class="name">${t}</div>`;
+      // One stacked label per possible state, so changing state is a plain opacity tween.
+      const states = (map) => Object.entries(map).map(([k, [t, c]]) => `<div class="state" data-s="${k}" style="color:${c}"><i></i>${t}</div>`).join("");
+      const splitStates = (el, key) => {
+        const all = [...el.querySelectorAll(".state")];
+        return [all.filter((s) => s.dataset.s === key), all.filter((s) => s.dataset.s !== key)];
+      };
+      const setState = (el, to, at) => {
+        const [on, off] = splitStates(el, to);
+        tl.to(off, { opacity: 0, duration: 0.25 }, at);
+        tl.to(on, { opacity: 1, duration: 0.4 }, at + 0.2);
+      };
+      const svgEl = (type, attrs) => {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", type);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        svg.appendChild(el);
+        return el;
+      };
+      // Horizontal-ended connector from a to b, with the arrowhead of the README diagrams at b.
+      const link = ([x1, y1], [x2, y2]) => {
+        const dir = Math.sign(x2 - x1), end = x2 - dir * 14, mid = (x1 + end) / 2;
+        const d = `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${end} ${y2}`;
+        const line = svgEl("path", { d, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1 });
+        const head = svgEl("polygon", { points: `${end},${y2 - 6} ${x2},${y2} ${end},${y2 + 6}`, fill: "#45556c", opacity: 0 });
+        const pulse = svgEl("path", { d, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1, style: "stroke:#4f46e5;stroke-width:4", opacity: 0 });
+        return { line, head, pulse, all: [line, head] };
+      };
+      const draw = (l, at, dur = 0.8) => {
+        tl.to(l.line, { strokeDashoffset: 0, duration: dur, ease: MOVE }, at);
+        tl.to(l.head, { opacity: 1, duration: 0.3 }, at + dur - 0.25);
+      };
+      // The connector fills with the accent colour in the direction things flow, then settles back.
+      const flow = (l, at, { dur = 0.8, back = false } = {}) => {
+        tl.set(l.pulse, { opacity: 1 }, at);
+        tl.fromTo(l.pulse, { strokeDashoffset: back ? -1 : 1 }, { strokeDashoffset: 0, duration: dur, ease: MOVE, immediateRender: false }, at);
+        tl.to(l.pulse, { opacity: 0, duration: 0.7, ease: "sine.inOut" }, at + dur + 0.1);
+      };
+      const glow = (el, at) => {
+        tl.to(el, { boxShadow: "0 0 0 9px rgba(79, 70, 229, 0.16)", duration: 0.35, ease: "sine.out" }, at);
+        tl.to(el, { boxShadow: "0 0 0 0px rgba(79, 70, 229, 0)", duration: 0.8, ease: "sine.inOut" }, at + 0.4);
+      };
+      const show = (el, at, from = {}) => tl.fromTo(el, { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, duration: 0.8, ease: EASE }, at);
+      const hide = (els, at, to = {}) => tl.to(els, { opacity: 0, duration: 0.5, ease: "sine.inOut", ...to }, at);
+      // Boxes "from" fold into the box of "to": contents fade, outlines travel, new contents fade in.
+      const become = (from, to, at, dur = 1) => {
+        const [tx, ty, tw, th] = to.box;
+        from.forEach(({ el, box: [x, y, w, h] }) => {
+          tl.to(el.children, { opacity: 0, duration: 0.3 }, at);
+          tl.to(el, { x: tx - x, y: ty - y, scaleX: tw / w, scaleY: th / h, duration: dur, ease: MOVE }, at + 0.1);
+          tl.set(el, { opacity: 0 }, at + dur + 0.1);
+        });
+        tl.fromTo(to.el, { opacity: 0 }, { opacity: 1, duration: 0.3 }, at + dur - 0.2);
+        tl.fromTo(to.el.children, { opacity: 0 }, { opacity: 1, duration: 0.45 }, at + dur - 0.1);
+      };
+
+      // ---------- layout ----------
+      const EVIDENCES = [...new Set(FILM.controls.flatMap((c) => c.evidences))];
+      // Each column spreads its own number of boxes over the same height.
+      const column = (x, w, h, n) => (i) => [x, 172 + (i * (616 - h)) / (n - 1), w, h];
+      const reqBox = column(84, 592, 86, FILM.requirements.length);
+      const ctrlBox = column(880, 460, 100, FILM.controls.length);
+      const evdBox = column(1524, 312, 100, EVIDENCES.length);
+      const mid = ([, y, , h]) => y + h / 2;
+      const dy = (n, of) => (n - (of - 1) / 2) * 24; // offset of the nth of several arrows sharing a node
+      const TREE_DX = 1160; // requirements start on the right of the tree, then slide into the audit
+
+      // ---------- captions ----------
+      const beats = Object.values(FILM.beats);
+      beats.forEach((b, i) => {
+        if (!b.text) return;
+        const el = add("caption", b.text);
+        tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: EASE }, b.at + (i === 1 ? 0.6 : 0.15)); // the first one waits for the rows to clear its place
+        if (beats[i + 1]) hide(el, beats[i + 1].at - 0.25, { duration: 0.35 });
+      });
+
+      // ---------- title: fully drawn on frame 0, which is the README thumbnail ----------
+      const headline = add("", "<h1>Decoupling</h1><p>" + FILM.subtitle + "</p>");
+      headline.id = "headline";
+      // The whole map in miniature, without its wording. Its requirement rows are the ones used in the rest of the film.
+      const bars = (...list) => list.map(([x, y, w, h]) => `<i class="bar" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`).join("");
+      const mini = (x, w, h, n) => (i) => [x, 480 + (i * (480 - h)) / (n - 1), w, h];
+      const MINI = 0.68;
+      const miniReq = mini(284, 592 * MINI, 86 * MINI, FILM.requirements.length);
+      const miniCtrl = mini(856, 340, 76, FILM.controls.length);
+      const miniEvd = mini(1366, 270, 58, EVIDENCES.length);
+      const heads = [
+        ["Requirements", "what you must meet", miniReq(0)],
+        ["Applied controls", "what you actually do", miniCtrl(0)],
+        ["Evidence", "what proves it", miniEvd(0)],
+      ].map(([t, sub, [x, , w]]) => add("col-head", `${t}<span class="mono">${sub}</span>`, [x - 60, 366, w + 120, 90]));
+      const reqs = FILM.requirements.map((q, i) => {
+        const el = add("node req", tag(q.ref) + name(q.name) + states(RESULT) + bars([18, 24, 90, 38], [130, 35, q.name.length * 11, 16]), reqBox(i));
+        gsap.set(el, { x: miniReq(i)[0] - reqBox(i)[0], y: miniReq(i)[1] - reqBox(i)[1], scale: MINI });
+        return el;
+      });
+      gsap.set("#stage .req .tag, #stage .req .name, #stage .req .state", { opacity: 0 });
+      gsap.set("#stage .req .name", { y: 14 }); // centred until the result line appears
+      const miniBoxes = [
+        ...FILM.controls.map((c, i) => add("node focal", bars([16, 16, 70, 14], [16, 44, c.name.length * 9, 14]), miniCtrl(i))),
+        ...EVIDENCES.map((e, i) => add("node", bars([16, 12, 44, 12], [16, 34, e.length * 9, 12]), miniEvd(i))),
+      ];
+      const right = ([x, , w]) => x + w;
+      const miniLinks = FILM.controls.flatMap((c, i) => {
+        const [x, , w] = miniCtrl(i), y = mid(miniCtrl(i));
+        return [
+          ...c.satisfies.map((ref, k) => {
+            const n = FILM.requirements.findIndex((q) => q.ref === ref), users = FILM.controls.filter((o) => o.satisfies.includes(ref));
+            return { at: 1.3, l: link([x, y + dy(k, c.satisfies.length) * 0.7], [right(miniReq(n)), mid(miniReq(n)) + dy(users.indexOf(c), users.length) * 0.7]) };
+          }),
+          ...c.evidences.map((e, k) => {
+            const n = EVIDENCES.indexOf(e), users = FILM.controls.filter((o) => o.evidences.includes(e));
+            return { at: 0.5, back: true, l: link([x + w, y + dy(k, c.evidences.length) * 0.7], [miniEvd(n)[0], mid(miniEvd(n)) + dy(users.indexOf(c), users.length) * 0.7]) };
+          }),
+        ];
+      });
+      miniLinks.forEach(({ l, at, back }) => {
+        l.line.setAttribute("stroke-dashoffset", 0);
+        l.head.setAttribute("opacity", 1);
+        flow(l, at, { back });
+      });
+      hide([headline, ...heads, ...miniBoxes, ...miniLinks.flatMap(({ l }) => l.all)], T.tree - 0.4, { duration: 0.45 });
+
+      // ---------- tree: framework > sections > requirements ----------
+      const zAudit = zone("COMPLIANCE · AUDIT 2026", [60, 100, 640, 712]);
+      const secY = FILM.sections.map((_, s) => {
+        const ys = FILM.requirements.flatMap((r, i) => (r.section === s ? [mid(reqBox(i))] : []));
+        return ys.reduce((a, b) => a + b, 0) / ys.length;
+      });
+      const treeY = secY.reduce((a, b) => a + b, 0) / secY.length;
+      const fw = add("node big lib", tag("LIB") + name(FILM.framework.name) + `<div class="sub">${FILM.framework.sub}</div>`, [90, treeY - 65, 380, 130]);
+      const secs = FILM.sections.map((s, i) => add("node lib", tag(s.ref) + name(s.name), [640, secY[i] - 52, 410, 104]));
+      const treeLinks = [];
+      // The rows leave the map, grow to full size and reveal their wording; the tree then grows towards them.
+      reqs.forEach((el, i) => {
+        tl.to(el, { x: TREE_DX, y: 0, scale: 1, duration: 1.3, ease: MOVE }, T.tree - 0.25);
+        tl.to(el.querySelectorAll(".bar"), { opacity: 0, duration: 0.35 }, T.tree + 0.5 + i * 0.04);
+        tl.to(el.querySelectorAll(".tag, .name"), { opacity: 1, duration: 0.5 }, T.tree + 0.7 + i * 0.04);
+      });
+      show(fw, T.tree + 0.5, { x: -24 });
+      secs.forEach((el, s) => {
+        const l = link([470, treeY], [640, secY[s]]);
+        treeLinks.push(l);
+        draw(l, T.tree + 1);
+        show(el, T.tree + 1.4, { x: -24 });
+      });
+      reqs.forEach((el, i) => {
+        const s = FILM.requirements[i].section;
+        const l = link([1050, secY[s]], [84 + TREE_DX, mid(reqBox(i))]);
+        treeLinks.push(l);
+        draw(l, T.tree + 1.9 + i * 0.06);
+      });
+
+      // ---------- audit: the requirements become the audit ----------
+      hide([...treeLinks.flatMap((l) => l.all), fw, ...secs], T.audit - 0.2);
+      tl.to(reqs, { x: 0, duration: 1.3, ease: MOVE }, T.audit + 0.1);
+      show(zAudit, T.audit + 0.9);
+      reqs.forEach((el, i) => {
+        tl.to(el.querySelector(".name"), { y: 0, duration: 0.5, ease: MOVE }, T.audit + 1.6 + i * 0.06);
+        setState(el, "none", T.audit + 1.7 + i * 0.06);
+      });
+
+      // ---------- catalog and action plan ----------
+      const LIB_DX = 520;
+      const zLib = zone("LIBRARY · REFERENCE CONTROLS", [1376, 100, 484, 712]);
+      const zPlan = zone("ACTION PLAN · APPLIED CONTROLS", [856, 100, 508, 712]);
+      show(zLib, T.catalog);
+      const lib = [], ctrls = [];
+      FILM.controls.forEach((c, i) => {
+        const [x, y, w, h] = ctrlBox(i);
+        const src = add(c.own ? "node opt" : "node lib", tag(c.own ? "YOURS" : "LIB") + name(c.own ? "Define your own" : c.name), [x + LIB_DX, y, w, h]);
+        src.toggleAttribute("data-layout-allow-overlap", true); // the applied control takes its place
+        lib.push(src);
+        show(src, c.own ? T.catalog + 2 : T.catalog + 0.3 + i * 0.08, { x: 24 });
+      });
+      FILM.controls.forEach((c, i) => {
+        const el = add("node focal control", tag(c.tag) + states(STATUS) + name(c.name), ctrlBox(i));
+        ctrls.push(el);
+        gsap.set(splitStates(el, c.status)[1], { opacity: 0 });
+        gsap.set(el, { opacity: 0, x: LIB_DX });
+        tl.to(el, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, T.plan + i * 0.1);
+      });
+      // Once applied, they move as one panel into the action plan.
+      const moveAt = T.plan + 1.2;
+      tl.set(lib, { opacity: 0 }, moveAt);
+      hide(zLib, moveAt);
+      hide(zLib.querySelector("b"), moveAt - 0.3, { duration: 0.3 });
+      show(zPlan.querySelector("b"), moveAt + 0.3);
+      tl.fromTo(zPlan, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, moveAt);
+      tl.fromTo(zPlan, { x: LIB_DX }, { x: 0, duration: 1.3, ease: MOVE }, moveAt);
+      tl.to(ctrls, { x: 0, duration: 1.3, ease: MOVE }, moveAt);
+
+      // ---------- links ----------
+      const reqLinks = FILM.controls.flatMap((c, i) =>
+        c.satisfies.map((ref, k) => {
+          const r = FILM.requirements.findIndex((q) => q.ref === ref);
+          const others = FILM.controls.filter((o) => o.satisfies.includes(ref));
+          return { c: i, r, l: link([880, mid(ctrlBox(i)) + dy(k, c.satisfies.length)], [676, mid(reqBox(r)) + dy(others.indexOf(c), others.length)]) };
+        })
+      );
+      reqLinks.forEach(({ l }, i) => {
+        draw(l, T.links + 0.5 + i * 0.25, 0.9);
+      });
+
+      // ---------- evidence ----------
+      const zEvd = zone("EVIDENCE", [1500, 100, 360, 712]);
+      show(zEvd, T.evidence);
+      EVIDENCES.forEach((e, i) => show(add("node", tag("EVD") + name(e), evdBox(i)), T.evidence + 0.8 + i * 0.1, { x: 24 }));
+      const evdLinks = FILM.controls.flatMap((c, i) =>
+        c.evidences.map((e, k) => {
+          const n = EVIDENCES.indexOf(e), users = FILM.controls.filter((o) => o.evidences.includes(e));
+          const l = link([1340, mid(ctrlBox(i)) + dy(k, c.evidences.length)], [1524, mid(evdBox(n)) + dy(users.indexOf(c), users.length)]);
+          draw(l, T.evidence + 0.4 + n * 0.1);
+          return l;
+        })
+      );
+
+      // ---------- sync, then progress ----------
+      const status = FILM.controls.map((c) => c.status);
+      const shown = FILM.requirements.map(() => "none");
+      const refresh = (r, at) => {
+        const res = resultOf(reqLinks.filter((q) => q.r === r).map((q) => status[q.c]));
+        if (res === shown[r]) return;
+        shown[r] = res;
+        setState(reqs[r], res, at);
+      };
+      reqLinks.forEach(({ l, r }) => flow(l, T.sync + 0.6 + r * 0.12));
+      reqs.forEach((_, r) => refresh(r, T.sync + 1.3 + r * 0.12));
+      FILM.controls.map((_, i) => i).filter((i) => status[i] !== "active").forEach((i, n) => {
+        const at = T.progress + 0.5 + n * 2;
+        status[i] = "active";
+        setState(ctrls[i], "active", at);
+        glow(ctrls[i], at);
+        reqLinks.filter((q) => q.c === i).forEach(({ l, r }) => {
+          flow(l, at + 0.3, { dur: 0.7 });
+          refresh(r, at + 0.85);
+        });
+      });
+
+      // ---------- next audit and new frameworks: compact audits share the same action plan ----------
+      const auditBox = (i) => [84, 172 + i * 162, 592, 126];
+      hide(reqLinks.flatMap(({ l }) => l.all), T.next - 0.3);
+      hide(zAudit.querySelector("b"), T.next, { duration: 0.3 });
+      const label = document.createElement("b");
+      label.textContent = "COMPLIANCE · AUDITS";
+      zAudit.appendChild(label);
+      show(label, T.next + 0.4);
+      const auditAt = [T.next + 0.1, T.next + 1.9, T.frameworks + 0.4, T.frameworks + 2.2];
+      const auditLinks = FILM.audits.map((a, i) => {
+        const box = auditBox(i);
+        const el = add("node big", tag("AUDIT") + name(a.name) + `<div class="sub">${a.sub}</div>`, box);
+        el.style.zIndex = FILM.audits.length - i;
+        el.toggleAttribute("data-layout-allow-overlap", true); // the next audit slides out from under the last one
+        if (i === 0) become(reqs.map((q, k) => ({ el: q, box: reqBox(k) })), { el, box }, auditAt[i]);
+        else if (i === 1) {
+          tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, auditAt[i]);
+          tl.fromTo(el.children, { opacity: 0 }, { opacity: 1, duration: 0.5 }, auditAt[i] + 0.75);
+          tl.fromTo(el, { y: -162 }, { y: 0, duration: 1, ease: MOVE }, auditAt[i]);
+        } else show(el, auditAt[i], { x: -24 });
+        const l = link([856, mid(box)], [676, mid(box)]);
+        draw(l, auditAt[i] + 0.9);
+        return l;
+      });
+
+      // ---------- end: evidence flows through the controls to every audit ----------
+      evdLinks.forEach((l) => flow(l, T.end + 0.3, { back: true }));
+      ctrls.forEach((el) => glow(el, T.end + 0.9));
+      auditLinks.forEach((l) => flow(l, T.end + 1.1));
+
+      stage.appendChild(svg);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
