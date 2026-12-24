@@ -4141,6 +4141,14 @@ class ProcessingChildConsumerMixin:
     def _viewable(self) -> ViewableFilter:
         return ViewableFilter(self.request.user)
 
+    @cached_property
+    def _claimed(self) -> set[UUID]:
+        """Rows without a visible entity that a row of the file already stands for."""
+        return set()
+
+    def after_write(self, instance, created: bool) -> None:
+        self._claimed.add(instance.pk)
+
     def _rows_without_entity(self, name: Any, **identity) -> list:
         """The existing rows a blank entity can stand for: those that have none, or
         one the user cannot view, which an export leaves blank."""
@@ -4149,7 +4157,8 @@ class ProcessingChildConsumerMixin:
             for row in self.SERIALIZER_CLASS.Meta.model.objects.filter(
                 **identity
             ).select_related("entity")
-            if row.entity is None or not self._viewable.allows(row.entity)
+            if row.pk not in self._claimed
+            and (row.entity is None or not self._viewable.allows(row.entity))
         ]
         name = str(name or "").casefold()
         return [row for row in rows if (row.name or "").casefold() == name] or rows
@@ -4215,7 +4224,10 @@ class ProcessingChildConsumerMixin:
             return None
         if "entity" in model_class.fields_to_check and not record_data.get("entity"):
             rows = self._rows_without_entity(record_data.get("name"), **query)
-            return rows[0] if rows else None
+            if not rows:
+                return None
+            self._claimed.add(rows[0].pk)
+            return rows[0]
         return model_class.objects.filter(**query).first()
 
 
@@ -4498,6 +4510,13 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
             return None, None
         return None, self._names.reason(matches, name, self.LINK_LABEL)
 
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        """Adds the current links, read under a lock: one that another request added
+        since the rows were matched is kept."""
+        Processing.objects.select_for_update().get(pk=instance.pk)
+        links = getattr(instance, self.LINK_FIELD).values_list("id", flat=True)
+        return {self.LINK_FIELD: list({*links, *data[self.LINK_FIELD]})}
+
     def _refusal(self, processing: Processing) -> Optional[str]:
         """Why *processing* cannot hold these links, or None."""
         return None
@@ -4540,7 +4559,7 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
                 continue
 
             error = self._write_record(
-                {self.LINK_FIELD: [*linked, *new_links]}, instance=processing
+                {self.LINK_FIELD: list(new_links)}, instance=processing
             )
             for record in new_links.values():
                 if error:

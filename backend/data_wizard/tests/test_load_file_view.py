@@ -1307,6 +1307,73 @@ class TestProcessingWorkbookLinks:
         ] * 2
         assert len(set(links.all())) == 3
 
+    @pytest.mark.parametrize("names", [("Backup", "Support"), ("", "")])
+    @pytest.mark.parametrize("mode", ["skip", "update"])
+    def test_rows_with_a_blank_entity_never_replace_each_other(
+        self, analyst_client, domains, mode, names
+    ):
+        """The model takes one such row per relationship type or country: the others
+        are reported, not dropped or written over the first."""
+        target = domains[1]
+        rows = [
+            {
+                "name": name,
+                "description": f"row {i}",
+                "entity": "",
+                "relationship_type": "privacy_data_processor",
+                "country": "FR",
+            }
+            for i, name in enumerate(names)
+        ]
+        workbook = make_excel_file(
+            {
+                "Processing": [{"name": "Hosting", "ref_id": "PRC-L"}],
+                "Contractors": rows,
+                "Transfers": rows,
+            }
+        ).read()
+
+        def load(conflict):
+            resp = _post(
+                analyst_client,
+                workbook,
+                "a.xlsx",
+                "Processing",
+                target.id,
+                HTTP_X_ON_CONFLICT=conflict,
+            )
+            return resp.json()["results"]
+
+        results = load(mode)
+        processing = Processing.objects.get(ref_id="PRC-L")
+        for sheet, manager in (
+            ("contractors", processing.contractors_involved),
+            ("transfers", processing.data_transfers),
+        ):
+            result = results[sheet]
+            assert (result["created"], result["failed"]) == (1, 1), sheet
+            assert (result["skipped"], result["updated"]) == (0, 0), sheet
+            assert manager.get().description == "row 0"
+
+    def test_links_added_meanwhile_survive(self, analyst_client, domains, monkeypatch):
+        from data_wizard.views import ProcessingSecurityMeasureLinkConsumer as Consumer
+
+        target = domains[1]
+        known = AppliedControl.objects.create(name="Known", folder=target)
+        meanwhile = AppliedControl.objects.create(name="Meanwhile", folder=target)
+        write = Consumer._write_record
+
+        def write_after_another_request(self, data, instance=None):
+            instance.associated_controls.through.objects.create(
+                processing_id=instance.pk, appliedcontrol_id=meanwhile.pk
+            )
+            return write(self, data, instance)
+
+        monkeypatch.setattr(Consumer, "_write_record", write_after_another_request)
+        self._import(analyst_client, target, measures=["Known"])
+        processing = Processing.objects.get(ref_id="PRC-L")
+        assert set(processing.associated_controls.all()) == {known, meanwhile}
+
     def test_the_nearest_domain_wins_over_the_exact_casing(
         self, analyst_client, domains
     ):
