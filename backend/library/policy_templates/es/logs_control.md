@@ -25,7 +25,7 @@ Esta política se aplica a:
 - Revisar los informes de auditoría y coordinar la respuesta ante hallazgos críticos.
 
 ### 3.2 Equipo de Operaciones e Infraestructura (IT Operations)
-- Configurar y mantener los agentes de recolección de logs y las herramientas de centralización (SIEM, EventLog Manager, syslog centralizado).
+- Configurar y mantener los agentes de recolección de logs y las herramientas de centralización (SIEM, syslog centralizado).
 - Garantizar la integridad, disponibilidad y sincronización horaria (NTP) de los sistemas de registro.
 - Aplicar parches y actualizaciones a las herramientas de auditoría y logging.
 
@@ -67,7 +67,7 @@ Como mínimo, los sistemas deben registrar los siguientes eventos de seguridad:
 
 - Los registros de auditoría deben almacenarse de forma protegida contra acceso no autorizado, modificación y eliminación.
 - Los logs de seguridad críticos (autenticación, acceso privilegiado, eventos de seguridad, cambios de configuración) deben conservarse un mínimo de 12 meses, o el período exigido por la normativa aplicable (PCI-DSS, regulación local), el que sea mayor.
-- Los logs de auditoria deben estar disponibles para análisis inmediato por un mínimo de 3 meses.
+- Los logs de auditoría deben estar disponibles para análisis inmediato por un mínimo de 3 meses.
 - Las copias de seguridad de los registros de auditoría deben incluirse en los procedimientos de backup y recuperación de la organización.
 
 ### 4.4 Acceso a los registros

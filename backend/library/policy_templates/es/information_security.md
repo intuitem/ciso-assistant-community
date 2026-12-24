@@ -1,23 +1,23 @@
 ---
 title: Política de seguridad de la información
-description: Política de seguridad de la información para toda la organización, basada en ISO/IEC 27002:2013, que establece principios, responsabilidades y requisitos para proteger los activos de información
+description: Política de seguridad de la información para toda la organización, basada en ISO/IEC 27001:2022 e ISO/IEC 27002:2022, que establece principios, responsabilidades y requisitos para proteger los activos de información
 ---
 
 # Política de seguridad de la información
 
 ## 1. Objetivo
 
-Esta política establece los lineamientos que deben ser cumplidos por los empleados y, en consecuencia, por la organización, para garantizar la seguridad de la información. Para la institución de esta política, la organización tomó como referencia las Normas ISO/IEC 27002:2013 (y su evolución ISO/IEC 27002:2022). Su propósito es proteger los activos de información frente a amenazas, ya sean internas o externas, deliberadas o accidentales, garantizando la confidencialidad, integridad y disponibilidad de la información.
+Esta política establece los lineamientos que deben ser cumplidos por los empleados y, en consecuencia, por la organización, para garantizar la seguridad de la información. Para la institución de esta política, la organización tomó como referencia las normas ISO/IEC 27001:2022 e ISO/IEC 27002:2022. Su propósito es proteger los activos de información frente a amenazas, ya sean internas o externas, deliberadas o accidentales, garantizando la confidencialidad, integridad y disponibilidad de la información.
 
 Los terceros involucrados (proveedores, contratistas, socios de negocio, otros) deben ser incluidos en los requerimientos de esta política de manera voluntaria o contractual.
 
 ## 2. Alcance
 
-Esta política alcanza exclusivamente al área de negocio de la organización.
+Esta política alcanza a todas las áreas de la organización.
 
-Se aplica a toda la información que es creada, recibida, almacenada, procesada, transmitida, entregada y descartada, usando cualquier sistema o medio de almacenamiento para esta área.
+Se aplica a toda la información que es creada, recibida, almacenada, procesada, transmitida, entregada y descartada, usando cualquier sistema o medio de almacenamiento.
 
-La política se aplica al área de negocio de la organización y sus empleados, así como a todos los individuos que directa o indirectamente usen o den soporte a esta área. Cada persona que desarrolle alguna actividad en esta área, sin importar bajo cuáles condiciones (directivo, empleado, contratado, consultor, temporario, empresas de servicios, otros), en adelante USUARIO, debe cumplir las pautas descritas en este documento.
+La política se aplica a todos los empleados de la organización, así como a todos los individuos que directa o indirectamente usen o den soporte a sus sistemas de información. Cada persona que desarrolle alguna actividad para la organización, sin importar bajo cuáles condiciones (directivo, empleado, contratado, consultor, temporario, empresas de servicios, otros), en adelante USUARIO, debe cumplir las pautas descritas en este documento.
 
 Todo USUARIO que viole cualquiera de las pautas de la presente política estará sujeto a acciones disciplinarias.
 
@@ -48,6 +48,7 @@ Todo USUARIO que viole cualquiera de las pautas de la presente política estará
 ## 4. Objetivos de seguridad de la información
 
 La organización se compromete a:
+
 - **Confidencialidad**: Garantizar que la información solo sea accesible para personas autorizadas.
 - **Integridad**: Salvaguardar la exactitud e integridad de la información y de los métodos de procesamiento.
 - **Disponibilidad**: Asegurar que los usuarios autorizados tengan acceso a la información cuando la necesiten.
@@ -55,6 +56,7 @@ La organización se compromete a:
 ## 5. Gestión de riesgos
 
 La organización deberá:
+
 - Realizar evaluaciones periódicas de los riesgos para la seguridad de la información.
 - Implementar controles proporcionales a los riesgos identificados.
 - Mantener un registro de riesgos y revisarlo periódicamente.
@@ -103,7 +105,7 @@ Se debe realizar un análisis de riesgo que determine la clasificación de la in
 - Las conexiones remotas deben utilizar canales seguros (VPN) y autenticación multifactor.
 - Las redes inalámbricas deben contar con cifrado y autenticación robustos.
 
-## 13. Manejo de la información en el área de negocio
+## 13. Manejo de la información
 
 - La información debe manejarse según su nivel de clasificación.
 - Se deben proteger los medios de almacenamiento y la información impresa.

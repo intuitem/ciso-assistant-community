@@ -85,7 +85,7 @@ Esta política se aplica a:
 ### 4.7 Tecnologías Bluetooth y conexiones de corto alcance
 
 - El uso de Bluetooth en dispositivos corporativos debe restringirse a funciones necesarias y autorizadas.
-- Los dispositivos con Bluetooth deben configurarse en modo no detectable cuando no se esté utilizando activamente.
+- Los dispositivos con Bluetooth deben configurarse en modo no detectable cuando no se estén utilizando activamente.
 - Está prohibido emparejar dispositivos corporativos con dispositivos personales no autorizados mediante Bluetooth u otras tecnologías de corto alcance.
 
 ### 4.8 Teléfonos móviles y comunicaciones de voz/datos
@@ -108,5 +108,5 @@ Esta política se aplica a:
 ## 6. Revisión y Mantenimiento
 
 - Esta política se revisará al menos una vez al año, o ante cambios significativos en la infraestructura de red, el entorno de amenazas o los requisitos normativos.
-- Los estándares de configuración de firewalls, routers, VPN y redes inalámbricas serán actualizados conforme a las mejores prácticas del industry y las recomendaciones de los fabricantes.
+- Los estándares de configuración de firewalls, routers, VPN y redes inalámbricas serán actualizados conforme a las mejores prácticas de la industria y las recomendaciones de los fabricantes.
 - Cualquier modificación a esta política debe ser aprobada por el Responsable de Seguridad de la Información y la alta dirección.

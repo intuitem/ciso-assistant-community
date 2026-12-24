@@ -7,7 +7,7 @@ description: Marco para la clasificación y el tratamiento de los datos de la or
 
 ## 1. Objetivo
 
-Esta política establece un marco para clasificar los datos de la organización en función de su sensibilidad, valor y criticidad, garantizando que la privacidad, confidencialidad, integridad y disponibilidad de la información se mantengan a lo largo de todo su ciclo de vida. Una clasificación adecuada asegura que los datos reciban el nivel de protección necesario y cumplan con los marcos normativos aplicables (ISO/IEC 27001:2022, NIST CSF, CIS Controls y obligaciones de protección de datos personales, incluida la Ley de Habeas Data cuando corresponda).
+Esta política establece un marco para clasificar los datos de la organización en función de su sensibilidad, valor y criticidad, garantizando que la privacidad, confidencialidad, integridad y disponibilidad de la información se mantengan a lo largo de todo su ciclo de vida. Una clasificación adecuada asegura que los datos reciban el nivel de protección necesario y cumplan con los marcos normativos aplicables (ISO/IEC 27001:2022, NIST CSF, CIS Controls y obligaciones de protección de datos personales).
 
 ## 2. Alcance
 
@@ -20,7 +20,7 @@ Esta política se aplica a toda la información creada, recibida, almacenada, pr
 ## 3. Roles y Responsabilidades
 
 ### 3.1 Dueño de Datos (Data Owner)
-- Es responsable de la clasificación y la administración de la información, en especial la perteneciente al área de negocio.
+- Es responsable de la clasificación y la administración de la información a su cargo.
 - Clasifica los datos conforme a las definiciones establecidas en esta política.
 - Revisa las clasificaciones periódicamente (al menos una vez al año) junto con el Responsable de Seguridad de la Información.
 - Aprueba el acceso a los datos bajo su responsabilidad.
@@ -58,12 +58,12 @@ Esta política se aplica a toda la información creada, recibida, almacenada, pr
 ### 4.3 Nivel 2 - Confidencial
 - Información empresarial sensible que requiere acceso restringido.
 - Su divulgación a terceros no autorizados conlleva un impacto significativo.
-- Ejemplos: datos financieros, planes de negocio, registros de empleados, contratos, datos sensibles de tarjetahabiente.
+- Ejemplos: datos financieros, planes de negocio, registros de empleados, contratos.
 
 ### 4.4 Nivel 3 - Secreto (Restringido)
 - Información altamente sensible que requiere los controles más estrictos.
 - Su divulgación conlleva un impacto grave, incluyendo daños legales, financieros o de reputación.
-- Ejemplos: secretos comerciales, información de identificación personal (PII) o de salud (PHI), credenciales de autenticación, claves de cifrado.
+- Ejemplos: secretos comerciales, información de identificación personal (PII) o de salud (PHI), datos de titulares de tarjetas, credenciales de autenticación, claves de cifrado.
 
 ## 5. Requisitos de tratamiento
 
@@ -78,7 +78,7 @@ Esta política se aplica a toda la información creada, recibida, almacenada, pr
 
 ## 6. Privacidad de los datos
 
-- Los datos personales deben tratarse conforme a las obligaciones especiales según la normativa de protección de datos personales aplicable (por ejemplo, Ley de Habeas Data en Uruguay).
+- Los datos personales deben tratarse conforme a las obligaciones especiales según la normativa de protección de datos personales aplicable.
 - Se debe minimizar la recopilación y almacenamiento de datos personales a lo estrictamente necesario para fines comerciales, legales o reglamentarios.
 - Los derechos de los titulares de los datos (acceso, rectificación, supresión, oposición) deben respetarse y poder ejercerse mediante procedimientos definidos.
 
@@ -130,6 +130,7 @@ Esta política se aplica a toda la información creada, recibida, almacenada, pr
 ## 10. Excepciones
 
 Las excepciones a esta política deben ser aprobadas por escrito por el Responsable de Seguridad de la Información y documentadas incluyendo:
+
 - Justificación empresarial.
 - Evaluación de riesgos.
 - Controles compensatorios.

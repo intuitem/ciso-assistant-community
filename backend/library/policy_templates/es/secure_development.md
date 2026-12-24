@@ -7,7 +7,7 @@ description: Requisitos de seguridad para el desarrollo, pruebas y despliegue de
 
 ## 1. Objetivo
 
-Esta política define los requisitos de seguridad que deben integrarse a lo largo del ciclo de vida de desarrollo de software en [Nombre de la organización], garantizando que las aplicaciones y los sistemas se diseñen, desarrollen, prueben y desplieguen de manera segura. Debe utilizarse tanto a nivel de desarrollo interno como por desarrolladores externos, y tiene como objetivo principal delinear las pautas de desarrollo seguro para crear aplicaciones en las que se permitan alcanzar los requerimientos de seguridad requeridos para maximizar el uso y evitar el abuso, cumpliendo con los requisitos de PCI-DSS cuando corresponda.
+Esta política define los requisitos de seguridad que deben integrarse a lo largo del ciclo de vida de desarrollo de software en [Nombre de la organización], garantizando que las aplicaciones y los sistemas se diseñen, desarrollen, prueben y desplieguen de manera segura. Debe utilizarse tanto a nivel de desarrollo interno como por desarrolladores externos, y tiene como objetivo principal delinear las pautas de desarrollo seguro para crear aplicaciones que alcancen los requisitos de seguridad necesarios y eviten su uso indebido, cumpliendo con los requisitos de PCI-DSS cuando corresponda.
 
 ## 2. Alcance
 
@@ -18,7 +18,7 @@ Esta política se aplica a todas las actividades de desarrollo de software en [N
 ### 3.1 Equipos de desarrollo
 - Deben seguir estándares de programación segura, realizar revisiones de código y subsanar vulnerabilidades.
 - No deben tener acceso directo de escritura a los sistemas de producción.
-- El personal que realice el testing de código NO podrá ser las mismas personas que diseñaron y codificaron el mismo.
+- El personal que realice las pruebas del código no podrá ser el mismo que lo diseñó y codificó.
 
 ### 3.2 Equipo de seguridad de TI
 - Debe definir los requisitos de seguridad, proporcionar orientación, realizar evaluaciones de seguridad y gestionar las herramientas de pruebas de seguridad.
@@ -44,7 +44,7 @@ Esta política se aplica a todas las actividades de desarrollo de software en [N
 - **Configuraciones por defecto seguras**: los sistemas deben enviarse con configuraciones seguras por defecto.
 - **Diseño abierto**: la seguridad no debe depender del secreto del diseño (principio de Kerckhoffs).
 - **Mantenga la seguridad simple**: los mecanismos de seguridad deben ser simples y fáciles de entender.
-- **Manejo de errores**: los errores no deben revelar información sensible; deben manejarse de forma segura y registrar para auditoría.
+- **Manejo de errores**: los errores no deben revelar información sensible; deben manejarse de forma segura y registrarse para auditoría.
 
 ### 4.3 Control de código fuente
 - El acceso a los repositorios de código fuente debe estar controlado mediante permisos basados en roles.
@@ -71,14 +71,15 @@ Esta política se aplica a todas las actividades de desarrollo de software en [N
 ## 5. Fuentes de vulnerabilidades
 
 Se deben considerar y mitigar las siguientes fuentes de vulnerabilidades:
-- Desbordamiento y chequeos de sintaxis.
+
+- Desbordamientos de búfer y falta de comprobaciones de sintaxis.
 - Inyecciones SQL.
 - Gestión defectuosa de autenticación.
 - Defectuosa configuración de seguridad.
 - Almacenamiento criptográfico inseguro.
-- Referencias a objetos inseguros.
+- Referencias inseguras a objetos.
 - Datos de entrada no validados.
-- Borrado seguro de los datos sensibles almacenados en las bases de datos.
+- Falta de borrado seguro de los datos sensibles almacenados en las bases de datos.
 - Características convenientes pero peligrosas del diseño del software.
 - Invocaciones no controladas.
 - Fallas en el software base.
@@ -114,7 +115,7 @@ Se deben considerar y mitigar las siguientes fuentes de vulnerabilidades:
 
 - El incumplimiento de esta política puede conllevar el bloqueo de la implementación de código.
 - La reincidencia en el incumplimiento puede dar lugar a medidas disciplinarias.
-- Las correcciones en cumplimiento de las PA DSS y PCI-DSS deben aplicarse cuando corresponda.
+- Las correcciones exigidas por PCI-DSS deben aplicarse cuando corresponda.
 
 ## 10. Revisión de la política
 

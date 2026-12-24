@@ -38,6 +38,7 @@ Esta política se aplica a todos los empleados, contratistas, consultores y terc
 
 ### 4.2 Actividades prohibidas
 Los usuarios no deben:
+
 - Utilizar los recursos de TI para realizar actividades ilegales.
 - Acceder, descargar o distribuir material ofensivo o inapropiado.
 - Intentar eludir los controles de seguridad o acceder a sistemas no autorizados.
@@ -83,7 +84,7 @@ Los usuarios no deben:
 - No se permite almacenar datos sensibles en dispositivos personales sin la debida autorización.
 - No se deben transferir datos a soportes externos sin la aprobación correspondiente.
 - Los servicios de almacenamiento en la nube deben contar con la aprobación del departamento de TI antes de su uso.
-- Los medios removibles (USB, discos externos) deben escanearse antes de su uso y requerir autorización.
+- Los medios removibles (USB, discos externos) deben escanearse antes de su uso y requieren autorización.
 
 ## 10. Supervisión
 

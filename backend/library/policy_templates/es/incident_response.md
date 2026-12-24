@@ -12,6 +12,7 @@ Esta política establece el marco para identificar, gestionar y resolver inciden
 ## 2. Alcance
 
 Esta política abarca todos los incidentes de seguridad de la información que afecten a los sistemas, datos, personal u operaciones de la organización, incluyendo, entre otros:
+
 - Acceso no autorizado a sistemas o datos
 - Infecciones por software malicioso (malware)
 - Filtraciones o pérdida de datos
@@ -26,7 +27,7 @@ Esta política abarca todos los incidentes de seguridad de la información que a
 - Liderar la investigación y la coordinación ante incidentes.
 - Tomar decisiones sobre la contención y la erradicación.
 - Elaborar informes sobre incidentes y recomendaciones.
-- Definir la estructura organizacional, el flujo de información y los roles y responsabilidades del equipo (Encargado de seguridad, Responsable de Monitoreo - Infraestructura, Especialistas de Tecnología, Funcionarios).
+- Definir la estructura organizacional, el flujo de información y los roles y responsabilidades del equipo (Encargado de seguridad, Responsable de Monitoreo - Infraestructura, Especialistas de Tecnología, Empleados).
 
 ### 3.2 Encargado de seguridad
 - Supervisar la respuesta ante incidentes y coordinar con las áreas involucradas.
@@ -130,7 +131,7 @@ Esta política abarca todos los incidentes de seguridad de la información que a
 - Los incidentes de gravedad crítica o alta deben notificarse a la alta dirección en un plazo de 4 horas.
 - Las notificaciones a los organismos reguladores deben realizarse dentro de los plazos exigidos por la ley.
 - Las personas afectadas deben ser notificadas conforme a lo estipulado por la ley.
-- Cuando se trate de datos de tarjetas de pago, se debe notificar a las marcas de pago y adquirentes dentro de los plazos establecidos por PCI-DSS.
+- Cuando se trate de datos de tarjetas de pago, se debe notificar a las marcas de pago y a los adquirentes dentro de los plazos que estos establezcan.
 
 ## 8. Gestión de pruebas
 
@@ -147,4 +148,4 @@ Esta política abarca todos los incidentes de seguridad de la información que a
 
 - Esta política debe revisarse al menos una vez al año y tras cada incidente de seguridad importante.
 - El plan de respuesta ante incidentes debe ponerse a prueba mediante ejercicios de simulación (tabletop exercises) al menos dos veces al año.
-- El plan de respuesta ante incidentes de seguridad del Sistema de Carga de Claves debe revisarse conforme a los requisitos de PCI PIN Security.
+- Cuando la organización opere sistemas de carga de claves criptográficas, el plan de respuesta ante incidentes de dichos sistemas debe revisarse conforme a los requisitos de PCI PIN Security.

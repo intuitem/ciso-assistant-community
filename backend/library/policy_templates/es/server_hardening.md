@@ -1,6 +1,6 @@
 ---
 title: Política de Hardening de Equipos y Servidores
-description: Línea base de estándares de seguridad para el configurado y protección de equipos, servidores y endpoints de la organización
+description: Línea base de estándares de seguridad para la configuración y protección de equipos, servidores y endpoints de la organización
 ---
 
 # Política de Hardening de Equipos y Servidores
@@ -45,7 +45,7 @@ Esta política se aplica a:
 
 - Cada equipo de la organización debe tener un propietario (custodio) asignado y documentado responsable de su cuidado y uso adecuado.
 - Los equipos deben identificarse con un nombre único y estar incluidos en el inventario de activos de la organización.
-- Los equipos que salgan de las instalaciones deben estar protegidos contra robo y acceso no autorizado, y contar con cifrado de disco completo cuando sea portátil.
+- Los equipos que salgan de las instalaciones deben estar protegidos contra robo y acceso no autorizado, y contar con cifrado de disco completo cuando sean portátiles.
 
 ### 4.2 Línea base de configuración general
 

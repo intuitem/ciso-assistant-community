@@ -41,6 +41,7 @@ Esta política se aplica a todos los empleados, contratistas, personal temporal 
 
 ### 4.2 Temas fundamentales
 El programa de concientización deberá incluir, como mínimo, los siguientes aspectos:
+
 - Reconocimiento de phishing e ingeniería social.
 - Seguridad de contraseñas y mejores prácticas de autenticación.
 - Procedimientos de clasificación y manejo de datos.
@@ -80,6 +81,7 @@ El programa de concientización deberá incluir, como mínimo, los siguientes as
 ## 8. Métricas e informes
 
 La eficacia del programa de concientización se medirá a través de:
+
 - Tasas de finalización de la formación.
 - Tasas de clics y de notificación en simulaciones de phishing.
 - Número de incidentes de seguridad atribuibles a errores humanos.

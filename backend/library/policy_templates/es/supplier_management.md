@@ -41,6 +41,7 @@ Esta política se aplica a todas las relaciones con terceros en las que partes e
 
 ### 4.2 Clasificación de proveedores
 Los proveedores se clasificarán según su nivel de riesgo:
+
 - **Crítico**: Acceso directo a datos sensibles o sistemas críticos.
 - **Importante**: Acceso a sistemas internos o a datos no sensibles.
 - **Estándar**: Sin acceso directo a sistemas o datos.
@@ -49,6 +50,7 @@ Los proveedores se clasificarán según su nivel de riesgo:
 
 ### 5.1 Cláusulas de seguridad
 Todos los contratos con proveedores deben incluir:
+
 - Obligaciones de confidencialidad y no divulgación.
 - Requisitos de protección de datos y privacidad.
 - Obligaciones y plazos para la notificación de incidentes.

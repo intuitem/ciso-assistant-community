@@ -5,18 +5,6 @@ description: Estándares de cifrado y controles del ciclo de vida de las claves 
 
 # Política de Criptografía y Gestión de Claves Criptográficas
 
-## Tabla de contenidos
-
-1. [Objetivo](#1-objetivo)
-2. [Alcance](#2-alcance)
-3. [Roles y responsabilidades](#3-roles-y-responsabilidades)
-4. [Estándares de cifrado](#4-estándares-de-cifrado)
-5. [Gestión del ciclo de vida de las claves](#5-gestión-del-ciclo-de-vida-de-las-claves)
-6. [Gestión de certificados](#6-gestión-de-certificados)
-7. [Prácticas prohibidas](#7-prácticas-prohibidas)
-8. [Cumplimiento y sanciones](#8-cumplimiento-y-sanciones)
-9. [Revisión y mantenimiento](#9-revisión-y-mantenimiento)
-
 ## 1. Objetivo
 
 Esta política define los requisitos para el uso de controles criptográficos y la gestión segura del ciclo de vida completo de las claves en [Nombre de la organización]. Abarca claves maestras (MK), claves de sesión (SK), claves de cifrado de datos, claves de PIN y claves utilizadas en dispositivos de punto de interacción (POI/PED), módulos de seguridad de hardware (HSM) y sistemas de carga de claves (SKI).
@@ -32,7 +20,7 @@ Esta política se aplica a:
 
 - **Sistemas y datos:** todos los sistemas, aplicaciones y datos propiedad de [Nombre de la organización] o gestionados por ella, en reposo, en tránsito y en uso.
 - **Claves:** todas las claves generadas, utilizadas, almacenadas, transmitidas o destruidas, incluidas las de cifrado, autenticación, firma digital y protección de datos de tarjetas de pago.
-- **Infraestructura de claves:** HSM, dispositivos de carga de claves (SKI 9000 o equivalentes), servidores de gestión de claves, bases de datos que almacenan claves cifradas y dispositivos PED/POI (PinPad, terminales de punto de venta).
+- **Infraestructura de claves:** HSM, dispositivos de carga de claves (SKI), servidores de gestión de claves, bases de datos que almacenan claves cifradas y dispositivos PED/POI (PinPad, terminales de punto de venta).
 - **Personas:** todo el personal, custodios de claves, administradores de sistemas, desarrolladores y terceros que intervengan en el tratamiento de datos o en el ciclo de vida de las claves.
 - **Entornos:** cloud, híbridos y on-premise donde se utilicen claves para proteger información sensible o datos de tarjetas de pago.
 
@@ -58,9 +46,9 @@ Esta política se aplica a:
 
 ### 3.4 Custodios de claves (*Key Custodians*)
 
-- Custodiar los componentes físicos y lógicos de las claves (sobres sellados, componentes de clave MFK, tarjetas de activación).
+- Custodiar los componentes físicos y lógicos de las claves (sobres sellados, componentes de claves maestras, tarjetas de activación).
 - Participar en las ceremonias de generación, carga y destrucción conforme al procedimiento establecido.
-- Mantener la custodia física de los componentes en la Sala Segura cuando corresponda.
+- Mantener la custodia física de los componentes en una sala segura cuando corresponda.
 
 ### 3.5 Administradores de sistemas e infraestructura
 
@@ -122,13 +110,13 @@ Esta política se aplica a:
 - Las claves privadas y secretas **nunca** deben almacenarse en texto plano.
 - Las claves maestras, las claves de cifrado de claves y demás claves críticas deben protegerse mediante HSM o servicios de gestión de claves equivalentes aprobados.
 - El acceso a las claves debe restringirse exclusivamente al personal autorizado, con autenticación multifactor (MFA) y control de acceso basado en roles.
-- Los componentes físicos de clave (overheads, tarjetas, sobres) deben custodiarse en un entorno seguro (Sala Segura o caja fuerte) con acceso restringido y registro de entrada y salida.
+- Los componentes físicos de clave (tarjetas, sobres) deben custodiarse en un entorno seguro (sala segura o caja fuerte) con acceso restringido y registro de entrada y salida.
 
 ### 5.3 Distribución y carga
 
 - La distribución debe realizarse mediante canales cifrados y autenticados, con protocolos de distribución de claves seguros.
 - La carga en dispositivos PED/POI y en el SKI debe seguir un procedimiento documentado, con verificación de integridad previa (por ejemplo, *checksums* o firmas digitales).
-- Las claves de adquirentes (HOST) y las claves empresariales deben cargarse y administrarse conforme a los procedimientos y formularios aprobados.
+- Las claves de adquirentes y las claves empresariales deben cargarse y administrarse conforme a los procedimientos y formularios aprobados.
 
 ### 5.4 Rotación y caducidad
 

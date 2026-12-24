@@ -89,7 +89,7 @@ Se considera una responsabilidad implícita de los niveles jerárquicos de la or
 
 ## 7. Compromiso del usuario
 
-- Cada usuario es responsable de dar aviso de acuerdo con las definiciones realizadas en la Norma de Tratamiento de Incidentes de Seguridad ante cualquier ocurrencia o práctica que no cumpla con las pautas, controles implementados o procedimientos formalizados, inherentes a la seguridad.
+- Cada usuario es responsable de dar aviso, conforme a la política de respuesta ante incidentes, de cualquier ocurrencia o práctica que no cumpla con las pautas, controles implementados o procedimientos formalizados inherentes a la seguridad.
 - Los usuarios no deben compartir credenciales ni permitir que terceros utilicen sus cuentas.
 - Las estaciones de trabajo deben bloquearse cuando el usuario se ausente.
 - Se debe utilizar un protector de pantalla con bloqueo automático tras un período de inactividad.
