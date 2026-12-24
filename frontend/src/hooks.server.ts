@@ -147,6 +147,11 @@ async function ensureCsrfToken(event: RequestEvent): Promise<string> {
 }
 
 function logoutUser(event: RequestEvent) {
+	// Preserve the pending theme if MFA expires before an access token is issued
+	if (event.cookies.get('token')) {
+		event.cookies.delete('ciso-theme-pending', { path: '/' });
+	}
+
 	event.cookies.delete('token', {
 		path: '/'
 	});
@@ -154,7 +159,6 @@ function logoutUser(event: RequestEvent) {
 	if (allauthSessionToken) {
 		event.cookies.delete('allauth_session_token', { path: '/' });
 	}
-	event.cookies.delete('ciso-theme-pending', { path: '/' });
 	redirect(302, `/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`);
 }
 
