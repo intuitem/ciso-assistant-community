@@ -15,6 +15,7 @@ from rest_framework import serializers
 from hashlib import sha256
 
 from core.models import Actor, Commitment, CommitmentMixin
+from iam.models import RoleAssignment, User
 
 from .utils import (
     actor_fields,
@@ -89,7 +90,7 @@ class ExportSerializer(serializers.Serializer):
     objects = ObjectSerializer(many=True)
 
     @staticmethod
-    def dump_data(scope: list[QuerySet]) -> dict:
+    def dump_data(scope: list[QuerySet], user: User) -> dict:
         """
         Serialize multiple querysets into a complete backup format.
 
@@ -106,7 +107,7 @@ class ExportSerializer(serializers.Serializer):
 
         Example:
             >>> querysets = [User.objects.all(), UserGroup.objects.all()]
-            >>> data = ExportSerializer.dump_data(querysets)
+            >>> data = ExportSerializer.dump_data(querysets, request.user)
             >>> {
             ...     'meta': {
             ...         'media_version': '1.0',
@@ -130,6 +131,26 @@ class ExportSerializer(serializers.Serializer):
         }
 
         objects = []
+        # An actor's visibility is its own, not that of the object it is on: mask the
+        # ones `user` may not see, as the API does (BaseModelViewSet._filter_related_fields).
+        visible = {
+            model: set(RoleAssignment.get_viewable_object_ids(user, model))
+            for model in (Actor, User)
+        }
+        visible[User].add(user.pk)
+        visible[Actor].update(
+            Actor.objects.filter(user=user).values_list("pk", flat=True)
+        )
+        hidden = 0
+
+        def ref(target):
+            nonlocal hidden
+            if target.pk in visible[type(target)]:
+                return actor_ref(target)
+            hidden += 1
+            # The API's placeholder: the import skips it, yet still sees the slot was
+            # filled (restore_commitments reads that to reopen an orphaned promise).
+            return {}
 
         for queryset in scope:
             model = queryset.model
@@ -145,15 +166,14 @@ class ExportSerializer(serializers.Serializer):
                 for field in fields_to_actors:
                     if field.many_to_many:
                         fields[field.name] = [
-                            actor_ref(target)
-                            for target in getattr(obj, field.name).all()
+                            ref(target) for target in getattr(obj, field.name).all()
                         ]
                     else:
                         target = getattr(obj, field.name)
-                        fields[field.name] = actor_ref(target) if target else None
+                        fields[field.name] = ref(target) if target else None
                 if has_commitments:
                     fields["commitments"] = [
-                        _commitment_data(entry) for entry in obj.commitment_entries
+                        _commitment_data(entry, ref) for entry in obj.commitment_entries
                     ]
                 objects.append(
                     {
@@ -163,6 +183,8 @@ class ExportSerializer(serializers.Serializer):
                     }
                 )
 
+        # Not in the dump, so the import cannot report them: said here instead.
+        meta["hidden_actors"] = hidden
         return {"meta": meta, "objects": objects}
 
 
@@ -181,11 +203,11 @@ def _isoformat(value):
     return value.isoformat() if value else None
 
 
-def _commitment_data(entry: Commitment) -> dict:
+def _commitment_data(entry: Commitment, ref) -> dict:
     return {
         "state": entry.state,
         "committed_eta": _isoformat(entry.committed_eta),
-        "committed_by": actor_ref(entry.committed_by) if entry.committed_by else None,
+        "committed_by": ref(entry.committed_by) if entry.committed_by else None,
         "committed_at": _isoformat(entry.committed_at),
         "notes": entry.notes,
         "is_current": entry.is_current,

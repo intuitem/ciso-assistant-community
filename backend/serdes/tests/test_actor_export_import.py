@@ -104,20 +104,21 @@ def test_missing_user_is_dropped_and_reported(domain, admin_user):
 
 
 @pytest.mark.django_db
-def test_team_needs_a_unique_name_and_main_entity_maps_to_ours(domain, admin_user):
+def test_only_root_teams_match_and_main_entity_maps_to_ours(domain, admin_user):
+    """A team outside the root folder belongs to some domain, maybe another
+    client's: a name alone must not link the import to it."""
     root = Folder.get_root_folder()
     other_domain = Folder.objects.create(
-        name="Other", parent_folder=root, content_type=Folder.ContentType.DOMAIN
+        name="Other client", parent_folder=root, content_type=Folder.ContentType.DOMAIN
     )
-    unique = Team.objects.create(name="SOC", folder=root)
-    twin = Team.objects.create(name="Twins", folder=root)
-    Team.objects.create(name="Twins", folder=other_domain)
+    soc = Team.objects.create(name="SOC", folder=root)
+    elsewhere = Team.objects.create(name="Security", folder=other_domain)
     main = Entity.get_main_entity()
     evidence = Evidence.objects.create(name="Logs", folder=domain)
     evidence.owner.set(
         [
-            Actor.objects.get(team=unique),
-            Actor.objects.get(team=twin),
+            Actor.objects.get(team=soc),
+            Actor.objects.get(team=elsewhere),
             Actor.objects.get(entity=main),
         ]
     )
@@ -126,10 +127,10 @@ def test_team_needs_a_unique_name_and_main_entity_maps_to_ours(domain, admin_use
 
     imported = Evidence.objects.get(folder__name="Actor Imported")
     assert set(imported.owner.all()) == {
-        Actor.objects.get(team=unique),
+        Actor.objects.get(team=soc),
         Actor.objects.get(entity=main),
     }
-    assert result["unresolved_actors"] == ["Twins"]
+    assert result["unresolved_actors"] == ["Security"]
 
 
 @pytest.mark.django_db
@@ -148,16 +149,36 @@ def test_main_entity_wins_over_its_exported_copy(domain, admin_user):
     assert list(imported.owner.all()) == [Actor.objects.get(entity=main)]
 
 
-@pytest.mark.django_db
-def test_user_fk_is_restored(domain, admin_user):
-    approver = User.objects.create(email="approver@client.test", password="x")
-    RiskAcceptance.objects.create(name="Accept", folder=domain, approver=approver)
-
-    round_trip(domain, admin_user)
-
-    assert (
-        RiskAcceptance.objects.get(folder__name="Actor Imported").approver == approver
+def grant_at_root(user, *codenames):
+    role = Role.objects.create(name=f"role-{user.email}")
+    role.permissions.set(Permission.objects.filter(codename__in=codenames))
+    assignment = RoleAssignment.objects.create(
+        user=user, role=role, folder=Folder.get_root_folder(), is_recursive=True
     )
+    assignment.perimeter_folders.add(Folder.get_root_folder())
+
+
+@pytest.mark.django_db
+def test_approver_is_restored_only_if_allowed_to_decide(domain, admin_user):
+    """The API refuses an approver without approve_riskacceptance: so does the import."""
+    approver = User.objects.create(email="approver@client.test", password="x")
+    grant_at_root(approver, "approve_riskacceptance")
+    # Allowed on the source domain alone, which does not travel.
+    local = User.objects.create(email="local@client.test", password="x")
+    role = Role.objects.create(name="local-approver")
+    role.permissions.set(Permission.objects.filter(codename="approve_riskacceptance"))
+    RoleAssignment.objects.create(
+        user=local, role=role, folder=domain, is_recursive=True
+    ).perimeter_folders.add(domain)
+    RiskAcceptance.objects.create(name="Allowed", folder=domain, approver=approver)
+    RiskAcceptance.objects.create(name="Not here", folder=domain, approver=local)
+
+    result = round_trip(domain, admin_user)
+
+    imported = RiskAcceptance.objects.filter(folder__name="Actor Imported")
+    assert imported.get(name="Allowed").approver == approver
+    assert imported.get(name="Not here").approver is None
+    assert result["unresolved_actors"] == ["local@client.test"]
 
 
 @pytest.fixture
@@ -276,7 +297,7 @@ def test_restored_representatives_can_open_their_questionnaire(
     assert rep.user_groups.filter(
         folder=enclave, name=UserGroupCodename.THIRD_PARTY_RESPONDENT
     ).exists()
-    # Assignments do not travel, and a respondent sees only the rows assigned to them.
+    # The source had no assignment (as in older dumps): one is made over every row.
     imported_audit = imported.compliance_assessment
     assignment = imported_audit.requirement_assignments.get()
     assert list(assignment.actor.all()) == [actor_of(rep)]
@@ -338,3 +359,111 @@ def test_internal_account_is_not_linked_as_a_vendor_contact(domain, admin_user):
     assert imported.get(email=internal.email).user is None
     assert imported.get(email=contact.email).user == contact
     assert result["unresolved_actors"] == ["staff@client.test"]
+
+
+@pytest.mark.django_db
+def test_exact_email_wins_and_case_alone_is_ambiguous(domain, admin_user):
+    """Uniqueness is case-sensitive: never pick one of two accounts at random."""
+    exact = User.objects.create(email="Bob@client.test", password="x")
+    User.objects.create(email="bob@client.test", password="x")
+    shouted = User.objects.create(email="BOB@client.test", password="x")
+    Evidence.objects.create(name="Exact", folder=domain).owner.set([actor_of(exact)])
+    Evidence.objects.create(name="Ambiguous", folder=domain).owner.set(
+        [actor_of(shouted)]
+    )
+    dump = process_uploaded_file(io.BytesIO(export_domain(domain, admin_user).content))
+    domain.delete()
+    shouted.delete()
+
+    result = import_objects(
+        dump, domain_name="Actor Imported", load_missing_libraries=True, user=admin_user
+    )
+
+    imported = Evidence.objects.filter(folder__name="Actor Imported")
+    assert list(imported.get(name="Exact").owner.all()) == [actor_of(exact)]
+    assert not imported.get(name="Ambiguous").owner.exists()
+    assert result["unresolved_actors"] == ["BOB@client.test"]
+
+
+@pytest.mark.django_db
+def test_export_masks_actors_the_exporter_cannot_see(domain):
+    """As the API does: a reader of the domain alone does not see accounts, which
+    live in the root folder, so their emails stay out of the dump."""
+    reader = User.objects.create(email="reader@client.test", password="x")
+    role = Role.objects.create(name="domain-reader")
+    role.permissions.set(Permission.objects.filter(codename__startswith="view_"))
+    RoleAssignment.objects.create(
+        user=reader, role=role, folder=domain, is_recursive=True
+    ).perimeter_folders.add(domain)
+    alice = User.objects.create(email="alice@client.test", password="x")
+    task = TaskTemplate.objects.create(
+        name="Patch", folder=domain, task_date=date(2027, 3, 1)
+    )
+    task.assigned_to.set([actor_of(alice), actor_of(reader)])
+    Commitment.objects.create(
+        target=task,
+        state="committed",
+        committed_eta=date(2027, 3, 1),
+        committed_by=actor_of(alice),
+    )
+
+    response = export_domain(domain, reader)
+
+    dump = process_uploaded_file(io.BytesIO(response.content))
+    (exported,) = [o for o in dump["objects"] if o["model"] == "core.tasktemplate"]
+    assert exported["fields"]["assigned_to"] == [{}, {"user": "reader@client.test"}]
+    assert exported["fields"]["commitments"][0]["committed_by"] == {}
+    assert dump["meta"]["hidden_actors"] == 2
+    assert b"alice@client.test" not in response.content
+
+
+@pytest.mark.django_db
+def test_requirement_assignments_keep_their_rows_status_and_actors(
+    domain, admin_user, framework
+):
+    """Without them a respondent saw every row and could edit a submitted one."""
+    from core.models import RequirementAssignment
+
+    rep1 = User.objects.create(email="rep1@client.test", password="x")
+    rep2 = User.objects.create(email="rep2@client.test", password="x")
+    audit = ComplianceAssessment.objects.create(
+        name="Internal audit",
+        framework=framework,
+        perimeter=Perimeter.objects.create(name="Scope", folder=domain),
+        folder=domain,
+        field_visibility=build_initial_field_visibility(framework),
+    )
+    audit.create_requirement_assessments()
+    rows = list(audit.requirement_assessments.order_by("requirement__urn"))
+    half = len(rows) // 2
+    for user, status, part in (
+        (rep1, "submitted", rows[:half]),
+        (rep2, "closed", rows[half:]),
+    ):
+        assignment = RequirementAssignment.objects.create(
+            compliance_assessment=audit, folder=domain, status=status
+        )
+        assignment.actor.set([actor_of(user)])
+        assignment.requirement_assessments.set(part)
+
+    result = round_trip(domain, admin_user)
+
+    imported = ComplianceAssessment.objects.get(folder__name="Actor Imported")
+    restored = {
+        a.actor.get(): a
+        for a in imported.requirement_assignments.prefetch_related("actor")
+    }
+    assert set(restored) == {actor_of(rep1), actor_of(rep2)}
+    assert restored[actor_of(rep1)].status == "submitted"
+    assert restored[actor_of(rep2)].status == "closed"
+    assert {
+        ra.requirement.urn
+        for ra in restored[actor_of(rep1)].requirement_assessments.all()
+    } == {ra.requirement.urn for ra in rows[:half]}
+    assert restored[actor_of(rep2)].requirement_assessments.count() == len(rows) - half
+    assert all(
+        ra.compliance_assessment == imported
+        for a in restored.values()
+        for ra in a.requirement_assessments.all()
+    )
+    assert result["unresolved_actors"] == []

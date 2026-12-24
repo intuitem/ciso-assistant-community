@@ -32,6 +32,7 @@ from core.models import (
     RiskScenario,
     ComplianceAssessment,
     RequirementAssessment,
+    RequirementAssignment,
     SecurityException,
     TaskNode,
     TaskTemplate,
@@ -81,6 +82,7 @@ from core.serializers import (
     RiskScenarioImportExportSerializer,
     ComplianceAssessmentImportExportSerializer,
     RequirementAssessmentImportExportSerializer,
+    RequirementAssignmentImportExportSerializer,
     SecurityExceptionImportExportSerializer,
     TaskNodeImportExportSerializer,
     TaskTemplateImportExportSerializer,
@@ -206,6 +208,7 @@ def import_export_serializer_class(model: Model) -> serializers.Serializer:
         RiskScenario: RiskScenarioImportExportSerializer,
         ComplianceAssessment: ComplianceAssessmentImportExportSerializer,
         RequirementAssessment: RequirementAssessmentImportExportSerializer,
+        RequirementAssignment: RequirementAssignmentImportExportSerializer,
         SecurityException: SecurityExceptionImportExportSerializer,
         TaskNode: TaskNodeImportExportSerializer,
         TaskTemplate: TaskTemplateImportExportSerializer,
@@ -536,6 +539,9 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
     requirement_assessments = RequirementAssessment.objects.filter(
         compliance_assessment__in=compliance_assessments
     ).distinct()
+    requirement_assignments = RequirementAssignment.objects.filter(
+        compliance_assessment__in=compliance_assessments
+    ).distinct()
     quick_form_responses = QuickFormResponse.objects.filter(
         folder__in=folders
     ).distinct()
@@ -767,6 +773,7 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         "perimeter": exported_perimeters,
         "complianceassessment": compliance_assessments,
         "requirementassessment": requirement_assessments,
+        "requirementassignment": requirement_assignments,
         "quickformresponse": quick_form_responses,
         "answer": answers,
         "ebiosrmstudy": ebios_rm_studies,

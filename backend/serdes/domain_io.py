@@ -37,6 +37,7 @@ from core.models import (
     Asset,
     AssetClass,
     Commitment,
+    CommitmentMixin,
     ComplianceAssessment,
     Evidence,
     EvidenceRevision,
@@ -52,6 +53,7 @@ from core.models import (
     ReferenceControl,
     RequirementAssessment,
     RequirementNode,
+    RiskAcceptance,
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
@@ -119,8 +121,12 @@ def export_domain(
     )
 
     objects = get_domain_export_objects(instance)
+    # Commitments travel inside their target's row, so their right is checked apart.
+    needed = [*objects.keys()]
+    if any(issubclass(qs.model, CommitmentMixin) for qs in objects.values()):
+        needed.append("commitment")
 
-    for model in objects.keys():
+    for model in needed:
         if not RoleAssignment.is_access_allowed(
             user=user,
             perm=Permission.objects.get(codename=f"view_{model}"),
@@ -172,7 +178,7 @@ def export_domain(
         dumpfile_name = (
             f"ciso-assistant-{slugify(instance.name)}-domain-{timezone.now()}"
         )
-        dump_data = ExportSerializer.dump_data(scope=[*objects.values()])
+        dump_data = ExportSerializer.dump_data(scope=[*objects.values()], user=user)
 
         logger.debug(
             "Adding JSON dump to zip",
@@ -1055,6 +1061,14 @@ def process_model_relationships(
                 }
             )
 
+        case "requirementassignment":
+            _fields["compliance_assessment"] = ComplianceAssessment.objects.get(
+                id=link_dump_database_ids.get(_fields["compliance_assessment"])
+            )
+            many_to_many_map_ids["requirement_assessment_ids"] = get_mapped_ids(
+                _fields.pop("requirement_assessments", []), link_dump_database_ids
+            )
+
         case "quickformresponse":
             _fields["quick_form"] = QuickForm.objects.get(urn=_fields["quick_form"])
 
@@ -1514,6 +1528,12 @@ def set_many_to_many_relations(
             if evidence_ids := many_to_many_map_ids.get("evidence_ids"):
                 obj.evidences.set(Evidence.objects.filter(id__in=evidence_ids))
 
+        case "requirementassignment":
+            if ra_ids := many_to_many_map_ids.get("requirement_assessment_ids"):
+                obj.requirement_assessments.set(
+                    RequirementAssessment.objects.filter(id__in=ra_ids)
+                )
+
         case "vulnerability":
             for key, mcls, attr in (
                 ("applied_controls_ids", AppliedControl, "applied_controls"),
@@ -1902,8 +1922,8 @@ def restore_entity_assessment_enclaves(
 class ActorResolver:
     """Matches exported actor refs (see serdes.utils.actor_ref) to what exists here.
 
-    Users by email, teams by name when it is unique, entities through the import's
-    own id map. Nothing is created: what finds no match is dropped and named in
+    Users by email, teams of the root folder by name when it is unique there,
+    entities through the import's own id map. Nothing is created: what finds no match is dropped and named in
     `unresolved`.
     """
 
@@ -1928,14 +1948,19 @@ class ActorResolver:
 
     def _resolve(self, ref: dict, as_user: bool) -> Actor | User | None:
         if "user" in ref:
-            user = User.objects.filter(email__iexact=ref["user"]).first()
+            user = match_user(ref["user"])
             if as_user or user is None:
                 return user
             return Actor.objects.filter(user=user).first()
         if as_user:
             return None
         if "team" in ref:
-            teams = list(Team.objects.filter(name=ref["team"])[:2])
+            # Teams elsewhere belong to some other domain, maybe another client's.
+            teams = list(
+                Team.objects.filter(name=ref["team"], folder=Folder.get_root_folder())[
+                    :2
+                ]
+            )
             if len(teams) != 1:
                 return None
             return Actor.objects.filter(team=teams[0]).first()
@@ -1948,6 +1973,19 @@ class ActorResolver:
         else:
             entity_id = self.link_dump_database_ids.get(ref["entity"])
         return Actor.objects.filter(entity_id=entity_id).first() if entity_id else None
+
+
+def match_user(email: str) -> User | None:
+    """The exact email, else the one account differing only in case.
+
+    Uniqueness is case-sensitive in the database: two accounts may differ in case
+    alone, and picking either would hand one the other's assignments.
+    """
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        matches = list(User.objects.filter(email__iexact=email)[:2])
+        user = matches[0] if len(matches) == 1 else None
+    return user
 
 
 def restore_actor_links(
@@ -1978,7 +2016,18 @@ def restore_actor_links(
                 if targets:
                     getattr(model.objects.get(id=db_id), field.name).set(targets)
             elif target := actors(value, as_user):
+                if model is RiskAcceptance and not approver_can_decide(db_id, target):
+                    # The API refuses such an approver: drop it the same way.
+                    actors.unresolved.add(target.email)
+                    continue
                 model.objects.filter(id=db_id).update(**{field.attname: target.pk})
+
+
+def approver_can_decide(acceptance_id, approver: User) -> bool:
+    acceptance = RiskAcceptance.objects.get(id=acceptance_id)
+    return RiskAcceptance.approver_can_decide(
+        approver, acceptance.folder, acceptance.risk_scenarios.all()
+    )
 
 
 def restore_commitments(
@@ -2070,8 +2119,9 @@ def grant_imported_respondent_access(
     """Let restored representatives into their questionnaire and onto its rows.
 
     restore_actor_links sets them with .set(), which skips the serializer that
-    grants this access. Assignments do not travel either, and a respondent sees
-    no row they are not assigned (core.utils.respondent_hidden_rows).
+    grants this access. A respondent also sees no row they are not assigned
+    (core.utils.respondent_hidden_rows): assignments travel now, but not in older
+    dumps, nor when none of their actors was found here.
     """
     from core.utils import ensure_audit_assignment
     from tprm.services import grant_respondent_access
@@ -2114,7 +2164,8 @@ def grant_imported_respondent_access(
         .select_related("compliance_assessment__folder")
     ):
         grant_respondent_access(entity_assessment)
-        # Only fills a gap, as when the audit is mailed (core.views mailing).
+        # Only fills a gap, as when the audit is mailed (core.views mailing): a
+        # restored assignment someone holds keeps its rows and its status.
         ensure_audit_assignment(entity_assessment.compliance_assessment)
 
 
