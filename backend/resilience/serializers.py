@@ -51,7 +51,7 @@ class BusinessImpactAnalysisWriteSerializer(
 
 
 class BusinessImpactAnalysisImportExportSerializer(BaseModelSerializer):
-    risk_matrix = serializers.SlugRelatedField(slug_field="urn", read_only=True)
+    risk_matrix = serializers.SerializerMethodField()
     folder = HashSlugRelatedField(slug_field="pk", read_only=True)
     perimeter = HashSlugRelatedField(slug_field="pk", read_only=True)
 
@@ -73,6 +73,13 @@ class BusinessImpactAnalysisImportExportSerializer(BaseModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def get_risk_matrix(self, obj) -> str:
+        # Matrices made in the retired matrix editor have no URN: point at their
+        # row in the dump instead.
+        return obj.risk_matrix.urn or HashSlugRelatedField(
+            slug_field="pk", read_only=True
+        ).to_representation(obj.risk_matrix)
 
 
 class AssetAssessmentReadSerializer(BaseModelSerializer):

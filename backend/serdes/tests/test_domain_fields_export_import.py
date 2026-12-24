@@ -126,6 +126,14 @@ def build_source():
         risk_matrix=ra.risk_matrix,
         is_locked=True,
     )
+    BusinessImpactAnalysis.objects.create(
+        name="DFX BIA custom matrix",
+        folder=domain,
+        risk_matrix=RiskMatrix.objects.create(
+            name="DFX matrix without URN",
+            json_definition=ra.risk_matrix.json_definition,
+        ),
+    )
     asset_assessment = AssetAssessment.objects.create(
         bia=bia,
         asset=parent,
@@ -218,10 +226,16 @@ def test_user_fields_survive_round_trip(admin_user):
     assert (earlier.inherent_proba, earlier.inherent_impact) == (3, 2)
     assert list(later.antecedent_scenarios.all()) == [earlier]
 
-    bia = BusinessImpactAnalysis.objects.get(folder=target)
+    bia = BusinessImpactAnalysis.objects.get(folder=target, name="DFX BIA")
     assert bia.is_locked
     assert bia.perimeter.folder == target
     assert bia.risk_matrix.urn == "urn:intuitem:risk:matrix:risk-matrix-4x4-ebios-rm"
+    custom = BusinessImpactAnalysis.objects.get(
+        folder=target, name="DFX BIA custom matrix"
+    )
+    assert custom.risk_matrix.urn is None
+    assert custom.risk_matrix.name == "DFX matrix without URN"
+    assert custom.risk_matrix.json_definition == bia.risk_matrix.json_definition
     asset_assessment = AssetAssessment.objects.get(folder=target, bia=bia)
     assert asset_assessment.asset.folder == target
     assert asset_assessment.asset.name == "DFX parent"

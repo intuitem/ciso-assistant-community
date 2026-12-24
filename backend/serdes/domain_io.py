@@ -989,8 +989,13 @@ def process_model_relationships(
             _fields["perimeter"] = Perimeter.objects.filter(
                 id=link_dump_database_ids.get(_fields["perimeter"])
             ).first()
-            _fields["risk_matrix"] = RiskMatrix.objects.get(
-                urn=_fields.get("risk_matrix")
+            # A URN, or the dump id of a matrix that has none.
+            matrix_ref = _fields.get("risk_matrix")
+            matrix_id = link_dump_database_ids.get(matrix_ref)
+            _fields["risk_matrix"] = (
+                RiskMatrix.objects.get(id=matrix_id)
+                if matrix_id
+                else RiskMatrix.objects.get(urn=matrix_ref)
             )
 
         case "assetassessment":
