@@ -79,9 +79,12 @@ export class LoginPage extends BasePage {
 		}
 	}
 
-	async skipWelcome(url = /^.*\/analytics$/) {
+	async skipWelcome() {
 		// if welcome popup is visible, close it
-		await expect(this.page).toHaveURL(url);
+		await expect(this.page).toHaveURL(/^.*\/analytics$/);
+		// SideBar sets this cookie right after opening the popup, if it opens it at all.
+		// Not networkidle: closing the popup sends a PATCH whose unread response never ends.
+		await this.page.waitForFunction(() => document.cookie.includes('show_first_login_modal=false'));
 		const welcomePopup = this.page.getByTestId('modal-component');
 		if (await welcomePopup.isVisible()) {
 			await this.page.keyboard.press('Escape');

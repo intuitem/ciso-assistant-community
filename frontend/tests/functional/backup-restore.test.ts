@@ -1,12 +1,12 @@
 import { expect, test } from '../utils/test-utils.js';
+import { BACKEND_API_URL, getAuthToken } from '../utils/api.js';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
 
 const gunzipAsync = promisify(gunzip);
 
-test('Database export should generate valid backup file', async ({ logedPage, page }) => {
+test('Database export can be restored', async ({ logedPage, page }) => {
 	test.slow();
-	await page.waitForLoadState('networkidle');
 	const modalBackdrop = page.getByTestId('modal-backdrop');
 
 	await test.step('Dismiss any blocking modals', async () => {
@@ -29,6 +29,16 @@ test('Database export should generate valid backup file', async ({ logedPage, pa
 		await expect(page).toHaveURL('/backup-restore');
 		await expect(page.getByRole('button', { name: 'Export database' })).toBeVisible();
 	});
+
+	const authHeaders = async () => ({
+		Authorization: `Token ${await getAuthToken(page.context())}`
+	});
+	const created = await page.request.post(`${BACKEND_API_URL}/folders/`, {
+		headers: await authHeaders(),
+		data: { name: `Restore marker ${Date.now()}` }
+	});
+	expect(created.ok(), await created.text()).toBeTruthy();
+	const markerUrl = `${BACKEND_API_URL}/folders/${(await created.json()).id}/`;
 
 	await test.step('Initiate and verify database export', async () => {
 		const downloadPromise = page.waitForEvent('download');
@@ -75,6 +85,12 @@ test('Database export should generate valid backup file', async ({ logedPage, pa
 			await download.saveAs(`./${fileName}`);
 		});
 
+		// Only a successful restore brings the marker back: a failed one is rolled back without it
+		await test.step('Delete the marker after the export', async () => {
+			const deleted = await page.request.delete(markerUrl, { headers: await authHeaders() });
+			expect(deleted.status()).toBe(204);
+		});
+
 		await test.step('Check that export file can be imported back', async () => {
 			await page.locator('#file').click();
 			await page.locator('#file').setInputFiles(fileName);
@@ -86,5 +102,17 @@ test('Database export should generate valid backup file', async ({ logedPage, pa
 			// Sessions are not preserved after importing the backup
 			await expect(page).toHaveURL('/login?next=/backup-restore', { timeout: 200_000 });
 		});
+
+		await test.step(
+			'Check that the exported data is back',
+			async () => {
+				await logedPage.login();
+				await expect(page).toHaveURL('/backup-restore');
+				const restored = await page.request.get(markerUrl, { headers: await authHeaders() });
+				expect(restored.status()).toBe(200);
+				await page.request.delete(markerUrl, { headers: await authHeaders() });
+			},
+			{ timeout: 60_000 }
+		);
 	});
 });
