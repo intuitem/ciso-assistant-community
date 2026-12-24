@@ -139,6 +139,7 @@ from .tools.audit_prep_tools import (
     pair_evidence_request,
     record_rehearsal,
 )
+from .tools.document_tools import read_document
 from .tools.evidence_review_tools import (
     get_evidences_to_review,
     read_evidence,
@@ -205,6 +206,7 @@ READ_TOOLS = [
     get_auditor_preread,
     get_evidences_to_review,
     read_evidence,
+    read_document,
     find_requirements,
     get_requirement_mappings,
     count_objects,

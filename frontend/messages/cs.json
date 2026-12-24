@@ -530,7 +530,7 @@
 	"thisIsCisoAssistant": "Tohle je CISO Assistant.",
 	"yourStreamlined": "Vaše zefektivněné",
 	"oneStopShop": "jednotné řešení",
-	"forComplianceRiskManagement": "pro řízení souladu a rizik.",
+	"forCybersecurityProgramManagement": "pro řízení programu kybernetické bezpečnosti.",
 	"setPassword": "Nastavit heslo",
 	"logIntoYourAccount": "Přihlaste se ke svému účtu",
 	"youNeedToLogIn": "Pro přístup ke všem funkcím se musíte přihlásit",
@@ -1038,6 +1038,8 @@
 	"forceSSOLogin": "Vynutit přihlášení SSO",
 	"forceSSOLoginHelpText": "Vyžadovat SSO pro všechny uživatele a resetovat všechna uložená hesla. Uživatelé s povolenou možností 'Vyloučit z vynuceného SSO' si zachovají přístup pomocí hesla jako záložní možnost.",
 	"forceSSOLoginHelpText2": "Ujistěte se, že vaše SSO funguje nebo že máte záložní účet před povolením této možnosti.",
+	"ssoAutoLogin": "Automaticky přesměrovat na poskytovatele identity",
+	"ssoAutoLoginHelpText": "Když někdo otevře aplikaci bez přihlášení, bude přesměrován přímo k poskytovateli identity. Přihlašovací formulář zůstává dostupný na adrese /login.",
 	"enableSpInitiatedSlo": "Povolit jednotné odhlášení iniciované poskytovatelem služby",
 	"enableSpInitiatedSloHelpText": "Při odhlášení ukončit také relaci u poskytovatele identity.",
 	"mappingSuggested": "Navrhované mapování",
@@ -4607,7 +4609,6 @@
 	"activateAssignment": "Spustit",
 	"activateAll": "Spustit vše",
 	"submitForReview": "Odeslat k revizi",
-	"submitForReviewConfirm": "Opravdu chcete odeslat své odpovědi ke kontrole (revizi)? Nebudete je moci upravovat, dokud vám je revident nevrátí zpět.",
 	"closeAssignment": "Uzavřít",
 	"reopenAssignment": "Znovu otevřít",
 	"reopenAssignmentForEditing": "Znovu otevřít k úpravě",
@@ -5032,8 +5033,6 @@
 	"group": "Skupina",
 	"descriptionMarkdown": "Popis (Markdown)",
 	"groupTitle": "Název skupiny",
-	"newGroup": "Nová skupina",
-	"newItem": "Nová položka",
 	"moveItemUp": "Posunout položku nahoru",
 	"moveItemDown": "Posunout položku dolů",
 	"moveGroupUp": "Posunout skupinu nahoru",
@@ -5751,8 +5750,6 @@
 	"quickFormTileNoPublication": "Nakonfigurovat na této dlaždici – vyžaduje oprávnění pro danou oblast.",
 	"quickFormTileSource": "Zdroj formuláře",
 	"portalTileDomainHint": "Ponechte prázdné a osoba klikající na dlaždici si oblast vybere sama.",
-	"portalTileMissing": "Vyberte {field} – bez toho dlaždice selže, když na ni někdo klikne.",
-	"portalTileIncompleteCount": "Neúplné dlaždice: {count}. Každá dlaždice musí mít cíl, než lze tento portál uložit.",
 	"quickFormTileSelectForm": "Vyberte formulář…",
 	"quickFormTileInlineHint": "Klikající osoba musí mít oprávnění k vytváření v níže uvedené oblasti. Chcete-li formulář zpřístupnit lidem bez přístupu, využijte raději publikaci.",
 	"quickFormTilePublicationHint": "Oblast řízení, schvalovatelé a pravidla pro koncepty vycházejí z publikace.",
@@ -6059,6 +6056,20 @@
 	"hourly": "Hodinově",
 	"daily": "Denně",
 	"quarterly": "Čtvrtletně",
+	"semiannual": "Pololetně",
+	"controlPlanRolling": "Klouzavé",
+	"controlPlanThisYear": "Tento rok",
+	"controlPlanLastYear": "Minulý rok",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Aktuální období",
+	"controlPlanOutstanding": "K vyřízení",
+	"controlPlanNothingOutstanding": "Nic k vyřízení",
+	"controlPlanGroupBy": "Seskupit podle",
+	"controlPlanNoGrouping": "Bez seskupení",
+	"controlPlanColumns": "Sloupce",
+	"controlPlanResizeColumn": "Přetažením změňte šířku sloupce {column}, dvojklikem ji obnovte",
+	"controlPlanIncludeSubdomains": "Zahrnout subdomény",
 	"cascadeBlockedWarning": "Nelze vymazat: {count} objekt(ů) na toto stále odkazuje. Nejprve je odstraňte nebo znovu přiřaďte.",
 	"confirmRemoveSelected": "Jste si jisti, že chcete odstranit {count} vybraných položek?",
 	"confirmRemoveAssetAssessments": "Aktiva nebudou odstraněna, ale jejich hodnocení a eskalační prahy v této BIA analýze ano.",
@@ -6717,6 +6728,7 @@
 	"successProbability": "Pravděpodobnost úspěchu",
 	"technicalDifficulty": "Technická obtížnost",
 	"datasetNameInvalid": "Začněte písmenem nebo _ a nepoužívejte názvy previous, metrics, now a today",
+	"previewPeriod": "Období",
 	"dpias": "DPIA",
 	"dpiaScreeningStart": "Spustit předběžné posouzení DPIA",
 	"tier": "Úroveň",
@@ -6784,5 +6796,44 @@
 	"briefingDeltaSince": "{delta} od {date}",
 	"briefingNoChangeSince": "Beze změny od {date}",
 	"briefingOfAssessedRequirements": "z {total} posouzených požadavků",
-	"briefingPartialCount": "{count} částečně"
+	"briefingPartialCount": "{count} částečně",
+	"domainTreeListView": "Seznam",
+	"domainTreeTreeView": "Strom",
+	"domainTreeObjects": "Objekty",
+	"domainTreeObjectsBelow": "+{count} níže",
+	"domainTreeNoAccess": "K této doméně nemáte přístup. Je zobrazena kvůli umístění domén pod ní.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména níže",
+				"countPlural=few": "{count} domény níže",
+				"countPlural=other": "{count} domén níže"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} doména",
+				"countPlural=few": "{count} domény",
+				"countPlural=other": "{count} domén"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Odpovídá {count} z {total} domén",
+				"countPlural=few": "Odpovídají {count} z {total} domén",
+				"countPlural=other": "Odpovídá {count} z {total} domén"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Zahrnout subdomény"
 }

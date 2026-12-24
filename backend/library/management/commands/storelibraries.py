@@ -1,4 +1,3 @@
-import signal
 from pathlib import Path
 
 import structlog
@@ -9,8 +8,6 @@ from django.conf import settings
 from core.models import StoredLibrary, LoadedLibrary
 
 logger = structlog.getLogger(__name__)
-
-signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
 class Command(BaseCommand):

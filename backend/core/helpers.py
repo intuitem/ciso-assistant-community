@@ -2,6 +2,7 @@ import json
 from collections import defaultdict
 from collections.abc import MutableMapping
 from datetime import date, datetime, timedelta
+from io import BytesIO
 from typing import Optional
 from typing import Dict, List, Iterable
 from uuid import UUID
@@ -11,6 +12,9 @@ from django.core.exceptions import NON_FIELD_ERRORS as DJ_NON_FIELD_ERRORS
 from django.core.exceptions import ValidationError as DjValidationError
 from django.db.models import Case, Count, F, Q, When
 from django.shortcuts import get_object_or_404
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.properties import PageSetupProperties
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.views import api_settings
 from rest_framework.views import exception_handler as drf_exception_handler
@@ -25,9 +29,11 @@ from .models import *
 from .utils import (
     build_answers_dict,
     camel_case,
+    escape_excel_formula,
     is_field_visible_to,
     get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
+    sanitize_xlsx_value,
 )
 
 DRF_NON_FIELD_ERRORS = api_settings.NON_FIELD_ERRORS_KEY
@@ -681,6 +687,29 @@ _SOA_LABELS = {
         "active": "Active",
         "degraded": "Degraded",
         "deprecated": "Deprecated",
+        # PDF report and public extract
+        "title": "Statement of Applicability",
+        "extract": "Public extract",
+        "extract_intro": "Public extract of the Statement of Applicability (SoA). It lists the {total} controls of {standard}, whether each one applies, and why.",
+        "extract_note": "This extract does not replace the full Statement of Applicability.",
+        "organization": "Organization",
+        "standard": "Standard",
+        "scope": "Scope",
+        "version": "Version",
+        "certificate": "Certificate",
+        "contact": "Contact",
+        "date": "Date",
+        "audit": "Audit",
+        "perimeter": "Perimeter",
+        "groups": "Implementation groups",
+        "risk_assessments": "Risk assessments",
+        "all_applicable": "All {total} controls are applicable; none is excluded.",
+        "some_excluded": "{applicable} of {total} controls are applicable. Excluded: {excluded}.",
+        "missing": "Justification missing",
+        "theme": "Theme",
+        "control": "Control",
+        "summary": "Summary",
+        "about": "About",
     },
     "fr": {
         "ref_id": "Réf.",
@@ -699,6 +728,29 @@ _SOA_LABELS = {
         "active": "Actif",
         "degraded": "Dégradé",
         "deprecated": "Obsolète",
+        # PDF report and public extract
+        "title": "Déclaration d'applicabilité",
+        "extract": "Extrait public",
+        "extract_intro": "Extrait public de la déclaration d'applicabilité (SoA). Il liste les {total} mesures de {standard}, indique si chacune s'applique et pourquoi.",
+        "extract_note": "Cet extrait ne remplace pas la déclaration d'applicabilité complète.",
+        "organization": "Organisation",
+        "standard": "Référentiel",
+        "scope": "Périmètre",
+        "version": "Version",
+        "certificate": "Certificat",
+        "contact": "Contact",
+        "date": "Date",
+        "audit": "Audit",
+        "perimeter": "Périmètre",
+        "groups": "Groupes d'implémentation",
+        "risk_assessments": "Analyses de risques",
+        "all_applicable": "Les {total} mesures sont applicables ; aucune n'est exclue.",
+        "some_excluded": "{applicable} mesures applicables sur {total}. Exclues : {excluded}.",
+        "missing": "Justification manquante",
+        "theme": "Thème",
+        "control": "Mesure",
+        "summary": "Synthèse",
+        "about": "À propos",
     },
     "nl": {
         "ref_id": "Ref",
@@ -717,6 +769,29 @@ _SOA_LABELS = {
         "active": "Actief",
         "degraded": "Verminderd",
         "deprecated": "Verouderd",
+        # PDF report and public extract
+        "title": "Verklaring van toepasselijkheid",
+        "extract": "Openbaar uittreksel",
+        "extract_intro": "Openbaar uittreksel van de verklaring van toepasselijkheid (SoA). Het vermeldt de {total} beheersmaatregelen van {standard}, of elke maatregel van toepassing is en waarom.",
+        "extract_note": "Dit uittreksel vervangt de volledige verklaring van toepasselijkheid niet.",
+        "organization": "Organisatie",
+        "standard": "Norm",
+        "scope": "Toepassingsgebied",
+        "version": "Versie",
+        "certificate": "Certificaat",
+        "contact": "Contact",
+        "date": "Datum",
+        "audit": "Audit",
+        "perimeter": "Perimeter",
+        "groups": "Implementatiegroepen",
+        "risk_assessments": "Risicobeoordelingen",
+        "all_applicable": "Alle {total} beheersmaatregelen zijn van toepassing; er is geen enkele uitgesloten.",
+        "some_excluded": "{applicable} van de {total} beheersmaatregelen zijn van toepassing. Uitgesloten: {excluded}.",
+        "missing": "Rechtvaardiging ontbreekt",
+        "theme": "Thema",
+        "control": "Beheersmaatregel",
+        "summary": "Samenvatting",
+        "about": "Over",
     },
     "de": {
         "ref_id": "Referenz",
@@ -735,6 +810,29 @@ _SOA_LABELS = {
         "active": "Aktiv",
         "degraded": "Beeinträchtigt",
         "deprecated": "Veraltet",
+        # PDF report and public extract
+        "title": "Erklärung zur Anwendbarkeit",
+        "extract": "Öffentlicher Auszug",
+        "extract_intro": "Öffentlicher Auszug aus der Erklärung zur Anwendbarkeit (SoA). Er führt die {total} Maßnahmen von {standard} auf und gibt an, ob und warum sie anwendbar sind.",
+        "extract_note": "Dieser Auszug ersetzt nicht die vollständige Erklärung zur Anwendbarkeit.",
+        "organization": "Organisation",
+        "standard": "Norm",
+        "scope": "Geltungsbereich",
+        "version": "Version",
+        "certificate": "Zertifikat",
+        "contact": "Kontakt",
+        "date": "Datum",
+        "audit": "Audit",
+        "perimeter": "Perimeter",
+        "groups": "Umsetzungsgruppen",
+        "risk_assessments": "Risikobewertungen",
+        "all_applicable": "Alle {total} Maßnahmen sind anwendbar; keine ist ausgeschlossen.",
+        "some_excluded": "{applicable} von {total} Maßnahmen sind anwendbar. Ausgeschlossen: {excluded}.",
+        "missing": "Begründung fehlt",
+        "theme": "Thema",
+        "control": "Maßnahme",
+        "summary": "Zusammenfassung",
+        "about": "Über",
     },
     "hu": {
         "ref_id": "Hivatkozás",
@@ -753,6 +851,29 @@ _SOA_LABELS = {
         "active": "Aktív",
         "degraded": "Leromlott",
         "deprecated": "Elavult",
+        # PDF report and public extract
+        "title": "Alkalmazhatósági nyilatkozat",
+        "extract": "Nyilvános kivonat",
+        "extract_intro": "Az alkalmazhatósági nyilatkozat (SoA) nyilvános kivonata. Felsorolja a(z) {standard} {total} kontrollját, és megadja, hogy melyik alkalmazható és miért.",
+        "extract_note": "Ez a kivonat nem helyettesíti a teljes alkalmazhatósági nyilatkozatot.",
+        "organization": "Szervezet",
+        "standard": "Szabvány",
+        "scope": "Hatókör",
+        "version": "Verzió",
+        "certificate": "Tanúsítvány",
+        "contact": "Kapcsolat",
+        "date": "Dátum",
+        "audit": "Audit",
+        "perimeter": "Hatókör",
+        "groups": "Megvalósítási csoportok",
+        "risk_assessments": "Kockázatértékelések",
+        "all_applicable": "Mind a(z) {total} kontroll alkalmazható; egyik sincs kizárva.",
+        "some_excluded": "{total} kontrollból {applicable} alkalmazható. Kizárva: {excluded}.",
+        "missing": "Hiányzó indoklás",
+        "theme": "Téma",
+        "control": "Kontroll",
+        "summary": "Összefoglaló",
+        "about": "Névjegy",
     },
 }
 
@@ -778,6 +899,30 @@ def _soa_control(control: dict, labels: dict) -> str:
     return f"{title} ({status})" if status else title
 
 
+def _soa_applicable(node: dict) -> bool:
+    return not (node.get("result") == "not_applicable" or node.get("selected") is False)
+
+
+def _soa_nodes(tree: dict, section: dict | None = None):
+    """Each assessable requirement in tree order, with its closest section node."""
+    for node in tree.values():
+        assessable = node.get("assessable")
+        if assessable and node.get("ra_id"):
+            yield section, node
+        yield from _soa_nodes(node.get("children", {}), section if assessable else node)
+
+
+def drop_soa_descriptions(tree: dict, additional_controls: list[dict]) -> None:
+    """Blank the descriptions for a slim export, except where one stands in for a name."""
+    items = [node for _section, node in _soa_nodes(tree)]
+    items += [
+        c["reference_control"] for c in additional_controls if c["reference_control"]
+    ]
+    for item in items:
+        if item.get("name"):
+            item["description"] = ""
+
+
 def soa_rows(tree: dict, lang: str = "en", include_controls: bool = True) -> list[dict]:
     """Flatten an `enrich_tree_for_soa` tree into one row per assessable requirement,
     in tree order, with the columns of the SoA page (SoaTreeSection.svelte) and headers
@@ -785,28 +930,18 @@ def soa_rows(tree: dict, lang: str = "en", include_controls: bool = True) -> lis
     Values are raw: escape them with `escape_excel_formula` for spreadsheet formats."""
     labels = soa_labels(lang)
     rows = []
-
-    def walk(node):
-        if node.get("assessable") and node.get("ra_id"):
-            applicable = not (
-                node.get("result") == "not_applicable" or node.get("selected") is False
+    for _section, node in _soa_nodes(tree):
+        row = {
+            labels["ref_id"]: node.get("ref_id") or "",
+            labels["name"]: _soa_title(node),
+            labels["applicable"]: labels[_soa_applicable(node)],
+            labels["justification"]: node.get("observation") or "",
+        }
+        if include_controls:
+            row[labels["controls"]] = "\n".join(
+                _soa_control(c, labels) for c in node.get("applied_controls") or []
             )
-            row = {
-                labels["ref_id"]: node.get("ref_id") or "",
-                labels["name"]: _soa_title(node),
-                labels["applicable"]: labels[applicable],
-                labels["justification"]: node.get("observation") or "",
-            }
-            if include_controls:
-                row[labels["controls"]] = "\n".join(
-                    _soa_control(c, labels) for c in node.get("applied_controls") or []
-                )
-            rows.append(row)
-        for child in node.get("children", {}).values():
-            walk(child)
-
-    for node in tree.values():
-        walk(node)
+        rows.append(row)
     return rows
 
 
@@ -823,6 +958,157 @@ def soa_additional_rows(controls: list[dict], lang: str = "en") -> list[dict]:
         }
         for c in controls
     ]
+
+
+def soa_document(
+    tree: dict,
+    standard: str,
+    lang: str = "en",
+    *,
+    extract: bool = False,
+    include_controls: bool = True,
+    details: dict[str, str] | None = None,
+    additional_controls: list[dict] | None = None,
+) -> dict:
+    """Content of the SoA document: the payload of `typst/soa.typ` and of `soa_extract_xlsx`.
+
+    `extract` is the copy meant to be published: it never carries applied controls,
+    additional controls or requirement descriptions, except as the title of a node
+    that has no name (framework text, without it the row would be blank). `details` holds the header lines,
+    keyed by label; empty ones are skipped."""
+    labels = soa_labels(lang)
+    if extract:
+        include_controls = False
+    if not include_controls:
+        additional_controls = None
+
+    def controls(items):
+        return [
+            {
+                "name": " ".join(filter(None, [c.get("ref_id"), c["name"]])),
+                "status": labels.get(c.get("status"), ""),
+            }
+            for c in items
+        ]
+
+    sections = []
+    previous = ()
+    for section, node in _soa_nodes(tree):
+        if section is not previous:
+            previous = section
+            sections.append(
+                {
+                    "title": (section and _soa_heading(section, extract)) or "",
+                    "rows": [],
+                }
+            )
+        name, description = node.get("name") or "", node.get("description") or ""
+        sections[-1]["rows"].append(
+            {
+                "ref_id": node.get("ref_id") or "",
+                "name": name or description,
+                "description": description if name and not extract else "",
+                "applicable": _soa_applicable(node),
+                "justification": node.get("observation") or "",
+                "controls": controls(node.get("applied_controls") or [])
+                if include_controls
+                else [],
+            }
+        )
+
+    rows = [row for section in sections for row in section["rows"]]
+    applicable = sum(row["applicable"] for row in rows)
+    counts = {
+        "total": len(rows),
+        "applicable": applicable,
+        "excluded": len(rows) - applicable,
+    }
+    summary = "all_applicable" if applicable == len(rows) else "some_excluded"
+    return {
+        "lang": (lang or "en").split("-")[0],
+        "labels": {k: v for k, v in labels.items() if isinstance(k, str)},
+        "yes": labels[True],
+        "no": labels[False],
+        "extract": extract,
+        "include_controls": include_controls,
+        "intro": labels["extract_intro"].format(standard=standard, **counts)
+        if extract
+        else "",
+        "details": [[labels[k], v] for k, v in (details or {}).items() if v],
+        "summary": labels[summary].format(**counts) if rows else "",
+        "sections": sections,
+        "additional": [
+            {
+                "ref_id": (c["reference_control"] or {}).get("ref_id") or "",
+                "name": (c["reference_control"] or {}).get("name") or "",
+                "description": (c["reference_control"] or {}).get("description") or "",
+                "justification": c["observation"],
+                "coverage": len(c["risk_scenarios"]),
+                "controls": controls([c]),
+            }
+            for c in additional_controls or []
+        ],
+    }
+
+
+def _soa_heading(section: dict, extract: bool) -> str:
+    title = section.get("name") or section.get("description") or ""
+    return title if extract else " ".join(filter(None, [section.get("ref_id"), title]))
+
+
+def soa_extract_xlsx(document: dict) -> bytes:
+    """The public extract of `soa_document` as a formatted workbook."""
+    labels = document["labels"]
+    workbook = Workbook()
+
+    def write(sheet, row):
+        # user-editable text: a leading = + - @ must not become a formula
+        sheet.append([sanitize_xlsx_value(escape_excel_formula(v)) for v in row])
+        for cell in sheet[sheet.max_row]:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+    sheet = workbook.active
+    sheet.title = "SoA"
+    keys = ["ref_id", "theme", "control", "applicable", "justification"]
+    write(sheet, [labels[k] for k in keys])
+    for cell in sheet[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="0A1245")
+    for section in document["sections"]:
+        for row in section["rows"]:
+            answer = document["yes" if row["applicable"] else "no"]
+            write(
+                sheet,
+                [
+                    row["ref_id"],
+                    section["title"],
+                    row["name"],
+                    answer,
+                    row["justification"],
+                ],
+            )
+    for column, width in zip("ABCDE", (12, 26, 60, 16, 60)):
+        sheet.column_dimensions[column].width = width
+    sheet.freeze_panes = "A2"
+    sheet.print_title_rows = "1:1"
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.fitToHeight = 0
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+
+    about = workbook.create_sheet(labels["about"])
+    write(about, [labels["title"], labels["extract"]])
+    for row in document["details"]:
+        write(about, row)
+    write(about, [labels["summary"], document["summary"]])
+    write(about, ["", labels["extract_note"]])
+    for cell in about["A"]:
+        cell.font = Font(bold=True)
+    about.column_dimensions["A"].width = 24
+    about.column_dimensions["B"].width = 100
+
+    buffer = BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
 
 
 def soa_markdown(
@@ -2611,6 +2897,8 @@ def qualifications_count_per_name(user: User, folder_id=None) -> Dict[str, List]
 
 # Curated, not every folder-FK model: there are 151 of those, ~150 queries. Deletion
 # emptiness is checked exhaustively instead (FolderViewSet._folder_emptiness_blocker).
+# No proxy model: Policy rows are AppliedControl rows and would be counted twice.
+# Their own view permission is taken into account through FOLDER_CONTENT_PROXIES.
 FOLDER_CONTENT_MODELS = (
     "core.Perimeter",
     "core.Asset",
@@ -2619,16 +2907,18 @@ FOLDER_CONTENT_MODELS = (
     "core.RiskAssessment",
     "core.FindingsAssessment",
     "core.Evidence",
-    "core.Policy",
     "core.RiskScenario",
     "tprm.Entity",
 )
+# Proxies with a view permission of their own: it is enough to see, and count, their rows.
+FOLDER_CONTENT_PROXIES = {"core.AppliedControl": ("core.Policy",)}
 
 
-def folder_direct_content_counts() -> dict:
-    """{folder_id: curated content objects directly in it}. Callers roll subtrees up."""
+def folder_direct_content_counts(user) -> dict:
+    """{folder_id: curated content objects directly in it that `user` may view}.
+    Callers roll subtrees up."""
     from django.apps import apps
-    from django.db.models import Count
+    from django.db.models import Count, Q
 
     totals: dict = {}
     for label in FOLDER_CONTENT_MODELS:
@@ -2636,7 +2926,13 @@ def folder_direct_content_counts() -> dict:
             model = apps.get_model(label)
         except LookupError:
             continue
-        for row in model.objects.values("folder").annotate(n=Count("id")):
+        # Counted as the lists show them: a total must not reveal hidden objects.
+        viewable = Q(id__in=RoleAssignment.get_viewable_object_ids(user, model))
+        for proxy_label in FOLDER_CONTENT_PROXIES.get(label, ()):
+            proxy = apps.get_model(proxy_label)
+            viewable |= Q(id__in=RoleAssignment.get_viewable_object_ids(user, proxy))
+        rows = model.objects.filter(viewable)
+        for row in rows.values("folder").annotate(n=Count("id")):
             if row["folder"] is not None:
                 totals[row["folder"]] = totals.get(row["folder"], 0) + row["n"]
     return totals

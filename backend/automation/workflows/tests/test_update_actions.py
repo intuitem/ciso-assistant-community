@@ -640,9 +640,7 @@ class TestRelationWrites:
             {
                 "model": "entity",
                 "id": str(entity.id),
-                "m2m": {
-                    "relationship": {"op": "add", "values": str(relationship.id)}
-                },
+                "m2m": {"relationship": {"op": "add", "values": str(relationship.id)}},
             },
         )
         instance = start_instance(version)
@@ -672,6 +670,85 @@ class TestRelationWrites:
         assert instance.status == WorkflowInstance.Status.COMPLETED
         assert list(assessment.solutions.all()) == [solution]
         assert list(assessment.reviewers.all()) == [reviewer]
+
+    @pytest.mark.parametrize(
+        "field_path, is_visible",
+        [
+            (Terminology.FieldPath.ENTITY_SCORE_PROVIDER, True),
+            (Terminology.FieldPath.ENTITY_RELATIONSHIP, False),
+        ],
+    )
+    def test_relationship_only_takes_what_the_field_accepts(
+        self, field_path, is_visible
+    ):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        term = Terminology.objects.create(
+            name="Not offered",
+            folder=domain,
+            field_path=field_path,
+            is_visible=is_visible,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {"relationship": {"op": "add", "values": str(term.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert entity.relationship.count() == 0
+
+    def test_a_hidden_relationship_can_be_removed(self):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        term = Terminology.objects.create(
+            name="Retired",
+            folder=domain,
+            field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+            is_visible=False,
+        )
+        entity.relationship.add(term)
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {"relationship": {"op": "remove", "values": str(term.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.COMPLETED
+        assert entity.relationship.count() == 0
+
+    @pytest.mark.parametrize("operation", ["add", "remove", "set"])
+    def test_a_solution_is_scoped_by_its_provider(self, operation):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        own = Solution.objects.create(name="Own", provider_entity=entity)
+        foreign = Solution.objects.create(
+            name="Foreign",
+            provider_entity=Entity.objects.create(
+                name="Other", folder=make_domain("Elsewhere")
+            ),
+        )
+        # `set` names an allowed solution but would detach the foreign one.
+        linked = [] if operation == "add" else [foreign]
+        assessment.solutions.set(linked)
+        target = own if operation == "set" else foreign
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "m2m": {"solutions": {"op": operation, "values": str(target.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert list(assessment.solutions.all()) == linked
 
 
 @pytest.mark.django_db

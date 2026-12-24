@@ -154,6 +154,49 @@ class TestContainerGrouping:
         )
         assert doc.revisions.first().content == "# Hello from template"
 
+    def test_template_picker_falls_back_to_english_per_template(self):
+        from doc_management.models import DocumentTemplate
+        from doc_management.views import ManagedDocumentViewSet
+        from rest_framework.test import APIRequestFactory, force_authenticate
+
+        for ref_id, locale, document_type in [
+            ("tr", "en", "charter"),
+            ("tr", "es", "charter"),
+            ("only_en", "en", "charter"),
+            ("only_es", "es", "charter"),
+            # Creation would resolve this one to the Spanish policy.
+            ("mixed", "en", "charter"),
+            ("mixed", "es", "policy"),
+        ]:
+            DocumentTemplate.objects.create(
+                ref_id=ref_id,
+                locale=locale,
+                name=f"{ref_id} {locale}",
+                content="x",
+                document_type=document_type,
+                builtin=True,
+                folder=Folder.get_root_folder(),
+            )
+        user = User.objects.create_user("picker@example.com")
+        # The document's locale must win over the user's saved language.
+        user.preferences = {"lang": "es"}
+        user.save()
+
+        def listed(lang):
+            request = APIRequestFactory().get(
+                "/", {"lang": lang, "document_type": "charter"}
+            )
+            force_authenticate(request, user)
+            view = ManagedDocumentViewSet.as_view(
+                {"get": "templates"}, permission_classes=[]
+            )
+            return {(t["id"], t["lang"]) for t in view(request).data}
+
+        assert listed("es") == {("tr", "es"), ("only_en", "en"), ("only_es", "es")}
+        english = {("tr", "en"), ("only_en", "en"), ("mixed", "en")}
+        assert listed("en") == english
+        assert listed("de") == english
+
     def test_references_computed_from_content_links(self):
         from doc_management.models import DocumentReference
 

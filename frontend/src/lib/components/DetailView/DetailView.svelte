@@ -44,6 +44,7 @@
 		type ModalStore
 	} from '#lib/components/Modals/stores.js';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { domainIncludeSubdomains } from '#lib/utils/stores.js';
 
 	const modalStore: ModalStore = getModalStore();
 	const toastStore = getToastStore();
@@ -59,6 +60,22 @@
 			.catch(() => false);
 		if (!ok) {
 			// The page data did not change, so the box would keep showing the refused value.
+			box.checked = !box.checked;
+			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
+			return;
+		}
+		await refreshAll();
+	}
+
+	async function setEnabled(box: HTMLInputElement) {
+		const ok = await fetch(`/quick-forms/${data.data?.id}/enabled`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ enabled: box.checked })
+		})
+			.then((res) => res.ok)
+			.catch(() => false);
+		if (!ok) {
 			box.checked = !box.checked;
 			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
 			return;
@@ -404,7 +421,15 @@
 			component: modalComponent,
 			// Data
 			title: m.confirmModalTitle(),
-			body: m.sureToSendQuestionnaire({ questionnaire: name })
+			body: [
+				m.sureToSendQuestionnaire({ questionnaire: name }),
+				data.data.questionnaire_sent_at &&
+					m.questionnaireLastSent({
+						date: formatDateOrDateTime(data.data.questionnaire_sent_at, getLocale()) ?? ''
+					})
+			]
+				.filter(Boolean)
+				.join(' ')
 		};
 		modalStore.trigger(modal);
 	}
@@ -501,6 +526,96 @@
 			visitedTabs = new Set(firstTab ? [firstTab] : []);
 		}
 	});
+
+	// A domain page can also list what lives in its sub-domains. The choice is a
+	// browser preference, so it is only known once mounted.
+	let subdomainsPreferenceReady = $state(false);
+	onMount(() => {
+		subdomainsPreferenceReady = true;
+	});
+	const isDomainPage = $derived(data.urlModel === 'folders');
+	// What was counted below a domain, kept with that domain's id: this component is
+	// reused from one domain page to the next, where the previous counts must not show.
+	let subtreeCounts = $state<{
+		id: string;
+		/** Sub-domains at any depth. */
+		folders?: number;
+		/** Objects per tab, by url model; the page load only counts direct objects. */
+		tabs: Record<string, number | undefined>;
+	} | null>(null);
+	const countsOfThisDomain = $derived(subtreeCounts?.id === data.data.id ? subtreeCounts : null);
+	// Without any sub-domain, there is nothing to include.
+	const hasSubdomains = $derived(isDomainPage && (countsOfThisDomain?.folders ?? 0) > 0);
+	const includeSubdomains = $derived(
+		hasSubdomains && subdomainsPreferenceReady && $domainIncludeSubdomains
+	);
+
+	function reverseField(urlmodel: string): ReverseForeignKeyField | undefined {
+		return data.model.reverseForeignKeyFields?.find(
+			(item: ReverseForeignKeyField) => item.urlModel === urlmodel
+		);
+	}
+	/** A tab with its own endpoint (the users of a domain) is not a list of the domain's objects. */
+	const listsDomainObjects = (field?: ReverseForeignKeyField) => !!field && !field.endpointUrl;
+
+	/** What lives in a domain or anywhere below it. The list's own domain filter still
+	 *  narrows inside it, which a second `folder` value would not. */
+	const subtreeEndpoint = (urlmodel: string, id: string) => `/${urlmodel}?folder_subtree=${id}`;
+
+	async function countInSubtree(urlmodel: string, id: string) {
+		const res = await fetch(`${subtreeEndpoint(urlmodel, id)}&limit=1`).catch(() => null);
+		if (!res?.ok) return undefined;
+		const body = await res.json().catch(() => null);
+		return typeof body?.count === 'number' ? (body.count as number) : undefined;
+	}
+
+	let latestSubtreeCount = 0;
+	$effect(() => {
+		if (!isDomainPage || !subdomainsPreferenceReady) return;
+		const id: string = data.data.id;
+		// `relatedModels` follows the page data, so a create or a delete recounts.
+		const tabs = relatedModels
+			.map(([urlmodel]) => urlmodel)
+			.filter((urlmodel) => listsDomainObjects(reverseField(urlmodel)) && urlmodel !== 'folders');
+		const wanted = $domainIncludeSubdomains;
+		const countsFolders = Boolean(reverseField('folders'));
+		const request = ++latestSubtreeCount;
+		void (async () => {
+			const folders = countsFolders ? await countInSubtree('folders', id) : 0;
+			if (request !== latestSubtreeCount) return;
+			// Tab counts of this same domain stay until the new ones arrive.
+			subtreeCounts = { id, folders, tabs: subtreeCounts?.id === id ? subtreeCounts.tabs : {} };
+			if (!wanted || !folders) return;
+			const counts = await Promise.all(
+				tabs.map(async (urlmodel) => [urlmodel, await countInSubtree(urlmodel, id)] as const)
+			);
+			if (request !== latestSubtreeCount) return;
+			subtreeCounts = { id, folders, tabs: { ...Object.fromEntries(counts), folders } };
+		})();
+	});
+
+	function tabCount(urlmodel: string, model: any): number | undefined {
+		return includeSubdomains && listsDomainObjects(reverseField(urlmodel))
+			? countsOfThisDomain?.tabs[urlmodel]
+			: model.count;
+	}
+
+	/** Rows from several domains must say where they live: put back the column a tab
+	 *  drops because all its rows share the same parent. */
+	function withParentColumn(urlmodel: string, table: any, field: ReverseForeignKeyField) {
+		const listFields = getListViewFields({
+			key: urlmodel,
+			featureFlags: page.data?.featureflags
+		});
+		if (!listFields.body.includes(field.field) || field.field in table.head) return table;
+		const head: Record<string, string> = {};
+		listFields.body.forEach((key: string, index: number) => {
+			if (key === field.field) head[key] = listFields.head[index];
+			else if (key in table.head) head[key] = table.head[key];
+		});
+		// Columns outside the list view (optional, custom) keep their place after it.
+		return { ...table, head: { ...head, ...table.head } };
+	}
 
 	function truncateString(str: string, maxLength: number = 50): string {
 		return str.length > maxLength ? str.slice(0, maxLength) + '...' : str;
@@ -1051,6 +1166,18 @@
 						onchange={(e) => setAlwaysReview(e.currentTarget)}
 					/>{m.alwaysReview()}
 				</label>
+				<label
+					class="flex h-fit items-center gap-2 text-sm"
+					title={m.enabled()}
+					data-testid="quick-form-enabled"
+				>
+					<input
+						type="checkbox"
+						class="checkbox"
+						checked={data.data?.enabled}
+						onchange={(e) => setEnabled(e.currentTarget)}
+					/>{m.enabled()}
+				</label>
 			{/if}
 			{#if data.urlModel === 'quick-forms'}
 				<!-- Answering a form is the only way to see what its conditions and outcomes
@@ -1084,28 +1211,42 @@
 
 {#if relatedModels.length > 0 && displayModelTable}
 	<div class="card shadow-lg mt-8 bg-surface-50-950 px-2 py-6">
+		{#if hasSubdomains}
+			<div class="flex justify-end px-2 pb-4">
+				<label class="flex items-center gap-2 text-sm cursor-pointer">
+					<input
+						type="checkbox"
+						class="checkbox"
+						bind:checked={$domainIncludeSubdomains}
+						data-testid="domain-include-subdomains"
+					/>
+					{m.domainDetailIncludeSubdomains()}
+				</label>
+			</div>
+		{/if}
 		<Tabs
 			value={group}
 			onValueChange={(e) => (group = e.value)}
 			orientation="vertical"
-			class="w-full"
+			class="w-full max-lg:flex-col"
 		>
-			<Tabs.List class="shrink-0 gap-3">
+			<Tabs.List class="shrink-0 gap-3 max-lg:flex-row max-lg:overflow-x-auto">
 				{#each relatedModels as [urlmodel, model]}
 					<Tabs.Trigger
 						value={urlmodel}
-						class="justify-between w-full rounded-md px-3 py-2 transition-colors
+						class="justify-between w-full max-lg:w-auto max-lg:shrink-0 rounded-md px-3 py-2 transition-colors
 			       aria-[selected=true]:!bg-surface-200-800
 			       "
 						data-testid="tabs-control"
 					>
+						{@const count = tabCount(urlmodel, model)}
 						{safeTranslate(model.info.localNamePlural)}
-						{#if model.count !== undefined && model.count > 0}
+						{#if count !== undefined && count > 0}
 							<span
 								class="ml-2 rounded-full px-2 py-0.5 text-xs
 						   preset-tonal-secondary text-surface-700-300"
 							>
-								{model.count}
+								{count}
 							</span>
 						{/if}
 					</Tabs.Trigger>
@@ -1114,7 +1255,9 @@
 			{#each relatedModels as [urlmodel, model]}
 				<Tabs.Content value={urlmodel} class="flex-1 min-w-0">
 					{#if visitedTabs.has(urlmodel)}
-						{#key `${data?.data?.id}:${urlmodel}`}
+						{@const acrossSubdomains =
+							includeSubdomains && listsDomainObjects(reverseField(urlmodel))}
+						{#key `${data?.data?.id}:${urlmodel}:${acrossSubdomains}`}
 							{@const field = data.model.reverseForeignKeyFields.find(
 								(item) => item.urlModel === urlmodel
 							)}
@@ -1123,17 +1266,21 @@
 								getListViewFields({
 									key: urlmodel,
 									featureFlags: page.data?.featureflags
-								}).body.filter((v) => v !== field.field)}
+								}).body.filter((v) => acrossSubdomains || v !== field.field)}
 							{#if model.table}
 								<ModelTable
-									baseEndpoint={getReverseForeignKeyEndpoint({
-										parentModel: data.model,
-										targetUrlModel: urlmodel,
-										field: field.field,
-										id: data.data.id,
-										endpointUrl: field.endpointUrl
-									})}
-									source={model.table}
+									baseEndpoint={acrossSubdomains
+										? subtreeEndpoint(urlmodel, data.data.id)
+										: getReverseForeignKeyEndpoint({
+												parentModel: data.model,
+												targetUrlModel: urlmodel,
+												field: field.field,
+												id: data.data.id,
+												endpointUrl: field.endpointUrl
+											})}
+									source={acrossSubdomains
+										? withParentColumn(urlmodel, model.table, field)
+										: model.table}
 									disableCreate={disableCreate || model.disableCreate}
 									disableEdit={disableEdit || model.disableEdit || Boolean(data.data.is_locked)}
 									disableDelete={disableDelete ||
@@ -1142,7 +1289,7 @@
 									deleteForm={model.deleteForm}
 									URLModel={urlmodel}
 									expectedCount={getExpectedCount(urlmodel, field)}
-									columnStateKey={`${data.urlModel}:${urlmodel}`}
+									columnStateKey={`${data.urlModel}:${urlmodel}${acrossSubdomains ? ':subdomains' : ''}`}
 									fields={fieldsToUse}
 									defaultFilters={field.defaultFilters || {}}
 									extraBatchActions={tableBatchActions(field)}

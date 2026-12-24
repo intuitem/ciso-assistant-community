@@ -59,6 +59,34 @@ def resolve_client_ip(request: Optional[HttpRequest]) -> Optional[str]:
     return str(x_forwarded_ip)
 
 
+# The OAuth/SSO sign-in runs in a popup; every navigation in it (the consent page
+# and the SSO redirect hops to and from the IdP) must drop COOP same-origin, or the
+# browser severs window.opener and the client never gets the result.
+_SIGN_IN_PATH_PREFIXES = (
+    "/api/identity/o/",
+    "/api/iam/sso/",
+    "/api/accounts/oidc/",
+    "/api/accounts/saml/",
+)
+
+
+class OAuthPopupCOOPMiddleware:
+    """Relax COOP to unsafe-none on the OAuth/SSO sign-in pages and their redirects:
+    Django's default same-origin severs the auth popup's window.opener, so M365
+    Copilot can't return its result."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if request.path.startswith(_SIGN_IN_PATH_PREFIXES) and response.get(
+            "Content-Type", ""
+        ).startswith("text/html"):
+            response["Cross-Origin-Opener-Policy"] = "unsafe-none"
+        return response
+
+
 # Fix the actor resolution with the custom middleware
 # Based on https://stackoverflow.com/questions/40740061/auditlog-with-django-and-drf
 #

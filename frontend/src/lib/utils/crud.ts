@@ -3,6 +3,8 @@
 import EvidenceFileName from '#lib/components/ModelTable/field/EvidenceFileName.svelte';
 import NotificationTitle from '#lib/components/ModelTable/field/NotificationTitle.svelte';
 import CommitmentTarget from '#lib/components/ModelTable/field/CommitmentTarget.svelte';
+import CollectionStanding from '#lib/components/ModelTable/field/CollectionStanding.svelte';
+import CollectionSummary from '#lib/components/ModelTable/field/CollectionSummary.svelte';
 import ScheduleDisplay from '#lib/components/ModelTable/field/ScheduleDisplay.svelte';
 import LanguageDisplay from '#lib/components/ModelTable/field/LanguageDisplay.svelte';
 import FrameworkName from '#lib/components/ModelTable/field/FrameworkName.svelte';
@@ -320,6 +322,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'default_role', urlModel: 'roles' }
 		],
 		reverseForeignKeyFields: [
+			// The domains directly below. No create button: the domain form has no parent field.
+			{ field: 'parent_folder', urlModel: 'folders', disableCreate: true },
 			{ field: 'folder', urlModel: 'perimeters' },
 			{ field: 'folder', urlModel: 'compliance-assessments' },
 			{ field: 'folder', urlModel: 'risk-assessments' },
@@ -1302,9 +1306,11 @@ export const URL_MODEL_MAP: ModelMap = {
 		selectFields: [{ field: 'language' }],
 		foreignKeyFields: [
 			{ field: 'user_groups', urlModel: 'user-groups' },
+			{ field: 'team_user_groups', urlModel: 'user-groups' },
 			{ field: 'idp_groups', urlModel: 'idp-groups' },
 			{ field: 'folder', urlModel: 'folders' }
 		],
+		unsortableColumns: ['team_user_groups'],
 		filters: []
 	},
 	teams: {
@@ -1317,7 +1323,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'leader', urlModel: 'users' },
 			{ field: 'deputies', urlModel: 'users' },
-			{ field: 'members', urlModel: 'users' }
+			{ field: 'members', urlModel: 'users' },
+			{ field: 'user_groups', urlModel: 'user-groups' }
 		]
 	},
 	'user-groups': {
@@ -1348,6 +1355,24 @@ export const URL_MODEL_MAP: ModelMap = {
 						label: 'removeFromGroup',
 						icon: 'fa-solid fa-user-minus',
 						successMessage: 'membersRemoved'
+					}
+				]
+			},
+			{
+				field: 'user_groups',
+				urlModel: 'teams',
+				disableCreate: true,
+				disableDelete: true,
+				// As for members: take the group off the selected teams, through the
+				// same change_usergroup-gated endpoint of the group.
+				tableBatchActions: [
+					{
+						type: 'parent_action',
+						action: 'remove-members',
+						payloadField: 'teams',
+						label: 'removeFromGroup',
+						icon: 'fa-solid fa-users-slash',
+						successMessage: 'teamsRemoved'
 					}
 				]
 			}
@@ -1452,7 +1477,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'library' },
 			{ field: 'pages_count' },
 			{ field: 'responses_count' },
-			{ field: 'always_review' }
+			{ field: 'always_review' },
+			{ field: 'enabled' }
 		],
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
@@ -1879,6 +1905,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'entity', urlModel: 'representatives' },
 			{ field: 'provider_entity', urlModel: 'solutions' },
 			{ field: 'provider_entity', urlModel: 'contracts' },
+			{ field: 'entities', urlModel: 'incidents', disableDelete: true },
 			{ field: 'entity', urlModel: 'entity-scores' },
 			{
 				field: 'entity',
@@ -4442,6 +4469,12 @@ const FIELD_COMPONENT_MAP = {
 	},
 	commitments: {
 		target: CommitmentTarget
+	},
+	'metric-definitions': {
+		collection: CollectionSummary
+	},
+	'metric-instances': {
+		collection: CollectionStanding
 	},
 	'task-templates': {
 		schedule: ScheduleDisplay

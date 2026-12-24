@@ -707,6 +707,8 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
 
     model = ManagedDocument
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
+    # a document without its own name is displayed under its container's
+    search_fields = ["name", "description", "container__name"]
     filterset_fields = [
         "container",
         "folder",
@@ -718,8 +720,8 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
 
     @action(detail=False, methods=["get"])
     def templates(self, request):
-        """List available document templates (DB-backed) for a language, falling
-        back to English when the requested language has none."""
+        """List available document templates (DB-backed) for a language, plus the
+        English ones that have no variant in that language."""
         lang = request.query_params.get("lang") or _get_user_lang(request)
         document_type = request.query_params.get("document_type")
 
@@ -733,18 +735,17 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
         )
 
         def for_locale(locale):
-            qs = DocumentTemplate.objects.filter(locale=locale).filter(
+            return DocumentTemplate.objects.filter(locale=locale).filter(
                 models.Q(id__in=accessible_ids) | models.Q(builtin=True)
             )
-            if document_type:
-                qs = qs.filter(document_type=document_type)
-            return qs
 
-        # Fall back to English per (locale, type), not all-or-nothing: an English
-        # template of the requested type shows even when the locale has other types.
+        # Same per-template English fallback as document creation, which ignores
+        # the type: filter on it last.
         qs = for_locale(lang)
-        if not qs.exists() and lang != "en":
-            qs = for_locale("en")
+        if lang != "en":
+            qs = qs | for_locale("en").exclude(ref_id__in=qs.values("ref_id"))
+        if document_type:
+            qs = qs.filter(document_type=document_type)
         templates = [
             {
                 "id": t.ref_id,
@@ -1462,8 +1463,9 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
     def status(self, request):
         return Response(dict(DocumentRevision.Status.choices))
 
-    def _render_pdf_bytes(self, revision, user):
-        """Render a revision to PDF bytes (shared by export and snapshot)."""
+    def _render_pdf_bytes(self, revision, user, with_names=True):
+        """Render a revision to PDF bytes (shared by export, snapshot and trust centers,
+        which leave out the author's and reviewer's names)."""
         import markdown as md_lib
         from django.utils.safestring import mark_safe
 
@@ -1476,10 +1478,11 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
 
         content_html = mark_safe(self._inline_images(content_html, accessible_ids))
 
-        author_name = str(revision.author) if revision.author else ""
+        author_name = str(revision.author) if with_names and revision.author else ""
         reviewer_name = (
             str(revision.reviewer)
-            if revision.reviewer
+            if with_names
+            and revision.reviewer
             and revision.status in DocumentRevision.APPROVED_STATUSES
             else ""
         )

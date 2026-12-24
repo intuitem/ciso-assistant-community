@@ -105,10 +105,21 @@ Parameters:
 
 * Metric definition (it will inherit its settings)
 * Domain: the scope of this metric
-* Status: lifecycle of the metric. The stale is specially interesting as the application will auto-toggle it according to the data freshness
-* Collection frequency: expected collection frequency, on which we add a grace period before toggling the metric to stale status
+* Status: lifecycle of the metric. The application toggles **Stale** by itself: the value shown is from an earlier period than the last one due
+* Collection frequency: how often a value is expected, one per calendar period: day, week, month, quarter or year
+* Grace (days): how long after a period ends its value may still be recorded in time. When the grace ends without it, the metric turns stale. By default 1 day for a daily metric, 2 for a weekly one, 5 for a monthly one, 15 for a quarterly one and 31 for a yearly one. A metric collected hourly or every 15 minutes has no grace: it turns stale 2 hours or 15 minutes after its last value
 * Target value: expected target of this metric for this specific domain. This is handy as you can have different targets of the same metric definition according to the domain.
 * Assigned to: actor responsible for the metric instance and its updates.
+
+### Tracking a metric across domains
+
+The **Tracking** tab of a metric definition shows who recorded what: one row per domain, one column per period. Open it from the definition, from the **Tracking** column of the metric lists, from **Track across domains** on a metric, or from the table icon of a dashboard widget.
+
+* **Late** says a period's value was not recorded before its grace ended. A value entered afterwards stays marked as recorded late. It is not the same as **Stale**, which describes the metric: a period left empty stays late even once a newer value is recorded, and the metric is no longer stale. Late is worked out from the metric's current frequency and grace, so changing them also changes how past periods read. The metric lists show where each metric stands for the last period that ended. When the grace is as long as the period, as for a daily metric by default, that value cannot be late yet, so the list also shows the metric as late when the last period already due is empty.
+* **Outside the usual range** marks a value that moves much more than this metric usually does from one period to the next. It needs at least five earlier values, and is checked at the metric's own frequency. The same check runs while a value is typed: it is a hint, and the value can still be saved.
+* Domains under the definition's own that do not measure it yet are listed as **Not deployed**.
+
+Only the domains and metrics you can read are shown. If you can read a metric but not its recorded values, you see that a value was recorded, and whether it came in time when one was expected, but not the value itself. Metrics collected hourly or every 15 minutes, and computed metrics, are never late.
 
 ### Measuring an applied control
 

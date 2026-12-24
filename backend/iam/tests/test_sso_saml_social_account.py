@@ -7,6 +7,7 @@ from django.test import Client
 from django.urls import reverse
 
 from global_settings.models import GlobalSettings
+from global_settings.utils import clear_feature_flags_cache
 from iam.models import User
 
 EMAIL_URI = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
@@ -15,7 +16,7 @@ NAMEID_UNSPECIFIED = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
 NAMEID_EMAIL = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
 
 
-def _make_sso_settings(email_mapping):
+def _make_sso_settings(email_mapping, jit=False):
     GlobalSettings.objects.update_or_create(
         name=GlobalSettings.Names.SSO,
         defaults={
@@ -25,6 +26,7 @@ def _make_sso_settings(email_mapping):
                 "provider_id": "test-saml",
                 "name": "Test SAML",
                 "client_id": "default",
+                "jit_provisioning_enabled": jit,
                 "settings": {
                     "attribute_mapping": {"email": email_mapping},
                     "advanced": {"reject_idp_initiated_sso": False},
@@ -32,6 +34,11 @@ def _make_sso_settings(email_mapping):
             }
         },
     )
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS,
+        defaults={"value": {"jit_provisioning": jit}},
+    )
+    clear_feature_flags_cache()
 
 
 def _make_auth(nameid, attributes, nameid_format=NAMEID_UNSPECIFIED):
@@ -116,3 +123,37 @@ def test_saml_login_reuses_linked_social_account():
 
     assert "error" not in response.url
     assert SocialAccount.objects.filter(user=user).count() == 1
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("jit", [False, True])
+@pytest.mark.parametrize("bob_state", ["absent", "exists", "linked"])
+def test_saml_other_email_attribute_never_picks_the_user(jit, bob_state):
+    jane = User.objects.create_user(email="jane@example.com")
+    if bob_state != "absent":
+        bob = User.objects.create_user(email="bob@example.com")
+    if bob_state == "linked":
+        SocialAccount.objects.create(
+            user=bob, provider="test-saml", uid="jane@example.com"
+        )
+    _make_sso_settings([EMAIL_URI], jit=jit)
+    users = User.objects.count()
+
+    response = _finish_acs(
+        _make_auth(
+            "jane@example.com",
+            {
+                EMAIL_URI: ["jane@example.com"],
+                "email": ["bob@example.com"],
+                "groups": ["Admins"],
+            },
+            NAMEID_EMAIL,
+        )
+    )
+
+    assert "error" not in response.url
+    assert User.objects.count() == users
+    assert SocialAccount.objects.get().user == jane
+    assert jane.idp_groups.exists() is jit
+    if bob_state != "absent":
+        assert not bob.idp_groups.exists()

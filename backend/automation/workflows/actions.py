@@ -2012,7 +2012,13 @@ class UpdateObjectAction(BaseAction):
             # `set` would clear the relation, add/remove would no-op.
             raise FatalActionError(f"update_object: '{field_name}' has no values")
         try:
-            rows = list(target_model.objects.filter(id__in=ids))
+            targets = target_model.objects.filter(id__in=ids)
+            if operation != "remove":
+                # What the field itself accepts; a value since hidden can still go.
+                targets = targets.complex_filter(
+                    entry.model._meta.get_field(field_name).get_limit_choices_to()
+                )
+            rows = list(targets)
         except ValueError, ValidationError:
             raise FatalActionError(f"update_object: '{field_name}' has invalid ids")
         if len(rows) != len(set(ids)):
@@ -2023,7 +2029,7 @@ class UpdateObjectAction(BaseAction):
         # labels live in root.
         allowed_folders = accessible_folder_ids(instance.folder)
         for row in rows:
-            folder_id = getattr(row, "folder_id", None)
+            folder_id = _relation_folder_id(row)
             if folder_id is not None and folder_id not in allowed_folders:
                 raise ActionError(
                     f"update_object: {field_name} is outside this workflow's scope"
@@ -2039,8 +2045,8 @@ class UpdateObjectAction(BaseAction):
             displaced = [
                 row
                 for row in manager.exclude(id__in=[row.id for row in rows])
-                if getattr(row, "folder_id", None) is not None
-                and row.folder_id not in allowed_folders
+                if (folder_id := _relation_folder_id(row)) is not None
+                and folder_id not in allowed_folders
             ]
             if displaced:
                 raise ActionError(
@@ -2049,6 +2055,13 @@ class UpdateObjectAction(BaseAction):
                 )
             manager.set(rows)
         return {"op": operation, "count": len(rows)}
+
+
+def _relation_folder_id(row):
+    """Where a linked row lives; a solution, without a folder, with its provider."""
+    if isinstance(row, Solution):
+        return row.provider_entity.folder_id
+    return getattr(row, "folder_id", None)
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):
@@ -3180,7 +3193,7 @@ class ManageGroupMembershipAction(BaseAction):
     action_type = "manage_group_membership"
 
     def execute(self, config, instance):
-        from iam.models import Folder, User, UserGroup
+        from iam.models import Folder, ServiceAccount, User, UserGroup
 
         context = _render_context(instance)
         user_ref = render(config.get("user", ""), context).strip()
@@ -3256,6 +3269,11 @@ class ManageGroupMembershipAction(BaseAction):
                 raise ActionError(
                     "manage_group_membership: a third-party user can only join "
                     "third-party respondent groups"
+                )
+            if ServiceAccount.objects.filter(user=user).exists():
+                raise ActionError(
+                    "manage_group_membership: a service account cannot join a "
+                    "user group"
                 )
             user.user_groups.add(group)
         return {
