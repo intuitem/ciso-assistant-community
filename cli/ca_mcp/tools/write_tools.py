@@ -2102,6 +2102,19 @@ def _findings_assessment_payload(
     return payload
 
 
+def _audit_folder_and_perimeter(audit_id: str) -> tuple[str, str | None]:
+    """The folder and perimeter a findings assessment takes from its audit,
+    as FindingsAssessment.create_binder does in the backend."""
+    res = make_get_request(f"/compliance-assessments/{audit_id}/")
+    if res.status_code != 200:
+        raise ValueError(f"Cannot read the audit: {res.status_code} - {res.text}")
+    audit = res.json()
+    folder_id = (audit.get("folder") or {}).get("id")
+    if not folder_id:
+        raise ValueError("Cannot read the audit's folder, give folder_id")
+    return folder_id, (audit.get("perimeter") or {}).get("id")
+
+
 async def create_findings_assessment(
     name: str,
     folder_id: str = None,
@@ -2133,7 +2146,7 @@ async def create_findings_assessment(
 
     Args:
         name: Findings assessment name (required)
-        folder_id: Folder ID/name (default: Global, or the perimeter's folder when perimeter_id is given)
+        folder_id: Folder ID/name (default: the perimeter's folder, else the audit's, else Global)
         category: -- | pentest | threat_hunting | red_teaming | audit | self_identified | posture | responsible_disclosure (default: --)
         status: planned | in_progress | in_review | done | deprecated
         start_date: Start date (YYYY-MM-DD)
@@ -2141,7 +2154,7 @@ async def create_findings_assessment(
         description: Description
         ref_id: Reference ID
         version: Version (default: 1.0)
-        perimeter_id: Perimeter ID/name
+        perimeter_id: Perimeter ID/name (default: the audit's perimeter when folder_id is not given either)
         compliance_assessment_id: ID/name of the audit whose findings the binder captures
         authors: List of authors as actor UUIDs, emails or names
         reviewers: List of reviewers as actor UUIDs, emails or names
@@ -2156,10 +2169,24 @@ async def create_findings_assessment(
         filtering_labels: List of label UUIDs
     """
     try:
-        # With a perimeter, the backend uses its folder; sending Global would
-        # require rights on Global.
+        # Sending Global would require rights on Global, so it is the last resort.
         if not folder_id:
-            folder_id = None if perimeter_id else GLOBAL_FOLDER_ID or None
+            if perimeter_id and perimeter_id.strip():
+                folder_id = None  # the backend uses the perimeter's folder
+            elif compliance_assessment_id and compliance_assessment_id.strip():
+                from ..resolvers import resolve_compliance_assessment_id
+
+                compliance_assessment_id = resolve_compliance_assessment_id(
+                    compliance_assessment_id
+                )
+                folder_id, audit_perimeter_id = _audit_folder_and_perimeter(
+                    compliance_assessment_id
+                )
+                # An empty perimeter_id asks for no perimeter.
+                if perimeter_id is None:
+                    perimeter_id = audit_perimeter_id
+            else:
+                folder_id = GLOBAL_FOLDER_ID or None
 
         payload = _findings_assessment_payload(
             name=name,

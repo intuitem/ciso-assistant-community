@@ -225,6 +225,83 @@ class TestCreateFindingsAssessment:
             "budget": 0,
         }
 
+    def _create_for_audit(self, audit_response, **kwargs):
+        """Create a binder for the audit "ISO" (UUID_C); returns the result and
+        the mocked GET and POST."""
+        with (
+            patch.object(
+                write_tools,
+                "make_post_request",
+                return_value=_response(201, {"id": UUID_A, "name": "Q4"}),
+            ) as post,
+            patch.object(
+                write_tools, "make_get_request", return_value=audit_response
+            ) as get,
+            patch.object(write_tools, "GLOBAL_FOLDER_ID", GLOBAL),
+            patch.object(
+                resolvers,
+                "fetch_all_results",
+                return_value=([{"id": UUID_C, "name": "ISO"}], None),
+            ),
+        ):
+            result = run(
+                write_tools.create_findings_assessment(
+                    name="Q4", compliance_assessment_id="ISO", **kwargs
+                )
+            )
+        return result, get, post
+
+    @pytest.mark.parametrize(
+        "audit_perimeter, arguments, expected",
+        [
+            ({"id": UUID_B, "str": "Shop"}, {}, {"perimeter": UUID_B}),
+            (None, {}, {}),
+            ({"id": UUID_B, "str": "Shop"}, {"perimeter_id": ""}, {"perimeter": None}),
+        ],
+    )
+    def test_audit_alone_gives_its_folder_and_perimeter(
+        self, audit_perimeter, arguments, expected
+    ):
+        audit = {"folder": {"id": UUID_F}, "perimeter": audit_perimeter}
+        _, get, post = self._create_for_audit(_response(200, audit), **arguments)
+        get.assert_called_once_with(f"/compliance-assessments/{UUID_C}/")
+        assert post.call_args.args[1] == {
+            "name": "Q4",
+            "folder": UUID_F,
+            "compliance_assessment": UUID_C,
+            **expected,
+        }
+
+    @pytest.mark.parametrize(
+        "arguments, expected",
+        [
+            ({"folder_id": UUID_A}, {"folder": UUID_A}),
+            ({"perimeter_id": UUID_B}, {"perimeter": UUID_B}),
+        ],
+    )
+    def test_given_folder_or_perimeter_wins_over_the_audit(self, arguments, expected):
+        _, get, post = self._create_for_audit(_response(500), **arguments)
+        get.assert_not_called()
+        assert post.call_args.args[1] == {
+            "name": "Q4",
+            "compliance_assessment": UUID_C,
+            **expected,
+        }
+
+    @pytest.mark.parametrize(
+        "audit_response, message",
+        [
+            (_response(404, text="Not found"), "Cannot read the audit: 404"),
+            (_response(200, {"folder": None}), "Cannot read the audit's folder"),
+        ],
+    )
+    def test_unreadable_audit_does_not_fall_back_to_global(
+        self, audit_response, message
+    ):
+        result, _, post = self._create_for_audit(audit_response)
+        assert message in result
+        post.assert_not_called()
+
 
 # ---------------------------------------------------------------------------
 # update_findings_assessment / delete_findings_assessment
