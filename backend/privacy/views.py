@@ -35,7 +35,6 @@ from core.typst_render import render_pdf
 from django.utils.text import slugify
 from iam.models import Folder, RoleAssignment
 from iam.utils import ViewableFilter
-from tprm.models import Entity
 
 from .models import (
     Purpose,
@@ -463,9 +462,13 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     )
     def export_record_xlsx(self, request, pk):
         processing = self.get_object()
+        viewable = self._viewable
 
         def txt(value):
             return escape_excel_formula(value) if isinstance(value, str) else value
+
+        def entity_name(entity):
+            return txt(entity.name) if entity and viewable.allows(entity) else ""
 
         processing_rows = [
             {
@@ -484,7 +487,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "dpia_reference": txt(processing.dpia_reference),
                 "assigned_to": ",".join(
                     txt(a.user.email if a.user else str(a))
-                    for a in processing.assigned_to.all()
+                    for a in viewable(processing.assigned_to.all())
                 ),
                 "labels": ",".join(
                     txt(label.label) for label in processing.filtering_labels.all()
@@ -492,16 +495,12 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             }
         ]
 
-        # Contacts only for entities the reader can see; names come with the link
-        viewable_entities = {
-            str(pk)
-            for pk in RoleAssignment.get_viewable_object_ids(request.user, Entity)
-        }
-
         def contacts(entity):
-            if str(entity.id) not in viewable_entities:
-                return ""
-            emails = {r.email.strip() for r in entity.representatives.all() if r.email}
+            emails = {
+                r.email.strip()
+                for r in viewable(entity.representatives.all())
+                if r.email
+            }
             return ",".join(txt(e) for e in sorted(emails))
 
         sheets = [
@@ -515,8 +514,8 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "country": entity.country or "",
                         "contacts": contacts(entity),
                     }
-                    for entity in processing.controllers.prefetch_related(
-                        "representatives"
+                    for entity in viewable(
+                        processing.controllers.prefetch_related("representatives")
                     )
                 ],
             ),
@@ -553,7 +552,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "deletion_policy": item.deletion_policy,
                         "is_sensitive": item.is_sensitive,
                         "assets": ",".join(
-                            txt(asset.name) for asset in item.assets.all()
+                            txt(asset.name) for asset in viewable(item.assets.all())
                         ),
                     }
                     for item in processing.personal_data.select_related(
@@ -599,9 +598,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                     {
                         "name": txt(contractor.name or ""),
                         "description": txt(contractor.description or ""),
-                        "entity": txt(contractor.entity.name)
-                        if contractor.entity
-                        else "",
+                        "entity": entity_name(contractor.entity),
                         "relationship_type": contractor.relationship_type,
                         "country": contractor.country,
                         "documentation_link": txt(contractor.documentation_link),
@@ -626,7 +623,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                     {
                         "name": txt(transfer.name or ""),
                         "description": txt(transfer.description or ""),
-                        "entity": txt(transfer.entity.name) if transfer.entity else "",
+                        "entity": entity_name(transfer.entity),
                         "country": transfer.country,
                         "transfer_mechanism": transfer.transfer_mechanism,
                         "guarantees": txt(transfer.guarantees),
@@ -645,7 +642,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "category": control.get_category_display() or "",
                         "status": control.get_status_display() or "",
                     }
-                    for control in processing.associated_controls.all()
+                    for control in viewable(processing.associated_controls.all())
                 ],
             ),
         ]
