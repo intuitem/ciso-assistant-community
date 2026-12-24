@@ -1384,6 +1384,22 @@ def task_node_read_queryset(queryset):
     )
 
 
+def _render_report_pdf_with_logo_fallback(template, payload, images, source=None):
+    """Render a Typst report, retrying once without the Branding logo if one was
+    set and the first attempt fails; unrelated failures propagate."""
+    try:
+        return render_pdf(template, payload, images=images, source=source)
+    except Exception as e:
+        # Don't retry a timeout: it would just double a slow template's compile time.
+        if isinstance(e, subprocess.TimeoutExpired) or not payload.get("logo"):
+            raise
+        images = {
+            name: data for name, data in images.items() if name != payload["logo"]
+        }
+        payload = {**payload, "logo": ""}
+        return render_pdf(template, payload, images=images, source=source)
+
+
 def check_folder_add_permission(user, folder, *models):
     """Raise PermissionDenied unless *user* may create each of *models* in *folder*.
 
@@ -5228,6 +5244,8 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         serializer = RiskAssessmentActionPlanSerializer(
             queryset, many=True, context=context
         )
+        # The workbook omits assets, so avoid fetching them for each control.
+        serializer.child.fields.pop("assets", None)
 
         wb = Workbook()
         ws = wb.active
@@ -8758,7 +8776,7 @@ class RiskAssessmentActionPlanList(ActionPlanList):
         self.link_type = resolve_link_type(self.request)
         return action_plan_controls(
             self.request.user, self.selection.scenarios, self.link_type
-        )
+        ).prefetch_related("assets")
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -8818,7 +8836,8 @@ class RiskAssessmentActionPlanBudgetOverview(
     ActionPlanBudgetOverview, RiskAssessmentActionPlanList
 ):
     def get(self, request, *args, **kwargs):
-        qs = self.filter_queryset(self.get_queryset())
+        # The unpaginated budget overview does not need the table's assets.
+        qs = self.filter_queryset(self.get_queryset().prefetch_related(None))
         return Response(self.compute_budget_overview(qs, request.user))
 
 
@@ -10110,6 +10129,7 @@ class TeamViewSet(BaseModelViewSet):
             if team is None:
                 raise NotFound()
             serializer.instance = team
+            serializer.refuse_outsiders(serializer.validated_data)
             serializer.enforce_group_rights(serializer.validated_data)
             return super().perform_update(serializer)
 
@@ -10681,6 +10701,12 @@ class UserGroupViewSet(BaseModelViewSet):
         ):
             return Response(
                 {"error": "thirdPartyUserGroupsLimitedToRespondent"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        # A service account holds its configured role only.
+        if users.filter(service_account__isnull=False).exists():
+            return Response(
+                {"error": "serviceAccountCannotJoinUserGroup"},
                 status=status.HTTP_403_FORBIDDEN,
             )
         try:
@@ -15641,6 +15667,7 @@ class ComplianceAssessmentViewSet(
             "object",
             "posture_pdf",
             "requirements_list",
+            "submission_archive",
             "threats_metrics",
             "tree",
             "word_report",
@@ -16077,7 +16104,7 @@ class ComplianceAssessmentViewSet(
                     req_node.get_name_translated,
                     req_node.get_description_translated,
                     req_node.get_typical_evidence_translated,
-                    req_node.get_annotation_translated,
+                    shown("annotation", req_node.get_annotation_translated),
                 ]
                 if req_node.assessable:
                     row += [
@@ -16169,7 +16196,10 @@ class ComplianceAssessmentViewSet(
                 "typical_evidence": escape_excel_formula(
                     req_node.get_typical_evidence_translated
                 ),
-                "annotation": escape_excel_formula(req_node.get_annotation_translated),
+                "annotation": shown(
+                    "annotation",
+                    escape_excel_formula(req_node.get_annotation_translated),
+                ),
                 "compliance_result": shown("result", req.result),
                 "extended_result": shown("extended_result", req.extended_result),
                 "requirement_progress": shown("status", req.status),
@@ -16397,6 +16427,11 @@ class ComplianceAssessmentViewSet(
     @action(detail=True, name="Get audit posture PDF", url_path="posture-pdf")
     def posture_pdf(self, request, pk):
         """Audit posture as a PDF, redacted for the caller's viewer role."""
+        return self._posture_pdf(
+            request, pk, request.query_params.get("profile", "full")
+        )
+
+    def _posture_pdf(self, request, pk, profile):
         object_ids_view = RoleAssignment.get_viewable_object_ids(
             request.user, ComplianceAssessment
         )
@@ -16410,7 +16445,6 @@ class ComplianceAssessmentViewSet(
 
         assessments, tree = scoped_requirement_tree(audit, request.user)
 
-        profile = request.query_params.get("profile", "full")
         if profile not in REPORT_PROFILES:
             return Response(
                 {"error": "unknownProfile"}, status=status.HTTP_400_BAD_REQUEST
@@ -16465,7 +16499,10 @@ class ComplianceAssessmentViewSet(
         if custom:
             try:
                 with custom.file.open("rb") as f:
-                    pdf = render_pdf(template, payload, images=images, source=f.read())
+                    source = f.read()
+                pdf = _render_report_pdf_with_logo_fallback(
+                    template, payload, images, source=source
+                )
             except Exception as e:
                 logger.warning(
                     "Custom Typst template failed",
@@ -16481,7 +16518,7 @@ class ComplianceAssessmentViewSet(
                 )
                 return Response({"error": failure}, status=status.HTTP_400_BAD_REQUEST)
         else:
-            pdf = render_pdf(template, payload, images=images)
+            pdf = _render_report_pdf_with_logo_fallback(template, payload, images)
 
         response = HttpResponse(pdf, content_type="application/pdf")
         safe_name = slugify(audit.name) or "audit"
@@ -16489,6 +16526,82 @@ class ComplianceAssessmentViewSet(
             f'attachment; filename="{safe_name}_{profile}.pdf"'
         )
         return response
+
+    @action(detail=True, url_path="submission-archive")
+    def submission_archive(self, request, pk):
+        """The attestation PDF and the evidence it lists, as a ZIP."""
+        pdf = self._posture_pdf(request, pk, "attestation")
+        if pdf.status_code != status.HTTP_200_OK:
+            return pdf
+
+        audit = self.get_object()
+        evidences = []
+        role = report_reader_role(audit_reader_role(request.user, audit), "attestation")
+        if is_field_visible_to(audit, "evidences", role):
+            assessments, _ = scoped_requirement_assessments(audit, request.user)
+            Status = RequirementAssignment.Status
+            linked = "requirement_assessments"
+            assignments = audit.requirement_assignments
+            if audit_reader_role(request.user, audit) == "respondent":
+                assignments = assignments.filter(
+                    actor__in=Actor.get_all_for_user(request.user)
+                )
+            unsent = set(
+                assignments.filter(status=Status.DRAFT).values_list(linked, flat=True)
+            ) - set(
+                assignments.filter(
+                    status__in=[Status.SUBMITTED, Status.CLOSED]
+                ).values_list(linked, flat=True)
+            )
+            evidences = ViewableFilter(request.user)(
+                Evidence.objects.filter(
+                    requirement_assessments__in=[
+                        ra for ra in assessments if ra.id not in unsent
+                    ]
+                )
+                .distinct()
+                .prefetch_related("revisions")
+                .order_by("name")
+            )
+        names = build_evidence_archive_names(evidences)
+        index = []
+        for evidence in evidences:
+            link = evidence.last_revision and evidence.last_revision.link
+            sources = [source for source in (names.get(evidence.id), link) if source]
+            index.append(f"{evidence.name}: {', '.join(sources) or '-'}")
+
+        temp_file = tempfile.NamedTemporaryFile(suffix=".zip")
+        try:
+            with zipfile.ZipFile(temp_file, "w") as zipf:
+                zipf.writestr("attestation.pdf", pdf.content)
+                if index:
+                    zipf.writestr("evidences.txt", "\n".join(index))
+                for evidence in evidences:
+                    if evidence.id not in names:
+                        continue
+                    with (
+                        default_storage.open(
+                            evidence.last_revision.attachment.name
+                        ) as attachment,
+                        zipf.open(
+                            f"evidences/{names[evidence.id]}", "w", force_zip64=True
+                        ) as target,
+                    ):
+                        shutil.copyfileobj(attachment, target)
+        except Exception as e:
+            # The archive serves as proof: an incomplete one is worse than none.
+            temp_file.close()
+            logger.error("Submission archive failed", audit_id=str(audit.id), error=e)
+            return Response(
+                {"error": "submissionArchiveFailed"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        temp_file.seek(0)
+        return FileResponse(
+            temp_file,
+            as_attachment=True,
+            filename=f"{slugify(audit.name) or 'audit'}_submission.zip",
+        )
 
     @action(detail=True, name="Get action plan CSV")
     def action_plan_csv(self, request, pk):
@@ -18113,9 +18226,11 @@ class ComplianceAssessmentViewSet(
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
         requirements_list = {
             "requirements": requirements,
             "requirement_assessments": requirement_assessments,
@@ -18294,6 +18409,7 @@ class ComplianceAssessmentViewSet(
             .prefetch_related(
                 Prefetch("requirement_assessments", queryset=assessable_ras),
                 "actor",
+                "events",
             )
             .distinct()
         )
@@ -18336,7 +18452,10 @@ class ComplianceAssessmentViewSet(
             total_q, answered_q, done = respondent_progress_counts(ca, ras)
             progress_percent = int(answered_q / total_q * 100) if total_q else 0
 
+            has_questions = any(ra.requirement.questions.all() for ra in ras)
+
             actor_names = ", ".join(str(a) for a in assignment.actor.all())
+            last_submission = assignment.last_submission
 
             dashboard_data.append(
                 {
@@ -18350,7 +18469,11 @@ class ComplianceAssessmentViewSet(
                     "actor": actor_names,
                     "total_requirements": total,
                     "assessed_requirements": done,
+                    "total_questions": total_q if has_questions else None,
+                    "answered_questions": answered_q if has_questions else None,
                     "progress_percent": progress_percent,
+                    "due_date": ca.due_date,
+                    "submitted_at": last_submission and last_submission.created_at,
                 }
             )
 
@@ -24284,19 +24407,19 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Apply transition
-        assignment.status = target
-        assignment.save(update_fields=["status"])
-        self._advance_review_states(assignment, key)
-
-        # Create event for traceability
-        RequirementAssignmentEvent.objects.create(
-            assignment=assignment,
-            event_type=target,
-            event_actor=request.user,
-            event_notes=observation if obs_rule in ("required", "optional") else None,
-            folder=assignment.folder,
-        )
+        with transaction.atomic():
+            assignment.status = target
+            assignment.save(update_fields=["status"])
+            self._advance_review_states(assignment, key)
+            RequirementAssignmentEvent.objects.create(
+                assignment=assignment,
+                event_type=target,
+                event_actor=request.user,
+                event_notes=observation
+                if obs_rule in ("required", "optional")
+                else None,
+                folder=assignment.folder,
+            )
 
         # Send notification
         try:
@@ -24391,9 +24514,11 @@ class RequirementAssignmentViewSet(BaseModelViewSet):
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
         )
-        requirements = RequirementNodeReadSerializer(
-            requirements_objects, many=True
-        ).data
+        requirements = redact_requirements(
+            RequirementNodeReadSerializer(requirements_objects, many=True).data,
+            compliance_assessment,
+            viewer_role,
+        )
 
         # Compute per-RA question counts for question-based progress
         question_counts = {}

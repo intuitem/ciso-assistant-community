@@ -393,7 +393,7 @@ See [Variables and secrets](variables-and-secrets.md).
 - No braces: `A * B`, not `{{A}} * {{B}}`.
 - Int and double mix (`3 * 2.5` = `7.5`), but int / int truncates (`7 / 2` = `3`). Number and string do not mix.
 - Reading a missing field fails the step. Guard with `has(...)`.
-- Functions: `size`, `has`, `int`, `double`, `string`, `timestamp`, `map`, `filter`, `exists`, `all`, `sum`, `avg`, `min`, `max`, `round(x[, digits])` (half up), `floor`, `ceil`, `abs`. `%` takes two ints. Macros nest two levels max.
+- Functions: `size`, `has`, `int`, `double`, `string`, `timestamp`, `map`, `filter`, `exists`, `all`, `sum`, `avg`, `min`, `max`, `round(x[, digits])` (half up), `floor`, `ceil`, `abs`, `upper`, `lower`, `replace(text, old, new)`, `substring(text, start[, length])`. `%` takes two ints. Macros nest two levels max.
 - Syntax errors fail at publish. Type errors, missing fields, division by zero fail at run time, no retry.
 - Each row previews its result against the reference run, or the defaults before any run.
 

@@ -3991,13 +3991,24 @@ export const listViewFields = {
 		}
 	},
 	'metric-definitions': {
-		head: ['ref_id', 'name', 'description', 'category', 'unit', 'provider', 'labels', 'folder'],
+		head: [
+			'ref_id',
+			'name',
+			'description',
+			'category',
+			'unit',
+			'tracking',
+			'provider',
+			'labels',
+			'folder'
+		],
 		body: [
 			'ref_id',
 			'name',
 			'description',
 			'category',
 			'unit',
+			'collection',
 			'provider',
 			'filtering_labels',
 			'folder'
@@ -4011,6 +4022,17 @@ export const listViewFields = {
 					optionsLabelField: 'label',
 					optionsValueField: 'value',
 					label: 'category',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			collection: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-instances/collection',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'tracking',
 					browserCache: 'force-cache',
 					multiple: true
 				}
@@ -4041,6 +4063,7 @@ export const listViewFields = {
 			'currentValue',
 			'target_value',
 			'status',
+			'tracking',
 			'lastRefresh',
 			'folder'
 		],
@@ -4051,6 +4074,7 @@ export const listViewFields = {
 			'current_value',
 			'target_value',
 			'status',
+			'collection',
 			'last_refresh',
 			'folder'
 		],
@@ -4075,6 +4099,17 @@ export const listViewFields = {
 					optionsLabelField: 'label',
 					optionsValueField: 'value',
 					label: 'status',
+					browserCache: 'force-cache',
+					multiple: true
+				}
+			},
+			collection: {
+				component: AutocompleteSelect,
+				props: {
+					optionsEndpoint: 'metric-instances/collection',
+					optionsLabelField: 'label',
+					optionsValueField: 'value',
+					label: 'tracking',
 					browserCache: 'force-cache',
 					multiple: true
 				}
