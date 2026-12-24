@@ -63,7 +63,7 @@ Esta política se aplica a:
 ### 4.3 Control de acceso y autenticación
 
 - El acceso a los datos de titulares de tarjetas debe restringirse según el principio de mínimo privilegio y necesidad de conocer.
-- Se debe implementar autenticación multifactor (MFA) para todo acceso al CDE, incluido el de usuarios no privilegiados desde la red interna, así como para todo acceso remoto y todo acceso privilegiado (administrativo) a sistemas que manejen datos de tarjetas. Solo se admiten las excepciones previstas expresamente en el requisito 8.4.2 de PCI DSS.
+- Se debe implementar autenticación multifactor (MFA) para todo acceso al CDE, incluido el de usuarios no privilegiados desde la red interna, así como para todo acceso remoto y todo acceso privilegiado (administrativo) a sistemas que manejen datos de tarjetas. Las excepciones previstas expresamente en el requisito 8.4.2 de PCI DSS solo se admiten para accesos no administrativos al CDE.
 - Cada usuario debe contar con un identificador único; están prohibidas las cuentas compartidas o genéricas para acceso al CDE.
 - Los derechos de acceso deben revisarse al menos cada seis meses para usuarios con acceso al CDE.
 

@@ -51,7 +51,7 @@ Esta política se aplica a:
 
 - Todos los equipos deben configurarse conforme a la guía de configuración general aprobada por la organización, basada en estándares reconocidos (CIS Benchmarks, guías del fabricante).
 - Se deben desactivar o eliminar servicios, puertos y aplicaciones innecesarios que no sean requeridos para la función del equipo.
-- Las cuentas predeterminadas (default accounts) deben renombrarse, deshabilitarse o tener sus contraseñas cambiadas inmediatamente tras la instalación.
+- Las cuentas predeterminadas (default accounts) deben deshabilitarse o, si se conservan, tener su contraseña cambiada inmediatamente tras la instalación. Renombrarlas es una medida adicional que no sustituye a las anteriores.
 - Los equipos deben contar con contraseñas de administrador locales seguras y únicas, gestionadas mediante una solución de gestión de contraseñas privilegiadas cuando sea posible.
 
 ### 4.3 Suministro eléctrico y protección física de equipos

@@ -96,14 +96,16 @@ Esta política se aplica a:
 ### 4.4 Datos en uso
 
 - Siempre que sea técnicamente viable, se debe emplear cifrado a nivel de aplicación para el procesamiento de datos sensibles.
-- Se debe aplicar cifrado a nivel de campo en bases de datos para los campos altamente sensibles (credenciales de autenticación, datos financieros).
+- Se debe aplicar cifrado a nivel de campo en bases de datos para los campos altamente sensibles (claves de API, tokens, datos financieros).
+- Las contraseñas de usuario no deben almacenarse cifradas de forma reversible, sino mediante funciones de hash robustas para contraseñas, con una sal única por contraseña (por ejemplo, Argon2id o bcrypt).
 
 ## 5. Gestión del ciclo de vida de las claves
 
 ### 5.1 Generación
 
 - Las claves deben generarse con generadores de números aleatorios aprobados y validados (por ejemplo, HSM).
-- La generación debe realizarse en una **ceremonia controlada con doble control** (al menos dos custodios autorizados presentes) y quedar documentada.
+- La generación de claves maestras, claves de cifrado de claves y demás claves críticas debe realizarse en una **ceremonia controlada con doble control** (al menos dos custodios autorizados presentes) y quedar documentada.
+- Las claves de sesión y otras claves efímeras pueden generarse automáticamente mediante mecanismos aprobados.
 
 ### 5.2 Almacenamiento y protección
 

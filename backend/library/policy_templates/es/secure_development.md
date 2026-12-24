@@ -35,7 +35,8 @@ Esta política se aplica a todas las actividades de desarrollo de software en [N
 ### 4.1 Estándares de codificación
 - Todo desarrollo debe seguir directrices reconocidas de codificación segura (por ejemplo, OWASP Top 10, SANS Top 25).
 - Se debe aplicar la validación de entradas a todos los datos proporcionados por el usuario.
-- Se debe utilizar la codificación de salidas (output encoding) para prevenir ataques de inyección.
+- Se deben utilizar consultas parametrizadas para prevenir la inyección SQL.
+- Se debe aplicar la codificación de salidas (output encoding) adecuada al contexto en todo contenido que se muestre al usuario, para prevenir ataques como el cross-site scripting (XSS).
 - Los datos sensibles (credenciales, claves, tokens) nunca deben estar integrados directamente en el código fuente (hardcoded).
 
 ### 4.2 Principios de diseño seguro
@@ -45,6 +46,7 @@ Esta política se aplica a todas las actividades de desarrollo de software en [N
 - **Diseño abierto**: la seguridad no debe depender del secreto del diseño (principio de Kerckhoffs).
 - **Mantenga la seguridad simple**: los mecanismos de seguridad deben ser simples y fáciles de entender.
 - **Manejo de errores**: los errores no deben revelar información sensible; deben manejarse de forma segura y registrarse para auditoría.
+- **Modelado de amenazas**: debe realizarse para las aplicaciones que manejen datos sensibles o estén expuestas a redes externas.
 
 ### 4.3 Control de código fuente
 - El acceso a los repositorios de código fuente debe estar controlado mediante permisos basados en roles.
