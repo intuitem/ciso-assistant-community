@@ -2342,5 +2342,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "उप-डोमेन शामिल करें"
+	"domainDetailIncludeSubdomains": "उप-डोमेन शामिल करें",
+	"advancedLookup": "उन्नत खोज",
+	"advancedLookupSelection": "चयन",
+	"advancedLookupEmptySelection": "अभी तक कुछ भी चयनित नहीं है।"
 }

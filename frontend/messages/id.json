@@ -2492,5 +2492,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} dari {total} domain cocok",
-	"domainDetailIncludeSubdomains": "Sertakan subdomain"
+	"domainDetailIncludeSubdomains": "Sertakan subdomain",
+	"advancedLookup": "Pencarian lanjutan",
+	"advancedLookupSelection": "Pilihan",
+	"advancedLookupEmptySelection": "Belum ada yang dipilih."
 }

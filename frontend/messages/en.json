@@ -9128,6 +9128,9 @@
 		}
 	],
 	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"advancedLookup": "Advanced lookup",
+	"advancedLookupSelection": "Selection",
+	"advancedLookupEmptySelection": "Nothing selected yet.",
 	"trackAcrossDomains": "Track across domains",
 	"collectionDeployed": "Deployed",
 	"collectionOfDomains": [

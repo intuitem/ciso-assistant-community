@@ -3,7 +3,7 @@
 	import { fetchAllByIds, fetchAllPages } from '#lib/utils/pagination.js';
 	import { findHiddenIds } from '#lib/utils/related-visibility.js';
 	import type { CacheLock } from '#lib/utils/types.js';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Component } from 'svelte';
 	import { formFieldProxy, type SuperForm } from 'sveltekit-superforms';
 	import { getSearchTarget, normalizeSearchString } from '#lib/utils/helpers.js';
 	import MultiSelect, { type LoadOptionsParams } from 'svelte-multiselect';
@@ -82,6 +82,12 @@
 		lazyThreshold?: number;
 		maxVisibleChips?: number;
 		portalDropdown?: boolean;
+		/**
+		 * POC. An icon inside the field opens a large dialog with the model's
+		 * list-view filters and columns. It shows on every form field over an
+		 * endpoint of objects, whatever the length of the list; false hides it.
+		 */
+		advancedLookup?: boolean;
 	}
 
 	let {
@@ -137,7 +143,8 @@
 		lazyLimit = 50,
 		lazyThreshold = 100,
 		maxVisibleChips: _maxVisibleChips = 3,
-		portalDropdown = false
+		portalDropdown = false,
+		advancedLookup = undefined
 	}: Props = $props();
 
 	// Clamp to supported CSS range (chip-max-1 through chip-max-5 in app.css)
@@ -745,6 +752,81 @@
 		}
 	});
 
+	// Advanced lookup (POC): wherever the options are objects of a model, whatever
+	// the length of the list, so that a given field always offers it. Not before
+	// the options are loaded: until then the field does not write its value.
+	const lookupEnabled = $derived(
+		advancedLookup !== false &&
+			fieldContext === 'form-input' &&
+			Boolean(optionsEndpoint) &&
+			optionsValueField === 'id' &&
+			!allowUserOptions &&
+			optionsLoaded
+	);
+	// Loaded on first use: it pulls in the list-view definitions, which import this component.
+	let LookupDialog: Component<any> | null = $state(null);
+	let lookupOpen = $state(false);
+
+	async function openLookup() {
+		LookupDialog ??= (await import('./AdvancedLookup.svelte')).default;
+		lookupOpen = true;
+	}
+
+	// undefined for the object the form edits, which processOptions leaves out.
+	function lookupOption(row: Record<string, any>): Option | undefined {
+		const id = getNestedValue(row, optionsValueField);
+		return processOptions([row], false).find((o) => o.value === id);
+	}
+
+	function applyLookup(picked: Option[]) {
+		const current = new Map(selected.map((o) => [String(o.value), o]));
+		const known = new Map(options.map((o) => [String(o.value), o]));
+		const fresh = picked.filter(
+			(o) => !current.has(String(o.value)) && !known.has(String(o.value))
+		);
+		// The field takes the picks before the lookup closes: it is never shown,
+		// or reopened, on the value it had before.
+		if (fresh.length > 0) options = [...options, ...fresh];
+		selected = picked.map((o) => {
+			const id = String(o.value);
+			return current.get(id) ?? known.get(id) ?? o;
+		});
+		lookupOpen = false;
+		if (effectiveLazy && fresh.length > 0) alignLookupPicks(fresh);
+	}
+
+	// The dropdown pages come from /autocomplete: rebuild the new picks from it
+	// too, so a pick reads like the dropdown's own entry for it. Only the option
+	// objects are swapped: what was selected or removed meanwhile stands. If the
+	// request fails the picks stay as the lookup built them.
+	async function alignLookupPicks(fresh: Option[]) {
+		try {
+			const data = await fetchAllByIds(
+				cachedFetch,
+				buildEndpoint(undefined, autocompleteBase()),
+				fresh.map((o) => String(o.value))
+			);
+			const aligned = new Map(processOptions(data, false).map((o) => [String(o.value), o]));
+			const align = (o: Option) => aligned.get(String(o.value)) ?? o;
+			options = options.map(align);
+			selected = selected.map(align);
+		} catch (error) {
+			console.warn(`Could not resolve the lookup selection from ${optionsEndpoint}:`, error);
+		}
+	}
+
+	// What makes two options one and the same for the library, which hides the
+	// selected ones from the dropdown and refuses to add one twice. On a field
+	// over objects that is their id: the lookup and the dropdown build an option
+	// from different payloads, and it is still one object. Elsewhere, its content.
+	function optionKey(option: unknown): string {
+		if (optionsEndpoint && optionsValueField === 'id' && option !== null) {
+			const id = typeof option === 'object' ? (option as Option).value : undefined;
+			if (typeof id === 'string' || typeof id === 'number') return String(id);
+		}
+		return JSON.stringify(option);
+	}
+
 	const searchTargetMap = $derived(new Map(options.map((opt) => [opt, getSearchTarget(opt)])));
 
 	// Chip overflow: hide chips beyond max when dropdown is closed (multi-select only)
@@ -854,17 +936,37 @@
 				}
 			})}
 			{...multiSelectOptions}
-			outerDivClass="!input !bg-surface-100-900 !px-2 !flex {overflowCssClass}"
+			outerDivClass="!input !bg-surface-100-900 !flex {lookupEnabled
+				? '!pl-2 !pr-9'
+				: '!px-2'} {overflowCssClass}"
 			disabled={_disabled}
 			allowEmpty={true}
 			{allowUserOptions}
 			duplicates={false}
-			key={JSON.stringify}
+			key={optionKey}
 			filterFunc={fastFilter}
 			loadOptions={effectiveLazy ? lazyLoadOptions : undefined}
 			noMatchingOptionsMsg={effectiveLazy ? m.noResultFound() : undefined}
 			placeholder={placeholder || (effectiveLazy ? m.typeToSearch() : '')}
 		>
+			{#snippet afterInput()}
+				{#if lookupEnabled}
+					<!-- Pinned to the field's right edge, where its padding leaves room.
+					     A mouseup reaching the field would open the dropdown. -->
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 size-6 -translate-y-1/2 rounded text-surface-500 transition-colors hover:bg-surface-200-800 hover:text-surface-700-300 enabled:cursor-pointer"
+						data-testid="{fieldContext}-{field.replaceAll('_', '-')}-advanced-lookup"
+						aria-label={m.advancedLookup()}
+						title={m.advancedLookup()}
+						disabled={_disabled}
+						onmouseup={(event) => event.stopPropagation()}
+						onclick={openLookup}
+					>
+						<i class="fa-solid fa-table-list text-sm" aria-hidden="true"></i>
+					</button>
+				{/if}
+			{/snippet}
 			{#snippet option({ option })}
 				{#if option.value === LAZY_COUNT_VALUE}
 					<span class="text-sm italic text-surface-600-400">{option.label}</span>
@@ -986,5 +1088,17 @@
 	</div>
 	{#if helpText}
 		<p class="text-sm text-surface-600-400 whitespace-pre-line {helpTextClass}">{helpText}</p>
+	{/if}
+	{#if lookupOpen && LookupDialog}
+		<LookupDialog
+			title={label ?? safeTranslate(field)}
+			endpoint={buildEndpoint()}
+			{selected}
+			{multiple}
+			clearable={!($constraints?.required || mandatory)}
+			toOption={lookupOption}
+			onApply={applyLookup}
+			onClose={() => (lookupOpen = false)}
+		/>
 	{/if}
 </div>

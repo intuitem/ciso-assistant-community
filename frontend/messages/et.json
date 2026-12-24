@@ -5041,5 +5041,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} valdkonnast vastab {count}",
-	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid"
+	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid",
+	"advancedLookup": "Täpsem otsing",
+	"advancedLookupSelection": "Valik",
+	"advancedLookupEmptySelection": "Midagi pole veel valitud."
 }

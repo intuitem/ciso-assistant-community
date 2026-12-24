@@ -4519,5 +4519,8 @@
 		}
 	],
 	"domainTreeMatchCount": "도메인 {total}개 중 {count}개 일치",
-	"domainDetailIncludeSubdomains": "하위 도메인 포함"
+	"domainDetailIncludeSubdomains": "하위 도메인 포함",
+	"advancedLookup": "고급 조회",
+	"advancedLookupSelection": "선택 항목",
+	"advancedLookupEmptySelection": "아직 선택된 항목이 없습니다."
 }

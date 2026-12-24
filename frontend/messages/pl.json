@@ -7065,5 +7065,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny"
+	"domainDetailIncludeSubdomains": "Uwzględnij poddomeny",
+	"advancedLookup": "Wyszukiwanie zaawansowane",
+	"advancedLookupSelection": "Zaznaczenie",
+	"advancedLookupEmptySelection": "Nic jeszcze nie zaznaczono."
 }

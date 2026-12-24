@@ -224,6 +224,7 @@
 * [Risk trajectory](features/risk-trajectory.md)
 * [Scenario selection](features/scenario-selection.md)
 * [Working with tables](features/working-with-tables.md)
+* [Advanced lookup](features/advanced-lookup.md)
 * [Custom fields](features/custom-fields.md)
 * [Labels](features/labels.md)
 * [Relations graph](features/relations-graph.md)

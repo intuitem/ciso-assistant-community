@@ -7346,5 +7346,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Incluir subdomínios"
+	"domainDetailIncludeSubdomains": "Incluir subdomínios",
+	"advancedLookup": "Pesquisa avançada",
+	"advancedLookupSelection": "Seleção",
+	"advancedLookupEmptySelection": "Nada selecionado ainda."
 }

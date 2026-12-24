@@ -7738,5 +7738,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} etki alanından {count} tanesi eşleşiyor",
-	"domainDetailIncludeSubdomains": "Alt etki alanlarını dahil et"
+	"domainDetailIncludeSubdomains": "Alt etki alanlarını dahil et",
+	"advancedLookup": "Gelişmiş arama",
+	"advancedLookupSelection": "Seçim",
+	"advancedLookupEmptySelection": "Henüz hiçbir şey seçilmedi."
 }

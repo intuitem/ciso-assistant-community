@@ -2377,5 +2377,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include subdomeniile"
+	"domainDetailIncludeSubdomains": "Include subdomeniile",
+	"advancedLookup": "Căutare avansată",
+	"advancedLookupSelection": "Selecție",
+	"advancedLookupEmptySelection": "Nimic selectat încă."
 }

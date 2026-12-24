@@ -4057,5 +4057,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} 个域中有 {count} 个匹配",
-	"domainDetailIncludeSubdomains": "包含子域"
+	"domainDetailIncludeSubdomains": "包含子域",
+	"advancedLookup": "高级查找",
+	"advancedLookupSelection": "所选项",
+	"advancedLookupEmptySelection": "尚未选择任何内容。"
 }

@@ -9930,18 +9930,38 @@ class ValidationFlowViewSet(BaseModelViewSet):
             )
 
 
+class ActorFilter(GenericFilterSet):
+    type = df.MultipleChoiceFilter(
+        choices=[(kind, kind) for kind in ("user", "team", "entity")],
+        method="filter_type",
+    )
+
+    def filter_type(self, queryset, name, value):
+        # An actor's type is which of its three links is set, not a column.
+        query = Q()
+        for kind in value:
+            query |= Q(**{f"{kind}__isnull": False})
+        return queryset.filter(query)
+
+    class Meta:
+        model = Actor
+        fields = []
+
+
 class ActorViewSet(BaseModelViewSet):
     """
     Users, teams and entities that can own or be assigned to objects.
 
     Lists hide third-party users and deactivated users by default; pass
     `include_third_parties=true` or `include_inactive=true` to include them.
-    A deactivated user's actor can still be retrieved by id.
+    A deactivated user's actor can still be retrieved by id. `type` keeps
+    users, teams or entities only, and can be repeated.
     """
 
     http_method_names = ["get", "head", "options"]
 
     model = Actor
+    filterset_class = ActorFilter
     autocomplete_fields = ["type"]
     # An actor is searched through whichever of user/team/entity it wraps: with no
     # search fields the lazy pickers returned an unfiltered, page-capped list.
@@ -9957,6 +9977,8 @@ class ActorViewSet(BaseModelViewSet):
         "display_name",
         "id",
     ]
+    # The two list columns are computed: they sort through their annotations.
+    ordering_remap = {"specific": "name_label", "type": "type_rank"}
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -9975,6 +9997,7 @@ class ActorViewSet(BaseModelViewSet):
             display_name=Coalesce(
                 "user__email", "team__name", "entity__name", output_field=CharField()
             ),
+            name_label=ACTOR_ORDERING_LABEL,
         )
 
         allow_entities = (

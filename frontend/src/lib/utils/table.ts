@@ -262,6 +262,19 @@ export const COMMITMENT_STATE_FILTER: ListViewFilterConfig = {
 // departed owner is how their leftover items get found and reassigned.
 const ACTOR_FILTER_ENDPOINT = 'actors?include_inactive=true';
 
+export const ACTOR_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'user', value: 'user' },
+			{ label: 'team', value: 'team' },
+			{ label: 'entity', value: 'entity' }
+		],
+		multiple: true
+	}
+};
+
 export const COMMITMENT_OWNER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -4204,7 +4217,10 @@ export const listViewFields = {
 	},
 	actors: {
 		head: ['name', 'type'],
-		body: ['specific', 'type']
+		body: ['specific', 'type'],
+		filters: {
+			type: ACTOR_TYPE_FILTER
+		}
 	},
 	extra: {
 		filters: {

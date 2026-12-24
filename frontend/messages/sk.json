@@ -5890,6 +5890,9 @@
 			}
 		}
 	],
+	"advancedLookup": "Rozšírené vyhľadávanie",
+	"advancedLookupSelection": "Výber",
+	"advancedLookupEmptySelection": "Zatiaľ nie je nič vybraté.",
 	"domainDetailIncludeSubdomains": "Zahrnúť podriadené organizačné oblasti",
 	"demoDataAlreadyImported": "Ukážkové údaje už boli importované. Odstráňte alebo premenujte svoju existujúcu DEMO oblasť.",
 	"riskCategory": "Kategória rizika",

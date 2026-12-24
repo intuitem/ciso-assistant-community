@@ -5,6 +5,10 @@
 		orderBy?: string;
 		_class?: any;
 		children?: import('svelte').Snippet;
+		/** Key of the column, for a resize handle to find its header cell. */
+		column?: string;
+		/** A resize handle, drawn on the cell's right edge. */
+		resizer?: import('svelte').Snippet;
 		[key: string]: any;
 	}
 
@@ -13,6 +17,8 @@
 		orderBy = '',
 		_class = 'cursor-pointer select-none ',
 		children,
+		column = undefined,
+		resizer = undefined,
 		...rest
 	}: Props = $props();
 
@@ -32,8 +38,9 @@
 
 <th
 	class:active={isActive}
-	class="{_class} hover:text-surface-950-50"
+	class="{_class} hover:text-surface-950-50 {resizer ? 'relative' : ''}"
 	data-testid="tableheader"
+	data-column={column}
 	role="columnheader"
 	aria-sort={$sort?.orderBy === identifier
 		? $sort?.direction === 'asc'
@@ -70,6 +77,7 @@
 			{@render label()}
 		</div>
 	{/if}
+	{@render resizer?.()}
 </th>
 
 <style>
