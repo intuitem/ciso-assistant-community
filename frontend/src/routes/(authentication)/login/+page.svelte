@@ -4,6 +4,7 @@
 	import FormCard from './FormCard.svelte';
 	import { m } from '#paraglide/messages.js';
 	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector/LanguageSelector.svelte';
 
 	interface Props {
 		data: PageData;
@@ -24,6 +25,7 @@
 	<div class="flex-1 flex items-center justify-center p-6 lg:p-12">
 		<div class="absolute top-6 right-6 flex items-center gap-4">
 			<ThemeToggle syncToBackend={false} />
+			<LanguageSelector />
 		</div>
 		<div class="w-full max-w-md">
 			<FormCard {data} {form} />
