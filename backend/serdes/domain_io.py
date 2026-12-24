@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from uuid import UUID
 
+from collections import defaultdict
+
 import structlog
 from django.apps import apps
 from django.contrib.auth.models import Permission
@@ -1975,6 +1977,10 @@ class ActorResolver:
                 )
         return self._cache[key]
 
+    def many(self, refs: list | None, as_user: bool = False) -> set[Actor | User]:
+        """What a list of refs resolves to, once each: two refs may meet one actor."""
+        return {target for ref in refs or [] if (target := self(ref, as_user))}
+
     def _resolve(self, ref: dict, as_user: bool) -> Actor | User | None:
         if "user" in ref:
             user = match_user(ref["user"])
@@ -2024,32 +2030,49 @@ def restore_actor_links(
 ) -> None:
     """Post-pass: set owners, authors, assignees... once every row exists.
 
-    Entity actors may be created after the objects naming them. .update() / .set()
-    keep save() side effects and assignment notifications (sent by the API
-    serializers) out of the import.
+    Entity actors may be created after the objects naming them. Written straight
+    to the tables, a few queries per field rather than per row: that keeps save()
+    side effects and assignment notifications (sent by the API serializers) out of
+    the import, and no m2m_changed receiver listens to these fields.
     """
-    models_map = get_models_map(objects)
-    for obj in objects:
-        db_id = link_dump_database_ids.get(obj["id"])
-        if not db_id:
-            continue
-        model = models_map[obj["model"]]
-        fields = obj.get("fields", {})
+    for model, rows in imported_rows(objects, link_dump_database_ids).items():
         for field in actor_fields(model):
-            value = fields.get(field.name)
-            if not value:
-                continue
             as_user = field.related_model is not Actor
             if field.many_to_many:
-                targets = [t for ref in value if (t := actors(ref, as_user))]
-                if targets:
-                    getattr(model.objects.get(id=db_id), field.name).set(targets)
-            elif target := actors(value, as_user):
-                if model is RiskAcceptance and not approver_can_decide(db_id, target):
-                    # The API refuses such an approver: drop it the same way.
-                    actors.unresolved.add(target.email)
+                through = field.remote_field.through
+                source = f"{field.m2m_field_name()}_id"
+                target = f"{field.m2m_reverse_field_name()}_id"
+                links = [
+                    through(**{source: db_id, target: actor.pk})
+                    for db_id, fields in rows
+                    for actor in actors.many(fields.get(field.name), as_user)
+                ]
+                through.objects.bulk_create(links, batch_size=BATCH_SIZE)
+                continue
+            by_target: dict[Any, list] = defaultdict(list)
+            for db_id, fields in rows:
+                value = fields.get(field.name)
+                if not value or not (actor := actors(value, as_user)):
                     continue
-                model.objects.filter(id=db_id).update(**{field.attname: target.pk})
+                if model is RiskAcceptance and not approver_can_decide(db_id, actor):
+                    # The API refuses such an approver: drop it the same way.
+                    actors.unresolved.add(actor.email)
+                    continue
+                by_target[actor.pk].append(db_id)
+            for pk, ids in by_target.items():
+                model.objects.filter(id__in=ids).update(**{field.attname: pk})
+
+
+def imported_rows(
+    objects: List[dict], link_dump_database_ids: dict[str, Any]
+) -> dict[type[models.Model], list[tuple[Any, dict]]]:
+    """(database id, dumped fields) of every created object, by model."""
+    models_map = get_models_map(objects)
+    rows = defaultdict(list)
+    for obj in objects:
+        if db_id := link_dump_database_ids.get(obj["id"]):
+            rows[models_map[obj["model"]]].append((db_id, obj.get("fields", {})))
+    return rows
 
 
 def approver_can_decide(acceptance_id, approver: User) -> bool:
@@ -2065,55 +2088,83 @@ def restore_commitments(
     actors: ActorResolver,
 ) -> None:
     """Post-pass: recreate every commitment cycle of the imported objects."""
-    models_map = get_models_map(objects)
     rows: list[Commitment] = []
     timestamps: list[dict[str, str]] = []
-    for obj in objects:
-        entries = obj.get("fields", {}).get("commitments")
-        db_id = link_dump_database_ids.get(obj["id"])
-        if not entries or not db_id:
+    for model, targets in imported_rows(objects, link_dump_database_ids).items():
+        targets = [(i, f) for i, f in targets if f.get("commitments")]
+        if not targets:
             continue
-        model = models_map[obj["model"]]
         content_type = ContentType.objects.get_for_model(model)
+        ids = [db_id for db_id, _ in targets]
         # bulk_create skips Commitment.save, which copies the target's folder.
-        folder_id = (
-            model.objects.filter(id=db_id).values_list("folder_id", flat=True).first()
-        )
-        # Accountable in the source but none of them found here: with nobody left on
-        # the owner side, anyone could close the promise (core.commitment.side_allows).
+        folders = dict(model.objects.filter(id__in=ids).values_list("id", "folder_id"))
         actor_field = model.COMMITMENT_ACTOR_FIELD
-        accountable_lost = (
-            bool(obj["fields"].get(actor_field))
-            and not getattr(model.objects.get(id=db_id), actor_field).exists()
+        accountable = set(
+            model.objects.filter(
+                id__in=ids, **{f"{actor_field}__isnull": False}
+            ).values_list("id", flat=True)
         )
-        if accountable_lost:
-            entries = reopen_orphaned_promise(entries)
-        for entry in entries:
-            rows.append(
-                Commitment(
-                    content_type=content_type,
-                    object_id=db_id,
-                    folder_id=folder_id,
-                    state=entry["state"],
-                    committed_eta=entry.get("committed_eta"),
-                    committed_by=actors(entry.get("committed_by")),
-                    committed_at=entry.get("committed_at"),
-                    notes=entry.get("notes"),
-                    is_current=entry.get("is_current", False),
-                )
+        for db_id, fields in targets:
+            rows_and_stamps = commitment_rows(
+                fields,
+                content_type,
+                db_id,
+                folders.get(db_id),
+                actors,
+                # Accountable in the source but none found here: with nobody left on
+                # the owner side, anyone could close the promise
+                # (core.commitment.side_allows).
+                accountable_lost=bool(fields.get(actor_field))
+                and db_id not in accountable,
             )
-            timestamps.append(
-                {
-                    key: entry[key]
-                    for key in ("created_at", "updated_at")
-                    if entry.get(key)
-                }
-            )
-    for row, stamps in zip(Commitment.objects.bulk_create(rows), timestamps):
+            for row, stamps in rows_and_stamps:
+                rows.append(row)
+                timestamps.append(stamps)
+    created = Commitment.objects.bulk_create(rows, batch_size=BATCH_SIZE)
+    stamped = []
+    for row, stamps in zip(created, timestamps):
         # auto_now(_add) overwrote both: the cycles are ordered by created_at and
         # the history reads updated_at as a closed cycle's closing time.
         if stamps:
-            Commitment.objects.filter(id=row.id).update(**stamps)
+            for key, value in stamps.items():
+                setattr(row, key, value)
+            stamped.append(row)
+    # bulk_update, unlike save(), leaves auto_now alone.
+    Commitment.objects.bulk_update(
+        stamped, ["created_at", "updated_at"], batch_size=BATCH_SIZE
+    )
+
+
+def commitment_rows(
+    fields: dict,
+    content_type: ContentType,
+    db_id,
+    folder_id,
+    actors: ActorResolver,
+    accountable_lost: bool,
+) -> list[tuple[Commitment, dict]]:
+    """The unsaved cycles of one target, each with the timestamps to put back."""
+    entries = fields["commitments"]
+    if accountable_lost:
+        entries = reopen_orphaned_promise(entries)
+    result = []
+    for entry in entries:
+        row = Commitment(
+            content_type=content_type,
+            object_id=db_id,
+            folder_id=folder_id,
+            state=entry["state"],
+            committed_eta=entry.get("committed_eta"),
+            committed_by=actors(entry.get("committed_by")),
+            committed_at=entry.get("committed_at"),
+            notes=entry.get("notes"),
+            is_current=entry.get("is_current", False),
+        )
+        stamps = {
+            key: entry[key] for key in ("created_at", "updated_at") if entry.get(key)
+        }
+        result.append((row, stamps))
+    return result
 
 
 def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:

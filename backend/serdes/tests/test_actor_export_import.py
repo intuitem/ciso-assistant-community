@@ -570,3 +570,45 @@ def test_v2_dumps_still_import_and_newer_ones_are_refused(domain, admin_user):
     dump["meta"]["schema_version"] = settings.SCHEMA_VERSION + 1
     with pytest.raises(DRFValidationError, match="backupGreaterVersionError"):
         process_uploaded_file(as_zip(dump))
+
+
+def restore_queries(domain, count: int) -> int:
+    """Queries of the two post-passes for `count` tasks, each with an assignee and
+    two commitment cycles, one of them current."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from serdes.domain_io import ActorResolver, restore_actor_links, restore_commitments
+
+    User.objects.get_or_create(email="assignee@client.test")
+    objects, ids = [], {}
+    for i in range(count):
+        task = TaskTemplate.objects.create(name=f"Task {count}-{i}", folder=domain)
+        ids[f"t{count}-{i}"] = task.id
+        objects.append(
+            {
+                "model": "core.tasktemplate",
+                "id": f"t{count}-{i}",
+                "fields": {
+                    "assigned_to": [{"user": "assignee@client.test"}],
+                    "commitments": [
+                        {
+                            "state": "committed",
+                            "is_current": False,
+                            "created_at": "2026-01-01T00:00:00+00:00",
+                        },
+                        {"state": "in_negotiation", "is_current": True},
+                    ],
+                },
+            }
+        )
+    with CaptureQueriesContext(connection) as queries:
+        actors = ActorResolver(ids)
+        restore_actor_links(objects, ids, actors)
+        restore_commitments(objects, ids, actors)
+    return len(queries)
+
+
+@pytest.mark.django_db
+def test_restore_passes_do_not_query_per_object(domain):
+    assert restore_queries(domain, 20) == restore_queries(domain, 5)
