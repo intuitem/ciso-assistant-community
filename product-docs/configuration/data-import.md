@@ -686,7 +686,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
   * Joint Controller
   * Data Processor
 * controllers - names of existing third-party entities, one per line or comma-separated: the co-controllers of a joint controller processing, or the clients of a processor one
-* assigned\_to - comma-separated user emails
+* assigned\_to - user emails and names of teams or third-party entities, one per line or comma-separated. If one matches nobody, the import warns you, and **Update** keeps the current assignees as well
 * labels - comma-separated label names (created if missing)
 * dpia\_required
   * FALSE
@@ -721,7 +721,7 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * retention
 * deletion\_policy
 * is\_sensitive - `true` / `false`; forced to `true` automatically for GDPR Article 9/10 categories
-* assets - comma-separated asset names; the assets must already exist
+* assets - asset names, one per line or comma-separated; the assets must already exist. Give a name that holds a comma its own line
 
 #### Data subjects sheet
 
@@ -760,6 +760,7 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 
 #### Security measures sheet
 
+* ref\_id - optional; when filled, the control must have this reference too, which tells apart controls of the same name
 * name\* - name of an existing applied control; the other columns are there to be read and are not imported
 
 #### Special considerations
@@ -769,8 +770,8 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.
 * Referenced records (entities, assets, applied controls, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
-* Entities, assets and applied controls are matched by name, ignoring case, among those you can view. When several share the name, the one already linked is kept. If none is linked, the import takes the one in the processing's domain, then the one in the closest parent domain, then one in any other domain. The exact casing breaks a remaining tie; if several still match equally, the reference is unresolved. A name listed twice in `assets`, or on two rows of the **Controllers** or **Security measures** sheet, stands for two objects: the next best match is linked too.
-* An export leaves out the linked objects you can't view. **Update** keeps those links when you import the file back yourself. It replaces the `assets` and `assigned_to` lists with what the file holds, so someone who can view more than you should complete those cells before importing your file. A contractor or transfer with a blank `entity` is matched by its `name`. In a new processing, a contractor or transfer whose entity was left out comes back without one. It is listed as a failed row if the processing already has a contractor with the same relationship type, or a transfer to the same country.
+* Entities, assets, applied controls and teams are matched by name, ignoring case, among those you can view. When several share the name, the one already linked is kept. If none is linked, the import takes the one in the processing's domain, then the one in the closest parent domain, then one in any other domain. The exact casing breaks a remaining tie; if several still match equally, the reference is unresolved. A name listed twice in `assets`, `controllers` or `assigned_to`, or on two rows of the **Controllers** or **Security measures** sheet, stands for two objects: the next best match is linked too.
+* An export leaves out the linked objects you can't view. **Update** keeps those links when you import the file back yourself. It replaces the `assets` and `assigned_to` lists with what the file holds, so someone who can view more than you should complete those cells before importing your file. A contractor or transfer with a blank `entity` is matched by its `name`. In a new processing, a contractor or transfer whose entity was left out comes back without one. It is listed as a failed row if the processing already has a contractor with the same relationship type, or a transfer to the same country; the rest of the workbook is still imported.
 * Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record. If the row of the **Processing** sheet fails, the other sheets are not imported. **Skip** leaves existing rows as they are, but new sub-objects, controllers and security measures are still added to a processing that already exists.
 
 

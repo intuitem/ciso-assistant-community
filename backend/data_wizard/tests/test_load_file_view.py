@@ -1673,6 +1673,228 @@ class TestProcessingWorkbookLinks:
         assert not successor.associated_controls.exists()
         assert not successor.purposes.exists()
 
+    def _reimport_list(self, client, folder, mode="update", edit=None):
+        """Import the export of the table back into *folder*."""
+        export = client.get("/api/privacy/processings/export_xlsx/")
+        assert export.status_code == 200
+        content = b"".join(export) if export.streaming else export.content
+        if edit:
+            workbook = openpyxl.load_workbook(io.BytesIO(content))
+            edit(workbook.active)
+            edited = io.BytesIO()
+            workbook.save(edited)
+            content = edited.getvalue()
+        resp = _post(
+            client, content, "a.xlsx", "Processing", folder.id, HTTP_X_ON_CONFLICT=mode
+        )
+        assert resp.status_code == 200
+        return resp.json()["results"]
+
+    def test_list_reimport_keeps_the_controllers_linked(self, analyst_client, domains):
+        source, target, _ = domains
+        far, near = (
+            Entity.objects.create(name="Client", folder=folder)
+            for folder in (source, target)
+        )
+        links = {"One": [far], "Both": [far, near]}
+        for name, controllers in links.items():
+            Processing.objects.create(
+                name=name, folder=target, role="privacy_data_processor"
+            ).controllers.set(controllers)
+        results = self._reimport_list(analyst_client, target)
+        assert (results["updated"], results["failed"]) == (2, 0)
+        for name, controllers in links.items():
+            processing = Processing.objects.get(name=name)
+            assert set(processing.controllers.all()) == set(controllers), name
+
+        # Recreated: a name listed twice still stands for two entities
+        Processing.objects.all().delete()
+        row = {
+            "name": "Both",
+            "role": "Data Processor",
+            "controllers": "Client\nClient",
+        }
+        resp = _post(
+            analyst_client,
+            make_excel_file({"Sheet1": [row]}).read(),
+            "a.xlsx",
+            "Processing",
+            target.id,
+        )
+        assert resp.json()["results"]["created"] == 1
+        assert set(Processing.objects.get().controllers.all()) == {far, near}
+
+    @pytest.mark.parametrize("export", ["workbook", "list"])
+    def test_assignees_of_every_kind_survive_an_update(
+        self, analyst_client, domains, export
+    ):
+        from core.models import Actor, Team
+
+        source, target, _ = domains
+        teams = [
+            Team.objects.create(name="Legal, privacy", folder=f)
+            for f in (source, target)
+        ]
+        entity = Entity.objects.create(name="Counsel", folder=target)
+        user = User.objects.create_user(
+            "dpo@datawizard.test", first_name="Dana", last_name="Poe"
+        )
+        actors = {Actor.objects.get(team=team) for team in teams} | {
+            Actor.objects.get(entity=entity),
+            Actor.objects.get(user=user),
+        }
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        processing.assigned_to.set(actors)
+
+        def reimport(edit=None):
+            if export == "list":
+                return self._reimport_list(
+                    analyst_client, target, edit=lambda sheet: edit and edit(sheet)
+                )
+            return self._reimport(
+                analyst_client,
+                processing,
+                lambda workbook: edit and edit(workbook["Processing"]),
+            )["processing"]
+
+        def misspell(sheet):
+            header = [cell.value for cell in sheet[1]]
+            sheet.cell(2, header.index("assigned_to") + 1).value = "Counsel, Nobody"
+
+        results = reimport()
+        assert (results["updated"], results.get("warnings") or []) == (1, [])
+        assert set(processing.assigned_to.all()) == actors
+
+        # A name that matches nobody is reported, and nobody is unassigned
+        results = reimport(misspell)
+        assert results["updated"] == 1
+        assert "Nobody" in str(results["warnings"])
+        assert set(processing.assigned_to.all()) == actors
+
+    @pytest.mark.parametrize("sheet", ["Contractors", "Transfers"])
+    def test_a_blank_entity_that_collides_does_not_stop_the_file(
+        self, analyst_client, domains, sheet
+    ):
+        from privacy.models import DataContractor, DataTransfer
+
+        source, target, hidden = domains
+        processing = Processing.objects.create(name="Hosting", folder=source)
+        control = AppliedControl.objects.create(name="Encryption", folder=source)
+        processing.associated_controls.add(control)
+        for name, folder in (("Seen", source), ("Secret", hidden)):
+            entity = Entity.objects.create(name=name, folder=folder)
+            common = {"processing": processing, "name": name, "entity": entity}
+            if sheet == "Contractors":
+                DataContractor.objects.create(
+                    relationship_type="privacy_sub_processor", country="FR", **common
+                )
+            else:
+                DataTransfer.objects.create(country="US", **common)
+        if sheet == "Contractors":
+            DataTransfer.objects.create(processing=processing, name="T", country="US")
+
+        export = analyst_client.get(
+            f"/api/privacy/processings/{processing.id}/export-xlsx/"
+        )
+        workbook = openpyxl.load_workbook(io.BytesIO(export.getvalue()))
+        header = [cell.value for cell in workbook["Processing"][1]]
+        workbook["Processing"].cell(2, header.index("domain") + 1).value = "Target"
+        moved = io.BytesIO()
+        workbook.save(moved)
+        resp = _post(
+            analyst_client, moved.getvalue(), "a.xlsx", "Processing", target.id
+        )
+        results = resp.json()["results"]
+        result = results[sheet.lower()]
+        assert (result["created"], result["failed"]) == (1, 1)
+        assert "Entity is blank" in result["errors"][0]["error"]
+        copy = Processing.objects.get(folder=target)
+        assert list(copy.associated_controls.all()) == [control]
+        assert copy.data_transfers.count() == 1
+
+    def test_padded_names_match_the_rows_they_created(self, analyst_client, domains):
+        target = domains[1]
+        workbook = {
+            "Processing": [{"name": "Hosting "}],
+            "Purposes": [{"name": "Billing ", "legal_basis": "privacy_consent"}],
+            "Contractors": [
+                {
+                    "name": "Backup ",
+                    "relationship_type": "privacy_data_processor",
+                    "country": "FR",
+                }
+            ],
+        }
+        for outcome in ("created", "skipped"):
+            resp = _post(
+                analyst_client,
+                make_excel_file(workbook).read(),
+                "a.xlsx",
+                "Processing",
+                target.id,
+                HTTP_X_ON_CONFLICT="skip",
+            )
+            results = resp.json()["results"]
+            for sheet in ("processing", "purposes", "contractors"):
+                assert results[sheet][outcome] == 1, (sheet, outcome, results[sheet])
+
+    def test_assets_with_commas_in_their_names_survive_an_update(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        assets = [
+            Asset.objects.create(name=name, folder=target)
+            for name in ("CRM, EU", "=DB", "Files")
+        ]
+        item = self._personal_data(processing, "CRM data", *assets)
+
+        def by_commas(workbook):
+            sheet = workbook["Personal data"]
+            header = [cell.value for cell in sheet[1]]
+            sheet.cell(2, header.index("assets") + 1).value = "Files, =DB\nCRM, EU"
+
+        for edit in (None, by_commas):
+            result = self._reimport(analyst_client, processing, edit)["personal_data"]
+            assert (result["updated"], result["errors"]) == (1, [])
+            assert set(item.assets.all()) == set(assets)
+
+    def test_ref_id_tells_applied_controls_apart(self, analyst_client, domains):
+        source, target, _ = domains
+        processing = Processing.objects.create(name="Hosting", folder=source)
+        controls = [
+            AppliedControl.objects.create(name="Backup", ref_id=ref_id, folder=source)
+            for ref_id in ("", "101", "102")
+        ]
+        processing.associated_controls.set(controls)
+        export = analyst_client.get(
+            f"/api/privacy/processings/{processing.id}/export-xlsx/"
+        )
+        workbook = openpyxl.load_workbook(io.BytesIO(export.getvalue()))
+        header = [cell.value for cell in workbook["Processing"][1]]
+        workbook["Processing"].cell(2, header.index("domain") + 1).value = "Target"
+        sheet = workbook["Security measures"]
+        header = [cell.value for cell in sheet[1]]
+        refs = header.index("ref_id") + 1
+        assert {sheet.cell(row, refs).value or "" for row in (2, 3, 4)} == {
+            "",
+            "101",
+            "102",
+        }
+        sheet.cell(5, header.index("name") + 1).value = "Backup"
+        sheet.cell(5, refs).value = "no-such-ref"
+        moved = io.BytesIO()
+        workbook.save(moved)
+        resp = _post(
+            analyst_client, moved.getvalue(), "a.xlsx", "Processing", target.id
+        )
+        result = resp.json()["results"]["security_measures"]
+        copy = Processing.objects.get(folder=target)
+        assert set(copy.associated_controls.all()) == set(controls)
+        assert [e["error"] for e in result["errors"]] == [
+            "Unknown applied control 'Backup' (no-such-ref)"
+        ]
+
     def test_sheets_follow_the_internal_id_of_the_processing(
         self, analyst_client, domains
     ):

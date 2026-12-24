@@ -333,6 +333,15 @@ def agg_countries(viewable_data_transfers, viewable_data_contractors):
     return countries, regions
 
 
+def _assignee_lines(actors) -> str:
+    """What the import matches them by: emails, names of teams and entities. One per
+    line, as a name may hold commas."""
+    return "\n".join(
+        escape_excel_formula(actor.user.email if actor.user else str(actor))
+        for actor in actors
+    )
+
+
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     model = Processing
     search_fields = ["ref_id", "name", "description"]
@@ -418,9 +427,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             "assigned_to": {
                 "source": "assigned_to",
                 "label": "assigned_to",
-                "format": lambda qs: ",".join(
-                    escape_excel_formula(str(actor)) for actor in qs.all()
-                ),
+                "format": lambda qs: _assignee_lines(qs.all()),
             },
             "labels": {
                 "source": "filtering_labels",
@@ -485,10 +492,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                 "usage_channel": txt(processing.usage_channel),
                 "dpia_required": processing.dpia_required,
                 "dpia_reference": txt(processing.dpia_reference),
-                "assigned_to": ",".join(
-                    txt(a.user.email if a.user else str(a))
-                    for a in viewable(processing.assigned_to.all())
-                ),
+                "assigned_to": _assignee_lines(viewable(processing.assigned_to.all())),
                 "labels": ",".join(
                     txt(label.label) for label in processing.filtering_labels.all()
                 ),
@@ -551,7 +555,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
                         "retention": txt(item.retention),
                         "deletion_policy": item.deletion_policy,
                         "is_sensitive": item.is_sensitive,
-                        "assets": ",".join(
+                        "assets": "\n".join(
                             txt(asset.name) for asset in viewable(item.assets.all())
                         ),
                     }
@@ -634,9 +638,10 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             ),
             (
                 "Security measures",
-                ["name", "description", "category", "status"],
+                ["ref_id", "name", "description", "category", "status"],
                 [
                     {
+                        "ref_id": txt(control.ref_id or ""),
                         "name": txt(control.name),
                         "description": txt(control.description or ""),
                         "category": control.get_category_display() or "",

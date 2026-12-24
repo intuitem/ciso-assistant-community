@@ -9,6 +9,8 @@ import structlog
 import re
 from abc import ABC, abstractmethod
 from collections import Counter, defaultdict
+from collections.abc import Iterable
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -61,6 +63,7 @@ from core.models import (
     Terminology,
     Threat,
     Vulnerability,
+    Team,
 )
 from core.serializers import (
     AppliedControlWriteSerializer,
@@ -748,18 +751,27 @@ class ViewableNames:
         return "" if value is None else str(unescape_excel_formula(value)).strip()
 
     @cached_property
-    def _index(self) -> dict[str, list[tuple[UUID, str, UUID]]]:
-        """(id, name, folder id) of each object, by folded name."""
+    def _index(self) -> dict[str, list[tuple[UUID, str, UUID, str]]]:
+        """(id, name, folder id, ref_id) of each object, by folded name."""
         index = defaultdict(list)
-        for pk, name, folder_id in self.model.objects.filter(
-            id__in=RoleAssignment.get_viewable_object_ids(self.user, self.model)
-        ).values_list("id", "name", "folder_id"):
-            index[name.strip().casefold()].append((pk, name.strip(), folder_id))
+        for pk, name, folder_id, ref_id in self._rows():
+            name = name.strip()
+            index[name.casefold()].append((pk, name, folder_id, (ref_id or "").strip()))
         return dict(index)
+
+    def _rows(self) -> Iterable[tuple[UUID, str, UUID, str]]:
+        return self._viewable(self.model).values_list(
+            "id", "name", "folder_id", "ref_id"
+        )
+
+    def _viewable(self, model):
+        return model.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(self.user, model)
+        )
 
     @cached_property
     def ids(self) -> set[UUID]:
-        return {pk for entries in self._index.values() for pk, _, _ in entries}
+        return {entry[0] for entries in self._index.values() for entry in entries}
 
     def __contains__(self, value: Any) -> bool:
         return self.clean(value).casefold() in self._index
@@ -774,18 +786,24 @@ class ViewableNames:
         return self._distances[key]
 
     def match(
-        self, value: Any, folder_id, linked: set = frozenset(), claimed=frozenset()
+        self,
+        value: Any,
+        folder_id,
+        linked: set = frozenset(),
+        claimed: set = frozenset(),
+        ref_id: str = "",
     ) -> set[UUID]:
         """The objects *value* names best: none, one, or several when it is a tie.
 
         Objects already *linked* win, then the nearest folder going up from
-        *folder_id*, then the exact casing. *claimed* objects are left out.
+        *folder_id*, then the exact casing. *claimed* objects are left out, and those
+        of another reference when *ref_id* is given.
         """
         name = self.clean(value)
         found = {
             pk: (spelling, folder)
-            for pk, spelling, folder in self._index.get(name.casefold(), [])
-            if pk not in claimed
+            for pk, spelling, folder, ref in self._index.get(name.casefold(), [])
+            if pk not in claimed and ref_id in ("", ref)
         }
 
         def best_spelled(pks: set[UUID]) -> set[UUID]:
@@ -810,9 +828,59 @@ class ViewableNames:
             return matches.pop(), None
         return None, self.reason(matches, value, label)
 
-    def reason(self, matches: set[UUID], value: Any, label: str) -> str:
+    def split(self, value: Any) -> list[str]:
+        """The names in a cell: one per line, or separated by commas. A line that is
+        a name as a whole is not split."""
+        names = []
+        for line in str(value or "").splitlines():
+            names += [line] if line in self else line.split(",")
+        return [name for name in map(self.clean, names) if name]
+
+    def match_all(
+        self, names: list[str], folder_id, linked: set = frozenset()
+    ) -> tuple[set[UUID], dict[str, set[UUID]]]:
+        """The objects *names* stand for, a name listed twice standing for two, and
+        the names that cannot be resolved with the objects they could each be."""
+        found: set[UUID] = set()
+        problems: dict[str, set[UUID]] = {}
+        for name, count in Counter(names).items():
+            while count > 0:
+                matches = self.match(name, folder_id, linked, found)
+                if not matches and name in self:
+                    break
+                if not 0 < len(matches) <= count:
+                    problems[name] = matches
+                    break
+                found |= matches
+                count -= len(matches)
+        return found, problems
+
+    def reason(
+        self, matches: set[UUID], value: Any, label: str, ref_id: str = ""
+    ) -> str:
         problem = "Several objects match" if matches else "Unknown"
-        return f"{problem} {label} '{self.clean(value)}'"
+        suffix = f" ({ref_id})" if ref_id else ""
+        return f"{problem} {label} '{self.clean(value)}'{suffix}"
+
+
+class AssigneeNames(ViewableNames):
+    """Actors by user email, or by the name of a team or entity the user can view."""
+
+    def __init__(self, user):
+        super().__init__(user, Actor)
+
+    def _rows(self) -> Iterable[tuple[UUID, str, UUID, str]]:
+        for pk, email in Actor.objects.filter(user__isnull=False).values_list(
+            "id", "user__email"
+        ):
+            yield pk, email, None, ""
+        for model in (Team, Entity):
+            for pk, name, folder_id in (
+                self._viewable(model)
+                .filter(actor__isnull=False)
+                .values_list("actor__id", "name", "folder_id")
+            ):
+                yield pk, name, folder_id, ""
 
 
 def _keep_unseen_links(data: dict, instance, viewable: ViewableFilter, *fields) -> dict:
@@ -3902,12 +3970,15 @@ class ElementaryActionRecordConsumer(RecordConsumer):
         return data, None
 
 
-def _unescape_records(records: list[dict]) -> list[dict]:
-    """The rows without the quote an export puts before a text like "=A1"."""
-    return [
-        {key: unescape_excel_formula(value) for key, value in record.items()}
-        for record in records
-    ]
+def _clean_records(records: list[dict]) -> list[dict]:
+    """The rows without the quote an export puts before a text like "=A1", and
+    trimmed as they are when saved, so that they match the rows they created."""
+
+    def clean(value):
+        value = unescape_excel_formula(value)
+        return value.strip() if isinstance(value, str) else value
+
+    return [{key: clean(value) for key, value in row.items()} for row in records]
 
 
 class ProcessingRecordConsumer(RecordConsumer):
@@ -3939,7 +4010,7 @@ class ProcessingRecordConsumer(RecordConsumer):
     )
 
     def process_records(self, records: list[dict]) -> Result:
-        return super().process_records(_unescape_records(records))
+        return super().process_records(_clean_records(records))
 
     def _build_update_data(self, record: dict, record_data: dict) -> dict:
         update_data = super()._build_update_data(record, record_data)
@@ -3960,6 +4031,23 @@ class ProcessingRecordConsumer(RecordConsumer):
     @cached_property
     def entity_names(self) -> ViewableNames:
         return ViewableNames(self.request.user, Entity)
+
+    @cached_property
+    def assignee_names(self) -> AssigneeNames:
+        return AssigneeNames(self.request.user)
+
+    def _linked_processing(self, record: dict, data: dict) -> Optional[Processing]:
+        """The processing the row stands for, whose links decide between namesakes."""
+        existing = None
+        with suppress(ValidationError, ValueError, FolderScopeError):
+            if internal_id := record.get("internal_id"):
+                existing = Processing.objects.filter(pk=internal_id).first()
+            existing = existing or self.find_existing(data)
+        if existing and RoleAssignment.is_object_readable(
+            self.request.user, Processing, existing.pk
+        ):
+            return existing
+        return None
 
     @cached_property
     def nature_index(self) -> dict[str, UUID]:
@@ -4040,21 +4128,24 @@ class ProcessingRecordConsumer(RecordConsumer):
                 )
             )
 
-        # Resolve M2M: controllers (by entity name; a name may hold commas)
-        entity_names: list[str] = []
-        for line in str(record.get("controllers") or "").splitlines():
-            names = [line] if line in self.entity_names else line.split(",")
-            entity_names += [n.strip() for n in names if n.strip()]
-        controllers, missing, ambiguous = [], set(), set()
-        for entity_name in entity_names:
-            matches = self.entity_names.match(entity_name, domain)
-            if len(matches) == 1:
-                controllers.append(matches.pop())
-            else:
-                (ambiguous if matches else missing).add(entity_name)
-        if missing or ambiguous:
+        controller_names = self.entity_names.split(record.get("controllers"))
+        assignees = record.get("assigned_to")
+        existing = None
+        if controller_names or assignees:
+            existing = self._linked_processing(record, data)
+
+        # Resolve M2M: controllers (by entity name)
+        linked = set(
+            existing.controllers.values_list("id", flat=True) if existing else ()
+        )
+        controllers, problems = self.entity_names.match_all(
+            controller_names, domain, linked
+        )
+        if problems:
+            missing = sorted(name for name, matches in problems.items() if not matches)
+            ambiguous = sorted(name for name, matches in problems.items() if matches)
             reasons = [
-                f"{reason} controllers: {', '.join(sorted(names))}"
+                f"{reason} controllers: {', '.join(names)}"
                 for reason, names in (
                     ("Unknown", missing),
                     ("Several objects match", ambiguous),
@@ -4064,17 +4155,25 @@ class ProcessingRecordConsumer(RecordConsumer):
             return {}, Error(
                 record=record, error="; ".join(reasons), is_unresolved_reference=True
             )
-        data["controllers"] = list(dict.fromkeys(controllers))
+        data["controllers"] = list(controllers)
 
-        # Resolve M2M: assigned_to (by user email → Actor)
-        record_assigned_to = record.get("assigned_to")
-        if record_assigned_to:
-            emails = [email.strip() for email in str(record_assigned_to).split(",")]
-            data["assigned_to"] = list(
-                Actor.objects.filter(user__email__in=emails).values_list(
-                    "id", flat=True
-                )
+        # Resolve M2M: assigned_to (by user email, team name or entity name → Actor)
+        warnings = []
+        if assignees:
+            linked = set(
+                existing.assigned_to.values_list("id", flat=True) if existing else ()
             )
+            actors, problems = self.assignee_names.match_all(
+                self.assignee_names.split(assignees), domain, linked
+            )
+            if problems:
+                # Any of the current assignees may be the one meant: keep them all
+                actors |= linked
+                warnings.append(
+                    "assigned_to: no single user, team or entity found for "
+                    + ", ".join(sorted(problems))
+                )
+            data["assigned_to"] = list(actors)
 
         # Resolve M2M: filtering_labels (by label name, create if missing)
         label_ids = _resolve_filtering_labels(record.get("labels"))
@@ -4082,10 +4181,10 @@ class ProcessingRecordConsumer(RecordConsumer):
             data["filtering_labels"] = label_ids
 
         if missing_natures:
+            warnings.append(f"Unknown processing nature: {', '.join(missing_natures)}")
+        if warnings:
             return data, Error(
-                record=record,
-                error=f"Unknown processing nature: {', '.join(missing_natures)}",
-                is_warning=True,
+                record=record, error="; ".join(warnings), is_warning=True
             )
         return data, None
 
@@ -4101,7 +4200,7 @@ class ProcessingChildConsumerMixin:
         return None, None
 
     def process_records(self, records: list[dict]) -> Result:
-        return super().process_records(_unescape_records(records))
+        return super().process_records(_clean_records(records))
 
     _parse_bool = staticmethod(_bool_cell_or_false)
 
@@ -4199,8 +4298,8 @@ class ProcessingChildConsumerMixin:
             if row.pk not in self._claimed
             and (row.entity is None or not self._viewable.allows(row.entity))
         ]
-        name = str(name or "").casefold()
-        return [row for row in rows if (row.name or "").casefold() == name]
+        name = str(name or "").strip().casefold()
+        return [row for row in rows if (row.name or "").strip().casefold() == name]
 
     def _resolve_entity(
         self, record: dict, processing: Processing, **identity
@@ -4208,16 +4307,28 @@ class ProcessingChildConsumerMixin:
         """*identity* holds the other fields that tell the processing's rows apart."""
         value = record.get("entity")
         row = self._row_by_internal_id(record)
+        model = self.SERIALIZER_CLASS.Meta.model
+        siblings = model.objects.filter(processing=processing, **identity)
         if value in (None, ""):
-            if self.on_conflict == ConflictMode.UPDATE and row is None:
-                rows = self._rows_without_entity(
-                    record.get("name"), processing=processing, **identity
+            if row is not None:
+                return None, None
+            rows = self._rows_without_entity(
+                record.get("name"), processing=processing, **identity
+            )
+            if len(rows) > 1 and self.on_conflict == ConflictMode.UPDATE:
+                return None, Error(
+                    record=record,
+                    error="Entity is blank and several existing rows match",
                 )
-                if len(rows) > 1:
-                    return None, Error(
-                        record=record,
-                        error="Entity is blank and several existing rows match",
-                    )
+            if not rows and siblings.exists():
+                # The model would refuse it. An export leaves out the entities its
+                # reader cannot view, which must not cost the rest of the file.
+                return None, Error(
+                    record=record,
+                    error="Entity is blank and the processing already has a row "
+                    f"with the same {' and '.join(identity)}",
+                    is_unresolved_reference=True,
+                )
             return None, None
 
         try:
@@ -4231,15 +4342,10 @@ class ProcessingChildConsumerMixin:
 
         # The entity a matching row already names is kept, so that importing a file
         # twice finds the same rows.
-        model = self.SERIALIZER_CLASS.Meta.model
         linked = (
             {row.entity_id}
             if row
-            else set(
-                model.objects.filter(processing=processing, **identity).values_list(
-                    "entity_id", flat=True
-                )
-            )
+            else set(siblings.values_list("entity_id", flat=True))
         )
         entity_id, reason = self.entity_names.resolve(
             value, "entity", processing.folder_id, linked
@@ -4359,27 +4465,18 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
 
         asset_names = record.get("assets")
         if asset_names:
-            names = [n.strip() for n in str(asset_names).split(",") if n.strip()]
             existing = self._row_by_internal_id(record) or self.find_existing(data)
             linked = (
                 set(existing.assets.values_list("id", flat=True)) if existing else set()
             )
-            assets: set[UUID] = set()
-            for asset_name, count in Counter(names).items():
-                # A name listed twice stands for two assets
-                while count > 0:
-                    matches = self.asset_names.match(
-                        asset_name, processing.folder_id, linked, assets
-                    )
-                    if not matches and asset_name in self.asset_names:
-                        break
-                    if not 0 < len(matches) <= count:
-                        reason = self.asset_names.reason(matches, asset_name, "asset")
-                        return {}, Error(
-                            record=record, error=reason, is_unresolved_reference=True
-                        )
-                    assets |= matches
-                    count -= len(matches)
+            assets, problems = self.asset_names.match_all(
+                self.asset_names.split(asset_names), processing.folder_id, linked
+            )
+            for name, matches in problems.items():
+                reason = self.asset_names.reason(matches, name, "asset")
+                return {}, Error(
+                    record=record, error=reason, is_unresolved_reference=True
+                )
             data["assets"] = list(assets)
 
         return data, None
@@ -4547,12 +4644,13 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         name = record.get("name", "")
         if not self._names.clean(name):
             return None, "Name field is mandatory"
-        matches = self._names.match(name, folder_id, linked, claimed)
+        ref_id = self._names.clean(record.get("ref_id"))
+        matches = self._names.match(name, folder_id, linked, claimed, ref_id)
         if len(matches) == 1 or (matches and matches <= linked):
             return min(matches), None
-        if not matches and name in self._names:
+        if not matches and self._names.match(name, folder_id, ref_id=ref_id):
             return None, None
-        return None, self._names.reason(matches, name, self.LINK_LABEL)
+        return None, self._names.reason(matches, name, self.LINK_LABEL, ref_id)
 
     def _refusal(self, processing: Processing) -> Optional[str]:
         """Why *processing* cannot hold these links, or None."""
@@ -4604,7 +4702,8 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         linked = set(getattr(processing, self.LINK_FIELD).values_list("id", flat=True))
         claimed: set[UUID] = set()
         new_links: dict[UUID, dict] = {}
-        for record in rows:
+        # Rows with a ref_id first: they leave fewer namesakes to the others
+        for record in sorted(rows, key=lambda row: not row.get("ref_id")):
             pk, reason = self._resolve_link(
                 record, processing.folder_id, linked, claimed
             )
