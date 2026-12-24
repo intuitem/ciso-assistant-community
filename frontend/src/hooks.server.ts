@@ -154,7 +154,7 @@ function logoutUser(event: RequestEvent) {
 	if (allauthSessionToken) {
 		event.cookies.delete('allauth_session_token', { path: '/' });
 	}
-	redirect(302, `/login?next=${event.url.pathname}`);
+	redirect(302, `/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`);
 }
 
 async function validateUserSession(event: RequestEvent): Promise<User | null> {
