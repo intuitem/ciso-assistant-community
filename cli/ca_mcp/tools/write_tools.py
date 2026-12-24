@@ -2102,9 +2102,10 @@ def _findings_assessment_payload(
     return payload
 
 
-def _audit_folder_and_perimeter(audit_id: str) -> tuple[str, str | None]:
+def _audit_placement(audit_id: str, perimeter_id: str | None) -> tuple:
     """The folder and perimeter a findings assessment takes from its audit,
-    as FindingsAssessment.create_binder does in the backend."""
+    as FindingsAssessment.create_binder does in the backend. A perimeter_id
+    already given, even empty, is kept."""
     res = make_get_request(f"/compliance-assessments/{audit_id}/")
     if res.status_code != 200:
         raise ValueError(f"Cannot read the audit: {res.status_code} - {res.text}")
@@ -2112,7 +2113,15 @@ def _audit_folder_and_perimeter(audit_id: str) -> tuple[str, str | None]:
     folder_id = (audit.get("folder") or {}).get("id")
     if not folder_id:
         raise ValueError("Cannot read the audit's folder, give folder_id")
-    return folder_id, (audit.get("perimeter") or {}).get("id")
+    if perimeter_id is None and audit.get("perimeter") is not None:
+        # The API masks a perimeter the user cannot see as an empty object.
+        perimeter_id = audit["perimeter"].get("id")
+        if not perimeter_id:
+            raise ValueError(
+                "You cannot see the audit's perimeter, give perimeter_id "
+                '("" for no perimeter)'
+            )
+    return folder_id, perimeter_id
 
 
 async def create_findings_assessment(
@@ -2179,12 +2188,9 @@ async def create_findings_assessment(
                 compliance_assessment_id = resolve_compliance_assessment_id(
                     compliance_assessment_id
                 )
-                folder_id, audit_perimeter_id = _audit_folder_and_perimeter(
-                    compliance_assessment_id
+                folder_id, perimeter_id = _audit_placement(
+                    compliance_assessment_id, perimeter_id
                 )
-                # An empty perimeter_id asks for no perimeter.
-                if perimeter_id is None:
-                    perimeter_id = audit_perimeter_id
             else:
                 folder_id = GLOBAL_FOLDER_ID or None
 

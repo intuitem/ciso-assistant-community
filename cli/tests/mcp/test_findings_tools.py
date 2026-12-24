@@ -257,6 +257,7 @@ class TestCreateFindingsAssessment:
             ({"id": UUID_B, "str": "Shop"}, {}, {"perimeter": UUID_B}),
             (None, {}, {}),
             ({"id": UUID_B, "str": "Shop"}, {"perimeter_id": ""}, {"perimeter": None}),
+            ({}, {"perimeter_id": ""}, {"perimeter": None}),
         ],
     )
     def test_audit_alone_gives_its_folder_and_perimeter(
@@ -292,12 +293,14 @@ class TestCreateFindingsAssessment:
         "audit_response, message",
         [
             (_response(404, text="Not found"), "Cannot read the audit: 404"),
-            (_response(200, {"folder": None}), "Cannot read the audit's folder"),
+            (_response(200, {"folder": {}}), "Cannot read the audit's folder"),
+            (
+                _response(200, {"folder": {"id": UUID_F}, "perimeter": {}}),
+                "You cannot see the audit's perimeter",
+            ),
         ],
     )
-    def test_unreadable_audit_does_not_fall_back_to_global(
-        self, audit_response, message
-    ):
+    def test_unreadable_audit_placement_is_refused(self, audit_response, message):
         result, _, post = self._create_for_audit(audit_response)
         assert message in result
         post.assert_not_called()
