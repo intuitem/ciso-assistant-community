@@ -26,7 +26,7 @@ from core.models import (
 from core.utils import build_initial_field_visibility
 from iam.models import Folder, Role, RoleAssignment, User
 from serdes.domain_io import export_domain, import_objects, process_uploaded_file
-from tprm.models import Entity, EntityAssessment
+from tprm.models import Entity, EntityAssessment, Representative
 
 
 @pytest.fixture
@@ -318,3 +318,23 @@ def test_promise_without_its_accountable_actor_is_reopened(domain, admin_user):
     ]
     assert cycles[0].created_at == promise.created_at
     assert imported.commitment_state == "in_negotiation"
+
+
+@pytest.mark.django_db
+def test_internal_account_is_not_linked_as_a_vendor_contact(domain, admin_user):
+    """Linked, an internal account would act for the vendor (Actor.get_all_for_user):
+    the API refuses it, so the import must too."""
+    internal = User.objects.create(email="staff@client.test", password="x")
+    contact = User.objects.create(
+        email="contact@vendor.test", password="x", is_third_party=True
+    )
+    vendor = Entity.objects.create(name="Vendor", folder=domain)
+    Representative.objects.create(entity=vendor, email=internal.email, user=internal)
+    Representative.objects.create(entity=vendor, email=contact.email, user=contact)
+
+    result = round_trip(domain, admin_user)
+
+    imported = Representative.objects.filter(entity__folder__name="Actor Imported")
+    assert imported.get(email=internal.email).user is None
+    assert imported.get(email=contact.email).user == contact
+    assert result["unresolved_actors"] == ["staff@client.test"]

@@ -79,6 +79,7 @@ from tprm.models import (
     Contract,
     Entity,
     EntityAssessment,
+    Representative,
     Solution,
     Tier,
 )
@@ -2088,6 +2089,19 @@ def grant_imported_respondent_access(
     )
     actors.unresolved.update(internal.values_list("user__email", flat=True))
     internal.delete()
+    # Nor an entity's contact: through Actor.get_all_for_user, the account would act
+    # for the vendor, a link the API refuses (errorUserAlreadyExistsAsInternal).
+    internal_contacts = Representative.objects.filter(
+        id__in=[
+            link_dump_database_ids[obj["id"]]
+            for obj in objects
+            if obj["model"] == "tprm.representative"
+            and obj["id"] in link_dump_database_ids
+        ],
+        user__is_third_party=False,
+    )
+    actors.unresolved.update(internal_contacts.values_list("user__email", flat=True))
+    internal_contacts.update(user=None)
     # Only assessments with restored representatives: with none, both calls fall
     # back to the entity's contacts, granting access nobody chose on import.
     for entity_assessment in (
