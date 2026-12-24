@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.frontend-directory }}/node_modules
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('${{ env.frontend-directory }}/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
@@ -104,7 +104,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.enterprise-frontend-build-directory }}/node_modules
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('${{ env.enterprise-frontend-build-directory }}/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
@@ -215,6 +215,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
+          uv run python manage.py bootstrap_schema
           uv run python manage.py migrate
           pg_dump -h localhost -U postgres -d postgres > db/prebuilt-pg-community.sql
 
@@ -279,6 +280,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
+          uv run --project ../enterprise/backend python manage.py bootstrap_schema
           uv run --project ../enterprise/backend python manage.py migrate
           pg_dump -h localhost -U postgres -d postgres > db/prebuilt-pg-enterprise.sql
 
@@ -344,6 +346,7 @@ jobs:
           persist-credentials: false
 
       - name: Start Keycloak
+        if: contains(matrix.test_file, 'sso.test')
         uses: ./.github/actions/start-keycloak
 
       - name: Download Community Frontend Build Artifact
@@ -380,7 +383,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.frontend-directory }}/node_modules
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('${{ env.frontend-directory }}/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
@@ -543,6 +546,7 @@ jobs:
           persist-credentials: false
 
       - name: Start Keycloak
+        if: contains(matrix.test_file, 'sso.test')
         uses: ./.github/actions/start-keycloak
 
       - name: Download Enterprise Frontend Build Artifact
@@ -578,7 +582,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.enterprise-frontend-build-directory }}/node_modules
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('${{ env.enterprise-frontend-build-directory }}/pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
 

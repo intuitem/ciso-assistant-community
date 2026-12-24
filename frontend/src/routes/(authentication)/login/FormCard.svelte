@@ -35,7 +35,7 @@
 			ref: MfaAuthenticateModal,
 			props: {
 				_form: data.mfaAuthenticateForm,
-				formAction: '?/mfaAuthenticate',
+				formAction: `?/mfaAuthenticate&next=${encodeURIComponent(page.url.searchParams.get('next') || '/')}`,
 				mfaTypes
 			}
 		};
