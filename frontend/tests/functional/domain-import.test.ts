@@ -35,7 +35,6 @@ async function getRowCount(page: Page) {
 
 test('User can import a domain from a .bak file', async ({ logedPage, page }) => {
 	test.slow();
-	await page.waitForLoadState('networkidle');
 
 	await test.step('Dismiss any blocking modals', async () => {
 		await dismissBlockingModals(page);
@@ -75,7 +74,6 @@ test('User can import a domain from a .bak file', async ({ logedPage, page }) =>
 
 test('User can load demo data', async ({ logedPage, page }) => {
 	test.slow();
-	await page.waitForLoadState('networkidle');
 
 	await test.step('Dismiss any blocking modals', async () => {
 		await dismissBlockingModals(page);

@@ -4796,7 +4796,7 @@
 	"recordAValue": "Record a value",
 	"forPeriod": "For period",
 	"replacesPeriodValue": "A value already recorded for this period is replaced.",
-	"periodHasValue": "{period} holds {value}, recorded {date}. Saving replaces it.",
+	"periodHasValue": "{period} holds {value}, first recorded {date}. Saving replaces it.",
 	"periodHasNoValue": "No value for {period} yet.",
 	"valueSaved": "Value saved",
 	"valueNotSaved": "The value could not be saved",
@@ -9127,5 +9127,83 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include sub-domains"
+	"domainDetailIncludeSubdomains": "Include sub-domains",
+	"trackAcrossDomains": "Track across domains",
+	"collectionDeployed": "Deployed",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "of {count} domain",
+				"countPlural=other": "of {count} domains"
+			}
+		}
+	],
+	"collectionOnTime": "on time",
+	"collectionRecordedLate": "recorded late",
+	"collectionLate": "late",
+	"collectionLatePill": "{count} late",
+	"collectionToCheck": "Jumps to check",
+	"collectionOnTimeRate": "On time, last {count} periods",
+	"collectionDue": "due {date}",
+	"collectionDueShort": "due",
+	"collectionInProgress": "in progress",
+	"collectionNotDeployed": "Not deployed",
+	"collectionNoOwner": "No owner",
+	"collectionRecordedOn": "recorded {date}",
+	"collectionNothingRecorded": "Nothing recorded for {period}",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Due {date}, {count} day late",
+				"countPlural=other": "Due {date}, {count} days late"
+			}
+		}
+	],
+	"collectionDueOn": "Due {date}",
+	"collectionRecordedLateOn": "Recorded after its due date, {due}",
+	"collectionRecordedInTime": "Recorded in time, due {due}",
+	"collectionVsPrevious": "vs {period}",
+	"collectionOpenValue": "Open value",
+	"collectionOpenMetricIn": "Open metric · {domain}",
+	"collectionLegendLate": "Late: past its due date, nothing recorded",
+	"collectionLegendRecordedLate": "Recorded after its due date",
+	"collectionLegendJump": "Outside the metric's usual range",
+	"collectionLegendNotExpected": "Not expected",
+	"collectionRecordedRow": "Recorded on time",
+	"collectionPeriodsChip": "{count} periods",
+	"collectionEmpty": "No domain measures this definition yet.",
+	"collectionSelectHint": "Select a cell to see its value, when it was recorded and what was said about it.",
+	"collectionComputed": "Computed",
+	"collectionOtherFrequency": "Collected {frequency}",
+	"collectionNotCollected": "Not collected",
+	"collectionRecorded": "Recorded",
+	"collectionValueHidden": "You do not have access to the recorded value.",
+	"collectionStillOpen": "{period} is still in progress. Its value is due {date}.",
+	"collectionWaiting": "{period} has ended. Its value is due {date}.",
+	"collectionSelectedValue": "Selected value",
+	"collectionStandingLate": "{period} late",
+	"collectionStandingRecordedLate": "{period} recorded late",
+	"collectionStandingRecorded": "{period} recorded",
+	"collectionStandingDue": "{period} due {date}",
+	"collectionSummaryOnTime": "{count}/{total} on time",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} metric",
+				"countPlural=other": "{count} metrics"
+			}
+		}
+	],
+	"late": "Late",
+	"due": "Due",
+	"recorded": "Recorded",
+	"recordedLate": "Recorded late",
+	"outsideUsualRange": "Outside this metric's usual range, {low} to {high}.",
+	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation."
 }

@@ -77,6 +77,12 @@
 			: m.openObject({ name: widget.target_object_name ?? '' });
 	}
 
+	// Where the metric's definition stands across the domains measuring it.
+	function trackingHref(widget: any): string | null {
+		const definitionId = widget.metric_instance?.metric_definition?.id;
+		return definitionId ? `/metric-definitions/${definitionId}?tab=tracking` : null;
+	}
+
 	const maxRow = $derived(
 		Math.max(2, ...widgets.map((w: any) => (w.position_y || 0) + (w.height || 2)))
 	);
@@ -94,8 +100,20 @@
 			>
 				{#if widget.display_title || widget.title}
 					{@const href = widgetHref(widget)}
-					<div class="mb-3">
-						<h4 class="font-semibold text-base">
+					{@const tracking = trackingHref(widget)}
+					<div class="mb-3 relative">
+						{#if tracking}
+							<a
+								href={tracking}
+								class="absolute right-0 top-0 p-1 text-surface-500 hover:text-primary-600"
+								title={m.trackAcrossDomains()}
+								aria-label={m.trackAcrossDomains()}
+								data-testid="widget-tracking-link"
+							>
+								<i class="fa-solid fa-table-cells text-xs" aria-hidden="true"></i>
+							</a>
+						{/if}
+						<h4 class="font-semibold text-base {tracking ? 'pr-7' : ''}">
 							{#if href}
 								<a
 									{href}

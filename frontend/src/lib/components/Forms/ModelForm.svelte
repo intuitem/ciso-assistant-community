@@ -108,6 +108,7 @@
 	import AutocompleteSelect from './AutocompleteSelect.svelte';
 
 	import { modelSchema } from '#lib/utils/schemas.js';
+	import { getModelInfo } from '#lib/utils/crud.js';
 	import type { ModelInfo, urlModel, CacheLock } from '#lib/utils/types.js';
 	import { superForm, superValidate, type SuperValidated } from 'sveltekit-superforms';
 	import type { FormDataShape } from '#lib/utils/schemas.js';
@@ -224,8 +225,9 @@
 		}
 	}
 
+	const modelName = model.name ?? getModelInfo(URLModel).name;
 	const defaultFolderWritePermission =
-		context === 'edit' ? `change_${model.name}` : `add_${model.name}`;
+		context === 'edit' ? `change_${modelName}` : `add_${modelName}`;
 	setContext('folderTreeDefaultWritePermission', defaultFolderWritePermission);
 	// Pickers keep links to objects the user cannot see only when this form edits an
 	// existing object: on a create, clone or duplicate every id is a new link.
