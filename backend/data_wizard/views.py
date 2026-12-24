@@ -9,6 +9,7 @@ import structlog
 import re
 from abc import ABC, abstractmethod
 from collections import Counter, defaultdict
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -4168,8 +4169,8 @@ class ProcessingChildConsumerMixin:
         return None
 
     def _rows_without_entity(self, name: Any, **identity) -> list:
-        """The existing rows a blank entity can stand for: those that have none, or
-        one the user cannot view, which an export leaves blank."""
+        """The existing rows a blank entity can stand for: those of that name that
+        have none, or one the user cannot view, which an export leaves blank."""
         rows = [
             row
             for row in self.SERIALIZER_CLASS.Meta.model.objects.filter(
@@ -4179,7 +4180,7 @@ class ProcessingChildConsumerMixin:
             and (row.entity is None or not self._viewable.allows(row.entity))
         ]
         name = str(name or "").casefold()
-        return [row for row in rows if (row.name or "").casefold() == name] or rows
+        return [row for row in rows if (row.name or "").casefold() == name]
 
     def _resolve_entity(
         self, record: dict, processing: Processing, **identity
@@ -4570,6 +4571,10 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
                 self._link_rows(current, rows, results)
         return results
 
+    def after_write(self, instance, created: bool) -> None:
+        # Added, not set: other writers add links without locking the processing
+        getattr(instance, self.LINK_FIELD).add(*self._links_to_add)
+
     def _link_rows(
         self, processing: Processing, rows: list[dict], results: Result
     ) -> None:
@@ -4597,9 +4602,8 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         if not new_links:
             return
 
-        error = self._write_record(
-            {self.LINK_FIELD: [*linked, *new_links]}, instance=processing
-        )
+        self._links_to_add = list(new_links)
+        error = self._write_record({}, instance=processing)
         for record in new_links.values():
             if error:
                 results.add_error(Error(record=record, error=error))
@@ -6704,9 +6708,13 @@ class LoadFileView(APIView):
                 )
 
                 queryset = Processing.objects.filter(id__in=viewable_processings)
+                if hint.get("internal_id"):
+                    # Identifies the row above; a malformed id failed there
+                    with suppress(ValidationError, ValueError):
+                        processing = queryset.filter(pk=hint["internal_id"]).first()
                 if scope_folder:
                     queryset = queryset.filter(folder_id=scope_folder)
-                if hint.get("ref_id"):
+                if processing is None and hint.get("ref_id"):
                     processing = queryset.filter(ref_id=hint["ref_id"]).first()
                 if processing is None and hint.get("name"):
                     processing = queryset.filter(name__iexact=str(hint["name"])).first()

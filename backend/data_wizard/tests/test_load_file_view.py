@@ -1363,23 +1363,32 @@ class TestProcessingWorkbookLinks:
 
         source, target, _ = domains
         known = AppliedControl.objects.create(name="Known", folder=target)
-        meanwhile = AppliedControl.objects.create(name="Meanwhile", folder=target)
-        resolve = Consumer._resolve_processing
+        before, during = (
+            AppliedControl.objects.create(name=name, folder=target)
+            for name in ("Before the lock", "During the write")
+        )
+        resolve, write = Consumer._resolve_processing, Consumer._write_record
 
         def resolve_then_edit(self, record):
             processing, error = resolve(self, record)
             edited = Processing.objects.get(pk=processing.pk)
             edited.name, edited.folder = "Renamed", source
             edited.save()
-            edited.associated_controls.add(meanwhile)
+            edited.associated_controls.add(before)
             return processing, error
 
+        def add_then_write(self, data, instance=None):
+            # Adding a link takes no lock on the processing (see privacy.dpia)
+            Processing.objects.get(pk=instance.pk).associated_controls.add(during)
+            return write(self, data, instance)
+
         monkeypatch.setattr(Consumer, "_resolve_processing", resolve_then_edit)
+        monkeypatch.setattr(Consumer, "_write_record", add_then_write)
         results = self._import(analyst_client, target, measures=["Known"])
         assert results["security_measures"]["created"] == 1
         processing = Processing.objects.get(ref_id="PRC-L")
         assert (processing.name, processing.folder) == ("Renamed", source)
-        assert set(processing.associated_controls.all()) == {known, meanwhile}
+        assert set(processing.associated_controls.all()) == {known, before, during}
 
     def test_an_unresolved_reference_does_not_stop_the_file(
         self, analyst_client, domains
@@ -1483,6 +1492,57 @@ class TestProcessingWorkbookLinks:
         for i, contractor in enumerate(contractors):
             contractor.refresh_from_db()
             assert contractor.description == f"row {i}", results["contractors"]
+
+    def test_a_blank_entity_only_matches_a_row_of_the_same_name(
+        self, analyst_client, domains
+    ):
+        from privacy.models import DataContractor
+
+        _, target, hidden = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        row = DataContractor.objects.create(
+            processing=processing,
+            name="Backup",
+            description="before",
+            entity=Entity.objects.create(name="Secret", folder=hidden),
+            relationship_type="privacy_data_processor",
+            country="FR",
+        )
+
+        def update(name):
+            def edit(workbook):
+                sheet = workbook["Contractors"]
+                header = [cell.value for cell in sheet[1]]
+                sheet.cell(2, header.index("name") + 1).value = name
+                sheet.cell(2, header.index("description") + 1).value = "after"
+
+            result = self._reimport(analyst_client, processing, edit)["contractors"]
+            row.refresh_from_db()
+            return result["updated"], result["failed"], row.name, row.description
+
+        assert update("Support") == (0, 1, "Backup", "before")
+        assert update("Backup") == (1, 0, "Backup", "after")
+
+    def test_sheets_follow_the_internal_id_of_the_processing(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        other, wanted = (
+            Processing.objects.create(name=name, ref_id=ref_id, folder=target)
+            for name, ref_id in (("Hosting", "PRC-L"), ("Other", "PRC-2"))
+        )
+        control = AppliedControl.objects.create(name="Known", folder=target)
+        # The row names the first processing but identifies the second
+        self._import(
+            analyst_client,
+            target,
+            "skip",
+            processing={"internal_id": str(wanted.id)},
+            measures=["Known"],
+        )
+        assert list(wanted.associated_controls.all()) == [control]
+        assert wanted.purposes.count() == 1
+        assert not other.associated_controls.exists() and not other.purposes.exists()
 
     def test_the_nearest_domain_wins_over_the_exact_casing(
         self, analyst_client, domains
