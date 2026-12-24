@@ -22,7 +22,7 @@
 	class="flex min-h-screen flex-col bg-surface-200-800 lg:flex-row lg:bg-white lg:dark:bg-surface-950"
 >
 	<BrandPanel />
-	<div class="flex-1 flex items-center justify-center p-6 lg:p-12">
+	<div class="relative flex flex-1 items-center justify-center p-6 py-20 lg:p-12">
 		<div class="absolute top-6 right-6 flex items-center gap-4">
 			<ThemeToggle syncToBackend={false} />
 			<LanguageSelector />
