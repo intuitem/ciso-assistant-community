@@ -917,3 +917,265 @@ def test_shipped_templates_pass_the_upload_check(override_key, template):
 def test_upload_check_refuses_a_broken_template():
     with pytest.raises(subprocess.CalledProcessError):
         check_typst_override("audit_attestation", b"#data.missing.key")
+
+
+# --- Branding logo in Typst reports (CA-1967) ---
+
+
+@pytest.mark.django_db
+def test_branding_logo_is_injected_into_report_inputs(audit, monkeypatch):
+    import core.generators as gen
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.webp", b"LOGOBYTES"))
+    # Works for a chart profile (full) and a chartless one (attestation): the
+    # logo must survive the chart-clearing step.
+    for profile in ("full", "attestation"):
+        payload, images = audit_context_for_typst(
+            _context(audit), audit, "auditor", "en", profile
+        )
+        assert payload["logo"] == "logo.webp"
+        assert images.get("logo.webp") == b"LOGOBYTES"
+        assert "logo.webp" not in payload["charts"]
+
+
+@pytest.mark.django_db
+def test_no_branding_logo_leaves_the_field_empty(audit, monkeypatch):
+    import core.generators as gen
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: None)
+    payload, images = audit_context_for_typst(
+        _context(audit), audit, "auditor", "en", "full"
+    )
+    assert payload["logo"] == ""
+    assert not any(name.startswith("logo.") for name in images)
+
+
+def test_a_guarded_logo_template_passes_the_upload_check():
+    # `d.logo` is exposed to report templates; a guarded draw compiles against the
+    # sample (where no logo is set), so authors can add the logo safely.
+    source = (
+        b'#let d = json(bytes(sys.inputs.data))\n#if d.logo != "" [ #image(d.logo) ]\n'
+    )
+    check_typst_override("audit_posture", source)
+
+
+@pytest.mark.django_db
+def test_report_renders_with_a_branding_logo(audit, monkeypatch):
+    import core.generators as gen
+    from core.generators import _BLANK_PNG
+
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", _BLANK_PNG))
+    pdf, payload = _render(audit, "auditor")
+    assert pdf[:5] == b"%PDF-"
+    assert payload["logo"] == "logo.png"
+
+
+@pytest.mark.django_db
+def test_export_falls_back_when_the_logo_cannot_be_rendered(
+    admin_client, audit, monkeypatch
+):
+    import core.generators as gen
+
+    # A logo Typst cannot decode must not break the export (it rendered fine
+    # before the logo feature); the default path retries without the logo.
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", b"not-an-image"))
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == 200
+    assert response.content[:5] == b"%PDF-"
+
+
+@pytest.mark.django_db
+def test_report_renders_with_an_svg_logo(audit, monkeypatch):
+    import core.generators as gen
+
+    svg = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'
+        b'<rect width="10" height="10" fill="#000"/></svg>'
+    )
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.svg", svg))
+    pdf, payload = _render(audit, "auditor")
+    assert pdf[:5] == b"%PDF-"
+    assert payload["logo"] == "logo.svg"
+
+
+@pytest.mark.django_db
+def test_custom_override_falls_back_when_the_logo_cannot_be_rendered(
+    admin_client, audit, monkeypatch
+):
+    import core.generators as gen
+
+    # A guarded custom template + an undecodable logo must retry without the logo
+    # (not return 400), like the built-in path does.
+    monkeypatch.setattr(gen, "_branding_logo", lambda: ("logo.png", b"not-an-image"))
+    _override(
+        "audit_posture",
+        "#let d = json(bytes(sys.inputs.data))\n"
+        '#if d.logo != "" [ #image(d.logo) ]\n'
+        "custom-logo-override\n",
+    )
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == 200
+    assert response.content[:5] == b"%PDF-"
+    assert (
+        "custom-logo-override"
+        in PdfReader(BytesIO(response.content)).pages[0].extract_text()
+    )
+
+
+def test_logo_fallback_does_not_retry_on_timeout(monkeypatch):
+    from core import views
+
+    calls = []
+
+    def fake(template, payload, images=None, source=None):
+        calls.append(payload.get("logo"))
+        raise subprocess.TimeoutExpired(cmd="typst", timeout=60)
+
+    monkeypatch.setattr(views, "render_pdf", fake)
+    with pytest.raises(subprocess.TimeoutExpired):
+        views._render_report_pdf_with_logo_fallback(
+            "t", {"logo": "logo.png"}, {"logo.png": b"x"}
+        )
+    assert calls == ["logo.png"]  # a timeout is not retried
+
+
+def test_logo_fallback_retries_once_without_the_logo(monkeypatch):
+    from core import views
+
+    calls = []
+
+    def fake(template, payload, images=None, source=None):
+        calls.append(payload.get("logo"))
+        if payload.get("logo"):
+            raise ValueError("undecodable logo")
+        return b"%PDF-"
+
+    monkeypatch.setattr(views, "render_pdf", fake)
+    out = views._render_report_pdf_with_logo_fallback(
+        "t", {"logo": "logo.png"}, {"logo.png": b"x"}
+    )
+    assert out == b"%PDF-"
+    assert calls == ["logo.png", ""]  # tried with the logo, then retried without
+
+
+def test_upload_check_rejects_a_typo_in_the_logo_branch():
+    # The logo branch runs only when a logo is set; the upload check compiles the
+    # sample both ways, so a typo there is caught at upload, not on a later export.
+    source = (
+        b"#let d = json(bytes(sys.inputs.data))\n"
+        b'#if d.logo != "" [ #image(d.logo, hieght: 1.6cm) ]\n'
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        check_typst_override("audit_posture", source)
+
+
+@pytest.mark.django_db
+def test_custom_override_with_an_unreadable_file_returns_400(admin_client, audit):
+    override = _override(
+        "audit_posture", "#let d = json(bytes(sys.inputs.data))\nhello\n"
+    )
+    override.file.storage.delete(override.file.name)  # file gone from storage
+    url = reverse("compliance-assessments-posture-pdf", kwargs={"pk": str(audit.pk)})
+    response = admin_client.get(url)
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"error": "customWordTemplateFailed"}
+
+
+def test_oversized_raster_logo_is_downscaled_for_typst():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _LOGO_MAX_PX, _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGBA", (2000, 1200)).save(buf, format="PNG")
+    data, ext = _fit_logo_for_typst(buf.getvalue(), "png")
+    assert ext == "png"
+    with Image.open(BytesIO(data)) as img:
+        assert max(img.size) <= _LOGO_MAX_PX
+
+
+def test_small_logo_and_svg_pass_through_unchanged():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGB", (10, 10)).save(buf, format="PNG")
+    small = buf.getvalue()
+    assert _fit_logo_for_typst(small, "png") == (small, "png")
+    svg = b"<svg xmlns='http://www.w3.org/2000/svg'/>"
+    assert _fit_logo_for_typst(svg, "svg") == (svg, "svg")
+
+
+def test_unprocessable_logo_is_dropped():
+    from core.generators import _fit_logo_for_typst
+
+    assert _fit_logo_for_typst(b"not-an-image", "png") is None
+
+
+def test_high_resolution_logo_is_dropped_without_decoding():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from core.generators import _LOGO_MAX_SOURCE_PIXELS, _fit_logo_for_typst
+
+    buf = BytesIO()
+    Image.new("RGBA", (3000, 3000)).save(buf, format="PNG")
+    assert 3000 * 3000 > _LOGO_MAX_SOURCE_PIXELS
+    assert _fit_logo_for_typst(buf.getvalue(), "png") is None
+
+
+def _webp_vp8x(width: int, height: int) -> bytes:
+    body = (
+        b"VP8X"
+        + (10).to_bytes(4, "little")
+        + b"\x00" * 4
+        + (width - 1).to_bytes(3, "little")
+        + (height - 1).to_bytes(3, "little")
+    )
+    return b"RIFF" + (len(body) + 4).to_bytes(4, "little") + b"WEBP" + body
+
+
+def _real_png(width: int, height: int) -> bytes:
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", (width, height)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_oversized_webp_logo_is_dropped_from_its_header():
+    # Tiny bytes claiming 8000x8000: dropped before Image.open builds a WebP decoder.
+    from core.generators import _fit_logo_for_typst
+
+    assert _fit_logo_for_typst(_webp_vp8x(8000, 8000), "webp") is None
+
+
+def test_svg_with_oversized_embedded_raster_is_dropped():
+    import base64
+
+    from core.generators import _fit_logo_for_typst
+
+    def svg_with(mime: bytes, raster: bytes) -> bytes:
+        b64 = base64.b64encode(raster)
+        return (
+            b'<svg xmlns="http://www.w3.org/2000/svg"><image href="data:'
+            + mime
+            + b";base64,"
+            + b64
+            + b'"/></svg>'
+        )
+
+    oversized = svg_with(b"image/webp", _webp_vp8x(8000, 8000))
+    assert _fit_logo_for_typst(oversized, "svg") is None
+    small = svg_with(b"image/png", _real_png(64, 64))
+    assert _fit_logo_for_typst(small, "svg") == (small, "svg")

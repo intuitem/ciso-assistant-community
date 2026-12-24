@@ -3198,7 +3198,7 @@ class ManageGroupMembershipAction(BaseAction):
     action_type = "manage_group_membership"
 
     def execute(self, config, instance):
-        from iam.models import Folder, User, UserGroup
+        from iam.models import Folder, ServiceAccount, User, UserGroup
 
         context = _render_context(instance)
         user_ref = render(config.get("user", ""), context).strip()
@@ -3274,6 +3274,11 @@ class ManageGroupMembershipAction(BaseAction):
                 raise ActionError(
                     "manage_group_membership: a third-party user can only join "
                     "third-party respondent groups"
+                )
+            if ServiceAccount.objects.filter(user=user).exists():
+                raise ActionError(
+                    "manage_group_membership: a service account cannot join a "
+                    "user group"
                 )
             user.user_groups.add(group)
         return {

@@ -3,10 +3,10 @@ import { toLocale } from '#paraglide/runtime.js';
 import { DEFAULT_LANGUAGE } from '#lib/utils/constants.js';
 
 // Guards the hooks.server.ts unmatched-route bail-out, which interpolates the
-// LOCALE cookie into the unescaped `<html lang="%lang%">` attribute.
+// CISO_LOCALE cookie into the unescaped `<html lang="%lang%">` attribute.
 const resolveLocale = (cookie: string | undefined) => toLocale(cookie) ?? DEFAULT_LANGUAGE;
 
-describe('LOCALE cookie resolution for the 404 shell', () => {
+describe('CISO_LOCALE cookie resolution for the 404 shell', () => {
 	it('accepts a known locale', () => {
 		expect(resolveLocale('fr')).toBe('fr');
 	});

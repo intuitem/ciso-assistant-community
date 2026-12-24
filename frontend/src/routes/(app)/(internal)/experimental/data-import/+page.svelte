@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { fly } from 'svelte/transition';
+	import { fly } from '#lib/components/utils/transitions.js';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { translateChoiceLabel } from '#lib/utils/i18n.js';

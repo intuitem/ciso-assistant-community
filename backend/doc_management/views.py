@@ -746,6 +746,8 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
     model = ManagedDocument
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
     filterset_class = ManagedDocumentFilter
+    # a document without its own name is displayed under its container's
+    search_fields = ["name", "description", "container__name"]
     serializers_module = "doc_management.serializers"
 
     @action(detail=False, methods=["get"])
