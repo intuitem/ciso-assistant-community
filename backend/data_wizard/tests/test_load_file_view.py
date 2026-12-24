@@ -1150,6 +1150,176 @@ class TestProcessingWorkbookLinks:
         assert processing.data_transfers.get().entity == entity
         assert list(processing.personal_data.get().assets.all()) == [asset]
 
+    @staticmethod
+    def _reimport(client, processing, edit=None):
+        """Export the processing, then load the file back in update mode."""
+        export = client.get(f"/api/privacy/processings/{processing.id}/export-xlsx/")
+        workbook = openpyxl.load_workbook(io.BytesIO(export.getvalue()))
+        if edit:
+            edit(workbook)
+        content = io.BytesIO()
+        workbook.save(content)
+        resp = _post(
+            client,
+            content.getvalue(),
+            "a.xlsx",
+            "Processing",
+            processing.folder_id,
+            HTTP_X_ON_CONFLICT="update",
+        )
+        assert resp.status_code == 200
+        return resp.json()["results"]
+
+    @staticmethod
+    def _personal_data(processing, name, *assets):
+        from core.models import Terminology
+        from privacy.models import PersonalData
+
+        category, _ = Terminology.objects.get_or_create(
+            name="links_category",
+            field_path=Terminology.FieldPath.PERSONAL_DATA_CATEGORY,
+            defaults={"is_visible": True},
+        )
+        row = PersonalData.objects.create(
+            processing=processing, name=name, category=category
+        )
+        row.assets.set(assets)
+        return row
+
+    def test_update_keeps_each_row_on_its_own_namesake(self, analyst_client, domains):
+        source, target, _ = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        near, far, also_near = (
+            Asset.objects.create(name="DB", ref_id=ref_id, folder=folder)
+            for ref_id, folder in (("1", target), ("2", source), ("3", target))
+        )
+        rows = {
+            self._personal_data(processing, "one", near): {near},
+            self._personal_data(processing, "two", far): {far},
+            self._personal_data(processing, "three", also_near): {also_near},
+            self._personal_data(processing, "all", near, far, also_near): {
+                near,
+                far,
+                also_near,
+            },
+        }
+        results = self._reimport(analyst_client, processing)
+        assert results["personal_data"]["errors"] == []
+        for row, assets in rows.items():
+            assert set(row.assets.all()) == assets, row.name
+
+    def test_update_reports_a_name_that_fits_several_of_the_row_links(
+        self, analyst_client, domains
+    ):
+        target = domains[1]
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        assets = [
+            Asset.objects.create(name="DB", ref_id=ref_id, folder=target)
+            for ref_id in "12"
+        ]
+        row = self._personal_data(processing, "one", *assets)
+
+        def keep_one(workbook):
+            sheet = workbook["Personal data"]
+            header = [cell.value for cell in sheet[1]]
+            sheet.cell(2, header.index("assets") + 1).value = "DB"
+
+        results = self._reimport(analyst_client, processing, keep_one)
+        assert [e["error"] for e in results["personal_data"]["errors"]] == [
+            "Several objects match asset 'DB'"
+        ]
+        assert set(row.assets.all()) == set(assets)
+
+    def test_update_never_writes_a_contractor_over_its_namesake(
+        self, analyst_client, domains
+    ):
+        from privacy.models import DataContractor
+
+        source, target, _ = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        near, far = (
+            Entity.objects.create(name="ACME", folder=folder)
+            for folder in (target, source)
+        )
+
+        def contractor(entity, relationship, description):
+            return DataContractor.objects.create(
+                processing=processing,
+                entity=entity,
+                relationship_type=relationship,
+                description=description,
+                country="FR",
+            )
+
+        contractor(near, "privacy_data_processor", "near")
+        contractor(far, "privacy_sub_processor", "far")
+        results = self._reimport(analyst_client, processing)
+        assert results["contractors"]["updated"] == 2
+        links = processing.contractors_involved.values_list("entity", "description")
+        assert set(links) == {(near.id, "near"), (far.id, "far")}
+
+        # Same relationship: nothing tells the two rows apart
+        processing.contractors_involved.update(
+            relationship_type="privacy_data_processor"
+        )
+        results = self._reimport(analyst_client, processing)
+        assert results["contractors"]["updated"] == 0
+        assert "Several objects match entity 'ACME'" in [
+            e["error"] for e in results["contractors"]["errors"]
+        ]
+        assert set(links.all()) == {(near.id, "near"), (far.id, "far")}
+
+    def test_update_keeps_the_links_the_export_left_out(self, analyst_client, domains):
+        from privacy.models import DataContractor
+
+        _, target, hidden = domains
+        processing = Processing.objects.create(name="Hosting", folder=target)
+        seen = Asset.objects.create(name="Seen", folder=target)
+        secret = Asset.objects.create(name="Secret", folder=hidden)
+        row = self._personal_data(processing, "one", seen, secret)
+        for name, folder in (("Known", target), ("Secret", hidden)):
+            DataContractor.objects.create(
+                processing=processing,
+                entity=Entity.objects.create(name=name, folder=folder),
+                relationship_type="privacy_data_processor",
+                description=name,
+                country="FR",
+            )
+
+        self._reimport(analyst_client, processing)
+        assert set(row.assets.all()) == {seen, secret}
+        links = processing.contractors_involved.values_list(
+            "entity__name", "description"
+        )
+        assert sorted(links) == [("Known", "Known"), ("Secret", "Secret")]
+
+        # Two left-out entities: nothing tells their rows apart
+        DataContractor.objects.create(
+            processing=processing,
+            entity=Entity.objects.create(name="Secret 2", folder=hidden),
+            relationship_type="privacy_data_processor",
+            description="Secret 2",
+            country="FR",
+        )
+        results = self._reimport(analyst_client, processing)
+        assert [e["error"] for e in results["contractors"]["errors"]] == [
+            "Entity is blank and several existing rows match"
+        ] * 2
+        assert len(set(links.all())) == 3
+
+    def test_the_nearest_domain_wins_over_the_exact_casing(
+        self, analyst_client, domains
+    ):
+        source, target, _ = domains
+        near = AppliedControl.objects.create(name="Mfa", folder=target)
+        AppliedControl.objects.create(name="MFA", folder=source)
+        upper = AppliedControl.objects.create(name="BACKUP", folder=target)
+        AppliedControl.objects.create(name="Backup", ref_id="2", folder=target)
+
+        self._import(analyst_client, target, measures=["MFA", "BACKUP"])
+        processing = Processing.objects.get(ref_id="PRC-L")
+        assert set(processing.associated_controls.all()) == {near, upper}
+
     def test_flat_controllers_column_only_sees_viewable_entities(
         self, analyst_client, domains
     ):
@@ -1160,7 +1330,7 @@ class TestProcessingWorkbookLinks:
         other = Entity.objects.create(name="Client B", folder=source)
         Entity.objects.create(name="Secret", folder=hidden)
 
-        def load(ref_id, controllers):
+        def load(ref_id, controllers, mode="stop"):
             workbook = make_excel_file(
                 {
                     "Sheet1": [
@@ -1174,13 +1344,23 @@ class TestProcessingWorkbookLinks:
                 }
             )
             resp = _post(
-                analyst_client, workbook.read(), "a.xlsx", "Processing", target.id
+                analyst_client,
+                workbook.read(),
+                "a.xlsx",
+                "Processing",
+                target.id,
+                HTTP_X_ON_CONFLICT=mode,
             )
             return resp.json()["results"]
 
         assert load("OK", "Client A, Inc.\nClient B")["created"] == 1
         linked = Processing.objects.get(ref_id="OK").controllers.all()
         assert set(linked) == {near, other}
+        # An update cannot unlink what the file cannot mention
+        secret = Entity.objects.get(name="Secret")
+        Processing.objects.get(ref_id="OK").controllers.add(secret)
+        assert load("OK", "Client B", "update")["updated"] == 1
+        assert set(linked.all()) == {other, secret}
         for name in ("Secret", "Missing"):
             assert load("KO", name)["errors"][0]["error"] == (
                 f"Unknown controllers: {name}"

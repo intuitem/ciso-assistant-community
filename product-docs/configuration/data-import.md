@@ -769,8 +769,9 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.
 * Referenced records (entities, assets, applied controls, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
-* Entities, assets and applied controls are matched among those you can view. When several share the name, the one in the processing's domain is used, then the one in the closest parent domain; if several still match equally, the reference is unresolved.
-* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record.
+* Entities, assets and applied controls are matched among those you can view. When several share the name, the one in the processing's domain is used, then the one in the closest parent domain; if several still match equally, the reference is unresolved. An object the row already links to comes first, and a name listed twice in `assets` stands for two assets.
+* An export leaves out the linked objects you can't view. **Update** keeps those links when you import the file back.
+* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record. **Skip** leaves existing rows as they are, but new sub-objects, controllers and security measures are still added to a processing that already exists.
 
 
 

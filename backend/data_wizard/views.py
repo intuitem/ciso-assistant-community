@@ -8,7 +8,7 @@ import os
 import structlog
 import re
 from abc import ABC, abstractmethod
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import cached_property
@@ -114,6 +114,7 @@ from rest_framework.exceptions import APIException, PermissionDenied
 
 from core.views import check_folder_add_permission
 from iam.models import Permission, RoleAssignment, User
+from iam.utils import ViewableFilter
 from privacy.models import (
     ART6_LAWFUL_BASIS_CHOICES,
     ART9_SPECIAL_CATEGORY_CONDITION_CHOICES,
@@ -777,22 +778,28 @@ class ViewableNames:
     ) -> set[UUID]:
         """The objects *value* names best: none, one, or several when it is a tie.
 
-        An exact name wins over another casing, then an object already *linked*,
-        then the nearest folder going up from *folder_id*. *claimed* objects are
-        left out.
+        Objects already *linked* win, then the nearest folder going up from
+        *folder_id*, then the exact casing. *claimed* objects are left out.
         """
         name = self.clean(value)
-        found = self._index.get(name.casefold(), [])
-        found = [entry for entry in found if entry[1] == name] or found
-        folders = {pk: folder for pk, _, folder in found if pk not in claimed}
+        found = {
+            pk: (spelling, folder)
+            for pk, spelling, folder in self._index.get(name.casefold(), [])
+            if pk not in claimed
+        }
+
+        def best_spelled(pks: set[UUID]) -> set[UUID]:
+            return {pk for pk in pks if found[pk][0] == name} or pks
+
+        if already := linked & found.keys():
+            return best_spelled(already)
         distances = self._folder_distances(folder_id)
         ranked = {
-            pk: distances.get(folder, len(distances)) for pk, folder in folders.items()
+            pk: distances.get(folder, len(distances))
+            for pk, (_, folder) in found.items()
         }
-        if already := linked & ranked.keys():
-            return {min(already, key=lambda pk: (ranked[pk], pk))}
         nearest = min(ranked.values(), default=None)
-        return {pk for pk, distance in ranked.items() if distance == nearest}
+        return best_spelled({pk for pk, d in ranked.items() if d == nearest})
 
     def resolve(
         self, value: Any, label: str, folder_id, linked: set = frozenset()
@@ -806,6 +813,29 @@ class ViewableNames:
     def reason(self, matches: set[UUID], value: Any, label: str) -> str:
         problem = "Several objects match" if matches else "Unknown"
         return f"{problem} {label} '{self.clean(value)}'"
+
+
+def _keep_unseen_links(data: dict, instance, viewable: ViewableFilter, *fields) -> dict:
+    """*data* plus the links of *instance* the user cannot view: an export leaves
+    them out, so a file cannot mention them and must not unlink them."""
+    if instance is None:
+        return data
+    return data | {
+        field: list(
+            dict.fromkeys(
+                [
+                    *data[field],
+                    *(
+                        obj.pk
+                        for obj in getattr(instance, field).all()
+                        if not viewable.allows(obj)
+                    ),
+                ]
+            )
+        )
+        for field in fields
+        if field in data
+    }
 
 
 def _terminology_labels(term: Terminology) -> set[str]:
@@ -3896,6 +3926,15 @@ class ProcessingRecordConsumer(RecordConsumer):
         return update_data
 
     @cached_property
+    def _viewable(self) -> ViewableFilter:
+        return ViewableFilter(self.request.user)
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        return _keep_unseen_links(
+            data, instance, self._viewable, "assigned_to", "controllers"
+        )
+
+    @cached_property
     def entity_names(self) -> ViewableNames:
         return ViewableNames(self.request.user, Entity)
 
@@ -4098,11 +4137,38 @@ class ProcessingChildConsumerMixin:
     def entity_names(self) -> ViewableNames:
         return ViewableNames(self.request.user, Entity)
 
+    @cached_property
+    def _viewable(self) -> ViewableFilter:
+        return ViewableFilter(self.request.user)
+
+    def _rows_without_entity(self, name: Any, **identity) -> list:
+        """The existing rows a blank entity can stand for: those that have none, or
+        one the user cannot view, which an export leaves blank."""
+        rows = [
+            row
+            for row in self.SERIALIZER_CLASS.Meta.model.objects.filter(
+                **identity
+            ).select_related("entity")
+            if row.entity is None or not self._viewable.allows(row.entity)
+        ]
+        name = str(name or "").casefold()
+        return [row for row in rows if (row.name or "").casefold() == name] or rows
+
     def _resolve_entity(
-        self, record: dict, processing: Processing
+        self, record: dict, processing: Processing, **identity
     ) -> tuple[Optional[UUID], Optional[Error]]:
+        """*identity* holds the other fields that tell the processing's rows apart."""
         value = record.get("entity")
         if value in (None, ""):
+            if self.on_conflict == ConflictMode.UPDATE:
+                rows = self._rows_without_entity(
+                    record.get("name"), processing=processing, **identity
+                )
+                if len(rows) > 1:
+                    return None, Error(
+                        record=record,
+                        error="Entity is blank and several existing rows match",
+                    )
             return None, None
 
         try:
@@ -4114,11 +4180,11 @@ class ProcessingChildConsumerMixin:
             if entity_id in self.entity_names.ids:
                 return entity_id, None
 
-        # An entity this kind of row already names is kept, so that importing a
-        # file twice finds the same rows.
+        # The entity a matching row already names is kept, so that importing a file
+        # twice finds the same rows.
         model = self.SERIALIZER_CLASS.Meta.model
         linked = set(
-            model.objects.filter(processing=processing).values_list(
+            model.objects.filter(processing=processing, **identity).values_list(
                 "entity_id", flat=True
             )
         )
@@ -4147,6 +4213,9 @@ class ProcessingChildConsumerMixin:
                 query[field_name] = value
         if len(query) == 1:
             return None
+        if "entity" in model_class.fields_to_check and not record_data.get("entity"):
+            rows = self._rows_without_entity(record_data.get("name"), **query)
+            return rows[0] if rows else None
         return model_class.objects.filter(**query).first()
 
 
@@ -4185,6 +4254,9 @@ class PurposeRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
 
 class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
     SERIALIZER_CLASS = PersonalDataWriteSerializer
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        return _keep_unseen_links(data, instance, self._viewable, "assets")
 
     @cached_property
     def asset_names(self) -> ViewableNames:
@@ -4229,20 +4301,25 @@ class PersonalDataRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         asset_names = record.get("assets")
         if asset_names:
             names = [n.strip() for n in str(asset_names).split(",") if n.strip()]
-            linked = set(
-                Asset.objects.filter(personal_data__processing=processing).values_list(
-                    "id", flat=True
-                )
+            existing = self.find_existing(data)
+            linked = (
+                set(existing.assets.values_list("id", flat=True)) if existing else set()
             )
-            assets = []
-            for asset_name in names:
-                asset_id, reason = self.asset_names.resolve(
-                    asset_name, "asset", processing.folder_id, linked
-                )
-                if reason:
-                    return {}, Error(record=record, error=reason)
-                assets.append(asset_id)
-            data["assets"] = list(dict.fromkeys(assets))
+            assets: set[UUID] = set()
+            for asset_name, count in Counter(names).items():
+                # A name listed twice stands for two assets
+                while count > 0:
+                    matches = self.asset_names.match(
+                        asset_name, processing.folder_id, linked, assets
+                    )
+                    if not matches and asset_name in self.asset_names:
+                        break
+                    if not 0 < len(matches) <= count:
+                        reason = self.asset_names.reason(matches, asset_name, "asset")
+                        return {}, Error(record=record, error=reason)
+                    assets |= matches
+                    count -= len(matches)
+            data["assets"] = list(assets)
 
         return data, None
 
@@ -4311,10 +4388,6 @@ class DataContractorRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer)
         if error:
             return {}, error
 
-        entity_id, error = self._resolve_entity(record, processing)
-        if error:
-            return {}, error
-
         relationship_type = self._choice_key(
             record.get("relationship_type"), DataContractor.RELATIONSHIP_TYPE_CHOICES
         )
@@ -4329,6 +4402,12 @@ class DataContractorRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer)
             return {}, Error(
                 record=record, error=f"Unknown country '{record.get('country')}'"
             )
+
+        entity_id, error = self._resolve_entity(
+            record, processing, relationship_type=relationship_type
+        )
+        if error:
+            return {}, error
 
         data = {
             "name": record.get("name", ""),
@@ -4353,15 +4432,15 @@ class DataTransferRecordConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         if error:
             return {}, error
 
-        entity_id, error = self._resolve_entity(record, processing)
-        if error:
-            return {}, error
-
         country = self._choice_key(record.get("country"), PRIVACY_COUNTRY_CHOICES)
         if country is None:
             return {}, Error(
                 record=record, error=f"Unknown country '{record.get('country')}'"
             )
+
+        entity_id, error = self._resolve_entity(record, processing, country=country)
+        if error:
+            return {}, error
 
         transfer_mechanism, error = self._resolve_choice(
             record, "transfer_mechanism", TRANSFER_MECHANISM_CHOICES
@@ -4413,8 +4492,8 @@ class ProcessingLinkConsumer(ProcessingChildConsumerMixin, RecordConsumer):
         if not self._names.clean(name):
             return None, "Name field is mandatory"
         matches = self._names.match(name, folder_id, linked, claimed)
-        if len(matches) == 1:
-            return matches.pop(), None
+        if len(matches) == 1 or (matches and matches <= linked):
+            return min(matches), None
         if not matches and name in self._names:
             return None, None
         return None, self._names.reason(matches, name, self.LINK_LABEL)
