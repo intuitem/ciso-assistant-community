@@ -49,6 +49,12 @@ from ebios_rm.models import (
     AttackPath,
 )
 
+from resilience.models import (
+    AssetAssessment,
+    BusinessImpactAnalysis,
+    EscalationThreshold,
+)
+
 from sec_intel.models import Technique
 
 from tprm.models import (
@@ -97,6 +103,12 @@ from ebios_rm.serializers import (
     StakeholderImportExportSerializer,
     StrategicScenarioImportExportSerializer,
     AttackPathImportExportSerializer,
+)
+
+from resilience.serializers import (
+    AssetAssessmentImportExportSerializer,
+    BusinessImpactAnalysisImportExportSerializer,
+    EscalationThresholdImportExportSerializer,
 )
 
 from sec_intel.serializers import TechniqueImportExportSerializer
@@ -224,6 +236,9 @@ def import_export_serializer_class(model: Model) -> serializers.Serializer:
         Contract: ContractImportExportSerializer,
         StrategicScenario: StrategicScenarioImportExportSerializer,
         AttackPath: AttackPathImportExportSerializer,
+        BusinessImpactAnalysis: BusinessImpactAnalysisImportExportSerializer,
+        AssetAssessment: AssetAssessmentImportExportSerializer,
+        EscalationThreshold: EscalationThresholdImportExportSerializer,
         Framework: FrameworkImportExportSerializer,
         RiskMatrix: RiskMatrixImportExportSerializer,
         LoadedLibrary: LoadedLibraryImportExportSerializer,
@@ -448,11 +463,16 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
 
     campaigns = Campaign.objects.filter(folder__in=folders).distinct()
     perimeters = Perimeter.objects.filter(folder__in=folders).distinct()
-    # Campaign.perimeters is unrestricted, so a campaign can target another
-    # domain. Export those rows so its M2M resolves, but never scope the
-    # assessments below on them or the dump swallows that domain's data.
+    business_impact_analyses = BusinessImpactAnalysis.objects.filter(
+        Q(perimeter__in=perimeters) | Q(folder__in=folders)
+    ).distinct()
+    # A campaign or a BIA can target another domain's perimeter. Export those
+    # rows so the links resolve, but never scope the assessments on them or the
+    # dump swallows that domain's data.
     exported_perimeters = Perimeter.objects.filter(
-        Q(folder__in=folders) | Q(campaigns__in=campaigns)
+        Q(folder__in=folders)
+        | Q(campaigns__in=campaigns)
+        | Q(pk__in=business_impact_analyses.values("perimeter"))
     ).distinct()
 
     # Computed early: the audits these reference live in enclave sub-folders
@@ -486,10 +506,18 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         ebios_rm_study__in=ebios_rm_studies
     ).distinct()
 
+    asset_assessments = AssetAssessment.objects.filter(
+        bia__in=business_impact_analyses
+    ).distinct()
+    escalation_thresholds = EscalationThreshold.objects.filter(
+        asset_assessment__in=asset_assessments
+    ).distinct()
+
     risk_matrices = RiskMatrix.objects.filter(
         Q(folder__in=folders)
         | Q(riskassessment__in=risk_assessments)
         | Q(ebios_rm_studies__in=ebios_rm_studies)
+        | Q(businessimpactanalysis__in=business_impact_analyses)
     ).distinct()
 
     compliance_assessments = ComplianceAssessment.objects.filter(
@@ -533,6 +561,7 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         | Q(requirement_assessments__in=requirement_assessments)
         | Q(stakeholders__in=stakeholders)
         | Q(vulnerabilities__in=vulnerabilities)
+        | Q(pk__in=asset_assessments.values("associated_controls"))
     ).distinct()
 
     reference_controls = ReferenceControl.objects.filter(
@@ -597,6 +626,8 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         | Q(feared_events__in=feared_events)
         | Q(findings__in=findings)
         | Q(vulnerabilities__in=vulnerabilities)
+        | Q(pk__in=asset_assessments.values("asset"))
+        | Q(pk__in=asset_assessments.values("dependencies"))
     ).distinct()
     # A third party owns tasks in its enclave the way it owns evidence there,
     # so those belong to the export too.
@@ -679,6 +710,7 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         | Q(entityassessment__in=entity_assessments)
         | Q(contracts__in=contracts)
         | Q(vulnerabilities__in=vulnerabilities)
+        | Q(pk__in=asset_assessments.values("evidences"))
     ).distinct()
 
     evidence_revisions = EvidenceRevision.objects.filter(
@@ -738,6 +770,9 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         "ebiosrmstudy": ebios_rm_studies,
         "riskassessment": risk_assessments,
         "riskscenario": risk_scenarios,
+        "businessimpactanalysis": business_impact_analyses,
+        "assetassessment": asset_assessments,
+        "escalationthreshold": escalation_thresholds,
         "fearedevent": feared_events,
         "roto": ro_tos,
         "operationalscenario": operational_scenarios,

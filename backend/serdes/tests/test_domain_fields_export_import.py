@@ -23,6 +23,11 @@ from core.models import (
     Terminology,
 )
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
+from resilience.models import (
+    AssetAssessment,
+    BusinessImpactAnalysis,
+    EscalationThreshold,
+)
 from serdes.domain_io import export_domain, import_objects, process_uploaded_file
 from tprm.models import Entity, EntityAssessment
 
@@ -114,6 +119,44 @@ def build_source():
     )
     first.antecedent_scenarios.set([second])
 
+    bia = BusinessImpactAnalysis.objects.create(
+        name="DFX BIA",
+        folder=domain,
+        perimeter=perimeter,
+        risk_matrix=ra.risk_matrix,
+        is_locked=True,
+    )
+    BusinessImpactAnalysis.objects.create(
+        name="DFX BIA custom matrix",
+        folder=domain,
+        risk_matrix=RiskMatrix.objects.create(
+            name="DFX matrix without URN",
+            json_definition=ra.risk_matrix.json_definition,
+        ),
+    )
+    asset_assessment = AssetAssessment.objects.create(
+        bia=bia,
+        asset=parent,
+        folder=domain,
+        recovery_tested=True,
+        observation="recovery note",
+    )
+    asset_assessment.dependencies.set([child])
+    asset_assessment.associated_controls.set([control])
+    asset_assessment.evidences.set([evidence])
+    threshold = EscalationThreshold.objects.create(
+        asset_assessment=asset_assessment,
+        folder=domain,
+        point_in_time=3600,
+        quali_impact=2,
+        quanti_impact=5.5,
+        quanti_impact_unit="people",
+        justification="why it hurts",
+    )
+    threshold.qualifications.set(
+        Terminology.objects.filter(field_path=Terminology.FieldPath.QUALIFICATIONS)[:1]
+    )
+
     fa = FindingsAssessment.objects.create(
         name="DFX diagnostic",
         folder=domain,
@@ -182,6 +225,30 @@ def test_user_fields_survive_round_trip(admin_user):
     assert later.existing_controls == "in place"
     assert (earlier.inherent_proba, earlier.inherent_impact) == (3, 2)
     assert list(later.antecedent_scenarios.all()) == [earlier]
+
+    bia = BusinessImpactAnalysis.objects.get(folder=target, name="DFX BIA")
+    assert bia.is_locked
+    assert bia.perimeter.folder == target
+    assert bia.risk_matrix.urn == "urn:intuitem:risk:matrix:risk-matrix-4x4-ebios-rm"
+    custom = BusinessImpactAnalysis.objects.get(
+        folder=target, name="DFX BIA custom matrix"
+    )
+    assert custom.risk_matrix.urn is None
+    assert custom.risk_matrix.name == "DFX matrix without URN"
+    assert custom.risk_matrix.json_definition == bia.risk_matrix.json_definition
+    asset_assessment = AssetAssessment.objects.get(folder=target, bia=bia)
+    assert asset_assessment.asset.folder == target
+    assert asset_assessment.asset.name == "DFX parent"
+    assert asset_assessment.recovery_tested
+    assert asset_assessment.observation == "recovery note"
+    assert list(asset_assessment.dependencies.all()) == [child]
+    assert list(asset_assessment.associated_controls.all()) == [control]
+    assert [e.name for e in asset_assessment.evidences.all()] == ["DFX evidence"]
+    threshold = EscalationThreshold.objects.get(asset_assessment=asset_assessment)
+    assert (threshold.point_in_time, threshold.quali_impact) == (3600, 2)
+    assert (threshold.quanti_impact, threshold.quanti_impact_unit) == (5.5, "people")
+    assert threshold.justification == "why it hurts"
+    assert threshold.qualifications.count() == 1
 
     fa = FindingsAssessment.objects.get(folder=target)
     assert fa.objectives == "scope text"
