@@ -821,9 +821,53 @@ for cfg in DATA_WIZARD_COMMANDS:
     register_data_wizard_command(cfg)
 
 
+def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
+    """Evidence ID for a name, or for a UUID passed as the name.
+
+    Evidence names are not unique: the API filters on the exact name and returns
+    every match, so an ambiguous name is refused instead of filing the file
+    against whichever one came back first.
+    """
+    if is_uuid(name):
+        return name
+    res = requests.get(
+        f"{API_URL}/evidences/",
+        headers=headers,
+        params={"name": name},
+        verify=VERIFY_CERTIFICATE,
+        timeout=(10, 60),
+    )
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error looking up evidence '{name}': {res.status_code} {res.reason}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    results = res.json().get("results") or []
+    if not results:
+        rprint(
+            f"[bold red]No evidence found with name '{name}'[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if len(results) > 1:
+        matches = ", ".join(str(item["id"]) for item in results)
+        rprint(
+            f"[bold red]{len(results)} evidences are named '{name}': {matches}. "
+            "Pass the UUID of the one you mean with --name.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return results[0]["id"]
+
+
 @cli.command(name="upload-attachment")
 @click.option("--file", required=True, help="Path to the attachment to upload")
-@click.option("--name", required=True, help="Name of the evidence")
+@click.option(
+    "--name",
+    required=True,
+    help="Name of the evidence to file the attachment against, or its UUID.",
+)
 def upload_attachment(file, name):
     """Upload attachment as evidence"""
     if not TOKEN:
@@ -833,37 +877,39 @@ def upload_attachment(file, name):
         )
         sys.exit(1)
 
+    file_path = Path(file)
+    if not file_path.exists():
+        rprint(f"[bold red]File not found: {file_path}[/bold red]", file=sys.stderr)
+        sys.exit(1)
+
     headers = {
         "Authorization": f"Token {TOKEN}",
     }
-    # Get evidence ID by name
-    url = f"{API_URL}/evidences/"
-    res = requests.get(
-        url, headers=headers, params={"name": name}, verify=VERIFY_CERTIFICATE
-    )
-    data = res.json()
-    rprint(data)
-    if res.status_code != 200:
-        rprint(data)
-        rprint(f"Error: check credentials or filename.", file=sys.stderr)
-        return
-    if not data["results"]:
-        rprint(f"Error: No evidence found with name '{name}'", file=sys.stderr)
-        return
+    evidence_id = resolve_evidence_id(name, headers)
 
-    evidence_id = data["results"][0]["id"]
-
-    # Upload file
     url = f"{API_URL}/evidences/{evidence_id}/upload/"
-    filename = Path(file).name
+    filename = file_path.name
     headers = {
         "Authorization": f"Token {TOKEN}",
         "Content-Disposition": f'attachment;filename="{filename}"',
     }
-    with open(file, "rb") as f:
-        res = requests.post(url, headers=headers, data=f, verify=VERIFY_CERTIFICATE)
-    rprint(res)
-    rprint(res.text)
+    with open(file_path, "rb") as f:
+        res = requests.post(
+            url,
+            headers=headers,
+            data=f,
+            verify=VERIFY_CERTIFICATE,
+            timeout=(10, 300),
+        )
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error uploading {filename}: {res.status_code} {res.reason}[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(res.text, file=sys.stderr)
+        sys.exit(1)
+
+    rprint(f"[green]✓ {filename} attached to evidence '{name}'[/green]")
 
 
 @cli.command(name="backup-full")

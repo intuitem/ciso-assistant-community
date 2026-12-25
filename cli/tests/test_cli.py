@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -6,7 +7,11 @@ from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
-from clica import ensure_identifier, import_risk_assessment  # noqa: E402
+from clica import (  # noqa: E402
+    ensure_identifier,
+    import_risk_assessment,
+    upload_attachment,
+)
 
 
 def response(payload):
@@ -170,3 +175,160 @@ class TestImportRiskAssessmentCommand:
             assert "Missing option '--matrix'" in result.output
         finally:
             os.unlink(file_path)
+
+
+def failure(status_code, payload):
+    mocked_response = MagicMock()
+    mocked_response.status_code = status_code
+    mocked_response.reason = "Bad Request"
+    mocked_response.text = json.dumps(payload)
+    mocked_response.json.return_value = payload
+    return mocked_response
+
+
+def test_upload_attachment_fails_when_the_server_refuses_the_file():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response(
+                    {"results": [{"id": "ev-1", "name": "Access review policy"}]}
+                ),
+            ),
+            patch(
+                "clica.requests.post",
+                return_value=failure(400, {"detail": "Unsupported file type"}),
+            ),
+        ):
+            result = CliRunner().invoke(
+                upload_attachment,
+                ["--file", file_path, "--name", "Access review policy"],
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 1
+    assert "Error uploading" in result.output
+    assert "Unsupported file type" in result.output
+
+
+def test_upload_attachment_refuses_a_name_that_matches_several_evidences():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response(
+                    {
+                        "results": [
+                            {"id": "ev-1", "name": "Access review policy"},
+                            {"id": "ev-2", "name": "Access review policy"},
+                        ]
+                    }
+                ),
+            ),
+            patch("clica.requests.post") as mock_post,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment,
+                ["--file", file_path, "--name", "Access review policy"],
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 1
+    assert "evidences are named" in result.output
+    assert "ev-1, ev-2" in result.output
+    mock_post.assert_not_called()
+
+
+def test_upload_attachment_fails_when_no_evidence_matches():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.get", return_value=response({"results": []})),
+            patch("clica.requests.post") as mock_post,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", file_path, "--name", "Missing policy"]
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 1
+    assert "No evidence found with name 'Missing policy'" in result.output
+    mock_post.assert_not_called()
+
+
+def test_upload_attachment_posts_the_file_to_the_matching_evidence():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response(
+                    {"results": [{"id": "ev-1", "name": "Access review policy"}]}
+                ),
+            ),
+            patch("clica.requests.post", return_value=response({})) as mock_post,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment,
+                ["--file", file_path, "--name", "Access review policy"],
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 0
+    assert "attached to evidence 'Access review policy'" in result.output
+    assert (
+        mock_post.call_args.args[0] == "https://example.test/api/evidences/ev-1/upload/"
+    )
+
+
+def test_upload_attachment_takes_an_evidence_uuid_without_a_lookup():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    evidence_uuid = "8d1b7f0c-3a4e-4d2b-9c1e-5f6a7b8c9d0e"
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.get") as mock_get,
+            patch("clica.requests.post", return_value=response({})) as mock_post,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", file_path, "--name", evidence_uuid]
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 0
+    mock_get.assert_not_called()
+    assert (
+        mock_post.call_args.args[0]
+        == f"https://example.test/api/evidences/{evidence_uuid}/upload/"
+    )
