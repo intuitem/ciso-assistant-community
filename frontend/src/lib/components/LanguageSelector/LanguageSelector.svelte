@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { getLocale, isLocale, locales, setLocale } from '#paraglide/runtime.js';
 	import { LOCALE_MAP, language, defaultLangLabels } from '#lib/utils/locales.js';
+	import { setPendingCookie } from '#lib/utils/cookies.js';
 	import { m } from '#paraglide/messages.js';
 
 	function changeLanguage(value: string) {
 		if (isLocale(value) && value !== getLocale()) {
+			setPendingCookie('ciso-lang-pending', value);
 			void setLocale(value);
 		}
 	}

@@ -104,6 +104,27 @@ function setLocaleCookie(event: RequestEvent, locale: string) {
 	});
 }
 
+async function savePendingLanguage(event: RequestEvent, user: User) {
+	const lang = toLocale(event.cookies.get('ciso-lang-pending'));
+	if (!lang) return;
+
+	event.cookies.delete('ciso-lang-pending', { path: '/' });
+	try {
+		const response = await fetch(`${BASE_API_URL}/user-preferences/`, {
+			method: 'PATCH',
+			headers: {
+				'content-type': 'application/json',
+				Authorization: `Token ${event.cookies.get('token')}`
+			},
+			body: JSON.stringify({ lang })
+		});
+		if (!response.ok) throw new Error(`status ${response.status}`);
+		user.preferences.lang = lang;
+	} catch (error) {
+		logger.warning('Unable to save the language chosen before login', { error });
+	}
+}
+
 function applyUserLocale(event: RequestEvent, user: User | undefined) {
 	const preferredLanguage = user?.preferences?.lang;
 	if (typeof preferredLanguage !== 'string' || preferredLanguage.length === 0) return;
@@ -259,6 +280,7 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 			const user = await validateUserSession(event);
 			if (user) {
 				event.locals.user = user;
+				await savePendingLanguage(event, user);
 				applyUserLocale(event, user);
 			}
 			return user;

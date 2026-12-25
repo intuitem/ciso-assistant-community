@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
-import { getCookie, setCookie, deleteCookie } from '#lib/utils/cookies.js';
+import { getCookie, setPendingCookie, deleteCookie } from '#lib/utils/cookies.js';
 
 export const THEMES = ['light', 'dark', 'system'] as const;
 export type ThemeMode = (typeof THEMES)[number];
@@ -66,7 +66,7 @@ export async function setTheme(mode: ThemeMode, syncToBackend = true) {
 
 	// Save pending theme if the user is changing the theme on a page not needing to be logged in
 	if (!syncToBackend) {
-		setCookie(PENDING_THEME_COOKIE, mode);
+		setPendingCookie(PENDING_THEME_COOKIE, mode);
 		return;
 	}
 
