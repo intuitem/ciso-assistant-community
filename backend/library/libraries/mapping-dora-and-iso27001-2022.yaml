@@ -8,10 +8,11 @@ description: 'Non-official mapping between the assessable requirements of Regula
   (EU) 2022/2554 (DORA) and ISO/IEC 27001:2022. Every link is a partial overlap (intersect):
   ISO/IEC 27001 compliance does not demonstrate DORA compliance. DORA requirements
   without a sufficiently direct counterpart (such as authority report templates and
-  deadlines, incident classification criteria, threat-led penetration testing and
-  concentration risk) are intentionally left unmapped. Linked contract requirements
-  still need the exact clause to be checked. Applicability by type or size of entity
-  is not covered. Created with AI assistance.'
+  deadlines, incident classification criteria and concentration risk) are intentionally
+  left unmapped. Threat-led penetration testing is mostly unmapped: only some supplier,
+  contract, confidentiality and test risk requirements have partial links. Linked
+  contract requirements still need the exact clause to be checked. Applicability by
+  type or size of entity is not covered. Created with AI assistance.'
 copyright: 'Community-authored, non-official mapping. DORA legal text: European Union
   law. ISO/IEC 27001 is referenced by identifier only.'
 version: 1
@@ -30,10 +31,12 @@ objects:
       (EU) 2022/2554 (DORA) and ISO/IEC 27001:2022. Every link is a partial overlap
       (intersect): ISO/IEC 27001 compliance does not demonstrate DORA compliance.
       DORA requirements without a sufficiently direct counterpart (such as authority
-      report templates and deadlines, incident classification criteria, threat-led
-      penetration testing and concentration risk) are intentionally left unmapped.
-      Linked contract requirements still need the exact clause to be checked. Applicability
-      by type or size of entity is not covered. Created with AI assistance.'
+      report templates and deadlines, incident classification criteria and concentration
+      risk) are intentionally left unmapped. Threat-led penetration testing is mostly
+      unmapped: only some supplier, contract, confidentiality and test risk requirements
+      have partial links. Linked contract requirements still need the exact clause
+      to be checked. Applicability by type or size of entity is not covered. Created
+      with AI assistance.'
     source_framework_urn: urn:intuitem:risk:framework:dora
     target_framework_urn: urn:intuitem:risk:framework:iso27001-2022
     requirement_mappings:
@@ -1618,10 +1621,6 @@ objects:
       relationship: intersect
       rationale: semantic
     - source_requirement_urn: urn:intuitem:risk:req_node:dora:30.2.d
-      target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.11
-      relationship: intersect
-      rationale: semantic
-    - source_requirement_urn: urn:intuitem:risk:req_node:dora:30.2.d
       target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
       relationship: intersect
       rationale: semantic
@@ -1768,10 +1767,12 @@ objects:
       (EU) 2022/2554 (DORA) and ISO/IEC 27001:2022. Every link is a partial overlap
       (intersect): ISO/IEC 27001 compliance does not demonstrate DORA compliance.
       DORA requirements without a sufficiently direct counterpart (such as authority
-      report templates and deadlines, incident classification criteria, threat-led
-      penetration testing and concentration risk) are intentionally left unmapped.
-      Linked contract requirements still need the exact clause to be checked. Applicability
-      by type or size of entity is not covered. Created with AI assistance.'
+      report templates and deadlines, incident classification criteria and concentration
+      risk) are intentionally left unmapped. Threat-led penetration testing is mostly
+      unmapped: only some supplier, contract, confidentiality and test risk requirements
+      have partial links. Linked contract requirements still need the exact clause
+      to be checked. Applicability by type or size of entity is not covered. Created
+      with AI assistance.'
     target_framework_urn: urn:intuitem:risk:framework:dora
     source_framework_urn: urn:intuitem:risk:framework:iso27001-2022
     requirement_mappings:
@@ -3353,10 +3354,6 @@ objects:
       rationale: semantic
     - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.34
       target_requirement_urn: urn:intuitem:risk:req_node:dora:30.2.c
-      relationship: intersect
-      rationale: semantic
-    - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.11
-      target_requirement_urn: urn:intuitem:risk:req_node:dora:30.2.d
       relationship: intersect
       rationale: semantic
     - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.20
