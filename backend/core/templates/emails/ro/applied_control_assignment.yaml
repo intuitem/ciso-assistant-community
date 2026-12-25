@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Ați fost desemnat(ă) pentru '${control_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost desemnat(ă) pentru următorul control:
+
+  - Nume: ${control_name}
+  - Descriere: ${control_description}
+  - ID de referință: ${control_ref_id}
+  - Stare: ${control_status}
+  - Prioritate: ${control_priority}
+  - Data estimată (ETA): ${control_eta}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a vizualiza și gestiona acest control: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

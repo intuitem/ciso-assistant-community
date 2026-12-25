@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Prazo da solicitação de validação em ${days} dia(s)"
+body: |
+  Olá,
+
+  Este é um lembrete de que o prazo de ${validation_count} solicitação(ões) de validação vence em ${days} dia(s):
+
+  ${validation_list}
+
+  Revise e tome providências antes do prazo: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

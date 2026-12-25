@@ -1,0 +1,14 @@
+subject: "CISO Assistant: 증적 '${evidence_name}': ${decision}"
+body: |
+  안녕하세요,
+
+  소유하신 증적이 검토되었습니다:
+
+  - 이름: ${evidence_name}
+  - 상태: ${decision}
+  - 검토자: ${actor_name}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 확인하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

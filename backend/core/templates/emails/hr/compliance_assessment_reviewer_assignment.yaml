@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodani ste kao recenzent revizije '${assessment_name}'"
+body: |
+  Pozdrav,
+
+  Dodani ste kao recenzent sljedeće revizije:
+
+  - Naziv: ${assessment_name}
+  - Opis: ${assessment_description}
+  - Okvir: ${framework_name}
+  - Status: ${assessment_status}
+  - Krajnji rok: ${assessment_due_date}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali ovu reviziju: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

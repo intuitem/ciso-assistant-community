@@ -1,0 +1,23 @@
+subject: "Benvenuto in CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Benvenuto in CISO Assistant!
+
+  **La tua piattaforma di gestione GRC tutto-in-uno**
+
+  Ti è stato concesso l'accesso a CISO Assistant. Per iniziare, utilizza il link qui sotto per impostare la tua password:
+
+  [Imposta la mia password](${set_password_url})
+
+  Se hai problemi con il link, copia e incolla il seguente URL nel tuo browser:
+  ${set_password_url}
+
+  Questo link può essere utilizzato una sola volta. Se è scaduto, vai alla [tua istanza](${ciso_assistant_url}) e richiedi una reimpostazione della password.
+
+  Se tu, o la tua organizzazione, non avete fatto questa richiesta, puoi semplicemente ignorare questa email.
+
+  Scopri di più su CISO Assistant [qui](https://intuitem.com/).
+
+  Cordiali saluti,
+  Il team di CISO Assistant

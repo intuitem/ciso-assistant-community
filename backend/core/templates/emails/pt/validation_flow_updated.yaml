@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Validação '${validation_ref_id}': novo status ${new_status}"
+body: |
+  Olá,
+
+  A solicitação de validação '${validation_ref_id}' foi atualizada:
+
+  - Novo status: ${new_status}
+  - Atualizado por: ${actor_name}
+  - Domínio: ${folder_name}
+  - Notas: ${event_notes}
+
+  Ver a solicitação de validação: [Ver o fluxo de validação](${validation_url})
+
+  Obrigado.

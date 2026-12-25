@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Patvirtinimo užklausų terminas po ${days} d."
+body: |
+  Sveiki,
+
+  Primename, kad artėja patvirtinimo užklausų (${validation_count}) terminas, kuris baigiasi po ${days} d.:
+
+  ${validation_list}
+
+  Peržiūrėkite ir imkitės veiksmų iki termino pabaigos: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

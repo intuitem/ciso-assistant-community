@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Formulir cepat '${response_name}' siap untuk Anda isi"
+body: |
+  Halo,
+
+  Anda telah dipilih sebagai responden pada formulir cepat berikut:
+
+  - Respons: ${response_name}
+  - Formulir: ${quick_form_name}
+  - Tanggal jatuh tempo: ${due_date}
+
+  Silakan masuk ke CISO Assistant untuk mengisinya: [Buka formulir](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Terima kasih.

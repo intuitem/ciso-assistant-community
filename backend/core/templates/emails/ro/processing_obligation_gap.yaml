@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${processing_count} activitate/activități de prelucrare cu lacune în registrul GDPR"
+body: |
+  Bună ziua,
+
+  Următoarele activități de prelucrare la care sunteți desemnat(ă) prezintă lacune în registrul activităților de prelucrare:
+
+  ${gap_list}
+
+  [Deschideți CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

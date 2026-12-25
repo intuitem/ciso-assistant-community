@@ -1,0 +1,11 @@
+subject: "CISO Assistant: hay solicitudes de acceso pendientes en '${portal_name}'"
+body: |
+  Hola,
+
+  Un visitante del centro de confianza '${portal_name}' ha solicitado un documento que requiere su aprobación.
+
+  Inicie sesión en CISO Assistant para aprobar o rechazar la solicitud: [Abrir las solicitudes de acceso](${ciso_assistant_url}/portal-editor/requests)
+
+  Recibirá como máximo un correo electrónico al día para este centro de confianza.
+
+  Gracias.

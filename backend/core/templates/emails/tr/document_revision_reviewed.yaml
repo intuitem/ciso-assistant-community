@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${document_name}' belgesi (sürüm ${version_number}): ${decision}"
+body: |
+  Merhaba,
+
+  Hazırladığınız bir revizyonun durumu değişti:
+
+  - Belge: ${document_name}
+  - Sürüm: ${version_number}
+  - Durum: ${decision}
+  - İşlemi yapan: ${actor_name}
+  - Gözden geçirenin yorumları: ${reviewer_comments}
+  - Alan: ${folder_name}
+
+  Görüntülemek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

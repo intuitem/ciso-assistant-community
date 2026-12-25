@@ -1,0 +1,11 @@
+subject: "CISO Assistant：${request_count} 项数据主体请求将在 ${days_remaining} 天后到期"
+body: |
+  您好，
+
+  以下数据主体请求将在 ${days_remaining} 天后到期：
+
+  ${request_list}
+
+  根据 GDPR 第 12(3) 条，必须在收到请求后一个月内作出答复。[打开 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

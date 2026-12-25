@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Документ «${document_name}» очікує вашого розгляду"
+body: |
+  Вітаємо,
+
+  ${actor_name} подає на ваш розгляд нову редакцію такого документа:
+
+  - Документ: ${document_name}
+  - Версія: ${version_number}
+  - Короткий опис змін: ${change_summary}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб схвалити її або запросити зміни: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

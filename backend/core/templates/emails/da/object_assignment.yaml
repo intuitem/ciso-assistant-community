@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Tildelt dig: ${object_type} '${object_name}'"
+body: |
+  Hej,
+
+  Du er blevet tildelt følgende element:
+
+  - Type: ${object_type}
+  - Navn: ${object_name}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at se det: [Se dette element](${object_url})
+
+  Tak.

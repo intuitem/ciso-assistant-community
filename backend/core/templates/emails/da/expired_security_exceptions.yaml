@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Sikkerhedsundtagelse udløbet for ${expired_since} dag(e) siden"
+body: |
+  Hej,
+
+  Du har ${exception_count} sikkerhedsundtagelse(r), der er udløbet for ${expired_since} dag(e) siden:
+
+  ${exception_list}
+
+  Log ind på din CISO Assistant-portal for at gennemgå og opdatere disse sikkerhedsundtagelser: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

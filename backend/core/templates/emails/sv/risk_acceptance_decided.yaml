@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Riskacceptans '${acceptance_name}': ${decision}"
+body: |
+  Hej,
+
+  En riskacceptans som omfattar riskscenarier som du äger har fått ett nytt tillstånd:
+
+  - Namn: ${acceptance_name}
+  - Tillstånd: ${decision}
+  - Beslutad av: ${actor_name}
+  - Motivering: ${justification}
+  - Riskscenarier: ${risk_scenarios}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att visa den: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

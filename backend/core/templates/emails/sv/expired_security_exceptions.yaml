@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Säkerhetsundantag utgångna sedan ${expired_since} dag/dagar"
+body: |
+  Hej,
+
+  Du har ${exception_count} säkerhetsundantag som har varit utgångna i ${expired_since} dag/dagar:
+
+  ${exception_list}
+
+  Logga in på din CISO Assistant-portal för att granska och uppdatera dessa säkerhetsundantag: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

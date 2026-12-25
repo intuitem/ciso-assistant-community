@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Liczba żądań osób, których dane dotyczą, z terminem za ${days_remaining} d.: ${request_count}"
+body: |
+  Dzień dobry,
+
+  Następujące żądania osób, których dane dotyczą, mają termin za ${days_remaining} d.:
+
+  ${request_list}
+
+  Art. 12 ust. 3 RODO wymaga udzielenia odpowiedzi w ciągu jednego miesiąca od otrzymania. [Otwórz CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

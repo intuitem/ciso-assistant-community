@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dokument '${document_name}' (različica ${version_number}): ${decision}"
+body: |
+  Pozdravljeni,
+
+  Revizija, ki ste jo napisali, ima nov status:
+
+  - Dokument: ${document_name}
+  - Različica: ${version_number}
+  - Status: ${decision}
+  - Avtor odločitve: ${actor_name}
+  - Komentarji pregledovalca: ${reviewer_comments}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za ogled: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

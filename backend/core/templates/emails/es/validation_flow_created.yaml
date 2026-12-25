@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Una nueva solicitud de validación requiere su aprobación"
+body: |
+  Hola,
+
+  Se le ha asignado una nueva solicitud de validación para su aprobación:
+
+  - Referencia: ${validation_ref_id}
+  - Solicitante: ${requester_name}
+  - Plazo de validación: ${validation_deadline}
+  - Dominio: ${folder_name}
+
+  Revise y actúe sobre esta solicitud de validación: [Ver el flujo de validación](${validation_url})
+
+  Gracias.

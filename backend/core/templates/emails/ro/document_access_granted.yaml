@@ -1,0 +1,11 @@
+subject: "${portal_name}: accesul dvs. la documente"
+body: |
+  Bună ziua,
+
+  Iată documentele pe care le-ați solicitat pe ${portal_name}:
+
+  ${document_links}
+
+  Aceste linkuri sunt personale și rămân valabile până la ${expiry_date}.
+
+  Dacă nu ați făcut această solicitare, puteți ignora acest e-mail.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant：您已被分配到“${task_name}”"
+body: |
+  您好，
+
+  您已被分配到以下任务：
+
+  - 名称：${task_name}
+  - 描述：${task_description}
+  - 参考编号：${task_ref_id}
+  - 任务日期：${task_date}
+  - 是否重复：${is_recurrent}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看并管理此任务：[前往 CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  谢谢。

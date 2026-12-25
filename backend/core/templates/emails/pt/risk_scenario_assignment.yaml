@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Você foi designado para '${scenario_name}'"
+body: |
+  Olá,
+
+  Você foi designado para o seguinte Cenário de Risco:
+
+  - Nome: ${scenario_name}
+  - Descrição: ${scenario_description}
+  - ID de referência: ${scenario_ref_id}
+  - Avaliação de risco: ${risk_assessment_name}
+  - Tratamento: ${scenario_treatment}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar este cenário de risco: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

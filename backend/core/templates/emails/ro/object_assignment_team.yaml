@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Atribuit echipei ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Bună ziua,
+
+  Echipa dvs. a fost desemnată pentru următorul element:
+
+  - Tip: ${object_type}
+  - Nume: ${object_name}
+  - Domeniu: ${folder_name}
+  - Echipă desemnată: ${team_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a-l vizualiza: [Vizualizați acest element](${object_url})
+
+  Vă mulțumim.

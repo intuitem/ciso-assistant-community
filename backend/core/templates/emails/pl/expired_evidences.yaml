@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dowód wygasł ${expired_since} d. temu"
+body: |
+  Dzień dobry,
+
+  Liczba dowodów, które wygasły ${expired_since} d. temu: ${evidence_count}
+
+  ${evidence_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i zaktualizować te dowody: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Η γρήγορη φόρμα '${response_name}' αναμένει τη συμβολή σας"
+body: |
+  Γεια σας,
+
+  Έχετε οριστεί ως συμμετέχων στην ακόλουθη γρήγορη φόρμα:
+
+  - Απάντηση: ${response_name}
+  - Φόρμα: ${quick_form_name}
+  - Ημερομηνία λήξης: ${due_date}
+
+  Συνδεθείτε στο CISO Assistant για να την συμπληρώσετε: [Άνοιγμα της φόρμας](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ευχαριστούμε.

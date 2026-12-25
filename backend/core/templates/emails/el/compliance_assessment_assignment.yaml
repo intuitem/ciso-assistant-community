@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${assessment_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί ο ρόλος του συντάκτη στον ακόλουθο έλεγχο:
+
+  - Όνομα: ${assessment_name}
+  - Περιγραφή: ${assessment_description}
+  - Πλαίσιο αναφοράς: ${framework_name}
+  - Κατάσταση: ${assessment_status}
+  - Ημερομηνία λήξης: ${assessment_due_date}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτόν τον έλεγχο: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

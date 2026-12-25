@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Nová žádost o validaci vyžaduje vaše schválení"
+body: |
+  Dobrý den,
+
+  Byla vám přidělena nová žádost o validaci ke schválení:
+
+  - Reference: ${validation_ref_id}
+  - Žadatel: ${requester_name}
+  - Termín validace: ${validation_deadline}
+  - Doména: ${folder_name}
+
+  Zkontrolujte prosím tuto žádost o validaci a proveďte potřebné kroky: [Zobrazit validační tok](${validation_url})
+
+  Děkujeme.

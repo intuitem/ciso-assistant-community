@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Jums priskirtas incidentas '${incident_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirtas šis incidentas:
+
+  - Pavadinimas: ${incident_name}
+  - Nuorodos ID: ${incident_ref_id}
+  - Svarba: ${incident_severity}
+  - Būsena: ${incident_status}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šį incidentą: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

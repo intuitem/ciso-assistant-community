@@ -1,0 +1,14 @@
+subject: "CISO Assistant: ${team_name} ekibine atandı: ${object_type} '${object_name}'"
+body: |
+  Merhaba,
+
+  Ekibiniz aşağıdaki öğeye atandı:
+
+  - Tür: ${object_type}
+  - Ad: ${object_name}
+  - Alan: ${folder_name}
+  - Atanan ekip: ${team_name}
+
+  Görüntülemek için CISO Assistant portalınızda oturum açın: [Bu öğeyi görüntüle](${object_url})
+
+  Teşekkür ederiz.

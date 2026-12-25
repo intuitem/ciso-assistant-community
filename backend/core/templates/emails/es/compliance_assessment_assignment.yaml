@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Se le ha asignado a '${assessment_name}'"
+body: |
+  Hola,
+
+  Se le ha asignado como autor a la siguiente auditoría:
+
+  - Nombre: ${assessment_name}
+  - Descripción: ${assessment_description}
+  - Marco: ${framework_name}
+  - Estado: ${assessment_status}
+  - Fecha límite: ${assessment_due_date}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para ver y gestionar esta auditoría: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

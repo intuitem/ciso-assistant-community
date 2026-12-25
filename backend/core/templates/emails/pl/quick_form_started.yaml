@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Szybki formularz '${response_name}' czeka na Twój wkład"
+body: |
+  Dzień dobry,
+
+  Zostałeś wybrany jako respondent w następującym szybkim formularzu:
+
+  - Odpowiedź: ${response_name}
+  - Formularz: ${quick_form_name}
+  - Termin: ${due_date}
+
+  Zaloguj się do CISO Assistant, aby go wypełnić: [Otwórz formularz](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Dziękujemy.

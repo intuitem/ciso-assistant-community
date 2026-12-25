@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Boli ste priradený k '${control_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcej kontrole:
+
+  - Názov: ${control_name}
+  - Popis: ${control_description}
+  - Referenčné ID: ${control_ref_id}
+  - Stav: ${control_status}
+  - Priorita: ${control_priority}
+  - Predpokladaný termín: ${control_eta}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si túto kontrolu a spravujte ju: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

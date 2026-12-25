@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Zadatak je predan za '${assessment_name}'"
+body: |
+  Pozdrav,
+
+  Zadatak je predan na pregled na sljedećoj reviziji:
+
+  - Revizija: ${assessment_name}
+  - Predao/la: ${actor_names}
+  - Procijenjeni zahtjevi: ${requirement_count}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali predani zadatak: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

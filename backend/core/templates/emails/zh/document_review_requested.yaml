@@ -1,0 +1,14 @@
+subject: "CISO Assistant：文档“${document_name}”等待您的审核"
+body: |
+  您好，
+
+  ${actor_name} 已提交以下文档的修订版供您审核：
+
+  - 文档：${document_name}
+  - 版本：${version_number}
+  - 变更摘要：${change_summary}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户批准或要求修改：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

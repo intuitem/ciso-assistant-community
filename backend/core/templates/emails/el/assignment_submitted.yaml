@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Υποβλήθηκε ανάθεση για το '${assessment_name}'"
+body: |
+  Γεια σας,
+
+  Μια ανάθεση υποβλήθηκε για αξιολόγηση στον ακόλουθο έλεγχο:
+
+  - Έλεγχος: ${assessment_name}
+  - Υποβλήθηκε από: ${actor_names}
+  - Απαιτήσεις που αξιολογήθηκαν: ${requirement_count}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε την υποβολή: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

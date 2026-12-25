@@ -1,0 +1,11 @@
+subject: "CISO Assistant: عدد طلبات أصحاب البيانات المستحقة خلال ${days_remaining} يوم: ${request_count}"
+body: |
+  مرحبًا،
+
+  طلبات أصحاب البيانات التالية مستحقة خلال ${days_remaining} يوم:
+
+  ${request_list}
+
+  تتطلب المادة 12(3) من GDPR الردّ خلال شهر واحد من تاريخ الاستلام. [فتح CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

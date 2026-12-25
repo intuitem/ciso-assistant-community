@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Riskiaktsepteerimine '${acceptance_name}' ootab teie otsust"
+body: |
+  Tere!
+
+  ${actor_name} esitas järgmise riskiaktsepteerimise teie kinnitamiseks:
+
+  - Nimi: ${acceptance_name}
+  - Riskistsenaariumid: ${risk_scenarios}
+  - Aegumiskuupäev: ${expiry_date}
+  - Domeen: ${folder_name}
+
+  Selle aktsepteerimiseks või tagasilükkamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

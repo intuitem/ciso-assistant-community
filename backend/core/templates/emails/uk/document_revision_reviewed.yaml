@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Документ «${document_name}» (версія ${version_number}): ${decision}"
+body: |
+  Вітаємо,
+
+  Редакція, яку ви підготували, отримала новий статус:
+
+  - Документ: ${document_name}
+  - Версія: ${version_number}
+  - Статус: ${decision}
+  - Автор рішення: ${actor_name}
+  - Коментарі рецензента: ${reviewer_comments}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути її: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

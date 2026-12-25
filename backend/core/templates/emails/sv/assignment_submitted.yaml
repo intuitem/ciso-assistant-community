@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Uppdrag inskickat för '${assessment_name}'"
+body: |
+  Hej,
+
+  Ett uppdrag har skickats in för granskning i följande revision:
+
+  - Revision: ${assessment_name}
+  - Inskickat av: ${actor_names}
+  - Bedömda krav: ${requirement_count}
+
+  Logga in på din CISO Assistant-portal för att granska inlämningen: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

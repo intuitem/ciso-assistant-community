@@ -1,0 +1,11 @@
+subject: "${portal_name}: prieiga prie dokumentų"
+body: |
+  Sveiki,
+
+  Čia pateikiami dokumentai, kurių prašėte portale ${portal_name}:
+
+  ${document_links}
+
+  Šios nuorodos yra asmeninės ir galioja iki ${expiry_date}.
+
+  Jei šios užklausos nepateikėte, galite ignoruoti šį laišką.

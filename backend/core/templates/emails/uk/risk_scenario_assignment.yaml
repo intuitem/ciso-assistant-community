@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Вас призначено на «${scenario_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на такий сценарій ризику:
+
+  - Назва: ${scenario_name}
+  - Опис: ${scenario_description}
+  - Референсний ідентифікатор: ${scenario_ref_id}
+  - Оцінка ризиків: ${risk_assessment_name}
+  - Опрацювання: ${scenario_treatment}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей сценарій ризику та керувати ним: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

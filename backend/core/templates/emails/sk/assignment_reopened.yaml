@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Vaše zadanie k '${assessment_name}' bolo znovu otvorené na úpravy"
+body: |
+  Dobrý deň,
+
+  Vaše zadanie k nasledujúcemu auditu bolo pozastavené:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Ďalšie informácie získate od príslušného tímu.
+
+  Ďakujeme.

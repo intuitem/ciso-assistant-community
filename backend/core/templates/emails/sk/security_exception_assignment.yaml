@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Boli ste priradený k '${exception_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcej bezpečnostnej výnimke:
+
+  - Názov: ${exception_name}
+  - Referenčné ID: ${exception_ref_id}
+  - Závažnosť: ${exception_severity}
+  - Stav: ${exception_status}
+  - Dátum vypršania: ${expiration_date}
+  - Doména: ${folder_name}
+
+  Popis:
+
+  ${exception_description}
+
+  Pozorovanie:
+
+  ${exception_observation}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si túto bezpečnostnú výnimku a spravujte ju: [Zobraziť túto bezpečnostnú výnimku](${exception_url})
+
+  Ďakujeme.

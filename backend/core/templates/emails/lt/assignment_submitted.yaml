@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Pateikta užduotis audite '${assessment_name}'"
+body: |
+  Sveiki,
+
+  Šiame audite peržiūrai pateikta užduotis:
+
+  - Auditas: ${assessment_name}
+  - Pateikė: ${actor_names}
+  - Įvertinti reikalavimai: ${requirement_count}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte pateiktą darbą: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

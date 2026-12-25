@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Aveți ${control_count} control/controale expirat/expirate"
+body: |
+  Bună ziua,
+
+  Următoarele controale au expirat:
+
+  ${control_list}
+
+  Acest memento se va opri odată ce controlul este marcat ca activ sau după ce actualizați data estimată (ETA).
+  Conectați-vă la portalul CISO Assistant și consultați secțiunea „Sarcinile mele” pentru a accesa direct controalele dvs.: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

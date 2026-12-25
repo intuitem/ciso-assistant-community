@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Brzi obrazac '${response_name}' ponovno je otvoren"
+body: |
+  Pozdrav,
+
+  Sljedeći odgovor na brzi obrazac vraćen vam je na izmjene:
+
+  - Odgovor: ${response_name}
+  - Obrazac: ${quick_form_name}
+  - Napomena recenzenta: ${observation}
+
+  Prijavite se u CISO Assistant kako biste ažurirali svoje odgovore: [Otvori obrazac](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Hvala.

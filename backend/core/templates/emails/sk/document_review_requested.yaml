@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokument '${document_name}' čaká na vaše posúdenie"
+body: |
+  Dobrý deň,
+
+  ${actor_name} odovzdal(a) na vaše posúdenie revíziu nasledujúceho dokumentu:
+
+  - Dokument: ${document_name}
+  - Verzia: ${version_number}
+  - Súhrn zmien: ${change_summary}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a schváľte ju alebo požiadajte o zmeny: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

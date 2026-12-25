@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Sarcina dvs. pentru '${assessment_name}' a început"
+body: |
+  Bună ziua,
+
+  Sarcina dvs. pentru următorul audit a început și așteaptă contribuția dvs.:
+
+  - Audit: ${assessment_name}
+  - Cadru: ${framework_name}
+  - Data scadenței: ${due_date}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a începe evaluarea: [Accesați CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Vă mulțumim.

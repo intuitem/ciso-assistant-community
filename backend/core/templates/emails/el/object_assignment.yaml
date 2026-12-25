@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Ανάθεση σε εσάς: ${object_type} '${object_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί το ακόλουθο στοιχείο:
+
+  - Τύπος: ${object_type}
+  - Όνομα: ${object_name}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να το δείτε: [Προβολή αυτού του στοιχείου](${object_url})
+
+  Ευχαριστούμε.

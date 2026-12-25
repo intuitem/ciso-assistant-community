@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Důkaz s prošlou platností před ${expired_since} d."
+body: |
+  Dobrý den,
+
+  Počet důkazů s prošlou platností před ${expired_since} d.: ${evidence_count}
+
+  ${evidence_list}
+
+  Přihlaste se prosím do svého portálu CISO Assistant, zkontrolujte tyto důkazy a aktualizujte je: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

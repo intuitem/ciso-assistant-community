@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Żądania dostępu oczekują w '${portal_name}'"
+body: |
+  Dzień dobry,
+
+  Odwiedzający trust center '${portal_name}' poprosił o dokument, który wymaga Twojego zatwierdzenia.
+
+  Zaloguj się do CISO Assistant, aby zatwierdzić lub odrzucić żądanie: [Otwórz żądania dostępu](${ciso_assistant_url}/portal-editor/requests)
+
+  Otrzymasz najwyżej jedną wiadomość dziennie dotyczącą tego trust center.
+
+  Dziękujemy.

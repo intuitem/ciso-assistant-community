@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Penugasan Anda pada '${assessment_name}' telah dimulai"
+body: |
+  Halo,
+
+  Penugasan Anda pada audit berikut telah dimulai dan siap untuk Anda isi:
+
+  - Audit: ${assessment_name}
+  - Kerangka kerja: ${framework_name}
+  - Tanggal jatuh tempo: ${due_date}
+
+  Silakan masuk ke portal CISO Assistant Anda untuk memulai penilaian Anda: [Buka CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Terima kasih.

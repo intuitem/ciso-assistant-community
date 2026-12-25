@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Varnostne izjeme, potečene pred ${expired_since} d."
+body: |
+  Pozdravljeni,
+
+  Število varnostnih izjem, potečenih pred ${expired_since} d.: ${exception_count}
+
+  ${exception_list}
+
+  Prijavite se v svoj portal CISO Assistant, da pregledate in posodobite te varnostne izjeme: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Швидка форма «${response_name}» очікує на ваші відповіді"
+body: |
+  Вітаємо,
+
+  Вас обрано респондентом для такої швидкої форми:
+
+  - Відповідь: ${response_name}
+  - Форма: ${quick_form_name}
+  - Дата виконання: ${due_date}
+
+  Будь ласка, увійдіть до CISO Assistant, щоб заповнити її: [Відкрити форму](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Дякуємо.

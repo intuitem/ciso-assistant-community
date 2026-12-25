@@ -1,0 +1,11 @@
+subject: "${portal_name}: teie ligipääs dokumentidele"
+body: |
+  Tere!
+
+  Siin on dokumendid, mida taotlesite portaalis ${portal_name}:
+
+  ${document_links}
+
+  Need lingid on isiklikud ja kehtivad kuni ${expiry_date}.
+
+  Kui te seda taotlust ei esitanud, võite selle kirja ignoreerida.

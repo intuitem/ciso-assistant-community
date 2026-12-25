@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokumentet «${document_name}» venter på din gjennomgang"
+body: |
+  Hei,
+
+  ${actor_name} har sendt inn en revisjon av følgende dokument til din gjennomgang:
+
+  - Dokument: ${document_name}
+  - Versjon: ${version_number}
+  - Sammendrag av endringer: ${change_summary}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å godkjenne den eller be om endringer: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

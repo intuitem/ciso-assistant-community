@@ -1,0 +1,13 @@
+subject: "CISO Assistant: تمت إضافتك كمراجع: ${object_type} '${object_name}'"
+body: |
+  مرحبًا،
+
+  تمت إضافتك كمراجع للعنصر التالي:
+
+  - النوع: ${object_type}
+  - الاسم: ${object_name}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لمراجعته: [مراجعة هذا العنصر](${object_url})
+
+  شكرًا لك.

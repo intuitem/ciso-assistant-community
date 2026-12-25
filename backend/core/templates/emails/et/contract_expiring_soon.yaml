@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Lepingud aeguvad ${days_remaining} päeva pärast (${contract_count})"
+body: |
+  Tere!
+
+  Järgmised lepingud aeguvad ${days_remaining} päeva pärast:
+
+  ${contract_list}
+
+  Vaadake palun üle nende pikendamine ja tarnija vastavus: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

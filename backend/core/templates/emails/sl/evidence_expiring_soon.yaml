@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dokazila, ki potečejo čez ${days_remaining} d."
+body: |
+  Pozdravljeni,
+
+  Število dokazil, ki potečejo čez ${days_remaining} d.: ${evidence_count}
+
+  ${evidence_list}
+
+  Prijavite se v svoj portal CISO Assistant, da pregledate in posodobite ta dokazila: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

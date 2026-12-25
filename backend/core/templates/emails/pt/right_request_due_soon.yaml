@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${request_count} solicitação(ões) de titulares de dados com vencimento em ${days_remaining} dia(s)"
+body: |
+  Olá,
+
+  As seguintes solicitações de titulares de dados vencem em ${days_remaining} dia(s):
+
+  ${request_list}
+
+  O art. 12(3) do GDPR exige uma resposta no prazo de um mês a partir do recebimento. [Abrir o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

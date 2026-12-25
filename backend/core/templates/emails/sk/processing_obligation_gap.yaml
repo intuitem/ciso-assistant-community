@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet spracovateľských činností s medzerami v zázname podľa GDPR: ${processing_count}"
+body: |
+  Dobrý deň,
+
+  Nasledujúce spracovateľské činnosti, ku ktorým ste priradený, majú medzery v zázname o spracovateľských činnostiach:
+
+  ${gap_list}
+
+  [Otvoriť CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

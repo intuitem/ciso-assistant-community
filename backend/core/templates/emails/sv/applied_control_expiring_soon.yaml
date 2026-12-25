@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontroller som löper ut om ${days_remaining} dag/dagar"
+body: |
+  Hej,
+
+  Du har ${control_count} kontroll(er) som löper ut om ${days_remaining} dag/dagar:
+
+  ${control_list}
+
+  Logga in på din CISO Assistant-portal för att granska och slutföra dessa kontroller: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

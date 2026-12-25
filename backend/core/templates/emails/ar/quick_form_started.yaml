@@ -1,0 +1,13 @@
+subject: "CISO Assistant: النموذج السريع '${response_name}' جاهز لإدخالك"
+body: |
+  مرحبًا،
+
+  تم اختيارك للردّ على النموذج السريع التالي:
+
+  - الردّ: ${response_name}
+  - النموذج: ${quick_form_name}
+  - تاريخ الاستحقاق: ${due_date}
+
+  يُرجى تسجيل الدخول إلى CISO Assistant لتعبئته: [فتح النموذج](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  شكرًا لك.

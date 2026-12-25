@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodijeljen vam je rizični scenarij '${scenario_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljen vam je sljedeći rizični scenarij:
+
+  - Naziv: ${scenario_name}
+  - Opis: ${scenario_description}
+  - Referentni ID: ${scenario_ref_id}
+  - Procjena rizika: ${risk_assessment_name}
+  - Postupanje: ${scenario_treatment}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i upravljali ovim rizičnim scenarijem: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

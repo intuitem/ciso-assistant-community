@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Liczba zaległych zadań: ${task_count}"
+body: |
+  Dzień dobry,
+
+  Następujące zadania są zaległe i wciąż oczekują na wykonanie:
+
+  ${task_list}
+
+  Zaloguj się do portalu CISO Assistant, aby ukończyć lub zaktualizować te zadania: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

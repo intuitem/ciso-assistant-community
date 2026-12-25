@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Vi s-a atribuit un chestionar"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Platforma dvs. de gestiune GRC all-in-one**
+
+  Bună ziua,
+
+  Vi s-a atribuit un chestionar. Faceți clic mai jos pentru a continua:
+
+  [Accesați chestionarul](${questionnaire_url})
+
+  Dacă întâmpinați probleme cu linkul, copiați și lipiți următorul URL în browser:
+  ${questionnaire_url}
+
+  Cu stimă,
+  Echipa CISO Assistant

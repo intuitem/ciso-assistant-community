@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Εργασίες με προθεσμία σε ${days_remaining} ημ."
+body: |
+  Γεια σας,
+
+  Αριθμός εργασιών με προθεσμία σε ${days_remaining} ημ.: ${task_count}
+
+  ${task_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ολοκληρώσετε αυτές τις εργασίες: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

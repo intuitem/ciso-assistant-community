@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Se le ha asignado a '${task_name}'"
+body: |
+  Hola,
+
+  Se le ha asignado la siguiente tarea:
+
+  - Nombre: ${task_name}
+  - Descripción: ${task_description}
+  - ID de referencia: ${task_ref_id}
+  - Fecha de la tarea: ${task_date}
+  - Recurrente: ${is_recurrent}
+  - Dominio: ${folder_name}
+
+  Inicie sesión en su portal CISO Assistant para ver y gestionar esta tarea: [Ir a CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Gracias.

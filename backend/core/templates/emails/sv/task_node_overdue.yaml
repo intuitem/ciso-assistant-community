@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Du har ${task_count} försenad(e) uppgift(er)"
+body: |
+  Hej,
+
+  Följande uppgifter är försenade och väntar fortfarande på åtgärd:
+
+  ${task_list}
+
+  Logga in på din CISO Assistant-portal för att slutföra eller uppdatera dessa uppgifter: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

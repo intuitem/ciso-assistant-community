@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tarefa com vencimento em ${days_remaining} dia(s)"
+body: |
+  Olá,
+
+  Você tem ${task_count} tarefa(s) com vencimento em ${days_remaining} dia(s):
+
+  ${task_list}
+
+  Faça login no seu portal CISO Assistant para revisar e concluir estas tarefas: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

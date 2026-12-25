@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Počet opatření s prošlou platností: ${control_count}"
+body: |
+  Dobrý den,
+
+  Platnost následujících opatření vypršela:
+
+  ${control_list}
+
+  Tato upomínka skončí, jakmile bude opatření označeno jako aktivní nebo aktualizujete ETA.
+  Přihlaste se do svého portálu CISO Assistant a v sekci 'Moje přidělení' se dostanete přímo ke svým opatřením: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

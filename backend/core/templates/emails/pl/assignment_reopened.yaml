@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Twoje przypisanie do '${assessment_name}' zostało ponownie otwarte do edycji"
+body: |
+  Dzień dobry,
+
+  Twoje przypisanie do następującego audytu zostało wstrzymane:
+
+  - Audyt: ${assessment_name}
+  ${reviewer_observation}
+
+  Skontaktuj się z odpowiednim zespołem, aby uzyskać więcej informacji.
+
+  Dziękujemy.

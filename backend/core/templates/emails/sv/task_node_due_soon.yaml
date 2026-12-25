@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Uppgifter som förfaller om ${days_remaining} dag/dagar"
+body: |
+  Hej,
+
+  Du har ${task_count} uppgift(er) som förfaller om ${days_remaining} dag/dagar:
+
+  ${task_list}
+
+  Logga in på din CISO Assistant-portal för att granska och slutföra dessa uppgifter: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

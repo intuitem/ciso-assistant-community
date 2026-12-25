@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Úloha s termínom o ${days_remaining} d."
+body: |
+  Dobrý deň,
+
+  Počet úloh s termínom o ${days_remaining} d.: ${task_count}
+
+  ${task_list}
+
+  Prihláste sa do portálu CISO Assistant, skontrolujte tieto úlohy a dokončite ich: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

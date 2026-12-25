@@ -4519,5 +4519,6 @@
 		}
 	],
 	"domainTreeMatchCount": "도메인 {total}개 중 {count}개 일치",
-	"domainDetailIncludeSubdomains": "하위 도메인 포함"
+	"domainDetailIncludeSubdomains": "하위 도메인 포함",
+	"validated": "검증됨"
 }

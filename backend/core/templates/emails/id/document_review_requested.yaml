@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokumen '${document_name}' menunggu tinjauan Anda"
+body: |
+  Halo,
+
+  ${actor_name} mengajukan revisi dokumen berikut untuk Anda tinjau:
+
+  - Dokumen: ${document_name}
+  - Versi: ${version_number}
+  - Ringkasan perubahan: ${change_summary}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk menyetujuinya atau meminta perubahan: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

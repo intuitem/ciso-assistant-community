@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Riskiaktsepteerimine '${acceptance_name}': ${decision}"
+body: |
+  Tere!
+
+  Teie vastutusel olevaid riskistsenaariume hõlmava riskiaktsepteerimise olek on muutunud:
+
+  - Nimi: ${acceptance_name}
+  - Olek: ${decision}
+  - Otsustaja: ${actor_name}
+  - Põhjendus: ${justification}
+  - Riskistsenaariumid: ${risk_scenarios}
+  - Domeen: ${folder_name}
+
+  Selle vaatamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

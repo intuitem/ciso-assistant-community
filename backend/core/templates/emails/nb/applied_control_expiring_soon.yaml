@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontroll utløper om ${days_remaining} dag(er)"
+body: |
+  Hei,
+
+  Du har ${control_count} kontroll(er) som utløper om ${days_remaining} dag(er):
+
+  ${control_list}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå og fullføre disse kontrollene: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

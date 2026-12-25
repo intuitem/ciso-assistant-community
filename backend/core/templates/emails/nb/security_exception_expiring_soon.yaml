@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Sikkerhetsunntak utløper om ${days_remaining} dag(er)"
+body: |
+  Hei,
+
+  Du har ${exception_count} sikkerhetsunntak som utløper om ${days_remaining} dag(er):
+
+  ${exception_list}
+
+  Logg inn på CISO Assistant-portalen din for å gjennomgå og oppdatere disse sikkerhetsunntakene: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

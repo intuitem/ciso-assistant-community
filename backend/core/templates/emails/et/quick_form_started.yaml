@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Kiirvorm '${response_name}' ootab teie vastuseid"
+body: |
+  Tere!
+
+  Teid on valitud vastajaks järgmisel kiirvormil:
+
+  - Vastus: ${response_name}
+  - Vorm: ${quick_form_name}
+  - Tähtaeg: ${due_date}
+
+  Vormi täitmiseks logige palun sisse CISO Assistanti: [Ava vorm](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Täname!

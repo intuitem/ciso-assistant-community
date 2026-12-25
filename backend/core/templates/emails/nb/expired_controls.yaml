@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Du har ${control_count} utløpt(e) kontroll(er)"
+body: |
+  Hei,
+
+  Følgende kontroller har utløpt:
+
+  ${control_list}
+
+  Denne påminnelsen stopper når kontrollen er markert som aktiv eller du oppdaterer forventet ferdigstillelse.
+  Logg inn på CISO Assistant-portalen din og åpne «Tildelt meg» for å gå direkte til kontrollene dine: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

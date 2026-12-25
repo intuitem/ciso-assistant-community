@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Ti è stata assegnata '${exception_name}'"
+body: |
+  Salve,
+
+  Ti è stata assegnata la seguente eccezione di sicurezza:
+
+  - Nome: ${exception_name}
+  - ID di riferimento: ${exception_ref_id}
+  - Gravità: ${exception_severity}
+  - Stato: ${exception_status}
+  - Data di scadenza: ${expiration_date}
+  - Dominio: ${folder_name}
+
+  Descrizione:
+
+  ${exception_description}
+
+  Osservazione:
+
+  ${exception_observation}
+
+  Accedi al tuo portale CISO Assistant per visualizzare e gestire questa eccezione di sicurezza: [Visualizza questa eccezione di sicurezza](${exception_url})
+
+  Grazie.

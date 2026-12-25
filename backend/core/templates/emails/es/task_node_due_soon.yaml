@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tarea que vence en ${days_remaining} día(s)"
+body: |
+  Hola,
+
+  Tiene ${task_count} tarea(s) que vence(n) en ${days_remaining} día(s):
+
+  ${task_list}
+
+  Inicie sesión en su portal CISO Assistant para revisar y completar estas tareas: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

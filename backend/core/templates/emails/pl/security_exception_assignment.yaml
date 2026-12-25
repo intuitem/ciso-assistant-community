@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Przypisano Cię do '${exception_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię do następującego wyjątku bezpieczeństwa:
+
+  - Nazwa: ${exception_name}
+  - ID referencyjne: ${exception_ref_id}
+  - Istotność: ${exception_severity}
+  - Status: ${exception_status}
+  - Data wygaśnięcia: ${expiration_date}
+  - Domena: ${folder_name}
+
+  Opis:
+
+  ${exception_description}
+
+  Uwaga:
+
+  ${exception_observation}
+
+  Zaloguj się do portalu CISO Assistant, aby wyświetlić ten wyjątek bezpieczeństwa i nim zarządzać: [Zobacz ten wyjątek bezpieczeństwa](${exception_url})
+
+  Dziękujemy.

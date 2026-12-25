@@ -1,0 +1,13 @@
+subject: "CISO Assistant: 검토자로 추가됨: ${object_type} '${object_name}'"
+body: |
+  안녕하세요,
+
+  다음 항목의 검토자로 추가되었습니다:
+
+  - 유형: ${object_type}
+  - 이름: ${object_name}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 검토하세요: [이 항목 검토하기](${object_url})
+
+  감사합니다.

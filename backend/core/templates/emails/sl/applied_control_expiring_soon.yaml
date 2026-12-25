@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Kontrole, ki potečejo čez ${days_remaining} d."
+body: |
+  Pozdravljeni,
+
+  Število kontrol, ki potečejo čez ${days_remaining} d.: ${control_count}
+
+  ${control_list}
+
+  Prijavite se v svoj portal CISO Assistant, da pregledate in dokončate te kontrole: [Odpri CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

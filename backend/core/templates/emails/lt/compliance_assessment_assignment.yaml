@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Jūs paskirtas(-a) į auditą '${assessment_name}'"
+body: |
+  Sveiki,
+
+  Jūs paskirtas(-a) šio audito autoriumi:
+
+  - Pavadinimas: ${assessment_name}
+  - Aprašymas: ${assessment_description}
+  - Sistema: ${framework_name}
+  - Būsena: ${assessment_status}
+  - Terminas: ${assessment_due_date}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šį auditą: [Eiti į CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

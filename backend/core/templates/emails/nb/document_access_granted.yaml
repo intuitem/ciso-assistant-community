@@ -1,0 +1,11 @@
+subject: "${portal_name}: din tilgang til dokumenter"
+body: |
+  Hei,
+
+  Her er dokumentene du ba om på ${portal_name}:
+
+  ${document_links}
+
+  Disse lenkene er personlige og fungerer frem til ${expiry_date}.
+
+  Hvis du ikke har sendt denne forespørselen, kan du se bort fra denne e-posten.

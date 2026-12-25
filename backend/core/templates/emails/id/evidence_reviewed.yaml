@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Bukti '${evidence_name}': ${decision}"
+body: |
+  Halo,
+
+  Bukti milik Anda telah ditinjau:
+
+  - Nama: ${evidence_name}
+  - Status: ${decision}
+  - Ditinjau oleh: ${actor_name}
+  - Domain: ${folder_name}
+
+  Masuk ke portal CISO Assistant Anda untuk melihatnya: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Přidáni jako recenzent: ${object_type} '${object_name}'"
+body: |
+  Dobrý den,
+
+  Byli jste přidáni jako recenzent následující položky:
+
+  - Typ: ${object_type}
+  - Název: ${object_name}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant a položku zkontrolujte: [Zkontrolovat tuto položku](${object_url})
+
+  Děkujeme.

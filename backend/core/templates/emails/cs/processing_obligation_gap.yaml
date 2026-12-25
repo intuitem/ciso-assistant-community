@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Počet činností zpracování s mezerami v záznamech podle GDPR: ${processing_count}"
+body: |
+  Dobrý den,
+
+  Následující činnosti zpracování, které máte přiděleny, vykazují mezery v záznamech o činnostech zpracování:
+
+  ${gap_list}
+
+  [Otevřít CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audit tähtajaga ${days_remaining} päeva pärast"
+body: |
+  Tere!
+
+  Järgmiste auditite tähtaeg saabub ${days_remaining} päeva pärast (kokku ${assessment_count}):
+
+  ${assessment_list}
+
+  Nende auditite läbivaatamiseks ja lõpetamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

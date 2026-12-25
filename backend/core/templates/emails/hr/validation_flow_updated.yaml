@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Validacija '${validation_ref_id}' ima novi status: ${new_status}"
+body: |
+  Pozdrav,
+
+  Zahtjev za validaciju '${validation_ref_id}' je ažuriran:
+
+  - Novi status: ${new_status}
+  - Ažurirao/la: ${actor_name}
+  - Domena: ${folder_name}
+  - Bilješke: ${event_notes}
+
+  Pogledajte zahtjev za validaciju: [Pogledaj tijek validacije](${validation_url})
+
+  Hvala.

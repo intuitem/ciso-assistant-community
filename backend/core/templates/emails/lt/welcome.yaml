@@ -1,0 +1,23 @@
+subject: "Sveiki atvykę į CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Sveiki atvykę į CISO Assistant!
+
+  **Jūsų visapusė GRC valdymo platforma**
+
+  Jums suteikta prieiga prie CISO Assistant. Norėdami pradėti, naudokite žemiau pateiktą nuorodą slaptažodžiui nustatyti:
+
+  [Nustatyti slaptažodį](${set_password_url})
+
+  Jei kyla problemų su nuoroda, nukopijuokite ir įklijuokite šį URL į naršyklę:
+  ${set_password_url}
+
+  Šią nuorodą galima panaudoti tik vieną kartą. Jei jos galiojimas baigėsi, eikite į [savo sistemą](${ciso_assistant_url}) ir paprašykite atkurti slaptažodį.
+
+  Jei šio prašymo nepateikėte nei jūs, nei jūsų organizacija, tiesiog ignoruokite šį laišką.
+
+  Sužinokite daugiau apie CISO Assistant [čia](https://intuitem.com/).
+
+  Pagarbiai,
+  CISO Assistant komanda

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Tilføjet som gennemlæser: ${object_type} '${object_name}'"
+body: |
+  Hej,
+
+  Du er blevet tilføjet som gennemlæser af følgende element:
+
+  - Type: ${object_type}
+  - Navn: ${object_name}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at gennemgå det: [Gennemgå dette element](${object_url})
+
+  Tak.

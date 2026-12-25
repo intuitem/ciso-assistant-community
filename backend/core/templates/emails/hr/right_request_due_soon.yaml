@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Zahtjevi ispitanika s rokom za ${days_remaining} d.: ${request_count}"
+body: |
+  Pozdrav,
+
+  Sljedeći zahtjevi ispitanika imaju rok za ${days_remaining} d.:
+
+  ${request_list}
+
+  Članak 12. stavak 3. GDPR-a zahtijeva odgovor u roku od mjesec dana od primitka. [Otvori CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

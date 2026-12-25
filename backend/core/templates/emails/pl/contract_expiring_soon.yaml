@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Liczba umów wygasających za ${days_remaining} d.: ${contract_count}"
+body: |
+  Dzień dobry,
+
+  Następujące umowy wygasają za ${days_remaining} d.:
+
+  ${contract_list}
+
+  Sprawdź ich odnowienie oraz zgodność dostawcy: [Otwórz CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

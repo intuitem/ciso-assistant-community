@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Attività in scadenza tra ${days_remaining} giorno/i"
+body: |
+  Salve,
+
+  Hai ${task_count} attività in scadenza tra ${days_remaining} giorno/i:
+
+  ${task_list}
+
+  Accedi al tuo portale CISO Assistant per esaminare e completare queste attività: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

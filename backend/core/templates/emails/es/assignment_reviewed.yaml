@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Su asignación en '${assessment_name}' ha sido ${decision}"
+body: |
+  Hola,
+
+  Su asignación en la siguiente auditoría ha sido revisada:
+
+  - Auditoría: ${assessment_name}
+  - Decisión: ${decision}
+  ${reviewer_observation}
+
+  Inicie sesión en su portal CISO Assistant para más detalles: [Ir a CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Gracias.

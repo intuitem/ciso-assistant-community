@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Du er tildelt «${control_name}»"
+body: |
+  Hei,
+
+  Du er tildelt følgende kontroll:
+
+  - Navn: ${control_name}
+  - Beskrivelse: ${control_description}
+  - Referanse-ID: ${control_ref_id}
+  - Status: ${control_status}
+  - Prioritet: ${control_priority}
+  - Forventet ferdigstillelse: ${control_eta}
+  - Domene: ${folder_name}
+
+  Logg inn på CISO Assistant-portalen din for å se og administrere denne kontrollen: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Takk.

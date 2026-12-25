@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Przypisano Tobie: ${object_type} '${object_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię do następującego elementu:
+
+  - Typ: ${object_type}
+  - Nazwa: ${object_name}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby go wyświetlić: [Zobacz ten element](${object_url})
+
+  Dziękujemy.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${assessment_name}' denetimine atandınız"
+body: |
+  Merhaba,
+
+  Aşağıdaki denetime yazar olarak atandınız:
+
+  - Ad: ${assessment_name}
+  - Açıklama: ${assessment_description}
+  - Çerçeve: ${framework_name}
+  - Durum: ${assessment_status}
+  - Son Tarih: ${assessment_due_date}
+  - Alan: ${folder_name}
+
+  Bu denetimi görüntülemek ve yönetmek için CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

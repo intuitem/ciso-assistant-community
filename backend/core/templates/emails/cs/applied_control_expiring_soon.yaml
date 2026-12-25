@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Opatření s platností končící za ${days_remaining} d."
+body: |
+  Dobrý den,
+
+  Počet opatření s platností končící za ${days_remaining} d.: ${control_count}
+
+  ${control_list}
+
+  Přihlaste se prosím do svého portálu CISO Assistant, zkontrolujte tato opatření a dokončete je: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

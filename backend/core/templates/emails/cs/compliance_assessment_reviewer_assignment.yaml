@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Byli jste přidáni jako recenzent '${assessment_name}'"
+body: |
+  Dobrý den,
+
+  Byli jste přidáni jako recenzent následujícího auditu:
+
+  - Název: ${assessment_name}
+  - Popis: ${assessment_description}
+  - Rámec: ${framework_name}
+  - Stav: ${assessment_status}
+  - Termín: ${assessment_due_date}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant a tento audit zkontrolujte: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

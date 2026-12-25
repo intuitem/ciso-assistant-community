@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Bevis som löper ut om ${days_remaining} dag/dagar"
+body: |
+  Hej,
+
+  Du har ${evidence_count} bevis som löper ut om ${days_remaining} dag/dagar:
+
+  ${evidence_list}
+
+  Logga in på din CISO Assistant-portal för att granska och uppdatera dessa bevis: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

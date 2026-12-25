@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Control care expiră în ${days_remaining} zi/zile"
+body: |
+  Bună ziua,
+
+  Aveți ${control_count} control/controale care expiră în ${days_remaining} zi/zile:
+
+  ${control_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și finaliza aceste controale: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

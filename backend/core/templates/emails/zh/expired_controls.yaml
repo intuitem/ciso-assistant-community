@@ -1,0 +1,12 @@
+subject: "CISO Assistant：您有 ${control_count} 项控制措施已过期"
+body: |
+  您好，
+
+  以下控制措施已过期：
+
+  ${control_list}
+
+  当控制措施被标记为有效或您更新预计完成时间后，此提醒将停止。
+  请登录您的 CISO Assistant 门户，在“我的分配”部分直接访问您的控制措施：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

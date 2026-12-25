@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Prihvaćanje rizika '${acceptance_name}' čeka vašu odluku"
+body: |
+  Pozdrav,
+
+  ${actor_name} je predao/la sljedeće prihvaćanje rizika na vaše odobrenje:
+
+  - Naziv: ${acceptance_name}
+  - Rizični scenariji: ${risk_scenarios}
+  - Datum isteka: ${expiry_date}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste ga prihvatili ili odbili: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

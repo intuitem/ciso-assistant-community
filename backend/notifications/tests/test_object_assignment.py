@@ -38,6 +38,7 @@ from core.serializers import (
 )
 from iam.models import Folder, User
 from notifications.registry import NOTIFICATION_REGISTRY
+from notifications.tests.test_registry import EMAIL_LOCALES
 
 pytestmark = pytest.mark.django_db
 
@@ -64,7 +65,7 @@ def test_every_wired_model_has_a_label_and_m2m_fields():
             assert notification_type in NOTIFICATION_REGISTRY, notification_type
 
 
-@pytest.mark.parametrize("locale", ["en", "fr", "de", "nl", "hu"])
+@pytest.mark.parametrize("locale", EMAIL_LOCALES)
 def test_email_labels_match_the_paraglide_catalog(locale):
     path = Path(settings.BASE_DIR).parent / "frontend" / "messages" / f"{locale}.json"
     if not path.exists():

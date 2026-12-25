@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Ditugaskan ke tim ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Halo,
+
+  Tim Anda telah ditugaskan ke item berikut:
+
+  - Tipe: ${object_type}
+  - Nama: ${object_name}
+  - Domain: ${folder_name}
+  - Tim yang ditugaskan: ${team_name}
+
+  Masuk ke portal CISO Assistant Anda untuk melihatnya: [Lihat item ini](${object_url})
+
+  Terima kasih.

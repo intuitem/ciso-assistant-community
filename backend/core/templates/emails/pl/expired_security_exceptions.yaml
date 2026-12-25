@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Wyjątek bezpieczeństwa wygasł ${expired_since} d. temu"
+body: |
+  Dzień dobry,
+
+  Liczba wyjątków bezpieczeństwa, które wygasły ${expired_since} d. temu: ${exception_count}
+
+  ${exception_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i zaktualizować te wyjątki bezpieczeństwa: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

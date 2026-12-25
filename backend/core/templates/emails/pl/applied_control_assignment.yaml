@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Przypisano Cię do '${control_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię do następującego środka kontroli:
+
+  - Nazwa: ${control_name}
+  - Opis: ${control_description}
+  - ID referencyjne: ${control_ref_id}
+  - Status: ${control_status}
+  - Priorytet: ${control_priority}
+  - ETA: ${control_eta}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby wyświetlić ten środek kontroli i nim zarządzać: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

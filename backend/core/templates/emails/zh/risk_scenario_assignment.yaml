@@ -1,0 +1,16 @@
+subject: "CISO Assistant：您已被分配到“${scenario_name}”"
+body: |
+  您好，
+
+  您已被分配到以下风险场景：
+
+  - 名称：${scenario_name}
+  - 描述：${scenario_description}
+  - 参考编号：${scenario_ref_id}
+  - 风险评估：${risk_assessment_name}
+  - 处置：${scenario_treatment}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看并管理此风险场景：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

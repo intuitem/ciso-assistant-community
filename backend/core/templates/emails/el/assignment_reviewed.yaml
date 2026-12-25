@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Η ανάθεσή σας στο '${assessment_name}' έχει λάβει την κατάσταση: ${decision}"
+body: |
+  Γεια σας,
+
+  Η ανάθεσή σας στον ακόλουθο έλεγχο έχει αξιολογηθεί:
+
+  - Έλεγχος: ${assessment_name}
+  - Απόφαση: ${decision}
+  ${reviewer_observation}
+
+  Συνδεθείτε στην πύλη CISO Assistant για περισσότερες λεπτομέρειες: [Μετάβαση στο CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Ευχαριστούμε.

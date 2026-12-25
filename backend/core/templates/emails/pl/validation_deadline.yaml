@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Termin żądania walidacji za ${days} d."
+body: |
+  Dzień dobry,
+
+  Liczba żądań walidacji zbliżających się do terminu za ${days} d.: ${validation_count}
+
+  ${validation_list}
+
+  Przejrzyj je i podejmij działania przed upływem terminu: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant：“${portal_name}”有待处理的访问请求"
+body: |
+  您好，
+
+  信任中心“${portal_name}”的一位访客申请了一份需要您批准的文档。
+
+  请登录 CISO Assistant 批准或拒绝该请求：[打开访问请求](${ciso_assistant_url}/portal-editor/requests)
+
+  对于此信任中心，您每天最多会收到一封邮件。
+
+  谢谢。

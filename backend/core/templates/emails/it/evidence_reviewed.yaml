@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Evidenza '${evidence_name}': ${decision}"
+body: |
+  Salve,
+
+  Un'evidenza di cui sei proprietario è stata esaminata:
+
+  - Nome: ${evidence_name}
+  - Stato: ${decision}
+  - Esaminata da: ${actor_name}
+  - Dominio: ${folder_name}
+
+  Accedi al tuo portale CISO Assistant per visualizzarla: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

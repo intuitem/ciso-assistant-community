@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Regulatiivsete teavituste tähtajad (${deadline_count})"
+body: |
+  Tere!
+
+  Järgmised regulatiivsete teavituste tähtajad vajavad teie tähelepanu:
+
+  ${deadline_list}
+
+  Kui teavitus on asutusele saadetud, märkige selle kuupäev intsidendile või andmerikkumisele: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

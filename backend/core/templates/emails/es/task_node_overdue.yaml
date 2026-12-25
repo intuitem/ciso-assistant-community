@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tiene ${task_count} tarea(s) vencida(s)"
+body: |
+  Hola,
+
+  Las siguientes tareas están vencidas y aún pendientes:
+
+  ${task_list}
+
+  Inicie sesión en su portal CISO Assistant para completar o actualizar estas tareas: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

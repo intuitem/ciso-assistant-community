@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Vaš zadatak za '${assessment_name}' ponovno je otvoren za uređivanje"
+body: |
+  Pozdrav,
+
+  Vaš zadatak na sljedećoj reviziji postavljen je na pauzu:
+
+  - Revizija: ${assessment_name}
+  ${reviewer_observation}
+
+  Obratite se nadležnom timu za više informacija.
+
+  Hvala.

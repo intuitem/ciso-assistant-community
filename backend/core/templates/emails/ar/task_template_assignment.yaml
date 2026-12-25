@@ -1,0 +1,16 @@
+subject: "CISO Assistant: تم إسنادك إلى '${task_name}'"
+body: |
+  مرحبًا،
+
+  تم إسنادك إلى المهمة التالية:
+
+  - الاسم: ${task_name}
+  - الوصف: ${task_description}
+  - المعرّف المرجعي: ${task_ref_id}
+  - تاريخ المهمة: ${task_date}
+  - متكررة: ${is_recurrent}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرض هذه المهمة وإدارتها: [الانتقال إلى CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  شكرًا لك.

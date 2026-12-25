@@ -1,0 +1,14 @@
+subject: "CISO Assistant: O nouă cerere de validare necesită aprobarea dvs."
+body: |
+  Bună ziua,
+
+  O nouă cerere de validare v-a fost atribuită spre aprobare:
+
+  - Referință: ${validation_ref_id}
+  - Solicitant: ${requester_name}
+  - Termen limită de validare: ${validation_deadline}
+  - Domeniu: ${folder_name}
+
+  Vă rugăm să analizați această cerere de validare și să acționați: [Vizualizați fluxul de validare](${validation_url})
+
+  Vă mulțumim.

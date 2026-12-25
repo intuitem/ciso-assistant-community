@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Szybki formularz '${response_name}' został ponownie otwarty"
+body: |
+  Dzień dobry,
+
+  Następująca odpowiedź w szybkim formularzu została odesłana do Ciebie w celu wprowadzenia zmian:
+
+  - Odpowiedź: ${response_name}
+  - Formularz: ${quick_form_name}
+  - Uwaga recenzenta: ${observation}
+
+  Zaloguj się do CISO Assistant, aby zaktualizować swoje odpowiedzi: [Otwórz formularz](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Dziękujemy.

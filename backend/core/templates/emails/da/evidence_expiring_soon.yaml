@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Bevis udløber om ${days_remaining} dag(e)"
+body: |
+  Hej,
+
+  Du har ${evidence_count} bevis(er), der udløber om ${days_remaining} dag(e):
+
+  ${evidence_list}
+
+  Log ind på din CISO Assistant-portal for at gennemgå og opdatere dette bevis: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

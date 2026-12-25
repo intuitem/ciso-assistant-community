@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} tidsfrist(er) för anmälan till tillsynsmyndighet"
+body: |
+  Hej,
+
+  Följande tidsfrister för anmälan till tillsynsmyndighet kräver din uppmärksamhet:
+
+  ${deadline_list}
+
+  När en anmälan har skickats till myndigheten, registrera dess datum på incidenten eller dataintrånget: [Öppna CISO Assistant](${ciso_assistant_url})
+
+  Tack.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: '${assessment_name}' üzerindeki göreviniz düzenleme için yeniden açıldı"
+body: |
+  Merhaba,
+
+  Aşağıdaki denetimdeki göreviniz duraklatıldı olarak ayarlandı:
+
+  - Denetim: ${assessment_name}
+  ${reviewer_observation}
+
+  Daha fazla bilgi için lütfen ilgili ekiple iletişime geçin.
+
+  Teşekkür ederiz.

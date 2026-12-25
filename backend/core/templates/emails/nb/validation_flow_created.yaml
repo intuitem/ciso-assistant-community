@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Ny valideringsforespørsel krever din godkjenning"
+body: |
+  Hei,
+
+  En ny valideringsforespørsel er tildelt deg til godkjenning:
+
+  - Referanse: ${validation_ref_id}
+  - Forespørsel fra: ${requester_name}
+  - Valideringsfrist: ${validation_deadline}
+  - Domene: ${folder_name}
+
+  Vennligst gjennomgå og håndter denne valideringsforespørselen: [Se valideringsflyten](${validation_url})
+
+  Takk.

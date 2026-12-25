@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Sei stato aggiunto come revisore di '${assessment_name}'"
+body: |
+  Salve,
+
+  Sei stato aggiunto come revisore del seguente audit:
+
+  - Nome: ${assessment_name}
+  - Descrizione: ${assessment_description}
+  - Framework: ${framework_name}
+  - Stato: ${assessment_status}
+  - Data di scadenza: ${assessment_due_date}
+  - Dominio: ${folder_name}
+
+  Accedi al tuo portale CISO Assistant per esaminare questo audit: [Vai a CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${contract_count} kontrak akan berakhir dalam ${days_remaining} hari"
+body: |
+  Halo,
+
+  Kontrak berikut akan berakhir dalam ${days_remaining} hari:
+
+  ${contract_list}
+
+  Silakan tinjau perpanjangan kontrak dan kepatuhan pemasok: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

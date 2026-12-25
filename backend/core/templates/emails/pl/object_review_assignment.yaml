@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Dodano jako recenzenta: ${object_type} '${object_name}'"
+body: |
+  Dzień dobry,
+
+  Dodano Cię jako recenzenta następującego elementu:
+
+  - Typ: ${object_type}
+  - Nazwa: ${object_name}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby go przejrzeć: [Przejrzyj ten element](${object_url})
+
+  Dziękujemy.

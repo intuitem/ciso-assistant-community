@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dowód wygasa za ${days_remaining} d."
+body: |
+  Dzień dobry,
+
+  Liczba dowodów wygasających za ${days_remaining} d.: ${evidence_count}
+
+  ${evidence_list}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć i zaktualizować te dowody: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

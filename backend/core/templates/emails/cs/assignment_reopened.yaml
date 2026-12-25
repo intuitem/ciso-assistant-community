@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Vaše přidělení k '${assessment_name}' bylo znovu otevřeno pro úpravy"
+body: |
+  Dobrý den,
+
+  Vaše přidělení k následujícímu auditu bylo pozastaveno:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Další informace vám poskytne příslušný tým.
+
+  Děkujeme.

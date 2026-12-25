@@ -1,0 +1,11 @@
+subject: "CISO Assistant: sutarčių, kurių galiojimas baigiasi po ${days_remaining} d.: ${contract_count}"
+body: |
+  Sveiki,
+
+  Šių sutarčių galiojimas baigiasi po ${days_remaining} d.:
+
+  ${contract_list}
+
+  Peržiūrėkite jų atnaujinimą ir tiekėjo atitiktį: [Atidaryti CISO Assistant](${ciso_assistant_url})
+
+  Ačiū.

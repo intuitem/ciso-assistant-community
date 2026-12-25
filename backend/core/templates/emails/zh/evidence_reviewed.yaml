@@ -1,0 +1,14 @@
+subject: "CISO Assistant：证据“${evidence_name}”：${decision}"
+body: |
+  您好，
+
+  您负责的一项证据已被审核：
+
+  - 名称：${evidence_name}
+  - 状态：${decision}
+  - 审核人：${actor_name}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Il tuo incarico su '${assessment_name}' è stato riaperto per la modifica"
+body: |
+  Salve,
+
+  Il tuo incarico sul seguente audit è stato messo in pausa:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Contatta il team competente per maggiori informazioni.
+
+  Grazie.

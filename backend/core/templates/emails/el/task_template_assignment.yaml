@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Σας έχει ανατεθεί το '${task_name}'"
+body: |
+  Γεια σας,
+
+  Σας έχει ανατεθεί η ακόλουθη εργασία:
+
+  - Όνομα: ${task_name}
+  - Περιγραφή: ${task_description}
+  - Αναγνωριστικό αναφοράς: ${task_ref_id}
+  - Ημερομηνία εργασίας: ${task_date}
+  - Επαναλαμβανόμενη: ${is_recurrent}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να δείτε και να διαχειριστείτε αυτή την εργασία: [Μετάβαση στο CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Ευχαριστούμε.

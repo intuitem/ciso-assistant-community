@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dokumentet '${document_name}' (version ${version_number}): ${decision}"
+body: |
+  Hej,
+
+  En revision som du har skrivit har fått en ny status:
+
+  - Dokument: ${document_name}
+  - Version: ${version_number}
+  - Status: ${decision}
+  - Av: ${actor_name}
+  - Granskarens kommentarer: ${reviewer_comments}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att visa den: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

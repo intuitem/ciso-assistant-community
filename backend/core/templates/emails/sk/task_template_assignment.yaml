@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Boli ste priradený k '${task_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcej úlohe:
+
+  - Názov: ${task_name}
+  - Popis: ${task_description}
+  - Referenčné ID: ${task_ref_id}
+  - Dátum úlohy: ${task_date}
+  - Opakovaná: ${is_recurrent}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si túto úlohu a spravujte ju: [Prejsť do CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Ďakujeme.

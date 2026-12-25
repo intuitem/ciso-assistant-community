@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Ti è stata assegnata '${task_name}'"
+body: |
+  Salve,
+
+  Ti è stata assegnata la seguente attività:
+
+  - Nome: ${task_name}
+  - Descrizione: ${task_description}
+  - ID di riferimento: ${task_ref_id}
+  - Data dell'attività: ${task_date}
+  - Ricorrente: ${is_recurrent}
+  - Dominio: ${folder_name}
+
+  Accedi al tuo portale CISO Assistant per visualizzare e gestire questa attività: [Vai a CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Grazie.

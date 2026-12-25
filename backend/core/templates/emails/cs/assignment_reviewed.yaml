@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaše přidělení k '${assessment_name}' bylo posouzeno: ${decision}"
+body: |
+  Dobrý den,
+
+  Vaše přidělení k následujícímu auditu bylo posouzeno:
+
+  - Audit: ${assessment_name}
+  - Rozhodnutí: ${decision}
+  ${reviewer_observation}
+
+  Další podrobnosti najdete ve svém portálu CISO Assistant: [Přejít do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Děkujeme.

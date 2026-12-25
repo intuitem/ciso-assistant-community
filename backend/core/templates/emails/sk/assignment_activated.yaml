@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaše zadanie k '${assessment_name}' sa začalo"
+body: |
+  Dobrý deň,
+
+  Vaše zadanie k nasledujúcemu auditu sa začalo a čaká na váš vstup:
+
+  - Audit: ${assessment_name}
+  - Rámec: ${framework_name}
+  - Termín: ${due_date}
+
+  Prihláste sa do portálu CISO Assistant a začnite svoje hodnotenie: [Prejsť do CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Ďakujeme.

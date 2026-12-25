@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Assegnato a te: ${object_type} '${object_name}'"
+body: |
+  Salve,
+
+  Ti è stato assegnato il seguente elemento:
+
+  - Tipo: ${object_type}
+  - Nome: ${object_name}
+  - Dominio: ${folder_name}
+
+  Accedi al tuo portale CISO Assistant per visualizzarlo: [Visualizza questo elemento](${object_url})
+
+  Grazie.

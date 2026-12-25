@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Rýchly formulár '${response_name}' bol odovzdaný"
+body: |
+  Dobrý deň,
+
+  Odpoveď na rýchly formulár, ktorú posudzujete, bola odovzdaná:
+
+  - Odpoveď: ${response_name}
+  - Formulár: ${quick_form_name}
+
+  Prihláste sa do CISO Assistant a posúďte ju: [Otvoriť odpoveď](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ďakujeme.

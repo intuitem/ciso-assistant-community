@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Sikkerhetsunntaket «${exception_name}» er nå ${new_status}"
+body: |
+  Hei,
+
+  Statusen til følgende sikkerhetsunntak er endret:
+
+  - Navn: ${exception_name}
+  - Referanse-ID: ${exception_ref_id}
+  - Ny status: ${new_status}
+  - Oppdatert av: ${actor_name}
+  - Domene: ${folder_name}
+
+  Observasjon:
+
+  ${exception_observation}
+
+  Logg inn på CISO Assistant-portalen din for å se dette sikkerhetsunntaket: [Se dette sikkerhetsunntaket](${exception_url})
+
+  Takk.

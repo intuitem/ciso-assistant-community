@@ -1,0 +1,13 @@
+subject: "CISO Assistant: أُعيد فتح النموذج السريع '${response_name}'"
+body: |
+  مرحبًا،
+
+  أُعيد إرسال ردّ النموذج السريع التالي إليك لإجراء تعديلات:
+
+  - الردّ: ${response_name}
+  - النموذج: ${quick_form_name}
+  - ملاحظة المراجع: ${observation}
+
+  يُرجى تسجيل الدخول إلى CISO Assistant لتحديث إجاباتك: [فتح النموذج](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  شكرًا لك.

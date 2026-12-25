@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Asignación enviada para '${assessment_name}'"
+body: |
+  Hola,
+
+  Se ha enviado una asignación para revisión en la siguiente auditoría:
+
+  - Auditoría: ${assessment_name}
+  - Enviada por: ${actor_names}
+  - Requisitos evaluados: ${requirement_count}
+
+  Inicie sesión en su portal CISO Assistant para revisar el envío: [Ir a CISO Assistant](${ciso_assistant_url})
+
+  Gracias.

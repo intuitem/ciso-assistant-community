@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Adăugat ca revizor: ${object_type} '${object_name}'"
+body: |
+  Bună ziua,
+
+  Ați fost adăugat(ă) ca revizor pentru următorul element:
+
+  - Tip: ${object_type}
+  - Nume: ${object_name}
+  - Domeniu: ${folder_name}
+
+  Conectați-vă la portalul CISO Assistant pentru a-l revizui: [Revizuiți acest element](${object_url})
+
+  Vă mulțumim.

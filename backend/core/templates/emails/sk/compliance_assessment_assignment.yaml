@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Boli ste priradený k '${assessment_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený ako autor k nasledujúcemu auditu:
+
+  - Názov: ${assessment_name}
+  - Popis: ${assessment_description}
+  - Rámec: ${framework_name}
+  - Stav: ${assessment_status}
+  - Termín: ${assessment_due_date}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si tento audit a spravujte ho: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

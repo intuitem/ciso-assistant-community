@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Dovezi care expiră în ${days_remaining} zi/zile"
+body: |
+  Bună ziua,
+
+  Aveți ${evidence_count} dovadă/dovezi care expiră în ${days_remaining} zi/zile:
+
+  ${evidence_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și actualiza aceste dovezi: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.
