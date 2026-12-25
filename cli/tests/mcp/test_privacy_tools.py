@@ -167,6 +167,19 @@ class TestCreate:
 
 
 class TestUpdate:
+    def test_becoming_a_processor_reports_the_cleared_dpia_requirement(
+        self, patch_request
+    ):
+        def update(**fields):
+            return run(privacy_tools.update_processing(UUID_A, **fields))
+
+        assert "DPIA requirement" in update(role="data_processor")
+        assert "DPIA" not in update(role="controller")
+        assert "DPIA" not in update(name="Payroll")
+
+        patch_request.return_value = _response(403, {"detail": "no"})
+        assert "was cleared" not in update(role="data_processor")
+
     @pytest.mark.parametrize("kind", KINDS)
     def test_nothing_to_update(self, patch_request, kind):
         answer = run(getattr(privacy_tools, f"update_{kind}")(UUID_A))

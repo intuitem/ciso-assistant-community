@@ -85,6 +85,18 @@ def _controllers_note(res, controllers) -> str:
     return ""
 
 
+def _dpia_note(res, payload: dict) -> str:
+    """The backend clears the DPIA requirement of a processing that becomes a
+    data processor's, and does not restore it if the role is changed back."""
+    if payload.get("role") == "privacy_data_processor" and res.status_code == 200:
+        return (
+            "\nTell the user: a data processor needs no DPIA of its own, so any DPIA "
+            "requirement on this processing was cleared. Changing the role back does "
+            "not restore it: it has to be set again in the app"
+        )
+    return ""
+
+
 async def create_processing(
     name: str,
     folder_id: str,
@@ -168,7 +180,7 @@ async def update_processing(
         description: New description
         ref_id: New reference ID
         status: draft | in_review | approved | deprecated. Set approved only when the user asks for it
-        role: controller | joint_controller | data_processor. Changing it to controller clears the controllers
+        role: controller | joint_controller | data_processor. Changing it to controller clears the controllers; changing it to data_processor clears the DPIA requirement, and changing it back does not restore it
         nature: Operations performed, by name (replaces existing). Never creates one
         controllers: Entity IDs/names (replaces existing); not kept for the controller role
         assigned_to: Users or teams in charge, by email, name or actor ID (replaces existing)
@@ -204,7 +216,7 @@ async def update_processing(
             "Updated",
             "processing",
             "Processing updated",
-            _controllers_note(res, controllers),
+            _controllers_note(res, controllers) + _dpia_note(res, payload),
         )
     except Exception as e:
         return _failure(e)
