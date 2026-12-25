@@ -74,26 +74,66 @@ Two independent dimensions describe evidence: its nature (document or collected 
 | Respondent submission | No | Yes |
 | Typical use | Policy, procedure, architecture diagram | Periodic report, screenshot, respondent upload |
 
+### Data model
+
 ```mermaid
-flowchart TD
-    RA[RequirementAssessment] -->|New association| D[Document]
-    AC[AppliedControl] -->|control_documents| D
-    P[Policy] -->|documents| D
+erDiagram
 
-    RA -->|evidences| E[Evidence]
-    AC -->|evidences| E
-    P -->|Inherited| E
+    COMPLIANCE_ASSESSMENT  ||--o{ REQUIREMENT_ASSESSMENT : contains
+    REQUIREMENT_ASSESSMENT }o--o{ APPLIED_CONTROL        : is_answered_by
+    REQUIREMENT_ASSESSMENT }o--o{ TASK_TEMPLATE          : is_supported_by
+    TASK_TEMPLATE          |o--o{ TASK_NODE              : generates
 
-    D --> MD[ManagedDocument]
-    MD --> DR[DocumentRevision]
+    REQUIREMENT_ASSESSMENT }o--o{ DOCUMENT_CONTAINER     : "is_proved_by (new)"
+    APPLIED_CONTROL        }o--o{ DOCUMENT_CONTAINER     : "is_proved_by (existing, now counted)"
+    DOCUMENT_CONTAINER     |o--o{ MANAGED_DOCUMENT       : "has, one per language"
+    MANAGED_DOCUMENT       ||--o{ DOCUMENT_REVISION      : has
 
-    TT[TaskTemplate] -->|Expects| E
-    TT -->|Generates| TN[TaskNode]
-    E --> ER[EvidenceRevision]
-    ER -->|Produced by| TN
+    REQUIREMENT_ASSESSMENT }o--o{ EVIDENCE               : is_proved_by
+    APPLIED_CONTROL        }o--o{ EVIDENCE               : is_proved_by
+    TASK_TEMPLATE          }o--o{ EVIDENCE               : expects
+    EVIDENCE               ||--o{ EVIDENCE_REVISION      : has
+    TASK_NODE              |o--o{ EVIDENCE_REVISION      : files
+
+    COMPLIANCE_ASSESSMENT {
+        boolean is_locked
+        json    field_visibility
+    }
+    APPLIED_CONTROL {
+        string category "policy: the control is a policy"
+    }
+    DOCUMENT_CONTAINER {
+        string document_type
+    }
+    MANAGED_DOCUMENT {
+        string locale
+    }
+    DOCUMENT_REVISION {
+        int    version_number
+        string source "authored, uploaded or link"
+        string status "counts when published"
+        file   file
+        file   pdf_snapshot
+    }
+    EVIDENCE {
+        string status
+        date   expiry_date
+    }
+    EVIDENCE_REVISION {
+        int    version
+        file   attachment
+        url    link
+        string review_status
+    }
 ```
 
-`Document` stands for `DocumentContainer`. A policy is an applied control with one more relationship to documents. Only the associations that matter for audit evidence are drawn.
+- **Top:** what an audit assesses. A policy is an applied control whose category is `policy`.
+- **Left branch:** document evidence. A document (`DocumentContainer`) has one `ManagedDocument` per language, each with its revisions. It counts while one of them is published.
+- **Right branch:** collected evidence, unchanged. A task expects an evidence, and each occurrence (`TaskNode`) files a revision of it.
+- **The link marked new** is the only schema change.
+- **The link marked existing** stands for `control_documents` and, for a policy, `documents`. Both exist today and start counting.
+
+A document linked to a task is not drawn, because it does not count.
 
 ### 1. Document eligibility
 
