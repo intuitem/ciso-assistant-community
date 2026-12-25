@@ -409,6 +409,8 @@ ANALYST_PERMISSIONS_LIST = [
     "add_riskacceptance",
     "add_riskassessment",
     "add_riskscenario",
+    "add_entity",
+    "add_entityassessment",
     "add_solution",
     "add_solutionsubcontractor",
     "add_contract",
