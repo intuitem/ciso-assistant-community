@@ -715,7 +715,8 @@ def _notify_administrators_of_mailer_change(
     """Email the other administrators through the mailers that were active
     before the change. Best effort: the change is already saved."""
     recipients = list(
-        User.objects.filter(user_groups__name="BI-UG-ADM", is_active=True)
+        User.direct_admins()
+        .filter(is_active=True)
         .exclude(pk=actor.pk)
         .values_list("email", flat=True)
         .distinct()

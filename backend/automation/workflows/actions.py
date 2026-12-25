@@ -3089,15 +3089,11 @@ def _deactivates_last_active_admin(user) -> bool:
     BI-UG-ADM membership only, matching
     UserWriteSerializer.deactivates_last_active_admin: admins inherited from an
     IdP group are managed by the IdP and cannot be the lockout-proof anchor."""
-    from iam.models import User, UserGroup
+    from iam.models import User
 
-    if not UserGroup.objects.filter(user=user, name="BI-UG-ADM").exists():
+    if not user.is_direct_admin():
         return False
-    return (
-        not User.objects.filter(user_groups__name="BI-UG-ADM", is_active=True)
-        .exclude(pk=user.pk)
-        .exists()
-    )
+    return not User.direct_admins().filter(is_active=True).exclude(pk=user.pk).exists()
 
 
 @register
@@ -3221,18 +3217,12 @@ class ManageGroupMembershipAction(BaseAction):
             # Last-admin protection (mirrors core remove-members): never strip the
             # final global administrator, or the platform locks out. Only reachable
             # for a root-scoped workflow, since BI-UG-ADM lives at the root folder.
-            if group.name == "BI-UG-ADM":
+            if group.is_admin_group:
                 from django.db import transaction
 
                 with transaction.atomic():
-                    UserGroup.objects.select_for_update().filter(
-                        name="BI-UG-ADM"
-                    ).first()
-                    others_remain = (
-                        User.objects.filter(user_groups__name="BI-UG-ADM")
-                        .exclude(id=user.id)
-                        .exists()
-                    )
+                    UserGroup.admin_groups().select_for_update().first()
+                    others_remain = User.direct_admins().exclude(id=user.id).exists()
                     if not others_remain:
                         raise ActionError(
                             "manage_group_membership: cannot remove the last "

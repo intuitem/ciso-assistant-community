@@ -2603,7 +2603,7 @@ def makes_domain_manager(actor: User, group: UserGroup) -> bool:
     Manager (BI-RL-DMA) and the actor does not administer the domain from a
     higher level (a global admin, or a parent-domain manager)."""
     if not RoleAssignment.objects.filter(
-        user_group=group, role__name="BI-RL-DMA"
+        user_group=group, role__name="BI-RL-DMA", role__builtin=True
     ).exists():
         return False
     # is_access_allowed walks up from the PARENT folder, so a match means the
@@ -3268,12 +3268,12 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
         before any lock is held, which is only good enough to fail fast."""
         if instance is None:
             return False
-        if not UserGroup.objects.filter(user=instance, name="BI-UG-ADM").exists():
+        if not instance.is_direct_admin():
             return False
-        if User.objects.filter(user_groups__name="BI-UG-ADM").count() > 1:
+        if User.direct_admins().count() > 1:
             return False
         submitted = {str(group.pk) for group in submitted_groups or []}
-        return not UserGroup.objects.filter(name="BI-UG-ADM", pk__in=submitted).exists()
+        return not UserGroup.admin_groups().filter(pk__in=submitted).exists()
 
     # Lifecycle/auth-surface fields: deactivation (directly, or deferred via
     # expiry_date and the nightly deactivate_expired_users task) and the
@@ -3390,13 +3390,9 @@ class UserWriteSerializer(UserFullViewMixin, BaseModelSerializer):
             offending.add("expiry_date")
         if not offending:
             return set()
-        if not UserGroup.objects.filter(user=instance, name="BI-UG-ADM").exists():
+        if not instance.is_direct_admin():
             return set()
-        if (
-            User.objects.filter(user_groups__name="BI-UG-ADM", is_active=True)
-            .exclude(pk=instance.pk)
-            .exists()
-        ):
+        if User.direct_admins().filter(is_active=True).exclude(pk=instance.pk).exists():
             return set()
         return offending
 
@@ -3955,9 +3951,19 @@ class RoleReadSerializer(BaseModelSerializer):
 
 
 class RoleWriteSerializer(BaseModelSerializer):
+    # Built-in roles and groups are named BI-...; each role also names a user group
+    # per domain, so a custom role must not be able to pass for a built-in one.
+    RESERVED_NAME_PREFIX = "BI-"
+
     class Meta:
         model = Role
         fields = "__all__"
+
+    def validate_name(self, name):
+        unchanged = self.instance is not None and name == self.instance.name
+        if not unchanged and name.strip().upper().startswith(self.RESERVED_NAME_PREFIX):
+            raise serializers.ValidationError("roleNamePrefixReserved")
+        return name
 
     def validate_permissions(self, permissions):
         # A role already in use as some folder's default role must stay view-only;

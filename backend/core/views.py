@@ -10318,12 +10318,12 @@ class UserViewSet(BaseModelViewSet):
         if not (
             instance is not None
             and any(field in attrs for field in self.LOCKOUT_SENSITIVE_FIELDS)
-            and UserGroup.objects.filter(user=instance, name="BI-UG-ADM").exists()
+            and instance.is_direct_admin()
         ):
             return super().perform_update(serializer)
 
         with transaction.atomic():
-            UserGroup.objects.select_for_update().filter(name="BI-UG-ADM").first()
+            UserGroup.admin_groups().select_for_update().first()
             if "user_groups" in attrs and UserWriteSerializer.strips_last_admin_group(
                 instance, attrs["user_groups"]
             ):
@@ -10398,16 +10398,14 @@ class UserViewSet(BaseModelViewSet):
                 "admin_delete", "deletingAdminAccountRequiresAdminRights", instance
             )
         # Protect the last direct (locally-managed) administrator — see update().
-        if UserGroup.objects.filter(user=instance, name="BI-UG-ADM").exists():
+        if instance.is_direct_admin():
             with transaction.atomic():
                 # Lock the admin group row so this check-then-act can't race a
                 # concurrent admin removal into a zero-admin lockout.
                 # NOTE: a no-op on SQLite, which has no SELECT ... FOR UPDATE;
                 # the check itself still holds, only the race window remains.
-                UserGroup.objects.select_for_update().filter(name="BI-UG-ADM").first()
-                direct_admin_count = User.objects.filter(
-                    user_groups__name="BI-UG-ADM"
-                ).count()
+                UserGroup.admin_groups().select_for_update().first()
+                direct_admin_count = User.direct_admins().count()
                 if direct_admin_count == 1:
                     self._deny_destroy(
                         "last_admin_delete",
@@ -10727,14 +10725,12 @@ class UserGroupViewSet(BaseModelViewSet):
             # One transaction, and both refusals below come before any write:
             # users and teams are removed together or not at all.
             with transaction.atomic():
-                if group.name == "BI-UG-ADM" and user_ids:
+                if group.is_admin_group and user_ids:
                     # Lock the admin group row so concurrent removals serialize;
                     # without it the last-admin check is a TOCTOU that can strip
                     # every admin.
                     UserGroup.objects.select_for_update().get(pk=group.pk)
-                    direct_admin_count = User.objects.filter(
-                        user_groups__name="BI-UG-ADM"
-                    ).count()
+                    direct_admin_count = User.direct_admins().count()
                     removing = group.user_set.filter(pk__in=user_ids).count()
                     if direct_admin_count - removing < 1:
                         return Response(
