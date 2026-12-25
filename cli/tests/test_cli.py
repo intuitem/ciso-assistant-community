@@ -515,3 +515,22 @@ def test_upload_attachment_says_nothing_was_sent_when_the_connection_fails():
 
     assert result.exit_code == 1
     assert "The upload did not reach the server." in result.output
+
+
+def test_upload_attachment_escapes_markup_in_the_missing_file_message():
+    with tempfile.TemporaryDirectory() as folder:
+        missing = os.path.join(folder, "[/x].pdf")
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch("clica.requests.get") as mock_get,
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", missing, "--name", "Policy"]
+            )
+
+    assert result.exit_code == 1
+    assert "File not found" in result.output
+    assert "[/x].pdf" in result.output
+    mock_get.assert_not_called()

@@ -895,7 +895,10 @@ def upload_attachment(file, name):
 
     file_path = Path(file)
     if not file_path.exists():
-        rprint(f"[bold red]File not found: {file_path}[/bold red]", file=sys.stderr)
+        rprint(
+            f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     headers = {
