@@ -53,6 +53,19 @@ describe('getSearchTarget', () => {
 		const matches = options.filter((opt) => getSearchTarget(opt as any).includes(term));
 		expect(matches.map((o) => o.value)).toEqual([1]);
 	});
+
+	it('matches "name label" against the option filtering labels', () => {
+		const options = [
+			{ label: 'wifi', value: 1, searchLabels: ['rouge'] },
+			{ label: 'wifi', value: 2, searchLabels: ['bleu'] }
+		];
+		const terms = normalizeSearchString('wifi rouge').split(' ');
+		const matches = options.filter((opt) => {
+			const target = getSearchTarget(opt as any);
+			return terms.every((t) => target.includes(t));
+		});
+		expect(matches.map((o) => o.value)).toEqual([1]);
+	});
 });
 
 describe('resolveResultTier', () => {

@@ -155,6 +155,7 @@ from core.domain_quality_checks import (
 )
 from rest_framework import filters, generics, permissions, serializers, status, viewsets
 from custom_fields.filters import CustomFieldFilterBackend, CustomFieldSearchFilter
+from core.search_filters import LabelSearchFilter
 from django.utils.translation import gettext_lazy as _, get_language
 from rest_framework.decorators import (
     action,
@@ -1604,7 +1605,7 @@ class SparseFieldsMixin:
 class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewSet):
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
+        LabelSearchFilter,
         SmartOrderingFilter,
     ]
     ordering = ["created_at"]
@@ -2931,7 +2932,12 @@ class ThreatViewSet(BaseModelViewSet):
         "filtering_labels",
         "urn",
     ]
-    search_fields = ["ref_id", "name", "provider", "description"]
+    search_fields = [
+        "ref_id",
+        "name",
+        "provider",
+        "description",
+    ]
 
     def get_queryset(self):
         queryset = (
@@ -3176,10 +3182,15 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     model = Asset
     filterset_class = AssetFilter
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
-    search_fields = ["name", "description", "ref_id", "folder__name"]
+    search_fields = [
+        "name",
+        "description",
+        "ref_id",
+        "folder__name",
+    ]
     ordering = ["folder__name", "name"]
     autocomplete_fields = ["type"]
 
@@ -6851,7 +6862,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     model = AppliedControl
     filterset_class = AppliedControlFilterSet
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
     search_fields = ["name", "description", "ref_id"]
@@ -20904,7 +20915,7 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
     }
     search_fields = ["name", "description", "ref_id"]
     filter_backends = [
-        CustomFieldSearchFilter if b is filters.SearchFilter else b
+        CustomFieldSearchFilter if b is LabelSearchFilter else b
         for b in BaseModelViewSet.filter_backends
     ] + [CustomFieldFilterBackend]
 
