@@ -26,7 +26,7 @@ from django.db.models import (
 )
 from django.utils.text import Truncator
 
-from iam.models import User
+from iam.models import Folder, User
 from core.models import (
     Actor,
     AppliedControl,
@@ -1253,6 +1253,12 @@ class CreateObjectAction(BaseAction):
         )
         if folder_from and kwargs.get(folder_from) is not None:
             folder = kwargs[folder_from].folder
+        elif config.get("folder"):
+            folder_ref = render(
+                config["folder"], _render_context(instance)
+            ).strip()
+            if folder_ref:
+                folder = _resolve_folder_reference(folder_ref, instance)
         # authorize_action cleared the workflow's own folder; the row lands
         # where the trigger or the parent puts it, which a non-recursive grant
         # need not reach. Built models land the same way.
@@ -1354,7 +1360,12 @@ class UpsertObjectsAction(BaseAction):
         from django.db import DatabaseError, transaction
 
         stop_on_error = config.get("on_item_error") == "stop"
-        single = {"type": "create_object", "model": model, "upsert": True}
+        single = {
+            "type": "create_object",
+            "model": model,
+            "upsert": True,
+            "folder": config.get("folder"),
+        }
         created = updated = failed = 0
         errors = []
         for index, item in enumerate(items):
@@ -2043,6 +2054,36 @@ class UpdateObjectAction(BaseAction):
                 )
             manager.set(rows)
         return {"op": operation, "count": len(rows)}
+
+
+def _resolve_folder_reference(value, instance):
+    """A folder the run may create into: the folder itself is the scope, not
+    its parent (which is what _resolve_reference would look at for a Folder)."""
+    from . import authz
+    from .engine import run_identity
+
+    value = str(value or "").strip()
+    if not value:
+        raise ActionError("create_object: folder is required")
+    allowed_ids = accessible_folder_ids(instance.folder)
+    queryset = Folder.objects.filter(id__in=allowed_ids)
+    if UUID_RE.match(value):
+        matches = list(queryset.filter(id=value)[:2])
+    else:
+        matches = list(queryset.filter(name__iexact=value)[:2])
+    if not matches:
+        raise ActionError(
+            f"create_object: folder '{value}' does not exist or is outside this workflow's scope"
+        )
+    if len(matches) > 1:
+        raise ActionError(
+            f"create_object: folder '{value}' matches more than one folder"
+        )
+    if matches[0].id not in authz.viewable_ids(run_identity(instance), Folder):
+        raise ActionError(
+            f"create_object: folder '{value}' is outside this workflow's scope"
+        )
+    return matches[0]
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):
@@ -3529,6 +3570,16 @@ def _validate_create(config):
         ]
     fields = config.get("fields") or {}
     errors = []
+    folder = config.get("folder")
+    if folder not in (None, "") and not _is_templated(folder):
+        text = str(folder).strip()
+        if not UUID_RE.match(text):
+            errors.append(
+                (
+                    "action_create_bad_folder",
+                    f"'folder' must be a folder id, not '{text}'",
+                )
+            )
     if entry.get("constructor") and config.get("upsert") and not entry.get("updater"):
         errors.append(
             (

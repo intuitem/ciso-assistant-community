@@ -235,8 +235,8 @@
 		set_variables: { variables: {} },
 		date_offset: { base: '', days: 30, weeks: 0, output: '' },
 		compute: { expressions: [] },
-		create_object: { model: 'applied_control', fields: { name: '' }, upsert: false },
-		upsert_objects: { model: 'asset', items: '', fields: { name: '' }, on_item_error: 'continue' },
+		create_object: { model: 'applied_control', folder: '', fields: { name: '' }, upsert: false },
+		upsert_objects: { model: 'asset', folder: '', items: '', fields: { name: '' }, on_item_error: 'continue' },
 		update_object: { model: 'applied_control', id: '{{payload.object_id}}', fields: {}, m2m: {} },
 		attach_evidence: {
 			evidence: '',
@@ -1735,6 +1735,32 @@
 							{/each}
 						</select>
 					</label>
+					<label>
+						{@render fieldLabel(m.folder())}
+						<select
+							class="select w-full text-sm"
+							bind:value={actionConfig.folder}
+							onchange={onChange}
+						>
+							<option value={''}>—</option>
+							{#if fkOptions['folders']?.length}
+								<optgroup label={safeTranslate('folders')}>
+									{#each fkOptions['folders'] as option (option.id)}
+										<option value={option.id}>{optionLabel(option)}</option>
+									{/each}
+								</optgroup>
+							{/if}
+							{#if variables.length}
+								<optgroup label={m.workflowVariables()}>
+									{#each variables as variable (variable.id)}
+										<option value={'{{' + variable.key + '}}'}>
+											{'{{' + variable.key + '}}'}
+										</option>
+									{/each}
+								</optgroup>
+							{/if}
+						</select>
+					</label>
 					<label
 						class="flex items-center gap-1.5 text-xs text-surface-700-300 cursor-pointer"
 						class:hidden={creatableEntry?.upsert === false}
@@ -1920,6 +1946,32 @@
 						{#if creatableEntry?.match_on}
 							<span class="text-[10px] text-surface-500">(match on {creatableEntry.match_on})</span>
 						{/if}
+					</label>
+					<label>
+						{@render fieldLabel(m.folder())}
+						<select
+							class="select w-full text-sm"
+							bind:value={actionConfig.folder}
+							onchange={onChange}
+						>
+							<option value={''}>—</option>
+							{#if fkOptions['folders']?.length}
+								<optgroup label={safeTranslate('folders')}>
+									{#each fkOptions['folders'] as option (option.id)}
+										<option value={option.id}>{optionLabel(option)}</option>
+									{/each}
+								</optgroup>
+							{/if}
+							{#if variables.length}
+								<optgroup label={m.workflowVariables()}>
+									{#each variables as variable (variable.id)}
+										<option value={'{{' + variable.key + '}}'}>
+											{'{{' + variable.key + '}}'}
+										</option>
+									{/each}
+								</optgroup>
+							{/if}
+						</select>
 					</label>
 					<label>
 						{@render fieldLabel(m.upsertItems())}
