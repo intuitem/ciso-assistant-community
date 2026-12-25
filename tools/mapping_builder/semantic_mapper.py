@@ -59,6 +59,10 @@ class FrameworkParser:
         # Libraries store the framework either under "framework" (deprecated,
         # a single dict) or under "frameworks" (a list), as the backend does.
         objects = data.get("objects", {})
+        if "framework" in objects and "frameworks" in objects:
+            raise ValueError(
+                "A library can't have both 'framework' and 'frameworks' objects fields."
+            )
         frameworks = objects.get("frameworks") or objects.get("framework") or []
         if isinstance(frameworks, dict):
             frameworks = [frameworks]
