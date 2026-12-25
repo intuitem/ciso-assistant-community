@@ -1612,6 +1612,83 @@ def test_respondent_may_start_a_request_but_sees_only_their_own(app_config):
     assert client.post(f"{base}submit/", {}, format="json").status_code == 200
 
 
+@pytest.mark.django_db
+def test_a_disabled_form_starts_no_new_response(app_config):
+    """Direct creation, clone and inline portal tile; existing work goes on."""
+    from global_settings.models import GlobalSettings
+    from portals.models import Portal
+
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS,
+        defaults={"value": {"custom_portals": True, "quick_forms": True}},
+    )
+    form = _load(LIBRARY_V1)
+    user, client = _admin_client()
+    folder = Folder.objects.create(
+        name="qf-disabled", parent_folder=Folder.get_root_folder()
+    )
+    portal = Portal.objects.create(
+        name="p",
+        folder=folder,
+        status=Portal.Status.PUBLISHED,
+        content={
+            "sections": [
+                {
+                    "items": [
+                        {
+                            "id": "tile",
+                            "kind": "quickForm",
+                            "title": "Ask",
+                            "target": {
+                                "quick_form": str(form.id),
+                                "folder": str(folder.id),
+                            },
+                        }
+                    ]
+                }
+            ]
+        },
+    )
+
+    def launch():
+        return client.post(
+            f"/api/portals/{portal.id}/launch-quick-form/",
+            {"item": "tile"},
+            format="json",
+        )
+
+    def create():
+        return client.post(
+            "/api/quick-form-responses/",
+            {"name": "direct", "quick_form": str(form.id), "folder": str(folder.id)},
+            format="json",
+        )
+
+    assert launch().status_code == 200
+    draft = QuickFormResponse.objects.get(folder=folder)
+    clone_url = f"/api/my-requests/{draft.id}/clone/"
+
+    QuickForm.objects.filter(pk=form.pk).update(enabled=False)
+    # The draft already open is handed back, not refused.
+    assert launch().json()["resumed"] is True
+    res = client.patch(
+        f"/api/quick-form-responses/{draft.id}/", {"name": "renamed"}, format="json"
+    )
+    assert res.status_code == 200, res.json()
+    assert client.post(clone_url).json() == {"error": "quickFormDisabled"}
+    assert create().json() == {"quick_form": ["quickFormDisabled"]}
+    draft.respondents.clear()
+    res = launch()
+    assert res.status_code == 400
+    assert res.json() == {"detail": "This form is disabled."}
+    assert QuickFormResponse.objects.filter(folder=folder).count() == 1
+
+    QuickForm.objects.filter(pk=form.pk).update(enabled=True)
+    draft.respondents.add(Actor.objects.get(user=user, entity__isnull=True))
+    assert client.post(clone_url).status_code == 201
+    assert create().status_code == 201
+
+
 WEIGHTED_SUM_LIBRARY = """
 urn: urn:test:risk:library:qf-weighted-sum
 locale: en

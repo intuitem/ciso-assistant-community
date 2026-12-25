@@ -7631,6 +7631,8 @@
 	"onSubmitGoesToReview": "Submitting sends it to a reviewer before anything is changed.",
 	"alwaysReview": "Always require review",
 	"alwaysReviewHelpText": "Even when the person submitting could make the change themselves, a reviewer accepts it before anything is written.",
+	"quickFormDisabled": "This form is disabled, so no new request can be started with it.",
+	"quickFormEnabledHelpText": "When off, nobody can start a new request with this form, including through its publications and portal tiles. Existing requests are kept.",
 	"appliedOnSubmit": "Applied on submit",
 	"mostCritical": "Most critical",
 	"leastCritical": "Least critical",

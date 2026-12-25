@@ -9153,6 +9153,8 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        if self.instance is None and not attrs["quick_form"].enabled:
+            raise serializers.ValidationError({"quick_form": "quickFormDisabled"})
         if (
             self.instance
             and attrs.get("answers")

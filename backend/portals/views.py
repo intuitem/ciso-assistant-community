@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from core.models import (
     Actor,
+    QuickForm,
     QuickFormResponse,
     RequirementAssessment,
     RequirementAssignment,
@@ -471,6 +472,13 @@ class PortalViewSet(CustomPortalsViewSet):
                         "ref_id": draft.ref_id,
                     }
                 )
+
+        # Also refused by the serializer; the portal prints `detail` as is.
+        if QuickForm.objects.filter(pk=quick_form_id, enabled=False).exists():
+            return Response(
+                {"detail": "This form is disabled."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         name = item.get("title") or ""
         if target.get("user_names") and request.data.get("name"):

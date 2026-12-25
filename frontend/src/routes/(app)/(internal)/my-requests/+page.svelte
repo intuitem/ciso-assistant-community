@@ -5,6 +5,8 @@
 	import { deserialize } from '$app/forms';
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -51,6 +53,7 @@
 		d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '—';
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
 	let busy = $state('');
 
 	async function act(id: string, action: 'drop' | 'clone' | 'remove') {
@@ -64,6 +67,12 @@
 			if (result.type === 'success' && result.data?.redirect) {
 				await gotoOrLoad(result.data.redirect);
 				return;
+			}
+			if (result.type !== 'success') {
+				toastStore.trigger({
+					message: safeTranslate(result.data?.error ?? 'anErrorOccurred'),
+					background: 'preset-filled-error-500'
+				});
 			}
 			await refreshAll();
 		} finally {
