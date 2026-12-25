@@ -56,8 +56,17 @@ class FrameworkParser:
             data = yaml.safe_load(f)
 
         self.framework_name = data.get("name", "")
-        framework = data.get("objects", {}).get("framework", {})
-        requirement_nodes = framework.get("requirement_nodes", [])
+        # Libraries store the framework either under "framework" (deprecated,
+        # a single dict) or under "frameworks" (a list), as the backend does.
+        objects = data.get("objects", {})
+        frameworks = objects.get("frameworks") or objects.get("framework") or []
+        if isinstance(frameworks, dict):
+            frameworks = [frameworks]
+        requirement_nodes = [
+            node
+            for framework in frameworks
+            for node in framework.get("requirement_nodes", [])
+        ]
 
         # First pass: collect all nodes
         all_nodes = {}
