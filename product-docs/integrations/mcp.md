@@ -766,7 +766,7 @@ Once connected, try these example prompts:
 - "Record a payroll processing in the HR domain, with its purposes, personal data and data subjects"
 - "Set the retention of the bank details in the payroll processing to 5 years"
 
-The assistant can create and update processings, purposes, personal data and data subjects. A new processing is a draft, for you to review. A purpose needs a legal basis: the assistant has to give one, so check it. Personal data categories and processing natures come from your [terminology](../concepts/terminology.md); the assistant cannot add new ones. Recipients, contractors, transfers and the DPIA requirement are read-only here: fill them in the app.
+The assistant can create and update processings, purposes, personal data and data subjects. A new processing is a draft, for you to review. A purpose needs a legal basis: the assistant has to give one, so check it. Personal data categories and processing natures come from your [terminology](../concepts/terminology.md); the assistant cannot add new ones. The assistant has no tool to edit recipients, contractors, transfers or the DPIA requirement: fill them in the app. Changing a processing's role to data processor clears its DPIA requirement, as it does in the app; if you change the role back, set the requirement again.
 
 **Incidents:**
 
