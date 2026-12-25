@@ -108,10 +108,15 @@ class TestPercentCells:
 
     def test_value_translation_wins_over_the_percentage(self):
         sheet = mapping.SheetMapping(
-            "Sheet", "Sheet1", 1, {"Progress": "progress"}, {"Progress": {"0.75": 80}}
+            "Sheet",
+            "Sheet1",
+            1,
+            {"Progress": "progress"},
+            {"Progress": {"0.75": 80, "50.0": 10}},
         )
-        out = mapping.apply_sheet(self._source(0.75, 0.5), sheet)
-        assert out["progress"].tolist() == [80, 50]
+        out = mapping.apply_sheet(self._source(0.75, 0.5, 0.755), sheet)
+        # Never both: 0.5 becomes 50, which is not looked up again.
+        assert out["progress"].tolist() == [80, 50, 75.5]
 
     def test_reads_no_further_than_max_row(self):
         source = self._source(0.1, 0.2, 0.3)

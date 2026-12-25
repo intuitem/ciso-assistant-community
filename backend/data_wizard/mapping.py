@@ -1219,18 +1219,18 @@ def apply_sheet(source: SourceSheet, mapping: SheetMapping) -> pd.DataFrame:
     out = pd.DataFrame(index=frame.index)
     for header, key in mapping.columns.items():
         translate = {_cell_key(k): v for k, v in mapping.values.get(header, {}).items()}
-        if key == "progress" and source.file is not None:
-            position = source.headers.index(header)
-            percents = percent_cells(source.file, source.name, position)
-            for row in percents.keys() & set(frame.index):
-                # A translation is keyed by the value as read: it goes first.
-                if _cell_key(frame.loc[row, header]) not in translate:
-                    frame.loc[row, header] = percents[row]
         out[key] = frame[header].map(
             lambda v, translate=translate: (
                 v if pd.isna(v) else translate.get(_cell_key(v), v)
             )
         )
+        if key == "progress" and source.file is not None:
+            position = source.headers.index(header)
+            percents = percent_cells(source.file, source.name, position)
+            for row in percents.keys() & set(frame.index):
+                # A translated value is final: only the others are percentages.
+                if _cell_key(frame.loc[row, header]) not in translate:
+                    out.loc[row, key] = percents[row]
     return out
 
 
