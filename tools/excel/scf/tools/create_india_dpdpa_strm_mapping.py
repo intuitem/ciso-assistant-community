@@ -14,6 +14,15 @@ The mapping direction is: India DPDPA section → SCF control
 import pandas as pd
 from pathlib import Path
 
+# The framework covers sections 3 to 17. The STRM also has rows for later ones.
+LAST_FRAMEWORK_SECTION = 17
+
+
+def drop_sections_without_node(relationship_df: pd.DataFrame) -> pd.DataFrame:
+    """Drop the rows of the sections the framework has no node for."""
+    section = relationship_df["source_node_id"].str.extract(r"^(\d+)")[0].astype(int)
+    return relationship_df[section <= LAST_FRAMEWORK_SECTION]
+
 
 def normalize_ref_id(ref: str) -> str:
     """
@@ -114,6 +123,8 @@ def create_india_dpdpa_mapping(input_csv: Path, output_csv: Path, output_xlsx: P
 
     # Lowercase the SCF ref_id (target_node_id)
     relationship_df["target_node_id"] = relationship_df["target_node_id"].str.lower()
+
+    relationship_df = drop_sections_without_node(relationship_df)
 
     # Remove duplicates on source-target pairs (keep first occurrence)
     before_dedup = len(relationship_df)
