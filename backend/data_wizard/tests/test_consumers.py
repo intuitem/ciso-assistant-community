@@ -385,7 +385,16 @@ class TestAppliedControlConsumer:
         assert results.created == 1, results.errors
         assert AppliedControl.objects.get(name="X").progress_field == expected
 
-    @pytest.mark.parametrize("raw", [150, -1, 0.5, "halfway"])
+    def test_blank_progress_field_falls_back_to_progress(self, base_context):
+        results = _run(
+            AppliedControlRecordConsumer,
+            base_context,
+            [{"name": "X", "progress_field": "  ", "progress": 45}],
+        )
+        assert results.created == 1, results.errors
+        assert AppliedControl.objects.get(name="X").progress_field == 45
+
+    @pytest.mark.parametrize("raw", [150, -1, 0.5, "halfway", "%"])
     def test_invalid_progress_fails_the_row(self, base_context, raw):
         results = _run(
             AppliedControlRecordConsumer, base_context, [{"name": "X", "progress": raw}]
@@ -401,7 +410,9 @@ class TestAppliedControlConsumer:
         )
         assert AppliedControl.objects.get(name="X").progress_field == 100
 
-    @pytest.mark.parametrize("raw, expected", [(0, 0), (80, 80), ("", 30), (None, 30)])
+    @pytest.mark.parametrize(
+        "raw, expected", [(0, 0), (80, 80), ("", 30), ("  ", 30), (None, 30)]
+    )
     def test_progress_update(self, base_context, domain_folder, raw, expected):
         control = AppliedControl.objects.create(
             name="X", folder=domain_folder, status="in_progress", progress_field=30

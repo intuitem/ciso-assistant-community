@@ -227,6 +227,82 @@ class TestMappedImport:
         assert AppliedControl.objects.get(name="MFA").progress_field == 45
         assert AppliedControl.objects.get(name="Backups").progress_field == 0
 
+    @pytest.mark.parametrize("mapped", [True, False])
+    def test_percent_cells_are_percentages(
+        self, api_client, domain_folder, all_accessible, mapped
+    ):
+        # value, number format, expected progress (None: the row is rejected)
+        cells = [
+            (1, "0%", 100),
+            (0.75, "0%", 75),
+            (0.57, "0.00%", 57),
+            (0, "0%", 0),
+            (None, "0%", 0),
+            (1, "General", 1),
+            (75, '0"%"', 75),
+            (75, "0\\%", 75),
+            ("75%", "General", 75),
+            (0.75, "General", None),
+            (0.755, "0.0%", None),
+            (1.5, "0%", None),
+        ]
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Tracker"
+        if mapped:
+            ws.append(["Tracker 2026"])
+            ws.append([])
+        ws.append(["Name", "Done so far" if mapped else "Progress"])
+        header_row = ws.max_row
+        for i, (value, number_format, _) in enumerate(cells):
+            ws.append([f"C{i}", value])
+            ws.cell(ws.max_row, 2).number_format = number_format
+            if i == 1:
+                ws.append([])  # a blank row must not shift the formats
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        file = SimpleUploadedFile("tracker.xlsx", buffer.getvalue())
+
+        if mapped:
+            step = {
+                "model_type": "AppliedControl",
+                "options": {"on_conflict": "skip"},
+                "sheets": [
+                    {
+                        "source": "Tracker",
+                        "target": "Sheet1",
+                        "header_row": header_row,
+                        "columns": {"Name": "name", "Done so far": "progress"},
+                    }
+                ],
+            }
+            resp = api_client.post(
+                IMPORT_URL,
+                {
+                    "file": file,
+                    "mapping": json.dumps({"steps": [step]}),
+                    "options": json.dumps({"folder_id": str(domain_folder.id)}),
+                },
+                format="multipart",
+            )
+        else:
+            resp = api_client.post(
+                "/api/data-wizard/load-file/",
+                data=buffer.getvalue(),
+                content_type="application/octet-stream",
+                HTTP_CONTENT_DISPOSITION="attachment; filename=tracker.xlsx",
+                HTTP_X_MODEL_TYPE="AppliedControl",
+                HTTP_X_FOLDER_ID=str(domain_folder.id),
+                HTTP_X_ON_CONFLICT="skip",
+            )
+        assert resp.status_code == 200, resp.content
+        progress = dict(AppliedControl.objects.values_list("name", "progress_field"))
+        assert progress == {
+            f"C{i}": expected
+            for i, (_, _, expected) in enumerate(cells)
+            if expected is not None
+        }
+
     def test_dry_run_reports_without_writing(
         self, api_client, domain_folder, all_accessible
     ):

@@ -134,7 +134,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
   * `XL`
   * full names also accepted, e.g. `Extra Small`
 * control\_impact - integer 1–5; also accepted as `impact`
-* progress - whole number from 0 to 100, as a percentage (`75` or `75%`); also accepted as `progress_field`
+* progress - whole number from 0 to 100, as a percentage (`75` or `75%`); also accepted as `progress_field`. In Excel, a cell in percentage format works too: a cell holding 75% is read as 75. In any other cell, `0.75` is rejected
 * start\_date - date (YYYY-MM-DD)
 * eta - estimated completion date (YYYY-MM-DD)
 * expiry\_date - expiry date (YYYY-MM-DD)

@@ -293,17 +293,28 @@ def extract_records(doc, mapping: dict[str, str]) -> list[dict]:
     """Extract recognized columns as consumer-ready records, keyed by their
     source header — consumers resolve aliases themselves (a canonical key may
     stand for several columns, e.g. cost). Dates are ISO-formatted, mirroring
-    data_wizard's normalize_datetime_columns."""
+    data_wizard's normalize_datetime_columns, and percent-formatted progress
+    cells are read as percentages."""
     import datetime
+
+    from data_wizard.views import percent_cells
 
     records: list[dict] = []
     headers: list[str] = []
-    for row in _iter_document_rows(doc):
+    percents: dict[int, dict[int, float]] = {}
+    for row_index, row in enumerate(_iter_document_rows(doc)):
         values = ["" if v is None else v for v in row]
         if not any(str(v).strip() for v in values):
             continue
         if not headers:
             headers = [normalize_header(v) for v in values]
+            progress = [
+                i for i, h in enumerate(headers) if mapping.get(h) == "progress_field"
+            ]
+            if progress and doc.content_type != "text/csv":
+                with doc.file.open("rb") as fh:
+                    workbook = io.BytesIO(fh.read())
+                percents = {i: percent_cells(workbook, 0, i) for i in progress}
             continue
 
         record = {}
@@ -311,6 +322,7 @@ def extract_records(doc, mapping: dict[str, str]) -> list[dict]:
             if header not in mapping:
                 continue
             value = values[i] if i < len(values) else ""
+            value = percents.get(i, {}).get(row_index, value)
             if isinstance(value, (datetime.datetime, datetime.date)):
                 value = value.isoformat()
             record[header] = value

@@ -17,6 +17,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Final, Mapping, Optional
 from uuid import UUID
 
+import openpyxl
 import pandas as pd
 import structlog
 from django.conf import settings
@@ -281,14 +282,53 @@ def read_csv_file(file: io.BytesIO) -> pd.DataFrame:
     return pd.read_csv(file, sep=sep, encoding="utf-8-sig", dtype=dtype).fillna("")
 
 
+PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
+
+# Text a number format shows as is: in 0"%", the cell holds 75, not 0.75.
+FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|\\.')
+
+
+def percent_cells(
+    file: io.BytesIO, sheet_name: int | str, column: int
+) -> dict[int, float]:
+    """Numbers of a column's percent-formatted cells, by row (both 0-based), as
+    percentages: Excel stores 75% as 0.75, and pandas drops the format."""
+    file.seek(0)
+    workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
+    try:
+        sheet = (
+            workbook.worksheets[sheet_name]
+            if isinstance(sheet_name, int)
+            else workbook[sheet_name]
+        )
+        sheet.reset_dimensions()  # the declared size can be wrong
+        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1)
+        return {
+            row: round(cell.value * 100, 6)
+            for row, cells in enumerate(rows)
+            for cell in cells
+            if cell.data_type == "n"
+            and cell.value is not None
+            and "%" in FORMAT_LITERAL.sub("", cell.number_format)
+        }
+    finally:
+        workbook.close()
+        file.seek(0)
+
+
 def read_excel_sheet(file: io.BytesIO, sheet_name=0) -> pd.DataFrame:
     """Read a sheet keeping text cells as text (pandas would turn "1.10" into 1.1),
     while numeric, boolean and date cells keep their inferred dtypes.
-    ref_id columns are always text, even when typed as numbers in Excel."""
+    ref_id columns are always text, even when typed as numbers in Excel.
+    Percent-formatted progress cells are read as percentages (75% is 75)."""
     df = pd.read_excel(file, sheet_name=sheet_name, dtype=object)
-    for c in df.columns:
-        if str(c).strip().lower().endswith("ref_id"):
+    for position, c in enumerate(df.columns):
+        name = str(c).strip().lower()
+        if name.endswith("ref_id"):
             df[c] = df[c].map(lambda v: v if pd.isna(v) else str(v))
+        elif name in PROGRESS_COLUMNS:
+            for row, percent in percent_cells(file, sheet_name, position).items():
+                df.loc[row - 1, c] = percent  # the header is row 0
     return df.infer_objects()
 
 
@@ -776,15 +816,12 @@ def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUI
     return list(dict.fromkeys(_resolve_actors(value, unresolved)))
 
 
-PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
-
-
 def _read_progress(record: dict) -> Optional[str]:
     """Progress of a control or policy, None when blank. The serializer checks its
     type and range, so a bad value fails the row."""
     for column in PROGRESS_COLUMNS:
         value = record.get(column)
-        if value not in (None, ""):
+        if not is_blank_cell(value):
             return str(value).strip().removesuffix("%")
     return None
 
