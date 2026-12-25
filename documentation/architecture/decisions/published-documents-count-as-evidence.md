@@ -19,18 +19,18 @@ A single Evidence panel shows both. Uploads work as today; selecting an existing
 **What changes**
 
 - One new link, between requirement assessments and documents. Audit figures, lists and exports take linked documents into account.
-- At upgrade, documents already linked to controls and policies start counting, without any user action: indirect coverage and evidence counts may rise, and "no evidence" warnings may clear. Only a schema migration is needed.
+- At upgrade, documents already linked to controls and policies start counting, without any user action: indirect coverage may rise, and "no evidence" warnings may clear. Only a schema migration is needed.
 - Where a requirement asks the respondent for evidence, a published document linked to it is enough: the respondent can submit without uploading.
 - Users who can read published documents only can link them to objects they are allowed to edit.
 
 **What does not change**
 
-The control plan, evidence validation, respondent workflows, upload paths and existing API fields.
+The control plan, evidence validation, respondent uploads, upload paths and existing API fields, which keep listing and counting collected evidence.
 
 **Known limits**
 
 - A locked audit keeps following the current version of a document, as it does for collected evidence. Freezing evidence at lock is a separate decision.
-- Four existing behaviours of collected evidence are left to separate work, and document evidence does not reproduce them. The most serious, audit exports that include evidence files the exporter cannot read, is already covered by [reports-read-through-a-scope](reports-read-through-a-scope.md).
+- Five existing behaviours of collected evidence are left to separate work, and document evidence does not reproduce them. The most serious, audit exports that include evidence files the exporter cannot read, is already covered by [reports-read-through-a-scope](reports-read-through-a-scope.md).
 
 ## Context
 
@@ -45,8 +45,8 @@ An audit reads evidence in many places, and they do not all follow the same link
 
 | Reach | Read by |
 |---|---|
-| The requirement | The submission gate, the respondent's submission archive, and the evidence count that workflows and derived metrics read |
-| The requirement, its controls and policies | Coverage, the "has evidence" flag of the audit tree, quality warnings such as "compliant but has no evidence attached", the evidence counts of the framework report, the audit export and the framework evidence archive |
+| The requirement | The submission gate, the respondent's submission archive, and the evidence list and count of a requirement in workflow and derived-metric reads |
+| The requirement, its controls and policies | Coverage, the "has evidence" flag of the audit tree, quality warnings such as "compliant but has no evidence attached", the evidence counts of the framework report, the audit export and the framework evidence archive. Workflow reads have this reach when they ask for the controls of a requirement with their evidence, or for its quality check |
 | The requirement, its controls and policies, its tasks, and the audit itself | The audit evidence list |
 
 The submission gate concerns requirements flagged `evidence_required`. A respondent cannot submit while one of them has no evidence holding a file or a link, and the respondent's page shows the same verdict.
@@ -137,7 +137,7 @@ erDiagram
 - **The link marked new** is the only schema change.
 - **The link marked existing** stands for `control_documents` and, for a policy, `documents`. Both exist today and start counting.
 
-A document linked to a task is not drawn, because it does not count.
+A document linked to a task is not drawn, because it does not count. Evidence and tasks attached to the audit itself are not drawn either: only the audit evidence list reads them.
 
 ### 1. Document eligibility
 
@@ -187,8 +187,9 @@ Wherever an audit reads the evidence of a requirement or of its controls and pol
 - A document cannot be attached to the audit itself. Evidence attached there stays collected.
 - A document reached through several paths is counted once, and each path is kept as its provenance.
 - **Submission gate.** A published document linked to a requirement flagged `evidence_required` satisfies the gate, whoever linked it. The respondent can then submit without uploading, and sees the document as a hidden item (rule 7). A document linked to a control does not satisfy the gate, which reads the requirement only.
-- **Presence and counts.** The gate, coverage, the tree flag and the quality warnings ask whether evidence exists, and any eligible document answers yes. Evidence counts (framework report, workflows and derived metrics) are numbers, and they add the documents their reader can read (rule 7).
-- **Status.** Document evidence has no status and no expiry date. A rule that looks at them (every evidence expired, an evidence rejected, none past draft, none usable) treats a published document as usable evidence that is neither expired, rejected nor draft. In a breakdown by status, documents form their own entry.
+- **Yes-or-no answers.** The gate, coverage, the tree flag and the quality warnings ask whether evidence exists, and any eligible document answers yes.
+- **Lists and counts.** An existing field that lists or counts evidence keeps meaning collected evidence. This covers the evidence counts of the framework report, and the evidence list and count that workflows and derived metrics read. Documents are listed and counted in new fields beside them (rule 7). Where the interface shows one number of evidence, it adds the two.
+- **Status.** Document evidence has no status and no expiry date. A rule that looks at them (every evidence expired, an evidence rejected, none past draft, none usable) treats a published document as usable evidence that is neither expired, rejected nor draft. A published document is never stale either: the warning that the most recent evidence has not been updated for too long does not fire while one is linked. The age of a document is a matter for document management. In a breakdown by status, documents form their own entry.
 
 These reads say that proof exists. Whether it is relevant and sufficient, and the resulting compliance, remain the judgement of the assessor and of the reviewer of a submission.
 
@@ -219,7 +220,7 @@ Associating a document with an object grants no access to the document. Eligibil
 |---|---|
 | Presence: submission gate, coverage, tree flag, quality warnings | All eligible documents within the read's reach |
 | Evidence lists | Readable documents only |
-| Evidence counts and object counts | Readable documents only |
+| Document counts | Readable documents only. A read that runs without a user, such as a derived metric, counts the published documents within its own scope |
 | Hidden documents | The existing "{count} you cannot see" mechanism |
 | Previews and downloads | Readable documents only |
 | Exports and archives | Readable documents only, in every published language, followed by the number of hidden ones |
@@ -232,7 +233,7 @@ An export lists every document evidence the exporter can read and adds a file wh
 - an authored revision gives the PDF snapshot made at publication. Where none is available, the document is listed without a file, and the export does not generate one;
 - a revision that is a link is listed with its URL and adds no file, like collected evidence that holds only a link.
 
-On a requirement assessment, document evidence follows the audit's visibility setting for the evidence field (editable, read-only or hidden), for the two roles the setting knows, auditor and respondent. This covers document rows, evidence counts and hidden-item counts, and document permissions still apply.
+On a requirement assessment, document evidence follows the audit's visibility setting for the evidence field (editable, read-only or hidden), for the two roles the setting knows, auditor and respondent. This covers document rows, document counts and hidden-item counts, and document permissions still apply.
 
 The setting holds from either end. Where it makes the evidence field read-only or hidden for auditors, the association cannot be added or removed from the document side either.
 
@@ -250,20 +251,21 @@ Locking does not freeze document revisions. Deleting a document still removes it
 - **Add evidence** offers four actions, subject to permissions and feature flags: upload a file, provide a URL, select an existing evidence, select an existing document. The first three give collected evidence.
 - **Scope.** The panel applies to requirement assessments, applied controls, policies and audit evidence lists. Other objects that carry evidence keep their current panel.
 - **Policy page.** The policy's own document stays in the existing Policy document block. It counts as evidence and is not repeated in the panel. The block follows the `policy_documents` flag alone. When that flag is off, the document appears in the panel instead, provided `document_management` is on. Documents linked through `control_documents` appear in the panel.
-- **Feature flag.** Turning `document_management` off hides document rows and the "select an existing document" action, and leaves documents out of audit exports and archives, as rows and as files. Associations are kept, and the submission gate, coverage, warnings and counts still take them into account.
+- **Feature flag.** Turning `document_management` off hides document rows, their hidden-item count and the "select an existing document" action, and leaves documents out of audit exports and archives, as rows and as files. Associations are kept, and the submission gate, coverage and warnings still take them into account. A requirement can then show as covered with no document listed.
 
 ## Consequences
 
 - **Effect at upgrade.** Documents already associated with controls and policies count as soon as they have a published revision. Without any user action:
-  - indirect coverage and the evidence counts of the framework report may rise;
+  - indirect coverage may rise;
   - the "has evidence" flag of the audit tree may appear, and quality warnings about missing or expired evidence may clear;
   - these documents appear in audit evidence lists, and in audit exports and evidence archives subject to permissions and feature flags;
-  - the submission gate and the evidence count read by workflows do not move, because they read the requirement only and no requirement is linked to a document yet.
+  - the submission gate does not move, because it reads the requirement only and no requirement is linked to a document yet;
+  - existing evidence lists and counts do not move, because they keep meaning collected evidence.
 - **Selection widens.** Linking a document to a control or a policy required full read access to the document. Published-only read access is now enough. It gives no access to unpublished content.
 - **Migration.** One schema migration adds the association between `RequirementAssessment` and `DocumentContainer`. No data is converted, duplicated or backfilled.
-- **Existing API clients.** Existing fields keep their shape, and evidence relationships are unchanged. New fields carry the document associations. Coverage figures and evidence counts change in value, because they now include documents. The release notes state the change in figures and the change in selection rights.
+- **Existing API clients.** Existing fields keep their shape and their meaning: evidence relationships, lists and counts stay collected evidence. New fields carry the document associations and their counts. Yes-or-no answers change in value, because they now take documents into account: coverage figures, the "has evidence" flag, quality warnings and the submission gate. The coverage breakdown by status gains an entry for documents, which is a new key in an existing field. The release notes state these changes and the change in selection rights.
 - **Implementation keeps three concerns apart:** eligibility (does an item qualify), traversal (which associations a check follows) and visibility (what the viewer may see). One eligibility rule for documents serves every audit check. Document evidence takes no validation status from collected evidence.
-- **Unchanged:** `Evidence` and `EvidenceRevision`, evidence validation and expiry, the document publication lifecycle, the control plan, upload paths, respondent workflows, file storage, and evidence panels outside the scope above.
+- **Unchanged:** `Evidence` and `EvidenceRevision`, evidence validation and expiry, the document publication lifecycle, the control plan, upload paths, respondent uploads, file storage, and evidence panels outside the scope above.
 
 ### Acceptance criteria
 
@@ -273,6 +275,9 @@ Locking does not freeze document revisions. Deleting a document still removes it
 | A published document is linked to a control of a requirement that has no other evidence | The requirement is covered by indirect evidence and its "no evidence" warning clears; the submission gate does not move |
 | A published document is linked to an `evidence_required` requirement assigned to a respondent | The respondent can submit without uploading, and sees a hidden-item count |
 | The only collected evidence of a requirement has expired, and a published document is linked | The "every evidence has expired" warning does not fire |
+| The collected evidence of a requirement has not been updated for a long time, and a published document is linked | The "not updated in over N days" warning does not fire |
+| A workflow reads the `evidences` and `evidences_count` of a requirement that has a linked document | Both are unchanged, and the document comes in the new fields |
+| A derived metric counts the documents of requirements | It counts the published documents within its folder scope |
 | A published policy document supports a requirement | It counts as indirect evidence |
 | A document is linked only to a task | It does not count |
 | A client sends a document association on the audit itself | No such field exists; evidence on the audit stays collected |
@@ -285,9 +290,9 @@ Locking does not freeze document revisions. Deleting a document still removes it
 | A user has published-only read and may edit the target | The user can associate the published document |
 | A user who edits a document and can read a requirement associates them from the document | The association is created and counts like one made from the requirement |
 | A user who edits a document and cannot read the requirement tries the same | The association is refused |
-| A user cannot read an eligible document | Coverage includes it, the list shows the hidden-item count, and the evidence counts of the framework report leave it out |
+| A user cannot read an eligible document | Coverage includes it, the list shows the hidden-item count, and document counts leave it out |
 | A respondent sends a change to document associations | The change is ignored |
-| An audit hides the evidence field from respondents | Document rows, evidence counts and hidden-item counts are hidden too |
+| An audit hides the evidence field from respondents | Document rows, document counts and hidden-item counts are hidden too |
 | An audit makes the evidence field read-only for auditors | The association cannot be changed from the requirement nor from the document |
 | An audit is locked and the association is added or removed from the requirement | The change is refused |
 | An audit is locked and the association is added or removed from the document | The change is refused |
@@ -299,20 +304,21 @@ Locking does not freeze document revisions. Deleting a document still removes it
 | Both flags are off | The policy's own document appears nowhere on the page and still counts |
 | An audit export includes document evidence | Only documents the exporter can read are listed, with the file of each published language, followed by the number of hidden ones |
 | An exported document is a link, or an authored revision without a PDF snapshot | It is listed without a file |
-| `document_management` is off | Document rows and the selection action disappear; figures do not change |
+| `document_management` is off | Document rows, their hidden-item count and the selection action disappear; figures do not change |
 | `document_management` is off and an audit is exported | The export lists no document and includes no document file |
 | An existing installation is upgraded | Eligible associations count without a data migration |
 
 ### Separate issues
 
-Four behaviours of collected evidence are outside this decision. Document evidence must not reproduce them.
+Five behaviours of collected evidence are outside this decision. Document evidence must not reproduce them.
 
 - Audit exports include evidence files the exporter cannot read. [reports-read-through-a-scope](reports-read-through-a-scope.md) already names the audit export archive and fixes it with the audit family, the first in its order. This decision asks for no exception to that order.
 - The evidence status breakdown in coverage counts evidence the viewer cannot read.
 - The evidence counts of the framework report count evidence the viewer cannot read, and ignore the audit's setting for the evidence field.
+- The evidence count that workflows and derived metrics read is a raw count of linked evidence, not limited to the scope of the read, while the evidence list beside it is.
 - From the evidence side, an evidence can be linked to a requirement with no check of the audit lock or of the audit's setting for the evidence field.
 
-The last two were found by reading the code and need to be confirmed by a test.
+The last three were found by reading the code and need to be confirmed by a test.
 
 ### Deferred
 
@@ -330,7 +336,7 @@ The last two were found by reading the code and need to be confirmed by a test.
 ### Why a link does not expose a document
 
 1. **A link grants nothing.** Lists, previews, downloads and exports check the viewer's right to read the document itself, full or published-only. Being able to read the requirement or the control is not enough.
-2. **Figures give presence, or a count of what the reader can read.** The submission gate, coverage, the tree flag and the quality warnings answer yes or no for a requirement the viewer can read. Evidence counts include only the documents their reader can read. Lists add the number of hidden items, with the mechanism every other link already uses.
+2. **Figures give presence, or a count of what the reader can read.** The submission gate, coverage, the tree flag and the quality warnings answer yes or no for a requirement the viewer can read. Document counts include only the documents their reader can read, or the published documents within the scope of a read that runs without a user. Lists add the number of hidden items, with the mechanism every other link already uses.
 3. **Selection needs read access, and published-only stays published-only.** The rule that published-only access already follows (`PUBLISHED_FILTERS` in `doc_management/access.py`) decides both what can be selected and what counts, so a draft can be neither picked nor counted.
 4. **Respondents stay where they are.** They hold no document permission, their changes to document associations are ignored, and the audit's setting for the evidence field hides document rows and counts with it.
 5. **A locked audit refuses the change from both sides, removal included.** The audit's setting for the evidence field is enforced from both sides in the same way. This is stricter than what findings do today: they refuse being bound to a requirement of a locked audit, and no check was found on removal.
@@ -340,7 +346,7 @@ The acceptance criteria above become API tests when the decision is implemented.
 
 ### Remaining risks, accepted as low
 
-- **Evidence can be attached by someone who cannot edit the audit.** A link can be made from either end, so a user who edits a published document and can view a requirement or a control can link them, unless the audit is locked or makes its evidence field read-only.
+- **Evidence can be attached by someone who cannot edit the audit.** A link can be made from either end, so a user who edits a published document and can view a requirement or a control can link them, unless the audit is locked or makes its evidence field read-only or hidden.
   - On a requirement, the link satisfies the submission gate: a respondent can submit an `evidence_required` requirement without uploading, on the strength of a document they cannot see.
   - On a control, it adds to indirect coverage and clears "no evidence" warnings.
 
