@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from core.models import (
     AppliedControl,
+    Asset,
     ComplianceAssessment,
     Finding,
     FindingsAssessment,
@@ -21,6 +22,7 @@ from core.models import (
 from core.startup import startup
 from core.views import AppliedControlFilterSet
 from iam.models import Folder, RoleAssignment, User, UserGroup
+from resilience.models import AssetAssessment, BusinessImpactAnalysis
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
 
 pytestmark = pytest.mark.django_db
@@ -114,10 +116,49 @@ def test_linked_risk_scenarios_lists_a_control_once(client, domain, scenarios):
     assert response.json()["count"] == 1
 
 
+def test_business_impact_analysis_lists_the_controls_of_its_assessments(client, domain):
+    backup, failover, elsewhere = (
+        _control(domain, name) for name in ("backup", "failover", "elsewhere")
+    )
+    _control(domain, "unlinked")
+    matrix = _risk_assessment(domain, "bia").risk_matrix
+
+    def bia(name, *assessments):
+        analysis = BusinessImpactAnalysis.objects.create(
+            name=name, folder=domain, risk_matrix=matrix
+        )
+        for index, controls in enumerate(assessments):
+            asset = Asset.objects.create(name=f"{name} asset {index}", folder=domain)
+            assessment = AssetAssessment.objects.create(
+                bia=analysis, asset=asset, folder=domain
+            )
+            assessment.associated_controls.set(controls)
+        return analysis
+
+    # Two assessments share a control: it is still listed once.
+    analysis = bia("analysis", [backup], [backup, failover])
+    bia("other", [elsewhere])
+    empty = bia("empty", [])
+
+    response = client.get(
+        f"/api/applied-controls/?business_impact_analyses={analysis.id}"
+    )
+    assert sorted(row["name"] for row in response.json()["results"]) == [
+        "backup",
+        "failover",
+    ]
+    first = analysis.assetassessment_set.get(asset__name="analysis asset 0")
+    assert _names(client, f"asset_assessments={first.id}") == {"backup"}
+
+    assert _names(client, f"business_impact_analyses={empty.id}") == set()
+    unassigned = empty.assetassessment_set.get()
+    assert _names(client, f"asset_assessments={unassigned.id}") == set()
+
+
 @pytest.fixture
 def hidden_link(domain):
-    """A reader of one domain, and a control there linked to a scenario, an audit
-    and a findings assessment in that domain and in one they cannot view."""
+    """A reader of one domain, and a control there linked to a scenario, an audit,
+    a findings assessment and an asset assessment in that domain and in one they cannot view."""
 
     def iam_domain(name):
         folder = Folder.objects.create(
@@ -161,6 +202,16 @@ def hidden_link(domain):
         Finding.objects.create(
             findings_assessment=findings, folder=folder, name=f"{name} finding"
         ).applied_controls.add(control)
+        asset_assessment = AssetAssessment.objects.create(
+            bia=BusinessImpactAnalysis.objects.create(
+                name=f"{name} bia",
+                folder=folder,
+                risk_matrix=scenario.risk_assessment.risk_matrix,
+            ),
+            asset=Asset.objects.create(name=f"{name} asset", folder=folder),
+            folder=folder,
+        )
+        asset_assessment.associated_controls.add(control)
         return {
             "linked_risk_scenarios": scenario.id,
             "risk_scenarios": scenario.id,
@@ -168,6 +219,8 @@ def hidden_link(domain):
             "risk_assessments": scenario.risk_assessment_id,
             "compliance_assessments": audit.id,
             "findings_assessments": findings.id,
+            "asset_assessments": asset_assessment.id,
+            "business_impact_analyses": asset_assessment.bia_id,
         }
 
     seen = linked_objects(visible_domain, "seen")
@@ -187,6 +240,8 @@ def hidden_link(domain):
         "risk_assessments",
         "compliance_assessments",
         "findings_assessments",
+        "asset_assessments",
+        "business_impact_analyses",
     ],
 )
 def test_filters_reject_objects_the_user_cannot_view(hidden_link, param):

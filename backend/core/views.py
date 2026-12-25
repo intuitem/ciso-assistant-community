@@ -255,7 +255,11 @@ from ebios_rm.models import (
 
 from tprm.models import Entity, Representative, SolutionSubcontractor
 from privacy.models import Processing, DataBreach
-from resilience.models import AssetAssessment, DoraIncidentReport
+from resilience.models import (
+    AssetAssessment,
+    BusinessImpactAnalysis,
+    DoraIncidentReport,
+)
 
 from .models import *
 from .serializers import *
@@ -6460,6 +6464,16 @@ class AppliedControlFilterSet(GenericFilterSet):
         queryset=RiskScenario.objects.all(),
         label="Linked risk scenarios",
     )
+    asset_assessments = df.ModelMultipleChoiceFilter(
+        field_name="assetassessment",
+        queryset=AssetAssessment.objects.all(),
+        label="Asset assessments",
+    )
+    business_impact_analyses = df.ModelMultipleChoiceFilter(
+        field_name="assetassessment__bia",
+        queryset=BusinessImpactAnalysis.objects.all(),
+        label="Business impact analyses",
+    )
     # These filters only take objects the requester can view. Working that out
     # costs queries, so only the filters present in the request are scoped.
     VIEWABLE_CHOICES = {
@@ -6469,6 +6483,8 @@ class AppliedControlFilterSet(GenericFilterSet):
         "risk_scenarios": RiskScenario,
         "risk_scenarios_e": RiskScenario,
         "linked_risk_scenarios": RiskScenario,
+        "asset_assessments": AssetAssessment,
+        "business_impact_analyses": BusinessImpactAnalysis,
     }
     status = df.MultipleChoiceFilter(
         choices=AppliedControl.Status.choices, lookup_expr="icontains"
