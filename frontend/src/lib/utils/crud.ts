@@ -1477,7 +1477,8 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'library' },
 			{ field: 'pages_count' },
 			{ field: 'responses_count' },
-			{ field: 'always_review' }
+			{ field: 'always_review' },
+			{ field: 'enabled' }
 		],
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },

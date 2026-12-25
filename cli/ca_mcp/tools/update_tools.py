@@ -52,6 +52,7 @@ from .write_tools import (
     _invalid_advisory_source_error,
     _enrich_advisory,
     _check_advisory_links,
+    _findings_assessment_payload,
 )
 
 
@@ -1905,6 +1906,150 @@ async def update_vulnerability(
             return f"Error updating vulnerability: {res.status_code} - {res.text}"
     except Exception as e:
         return f"Error in update_vulnerability: {str(e)}"
+
+
+async def update_findings_assessment(
+    findings_assessment_id: str,
+    name: str = None,
+    description: str = None,
+    ref_id: str = None,
+    version: str = None,
+    category: str = None,
+    status: str = None,
+    folder_id: str = None,
+    perimeter_id: str = None,
+    compliance_assessment_id: str = None,
+    authors: list[str] = None,
+    reviewers: list[str] = None,
+    start_date: str = None,
+    reported_at: str = None,
+    eta: str = None,
+    due_date: str = None,
+    objectives: str = None,
+    budget: float = None,
+    expenses: float = None,
+    reference_link: str = None,
+    observation: str = None,
+    evidences: list[str] = None,
+    filtering_labels: list[str] = None,
+    is_locked: bool = None,
+) -> str:
+    """Partially update a findings assessment (findings binder; only provided fields are updated)
+
+    Lists replace the existing set; pass an empty list to clear one, and an
+    empty string to clear the perimeter, the audit or a date. The findings
+    themselves are changed with create_finding and update_finding.
+    A locked binder is refused by the backend, unless is_locked=false is given
+    too; its error is returned as is.
+
+    Args:
+        findings_assessment_id: Findings assessment UUID or exact name (an ambiguous name is refused)
+        name: New name
+        description: New description
+        ref_id: Reference ID
+        version: Version
+        category: -- | pentest | threat_hunting | red_teaming | audit | self_identified | posture | responsible_disclosure
+        status: planned | in_progress | in_review | done | deprecated (moving to deprecated always locks the binder)
+        folder_id: Folder ID/name (its findings move along; a binder with a perimeter cannot move to Global)
+        perimeter_id: Perimeter ID/name (moves the binder and its findings to the perimeter's folder, whatever folder_id says)
+        compliance_assessment_id: ID/name of the audit whose findings the binder captures
+        authors: List of authors as actor UUIDs, emails or names (replaces existing)
+        reviewers: List of reviewers as actor UUIDs, emails or names (replaces existing)
+        start_date: Start date (YYYY-MM-DD)
+        reported_at: Report date (YYYY-MM-DD)
+        eta: Estimated completion date (YYYY-MM-DD)
+        due_date: Due date (YYYY-MM-DD)
+        objectives: Objectives
+        budget: Budget (>= 0)
+        expenses: Budget consumed so far (>= 0)
+        reference_link: External URL (e.g. report, ticket)
+        observation: Observation
+        evidences: List of evidence IDs/names (replaces existing)
+        filtering_labels: List of label UUIDs (replaces existing)
+        is_locked: Lock (true) or unlock (false) the binder and its findings
+    """
+    try:
+        from ..resolvers import resolve_findings_assessment_id
+
+        payload = _findings_assessment_payload(
+            name=name,
+            description=description,
+            ref_id=ref_id,
+            version=version,
+            category=category,
+            status=status,
+            folder_id=folder_id,
+            perimeter_id=perimeter_id,
+            compliance_assessment_id=compliance_assessment_id,
+            authors=authors,
+            reviewers=reviewers,
+            start_date=start_date,
+            reported_at=reported_at,
+            eta=eta,
+            due_date=due_date,
+            objectives=objectives,
+            budget=budget,
+            expenses=expenses,
+            reference_link=reference_link,
+            observation=observation,
+            evidences=evidences,
+            filtering_labels=filtering_labels,
+            is_locked=is_locked,
+        )
+        if not payload:
+            return "Error: No fields provided to update"
+
+        resolved_id = resolve_findings_assessment_id(findings_assessment_id)
+        res = make_patch_request(f"/findings-assessments/{resolved_id}/", payload)
+
+        if res.status_code == 200:
+            binder = res.json()
+            result = (
+                f"Updated findings assessment: {binder.get('name')} "
+                f"(ID: {binder.get('id')})"
+            )
+            # The perimeter's folder can win over the one asked for.
+            folder = binder.get("folder")
+            asked = payload.get("folder")
+            if asked and folder and str(folder).lower() != asked.lower():
+                result += (
+                    "\nWarning: it was not moved to the folder asked for, because of "
+                    f"its perimeter. It is in folder {folder}."
+                )
+            return result
+        else:
+            return f"Error updating findings assessment: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in update_findings_assessment: {str(e)}"
+
+
+async def delete_findings_assessment(findings_assessment_id: str) -> str:
+    """Delete a findings assessment (findings binder) AND all the findings it contains
+
+    Cannot be undone, and a locked binder is deleted too: confirm with the user
+    first. To keep the history, set the status to deprecated instead.
+
+    Args:
+        findings_assessment_id: Findings assessment UUID. Names are refused: by the
+            time of the call, a name could point to another one than the user confirmed
+    """
+    if not _is_uuid(findings_assessment_id):
+        return (
+            "Error: delete_findings_assessment needs the UUID, not a name. Find it "
+            "with list_objects('findings_assessments') and confirm it with the user."
+        )
+    try:
+        res = make_delete_request(f"/findings-assessments/{findings_assessment_id}/")
+
+        if res.status_code == 204:
+            return (
+                "Deleted findings assessment and its findings "
+                f"(ID: {findings_assessment_id})"
+            )
+        else:
+            return f"Error deleting findings assessment: {res.status_code} - {res.text}"
+    except Exception as e:
+        return f"Error in delete_findings_assessment: {str(e)}"
 
 
 async def update_finding(
