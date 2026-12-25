@@ -29,7 +29,7 @@ Copilot Studio connections keep working as configured.
 
 MCP (Model Context Protocol) allows AI assistants like Claude to interact with external tools and services. Think of it as giving your AI a set of capabilities to read and write data in CISO Assistant.
 
-The CISO Assistant MCP server provides **139 tools** covering:
+The CISO Assistant MCP server provides **152 tools** covering:
 
 - Risk management (assessments, scenarios, matrices)
 - Compliance audits (frameworks, requirements)
@@ -771,6 +771,14 @@ Once connected, try these example prompts:
 - "Link the post-mortem task to that incident"
 
 `create_incident` and `update_incident` take the incident's task definitions as `task_templates`, by ID or name; `create_timeline_entry` and `update_timeline_entry` add and edit its timeline.
+
+**Findings:**
+
+- "Create a findings assessment for the Q4 pentest, with Alice as author"
+- "Move the Q4 pentest to in review and set its due date to January 31"
+- "Unlock the Q4 pentest and attach the final report"
+
+`create_findings_assessment`, `update_findings_assessment` and `delete_findings_assessment` manage the findings assessments; read them with `list_objects` and `get_object` (`findings_assessments`). `create_finding` and `update_finding` manage the findings inside. A locked findings assessment must be unlocked before it can be changed. Deleting one also deletes all its findings.
 
 **Risk review:**
 
