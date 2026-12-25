@@ -14,6 +14,25 @@ The mapping direction is: ISO 42001 clause → SCF control
 import pandas as pd
 from pathlib import Path
 
+# The framework stops at 6.1, and has no node for clause 3 (terms and definitions).
+SUBCLAUSES_OF_6_1 = r"6\.1\.[1-4]"
+CLAUSES_WITHOUT_NODE = ["3.0"]
+
+
+def align_with_framework(relationship_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Rewrite STRM source ids onto existing framework nodes.
+
+    A rolled-up row is only an intersect: one subclause does not establish 6.1.
+    """
+    df = relationship_df[
+        ~relationship_df["source_node_id"].isin(CLAUSES_WITHOUT_NODE)
+    ].copy()
+    rolled_up = df["source_node_id"].str.fullmatch(SUBCLAUSES_OF_6_1)
+    df.loc[rolled_up, "source_node_id"] = "6.1"
+    df.loc[rolled_up, "relationship"] = "intersect"
+    return df
+
 
 def strip_parenthetical(ref: str) -> str:
     """
@@ -134,6 +153,8 @@ def create_iso42001_mapping(input_csv: Path, output_csv: Path, output_xlsx: Path
 
     # Lowercase the SCF ref_id (target_node_id)
     relationship_df["target_node_id"] = relationship_df["target_node_id"].str.lower()
+
+    relationship_df = align_with_framework(relationship_df)
 
     # Remove duplicates on source-target pairs (keep first occurrence)
     before_dedup = len(relationship_df)

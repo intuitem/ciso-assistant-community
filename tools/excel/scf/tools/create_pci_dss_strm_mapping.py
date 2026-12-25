@@ -14,6 +14,21 @@ The mapping direction is: PCI-DSS requirement → SCF control
 import pandas as pd
 from pathlib import Path
 
+# STRM ids -> pcidss-4_0 node URN suffixes, where the two disagree. The framework
+# URNs stay as they are: dropping one deletes the assessments stored on that node.
+STRM_TO_FRAMEWORK_NODE = {
+    "3.5.1.1": "3.5.2",
+    "3.5.1.2": "3.5.3",
+    "3.5.1.3": "3.5.4",
+}
+
+
+def align_with_framework(relationship_df: pd.DataFrame) -> pd.DataFrame:
+    """Rewrite STRM source ids onto existing framework nodes."""
+    return relationship_df.assign(
+        source_node_id=relationship_df["source_node_id"].replace(STRM_TO_FRAMEWORK_NODE)
+    )
+
 
 def normalize_ref_id(ref: str) -> str:
     """
@@ -109,6 +124,8 @@ def create_pci_dss_mapping(input_csv: Path, output_csv: Path, output_xlsx: Path)
 
     # Lowercase the SCF ref_id (target_node_id)
     relationship_df["target_node_id"] = relationship_df["target_node_id"].str.lower()
+
+    relationship_df = align_with_framework(relationship_df)
 
     # Remove duplicates on source-target pairs (keep first occurrence)
     before_dedup = len(relationship_df)
