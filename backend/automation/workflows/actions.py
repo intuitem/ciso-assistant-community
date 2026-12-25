@@ -1594,6 +1594,10 @@ class UpdateEntry:
     m2m_fields: dict[str, tuple[type[Model], str]] = dataclass_field(
         default_factory=dict
     )
+    #: Relations that, as in the API, only link what the run identity may view.
+    #: shortcut: the older relations check scope alone; extend once existing
+    #: workflows are known to hold the view rights.
+    viewable_m2m: frozenset[str] = frozenset()
     #: Rows this model is writable on at all, when only some of them are (a
     #: published document revision is a record, its open draft is work).
     base_filter: Q | None = None
@@ -1772,6 +1776,7 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
             "relationship": _RELATIONSHIPS,
             "filtering_labels": _LABELS,
         },
+        viewable_m2m=frozenset({"relationship"}),
     ),
     "findings_assessment": UpdateEntry(
         model=FindingsAssessment,
@@ -1815,6 +1820,7 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         fields=["status", "eta", "due_date", "description", "observation"],
         allowed_values={"status": _ASSESSMENT_STATUSES},
         m2m_fields={"reviewers": _ACTOR, "solutions": _SOLUTIONS},
+        viewable_m2m=frozenset({"reviewers", "solutions"}),
         after_save=_sync_entity_assessment_audit,
         after_relations=_sync_entity_assessment_reviewers,
     ),
@@ -1941,6 +1947,8 @@ def _as_id_list(value):
 class UpdateObjectAction(BaseAction):
     action_type = "update_object"
 
+    # The engine keeps what a refused action wrote: undo the whole update here.
+    @transaction.atomic
     def execute(self, config, instance):
         entry = UPDATABLE_MODELS.get(config.get("model"))
         if entry is None:
@@ -2026,6 +2034,7 @@ class UpdateObjectAction(BaseAction):
         if not ids:
             # `set` would clear the relation, add/remove would no-op.
             raise FatalActionError(f"update_object: '{field_name}' has no values")
+        manager = getattr(obj, field_name)
         try:
             targets = target_model.objects.filter(id__in=ids)
             if operation != "remove":
@@ -2033,10 +2042,11 @@ class UpdateObjectAction(BaseAction):
                 targets = targets.complex_filter(
                     entry.model._meta.get_field(field_name).get_limit_choices_to()
                 )
-                if target_model is Solution:
-                    # The API refuses to link a solution the caller cannot view.
+                if field_name in entry.viewable_m2m:
+                    identity = run_identity(instance)
                     targets = targets.filter(
-                        id__in=authz.viewable_ids(run_identity(instance), Solution)
+                        Q(id__in=authz.viewable_ids(identity, target_model))
+                        | Q(id__in=manager.values("id"))
                     )
             rows = list(targets)
         except ValueError, ValidationError:
@@ -2054,7 +2064,6 @@ class UpdateObjectAction(BaseAction):
                 raise ActionError(
                     f"update_object: {field_name} is outside this workflow's scope"
                 )
-        manager = getattr(obj, field_name)
         if operation == "add":
             manager.add(*rows)
         elif operation == "remove":

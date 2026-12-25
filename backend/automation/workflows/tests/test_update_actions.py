@@ -772,32 +772,85 @@ class TestRelationWrites:
         assert list(assessment.solutions.all()) == linked
 
     @pytest.mark.parametrize("can_view", [True, False])
-    def test_a_solution_must_be_viewable_by_the_run_identity(self, can_view):
+    @pytest.mark.parametrize("relation", ["solutions", "reviewers", "relationship"])
+    def test_a_new_link_must_be_viewable_by_the_run_identity(self, relation, can_view):
         domain = make_domain("Here")
         entity = Entity.objects.create(name="Acme", folder=domain)
         assessment = EntityAssessment.objects.create(
             name="Vendor assessment", entity=entity, folder=domain
         )
-        solution = Solution.objects.create(name="Support", provider_entity=entity)
+        if relation == "relationship":
+            model, obj, view = "entity", entity, "view_terminology"
+            target = Terminology.objects.create(
+                name="Partner",
+                folder=domain,
+                field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+                is_visible=True,
+            )
+        elif relation == "reviewers":
+            model, obj, view = "entity_assessment", assessment, "view_user"
+            target = Actor.objects.get(
+                user=User.objects.create_user(email="reviewer@tests.local")
+            )
+            User.objects.filter(pk=target.user_id).update(folder=domain)
+        else:
+            model, obj, view = "entity_assessment", assessment, "view_solution"
+            target = Solution.objects.create(name="Support", provider_entity=entity)
         user = User.objects.create_user(email="limited@tests.local")
-        codenames = ["view_entityassessment", "change_entityassessment"]
-        grant(user, domain, codenames + ["view_solution"] * can_view)
+        codenames = [f"{verb}_{obj._meta.model_name}" for verb in ("view", "change")]
+        grant(user, domain, codenames + [view] * can_view)
+
+        def run(operation):
+            version = update_flow(
+                domain,
+                {
+                    "model": model,
+                    "id": str(obj.id),
+                    "m2m": {relation: {"op": operation, "values": str(target.id)}},
+                },
+            )
+            version.run_as = user
+            version.save()
+            return start_instance(version).status
+
+        linked = getattr(obj, relation)
+        assert (run("add") == WorkflowInstance.Status.COMPLETED) is can_view
+        assert linked.exists() is can_view
+        # As in the API, only new links are checked.
+        linked.set([target])
+        assert run("set") == WorkflowInstance.Status.COMPLETED
+        assert run("remove") == WorkflowInstance.Status.COMPLETED
+        assert not linked.exists()
+
+    def test_a_refused_relation_undoes_the_whole_update(self):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        foreign = Solution.objects.create(
+            name="Foreign",
+            provider_entity=Entity.objects.create(
+                name="Other", folder=make_domain("Elsewhere")
+            ),
+        )
+        reviewer = Actor.objects.get(user=publisher_user())
         version = update_flow(
             domain,
             {
                 "model": "entity_assessment",
                 "id": str(assessment.id),
-                "m2m": {"solutions": {"op": "add", "values": str(solution.id)}},
+                "fields": {"observation": "written"},
+                "m2m": {
+                    "reviewers": {"op": "add", "values": str(reviewer.id)},
+                    "solutions": {"op": "add", "values": str(foreign.id)},
+                },
             },
         )
-        version.run_as = user
-        version.save()
-        status = start_instance(version).status
-        if can_view:
-            assert status == WorkflowInstance.Status.COMPLETED
-        else:
-            assert status == WorkflowInstance.Status.FAILED
-        assert assessment.solutions.exists() is can_view
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assessment.refresh_from_db()
+        assert not assessment.observation
+        assert not assessment.reviewers.exists()
 
 
 @pytest.mark.django_db
