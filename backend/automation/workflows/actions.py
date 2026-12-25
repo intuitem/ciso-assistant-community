@@ -73,7 +73,14 @@ from privacy.models import (
     RightRequest,
 )
 from resilience.models import AssetAssessment, BusinessImpactAnalysis
-from tprm.models import Entity, EntityAssessment, EntityScore
+from tprm.models import (
+    Contract,
+    Entity,
+    EntityAssessment,
+    EntityScore,
+    Representative,
+    Solution,
+)
 
 from .context import RESERVED_VARIABLE_KEYS, VARIABLE_KEY_RE, temporal_seeds
 from core.expressions import ExpressionError, compile_expression, evaluate
@@ -901,6 +908,51 @@ CREATABLE_MODELS = {
         "fields": ["name", "description", "ref_id", "mission", "reference_link"],
         "fk_fields": {},
     },
+    "solution": {
+        "model": Solution,
+        "fields": ["name", "description", "ref_id", "reference_link"],
+        "fk_fields": {
+            "provider_entity": (Entity, "entities"),
+            "recipient_entity": (Entity, "entities"),
+        },
+        "required_fks": ["provider_entity"],
+        "match_scope": ["provider_entity"],
+        "folder_from": "provider_entity",
+    },
+    "representative": {
+        "model": Representative,
+        "fields": [
+            "ref_id",
+            "email",
+            "first_name",
+            "last_name",
+            "phone",
+            "role",
+            "description",
+        ],
+        "fk_fields": {"entity": (Entity, "entities")},
+        "required_fields": ["email"],
+        "required_fks": ["entity"],
+        "match_on": "email",
+        "folder_from": "entity",
+    },
+    "contract": {
+        "model": Contract,
+        "fields": [
+            "name",
+            "description",
+            "ref_id",
+            "status",
+            "start_date",
+            "end_date",
+        ],
+        "fk_fields": {
+            "provider_entity": (Entity, "entities"),
+            "beneficiary_entity": (Entity, "entities"),
+        },
+        "required_fks": ["provider_entity"],
+        "folder_from": "provider_entity",
+    },
     "findings_assessment": {
         "model": FindingsAssessment,
         "fields": ["name", "description", "ref_id"],
@@ -1253,6 +1305,7 @@ class CreateObjectAction(BaseAction):
         )
         if folder_from and kwargs.get(folder_from) is not None:
             folder = kwargs[folder_from].folder
+        folder_field = get_model_field(entry["model"], "folder")
         # authorize_action cleared the workflow's own folder; the row lands
         # where the trigger or the parent puts it, which a non-recursive grant
         # need not reach. Built models land the same way.
@@ -1271,7 +1324,10 @@ class CreateObjectAction(BaseAction):
             obj = _upsert_match(entry, kwargs, folder)
             if obj is not None:
                 _authorize_creation_folder(
-                    entry["model"], obj.folder, instance, verb="change"
+                    entry["model"],
+                    getattr(obj, "folder", folder),
+                    instance,
+                    verb="change",
                 )
 
         if constructor:
@@ -1303,7 +1359,12 @@ class CreateObjectAction(BaseAction):
             else:
                 if named and not kwargs.get("name"):
                     raise ActionError("create_object: 'name' is required")
-                obj = entry["model"].objects.create(folder=folder, **kwargs)
+                create_kwargs = (
+                    {"folder": folder, **kwargs}
+                    if folder_field is not None
+                    else kwargs
+                )
+                obj = entry["model"].objects.create(**create_kwargs)
         except ValidationError as e:
             raise ActionError(f"create_object: {'; '.join(e.messages)}")
         if created:
@@ -1412,7 +1473,10 @@ def _upsert_match(entry, kwargs, folder):
     # The parents, unlike the match fields, may be absent: an unbound row
     # matches only unbound rows, and a bound one only rows of the same parent.
     match.update({key: kwargs.get(key) for key in entry.get("match_scope") or ()})
-    rows = entry["model"].objects.filter(folder=folder, **match)
+    rows = entry["model"].objects.all()
+    if get_model_field(entry["model"], "folder") is not None:
+        rows = rows.filter(folder=folder)
+    rows = rows.filter(**match)
     if entry.get("match_filter") is not None:
         rows = rows.filter(entry["match_filter"])
     return rows.first()
