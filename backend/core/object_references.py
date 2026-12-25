@@ -3,6 +3,7 @@
 import uuid
 
 from django.apps import apps
+from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 
 #: Widening this widens what a requester may enumerate.
@@ -42,27 +43,105 @@ def config_for(question):
     return key, entry, bool(config.get("multiple"))
 
 
-def _queryset(entry, folder, user=None):
+def _apply_filters(qs, model, path, entry, config, folder):
+    """Narrow the candidates with the question's explicit filters: asset type,
+    filtering labels and domain. Filters only ever narrow the scoped queryset."""
+    from iam.models import Folder
+
+    filters = config.get("filters")
+    if not isinstance(filters, dict) or not filters:
+        return qs
+    asset_type = filters.get("asset_type")
+    if asset_type not in (None, ""):
+        try:
+            field = model._meta.get_field("type")
+        except FieldDoesNotExist:
+            raise ReferenceError_(
+                "invalidReferenceFilter", "filter 'asset_type' needs a type field"
+            ) from None
+        allowed = {str(choice[0]) for choice in field.choices}
+        if str(asset_type) not in allowed:
+            raise ReferenceError_(
+                "invalidReferenceFilter", f"unknown asset type '{asset_type}'"
+            )
+        qs = qs.filter(type=str(asset_type))
+    labels = filters.get("filtering_labels")
+    if labels:
+        if not isinstance(labels, list):
+            labels = [labels]
+        try:
+            model._meta.get_field("filtering_labels")
+        except FieldDoesNotExist:
+            raise ReferenceError_(
+                "invalidReferenceFilter",
+                "filter 'filtering_labels' needs a filtering_labels field",
+            ) from None
+        label_ids, label_names = [], []
+        for value in labels:
+            value = str(value).strip()
+            if not value:
+                continue
+            try:
+                uuid.UUID(value)
+            except (ValueError, AttributeError, TypeError):
+                label_names.append(value)
+            else:
+                label_ids.append(value)
+        label_query = Q()
+        if label_ids:
+            label_query |= Q(filtering_labels__id__in=label_ids)
+        if label_names:
+            label_query |= Q(filtering_labels__label__in=label_names)
+        if label_query:
+            qs = qs.filter(label_query).distinct()
+    folder_ref = filters.get("folder")
+    if folder_ref not in (None, ""):
+        text = str(folder_ref).strip()
+        try:
+            uuid.UUID(text)
+        except (ValueError, AttributeError, TypeError):
+            matches = list(Folder.objects.filter(name__iexact=text)[:2])
+        else:
+            matches = list(Folder.objects.filter(id=text)[:2])
+        if not matches:
+            raise ReferenceError_(
+                "invalidReferenceFilter", f"unknown folder '{text}'"
+            )
+        if len(matches) > 1:
+            raise ReferenceError_(
+                "invalidReferenceFilter", f"ambiguous folder '{text}'"
+            )
+        subtree = matches[0].get_sub_folders(include_self=True)
+        qs = qs.filter(**{f"{path}__in": subtree})
+    return qs
+
+
+def _queryset(entry, folder, user=None, question=None):
     """Bounded by the folder chain and by what the caller may already view."""
     from iam.models import RoleAssignment
 
+    config = (
+        question.config
+        if question is not None and isinstance(getattr(question, "config", None), dict)
+        else {}
+    )
     model = apps.get_model(entry["model"])
     path = entry.get("folder", "folder")
     ancestors = [folder] + list(folder.get_parent_folders())
     qs = model.objects.filter(**{f"{path}__in": ancestors})
     if path != "folder":
         qs = qs.select_related(path)
-    if user is None:
-        return qs
-    viewable = RoleAssignment.get_viewable_object_ids(user, model)
-    return qs.filter(Q(id__in=viewable) | Q(**{path: folder}))
+    if user is not None:
+        viewable = RoleAssignment.get_viewable_object_ids(user, model)
+        qs = qs.filter(Q(id__in=viewable) | Q(**{path: folder}))
+    return _apply_filters(qs, model, path, entry, config, folder)
 
 
 def options_for(question, folder, search="", limit=50, user=None, subject=None):
     """`config.subject_field` names the subject's relation holding objects of this
     model (a processing's `associated_controls`): those come first, flagged."""
     key, entry, _multiple = config_for(question)
-    qs = _queryset(entry, folder, user)
+    qs = _queryset(entry, folder, user, question)
     label_field = entry["label"]
     if search:
         qs = qs.filter(**{f"{label_field}__icontains": search})
@@ -118,7 +197,7 @@ def validate_ids(question, folder, ids, user=None):
         return []
     found = set(
         str(pk)
-        for pk in _queryset(entry, folder, user)
+        for pk in _queryset(entry, folder, user, question)
         .filter(id__in=ids)
         .values_list("id", flat=True)
     )
@@ -135,7 +214,10 @@ def labels_for(question, folder, ids, user=None):
     if not ids:
         return []
     _key, entry, _multiple = config_for(question)
-    by_id = {str(o.id): o for o in _queryset(entry, folder, user).filter(id__in=ids)}
+    by_id = {
+        str(o.id): o
+        for o in _queryset(entry, folder, user, question).filter(id__in=ids)
+    }
     return [
         _row(by_id[i], entry) if i in by_id else {"id": i, "label": i, "folder": None}
         for i in ids

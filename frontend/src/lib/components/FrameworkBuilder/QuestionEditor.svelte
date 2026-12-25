@@ -17,6 +17,7 @@
 		REFERENCEABLE_MODELS
 	} from './builder-utils.svelte';
 	import ConfirmAction from './ConfirmAction.svelte';
+	import { loadObjectReferenceFilterOptions } from './object-reference-filters';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 
@@ -92,6 +93,50 @@
 
 	const refModel = $derived(String(fileConfig.model ?? 'applied_control'));
 	const refMultiple = $derived(!!fileConfig.multiple);
+	const refFilters = $derived(
+		(fileConfig.filters && typeof fileConfig.filters === 'object'
+			? (fileConfig.filters as Record<string, unknown>)
+			: {}) as Record<string, unknown>
+	);
+	const refAssetType = $derived(String(refFilters.asset_type ?? ''));
+	const refFilteringLabels = $derived(
+		Array.isArray(refFilters.filtering_labels)
+			? (refFilters.filtering_labels as string[])
+			: []
+	);
+	const refFolder = $derived(String(refFilters.folder ?? ''));
+
+	let refFolders = $state<{ id: string; label: string }[]>([]);
+	let refLabels = $state<{ id: string; label: string }[]>([]);
+	let referenceOptionsRequested = false;
+	$effect(() => {
+		if (question.type !== 'object_reference' || referenceOptionsRequested) return;
+		referenceOptionsRequested = true;
+		loadObjectReferenceFilterOptions()
+			.then(({ folders, labels }) => {
+				refFolders = folders;
+				refLabels = labels;
+			})
+			.catch(() => {});
+	});
+
+	function patchReferenceFilters(patch: Record<string, unknown>) {
+		const currentConfig = (question.config as Record<string, unknown> | null) ?? {};
+		const filters = { ...refFilters, ...patch };
+		for (const key of Object.keys(filters)) {
+			const value = filters[key];
+			if (
+				value === '' ||
+				value === null ||
+				value === undefined ||
+				(Array.isArray(value) && value.length === 0)
+			) {
+				delete filters[key];
+			}
+		}
+		const { filters: _filters, ...rest } = currentConfig;
+		saveField('config', Object.keys(filters).length ? { ...rest, filters } : rest);
+	}
 
 	// Real-time mirror of the publish-time slider validation in `builder-state.ts`,
 	// so authors see the problem while editing instead of only when they click
@@ -323,7 +368,7 @@
 						<select
 							class="select text-xs"
 							value={refModel}
-							onchange={(e) => patchConfig({ model: e.currentTarget.value })}
+							onchange={(e) => patchConfig({ model: e.currentTarget.value, filters: null })}
 						>
 							{#each REFERENCEABLE_MODELS as model}
 								<option value={model}>{safeTranslate(model)}</option>
@@ -338,6 +383,53 @@
 							onchange={(e) => patchConfig({ multiple: e.currentTarget.checked })}
 						/>
 						<span class="text-xs text-surface-600-400">{m.builderReferenceMultiple()}</span>
+					</label>
+				</div>
+				<div class="mt-2 flex flex-wrap items-center gap-3">
+					{#if refModel === 'asset'}
+						<label class="flex items-center gap-1.5">
+							<span class="text-xs text-surface-600-400">{safeTranslate('type')}</span>
+							<select
+								class="select text-xs"
+								value={refAssetType}
+								onchange={(e) => patchReferenceFilters({ asset_type: e.currentTarget.value })}
+							>
+								<option value={''}>—</option>
+								<option value="PR">{safeTranslate('primary')}</option>
+								<option value="SP">{safeTranslate('support')}</option>
+							</select>
+						</label>
+					{/if}
+					<label class="flex items-center gap-1.5">
+						<span class="text-xs text-surface-600-400">{safeTranslate('labels')}</span>
+						<select
+							class="select text-xs"
+							value={refFilteringLabels[0] ?? ''}
+							onchange={(e) =>
+								patchReferenceFilters({
+									filtering_labels: e.currentTarget.value
+										? [e.currentTarget.value]
+										: []
+								})}
+						>
+							<option value={''}>—</option>
+							{#each refLabels as label (label.id)}
+								<option value={label.label}>{label.label}</option>
+							{/each}
+						</select>
+					</label>
+					<label class="flex items-center gap-1.5">
+						<span class="text-xs text-surface-600-400">{safeTranslate('folder')}</span>
+						<select
+							class="select text-xs"
+							value={refFolder}
+							onchange={(e) => patchReferenceFilters({ folder: e.currentTarget.value })}
+						>
+							<option value={''}>—</option>
+							{#each refFolders as folder (folder.id)}
+								<option value={folder.id}>{folder.label}</option>
+							{/each}
+						</select>
 					</label>
 				</div>
 				<p class="text-[10px] text-surface-500">{m.builderReferenceHint()}</p>
