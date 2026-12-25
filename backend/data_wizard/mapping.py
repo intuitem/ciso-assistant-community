@@ -181,6 +181,7 @@ COLUMN_FIELDS = {
     "compliance_result": "result",
     "requirement_progress": "status",
     "observations": "observation",
+    "progress": "progress_field",
 }
 
 HEADER_SCAN_ROWS = 20

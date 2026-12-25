@@ -204,6 +204,29 @@ class TestMappedImport:
         assert control.status == "in_progress"
         assert control.folder == domain_folder
 
+    def test_maps_progress(self, api_client, domain_folder, all_accessible):
+        sheets = {
+            "Mesures": [
+                ["Name", "Status", "Progress"],
+                ["MFA", "in_progress", 45],
+                ["Backups", "to_do", None],
+            ]
+        }
+        resp = api_client.post(ANALYZE_URL, {"file": _file(sheets)}, format="multipart")
+        suggested = resp.json()["sheets"][0]["mapping"]["columns"]
+        assert suggested["Progress"] == {"key": "progress", "reason": "name"}
+
+        step = _controls_step()
+        step["sheets"][0] |= {
+            "header_row": 1,
+            "columns": {header: c["key"] for header, c in suggested.items()},
+            "values": {},
+        }
+        resp = _import(api_client, [step], domain_folder, sheets=sheets)
+        assert resp.json()["steps"][0]["results"]["created"] == 2, resp.json()
+        assert AppliedControl.objects.get(name="MFA").progress_field == 45
+        assert AppliedControl.objects.get(name="Backups").progress_field == 0
+
     def test_dry_run_reports_without_writing(
         self, api_client, domain_folder, all_accessible
     ):

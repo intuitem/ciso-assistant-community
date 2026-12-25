@@ -776,6 +776,19 @@ def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUI
     return list(dict.fromkeys(_resolve_actors(value, unresolved)))
 
 
+PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
+
+
+def _read_progress(record: dict) -> Optional[str]:
+    """Progress of a control or policy, None when blank. The serializer checks its
+    type and range, so a bad value fails the row."""
+    for column in PROGRESS_COLUMNS:
+        value = record.get(column)
+        if value not in (None, ""):
+            return str(value).strip().removesuffix("%")
+    return None
+
+
 def _owner_warning(record: dict, unresolved: list[str]) -> Optional["Error"]:
     """The row is still imported, without the owners nobody could be found for."""
     if not unresolved:
@@ -1626,6 +1639,7 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
     SERIALIZER_CLASS = AppliedControlWriteSerializer
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "control_impact": ("control_impact", "impact"),
+        "progress_field": PROGRESS_COLUMNS,
         "reference_control": ("reference_control", "reference_control_ref_id"),
         "owner": ("owner",),
         "cost": (
@@ -1753,6 +1767,10 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
 
         if reference_control_id:
             data["reference_control"] = reference_control_id
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         has_cost_related_key = any(
             key in self.COST_KEYS and record.get(key) not in (None, "")
@@ -2810,6 +2828,9 @@ class PolicyRecordConsumer(RecordConsumer):
     """
 
     SERIALIZER_CLASS = PolicyWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, tuple[str, ...]]] = MappingProxyType(
+        {"progress_field": PROGRESS_COLUMNS}
+    )
 
     def create_context(self):
         return None, None
@@ -2847,6 +2868,10 @@ class PolicyRecordConsumer(RecordConsumer):
             "link": record.get("link", ""),
             "effort": record.get("effort"),
         }
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
         if filtering_labels:

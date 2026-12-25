@@ -24,6 +24,7 @@ from core.models import (
     FindingsAssessment,
     Incident,
     Perimeter,
+    Policy,
     ReferenceControl,
     SecurityException,
     Threat,
@@ -370,6 +371,49 @@ class TestAppliedControlConsumer:
             {"name": "X", "control_impact": "9"}, MagicMock()
         )
         assert record_data.get("control_impact") is None
+
+    @pytest.mark.parametrize("column", ["progress", "progress_field"])
+    @pytest.mark.parametrize(
+        "raw, expected", [(0, 0), (45, 45), (45.0, 45), ("45", 45), ("45 %", 45)]
+    )
+    def test_progress_imported(self, base_context, column, raw, expected):
+        results = _run(
+            AppliedControlRecordConsumer,
+            base_context,
+            [{"name": "X", "status": "in_progress", column: raw}],
+        )
+        assert results.created == 1, results.errors
+        assert AppliedControl.objects.get(name="X").progress_field == expected
+
+    @pytest.mark.parametrize("raw", [150, -1, 0.5, "halfway"])
+    def test_invalid_progress_fails_the_row(self, base_context, raw):
+        results = _run(
+            AppliedControlRecordConsumer, base_context, [{"name": "X", "progress": raw}]
+        )
+        assert results.failed == 1
+        assert not AppliedControl.objects.filter(name="X").exists()
+
+    def test_active_control_stays_at_full_progress(self, base_context):
+        _run(
+            AppliedControlRecordConsumer,
+            base_context,
+            [{"name": "X", "status": "active", "progress": 20}],
+        )
+        assert AppliedControl.objects.get(name="X").progress_field == 100
+
+    @pytest.mark.parametrize("raw, expected", [(0, 0), (80, 80), ("", 30), (None, 30)])
+    def test_progress_update(self, base_context, domain_folder, raw, expected):
+        control = AppliedControl.objects.create(
+            name="X", folder=domain_folder, status="in_progress", progress_field=30
+        )
+        results = _run(
+            AppliedControlRecordConsumer,
+            replace(base_context, on_conflict=ConflictMode.UPDATE),
+            [{"name": "X", "progress": raw}],
+        )
+        assert results.updated == 1, results.errors
+        control.refresh_from_db()
+        assert control.progress_field == expected
 
     def test_reference_control_linked_by_ref_id(self, base_context, domain_folder):
         from core.models import ReferenceControl
@@ -1048,6 +1092,25 @@ class TestVulnerabilityConsumer:
 
 @pytest.mark.django_db
 class TestPolicyConsumer:
+    @pytest.mark.parametrize("column", ["progress", "progress_field"])
+    def test_progress_imported_then_updated(self, base_context, column):
+        context = replace(base_context, on_conflict=ConflictMode.UPDATE)
+        for raw, expected in [("45%", 45), ("", 45), (0, 0)]:
+            results = _run(
+                PolicyRecordConsumer,
+                context,
+                [{"name": "X", "status": "in_progress", column: raw}],
+            )
+            assert results.successful == 1, results.errors
+            assert Policy.objects.get(name="X").progress_field == expected
+
+    def test_invalid_progress_fails_the_row(self, base_context):
+        results = _run(
+            PolicyRecordConsumer, base_context, [{"name": "X", "progress": 150}]
+        )
+        assert results.failed == 1
+        assert not Policy.objects.filter(name="X").exists()
+
     def test_missing_name_returns_error(self, base_context):
         consumer = PolicyRecordConsumer(base_context)
         _, error = consumer.prepare_create({}, MagicMock())
