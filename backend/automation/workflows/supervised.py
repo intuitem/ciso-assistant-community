@@ -68,6 +68,56 @@ def _manual_entry_nodes(version):
     ]
 
 
+def _offered_action_keys(model_key, cache):
+    key = ("offers", model_key)
+    if key not in cache:
+        offers = []
+        versions = (
+            WorkflowVersion.objects.filter(
+                status=WorkflowVersion.Status.PUBLISHED,
+                is_active=True,
+                workflow__is_active=True,
+            )
+            .select_related("workflow")
+            .prefetch_related("nodes")
+        )
+        for version in versions:
+            for node in _manual_entry_nodes(version):
+                applies = (node.trigger_config or {}).get("applies_to") or {}
+                if applies.get("model") != model_key:
+                    continue
+                offers.append(
+                    (version.workflow.folder_id, applies.get("outcome") or None)
+                )
+        cache[key] = offers
+    return cache[key]
+
+
+def has_suggested_actions(obj, model_key, cache=None):
+    """Whether at least one published manual workflow would be offered for obj.
+
+    Same rules as suggested_actions(), with the workflow query cached across a
+    serializer page so a queue row costs no extra query."""
+    target = SUPERVISED_TARGETS.get(model_key)
+    if target is None:
+        return False
+    cache = {} if cache is None else cache
+    offers = _offered_action_keys(model_key, cache)
+    if not offers:
+        return False
+    fired = set(target["outcomes"](obj))
+    folder_key = ("ancestors", obj.folder_id)
+    if folder_key not in cache:
+        cache[folder_key] = {
+            f.id for f in obj.folder.get_parent_folders()
+        } | {obj.folder_id}
+    folder_ids = cache[folder_key]
+    return any(
+        folder_id in folder_ids and (not outcome or outcome in fired)
+        for folder_id, outcome in offers
+    )
+
+
 def suggested_actions(obj, model_key, folder_ids):
     """Published manual workflows offered for `obj`, newest first.
 

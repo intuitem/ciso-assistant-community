@@ -9088,6 +9088,13 @@ class QuickFormResponseReadSerializer(BaseModelSerializer):
     is_deletable = serializers.SerializerMethodField()
     awaiting_conversion = serializers.BooleanField(read_only=True)
     subject = serializers.SerializerMethodField()
+    has_suggested_actions = serializers.SerializerMethodField()
+
+    def get_has_suggested_actions(self, obj) -> bool:
+        from automation.workflows.supervised import has_suggested_actions
+
+        cache = self.context.setdefault("_suggested_action_cache", {})
+        return has_suggested_actions(obj, "quick_form_response", cache)
 
     def get_subject(self, obj):
         user = getattr(self.context.get("request"), "user", None)
