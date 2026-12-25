@@ -4,6 +4,7 @@ import importlib
 import io
 import logging
 import math
+import operator
 import os
 import structlog
 import re
@@ -284,15 +285,44 @@ def read_csv_file(file: io.BytesIO) -> pd.DataFrame:
 
 PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
 
-# Text a number format shows as is: in 0"%", the cell holds 75, not 0.75.
-FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|\\.')
+# Characters a number format shows, skips or repeats as is: in 0"%", the cell
+# holds 75, not 0.75.
+FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|[\\_*].')
+FORMAT_CONDITION: Final = re.compile(r"\[(<=|>=|<>|<|>|=)(-?\d+(?:\.\d+)?)\]")
+FORMAT_OPERATORS: Final = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "=": operator.eq,
+    "<>": operator.ne,
+}
+
+
+def _shown_as_percent(value: float, number_format: str) -> bool:
+    """Whether Excel shows a number as a percentage. A format can hold sections:
+    "positive;negative;zero", or with conditions such as "[<=1]0%;0"."""
+    sections = FORMAT_LITERAL.sub("", number_format).split(";")[:3]
+    positive = value > 0 or (value == 0 and len(sections) < 3)
+    for section, applies in zip(sections, (positive, value < 0)):
+        if condition := FORMAT_CONDITION.search(section):
+            compare, limit = condition.groups()
+            applies = FORMAT_OPERATORS[compare](value, float(limit))
+        if applies:
+            return "%" in section
+    return "%" in sections[-1]
 
 
 def percent_cells(
-    file: io.BytesIO, sheet_name: int | str, column: int
+    file: io.BytesIO,
+    sheet_name: int | str,
+    column: int,
+    *,
+    max_row: int | None = None,
 ) -> dict[int, float]:
     """Numbers of a column's percent-formatted cells, by row (both 0-based), as
-    percentages: Excel stores 75% as 0.75, and pandas drops the format."""
+    percentages: Excel stores 75% as 0.75, and pandas drops the format.
+    *max_row* is the number of rows to read, all of them by default."""
     file.seek(0)
     workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
     try:
@@ -302,14 +332,16 @@ def percent_cells(
             else workbook[sheet_name]
         )
         sheet.reset_dimensions()  # the declared size can be wrong
-        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1)
+        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1, max_row=max_row)
+        # Rounding only drops float noise: a formula giving 30% can hold
+        # 0.30000000000000004. 75.5% stays 75.5, for the serializer to reject.
         return {
             row: round(cell.value * 100, 6)
             for row, cells in enumerate(rows)
             for cell in cells
             if cell.data_type == "n"
             and cell.value is not None
-            and "%" in FORMAT_LITERAL.sub("", cell.number_format)
+            and _shown_as_percent(cell.value, cell.number_format)
         }
     finally:
         workbook.close()
