@@ -9118,5 +9118,83 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} tartományból {count} egyezik",
-	"domainDetailIncludeSubdomains": "Altartományokkal együtt"
+	"domainDetailIncludeSubdomains": "Altartományokkal együtt",
+	"trackAcrossDomains": "Nyomon követés tartományonként",
+	"collectionDeployed": "Használatban",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "/ {count} tartomány",
+				"countPlural=other": "/ {count} tartomány"
+			}
+		}
+	],
+	"collectionOnTime": "időben",
+	"collectionRecordedLate": "késve rögzítve",
+	"collectionLate": "késedelmes",
+	"collectionLatePill": "{count} késedelmes",
+	"collectionToCheck": "Ellenőrizendő kiugrások",
+	"collectionOnTimeRate": "Időben, az utolsó {count} időszakban",
+	"collectionDue": "határidő: {date}",
+	"collectionDueShort": "esedékes",
+	"collectionInProgress": "folyamatban",
+	"collectionNotDeployed": "Nincs használatban",
+	"collectionNoOwner": "Nincs felelős",
+	"collectionRecordedOn": "rögzítve: {date}",
+	"collectionNothingRecorded": "{period}: nincs rögzített érték",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Határidő: {date}, {count} nap késés",
+				"countPlural=other": "Határidő: {date}, {count} nap késés"
+			}
+		}
+	],
+	"collectionDueOn": "Határidő: {date}",
+	"collectionRecordedLateOn": "Késve rögzítve (határidő: {due})",
+	"collectionRecordedInTime": "Időben rögzítve (határidő: {due})",
+	"collectionVsPrevious": "(előző: {period})",
+	"collectionOpenValue": "Érték megnyitása",
+	"collectionOpenMetricIn": "Metrika megnyitása · {domain}",
+	"collectionLegendLate": "Késedelmes: a határidő lejárt, nincs rögzített érték",
+	"collectionLegendRecordedLate": "A határidő után rögzítve",
+	"collectionLegendJump": "A metrika szokásos sávján kívül",
+	"collectionLegendNotExpected": "Nincs elvárt érték",
+	"collectionRecordedRow": "Időben rögzítve",
+	"collectionPeriodsChip": "{count} időszak",
+	"collectionEmpty": "Még egyik tartomány sem használja ezt a metrikadefiníciót.",
+	"collectionSelectHint": "Válasszon ki egy cellát az érték, a rögzítés időpontja és a hozzá fűzött észrevétel megtekintéséhez.",
+	"collectionComputed": "Számított",
+	"collectionOtherFrequency": "Gyűjtés: {frequency}",
+	"collectionNotCollected": "Nincs gyűjtés",
+	"collectionRecorded": "Rögzítve",
+	"collectionValueHidden": "Nincs hozzáférése a rögzített értékhez.",
+	"collectionStillOpen": "{period} még tart. Az érték határideje: {date}",
+	"collectionWaiting": "{period} véget ért. Az érték határideje: {date}",
+	"collectionSelectedValue": "Kiválasztott érték",
+	"collectionStandingLate": "{period}: késedelmes",
+	"collectionStandingRecordedLate": "{period}: késve rögzítve",
+	"collectionStandingRecorded": "{period}: rögzítve",
+	"collectionStandingDue": "{period} (határidő: {date})",
+	"collectionSummaryOnTime": "{count}/{total} időben",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} metrika",
+				"countPlural=other": "{count} metrika"
+			}
+		}
+	],
+	"late": "Késedelmes",
+	"due": "Esedékes",
+	"recorded": "Rögzítve",
+	"recordedLate": "Késve rögzítve",
+	"outsideUsualRange": "Az érték kívül esik a metrika szokásos sávján ({low}–{high}).",
+	"outsideUsualRangeCheck": "Az érték kívül esik a metrika szokásos sávján ({low}–{high}). Ellenőrizze az értéket, vagy írja meg az okát az észrevételben."
 }
