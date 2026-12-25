@@ -829,32 +829,46 @@ def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
     against whichever one came back first.
     """
     if is_uuid(name):
-        return name
-    res = requests.get(
-        f"{API_URL}/evidences/",
-        headers=headers,
-        params={"name": name},
-        verify=VERIFY_CERTIFICATE,
-        timeout=(10, 60),
-    )
+        # The upload route only matches the canonical hyphenated form, and
+        # uuid.UUID also accepts a 32-character or URN spelling.
+        return str(uuid.UUID(name))
+    try:
+        res = requests.get(
+            f"{API_URL}/evidences/",
+            headers=headers,
+            params={"name": name},
+            verify=VERIFY_CERTIFICATE,
+            timeout=(10, 60),
+        )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error looking up evidence '{name}': {e}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     if res.status_code != 200:
         rprint(
             f"[bold red]Error looking up evidence '{name}': {res.status_code} {res.reason}[/bold red]",
             file=sys.stderr,
         )
+        rprint(res.text, file=sys.stderr)
         sys.exit(1)
-    results = res.json().get("results") or []
+    data = res.json()
+    results = data.get("results") or []
     if not results:
         rprint(
             f"[bold red]No evidence found with name '{name}'[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
-    if len(results) > 1:
+    # The page size is a server setting, so one page does not prove the name is
+    # unique: count is the number of matches the API found in total.
+    total = data.get("count") or len(results)
+    if total > 1:
         matches = ", ".join(str(item["id"]) for item in results)
         rprint(
-            f"[bold red]{len(results)} evidences are named '{name}': {matches}. "
-            "Pass the UUID of the one you mean with --name.[/bold red]",
+            f"[bold red]{total} evidences are named '{name}' (ids on the first page: "
+            f"{matches}). Pass the UUID of the one you mean with --name.[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -893,14 +907,29 @@ def upload_attachment(file, name):
         "Authorization": f"Token {TOKEN}",
         "Content-Disposition": f'attachment;filename="{filename}"',
     }
-    with open(file_path, "rb") as f:
-        res = requests.post(
-            url,
-            headers=headers,
-            data=f,
-            verify=VERIFY_CERTIFICATE,
-            timeout=(10, 300),
+    try:
+        with open(file_path, "rb") as f:
+            res = requests.post(
+                url,
+                headers=headers,
+                data=f,
+                verify=VERIFY_CERTIFICATE,
+                timeout=(10, 300),
+            )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error uploading {filename}: {e}[/bold red]",
+            file=sys.stderr,
         )
+        if isinstance(e, requests.exceptions.ConnectionError):
+            rprint("The upload did not reach the server.", file=sys.stderr)
+        else:
+            rprint(
+                "The server may have stored the attachment before the error; "
+                "check the evidence before retrying.",
+                file=sys.stderr,
+            )
+        sys.exit(1)
     if res.status_code != 200:
         rprint(
             f"[bold red]Error uploading {filename}: {res.status_code} {res.reason}[/bold red]",
