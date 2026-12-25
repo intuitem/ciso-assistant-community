@@ -456,3 +456,62 @@ def test_upload_attachment_canonicalises_an_unhyphenated_evidence_uuid():
         mock_post.call_args.args[0]
         == "https://example.test/api/evidences/8d1b7f0c-3a4e-4d2b-9c1e-5f6a7b8c9d0e/upload/"
     )
+
+
+def test_upload_attachment_escapes_markup_in_the_evidence_name():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    name = "Policy [/x]"
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response(
+                    {"count": 1, "results": [{"id": "ev-1", "name": name}]}
+                ),
+            ),
+            patch("clica.requests.post", return_value=response({})),
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", file_path, "--name", name]
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 0
+    assert "attached to evidence" in result.output
+    assert "[/x]" in result.output
+
+
+def test_upload_attachment_says_nothing_was_sent_when_the_connection_fails():
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as handle:
+        handle.write(b"evidence bytes")
+        file_path = handle.name
+    try:
+        with (
+            patch("clica.API_URL", "https://example.test/api"),
+            patch("clica.TOKEN", "test-token"),
+            patch("clica.VERIFY_CERTIFICATE", True),
+            patch(
+                "clica.requests.get",
+                return_value=response(
+                    {"count": 1, "results": [{"id": "ev-1", "name": "Policy"}]}
+                ),
+            ),
+            patch(
+                "clica.requests.post",
+                side_effect=requests.exceptions.ConnectTimeout("connect timed out"),
+            ),
+        ):
+            result = CliRunner().invoke(
+                upload_attachment, ["--file", file_path, "--name", "Policy"]
+            )
+    finally:
+        os.unlink(file_path)
+
+    assert result.exit_code == 1
+    assert "The upload did not reach the server." in result.output

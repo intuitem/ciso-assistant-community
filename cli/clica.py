@@ -13,6 +13,7 @@ import os
 from dotenv import load_dotenv
 import json
 from rich import print as rprint
+from rich.markup import escape
 from typing import Optional, Dict
 import uuid
 
@@ -842,22 +843,22 @@ def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
         )
     except requests.exceptions.RequestException as e:
         rprint(
-            f"[bold red]Error looking up evidence '{name}': {e}[/bold red]",
+            f"[bold red]Error looking up evidence '{escape(name)}': {escape(str(e))}[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
     if res.status_code != 200:
         rprint(
-            f"[bold red]Error looking up evidence '{name}': {res.status_code} {res.reason}[/bold red]",
+            f"[bold red]Error looking up evidence '{escape(name)}': {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(escape(res.text), file=sys.stderr)
         sys.exit(1)
     data = res.json()
     results = data.get("results") or []
     if not results:
         rprint(
-            f"[bold red]No evidence found with name '{name}'[/bold red]",
+            f"[bold red]No evidence found with name '{escape(name)}'[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -867,8 +868,9 @@ def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
     if total > 1:
         matches = ", ".join(str(item["id"]) for item in results)
         rprint(
-            f"[bold red]{total} evidences are named '{name}' (ids on the first page: "
-            f"{matches}). Pass the UUID of the one you mean with --name.[/bold red]",
+            f"[bold red]{total} evidences are named '{escape(name)}' (ids on the first "
+            f"page: {escape(matches)}). Pass the UUID of the one you mean with "
+            "--name.[/bold red]",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -918,12 +920,14 @@ def upload_attachment(file, name):
             )
     except requests.exceptions.RequestException as e:
         rprint(
-            f"[bold red]Error uploading {filename}: {e}[/bold red]",
+            f"[bold red]Error uploading {escape(filename)}: {escape(str(e))}[/bold red]",
             file=sys.stderr,
         )
-        if isinstance(e, requests.exceptions.ConnectionError):
+        if isinstance(e, requests.exceptions.ConnectTimeout):
+            # The connection was never established, so no bytes reached the server.
             rprint("The upload did not reach the server.", file=sys.stderr)
         else:
+            # A reset or a read timeout can come after the server read the body.
             rprint(
                 "The server may have stored the attachment before the error; "
                 "check the evidence before retrying.",
@@ -932,13 +936,13 @@ def upload_attachment(file, name):
         sys.exit(1)
     if res.status_code != 200:
         rprint(
-            f"[bold red]Error uploading {filename}: {res.status_code} {res.reason}[/bold red]",
+            f"[bold red]Error uploading {escape(filename)}: {res.status_code} {escape(str(res.reason))}[/bold red]",
             file=sys.stderr,
         )
-        rprint(res.text, file=sys.stderr)
+        rprint(escape(res.text), file=sys.stderr)
         sys.exit(1)
 
-    rprint(f"[green]✓ {filename} attached to evidence '{name}'[/green]")
+    rprint(f"[green]✓ {escape(filename)} attached to evidence '{escape(name)}'[/green]")
 
 
 @cli.command(name="backup-full")
