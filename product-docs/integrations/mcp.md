@@ -29,7 +29,7 @@ Copilot Studio connections keep working as configured.
 
 MCP (Model Context Protocol) allows AI assistants like Claude to interact with external tools and services. Think of it as giving your AI a set of capabilities to read and write data in CISO Assistant.
 
-The CISO Assistant MCP server provides **152 tools** covering:
+The CISO Assistant MCP server provides **161 tools** covering:
 
 - Risk management (assessments, scenarios, matrices)
 - Compliance audits (frameworks, requirements)
@@ -763,6 +763,10 @@ Once connected, try these example prompts:
 - "List our processing activities"
 - "What personal data categories do we hold?"
 - "Show the open data subject right requests"
+- "Record a payroll processing in the HR domain, with its purposes, personal data and data subjects"
+- "Set the retention of the bank details in the payroll processing to 5 years"
+
+The assistant can create and update processings, purposes, personal data and data subjects. A new processing is a draft, for you to review. A purpose needs a legal basis: the assistant has to give one, so check it. Personal data categories and processing natures come from your [terminology](../concepts/terminology.md); the assistant cannot add new ones. Recipients, contractors, transfers and the DPIA requirement are read-only here: fill them in the app.
 
 **Incidents:**
 
