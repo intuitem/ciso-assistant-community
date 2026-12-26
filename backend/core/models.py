@@ -7603,6 +7603,8 @@ class Commitment(AbstractBaseModel, FolderMixin):
 
     # A cycle is over once it reaches one of these: reopening starts a new row.
     CLOSING_STATES = (State.COMMITTED, State.DECLINED, State.FULFILLED)
+    # Stored as a note, but a message key: the front end and the reports translate it.
+    REOPENED_ON_IMPORT = "reopenedOnImport"
 
     content_type = models.ForeignKey(
         "contenttypes.ContentType", on_delete=models.CASCADE
@@ -13798,6 +13800,23 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ]
         verbose_name = _("Risk acceptance")
         verbose_name_plural = _("Risk acceptances")
+
+    @staticmethod
+    def approver_can_decide(approver, folder, scenarios) -> bool:
+        """Whether `approver` holds approve_riskacceptance on `folder` and on the
+        folders of the risk assessments behind `scenarios`."""
+        from django.contrib.auth.models import Permission
+        from iam.models import RoleAssignment
+
+        folders = {folder} | set(
+            Folder.objects.filter(
+                id__in=RiskScenario.objects.filter(
+                    id__in=[s.id for s in scenarios]
+                ).values("risk_assessment__folder")
+            )
+        )
+        perm = Permission.objects.get(codename="approve_riskacceptance")
+        return all(RoleAssignment.is_access_allowed(approver, perm, f) for f in folders)
 
     def __str__(self):
         if self.name:

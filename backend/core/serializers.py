@@ -752,17 +752,7 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
         scenarios = data.get("risk_scenarios")
         if scenarios is None:
             scenarios = self.instance.risk_scenarios.all() if self.instance else []
-        folders = {folder} | set(
-            Folder.objects.filter(
-                id__in=RiskScenario.objects.filter(
-                    id__in=[s.id for s in scenarios]
-                ).values("risk_assessment__folder")
-            )
-        )
-        perm = Permission.objects.get(codename="approve_riskacceptance")
-        if any(
-            not RoleAssignment.is_access_allowed(approver, perm, f) for f in folders
-        ):
+        if not RiskAcceptance.approver_can_decide(approver, folder, scenarios):
             raise serializers.ValidationError(
                 {
                     "approver": "The approver is not allowed to approve risk acceptances in this domain."
@@ -6660,6 +6650,28 @@ class RequirementAssignmentEventSerializer(BaseModelSerializer):
     class Meta:
         model = RequirementAssignmentEvent
         fields = ["id", "event_type", "event_actor", "event_notes", "created_at"]
+
+
+class RequirementAssignmentImportExportSerializer(BaseModelSerializer):
+    """Who answers which rows, and where the round stands: without it, a respondent
+    sees every row and can edit a submitted one. `actor` is added by the export."""
+
+    folder = HashSlugRelatedField(slug_field="pk", read_only=True)
+    compliance_assessment = HashSlugRelatedField(slug_field="pk", read_only=True)
+    requirement_assessments = HashSlugRelatedField(
+        slug_field="pk", read_only=True, many=True
+    )
+
+    class Meta:
+        model = RequirementAssignment
+        fields = [
+            "folder",
+            "compliance_assessment",
+            "requirement_assessments",
+            "status",
+            "created_at",
+            "updated_at",
+        ]
 
 
 class AnswerImportExportSerializer(BaseModelSerializer):

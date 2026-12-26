@@ -1,3 +1,4 @@
+from hashlib import sha256
 from typing import List, Type, Set, Dict, Optional, Iterable
 
 import django.apps
@@ -7,10 +8,11 @@ from django.db.models import Model, Q
 from django.db.models.deletion import Collector
 from collections import defaultdict
 
-from iam.models import Folder
+from iam.models import Folder, User
 from rest_framework.exceptions import ValidationError
 
 from core.models import (
+    Actor,
     Answer,
     QuickForm,
     QuickFormResponse,
@@ -30,6 +32,7 @@ from core.models import (
     RiskScenario,
     ComplianceAssessment,
     RequirementAssessment,
+    RequirementAssignment,
     SecurityException,
     TaskNode,
     TaskTemplate,
@@ -79,6 +82,7 @@ from core.serializers import (
     RiskScenarioImportExportSerializer,
     ComplianceAssessmentImportExportSerializer,
     RequirementAssessmentImportExportSerializer,
+    RequirementAssignmentImportExportSerializer,
     SecurityExceptionImportExportSerializer,
     TaskNodeImportExportSerializer,
     TaskTemplateImportExportSerializer,
@@ -204,6 +208,7 @@ def import_export_serializer_class(model: Model) -> serializers.Serializer:
         RiskScenario: RiskScenarioImportExportSerializer,
         ComplianceAssessment: ComplianceAssessmentImportExportSerializer,
         RequirementAssessment: RequirementAssessmentImportExportSerializer,
+        RequirementAssignment: RequirementAssignmentImportExportSerializer,
         SecurityException: SecurityExceptionImportExportSerializer,
         TaskNode: TaskNodeImportExportSerializer,
         TaskTemplate: TaskTemplateImportExportSerializer,
@@ -230,6 +235,38 @@ def import_export_serializer_class(model: Model) -> serializers.Serializer:
     }
 
     return model_serializer_map.get(model, None)
+
+
+def actor_fields(model: Type[models.Model]) -> list[models.Field]:
+    """FK / M2M fields of `model` pointing at an Actor or a User.
+
+    Neither travels in a domain export (no accounts are created on import), so these
+    are exported as natural keys (`actor_ref`) and matched on import instead.
+    """
+    return [
+        field
+        for field in model._meta.get_fields()
+        if field.is_relation
+        and not field.auto_created
+        and field.related_model in (Actor, User)
+    ]
+
+
+def actor_ref(target: Actor | User) -> dict:
+    """Natural key of an actor: an email, a team name, or the entity's dump id."""
+    if isinstance(target, User):
+        return {"user": target.email}
+    if target.user_id:
+        return {"user": target.user.email}
+    if target.team_id:
+        return {"team": target.team.name}
+    entity = target.entity
+    return {
+        "entity": sha256(str(entity.id).encode()).hexdigest()[:12],
+        "name": entity.name,
+        # The main entity never travels; the target instance has its own.
+        "builtin": entity.builtin,
+    }
 
 
 def get_model_dependencies(
@@ -502,6 +539,9 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
     requirement_assessments = RequirementAssessment.objects.filter(
         compliance_assessment__in=compliance_assessments
     ).distinct()
+    requirement_assignments = RequirementAssignment.objects.filter(
+        compliance_assessment__in=compliance_assessments
+    ).distinct()
     quick_form_responses = QuickFormResponse.objects.filter(
         folder__in=folders
     ).distinct()
@@ -733,6 +773,7 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         "perimeter": exported_perimeters,
         "complianceassessment": compliance_assessments,
         "requirementassessment": requirement_assessments,
+        "requirementassignment": requirement_assignments,
         "quickformresponse": quick_form_responses,
         "answer": answers,
         "ebiosrmstudy": ebios_rm_studies,

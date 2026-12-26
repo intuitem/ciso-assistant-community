@@ -17,23 +17,31 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from uuid import UUID
 
+from collections import defaultdict
+
 import structlog
 from django.apps import apps
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from django.core.files.storage import default_storage
 from django.db import models, transaction
 from django.db.models import Q, QuerySet
+from django.db.models.signals import m2m_changed, pre_save
 from django.forms import ValidationError
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.encoding import smart_str
 from django.utils.text import slugify
 from rest_framework.exceptions import PermissionDenied
 
 from core.models import (
+    Actor,
     Answer,
     AppliedControl,
     Asset,
     AssetClass,
+    Commitment,
+    CommitmentMixin,
     ComplianceAssessment,
     Evidence,
     EvidenceRevision,
@@ -49,6 +57,7 @@ from core.models import (
     ReferenceControl,
     RequirementAssessment,
     RequirementNode,
+    RiskAcceptance,
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
@@ -56,6 +65,7 @@ from core.models import (
     StoredLibrary,
     TaskNode,
     TaskTemplate,
+    Team,
     Terminology,
     Threat,
     Vulnerability,
@@ -75,13 +85,15 @@ from tprm.models import (
     Contract,
     Entity,
     EntityAssessment,
+    Representative,
     Solution,
     Tier,
 )
 from tprm.tiers import set_entity_tier, set_solution_tier
 
-from .serializers import ExportSerializer
+from .serializers import CommitmentImportSerializer, ExportSerializer
 from .utils import (
+    actor_fields,
     build_dependency_graph,
     get_domain_export_objects,
     get_self_referencing_field,
@@ -113,8 +125,12 @@ def export_domain(
     )
 
     objects = get_domain_export_objects(instance)
+    # Commitments travel inside their target's row, so their right is checked apart.
+    needed = [*objects.keys()]
+    if any(issubclass(qs.model, CommitmentMixin) for qs in objects.values()):
+        needed.append("commitment")
 
-    for model in objects.keys():
+    for model in needed:
         if not RoleAssignment.is_access_allowed(
             user=user,
             perm=Permission.objects.get(codename=f"view_{model}"),
@@ -166,7 +182,7 @@ def export_domain(
         dumpfile_name = (
             f"ciso-assistant-{slugify(instance.name)}-domain-{timezone.now()}"
         )
-        dump_data = ExportSerializer.dump_data(scope=[*objects.values()])
+        dump_data = ExportSerializer.dump_data(scope=[*objects.values()], user=user)
 
         logger.debug(
             "Adding JSON dump to zip",
@@ -238,7 +254,9 @@ def process_uploaded_file(dump_file: str | Path) -> Any:
                     exc_info=e,
                 )
                 raise ValidationError({"error": "invalidSchemaVersionFormat"})
-        compare_schema_versions(schema_version, import_version)
+        # v2 dumps only lack what v3 added (actors, commitments, assignments), which
+        # the import treats as absent; an older instance still refuses a v3 dump.
+        compare_schema_versions(schema_version, import_version, oldest_schema_ver=2)
 
         # Collect every file living under `attachments/` (including the
         # evidence-revisions/ subdir used by the current exporter).
@@ -596,9 +614,21 @@ def import_objects(
             resolve_self_referencing_fks(objects, link_dump_database_ids)
             resolve_self_referencing_m2m(objects, link_dump_database_ids)
             restore_entity_assessment_enclaves(objects, link_dump_database_ids)
+            actors = ActorResolver(link_dump_database_ids)
+            restore_actor_links(objects, link_dump_database_ids, actors)
+            restore_commitments(objects, link_dump_database_ids, actors)
+            grant_imported_respondent_access(objects, link_dump_database_ids, actors)
 
         return {
             "message": "Import successful",
+            # Accounts are never created on import: these assignments were dropped.
+            "unresolved_actors": sorted(actors.unresolved),
+            # Left out at export, by whoever could not see them (ExportSerializer).
+            "hidden_actors": hidden_actors
+            if isinstance(
+                hidden_actors := parsed_data.get("meta", {}).get("hidden_actors"), int
+            )
+            else 0,
             "created_referentials": {
                 "asset_classes": sorted(
                     node.full_path
@@ -679,6 +709,11 @@ def validate_batch(
                         "errors": serializer.errors,
                     }
                 )
+            if "commitments" in fields:
+                if errors := validate_commitments(model, obj["fields"]):
+                    validation_errors.append(
+                        {"model": model_name, "id": obj_id, "errors": errors}
+                    )
 
         except Exception as e:
             logger.error(
@@ -692,6 +727,28 @@ def validate_batch(
                     "errors": [str(e)],
                 }
             )
+
+
+def validate_commitments(model: type[models.Model], fields: dict) -> dict:
+    """Check an object's exported commitment cycles, and swap in the cleaned values
+    restore_commitments will store ("false" would otherwise read as true)."""
+    entries = fields["commitments"]
+    if entries is None:
+        return {}
+    if not issubclass(model, CommitmentMixin):
+        return {"commitments": "This object takes no commitment."}
+    if not isinstance(entries, list):
+        return {"commitments": "Expected a list."}
+    checks = [CommitmentImportSerializer(data=entry) for entry in entries]
+    errors = {i: c.errors for i, c in enumerate(checks) if not c.is_valid()}
+    if errors:
+        return {"commitments": errors}
+    cleaned = [c.validated_data for c in checks]
+    # Also a database constraint, but caught there it fails the whole import blindly.
+    if sum(bool(entry.get("is_current")) for entry in cleaned) > 1:
+        return {"commitments": "More than one current cycle."}
+    fields["commitments"] = cleaned
+    return {}
 
 
 def create_model_objects(
@@ -801,10 +858,14 @@ def create_batch(
         try:
             objects_creation_data = []
             folder_cache: dict[Any, Folder | None] = {}
+            # Restored once every row exists: restore_actor_links / restore_commitments.
+            deferred_keys = [f.name for f in actor_fields(model)] + ["commitments"]
 
             for obj in batch:
                 obj_id = obj.get("id")
                 fields = obj.get("fields", {}).copy()
+                for key in deferred_keys:
+                    fields.pop(key, None)
 
                 if fields.get("library") or model == LoadedLibrary:
                     logger.info(f"Skipping creation of library object {obj_id}")
@@ -1012,11 +1073,6 @@ def process_model_relationships(
                 urn=ref_control_id
             ).first()
 
-        case "evidence":
-            many_to_many_map_ids["owner_ids"] = get_mapped_ids(
-                _fields.pop("owner", []), link_dump_database_ids
-            )
-
         case "evidencerevision":
             _fields.pop("size", None)
             _fields.pop("attachment_hash", None)
@@ -1042,6 +1098,14 @@ def process_model_relationships(
                         _fields.pop("evidences", []), link_dump_database_ids
                     ),
                 }
+            )
+
+        case "requirementassignment":
+            _fields["compliance_assessment"] = ComplianceAssessment.objects.get(
+                id=link_dump_database_ids.get(_fields["compliance_assessment"])
+            )
+            many_to_many_map_ids["requirement_assessment_ids"] = get_mapped_ids(
+                _fields.pop("requirement_assessments", []), link_dump_database_ids
             )
 
         case "quickformresponse":
@@ -1503,6 +1567,12 @@ def set_many_to_many_relations(
             if evidence_ids := many_to_many_map_ids.get("evidence_ids"):
                 obj.evidences.set(Evidence.objects.filter(id__in=evidence_ids))
 
+        case "requirementassignment":
+            if ra_ids := many_to_many_map_ids.get("requirement_assessment_ids"):
+                obj.requirement_assessments.set(
+                    RequirementAssessment.objects.filter(id__in=ra_ids)
+                )
+
         case "vulnerability":
             for key, mcls, attr in (
                 ("applied_controls_ids", AppliedControl, "applied_controls"),
@@ -1886,6 +1956,359 @@ def restore_entity_assessment_enclaves(
         Answer.objects.filter(
             requirement_assessment__compliance_assessment=audit
         ).update(folder=enclave)
+
+
+class ActorResolver:
+    """Matches exported actor refs (see serdes.utils.actor_ref) to what exists here.
+
+    Users by email, teams of the root folder by name when it is unique there,
+    entities through the import's own id map. Nothing is created: what finds no match is dropped and named in
+    `unresolved`.
+    """
+
+    def __init__(self, link_dump_database_ids: dict[str, Any]):
+        self.link_dump_database_ids = link_dump_database_ids
+        self.unresolved: set[str] = set()
+        self._cache: dict[tuple, Actor | User | None] = {}
+
+    def __call__(self, ref: dict | None, as_user: bool = False) -> Actor | User | None:
+        # Exports between #2550 and #3051 carried evidence owners as bare ids of
+        # actors that never travelled: skipped, as the import always did.
+        if not isinstance(ref, dict) or not ref:
+            return None
+        key = (as_user, *sorted(ref.items()))
+        if key not in self._cache:
+            self._cache[key] = self._resolve(ref, as_user)
+            if self._cache[key] is None:
+                self.unresolved.add(
+                    ref.get("user") or ref.get("team") or ref.get("name", ref["entity"])
+                )
+        return self._cache[key]
+
+    def many(self, refs: list | None, as_user: bool = False) -> set[Actor | User]:
+        """What a list of refs resolves to, once each: two refs may meet one actor."""
+        return {target for ref in refs or [] if (target := self(ref, as_user))}
+
+    def _resolve(self, ref: dict, as_user: bool) -> Actor | User | None:
+        if "user" in ref:
+            user = match_user(ref["user"])
+            if as_user or user is None:
+                return user
+            return Actor.objects.filter(user=user).first()
+        if as_user:
+            return None
+        if "team" in ref:
+            # Teams elsewhere belong to some other domain, maybe another client's.
+            teams = list(
+                Team.objects.filter(name=ref["team"], folder=Folder.get_root_folder())[
+                    :2
+                ]
+            )
+            if len(teams) != 1:
+                return None
+            return Actor.objects.filter(team=teams[0]).first()
+        # The main entity first: an entity assessment of it exports it, and the
+        # import turns it into a plain copy that must not take its place.
+        if ref.get("builtin"):
+            entity_id = (
+                Entity.objects.filter(builtin=True).values_list("id", flat=True).first()
+            )
+        else:
+            entity_id = self.link_dump_database_ids.get(ref["entity"])
+        return Actor.objects.filter(entity_id=entity_id).first() if entity_id else None
+
+
+def match_user(email: str) -> User | None:
+    """The exact email, else the one account differing only in case.
+
+    Uniqueness is case-sensitive in the database: two accounts may differ in case
+    alone, and picking either would hand one the other's assignments.
+    """
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        matches = list(User.objects.filter(email__iexact=email)[:2])
+        user = matches[0] if len(matches) == 1 else None
+    return user
+
+
+def restore_actor_links(
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
+) -> None:
+    """Post-pass: set owners, authors, assignees... once every row exists.
+
+    Entity actors may be created after the objects naming them. Written straight
+    to the tables, a few queries per field rather than per row: that keeps save()
+    side effects and assignment notifications (sent by the API serializers) out of
+    the import. The audit trail is written apart (log_m2m_additions).
+    """
+    for model, rows in imported_rows(objects, link_dump_database_ids).items():
+        for field in actor_fields(model):
+            as_user = field.related_model is not Actor
+            if field.many_to_many:
+                through = field.remote_field.through
+                source = f"{field.m2m_field_name()}_id"
+                target = f"{field.m2m_reverse_field_name()}_id"
+                added = {
+                    db_id: targets
+                    for db_id, fields in rows
+                    if (targets := actors.many(fields.get(field.name), as_user))
+                }
+                through.objects.bulk_create(
+                    [
+                        through(**{source: db_id, target: actor.pk})
+                        for db_id, targets in added.items()
+                        for actor in targets
+                    ],
+                    batch_size=BATCH_SIZE,
+                )
+                # bulk_create sends no m2m_changed: auditlog, its listener on the
+                # fields it tracks, would miss who the import assigned.
+                if added and m2m_changed.has_listeners(through):
+                    log_m2m_additions(model, field.name, added)
+                continue
+            by_target: dict[Any, list] = defaultdict(list)
+            for db_id, fields in rows:
+                value = fields.get(field.name)
+                if not value or not (actor := actors(value, as_user)):
+                    continue
+                if model is RiskAcceptance and not approver_can_decide(db_id, actor):
+                    # The API refuses such an approver: drop it the same way.
+                    actors.unresolved.add(actor.email)
+                    continue
+                by_target[actor.pk].append(db_id)
+            for pk, ids in by_target.items():
+                model.objects.filter(id__in=ids).update(**{field.attname: pk})
+
+
+def log_m2m_additions(
+    model: type[models.Model], field_name: str, added: dict[Any, set]
+) -> None:
+    """The entries auditlog writes on m2m_changed (LogEntryManager.log_m2m_changes),
+    in one insert. pre_save goes out by hand: auditlog's set_actor hooks it to stamp
+    the user behind the request, here whoever imports."""
+    from auditlog import get_logentry_model
+    from auditlog.cid import get_cid
+
+    log_entry = get_logentry_model()
+    content_type = ContentType.objects.get_for_model(model)
+    cid = get_cid()
+    entries = []
+    for instance in model.objects.filter(id__in=added):
+        get_additional_data = getattr(instance, "get_additional_data", None)
+        entry = log_entry(
+            content_type=content_type,
+            object_pk=str(instance.pk),
+            object_repr=smart_str(instance),
+            action=log_entry.Action.UPDATE,
+            changes={
+                field_name: {
+                    "type": "m2m",
+                    "operation": "add",
+                    "objects": sorted(smart_str(a) for a in added[instance.pk]),
+                }
+            },
+            additional_data=get_additional_data()
+            if callable(get_additional_data)
+            else None,
+            cid=cid,
+        )
+        pre_save.send(
+            sender=log_entry,
+            instance=entry,
+            raw=False,
+            using=log_entry.objects.db,
+            update_fields=None,
+        )
+        entries.append(entry)
+    log_entry.objects.bulk_create(entries, batch_size=BATCH_SIZE)
+
+
+def imported_rows(
+    objects: List[dict], link_dump_database_ids: dict[str, Any]
+) -> dict[type[models.Model], list[tuple[Any, dict]]]:
+    """(database id, dumped fields) of every created object, by model."""
+    models_map = get_models_map(objects)
+    rows = defaultdict(list)
+    for obj in objects:
+        if db_id := link_dump_database_ids.get(obj["id"]):
+            rows[models_map[obj["model"]]].append((db_id, obj.get("fields", {})))
+    return rows
+
+
+def approver_can_decide(acceptance_id, approver: User) -> bool:
+    acceptance = RiskAcceptance.objects.get(id=acceptance_id)
+    return RiskAcceptance.approver_can_decide(
+        approver, acceptance.folder, acceptance.risk_scenarios.all()
+    )
+
+
+def restore_commitments(
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
+) -> None:
+    """Post-pass: recreate every commitment cycle of the imported objects."""
+    rows: list[Commitment] = []
+    timestamps: list[dict[str, str]] = []
+    for model, targets in imported_rows(objects, link_dump_database_ids).items():
+        targets = [(i, f) for i, f in targets if f.get("commitments")]
+        if not targets:
+            continue
+        content_type = ContentType.objects.get_for_model(model)
+        ids = [db_id for db_id, _ in targets]
+        # bulk_create skips Commitment.save, which copies the target's folder.
+        folders = dict(model.objects.filter(id__in=ids).values_list("id", "folder_id"))
+        actor_field = model.COMMITMENT_ACTOR_FIELD
+        accountable = set(
+            model.objects.filter(
+                id__in=ids, **{f"{actor_field}__isnull": False}
+            ).values_list("id", flat=True)
+        )
+        for db_id, fields in targets:
+            rows_and_stamps = commitment_rows(
+                fields,
+                content_type,
+                db_id,
+                folders.get(db_id),
+                actors,
+                # Accountable in the source but none found here: with nobody left on
+                # the owner side, anyone could close the promise
+                # (core.commitment.side_allows).
+                accountable_lost=bool(fields.get(actor_field))
+                and db_id not in accountable,
+            )
+            for row, stamps in rows_and_stamps:
+                rows.append(row)
+                timestamps.append(stamps)
+    created = Commitment.objects.bulk_create(rows, batch_size=BATCH_SIZE)
+    stamped = []
+    for row, stamps in zip(created, timestamps):
+        # auto_now(_add) overwrote both: the cycles are ordered by created_at and
+        # the history reads updated_at as a closed cycle's closing time.
+        if stamps:
+            for key, value in stamps.items():
+                setattr(row, key, value)
+            stamped.append(row)
+    # bulk_update, unlike save(), leaves auto_now alone.
+    Commitment.objects.bulk_update(
+        stamped, ["created_at", "updated_at"], batch_size=BATCH_SIZE
+    )
+
+
+def commitment_rows(
+    fields: dict,
+    content_type: ContentType,
+    db_id,
+    folder_id,
+    actors: ActorResolver,
+    accountable_lost: bool,
+) -> list[tuple[Commitment, dict]]:
+    """The unsaved cycles of one target, each with the timestamps to put back."""
+    entries = fields["commitments"]
+    if accountable_lost:
+        entries = reopen_orphaned_promise(entries)
+    result = []
+    for entry in entries:
+        row = Commitment(
+            content_type=content_type,
+            object_id=db_id,
+            folder_id=folder_id,
+            state=entry["state"],
+            committed_eta=entry.get("committed_eta"),
+            committed_by=actors(entry.get("committed_by")),
+            committed_at=entry.get("committed_at"),
+            notes=entry.get("notes"),
+            is_current=entry.get("is_current", False),
+        )
+        stamps = {
+            key: entry[key] for key in ("created_at", "updated_at") if entry.get(key)
+        }
+        result.append((row, stamps))
+    return result
+
+
+def reopen_orphaned_promise(entries: list[dict]) -> list[dict]:
+    """Reopen a live promise whose accountable side did not survive the import.
+
+    Done as a renegotiation would (core.commitment.apply_transition): the promise
+    closes now, its date carries over to a new cycle in negotiation.
+    """
+    reopened = []
+    for entry in entries:
+        if entry.get("is_current") and entry["state"] == Commitment.State.COMMITTED:
+            # No updated_at: the cycle closes at import time, not at its last edit.
+            reopened.append({**entry, "is_current": False, "updated_at": None})
+            reopened.append(
+                {
+                    "state": Commitment.State.IN_NEGOTIATION,
+                    "committed_eta": entry.get("committed_eta"),
+                    "notes": Commitment.REOPENED_ON_IMPORT,
+                    "is_current": True,
+                }
+            )
+        else:
+            reopened.append(entry)
+    return reopened
+
+
+def grant_imported_respondent_access(
+    objects: List[dict],
+    link_dump_database_ids: dict[str, Any],
+    actors: ActorResolver,
+) -> None:
+    """Let restored representatives into their questionnaire and onto its rows.
+
+    restore_actor_links sets them with .set(), which skips the serializer that
+    grants this access. A respondent also sees no row they are not assigned
+    (core.utils.respondent_hidden_rows): assignments travel now, but not in older
+    dumps, nor when none of their actors was found here.
+    """
+    from core.utils import ensure_audit_assignment
+    from tprm.services import grant_respondent_access
+
+    ids = [
+        link_dump_database_ids[obj["id"]]
+        for obj in objects
+        if obj["model"] == "tprm.entityassessment"
+        and obj["id"] in link_dump_database_ids
+    ]
+    # An email can match an internal account here: the API never makes one a
+    # representative, and grant_respondent_access would only log it.
+    internal = EntityAssessment.representatives.through.objects.filter(
+        entityassessment_id__in=ids, user__is_third_party=False
+    )
+    actors.unresolved.update(internal.values_list("user__email", flat=True))
+    internal.delete()
+    # Nor an entity's contact: through Actor.get_all_for_user, the account would act
+    # for the vendor, a link the API refuses (errorUserAlreadyExistsAsInternal).
+    internal_contacts = Representative.objects.filter(
+        id__in=[
+            link_dump_database_ids[obj["id"]]
+            for obj in objects
+            if obj["model"] == "tprm.representative"
+            and obj["id"] in link_dump_database_ids
+        ],
+        user__is_third_party=False,
+    )
+    actors.unresolved.update(internal_contacts.values_list("user__email", flat=True))
+    internal_contacts.update(user=None)
+    # Only assessments with restored representatives: with none, both calls fall
+    # back to the entity's contacts, granting access nobody chose on import.
+    for entity_assessment in (
+        EntityAssessment.objects.filter(
+            id__in=ids,
+            compliance_assessment__isnull=False,
+            representatives__isnull=False,
+        )
+        .distinct()
+        .select_related("compliance_assessment__folder")
+    ):
+        grant_respondent_access(entity_assessment)
+        # Only fills a gap, as when the audit is mailed (core.views mailing): a
+        # restored assignment someone holds keeps its rows and its status.
+        ensure_audit_assignment(entity_assessment.compliance_assessment)
 
 
 def split_uuids_urns(ids: List[str]) -> Tuple[List[UUID], List[str]]:
