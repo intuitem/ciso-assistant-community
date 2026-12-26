@@ -260,8 +260,9 @@
 
 		if (Array.isArray(optionsDetailedUrlParameters)) {
 			for (const [param, value] of optionsDetailedUrlParameters) {
+				// URLSearchParams already encodes; pre-encoding would double-encode.
 				if (param && value) {
-					urlParams.append(encodeURIComponent(param), encodeURIComponent(value));
+					urlParams.append(param, value);
 				}
 			}
 		}
