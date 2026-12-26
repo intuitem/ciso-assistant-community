@@ -2,6 +2,7 @@ import uuid
 from datetime import date
 
 import pytest
+from django.contrib.auth.models import Permission
 from knox.models import AuthToken
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -15,7 +16,7 @@ from core.models import (
     RequirementNode,
     StoredLibrary,
 )
-from iam.models import Folder, User
+from iam.models import Folder, Role, RoleAssignment, User
 
 from test_utils import EndpointTestsQueries
 
@@ -561,7 +562,7 @@ class TestComplianceAssessmentMapFrom:
             {"source_audit_id": str(source_id)},
         )
 
-    def _load_mapping(self, source_fw, target_fw, mappings):
+    def _load_mapping(self, source_fw, target_fw, mappings, **library_fields):
         """mappings: list of (source_ref_id, target_ref_id, relationship)."""
         rms = {
             "urn": f"urn:test:req_mapping_set:{uuid.uuid4().hex[:8]}",
@@ -577,8 +578,7 @@ class TestComplianceAssessmentMapFrom:
                 for (s, t, rel) in mappings
             ],
         }
-        StoredLibrary.objects.create(
-            name="test mapping lib",
+        return StoredLibrary.objects.create(
             urn=f"urn:test:lib:{uuid.uuid4().hex[:8]}",
             ref_id=f"test-map-{uuid.uuid4().hex[:6]}",
             locale="en",
@@ -586,6 +586,7 @@ class TestComplianceAssessmentMapFrom:
             hash_checksum=uuid.uuid4().hex,
             is_loaded=True,
             content={"requirement_mapping_sets": [rms]},
+            **{"name": "test mapping lib", **library_fields},
         )
 
     # --- same-framework merge strategy -------------------------------------
@@ -725,6 +726,8 @@ class TestComplianceAssessmentMapFrom:
         assert diff["requirement"]["ref_id"] == "A"
         # source requirement surfaced in the preview
         assert diff["sources"] and diff["sources"][0]["ref_id"] == "A"
+        # no mapping is used between two audits on the same framework
+        assert body["used_mapping_sets"] == []
 
     # --- endpoint guards ---------------------------------------------------
     def test_locked_target_rejected(self, authenticated_client):
@@ -832,6 +835,124 @@ class TestComplianceAssessmentMapFrom:
 
         resp = self._map_from(authenticated_client, target, source)
         assert resp.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_used_mapping_sets_are_described_before_mapping(self, authenticated_client):
+        """What a mapping says about itself is available before it is applied,
+        in both directions and for every hop, in the user's language."""
+        src_fw, pivot_fw, tgt_fw = (_make_framework() for _ in range(3))
+        _make_requirement(src_fw, "A")
+        _make_requirement(pivot_fw, "P")
+        _make_requirement(tgt_fw, "X")
+        first = self._load_mapping(
+            src_fw,
+            pivot_fw,
+            [("A", "P", "equal")],
+            name="first",
+            # A framework named in a description must stay in the list of targets.
+            description=f"Check A before you go on from {pivot_fw} to {tgt_fw}.",
+            translations={"fr": {"name": "premier", "description": "Vérifiez A."}},
+        )
+        second = self._load_mapping(
+            pivot_fw, tgt_fw, [("P", "X", "equal")], name="second"
+        )
+        source = self._audit(src_fw)
+        target = self._audit(tgt_fw)
+        sa = self._ra(source, "A")
+        sa.result = R.COMPLIANT
+        sa.save()
+
+        described = [
+            {"id": str(first.id), "name": "first", "description": first.description},
+            {"id": str(second.id), "name": "second", "description": None},
+        ]
+        preview = self._preview(authenticated_client, target, source.id)
+        assert preview.json()["used_mapping_sets"] == described
+
+        url = f"/api/compliance-assessments/{source.id}/frameworks/"
+        options = {
+            option["id"]: option["used_mapping_sets"]
+            for option in authenticated_client.get(url).json()
+        }
+        assert options == {
+            str(src_fw.id): [],
+            str(pivot_fw.id): described[:1],
+            str(tgt_fw.id): described,
+        }
+
+        french = authenticated_client.get(url, headers={"Accept-Language": "fr"})
+        by_id = {option["id"]: option["used_mapping_sets"] for option in french.json()}
+        assert by_id[str(pivot_fw.id)] == [
+            {"id": str(first.id), "name": "premier", "description": "Vérifiez A."}
+        ]
+
+    def test_target_behind_two_pivots_is_listed_once(self, authenticated_client):
+        """Two paths of the same length lead to the target, through libraries
+        that hold their mapping set under the older, singular key."""
+        src_fw, left_fw, right_fw, tgt_fw = (_make_framework() for _ in range(4))
+        for fw in (src_fw, left_fw, right_fw, tgt_fw):
+            _make_requirement(fw, "A")
+        for pivot_fw in (left_fw, right_fw):
+            library = self._load_mapping(src_fw, pivot_fw, [("A", "A", "equal")])
+            (mapping_set,) = library.content["requirement_mapping_sets"]
+            library.content = {"requirement_mapping_set": mapping_set}
+            library.save()
+            self._load_mapping(pivot_fw, tgt_fw, [("A", "A", "equal")])
+
+        resp = authenticated_client.get(
+            f"/api/compliance-assessments/{self._audit(src_fw).id}/frameworks/"
+        )
+        hops = {o["id"]: len(o["used_mapping_sets"]) for o in resp.json()}
+        assert len(resp.json()) == 4
+        assert hops == {
+            str(src_fw.id): 0,
+            str(left_fw.id): 1,
+            str(right_fw.id): 1,
+            str(tgt_fw.id): 2,
+        }
+
+    @pytest.mark.parametrize("may_read_libraries", [False, True])
+    def test_used_mapping_sets_follow_library_access(
+        self, app_config, may_read_libraries
+    ):
+        """A role that reads audits and no libraries keeps both actions, without
+        the name and the description of the mapping."""
+        src_fw, tgt_fw = _make_framework(), _make_framework()
+        _make_requirement(src_fw, "A")
+        _make_requirement(tgt_fw, "X")
+        self._load_mapping(
+            src_fw, tgt_fw, [("A", "X", "equal")], description="For auditors only."
+        )
+        source = self._audit(src_fw)
+        target = self._audit(tgt_fw)
+
+        codenames = [
+            "view_folder",
+            "view_complianceassessment",
+            "view_compliance_assessment_full",
+        ]
+        if may_read_libraries:
+            codenames.append("view_storedlibrary")
+        role = Role.objects.create(name="reader", folder=Folder.get_root_folder())
+        role.permissions.set(Permission.objects.filter(codename__in=codenames))
+        user = User.objects.create_user("reader@tests.com")
+        assignment = RoleAssignment.objects.create(
+            user=user, role=role, folder=Folder.get_root_folder(), is_recursive=True
+        )
+        assignment.perimeter_folders.add(Folder.get_root_folder())
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=user)[1]}"
+        )
+
+        preview = self._preview(client, target, source.id)
+        assert preview.status_code == status.HTTP_200_OK, preview.content
+        options = client.get(f"/api/compliance-assessments/{source.id}/frameworks/")
+        assert options.status_code == status.HTTP_200_OK, options.content
+        (option,) = [o for o in options.json() if o["id"] == str(tgt_fw.id)]
+        for used in (preview.json()["used_mapping_sets"], option["used_mapping_sets"]):
+            assert [s["description"] for s in used] == (
+                ["For auditors only."] if may_read_libraries else []
+            )
 
 
 # ---------------------------------------------------------------------------
