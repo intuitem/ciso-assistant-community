@@ -243,6 +243,45 @@ def test_shared_scenario_reopens_with_the_last_revocation(w, acceptance):
     assert seen == [("accept", "accept"), ("open", "open")]
 
 
+def lose_account(user, how):
+    if how == "deleted":
+        user.delete()
+    else:
+        User.objects.filter(pk=user.pk).update(is_active=False)
+
+
+@pytest.mark.parametrize("how", ["deleted", "deactivated"])
+def test_accepted_acceptance_survives_the_loss_of_its_approver(w, acceptance, how):
+    nora, nc = make_user("nora", "BI-UG-APP", w.d)
+    acceptance.set_state("accepted")
+    url = f"/api/risk-acceptances/{acceptance.id}/"
+    to_nora = {"approver": str(nora.id)}
+    assert w.ac.patch(url, to_nora, format="json").status_code == 400
+    lose_account(w.oskar, how)
+
+    for refused in (
+        {**to_nora, "expiry_date": "2036-01-01"},
+        {"approver": str(w.arne.id)},  # Not allowed to approve.
+    ):
+        assert w.ac.patch(url, refused, format="json").status_code == 400
+    res = w.ac.patch(url, to_nora, format="json")
+    assert res.status_code == 200, res.data
+    # The new approver is there: the record is frozen again.
+    assert w.ac.patch(url, to_nora, format="json").status_code == 400
+    assert nc.post(f"{url}revoke/", {}, format="json").status_code == 200
+    w.s1.refresh_from_db()
+    assert w.s1.treatment == "open"
+
+
+@pytest.mark.parametrize("state", ["rejected", "revoked"])
+def test_final_acceptance_stays_frozen_without_approver(w, acceptance, state):
+    nora, _ = make_user("nora", "BI-UG-APP", w.d)
+    RiskAcceptance.objects.filter(pk=acceptance.pk).update(state=state, approver=None)
+    url = f"/api/risk-acceptances/{acceptance.id}/"
+    res = w.ac.patch(url, {"approver": str(nora.id)}, format="json")
+    assert res.status_code == 400
+
+
 def import_tprm(client, folder, mode, **sheets):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
@@ -501,6 +540,26 @@ def test_accepted_flow_is_frozen(w, flow):
         for data in ({"approver": str(w.arne.id)}, {"compliance_assessments": []}):
             assert client.patch(url, data, format="json").status_code == 403
     assert w.oc.patch(url, {"status": "revoked"}, format="json").status_code == 200
+
+
+@pytest.mark.parametrize("how", ["deleted", "deactivated"])
+def test_accepted_flow_survives_the_loss_of_its_approver(w, flow, how):
+    nora, nc = make_user("nora", "BI-UG-APP", w.d)
+    url = f"/api/validation-flows/{flow.id}/"
+    res = w.oc.patch(url, {"status": "accepted"}, format="json")
+    assert res.status_code == 200, res.data
+    to_nora = {"approver": str(nora.id)}
+    lose_account(w.oskar, how)
+
+    swap = {**to_nora, "compliance_assessments": []}
+    for client, data in ((w.ac, to_nora), (w.sc, swap), (w.adc, swap)):
+        assert client.patch(url, data, format="json").status_code == 403
+    client = w.sc if how == "deleted" else w.adc
+    res = client.patch(url, to_nora, format="json")
+    assert res.status_code == 200, res.data
+    assert client.patch(url, to_nora, format="json").status_code == 403
+    res = nc.patch(url, {"status": "revoked"}, format="json")
+    assert res.status_code == 200, res.data
 
 
 def test_validation_flow_self_approval_follows_the_setting(w, flow):

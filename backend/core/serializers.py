@@ -726,6 +726,14 @@ class VulnerabilityImportExportSerializer(BaseModelSerializer):
         ]
 
 
+def _replaces_missing_approver(instance, fields) -> bool:
+    """Only the approver can revoke an accepted record: once their account is deleted
+    or deactivated, another one may be named, and nothing else changed."""
+    return (instance.approver is None or not instance.approver.is_active) and set(
+        fields
+    ) == {"approver"}
+
+
 class RiskAcceptanceWriteSerializer(BaseModelSerializer):
     # Write-only flag so a new acceptance can be submitted for approval directly
     # from the creation form, instead of creating a draft then submitting it.
@@ -737,7 +745,9 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
 
     def _check_editable(self, instance, data):
         error = None
-        if instance.state in RiskAcceptance.DECIDED_STATES:
+        if instance.state in RiskAcceptance.DECIDED_STATES and not (
+            instance.state == "accepted" and _replaces_missing_approver(instance, data)
+        ):
             error = "riskAcceptanceStateDoesntAllowEdit"
         elif (
             "justification" in data
@@ -8514,12 +8524,16 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
     @staticmethod
     def _check_edit_rights(flow, user, fields):
         """While open, the requester edits the flow; the approver and administrators
-        may only hand it over. Once decided, only its status can move."""
+        may only hand it over. Once decided, only its status can move, except to
+        replace a missing approver."""
         if not fields:
             return
         if flow.status not in (
             ValidationFlow.Status.SUBMITTED,
             ValidationFlow.Status.CHANGE_REQUESTED,
+        ) and not (
+            flow.status == ValidationFlow.Status.ACCEPTED
+            and _replaces_missing_approver(flow, fields)
         ):
             raise PermissionDenied({"error": "validationInTerminalState"})
         if user == flow.requester:
