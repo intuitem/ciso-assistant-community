@@ -1,3 +1,5 @@
+convert_library_version: 'v2 ; Compat Mode: [0] {[v2.1] (DEFAULT) Don''t use any Compatibility
+  Mode}'
 urn: urn:intuitem:risk:library:nist-sp-800-53-rev5
 locale: en
 ref_id: NIST-SP-800-53-rev5
@@ -6,13 +8,13 @@ description: National Institute of Standards and Technology - Special Publicatio
   800-53 - Security and Privacy Controls for Information Systems and Organizations
 copyright: With the exception of material marked as copyrighted, information presented
   on NIST sites are considered public information and may be distributed or copied.
-version: 1
-publication_date: 2024-03-23
+version: 2
+publication_date: 2026-12-24
 provider: NIST
 packager: intuitem
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:nist-sp-800-53-rev5
+  frameworks:
+  - urn: urn:intuitem:risk:framework:nist-sp-800-53-rev5
     ref_id: NIST-SP-800-53-rev5
     name: NIST SP 800-53 revision 5
     description: National Institute of Standards and Technology - Special Publication
@@ -1501,10 +1503,10 @@ objects:
       name: Unsuccessful Logon Attempts | Biometric Attempt Limiting
       description: 'Limit the number of unsuccessful biometric logon attempts to [Assignment:
         organization-defined number].'
-      annotation: "\_\_Biometrics are probabilistic in nature. The ability to successfully\
-        \ authenticate can be impacted by many factors, including matching performance\
-        \ and presentation attack detection mechanisms. Organizations select the appropriate\
-        \ number of attempts for users based on organizationally-defined factors."
+      annotation: Biometrics are probabilistic in nature. The ability to successfully
+        authenticate can be impacted by many factors, including matching performance
+        and presentation attack detection mechanisms. Organizations select the appropriate
+        number of attempts for users based on organizationally-defined factors.
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ac-7(4)
       assessable: true
       depth: 2
@@ -1993,14 +1995,13 @@ objects:
       name: Security and Privacy Attributes | Association Techniques and Technologies
       description: 'Implement [Assignment: organization-defined techniques and technologies]
         in associating security and privacy attributes to information.'
-      annotation: "\_ The association of security and privacy attributes to information\
-        \ within systems is important for conducting automated access enforcement\
-        \ and flow enforcement actions. The association of such attributes to information\
-        \ (i.e., binding) can be accomplished with technologies and techniques that\
-        \ provide different levels of assurance. For example, systems can cryptographically\
-        \ bind attributes to information using digital signatures that support cryptographic\
-        \ keys protected by hardware devices (sometimes known as hardware roots of\
-        \ trust)."
+      annotation: The association of security and privacy attributes to information
+        within systems is important for conducting automated access enforcement and
+        flow enforcement actions. The association of such attributes to information
+        (i.e., binding) can be accomplished with technologies and techniques that
+        provide different levels of assurance. For example, systems can cryptographically
+        bind attributes to information using digital signatures that support cryptographic
+        keys protected by hardware devices (sometimes known as hardware roots of trust).
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ac-16(9)
       assessable: true
       depth: 2
@@ -7568,10 +7569,10 @@ objects:
       name: Identifier Management | Dynamic Management
       description: 'Manage individual identifiers dynamically in accordance with [Assignment:
         organization-defined dynamic identifier policy].'
-      annotation: "\_ In contrast to conventional approaches to identification that\
-        \ presume static accounts for preregistered users, many distributed systems\
-        \ establish identifiers at runtime for entities that were previously unknown.\_\
-        When identifiers are established at runtime for previously unknown entities,\
+      annotation: "In contrast to conventional approaches to identification that presume\
+        \ static accounts for preregistered users, many distributed systems establish\
+        \ identifiers at runtime for entities that were previously unknown.\_When\
+        \ identifiers are established at runtime for previously unknown entities,\
         \ organizations can anticipate and provision for the dynamic establishment\
         \ of identifiers. Pre-established trust relationships and mechanisms with\
         \ appropriate authorities to validate credentials and related identifiers\
@@ -8089,7 +8090,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia
       ref_id: IA-8(5)
       name: Identification and Authentication (non-organizational Users) | Acceptance
-        of PVI-I Credentials
+        of PIV-I Credentials
       description: 'Accept and verify federated or PKI credentials that meet [Assignment:
         organization-defined policy].'
       annotation: Acceptance of PIV-I credentials can be implemented by PIV, PIV-I,
@@ -8300,6 +8301,82 @@ objects:
         for the system, application, or information accessed. Accepting externally-proofed
         identities is a fundamental component of managing federated identities across
         agencies and organizations.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia-13
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia
+      ref_id: IA-13
+      name: Identity Providers and Authorization Servers
+      description: 'Employ identity providers and authorization servers to manage
+        user, device, and non-person entity (NPE) identities, attributes, and access
+        rights supporting authentication and authorization decisions in accordance
+        with [Assignment: organization-defined identification and authentication policy]
+        using [Assignment: organization-defined mechanisms].'
+      annotation: Identity providers, both internal and external to the organization,
+        manage the user, device, and NPE authenticators and issue statements, often
+        called identity assertions, attesting to identities of other systems or systems
+        components. Authorization servers create and issue access tokens to identified
+        and authenticated users and devices that can be used to gain access to system
+        or information resources. For example, single sign-on (SSO) provides identity
+        provider and authorization server functions. Authenticator management (to
+        include credential management) is covered by IA-05.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia-13(1)
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia
+      ref_id: IA-13(1)
+      name: Identity Providers and Authorization Servers | Protection of Cryptographic
+        Keys
+      description: Cryptographic keys that protect access tokens are generated, managed,
+        and protected from disclosure and misuse.
+      annotation: Identity assertions and access tokens are typically digitally signed.
+        The private keys used to sign these assertions and tokens are protected commensurate
+        with the impact of the system and information resources that can be accessed.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia-13(2)
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia
+      ref_id: IA-13(2)
+      name: Identity Providers and Authorization Servers | Verification of Identity
+        Assertions and Access Tokens
+      description: The source and integrity of identity assertions and access tokens
+        are verified before granting access to system and information resources.
+      annotation: This includes verification of digital signatures protecting identity
+        assertions and access tokens, as well as included metadata. Metadata includes
+        information about the access request such as information unique to user, system
+        or information resource being accessed, or the transaction itself such as
+        time. Protected system and information resources could include connected networks,
+        applications, and APIs.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia-13(3)
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ia
+      ref_id: IA-13(3)
+      name: Identity Providers and Authorization Servers | Token Management
+      description: 'In accordance with [Assignment: organization-defined identification
+        and authentication policy], assertions and access tokens are:
+
+        (a) generated;
+
+        (b) issued;
+
+        (c) refreshed;
+
+        (d) revoked;
+
+        (e) time-restricted; and
+
+        (f) audience-restricted.'
+      annotation: An access token is a piece of data that represents the authorization
+        granted to a user or NPE to access specific systems or information resources.
+        Access tokens enable controlled access to services and resources. Properly
+        managing the lifecycle of access tokens, including their issuance, validation,
+        and revocation, is crucial to maintaining confidentiality of data and systems.
+        Restricting token validity to a specific audience, e.g., an application or
+        security domain, and restricting token validity lifetimes are important practices.
+        Access tokens are revoked or invalidated if they are compromised, lost, or
+        are no longer needed to mitigate the risks associated with stolen or misused
+        tokens.
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:ir
       assessable: false
       depth: 1
@@ -16432,6 +16509,21 @@ objects:
         \ by using techniques such as de-identification or synthetic data. Limiting\
         \ the use of personally identifiable information in development and test environments\
         \ helps reduce the level of privacy risk created by a system."
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sa-15(13)
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sa
+      ref_id: SA-15(13)
+      name: Development Process, Standards, and Tools | Logging Syntax
+      description: 'Require the developer of the system, system component, or system
+        service to use [Assignment: organization-defined secure logging format(s)]
+        to log [Assignment: organization-defined events types to log] at [Assignment:
+        organization-defined level of detail to log].'
+      annotation: In support of better incident response and the ability to more quickly
+        reconstruct security-related actions, identifying specific requirements for
+        secure logging facilitates the ability to connect application-produced audit
+        event logs with operational data. Event types are consistent with the event
+        types defined in AU-02.
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sa-16
       assessable: true
       depth: 2
@@ -16898,6 +16990,59 @@ objects:
         For example, supplemental authentication or non-repudiation functions may
         be added to the system to enhance the identity of critical resources to other
         resources that depend on the organization-defined resources.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sa-24
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sa
+      ref_id: SA-24
+      name: Design For Cyber Resiliency
+      description: 'a. Design organizational systems, system components, or system
+        services to achieve cyber resiliency by:
+
+        1. Defining the following cyber resiliency goals: [Assignment: organization-defined
+        cyber resiliency goals].
+
+        2. Defining the following cyber resiliency objectives: [Assignment: organization-defined
+        cyber resiliency objectives].
+
+        3. Defining the following cyber resiliency techniques: [Assignment: organization-defined
+        cyber resiliency techniques].
+
+        4. Defining the following cyber resiliency implementation approaches: [Assignment:
+        organization-defined cyber resiliency implementation approaches].
+
+        5. Defining the following cyber resiliency design principles: [Assignment:
+        organization-defined cyber resiliency design principles].
+
+        b. Implement the selected cyber resiliency goals, objectives, techniques,
+        implementation approaches, and design principles as part of an organizational
+        risk management process or systems security engineering process.'
+      annotation: 'Cyber resiliency is critical to ensuring the survivability of mission
+        critical systems and high value assets. Cyber resiliency focuses on limiting
+        the damage from adversity or the conditions that can cause a loss of assets.
+        Damage can affect: (1) organizations (e.g., loss of reputation, increased
+        existential risk); (2) missions or business functions (e.g., decreased capability
+        to complete current missions and to accomplish future missions); (3) security
+        (e.g., decreased capability to achieve security objectives or to prevent,
+        detect, and respond to cyber incidents); (4) systems (e.g., unauthorized use
+        of system resources or decreased capability to meet system requirements);
+        or (5) specific system elements (e.g., physical destruction; corruption, modification,
+        or fabrication of information).
+
+
+        Cyber resiliency goals are intended to help organizations maintain a state
+        of informed preparedness for adversity, continue essential mission or business
+        functions despite adversity, restore mission or business functions during
+        and after adversity, and modify mission or business functions and their supporting
+        capabilities in response to predicted changes in technical, operational, or
+        threat environments.
+
+
+        NIST SP 800-160, Volume 2 provides additional information on the Cyber Resiliency
+        Engineering Framework to include detailed descriptions of cyber resiliency
+        goals, objectives, techniques, implementation approaches, and design principles.
+        NIST SP 800-160, Vol 1 provides additional information on achieving cyber
+        resiliency as an emergent property of an engineered system.'
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:sc
       assessable: false
       depth: 1
@@ -19601,6 +19746,27 @@ objects:
         removed from the system after updates have been installed may be exploited
         by adversaries. Some products may automatically remove previous versions of
         software and firmware from the system.
+    - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:si-2(7)
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:si
+      ref_id: SI-2(7)
+      name: Flaw Remediation | Root Cause Analysis
+      description: 'a. Conduct root cause analysis to identify underlying causes of
+        issues or failures.
+
+        b. Develop actions to address the root cause of the issue or failure.
+
+        c. Implement the actions and monitor the implementation for effectiveness.'
+      annotation: Root cause analysis includes a wide range of approaches, tools,
+        and techniques to systematically identify the underlying cause of issues or
+        failures to systems and systems components (hardware, software, and firmware).
+        Organizations consider the severity of the incident to determine what root
+        cause analysis method is used and how quickly implementation of the remediation
+        actions. The root cause analysis includes a timeline, missed warning signs,
+        key decisions, gaps, mitigations, and verification of effectiveness. The actions
+        identified to address the source of the issue are implemented and integrated
+        into applicable organizational policy, procedures, and control implementation.
     - urn: urn:intuitem:risk:req_node:nist-sp-800-53-rev5:si-3
       assessable: true
       depth: 2
