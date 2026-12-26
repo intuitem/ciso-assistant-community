@@ -619,13 +619,6 @@ class MappingEngine:
             )
 
             mapping_inference["used_path"] = path
-            incoming_annotation = src_assessment.get("mapping_inference", {}).get(
-                "annotation", ""
-            )
-            if incoming_annotation:
-                mapping_inference["annotation"] = incoming_annotation
-            else:
-                mapping_inference.setdefault("annotation", "")
 
             target_assessment["mapping_inference"] = mapping_inference
             target_assessment["mapping_inference"]["source_requirement_assessments"] = (
@@ -670,6 +663,7 @@ class MappingEngine:
                         "is_scored": ra.get("is_scored"),
                         "source_framework": ra.get("source_framework"),
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
             else:
@@ -710,6 +704,7 @@ class MappingEngine:
                             "name": src_fw_info.get("name", src_fw_urn),
                         },
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
 

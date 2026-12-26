@@ -393,6 +393,44 @@ class TestMapAuditResults:
         assert src_ras["urn:req:A1"]["id"] == "ra-src-id"
         assert mi["result"] == "compliant"
 
+    def test_annotation_of_a_link_is_kept_with_its_source(self):
+        source = _source_audit(
+            {
+                f"urn:req:A{i}": {
+                    "result": "compliant",
+                    "name": f"A{i}",
+                    "id": f"ra-a{i}-id",
+                }
+                for i in (1, 2, 3)
+            }
+        )
+        links = [
+            ("urn:req:A1", "superset", "Half of A1 was dropped in B."),
+            ("urn:req:A2", "intersect", "A2 covers the logs only."),
+            ("urn:req:A3", "equal", None),
+        ]
+        rms = _rms(
+            requirement_mappings=[
+                {
+                    "source_requirement_urn": src,
+                    "target_requirement_urn": "urn:req:B1",
+                    "relationship": rel,
+                    **({"annotation": annotation} if annotation else {}),
+                }
+                for src, rel, annotation in links
+            ]
+        )
+
+        result = self.engine.map_audit_results(
+            source, rms, hop_index=1, path=["urn:fw:A", "urn:fw:B"]
+        )
+
+        mi = result["requirement_assessments"]["urn:req:B1"]["mapping_inference"]
+        src_ras = mi["source_requirement_assessments"]
+        assert {src: src_ras[src].get("annotation") for src, _, _ in links} == {
+            src: annotation for src, _, annotation in links
+        }
+
     # T7: not_related relationship → skipped
     def test_not_related_skipped(self):
         src_ra = {
@@ -911,6 +949,33 @@ class TestBestMappingInferences:
         # own mapping set (the B→C hop).
         assert "urn:req:B1" in src_ras
         assert src_ras["urn:req:B1"]["used_mapping_set"]["urn"] == "urn:rms:BC"
+
+    def test_multi_hop_keeps_the_annotation_of_each_hop(self):
+        def link(src, dst, annotation):
+            return {
+                "source_requirement_urn": f"urn:req:{src}",
+                "target_requirement_urn": f"urn:req:{dst}",
+                "relationship": "equal",
+                "annotation": annotation,
+            }
+
+        engine = self._build_engine_with_rms(
+            [
+                _rms("urn:fw:A", "urn:fw:B", [link("A1", "B1", "First hop.")]),
+                _rms("urn:fw:B", "urn:fw:C", [link("B1", "C1", "Second hop.")]),
+            ]
+        )
+        source = _source_audit(
+            {"urn:req:A1": {"result": "compliant", "name": "A1", "id": "ra-a1-id"}}
+        )
+
+        inferences, _ = engine.best_mapping_inferences(source, "urn:fw:A", "urn:fw:C")
+
+        mi = inferences["requirement_assessments"]["urn:req:C1"]["mapping_inference"]
+        assert {
+            src: ra["annotation"]
+            for src, ra in mi["source_requirement_assessments"].items()
+        } == {"urn:req:A1": "First hop.", "urn:req:B1": "Second hop."}
 
     def test_multi_hop_coverage_is_weakest_link(self):
         """Coverage along a path is weakest-link: an origin requirement is only

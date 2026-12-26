@@ -50,32 +50,23 @@
 	const toastStore = getToastStore();
 
 	// The one setting an instance owns on a library form (see QuickForm.always_review).
-	async function setAlwaysReview(box: HTMLInputElement) {
-		const ok = await fetch(`/quick-forms/${data.data?.id}/always-review`, {
+	async function setQuickFormSwitch(
+		box: HTMLInputElement,
+		path: 'always-review' | 'enabled',
+		field: 'always_review' | 'enabled'
+	) {
+		// One write at a time: overlapping toggles could land out of order.
+		box.disabled = true;
+		const ok = await fetch(`/quick-forms/${data.data?.id}/${path}`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ always_review: box.checked })
+			body: JSON.stringify({ [field]: box.checked })
 		})
 			.then((res) => res.ok)
 			.catch(() => false);
+		box.disabled = false;
 		if (!ok) {
 			// The page data did not change, so the box would keep showing the refused value.
-			box.checked = !box.checked;
-			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
-			return;
-		}
-		await refreshAll();
-	}
-
-	async function setEnabled(box: HTMLInputElement) {
-		const ok = await fetch(`/quick-forms/${data.data?.id}/enabled`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ enabled: box.checked })
-		})
-			.then((res) => res.ok)
-			.catch(() => false);
-		if (!ok) {
 			box.checked = !box.checked;
 			toastStore.trigger({ message: m.anErrorOccurred(), background: 'preset-filled-error-500' });
 			return;
@@ -1153,7 +1144,7 @@
 					<i class="fa-solid fa-file-pdf mr-2"></i>{m.breachNotificationWorksheet()}
 				</a>
 			{/if}
-			{#if data.urlModel === 'quick-forms' && hasPermissionAnywhere(user, 'change_quickform')}
+			{#if data.urlModel === 'quick-forms' && canEditObject}
 				<label
 					class="flex h-fit items-center gap-2 text-sm"
 					title={m.alwaysReviewHelpText()}
@@ -1163,19 +1154,19 @@
 						type="checkbox"
 						class="checkbox"
 						checked={data.data?.always_review}
-						onchange={(e) => setAlwaysReview(e.currentTarget)}
+						onchange={(e) => setQuickFormSwitch(e.currentTarget, 'always-review', 'always_review')}
 					/>{m.alwaysReview()}
 				</label>
 				<label
 					class="flex h-fit items-center gap-2 text-sm"
-					title={m.enabled()}
+					title={m.quickFormEnabledHelpText()}
 					data-testid="quick-form-enabled"
 				>
 					<input
 						type="checkbox"
 						class="checkbox"
 						checked={data.data?.enabled}
-						onchange={(e) => setEnabled(e.currentTarget)}
+						onchange={(e) => setQuickFormSwitch(e.currentTarget, 'enabled', 'enabled')}
 					/>{m.enabled()}
 				</label>
 			{/if}
