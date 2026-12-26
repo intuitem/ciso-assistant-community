@@ -40,6 +40,7 @@ The rules:
 - **A new built-in domain role no longer needs a backfill** on unflagged domains. The loop in `startup()` stays for flagged ones.
 - **An emptied group stays until the cleanup removes it**, so an id held by a client stays valid as long as the group is used. After a cleanup, a group created again has a new id: clients must not keep the ids of empty groups.
 - **A group listed in the SSO default groups is kept by the cleanup and when the flag is turned off.** These are ids in a settings field, not a relation, and turning the flag off used to delete such a group. Deleting its domain still removes it.
+- **A domain is not deleted while one of its groups, or of its sub-domains' groups, is the audience of a portal or a quick form that would outlive it.** `DELETE /folders/{id}/` answers 409 and the delete preview lists the portal or the form as blocking, as for a protected reference, so the dialog says so before asking to confirm; a batch delete leaves the domain in place. The domain whiteboard refuses for the same reason. Emptying that audience, or deleting the portal or the form, lifts the refusal. People in the groups never block a deletion.
 - **A refused membership can leave an empty group behind** (the action succeeded, the addition was refused). It grants nothing and the cleanup removes it.
 - **Required:** groups and their assignments are created by that one function. Never add a second path, and never let a caller choose the name, the recursion or the perimeter.
 - **Required:** the cleanup only ever deletes groups with `builtin=True` that sit in a domain and are not in use. No group is deleted automatically when it becomes empty.
@@ -75,7 +76,8 @@ Worth protecting: who holds which role on which domain, the access people alread
 - the cleanup keeps a group with a user, an IdP group, a team, a portal that names it as its audience, an SSO default listing or an extra assignment, removes the others, skips domains where a permission is missing, and `startup()`, which does recreate a group missing from a flagged domain, does not create the removed groups again;
 - an SSO settings save that names a group removed since its validation is refused;
 - turning the flag off keeps the groups in use;
-- every relation that points at a group is part of the in-use rule.
+- every relation that points at a group is part of the in-use rule;
+- a domain whose group, or whose sub-domain's group, is the audience of a portal kept elsewhere is not deleted, directly or in a batch, and its delete preview names the portal; a portal deleted with the domain does not block, nor do people in its groups.
 
 `backend/automation/workflows/tests/test_integration_actions.py`: the membership step creates the group of a domain that has none, and creates nothing outside the workflow's scope or for a removal. `test_assignment_respondents_e2e.py`: the shipped workflow that turns assignees into respondents completes on such a domain.
 

@@ -1072,26 +1072,48 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
     MEMBER_MODELS = frozenset({"iam.User", "iam.IdPGroup", "core.Team"})
 
     @staticmethod
+    def _use_relations(*, beyond_members: bool) -> list:
+        """The relations through which something uses a group, read from the
+        model registry so that one added later counts without being listed
+        here. A group's role assignments are what it gives, not a use of it."""
+        return [
+            relation
+            for relation in UserGroup._meta.related_objects
+            if relation.related_model is not RoleAssignment
+            and not (
+                beyond_members
+                and relation.related_model._meta.label in UserGroup.MEMBER_MODELS
+            )
+        ]
+
+    @staticmethod
     def uses(*, beyond_members: bool = False) -> Q:
-        """A condition on groups: something refers to the group. The relations
-        are read from the model registry, so that one added later counts without
-        being listed here. A group's role assignments are what it gives, not a
-        use of it. `beyond_members` leaves out the people in the group and keeps
-        what the group restricts: left without its last audience group, a portal
-        or a quick form is open to everyone."""
+        """A condition on groups: something refers to the group.
+        `beyond_members` leaves out the people in the group and keeps what the
+        group restricts: left without its last audience group, a portal or a
+        quick form is open to everyone."""
         used = Q(pk__in=[])
-        for relation in UserGroup._meta.related_objects:
-            model = relation.related_model
-            if model is RoleAssignment or (
-                beyond_members and model._meta.label in UserGroup.MEMBER_MODELS
-            ):
-                continue
+        for relation in UserGroup._use_relations(beyond_members=beyond_members):
             used |= Q(
                 Exists(
-                    model._base_manager.filter(**{relation.field.name: OuterRef("pk")})
+                    relation.related_model._base_manager.filter(
+                        **{relation.field.name: OuterRef("pk")}
+                    )
                 )
             )
         return used
+
+    @staticmethod
+    def audiences_of(groups) -> list[models.Model]:
+        """The objects that name one of `groups` as their audience: what
+        `uses(beyond_members=True)` tests, as objects."""
+        return [
+            audience
+            for relation in UserGroup._use_relations(beyond_members=True)
+            for audience in relation.related_model._base_manager.filter(
+                **{f"{relation.field.name}__in": groups}
+            ).distinct()
+        ]
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

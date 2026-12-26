@@ -2087,11 +2087,23 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         preview reports them as deleted instead of "kept, loses a link"."""
         return []
 
+    def cascade_blockers(self, instance):
+        """Objects that forbid deleting `instance` although no PROTECT reference
+        says so. Listed here rather than in a perform_destroy override so the
+        cascade_info preview shows them as blocking and the delete is refused
+        for the same ones, as for a PROTECT reference."""
+        return []
+
     def perform_destroy(self, instance):
         # resolve for "destroy" explicitly so batch_action can call this too
         serializer_class = self.get_serializer_class(action="destroy")
         serializer = serializer_class(instance, context=self.get_serializer_context())
         with transaction.atomic():
+            if blockers := self.cascade_blockers(instance):
+                raise ProtectedError(
+                    f"Cannot delete '{instance}': other objects depend on it.",
+                    set(blockers),
+                )
             for queryset in self.cascade_preclear(instance):
                 queryset.delete()
             serializer.delete(instance)
@@ -2572,8 +2584,12 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     precleared_index.add((model.__name__, str(getattr(o, "pk", ""))))
 
         # 0) PROTECT/RESTRICT references: NestedObjects.collect() swallows the
-        # ProtectedError and parks the blockers here.
-        for obj in getattr(collector, "protected", ()):
+        # ProtectedError and parks the blockers here. The view set's own
+        # blockers refuse the delete the same way.
+        for obj in [
+            *getattr(collector, "protected", ()),
+            *self.cascade_blockers(instance),
+        ]:
             if is_hidden_model(type(obj)) or not is_visible(obj):
                 continue
             if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
@@ -11434,6 +11450,21 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 f.name == "folder" and f.related_model is Folder
                 for f in model._meta.fields
             )
+        ]
+
+    def cascade_blockers(self, instance):
+        """A portal or a quick form that outlives the folder while its audience
+        names a group that goes with it: without that group it could be open to
+        everyone."""
+        deleted_folders = set(
+            instance.get_sub_folders(include_self=True).values_list("pk", flat=True)
+        )
+        return [
+            audience
+            for audience in UserGroup.audiences_of(
+                UserGroup.objects.filter(folder__in=deleted_folders)
+            )
+            if getattr(Folder.get_folder(audience), "pk", None) not in deleted_folders
         ]
 
     @staticmethod

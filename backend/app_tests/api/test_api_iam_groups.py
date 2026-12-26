@@ -522,6 +522,87 @@ class TestCleanUnusedGroups:
         assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
 
 
+def _delete(client, folder):
+    return client.delete(reverse("folders-detail", args=[folder.id]))
+
+
+def _blocking(client, folder) -> list[str]:
+    preview = client.get(reverse("folders-cascade-info", args=[folder.id])).json()
+    return [blocker["name"] for blocker in preview["blocked"]["related_objects"]]
+
+
+@pytest.mark.django_db
+class TestDomainDeletionAndAudiences:
+    """Left without its last audience group, a portal or a quick form is open to
+    everyone: a domain is not deleted while one of its groups is the audience
+    of an object that would outlive it."""
+
+    def test_a_domain_whose_group_is_an_audience_elsewhere_is_kept(
+        self, authenticated_client
+    ):
+        domain = _domain("leaf")
+        group = _group(domain, "BI-RL-AUD")
+        portal = Portal.objects.create(
+            name="restricted", folder=Folder.get_root_folder()
+        )
+        portal.audience_groups.add(group)
+
+        assert _blocking(authenticated_client, domain) == ["restricted"]
+        response = _delete(authenticated_client, domain)
+        assert response.status_code == status.HTTP_409_CONFLICT, response.content
+        assert "restricted" in response.json()["detail"]
+        assert Folder.objects.filter(pk=domain.pk).exists()
+        assert list(portal.audience_groups.all()) == [group]
+
+    def test_a_group_of_a_sub_domain_keeps_the_parent_too(self, authenticated_client):
+        parent = _domain("parent")
+        portal = Portal.objects.create(
+            name="restricted", folder=Folder.get_root_folder()
+        )
+        portal.audience_groups.add(_group(_domain("child", parent=parent), "BI-RL-AUD"))
+
+        assert _blocking(authenticated_client, parent) == ["restricted"]
+        response = _delete(authenticated_client, parent)
+        assert response.status_code == status.HTTP_409_CONFLICT, response.content
+        assert Folder.objects.filter(pk=parent.pk).exists()
+
+    def test_a_portal_deleted_with_the_domain_does_not_keep_it(
+        self, authenticated_client
+    ):
+        parent = _domain("parent")
+        portal = Portal.objects.create(name="inside", folder=parent)
+        portal.audience_groups.add(_group(_domain("child", parent=parent), "BI-RL-AUD"))
+
+        assert _blocking(authenticated_client, parent) == []
+        response = _delete(authenticated_client, parent)
+        assert response.status_code == status.HTTP_204_NO_CONTENT, response.content
+        assert not Portal.objects.filter(pk=portal.pk).exists()
+
+    def test_people_in_its_groups_do_not_keep_it(self, authenticated_client):
+        domain = _domain("leaf")
+        reader = _member(domain, "BI-RL-AUD", "reader@tests.com")
+
+        assert _blocking(authenticated_client, domain) == []
+        response = _delete(authenticated_client, domain)
+        assert response.status_code == status.HTTP_204_NO_CONTENT, response.content
+        assert not reader.user_groups.exists()
+
+    def test_a_batch_delete_is_refused_as_well(self, authenticated_client):
+        domain = _domain("leaf")
+        portal = Portal.objects.create(
+            name="restricted", folder=Folder.get_root_folder()
+        )
+        portal.audience_groups.add(_group(domain, "BI-RL-AUD"))
+
+        authenticated_client.post(
+            reverse("folders-batch-action"),
+            {"action": "delete", "ids": [str(domain.id)]},
+            format="json",
+        )
+        assert Folder.objects.filter(pk=domain.pk).exists()
+        assert portal.audience_groups.count() == 1
+
+
 def _names(response) -> list[str]:
     return [row["name"] for row in response.json()["results"]]
 
