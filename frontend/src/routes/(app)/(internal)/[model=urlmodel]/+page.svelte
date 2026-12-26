@@ -24,6 +24,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { onMount } from 'svelte';
 	import {
+		confirmModal,
 		getModalStore,
 		type ModalComponent,
 		type ModalSettings,
@@ -174,9 +175,13 @@
 	// A domain's IAM groups are created on first use: the ones nothing uses can be
 	// removed. The backend decides on which domains (those the user manages) and
 	// which groups; the preview gives the counts the confirmation shows.
+	// Both rights on a same folder, as the backend asks: each permission set is
+	// what the user holds on at least one folder.
 	const canCleanIamGroups = $derived(
-		hasPermissionAnywhere(page.data.user, 'delete_usergroup') &&
-			hasPermissionAnywhere(page.data.user, 'change_folder')
+		(page.data.user?.permission_sets ?? []).some(
+			(codenames: string[]) =>
+				codenames.includes('delete_usergroup') && codenames.includes('change_folder')
+		)
 	);
 	let cleaningIamGroups = $state(false);
 
@@ -194,15 +199,11 @@
 				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
 				return;
 			}
-			const confirmed = await new Promise<boolean>((resolve) =>
-				modalStore.trigger({
-					type: 'confirm',
-					title: m.iamGroupsCleanUnused(),
-					body:
-						m.iamGroupsCleanUnusedConfirm({ groups }) +
-						(domains ? ' ' + m.iamGroupsCleanUnusedConfirmDomains({ domains }) : ''),
-					response: resolve
-				})
+			const confirmed = await confirmModal(
+				modalStore,
+				m.iamGroupsCleanUnusedConfirm({ groups }) +
+					(domains ? ' ' + m.iamGroupsCleanUnusedConfirmDomains({ domains }) : ''),
+				m.iamGroupsCleanUnused()
 			);
 			if (!confirmed) return;
 			const res = await fetch(endpoint, { method: 'POST' });

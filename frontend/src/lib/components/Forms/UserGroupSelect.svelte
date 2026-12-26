@@ -106,13 +106,24 @@
 		});
 	}
 
+	// Ids already looked up. One that comes back unknown is a group the user may
+	// not see: it stays in the value and in the hidden count, and is not asked
+	// for again, or every answer would trigger the next request.
+	const lookedUp = new Set<string>();
+	const toLookUp = () => ids.filter((id) => !known[id] && !lookedUp.has(id));
+
 	async function hydrate() {
-		const missing = untrack(() => ids.filter((id) => !known[id]));
+		const missing = untrack(toLookUp);
 		if (missing.length > 0) {
+			missing.forEach((id) => lookedUp.add(id));
 			try {
 				const rows = await fetchAllByIds<Group>(fetch, '/user-groups/autocomplete', missing);
-				known = { ...known, ...Object.fromEntries(rows.map((row) => [String(row.id), row])) };
+				if (rows.length > 0) {
+					known = { ...known, ...Object.fromEntries(rows.map((row) => [String(row.id), row])) };
+				}
 			} catch {
+				// Not an answer: the next change of the value asks again.
+				missing.forEach((id) => lookedUp.delete(id));
 				fail();
 			}
 		}
@@ -129,11 +140,16 @@
 			limit: String(SEARCH_PAGE),
 			search: term
 		});
-		const res = await fetch(`/folders/autocomplete?${params}`);
-		if (run !== searchRun || !res.ok) return;
-		const data = await res.json();
-		results = data.results ?? [];
-		resultCount = data.count ?? results.length;
+		try {
+			const res = await fetch(`/folders/autocomplete?${params}`);
+			if (run !== searchRun) return;
+			if (!res.ok) return fail();
+			const data = await res.json();
+			results = data.results ?? [];
+			resultCount = data.count ?? results.length;
+		} catch {
+			if (run === searchRun) fail();
+		}
 	}
 
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -216,7 +232,7 @@
 	});
 	$effect(() => {
 		// A value set from outside (form reset, cache) may name groups not known yet.
-		if (hydrated && ids.some((id) => !known[id])) hydrate();
+		if (hydrated && toLookUp().length > 0) hydrate();
 	});
 
 	onMount(async () => {

@@ -974,7 +974,16 @@ class Folder(NameDescriptionMixin):
         their assignments, and return how many. The groups are locked before they
         are tested: a membership written meanwhile either makes its group in use
         or fails once the group is gone, and is never accepted then lost."""
+        from global_settings.models import GlobalSettings
+
         with transaction.atomic():
+            # The SSO default groups are ids in a settings row, not a relation.
+            # Saving the SSO settings holds this row's lock and checks the ids
+            # under it: taken here first, it keeps a group from being listed
+            # there while it is removed here.
+            GlobalSettings.objects.select_for_update().filter(
+                name=GlobalSettings.Names.SSO
+            ).first()
             # Evaluated for its row locks, in one order so that two cleanups
             # cannot deadlock.
             list(

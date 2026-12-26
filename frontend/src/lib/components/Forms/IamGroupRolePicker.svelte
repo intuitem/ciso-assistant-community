@@ -37,6 +37,8 @@
 	let roles: RoleChoice[] = $state([]);
 	let roleId = $state('');
 	let notice = $state('');
+	// The roles could not be loaded: offers to ask again for the same domain.
+	let loadFailed = $state(false);
 	let busy = $state(false);
 	let loadedFor = '';
 
@@ -48,18 +50,24 @@
 		roles = [];
 		roleId = '';
 		notice = '';
+		loadFailed = false;
 		available = false;
 		if (!id) return;
-		const res = await fetch(`/folders/${id}/iam-groups`);
-		if (loadedFor !== id) return;
-		if (res.ok) {
-			roles = await res.json();
-			available = roles.length > 0;
-		} else if (res.status === 403) {
-			notice = m.iamGroupsNoRightOnDomain();
-		} else {
-			notice = m.anErrorOccurred();
+		try {
+			const res = await fetch(`/folders/${id}/iam-groups`);
+			if (loadedFor !== id) return;
+			if (res.ok) {
+				roles = await res.json();
+				available = roles.length > 0;
+			} else if (res.status === 403) {
+				notice = m.iamGroupsNoRightOnDomain();
+			} else {
+				loadFailed = true;
+			}
+		} catch {
+			if (loadedFor === id) loadFailed = true;
 		}
+		if (loadFailed) notice = m.anErrorOccurred();
 	}
 
 	$effect(() => {
@@ -97,6 +105,8 @@
 				choice.role === roleId ? { ...choice, user_group: body.id } : choice
 			);
 			await onGroup(body);
+		} catch {
+			notice = m.anErrorOccurred();
 		} finally {
 			busy = false;
 		}
@@ -140,6 +150,13 @@
 		{actionLabel}
 	</button>
 	{#if notice}
-		<span class="text-sm text-error-500 w-full" role="alert">{notice}</span>
+		<span class="text-sm text-error-500 w-full" role="alert">
+			{notice}
+			{#if loadFailed}
+				<button type="button" class="underline ml-1" onclick={() => loadRoles(folderId ?? domainId)}
+					>{m.retry()}</button
+				>
+			{/if}
+		</span>
 	{/if}
 </div>

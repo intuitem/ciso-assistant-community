@@ -11195,7 +11195,7 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
         try:
             role = roles.filter(pk=request.data.get("role")).first()
-        except (ValidationError, ValueError, TypeError):
+        except ValidationError, ValueError, TypeError:
             role = None
         if role is None:
             return Response(

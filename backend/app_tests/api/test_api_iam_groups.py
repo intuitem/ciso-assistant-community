@@ -4,10 +4,12 @@ See documentation/architecture/decisions/iam-groups-created-on-first-use.md.
 """
 
 import pytest
+from django.apps import apps
 from django.contrib.auth.models import Permission
 from django.urls import reverse
 from knox.models import AuthToken
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from core.models import Team
@@ -24,6 +26,7 @@ from iam.models import (
     User,
     UserGroup,
 )
+from iam.sso.serializers import SSOSettingsWriteSerializer
 
 DOMAIN_ROLES = (
     "BI-RL-AUD",
@@ -300,6 +303,11 @@ class TestFirstUseAction:
             assert not allows(codename, everything)
 
 
+def _last_migrated_app():
+    """The sender `startup` waits for before it does anything."""
+    return [c for c in apps.get_app_configs() if c.models_module is not None][-1]
+
+
 def _unused(domain) -> set[str]:
     return set(Folder.unused_iam_groups([domain]).values_list("name", flat=True))
 
@@ -331,6 +339,26 @@ class TestInUse:
         sso.save()
         assert "BI-UG-AUD" not in _unused(domain)
         assert "BI-UG-ANA" in _unused(domain)
+
+    def test_a_group_removed_before_the_sso_save_is_refused_there(self, app_config):
+        """The save checks its default groups again under the lock it shares
+        with the cleanup, so it cannot store the id of a group removed since."""
+        GlobalSettings.objects.get_or_create(
+            name=GlobalSettings.Names.SSO, defaults={"value": {}}
+        )
+        domain = _domain("on demand")
+        group = _group(domain, "BI-RL-AUD")
+        serializer = SSOSettingsWriteSerializer(
+            data={"default_user_groups": [str(group.id)]}
+        )
+        assert serializer.is_valid(), serializer.errors
+        assert Folder.delete_unused_iam_groups([domain.pk]) == 1
+
+        with pytest.raises(ValidationError) as refused:
+            serializer.update(None, serializer.validated_data)
+        assert "default_user_groups" in refused.value.detail
+        stored = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO).value
+        assert str(group.id) not in stored.get("default_user_groups", [])
 
     def test_more_than_its_generated_assignment_makes_it_used(self, app_config):
         domain, other = _domain("forced", forced=True), _domain("other")
@@ -437,9 +465,13 @@ class TestCleanUnusedGroups:
         # Nothing was removed there, so its groups stay forced.
         assert full.create_iam_groups
 
-        startup(sender=None, **{})
-        assert not UserGroup.objects.filter(folder=forced).exists()
+        # A forced domain that lost a group shows that startup did run its
+        # backfill: it only does for the last app with models, as post_migrate
+        # sends it.
+        UserGroup.objects.get(folder=full, name="BI-UG-ADE").delete()
+        startup(sender=_last_migrated_app())
         assert UserGroup.objects.filter(folder=full).count() == len(DOMAIN_ROLES)
+        assert not UserGroup.objects.filter(folder=forced).exists()
 
     def test_it_stays_inside_the_domains_the_caller_manages(self, app_config):
         mine, other = _domain("mine", forced=True), _domain("other", forced=True)

@@ -126,7 +126,10 @@
 			{m.loading()}
 		</li>
 	{:else if failed}
-		<li class="px-2 py-1 text-sm text-error-500">{m.anErrorOccurred()}</li>
+		<li class="px-2 py-1 text-sm text-error-500">
+			{m.anErrorOccurred()}
+			<button type="button" class="underline ml-1" onclick={load}>{m.retry()}</button>
+		</li>
 	{:else if nodes.length < count}
 		<li style="padding-left: {Math.min(depth, 6) * 14 + 20}px">
 			<button type="button" class="px-1.5 py-1 text-sm text-primary-700-300" onclick={load}>
