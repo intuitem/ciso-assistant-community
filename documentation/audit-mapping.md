@@ -72,7 +72,7 @@ Crucially, the copy decision is based **only on the source audit's own requireme
 The "Map from an audit" flow is backed by these endpoints on `ComplianceAssessmentViewSet`. Both require change permission on the target; locked targets are rejected (`403`).
 
 - `GET /api/compliance-assessments/{id}/map_from_preview/?source_audit_id=<uuid>`
-  Read-only. Returns `used_mapping_sets` (`id`, `name` and `description` of each mapping set on the path, in order; empty for the same framework), `current_results`, `projected_results`, `assessable_requirements_count` (implementation-group-correct), `updated_count` (requirements that actually change), and `differences[]` (each with `sources[]`). Returns `400` when no mapping path exists.
+  Read-only. Returns `used_mapping_sets` (`id`, `name` and `description` of each mapping set on the path, in order, without the ones whose library the user cannot read; empty for the same framework), `current_results`, `projected_results`, `assessable_requirements_count` (implementation-group-correct), `updated_count` (requirements that actually change), and `differences[]` (each with `sources[]`). Returns `400` when no mapping path exists.
 
 - `POST /api/compliance-assessments/{id}/map_from/` with body `{ "source_audit_id": "<uuid>" }`
   Applies the merge in a transaction and returns `{ updated_count, source_audit, source_framework }`.

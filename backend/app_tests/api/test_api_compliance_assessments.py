@@ -2,6 +2,7 @@ import uuid
 from datetime import date
 
 import pytest
+from django.contrib.auth.models import Permission
 from knox.models import AuthToken
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -15,7 +16,7 @@ from core.models import (
     RequirementNode,
     StoredLibrary,
 )
-from iam.models import Folder, User
+from iam.models import Folder, Role, RoleAssignment, User
 
 from test_utils import EndpointTestsQueries
 
@@ -908,6 +909,50 @@ class TestComplianceAssessmentMapFrom:
             str(right_fw.id): 1,
             str(tgt_fw.id): 2,
         }
+
+    @pytest.mark.parametrize("may_read_libraries", [False, True])
+    def test_used_mapping_sets_follow_library_access(
+        self, app_config, may_read_libraries
+    ):
+        """A role that reads audits and no libraries keeps both actions, without
+        the name and the description of the mapping."""
+        src_fw, tgt_fw = _make_framework(), _make_framework()
+        _make_requirement(src_fw, "A")
+        _make_requirement(tgt_fw, "X")
+        self._load_mapping(
+            src_fw, tgt_fw, [("A", "X", "equal")], description="For auditors only."
+        )
+        source = self._audit(src_fw)
+        target = self._audit(tgt_fw)
+
+        codenames = [
+            "view_folder",
+            "view_complianceassessment",
+            "view_compliance_assessment_full",
+        ]
+        if may_read_libraries:
+            codenames.append("view_storedlibrary")
+        role = Role.objects.create(name="reader", folder=Folder.get_root_folder())
+        role.permissions.set(Permission.objects.filter(codename__in=codenames))
+        user = User.objects.create_user("reader@tests.com")
+        assignment = RoleAssignment.objects.create(
+            user=user, role=role, folder=Folder.get_root_folder(), is_recursive=True
+        )
+        assignment.perimeter_folders.add(Folder.get_root_folder())
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=user)[1]}"
+        )
+
+        preview = self._preview(client, target, source.id)
+        assert preview.status_code == status.HTTP_200_OK, preview.content
+        options = client.get(f"/api/compliance-assessments/{source.id}/frameworks/")
+        assert options.status_code == status.HTTP_200_OK, options.content
+        (option,) = [o for o in options.json() if o["id"] == str(tgt_fw.id)]
+        for used in (preview.json()["used_mapping_sets"], option["used_mapping_sets"]):
+            assert [s["description"] for s in used] == (
+                ["For auditors only."] if may_read_libraries else []
+            )
 
 
 # ---------------------------------------------------------------------------

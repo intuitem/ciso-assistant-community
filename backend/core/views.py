@@ -204,6 +204,7 @@ from core.models import (
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
+    StoredLibrary,
     AssetClass,
     Terminology,
     Team,
@@ -1326,6 +1327,13 @@ def viewable_actor_ids(user) -> set[str]:
     the objects an actor is assigned to. The two sets genuinely diverge.
     """
     return {str(pk) for pk in RoleAssignment.get_viewable_object_ids(user, Actor)}
+
+
+def viewable_library_ids(user) -> set[str]:
+    """Ids of the stored libraries *user* may see, as strings."""
+    return {
+        str(pk) for pk in RoleAssignment.get_viewable_object_ids(user, StoredLibrary)
+    }
 
 
 def actor_bucket_identity(actor, allowed_ids: set[str]) -> tuple[str, str | None]:
@@ -15994,6 +16002,7 @@ class ComplianceAssessmentViewSet(
 
         audit_from_results = engine.load_audit_fields(audit)
         max_depth = get_mapping_max_depth()
+        readable_libraries = viewable_library_ids(request.user)
         data = []
         for dest_urn in sorted(
             {
@@ -16025,7 +16034,11 @@ class ComplianceAssessmentViewSet(
                                 best_results, filter_urns=assessable_urns
                             ),
                             "assessable_requirements_count": len(assessable_urns),
-                            "used_mapping_sets": engine.used_mapping_sets(best_path),
+                            "used_mapping_sets": [
+                                mapping_set
+                                for mapping_set in engine.used_mapping_sets(best_path)
+                                if mapping_set["id"] in readable_libraries
+                            ],
                         }
                     )
         return Response(data, status=status.HTTP_200_OK)
@@ -18850,7 +18863,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             target_data,
-            mapping_path,
+            used_mapping_sets,
         ) = compute_map_from_merge(target_audit, source_audit)
 
         if mapped_results is None:
@@ -18931,6 +18944,7 @@ class ComplianceAssessmentViewSet(
             differences.append(diff_entry)
 
         updated_count = sum(1 for d in merge_details if d["meaningful"])
+        readable_libraries = viewable_library_ids(request.user)
 
         return Response(
             {
@@ -18944,7 +18958,11 @@ class ComplianceAssessmentViewSet(
                     "name": target_audit.name,
                     "framework": str(target_audit.framework),
                 },
-                "used_mapping_sets": engine.used_mapping_sets(mapping_path),
+                "used_mapping_sets": [
+                    mapping_set
+                    for mapping_set in used_mapping_sets
+                    if mapping_set["id"] in readable_libraries
+                ],
                 "updated_count": updated_count,
                 "current_results": current_results,
                 "projected_results": projected_results,
@@ -18971,7 +18989,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             _target_data,
-            _mapping_path,
+            _used_mapping_sets,
         ) = compute_map_from_merge(target_audit, source_audit)
 
         if mapped_results is None:

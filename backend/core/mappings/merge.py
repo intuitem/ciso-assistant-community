@@ -169,7 +169,7 @@ def compute_map_from_merge(target_audit, source_audit):
     Compute the merge of source audit data into a target audit.
 
     Returns (mapped_results, merged_target, merge_details, target_data,
-    mapping_path) where:
+    used_mapping_sets) where:
     - mapped_results: raw engine output (for M2M IDs)
     - merged_target: dict of {urn: merged_fields} for scalar updates
     - merge_details: list of per-RA merge info for preview/apply. Each entry
@@ -178,8 +178,9 @@ def compute_map_from_merge(target_audit, source_audit):
       a refreshed mapping_inference alone does not count.
     - target_data: load_audit_fields(target_audit), reused by the caller for
       IG-correct denominators and current/projected distributions.
-    - mapping_path: the framework urns the results came through, empty when both
-      audits are on the same framework.
+    - used_mapping_sets: the mapping sets the results came through, in order,
+      empty when both audits are on the same framework. The caller leaves out
+      the ones the user cannot read.
     Returns five None when no mapping path exists.
     """
     from core.mappings.engine import MappingEngine
@@ -260,4 +261,10 @@ def compute_map_from_merge(target_audit, source_audit):
             }
         )
 
-    return mapped_results, merged_target, merge_details, target_data, mapping_path
+    return (
+        mapped_results,
+        merged_target,
+        merge_details,
+        target_data,
+        engine.used_mapping_sets(mapping_path),
+    )
