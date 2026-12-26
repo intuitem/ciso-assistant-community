@@ -654,6 +654,7 @@ class MappingEngine:
                         "is_scored": ra.get("is_scored"),
                         "source_framework": ra.get("source_framework"),
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
             else:
@@ -694,6 +695,7 @@ class MappingEngine:
                             "name": src_fw_info.get("name", src_fw_urn),
                         },
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
 

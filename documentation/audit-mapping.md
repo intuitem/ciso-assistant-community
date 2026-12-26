@@ -57,7 +57,7 @@ Key rules:
 ### Same framework vs cross framework
 
 - **Same framework** is a direct 1:1 copy by requirement URN (no mapping engine, always treated as full coverage). No `mapping_inference` provenance is recorded — it is a plain copy.
-- **Cross framework** runs the mapping engine. The resulting `mapping_inference` (which source requirements fed the target, via which path) is **merged** into any existing provenance on the target, not overwritten.
+- **Cross framework** runs the mapping engine. The resulting `mapping_inference` (which source requirements fed the target, via which path, each with the `annotation` of its link, or the first one if it has several) is **merged** into any existing provenance on the target, not overwritten.
 
 ## Multi-hop coverage (weakest-link)
 
