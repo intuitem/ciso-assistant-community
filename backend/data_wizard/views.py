@@ -7403,6 +7403,14 @@ class LoadFileView(APIView):
             return None, f"Perimeter '{value}' not found"
         return perimeter, None
 
+    @staticmethod
+    def _get_hidden_solutions(user):
+        """Solutions the user cannot view: an update keeps the links to them, since
+        the import can neither match nor report them."""
+        return Solution.objects.exclude(
+            id__in=RoleAssignment.get_viewable_object_ids(user, Solution)
+        )
+
     def _process_entity_assessments(
         self,
         request,
@@ -7418,6 +7426,7 @@ class LoadFileView(APIView):
         changeable_audit_ids = RoleAssignment.get_changeable_object_ids(
             request.user, ComplianceAssessment
         )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7534,6 +7543,13 @@ class LoadFileView(APIView):
                 ).first()
 
                 if existing_assessment:
+                    if solution_ids:
+                        assessment_data["solutions"] = [
+                            *solution_ids,
+                            *hidden_solutions.filter(
+                                entity_assessments=existing_assessment
+                            ).values_list("id", flat=True),
+                        ]
                     action = self._handle_tprm_conflict(
                         request,
                         results,
@@ -7580,6 +7596,7 @@ class LoadFileView(APIView):
         visible_contracts = Contract.objects.filter(
             id__in=RoleAssignment.get_viewable_object_ids(request.user, Contract)
         )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7679,7 +7696,12 @@ class LoadFileView(APIView):
 
                 def link_solutions(contract):
                     if solution_ids:
-                        contract.solutions.set(solution_ids)
+                        contract.solutions.set(
+                            [
+                                *solution_ids,
+                                *hidden_solutions.filter(contracts=contract),
+                            ]
+                        )
 
                 # Check for existing contract by ref_id or name
                 existing_contract = visible_contracts.filter(ref_id=ref_id).first()

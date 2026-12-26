@@ -9442,29 +9442,42 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
             )
 
     @staticmethod
-    def _check_state(risk_acceptance, *allowed_states):
-        if risk_acceptance.state not in allowed_states:
+    def _lock_in_state(risk_acceptance, *allowed_states, approver=None):
+        """Re-read under lock: concurrent requests must not both validate the same
+        starting state. Call it in the transaction that changes the state."""
+        locked = RiskAcceptance.objects.select_for_update().get(pk=risk_acceptance.pk)
+        if approver is not None and locked.approver_id != approver.pk:
+            raise PermissionDenied(
+                {"error": "Only the approver can decide on the risk acceptance"}
+            )
+        if locked.state not in allowed_states:
             raise PermissionDenied({"error": "riskAcceptanceStateDoesntAllowEdit"})
+        return locked
 
     @action(detail=True, methods=["post"], name="Submit risk acceptance")
     def submit(self, request, pk):
         risk_acceptance = self.get_object()
-        self._check_state(risk_acceptance, "created", "submitted")
-        if risk_acceptance.approver:
-            risk_acceptance.set_state("submitted")
-            self._notify_state(request, risk_acceptance, "submitted")
-            return Response({"results": "state updated to submitted"})
-        else:
-            return Response(
-                {"error": "Missing 'approver' field"}, status=status.HTTP_403_FORBIDDEN
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "created", "submitted"
             )
+            if not risk_acceptance.approver:
+                return Response(
+                    {"error": "Missing 'approver' field"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            risk_acceptance.set_state("submitted")
+        self._notify_state(request, risk_acceptance, "submitted")
+        return Response({"results": "state updated to submitted"})
 
     # This set back risk acceptance to "Created"
     @action(detail=True, methods=["post"], name="Draft risk acceptance")
     def draft(self, request, pk):
         risk_acceptance = self.get_object()
-        self._check_state(risk_acceptance, "created", "submitted")
-        risk_acceptance.set_state("created")
+        with transaction.atomic():
+            self._lock_in_state(risk_acceptance, "created", "submitted").set_state(
+                "created"
+            )
         return Response({"results": "state updated back to created"})
 
     @action(detail=True, methods=["post"], name="Accept risk acceptance")
@@ -9483,9 +9496,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        self._check_state(risk_acceptance, "submitted")
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("accepted")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("accepted")
         self._notify_state(request, risk_acceptance, "accepted")
         return Response({"results": "state updated to accepted"})
 
@@ -9505,9 +9521,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        self._check_state(risk_acceptance, "submitted")
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("rejected")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("rejected")
         self._notify_state(request, risk_acceptance, "rejected")
         return Response({"results": "state updated to rejected"})
 
@@ -9526,9 +9545,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        self._check_state(risk_acceptance, "accepted")
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("revoked")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "accepted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("revoked")
         self._notify_state(request, risk_acceptance, "revoked")
         return Response({"results": "state updated to revoked"})
 

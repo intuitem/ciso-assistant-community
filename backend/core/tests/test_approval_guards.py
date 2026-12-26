@@ -22,9 +22,10 @@ from core.models import (
     RiskScenario,
     ValidationFlow,
 )
+from core.views import RiskAcceptanceViewSet
 from global_settings.models import GlobalSettings
 from iam.models import Folder, User, UserGroup
-from tprm.models import Contract, Entity, Solution
+from tprm.models import Contract, Entity, EntityAssessment, Solution
 
 pytestmark = pytest.mark.django_db
 
@@ -180,6 +181,33 @@ def test_acceptance_decisions_follow_the_lifecycle(
         assert w.s1.treatment == treatment
 
 
+@pytest.mark.parametrize(
+    "meanwhile, error",
+    [
+        ({"state": "accepted"}, "riskAcceptanceStateDoesntAllowEdit"),
+        ({"approver": None}, "Only the approver can decide on the risk acceptance"),
+    ],
+)
+def test_acceptance_decision_rechecks_what_changed_meanwhile(
+    w, acceptance, monkeypatch, meanwhile, error
+):
+    """A decision is judged on the locked record, not on the copy read before it."""
+    RiskAcceptance.objects.filter(pk=acceptance.pk).update(state="submitted")
+    read_justification = RiskAcceptanceViewSet._get_justification
+
+    def decided_elsewhere(self, request):
+        stale = self.get_object()
+        monkeypatch.setattr(self, "get_object", lambda: stale)
+        RiskAcceptance.objects.filter(pk=stale.pk).update(**meanwhile)
+        return read_justification(self, request)
+
+    monkeypatch.setattr(RiskAcceptanceViewSet, "_get_justification", decided_elsewhere)
+    res = w.oc.post(f"/api/risk-acceptances/{acceptance.id}/reject/", {}, format="json")
+    assert (res.status_code, res.json()) == (403, {"error": error})
+    acceptance.refresh_from_db()
+    assert acceptance.state == meanwhile.get("state", "submitted")
+
+
 def import_tprm(client, folder, mode, **sheets):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
@@ -265,6 +293,47 @@ def test_import_never_reaches_hidden_solutions_and_contracts(w, mode):
     assert linked.provider_entity.ref_id == "E1"
     hidden_contract.refresh_from_db()
     assert (hidden_contract.name, hidden_contract.solutions.count()) == ("Victim", 0)
+
+
+@pytest.mark.parametrize("listed", ["S2", "S1|S2"])
+def test_import_update_keeps_links_to_hidden_solutions(w, listed):
+    provider = Entity.objects.create(name="Hidden provider", ref_id="HP", folder=w.d)
+    mine = Entity.objects.create(name="Mine", ref_id="E1", folder=w.d2)
+    hidden = Solution.objects.create(name="H", ref_id="S1", provider_entity=provider)
+    kept = Solution.objects.create(name="Kept", ref_id="S2", provider_entity=mine)
+    dropped = Solution.objects.create(name="Drop", ref_id="S3", provider_entity=mine)
+    contract = Contract.objects.create(name="C", ref_id="C1", folder=w.d2)
+    assessment = EntityAssessment.objects.create(name="EA", entity=mine, folder=w.d2)
+    for target in (contract, assessment):
+        target.solutions.set([hidden, kept, dropped])
+    results = import_tprm(
+        w.bc,
+        w.d2,
+        "update",
+        Entities=[{"ref_id": "E1", "name": "Mine", "domain": ""}],
+        Solutions=[{"ref_id": "S2", "name": "Kept", "provider_entity_ref_id": "E1"}],
+        EntityAssessments=[
+            {
+                "name": "EA",
+                "entity_ref_id": "E1",
+                "domain": "",
+                "solution_ref_id": listed,
+            }
+        ],
+        Contracts=[
+            {
+                "ref_id": "C1",
+                "name": "C",
+                "domain": "",
+                "provider_entity_ref_id": "E1",
+                "solution_ref_id": listed,
+            }
+        ],
+    )
+    assert results["contracts"]["updated"] == 1
+    assert results["entity_assessments"]["updated"] == 1
+    for target in (contract, assessment):
+        assert set(target.solutions.all()) == {hidden, kept}
 
 
 def test_import_still_matches_visible_solutions_and_contracts(w):
