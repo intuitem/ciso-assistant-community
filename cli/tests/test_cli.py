@@ -532,5 +532,5 @@ def test_upload_attachment_escapes_markup_in_the_missing_file_message():
 
     assert result.exit_code == 1
     assert "File not found" in result.output
-    assert "[/x].pdf" in result.output
+    assert os.path.normpath(missing) in result.output
     mock_get.assert_not_called()
