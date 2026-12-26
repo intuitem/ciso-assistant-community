@@ -9223,5 +9223,9 @@
 	"recorded": "Saisie",
 	"recordedLate": "Saisie en retard",
 	"outsideUsualRange": "Hors de la plage habituelle de cette métrique, {low} à {high}.",
-	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation."
+	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation.",
+	"collected": "Collectée",
+	"documentEvidenceIsReadOnly": "Cette preuve suit son document : elle ne reçoit ni fichier, ni lien, ni décision de revue manuellement.",
+	"policyTextMustBeOfTypePolicy": "Le document propre d'une politique doit être de type Politique.",
+	"controlDocuments": "Documents"
 }

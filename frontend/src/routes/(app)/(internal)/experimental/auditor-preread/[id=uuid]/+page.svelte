@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll, replaceState } from '$app/navigation';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import { getToastStore } from '#lib/components/Toast/stores.js';
@@ -1458,6 +1459,7 @@
 																				form={pickForm}
 																				field="evidence"
 																				optionsEndpoint="evidences"
+																				optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 																				lazy
 																				optionsExtraFields={[['folder', 'str']]}
 																				label={m.prereadPickSearch()}

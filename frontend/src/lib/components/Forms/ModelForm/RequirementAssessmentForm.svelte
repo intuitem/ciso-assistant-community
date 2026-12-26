@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Select from '../Select.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import TextArea from '#lib/components/Forms/TextArea.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import HiddenInput from '#lib/components/Forms/HiddenInput.svelte';
@@ -36,6 +37,7 @@
 		multiple
 		{form}
 		optionsEndpoint="evidences"
+		optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		field="evidences"

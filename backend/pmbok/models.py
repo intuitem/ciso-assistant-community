@@ -48,11 +48,11 @@ class GenericCollection(NameDescriptionFolderMixin, FilteringLabelMixin):
         "ebios_studies": EbiosRMStudy.objects.all(),
         "entity_assessments": EntityAssessment.objects.all(),
         "findings_assessments": FindingsAssessment.objects.all(),
-        "documents": Evidence.objects.all(),
+        "evidences": Evidence.objects.all(),
         "security_exceptions": SecurityException.objects.all(),
         "policies": Policy.objects.all(),
         "applied_controls": AppliedControl.objects.exclude(category="policy"),
-        "document_containers": DocumentContainer.objects.all(),
+        "documents": DocumentContainer.objects.all(),
         "business_impact_analyses": BusinessImpactAnalysis.objects.all(),
     }
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { run } from 'svelte/legacy';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 
 	import DetailView from '#lib/components/DetailView/DetailView.svelte';
 	import type { PageData, ActionData } from './$types';
@@ -483,6 +484,7 @@
 											{form}
 											multiple
 											optionsEndpoint="evidences"
+											optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 											lazy
 											optionsDetailedUrlParameters={[
 												['scope_folder_id', page.data.data?.folder?.id]

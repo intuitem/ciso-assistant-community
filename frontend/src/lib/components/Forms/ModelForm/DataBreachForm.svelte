@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import * as m from '#paraglide/messages.js';
@@ -265,6 +266,7 @@
 					field="evidences"
 					multiple
 					optionsEndpoint="evidences"
+					optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 					lazy
 					optionsExtraFields={[['folder', 'str']]}
 					cacheLock={cacheLocks['evidences']}

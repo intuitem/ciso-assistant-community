@@ -8,7 +8,14 @@ from django.utils.translation import gettext_lazy as _
 from auditlog.registry import auditlog
 
 from core.base_models import AbstractBaseModel
-from core.models import FilteringLabelMixin, I18nObjectMixin
+from core.models import (
+    AppliedControl,
+    Evidence,
+    EvidenceRevision,
+    FilteringLabelMixin,
+    I18nObjectMixin,
+    Policy,
+)
 from core.validators import validate_file_name, validate_file_size
 from iam.models import FolderMixin, Folder, User
 
@@ -50,15 +57,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         verbose_name=_("Classification"),
     )
 
-    # Typed object links (Stream E.1). Policy is a proxy of AppliedControl, so the
-    # two M2Ms must use distinct reverse names or Django's E304 check fails (the
-    # proxy inherits the base's reverse accessor). The frontend labels both "Documents".
-    policies = models.ManyToManyField(
-        "core.Policy", blank=True, related_name="documents"
-    )
-    applied_controls = models.ManyToManyField(
-        "core.AppliedControl", blank=True, related_name="control_documents"
-    )
+    # Typed object links (Stream E.1). Applied controls and policies are not among
+    # them: a document is attached to those through its evidence, and
+    # `applied_controls` / `policies` below are views of that.
     task_templates = models.ManyToManyField(
         "core.TaskTemplate", blank=True, related_name="documents"
     )
@@ -89,24 +90,93 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         ]
 
     def save(self, *args, **kwargs):
-        propagate = False
+        old = None
         if self.pk:
             old = (
-                DocumentContainer.objects.filter(pk=self.pk).values("folder_id").first()
+                DocumentContainer.objects.filter(pk=self.pk)
+                .values("folder_id", "name", "ref_id")
+                .first()
             )
-            if old and (old["folder_id"] != self.folder_id):
-                propagate = True
-        super().save(*args, **kwargs)
-        # Children denormalize folder from the container, so a
-        # container move/publish must reach the already-saved rows too.
-        if propagate:
-            fields = {"folder_id": self.folder_id}
-            self.documents.update(**fields)
-            DocumentRevision.objects.filter(document__container=self).update(**fields)
-            DocumentAttachment.objects.filter(document__container=self).update(**fields)
-            DocumentEdit.objects.filter(revision__document__container=self).update(
-                **fields
+        propagate = bool(old) and old["folder_id"] != self.folder_id
+        renamed = bool(old) and (old["name"], old["ref_id"]) != (
+            self.name,
+            self.ref_id,
+        )
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if old is None:
+                # Every document has its evidence, as every user has its actor.
+                self.ensure_evidence()
+            # Children denormalize folder from the container, so a
+            # container move/publish must reach the already-saved rows too.
+            if propagate:
+                fields = {"folder_id": self.folder_id}
+                self.documents.update(**fields)
+                DocumentRevision.objects.filter(document__container=self).update(
+                    **fields
+                )
+                DocumentAttachment.objects.filter(document__container=self).update(
+                    **fields
+                )
+                DocumentEdit.objects.filter(revision__document__container=self).update(
+                    **fields
+                )
+                Evidence.objects.filter(document=self).update(**fields)
+                EvidenceRevision.objects.filter(evidence__document=self).update(
+                    **fields
+                )
+            if renamed:
+                Evidence.objects.filter(document=self).update(name=self.evidence_name)
+
+    @property
+    def evidence_name(self) -> str:
+        """What the document's evidence is called: it has no name of its own."""
+        return self.name or self.ref_id or str(self.id)
+
+    def ensure_evidence(self) -> Evidence:
+        """The builtin evidence of this document, created with it. Empty until the
+        first publication files a revision on it."""
+        evidence, _created = Evidence.objects.get_or_create(
+            document=self,
+            defaults={"name": self.evidence_name, "folder": self.folder},
+        )
+        return evidence
+
+    # A document is attached to an applied control or a policy through its
+    # evidence. These two are views of that list, policies apart, kept for the
+    # API fields and the filters that carried the former links.
+    @property
+    def applied_controls(self):
+        return AppliedControl.objects.filter(evidences__document=self).exclude(
+            category="policy"
+        )
+
+    @property
+    def policies(self):
+        return Policy.objects.filter(evidences__document=self)
+
+    def attach_to(self, controls) -> None:
+        """Attach this document to applied controls or policies: its evidence
+        becomes theirs."""
+        self.ensure_evidence().applied_controls.add(*controls)
+
+    def detach_from(self, controls) -> None:
+        self.ensure_evidence().applied_controls.remove(*controls)
+
+    @staticmethod
+    def text_of(policy) -> DocumentContainer | None:
+        """The document that is the text of `policy`: the first document of type
+        Policy attached to it."""
+        link = (
+            AppliedControl.evidences.through.objects.filter(
+                appliedcontrol_id=policy.pk,
+                evidence__document__document_type=DocumentContainer.DocumentType.POLICY,
             )
+            .order_by("id")
+            .select_related("evidence__document")
+            .first()
+        )
+        return link.evidence.document if link else None
 
     def __str__(self):
         return self.name or str(self.id)
@@ -303,6 +373,37 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             # Set as current revision
             self.document.current_revision = self
             self.document.save()
+
+            self._file_evidence_revision()
+
+    def _file_evidence_revision(self):
+        """A publication files one revision on the document's evidence, which
+        makes it hold something and count wherever evidence is read."""
+        container = self.document.container
+        if container is None:
+            return
+        # Locked so two publications, in two languages, number their revisions
+        # one after the other.
+        evidence = Evidence.objects.select_for_update().get(
+            pk=container.ensure_evidence().pk
+        )
+        if evidence.revisions.filter(document_revision=self).exists():
+            return
+        latest = evidence.revisions.aggregate(models.Max("version"))["version__max"]
+        EvidenceRevision.objects.create(
+            evidence=evidence,
+            document_revision=self,
+            version=(latest or 0) + 1,
+            uploaded_by=self.author,
+            # The document was approved to be published: nothing left to review.
+            review_status=EvidenceRevision.ReviewStatus.APPROVED,
+            reviewed_by=self.reviewer,
+            reviewed_at=self.published_at,
+        )
+        if evidence.status != Evidence.Status.APPROVED:
+            Evidence.objects.filter(pk=evidence.pk).update(
+                status=Evidence.Status.APPROVED
+            )
 
     def mark_change_requested(self, reviewer=None, comments=""):
         """Mark this revision as needing changes."""
@@ -546,7 +647,7 @@ common_exclude = ["created_at", "updated_at"]
 # registry.
 auditlog.register(
     DocumentContainer,
-    m2m_fields={"policies", "applied_controls", "task_templates", "assets"},
+    m2m_fields={"task_templates", "assets"},
     exclude_fields=common_exclude,
 )
 auditlog.register(ManagedDocument, exclude_fields=common_exclude)

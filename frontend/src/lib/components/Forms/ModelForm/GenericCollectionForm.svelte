@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import MarkdownField from '../MarkdownField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
@@ -99,17 +100,18 @@
 		bind:cachedValue={formDataCache['findings_assessments']}
 		label={m.findingsAssessments()}
 	/>
-{:else if context === 'selectDocuments'}
+{:else if context === 'selectEvidences'}
 	<AutocompleteSelect
 		{form}
 		multiple
 		optionsEndpoint="evidences"
+		optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		optionsLabelField="auto"
-		field="documents"
-		cacheLock={cacheLocks['documents']}
-		bind:cachedValue={formDataCache['documents']}
+		field="evidences"
+		cacheLock={cacheLocks['evidences']}
+		bind:cachedValue={formDataCache['evidences']}
 		label={m.evidences()}
 	/>
 {:else if context === 'selectSecurityExceptions'}
@@ -148,16 +150,16 @@
 		bind:cachedValue={formDataCache['applied_controls']}
 		label={m.appliedControls()}
 	/>
-{:else if context === 'selectDocumentContainers'}
+{:else if context === 'selectDocuments'}
 	<AutocompleteSelect
 		{form}
 		multiple
 		optionsEndpoint="document-containers"
 		optionsExtraFields={[['folder', 'str']]}
 		optionsLabelField="auto"
-		field="document_containers"
-		cacheLock={cacheLocks['document_containers']}
-		bind:cachedValue={formDataCache['document_containers']}
+		field="documents"
+		cacheLock={cacheLocks['documents']}
+		bind:cachedValue={formDataCache['documents']}
 		label={m.documentContainers()}
 	/>
 {:else if context === 'selectBusinessImpactAnalyses'}
@@ -279,12 +281,13 @@
 			{form}
 			multiple
 			optionsEndpoint="evidences"
+			optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
-			field="documents"
-			cacheLock={cacheLocks['documents']}
-			bind:cachedValue={formDataCache['documents']}
+			field="evidences"
+			cacheLock={cacheLocks['evidences']}
+			bind:cachedValue={formDataCache['evidences']}
 			label={m.evidences()}
 		/>
 
@@ -330,9 +333,9 @@
 			optionsEndpoint="document-containers"
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"
-			field="document_containers"
-			cacheLock={cacheLocks['document_containers']}
-			bind:cachedValue={formDataCache['document_containers']}
+			field="documents"
+			cacheLock={cacheLocks['documents']}
+			bind:cachedValue={formDataCache['documents']}
 			label={m.documentContainers()}
 		/>
 

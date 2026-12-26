@@ -193,7 +193,10 @@ def test_inspect_requirement_has_no_metrics_from_respondent_audits(setup):
 @pytest.mark.django_db
 def test_tree_drops_evidence_flag_when_evidences_are_hidden(setup):
     client, audit, ra1, *_ = setup
-    ra1.evidences.add(Evidence.objects.create(name="ev", folder=audit.folder))
+    evidence = Evidence.objects.create(name="ev", folder=audit.folder)
+    # The flag counts an evidence that holds something.
+    EvidenceRevision.objects.create(evidence=evidence, link="https://example.com/ev")
+    ra1.evidences.add(evidence)
     assert '"has_evidence"' in json.dumps(client.get(_url(audit, "tree")).json())
     audit.field_visibility = {"evidences": {"auditor": "edit", "respondent": "hidden"}}
     audit.save()

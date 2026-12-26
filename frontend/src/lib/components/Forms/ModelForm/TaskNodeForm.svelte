@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import TextField from '../TextField.svelte';
 	import TextArea from '../TextArea.svelte';
 	import Select from '../Select.svelte';
@@ -48,6 +49,7 @@
 	disabled
 	{form}
 	optionsEndpoint="evidences"
+	optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 	lazy
 	optionsExtraFields={[['folder', 'str']]}
 	helpText={m.taskNodeLegacyEvidence()}

@@ -4,6 +4,7 @@
 	import DiffViewer from '#lib/components/PolicyEditor/DiffViewer.svelte';
 	import MarkdownRenderer from '#lib/components/MarkdownRenderer.svelte';
 	import DocumentReferencesPanel from './DocumentReferencesPanel.svelte';
+	import DocumentEvidenceLink from './DocumentEvidenceLink.svelte';
 	import DocumentLinkModal from './DocumentLinkModal.svelte';
 	import { documentTypeLabel } from '#lib/utils/documentTypes.js';
 	import { fetchAllPages } from '#lib/utils/pagination.js';
@@ -919,6 +920,7 @@
 			</a>
 			<div class="flex items-center gap-2">
 				<h1 class="text-lg font-semibold truncate max-w-md">{policy.name}</h1>
+				<DocumentEvidenceLink {parent} />
 
 				<!-- Locale selector -->
 				{#if document || availableLocales.length > 0}

@@ -1,7 +1,7 @@
 from django.db import models, transaction
 from rest_framework import serializers
 
-from core.models import Policy
+from core.models import AppliedControl, Policy
 from core.serializer_fields import FieldsRelatedField
 from core.serializers import (
     CollectionMembershipMixin,
@@ -21,8 +21,12 @@ from .models import (
 
 class DocumentContainerReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
-    policies = FieldsRelatedField(many=True)
-    applied_controls = FieldsRelatedField(many=True)
+    # Views of the document's evidence: the policies and the other applied
+    # controls it is attached to. The viewset masks them like related fields.
+    policies = serializers.SerializerMethodField()
+    applied_controls = serializers.SerializerMethodField()
+    # Masked for a reader who cannot see evidence in the document's domain.
+    evidence = FieldsRelatedField()
     task_templates = FieldsRelatedField(many=True)
     processings = FieldsRelatedField(many=True)
     assets = FieldsRelatedField(many=True)
@@ -47,6 +51,25 @@ class DocumentContainerReadSerializer(BaseModelSerializer):
     class Meta:
         model = DocumentContainer
         fields = "__all__"
+
+    def _attached(self, obj, *, policy: bool) -> list:
+        # Through the evidence's own links rather than the model's views, so a
+        # prefetch of `evidence__applied_controls` serves a whole list.
+        evidence = getattr(obj, "evidence", None)
+        if evidence is None:
+            return []
+        related = FieldsRelatedField()
+        return [
+            related.to_representation(control)
+            for control in evidence.applied_controls.all()
+            if (control.category == "policy") == policy
+        ]
+
+    def get_policies(self, obj):
+        return self._attached(obj, policy=True)
+
+    def get_applied_controls(self, obj):
+        return self._attached(obj, policy=False)
 
     def _default_doc(self, obj):
         if not hasattr(obj, "_cached_default_doc"):
@@ -153,9 +176,56 @@ class DocumentContainerWriteSerializer(
 ):
     assignment_notifications = {"reviewers": "object_review_assignment"}
 
+    # Views of the document's evidence (DocumentContainer.applied_controls and
+    # .policies): writing one attaches or detaches that evidence.
+    ATTACHED_FIELDS = ("applied_controls", "policies")
+    applied_controls = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=AppliedControl.objects.all()
+    )
+    policies = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=Policy.objects.all()
+    )
+
     class Meta:
         model = DocumentContainer
         fields = "__all__"
+
+    def _pop_attached(self, validated_data) -> dict:
+        return {
+            name: validated_data.pop(name)
+            for name in self.ATTACHED_FIELDS
+            if name in validated_data
+        }
+
+    @staticmethod
+    def _apply_attached(container, attached: dict, shown: dict) -> None:
+        """Each list is read as a change against what it showed before the edit:
+        the document's evidence is attached to what was added and detached from
+        what was removed. A list sent back unchanged changes nothing."""
+        for name, controls in attached.items():
+            before = shown.get(name, set())
+            container.attach_to([c for c in controls if c.pk not in before])
+            removed = before - {c.pk for c in controls}
+            if removed:
+                container.detach_from(AppliedControl.objects.filter(pk__in=removed))
+
+    def create(self, validated_data):
+        attached = self._pop_attached(validated_data)
+        with transaction.atomic():
+            container = super().create(validated_data)
+            self._apply_attached(container, attached, {})
+        return container
+
+    def update(self, instance, validated_data):
+        attached = self._pop_attached(validated_data)
+        shown = {
+            name: set(getattr(instance, name).values_list("pk", flat=True))
+            for name in attached
+        }
+        with transaction.atomic():
+            container = super().update(instance, validated_data)
+            self._apply_attached(container, attached, shown)
+        return container
 
 
 class DocumentTemplateReadSerializer(BaseModelSerializer):
@@ -223,6 +293,15 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
             validated_data.pop("document_type", None)
             or DocumentContainer.DocumentType.POLICY
         )
+        if (
+            policy is not None
+            and document_type != DocumentContainer.DocumentType.POLICY
+        ):
+            # The text of a policy is told apart by its type among the documents
+            # attached to the policy (DocumentContainer.text_of).
+            raise serializers.ValidationError(
+                {"document_type": "policyTextMustBeOfTypePolicy"}
+            )
         initial_version = validated_data.pop("initial_version", 1)
 
         # Auto-create an initial draft revision atomically with the document
@@ -253,11 +332,7 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
                     # Lock the policy row so concurrent creates for the same
                     # policy can't each build a duplicate container.
                     policy = Policy.objects.select_for_update().get(pk=policy.pk)
-                    container = (
-                        DocumentContainer.objects.select_for_update()
-                        .filter(policies=policy)
-                        .first()
-                    )
+                    container = DocumentContainer.text_of(policy)
                     if container is None:
                         container = DocumentContainer.objects.create(
                             document_type=document_type,
@@ -265,7 +340,13 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
                             or getattr(policy, "name", ""),
                             folder=policy.folder,
                         )
-                        container.policies.add(policy)
+                        # The text of a policy is attached to it like any other
+                        # document: through its evidence.
+                        container.attach_to([policy])
+                    else:
+                        container = DocumentContainer.objects.select_for_update().get(
+                            pk=container.pk
+                        )
                 else:
                     container = DocumentContainer.objects.create(
                         document_type=document_type,

@@ -2095,6 +2095,58 @@ def respondent_hidden_rows(user, model):
     return Q(folder_id__in=folders) & off_scope
 
 
+def draft_document_evidence_rows(user, model):
+    """Q of the evidence of documents that were never published, for a user who
+    cannot read those drafts. None for another model, or for a user who reads
+    documents everywhere.
+
+    Published-only read stays published-only: without this rule the evidence of
+    a draft would give away its name to anyone who sees evidence in its domain."""
+    if model.__name__ != "Evidence" or not getattr(user, "is_authenticated", False):
+        return None
+    from django.db.models import Q
+
+    from core.models import Evidence
+    from doc_management.models import DocumentContainer
+    from iam.models import Folder, RoleAssignment
+
+    if (
+        RoleAssignment.get_role_assignments_from_user(user)
+        .filter(
+            perimeter_folders=Folder.get_root_folder(),
+            role__permissions__codename="view_documentcontainer",
+            is_recursive=True,
+        )
+        .exists()
+    ):
+        return None
+    readable = RoleAssignment.get_allowed_folder_ids(user, ("view", DocumentContainer))
+    # A document's evidence lives in the document's domain, and stays Draft until
+    # the first publication approves it for good.
+    return Q(document__isnull=False, status=Evidence.Status.DRAFT) & ~Q(
+        folder_id__in=readable
+    )
+
+
+def hidden_rows(user, model):
+    """Q of the `model` rows the IAM hides from `user` whatever their roles grant,
+    or None when no rule applies to them."""
+    rules = [
+        rule
+        for rule in (
+            respondent_hidden_rows(user, model),
+            draft_document_evidence_rows(user, model),
+        )
+        if rule is not None
+    ]
+    if not rules:
+        return None
+    hidden = rules[0]
+    for rule in rules[1:]:
+        hidden |= rule
+    return hidden
+
+
 def restrict_to_respondent_assignments(user, qs, actor_lookup: str):
     respondent_folders = get_respondent_scoped_folder_ids(user)
     if not respondent_folders:

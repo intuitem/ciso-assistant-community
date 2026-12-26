@@ -1756,6 +1756,19 @@ export const IS_VISIBLE_FILTER: ListViewFilterConfig = {
 	}
 };
 
+// A document's evidence, or a collected one.
+export const EVIDENCE_TYPE_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'type',
+		options: [
+			{ label: 'document', value: 'document' },
+			{ label: 'collected', value: 'collected' }
+		],
+		multiple: true
+	}
+};
+
 export const EVIDENCE_STATUS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -2571,9 +2584,10 @@ export const listViewFields = {
 		}
 	},
 	evidences: {
-		head: ['name', 'folder', 'owner', 'status', 'updatedAt', 'labels', 'appliedControls'],
+		head: ['name', 'type', 'folder', 'owner', 'status', 'updatedAt', 'labels', 'appliedControls'],
 		body: [
 			'name',
+			'type',
 			'folder',
 			'owner',
 			'status',
@@ -2588,6 +2602,7 @@ export const listViewFields = {
 		filters: {
 			folder: DOMAIN_FILTER,
 			filtering_labels: LABELS_FILTER,
+			type: EVIDENCE_TYPE_FILTER,
 			status: EVIDENCE_STATUS_FILTER,
 			owner: EVIDENCE_OWNER_FILTER,
 			expiry_date: dateFilter('expiry_date'),

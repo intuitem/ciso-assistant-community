@@ -1480,9 +1480,9 @@ class DocumentsBuilder(DemoBuilder):
         if not created:
             return
         if links["policies"]:
-            container.policies.set(Policy.objects.filter(folder=ctx.domain))
+            container.attach_to(Policy.objects.filter(folder=ctx.domain))
         if links["controls"]:
-            container.applied_controls.set(
+            container.attach_to(
                 [c for c in ctx.refs["controls"] if c.ref_id in links["controls"]]
             )
         if links["assets"]:
