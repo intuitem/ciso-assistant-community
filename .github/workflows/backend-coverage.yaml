@@ -4,13 +4,16 @@ permissions:
 on:
   pull_request:
     branches: ["main"]
+    # closed (unless merged), converted_to_draft: start no job, only cancel the running ones
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths:
       - "backend/**"
       - ".github/workflows/backend-coverage.yaml"
 # Cancel older in-progress runs for the same PR or the same ref (branch)
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A merged PR keeps its running tests: nothing runs them again on main
+  cancel-in-progress: ${{ !github.event.pull_request.merged }}
 env:
   GITHUB_WORKFLOW: github_actions
   POSTGRES_VERSION: "16"
@@ -18,6 +21,7 @@ env:
   PYTHON_VERSION: "3.12"
 jobs:
   build:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
       backend-directory: ./backend

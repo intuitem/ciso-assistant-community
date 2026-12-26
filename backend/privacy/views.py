@@ -757,6 +757,7 @@ class ProcessingViewSet(ExportMixin, BaseModelViewSet):
             form_id = None
         quick_form = QuickForm.objects.filter(
             pk=form_id,
+            enabled=True,
             id__in=RoleAssignment.get_viewable_object_ids(request.user, QuickForm),
         ).first()
         if quick_form is None or "processing.dpia" not in targets_of(quick_form):

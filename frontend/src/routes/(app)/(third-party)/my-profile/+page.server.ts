@@ -6,7 +6,7 @@ export const load = async ({ fetch, locals, url }) => {
 	// Layout and page loads run concurrently, so the layout's redirect does not
 	// stop this one from starting.
 	const user = await locals.getUser();
-	if (!user) redirect(302, `/login?next=${url.pathname}`);
+	if (!user) redirect(302, `/login?next=${encodeURIComponent(url.pathname + url.search)}`);
 
 	const res = await fetch(`${BASE_API_URL}/users/${user.id}/`, { credentials: 'include' })
 		.then((r) => r.json())

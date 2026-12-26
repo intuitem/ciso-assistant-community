@@ -148,10 +148,9 @@
 		const previous = landing;
 		landing = value;
 		try {
-			const currentUi = page.data.user?.preferences?.ui ?? {};
 			const response = await fetch('/fe-api/user-preferences', {
 				method: 'PATCH',
-				body: JSON.stringify({ ui: { ...currentUi, landing: value } })
+				body: JSON.stringify({ ui: { landing: value } })
 			});
 			if (!response.ok) {
 				landing = previous;

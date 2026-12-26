@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 
 from core.models import AppliedControl, Framework, RequirementNode
 from data_wizard.models import ImportMapping
-from iam.models import Folder, User, UserGroup
+from iam.models import Folder, Permission, Role, User, UserGroup
 from tprm.models import Entity, EntityAssessment, Representative
 
 SAMPLES = Path(__file__).parent / "samples"
@@ -234,9 +234,20 @@ class TestVendorAnswers:
             assert step["results"]["failed"] == 1
         assert not EntityAssessment.objects.exists()
 
-    def test_analyst_cannot_create_a_vendor_assessment(
+    def test_analyst_creates_a_vendor_assessment(
         self, analyst_client, domains, framework
     ):
+        vendor, _ = self._vendor(domains[0])
+        step = self._run(analyst_client, domains[0], vendor, framework)
+        assert step["results"]["successful"] == 1, step
+        assert EntityAssessment.objects.filter(entity=vendor).exists()
+
+    def test_vendor_assessment_needs_the_add_permission(
+        self, analyst_client, domains, framework
+    ):
+        Role.objects.get(name="BI-RL-ANA").permissions.remove(
+            Permission.objects.get(codename="add_entityassessment")
+        )
         vendor, _ = self._vendor(domains[0])
         step = self._run(analyst_client, domains[0], vendor, framework)
         assert "permission" in json.dumps(step["results"]["errors"])

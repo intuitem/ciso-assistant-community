@@ -230,7 +230,7 @@ At the heart of CISO Assistant lies the **decoupling principle**, which enables 
 
 Here is an illustration of the **decoupling** principle and its advantages:
 
-<https://github.com/user-attachments/assets/87bd4497-5cc2-4221-aeff-396f6b6ebe62>
+<https://github.com/user-attachments/assets/45a73241-b996-4f0e-98da-5c2a0c6c8881>
 
 ## System architecture
 
@@ -280,7 +280,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 28. NIST SP 800-171 rev2 (2021) and rev3 (2024) 🇺🇸
 29. ANSSI : Recommandations de sécurité pour un système d'IA générative (v1.0) 🇫🇷🤖
 30. NIST SP 800-218: Secure Software Development Framework (SSDF) 1.1 🖥️
-31. GSA FedRAMP rev5 ☁️🇺🇸
+31. GSA FedRAMP rev5 and 20x (Key Security Indicators) ☁️🇺🇸
 32. Cadre Conformité Cyber France (3CF) v1 (2021), v2 (2024) and v3.1 (2026) ✈️🇫🇷
 33. ANSSI : SecNumCloud v3.2, including Annexe 2 (recommandations aux commanditaires) ☁️🇫🇷
 34. ANSSI : outil d’autoévaluation de gestion de crise cyber (v1.0.2) 💥🇫🇷
@@ -324,7 +324,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 72. Cisco Cloud Controls Framework (CCF) v3.0 ☁️🌐
 73. FINMA - Circular 2023/01 - Operational risks and resilience - Banks 🇨🇭
 74. Post-Quantum Cryptography (PQC) Migration Roadmap (May 2025) 🔐
-75. Cloud Sovereignty Framework - 1.2.1 - Oct 2025 🇪🇺
+75. Cloud Sovereignty Framework - 1.2.1 (Oct 2025) and June 2026 edition 🇪🇺
 76. ISO 22301:2019 outline - Business continuity management systems 🌐
 77. Prestataires de détection des incidents de sécurité (PDIS) - Référentiel d’exigences 🇫🇷
 78. Vendor Due Diligence - simple baseline - intuitem 🌐
@@ -410,7 +410,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 29. AI Defense Matrix 🤖🌐
 30. Zero Trust for Operational Technology (ZT OT) 🇺🇸🏭
 31. T.C. CBDDO Bilgi ve İletişim Güvenliği Rehberi (BİGR) 🇹🇷
-32. NCA NCNICC-1:2025, CCC-1:2020, CSCC-1:2019 and DCC-1:2022 🇸🇦
+32. NCA NCNICC-1:2025, CCC-1:2020, CCC-2:2024, CSCC-1:2019 and DCC-1:2022 🇸🇦
 33. Hungarian NIS2 audit requirements – elementary requirements of 1/2025. (I. 31.) SZTFH rendelet, structured by the 7/2024. (VI. 24.) MK rendelet protective measures 🇭🇺
 34. Hungarian NIS2 protective measures catalogue (7/2024. (VI. 24.) MK rendelet, annex 2) 🇭🇺
 35. BCCR–SINPE NT-RCS edition 7, categories 1 and 2 (Banco Central de Costa Rica) 🏦🇨🇷
@@ -424,6 +424,8 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 43. Ley 172-13 - Protección Integral de los Datos Personales 🇩🇴
 44. MSIA-CL v0.6 - Marco de Seguridad y Gobierno de la IA para Chile 🤖🇨🇱
 45. ISO 9001:2015 and ISO 14001:2015 outlines - quality and environmental management systems 🌐
+46. Marco de Ciberseguridad (MCU) v5.0, Agesic Uruguay 🇺🇾
+47. Modelo de Seguridad y Privacidad de la Información (MSPI) v5.0, MinTIC Colombia 🇨🇴
 
 ### Threat and TTP catalogs
 

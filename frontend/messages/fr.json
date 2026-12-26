@@ -5214,7 +5214,7 @@
 	"recordAValue": "Saisir une valeur",
 	"forPeriod": "Pour la période",
 	"replacesPeriodValue": "Une valeur déjà saisie pour cette période est remplacée.",
-	"periodHasValue": "{period} contient {value}, saisi le {date}. Enregistrer le remplace.",
+	"periodHasValue": "{period} contient {value}, saisi pour la première fois le {date}. Enregistrer le remplace.",
 	"periodHasNoValue": "Pas encore de valeur pour {period}.",
 	"valueSaved": "Valeur enregistrée",
 	"valueNotSaved": "La valeur n'a pas pu être enregistrée",
@@ -6109,6 +6109,7 @@
 	"leafFolder": "domaine feuille",
 	"sortBy": "Trier par",
 	"domainAlphabetical": "Domaine (alphabétique)",
+	"toggleSidebar": "Afficher ou masquer la barre latérale",
 	"toggleSortDirection": "Inverser le sens du tri",
 	"clickRowToDrillDown": "cliquez sur une ligne pour zoomer",
 	"noRequirementAssessmentsInScope": "Aucune évaluation d'exigence dans le périmètre.",
@@ -6166,6 +6167,9 @@
 	"scoreScaleErrorRangeRequired": "Choisissez une échelle prédéfinie ou renseignez un score minimum et maximum.",
 	"targetScoreRequired": "Un score cible est requis pour ancrer les exigences N/A ou pour définir des cibles par groupe d'implémentation.",
 	"targetScoreOutOfRange": "Le score cible doit être compris dans la plage de l'échelle.",
+	"invalidScoreCalculationMethod": "Cette méthode de calcul du score n'est pas prise en charge.",
+	"invalidScoringDefaults": "Les paramètres de notation contiennent des valeurs invalides.",
+	"invalidScoreScale": "Le score minimum doit être supérieur ou égal à 0 et inférieur au score maximum.",
 	"scoreScaleConfirmScored": "Exigences notées : {count}",
 	"scoreScaleConfirmHistory": "L'historique des scores antérieur à aujourd'hui reste sur l'ancienne échelle.",
 	"scoreScaleConfirmTitle": "L'enregistrement convertira les valeurs existantes de {from} à {to}",
@@ -6357,6 +6361,7 @@
 	"lbDraftStepsWithUserProgress": ", dont {count} avec une progression utilisateur qui sera perdue",
 	"lbDraftContinueQuestion": "Continuer ?",
 	"lbDraftPublished": "Publié {urn} v{version}",
+	"lbDraftReloadFailed": "Impossible d'actualiser le brouillon : l'état affiché n'est peut-être plus à jour. Rechargez la page.",
 	"lbDraftVersionOutdatedConfirm": "La version {version} n'est pas plus récente que la v{maxVersion} publiée. Passer à la v{nextVersion} et publier ?",
 	"lbDraftVersionBumpConfirm": "Le contenu a changé depuis la publication de la v{version} — une même version ne peut pas couvrir deux contenus différents. Incrémenter la version et publier ?",
 	"lbDraftExportPublishFirstConfirm": "L'export partage la bibliothèque : son identité (URN) doit d'abord être figée. Publier maintenant puis exporter ?",
@@ -9140,5 +9145,83 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Inclure les sous-domaines"
+	"domainDetailIncludeSubdomains": "Inclure les sous-domaines",
+	"trackAcrossDomains": "Suivre dans tous les domaines",
+	"collectionDeployed": "Déployée",
+	"collectionOfDomains": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "sur {count} domaine",
+				"countPlural=other": "sur {count} domaines"
+			}
+		}
+	],
+	"collectionOnTime": "à temps",
+	"collectionRecordedLate": "saisies en retard",
+	"collectionLate": "en retard",
+	"collectionLatePill": "{count} en retard",
+	"collectionToCheck": "Écarts à vérifier",
+	"collectionOnTimeRate": "À temps, {count} dernières périodes",
+	"collectionDue": "attendue le {date}",
+	"collectionDueShort": "attendue",
+	"collectionInProgress": "en cours",
+	"collectionNotDeployed": "Non déployée",
+	"collectionNoOwner": "Sans responsable",
+	"collectionRecordedOn": "saisie le {date}",
+	"collectionNothingRecorded": "Aucune valeur saisie pour {period}",
+	"collectionLateBy": [
+		{
+			"declarations": ["input date", "input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Attendue le {date}, {count} jour de retard",
+				"countPlural=other": "Attendue le {date}, {count} jours de retard"
+			}
+		}
+	],
+	"collectionDueOn": "Attendue le {date}",
+	"collectionRecordedLateOn": "Saisie après l'échéance du {due}",
+	"collectionRecordedInTime": "Saisie à temps, échéance le {due}",
+	"collectionVsPrevious": "vs {period}",
+	"collectionOpenValue": "Ouvrir la valeur",
+	"collectionOpenMetricIn": "Ouvrir la métrique · {domain}",
+	"collectionLegendLate": "En retard : échéance passée, aucune valeur saisie",
+	"collectionLegendRecordedLate": "Saisie après l'échéance",
+	"collectionLegendJump": "Hors de la plage habituelle de la métrique",
+	"collectionLegendNotExpected": "Non attendue",
+	"collectionRecordedRow": "Saisies à temps",
+	"collectionPeriodsChip": "{count} périodes",
+	"collectionEmpty": "Aucun domaine ne mesure encore cette définition.",
+	"collectionSelectHint": "Sélectionnez une cellule pour voir sa valeur, sa date de saisie et son observation.",
+	"collectionComputed": "Calculée",
+	"collectionOtherFrequency": "Collectée : {frequency}",
+	"collectionNotCollected": "Non collectée",
+	"collectionRecorded": "Saisie",
+	"collectionValueHidden": "Vous n'avez pas accès à la valeur saisie.",
+	"collectionStillOpen": "{period} est en cours. Sa valeur est attendue le {date}.",
+	"collectionWaiting": "{period} est terminée. Sa valeur est attendue le {date}.",
+	"collectionSelectedValue": "Valeur sélectionnée",
+	"collectionStandingLate": "{period} en retard",
+	"collectionStandingRecordedLate": "{period} saisie en retard",
+	"collectionStandingRecorded": "{period} saisie",
+	"collectionStandingDue": "{period} attendue le {date}",
+	"collectionSummaryOnTime": "{count}/{total} à temps",
+	"collectionSummaryMetrics": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} métrique",
+				"countPlural=other": "{count} métriques"
+			}
+		}
+	],
+	"late": "En retard",
+	"due": "Attendue",
+	"recorded": "Saisie",
+	"recordedLate": "Saisie en retard",
+	"outsideUsualRange": "Hors de la plage habituelle de cette métrique, {low} à {high}.",
+	"outsideUsualRangeCheck": "Hors de la plage habituelle de cette métrique, {low} à {high}. Vérifiez la valeur, ou expliquez-la dans l'observation."
 }

@@ -74,7 +74,7 @@ export const load: PageServerLoad = async (event) => {
 	let templates: any[] = [];
 	try {
 		const templatesRes = await fetch(
-			`${BASE_API_URL}/managed-documents/templates/?document_type=policy`
+			`${BASE_API_URL}/managed-documents/templates/?document_type=policy&lang=${encodeURIComponent(userLocale)}`
 		);
 		if (templatesRes.ok) {
 			templates = await templatesRes.json();

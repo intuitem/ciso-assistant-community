@@ -104,6 +104,27 @@ function setLocaleCookie(event: RequestEvent, locale: string) {
 	});
 }
 
+async function savePendingLanguage(event: RequestEvent, user: User) {
+	const lang = toLocale(event.cookies.get('ciso-lang-pending'));
+	if (!lang) return;
+
+	event.cookies.delete('ciso-lang-pending', { path: '/' });
+	try {
+		const response = await fetch(`${BASE_API_URL}/user-preferences/`, {
+			method: 'PATCH',
+			headers: {
+				'content-type': 'application/json',
+				Authorization: `Token ${event.cookies.get('token')}`
+			},
+			body: JSON.stringify({ lang })
+		});
+		if (!response.ok) throw new Error(`status ${response.status}`);
+		user.preferences.lang = lang;
+	} catch (error) {
+		logger.warning('Unable to save the language chosen before login', { error });
+	}
+}
+
 function applyUserLocale(event: RequestEvent, user: User | undefined) {
 	const preferredLanguage = user?.preferences?.lang;
 	if (typeof preferredLanguage !== 'string' || preferredLanguage.length === 0) return;
@@ -147,6 +168,11 @@ async function ensureCsrfToken(event: RequestEvent): Promise<string> {
 }
 
 function logoutUser(event: RequestEvent) {
+	// Preserve the pending theme if MFA expires before an access token is issued
+	if (event.cookies.get('token')) {
+		event.cookies.delete('ciso-theme-pending', { path: '/' });
+	}
+
 	event.cookies.delete('token', {
 		path: '/'
 	});
@@ -154,7 +180,7 @@ function logoutUser(event: RequestEvent) {
 	if (allauthSessionToken) {
 		event.cookies.delete('allauth_session_token', { path: '/' });
 	}
-	redirect(302, `/login?next=${event.url.pathname}`);
+	redirect(302, `/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`);
 }
 
 async function validateUserSession(event: RequestEvent): Promise<User | null> {
@@ -254,6 +280,7 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 			const user = await validateUserSession(event);
 			if (user) {
 				event.locals.user = user;
+				await savePendingLanguage(event, user);
 				applyUserLocale(event, user);
 			}
 			return user;
