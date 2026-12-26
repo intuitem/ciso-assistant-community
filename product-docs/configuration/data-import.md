@@ -686,7 +686,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
   * Joint Controller
   * Data Processor
 * controllers - names of existing third-party entities, one per line or comma-separated: the co-controllers of a joint controller processing, or the clients of a processor one
-* assigned\_to - comma-separated user emails
+* assigned\_to - user emails and names of teams or third-party entities, one per line or comma-separated. If one matches nobody, the import warns you, and **Update** keeps the current assignees as well
 * labels - comma-separated label names (created if missing)
 * dpia\_required
   * FALSE
@@ -702,9 +702,7 @@ The multi-sheet workbook is the same format produced by the **Export XLSX** butt
 
 {% file src="../.gitbook/assets/sample_processing_workbook.xlsx" %}
 
-The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors** and **Transfers**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
-
-An export also carries a **Controllers** sheet (each client's name, country and contacts) and a **Security measures** sheet (the processing's applied controls). Both are there to be read, and the import ignores them.
+The workbook contains a **Processing** sheet (same columns as the flat list, one row) plus one optional sheet per sub-object type: **Purposes**, **Personal data**, **Data subjects**, **Data recipients**, **Contractors**, **Transfers**, **Controllers** and **Security measures**. Sheet names are matched case-insensitively; empty sheets are simply skipped.
 
 Every choice column accepts either the raw key (e.g. `privacy_contract`) or its English label (e.g. `Performance of a Contract`), case-insensitively.
 
@@ -723,7 +721,7 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * retention
 * deletion\_policy
 * is\_sensitive - `true` / `false`; forced to `true` automatically for GDPR Article 9/10 categories
-* assets - comma-separated asset names; the assets must already exist
+* assets - asset names, one per line or comma-separated; the assets must already exist. Give a name that holds a comma its own line
 
 #### Data subjects sheet
 
@@ -756,13 +754,25 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
 * guarantees
 * documentation\_link - URL
 
+#### Controllers sheet
+
+* name\* - name of an existing third-party entity, linked to a joint controller or processor processing; `country` and `contacts` are there to be read and are not imported
+
+#### Security measures sheet
+
+* ref\_id - optional; when filled, the control must have this reference too, which tells apart controls of the same name
+* name\* - name of an existing applied control; the other columns are there to be read and are not imported
+
 #### Special considerations
 
+* The **Controllers** and **Security measures** sheets link objects that already exist and that you can view; they never create one or remove a link. A name that cannot be matched is listed in the import report, and the rest of the workbook is still imported.
 * Sub-objects are attached to the processing described on the **Processing** sheet. A `processing` column (name, ref\_id or UUID) on a sub-object row overrides this when present.
 * Sub-objects always land in the same domain as their parent processing.
 * If the `domain` column is filled on the Processing sheet, it takes precedence over the domain selected in the wizard — importing an unedited export therefore restores the processing into its original domain. Clear or change the cell to import elsewhere.
-* Referenced records (entities, assets, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
-* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record.
+* Referenced records (entities, assets, applied controls, terminology categories) are matched by name and must already exist; an unresolved reference fails that row without blocking the rest.
+* Entities, assets, applied controls and teams are matched by name, ignoring case, among those you can view. When several share the name, the one already linked is kept. If none is linked, the import takes the one in the processing's domain, then the one in the closest parent domain, then one in any other domain. The exact casing breaks a remaining tie; if several still match equally, the reference is unresolved. A name listed twice in `assets`, `controllers` or `assigned_to`, or on two rows of the **Controllers** or **Security measures** sheet, stands for two objects: the next best match is linked too.
+* An export leaves out the linked objects you can't view. **Update** keeps those links when you import the file back yourself. It replaces the `assets` and `assigned_to` lists with what the file holds, so someone who can view more than you should complete those cells before importing your file. A contractor or transfer with a blank `entity` is matched by its `name`. In a new processing, a contractor or transfer whose entity was left out comes back without one. It is listed as a failed row if the processing already has a contractor with the same relationship type, or a transfer to the same country; the rest of the workbook is still imported.
+* Conflict resolution applies to sub-objects too: re-importing the same workbook with **Skip** creates no duplicates, and **Update** refreshes sub-objects whose identifying fields (e.g. name and category, within the same processing) still match; a row whose identifying fields changed is treated as a new record. If the row of the **Processing** sheet fails, the other sheets are not imported. **Skip** leaves existing rows as they are, but new sub-objects, controllers and security measures are still added to a processing that already exists.
 
 
 

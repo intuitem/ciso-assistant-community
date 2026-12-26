@@ -5,6 +5,7 @@ Generates Excel and HTML formats for human review.
 """
 
 import argparse
+import html
 import pandas as pd
 from pathlib import Path
 from openpyxl.styles import Alignment
@@ -73,6 +74,9 @@ def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = 
         for row in worksheet.iter_rows():
             for cell in row:
                 cell.alignment = wrap_alignment
+                # Library text that starts with "=" is text, not a formula
+                if cell.data_type == "f":
+                    cell.data_type = "s"
 
     print(f"Excel review file created: {output_excel}")
 
@@ -365,11 +369,14 @@ def create_html_review(input_csv: str, output_html: str, favor_equals: bool = Fa
     # Build table rows
     rows = []
     for idx, row in df.iterrows():
-        relationship_class = row["relationship"].replace("_", "")
+        # Everything below comes from the library files, so escape it before
+        # it goes into the page.
+        relationship = html.escape(str(row["relationship"]))
+        relationship_class = relationship.replace("_", "")
 
         # Format descriptions: split on pipe and make content after pipe bold
         def format_description(text):
-            text = str(text)
+            text = html.escape(str(text))
             if " | " in text:
                 parts = text.split(" | ", 1)
                 return f"{parts[0]}<br><strong>{parts[1]}</strong>"
@@ -379,10 +386,10 @@ def create_html_review(input_csv: str, output_html: str, favor_equals: bool = Fa
         target_desc = format_description(row["target_full_sentence"])
 
         rows.append(f"""                <tr>
-                    <td class="ref-id">{row["source_ref_id"]}</td>
+                    <td class="ref-id">{html.escape(str(row["source_ref_id"]))}</td>
                     <td class="description">{source_desc}</td>
-                    <td><span class="relationship {relationship_class}">{row["relationship"]}</span></td>
-                    <td class="ref-id">{row["target_ref_id"]}</td>
+                    <td><span class="relationship {relationship_class}">{relationship}</span></td>
+                    <td class="ref-id">{html.escape(str(row["target_ref_id"]))}</td>
                     <td class="description">{target_desc}</td>
                     <td class="checkbox-cell"><input type="checkbox" id="review_{idx}"></td>
                 </tr>""")
