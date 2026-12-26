@@ -144,7 +144,8 @@ class TabularDigest:
 
 
 def normalize_header(header) -> str:
-    return str(header).strip().lower() if header is not None else ""
+    """Name of a column as consumers read it: "Start Date" is start_date."""
+    return str(header).strip().lower().replace(" ", "_") if header is not None else ""
 
 
 def header_signature(normalized_headers: list[str]) -> str:
@@ -281,7 +282,7 @@ def map_columns(
     for header in normalized_headers:
         if not header:
             continue
-        target_field = known.get(header) or known.get(header.replace(" ", "_"))
+        target_field = known.get(header)
         if target_field:
             mapped[header] = target_field
         else:

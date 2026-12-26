@@ -242,7 +242,7 @@ def test_digest_xlsx():
         "status",
         "impact",
         "ref_id",
-        "custom col",
+        "custom_col",
     ]
     assert digest.row_count == 2
     assert digest.sample_rows[0]["name"] == "MFA"
@@ -284,7 +284,7 @@ def test_extract_records_keeps_source_headers_and_drops_unknown():
     assert records[0]["name"] == "MFA"
     # Source header is preserved — the consumer resolves the alias itself.
     assert records[0]["impact"] == 3
-    assert "custom col" not in records[0]
+    assert "custom_col" not in records[0]
 
 
 def test_extract_records_keeps_every_cost_column():
@@ -470,6 +470,29 @@ class TestImporter:
         assert report["updated"] == 0
         assert report["failed"] == 0
         assert AppliedControl.objects.count() == 0
+
+    def test_headers_written_with_spaces_are_imported(self, admin_request, domain):
+        from chat.importer import run_import
+        from core.models import AppliedControl
+
+        rows = [["Name", "Ref ID", "Start Date"], ["MFA", "CTL-1", "2026-03-01"]]
+        doc = _StubDocument(_xlsx_bytes(rows), XLSX_CT, "controls.xlsx")
+        mapped, unmapped = map_columns(
+            digest_document(doc).normalized_headers, "applied_control"
+        )
+        assert not unmapped
+
+        run_import(
+            admin_request,
+            doc,
+            mapped,
+            "applied_control",
+            folder_id=str(domain.id),
+            dry_run=False,
+        )
+        control = AppliedControl.objects.get(folder=domain)
+        assert control.ref_id == "CTL-1"
+        assert str(control.start_date) == "2026-03-01"
 
     def test_apply_then_reapply_updates(self, admin_request, domain, controls_document):
         from chat.importer import run_import
@@ -781,7 +804,7 @@ class TestWorkflowWithDocument:
             if e.type == "token" and isinstance(e.content, str)
         )
         assert "controls.xlsx" in narration
-        assert "custom col" in narration  # exceptions-first: ignored column named
+        assert "custom_col" in narration  # exceptions-first: ignored column named
 
         actions = [e for e in events if e.type == "pending_action"]
         assert len(actions) == 1
