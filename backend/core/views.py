@@ -2573,6 +2573,12 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         affected_bucket = {"by_model": {}, "_seen": set()}
         blocked_bucket = {"by_model": {}, "_seen": set()}
 
+        def add_affected(obj):
+            # What outlives the delete is named only to who may read it, even
+            # when a whole domain goes.
+            if viewable.allows(obj):
+                add_grouped(affected_bucket, obj)
+
         # Cleared before the cascade (see cascade_preclear), so gone by the
         # time the PROTECT would be evaluated.
         precleared_index = set()
@@ -2651,7 +2657,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     if (key, pk) in deleted_index:
                         add_grouped(deleted_bucket, ep)
                     else:
-                        add_grouped(affected_bucket, ep)
+                        add_affected(ep)
 
         # 2b) Incoming updates (SET_NULL/DEFAULT) from Django's plan
         updates = getattr(collector, "field_updates", {})
@@ -2676,7 +2682,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
                             # If you want only SET_NULL cases: if value is None: ...
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             # Shape B: model -> [(field, value, objs) ...]
             elif isinstance(ops, (list, tuple)) and ops and isinstance(ops[0], tuple):
                 for item in ops:
@@ -2691,7 +2697,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         model = field.model
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             else:
                 # Unknown shape; ignore safely
                 pass
@@ -2711,7 +2717,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     key = rel_obj.__class__.__name__
                     pk = str(getattr(rel_obj, "pk", "")) or ""
                     if (key, pk) not in deleted_index:
-                        add_grouped(affected_bucket, rel_obj)
+                        add_affected(rel_obj)
 
             # Local M2M targets: will remain; join rows are removed.
             elif isinstance(f, ManyToManyField):
@@ -2721,7 +2727,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         key = rel_obj.__class__.__name__
                         pk = str(getattr(rel_obj, "pk", "")) or ""
                         if (key, pk) not in deleted_index:
-                            add_grouped(affected_bucket, rel_obj)
+                            add_affected(rel_obj)
                 except Exception:
                     pass
 

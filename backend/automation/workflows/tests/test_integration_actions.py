@@ -480,6 +480,37 @@ class TestIamActions:
         assert not plain.roleassignment_set.exists()
         assert not user.user_groups.exists()
 
+    def test_membership_does_not_join_a_generated_group_that_gives_another_role(self):
+        from iam.models import Role, RoleAssignment
+
+        domain = Folder.objects.create(
+            name="Scope",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        taken = UserGroup.objects.create(name="BI-UG-ADE", folder=domain, builtin=True)
+        other = Role.objects.create(name="another role")
+        RoleAssignment.objects.create(
+            user_group=taken, role=other, folder=Folder.get_root_folder()
+        )
+        user = User.objects.create_user(email="assignee@example.com")
+        _, version = make_workflow(folder=domain)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "assignee@example.com",
+                "folder": str(domain.id),
+                "builtin_group": "BI-UG-ADE",
+                "operation": "add",
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert list(taken.roleassignment_set.values_list("role", flat=True)) == [
+            other.id
+        ]
+        assert not user.user_groups.exists()
+
     def test_membership_cannot_target_ancestor_group(self):
         """A workflow scoped to a child domain must not add a user to a group
         in an ancestor folder (privilege escalation to root global-admin)."""

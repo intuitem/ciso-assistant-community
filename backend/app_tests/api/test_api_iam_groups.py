@@ -741,6 +741,9 @@ class TestDomainDeletionAndAudiences:
         assert preview["blocked"]["count"] == 1
         assert preview["blocked"]["hidden_count"] == 1
         assert preview["blocked"]["related_objects"] == []
+        # Nor as an object that loses its link to the deleted group.
+        assert "restricted" not in str(preview)
+        assert str(portal.id) not in str(preview)
 
     def test_a_batch_delete_is_refused_as_well(self, authenticated_client):
         domain = _domain("leaf")

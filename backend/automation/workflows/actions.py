@@ -3253,14 +3253,14 @@ class ManageGroupMembershipAction(BaseAction):
             # A domain's group is created on first use. Inside the workflow's
             # scope only, as the check below asks of a group that exists.
             if (
-                group is None
-                and folder.content_type == Folder.ContentType.DOMAIN
+                folder.content_type == Folder.ContentType.DOMAIN
                 and folder.id in subtree_folder_ids(instance.folder)
                 and (role := Folder.iam_group_role(codename)) is not None
             ):
                 operation = config.get("operation", "add")
                 if operation == "add":
-                    # Adding someone is a first use.
+                    # Adding someone is a first use. A group found under the
+                    # name is checked as well: it may give another role.
                     try:
                         group = Folder.get_or_create_iam_group(folder, role)
                     except Folder.IamGroupNameTaken:
@@ -3268,7 +3268,7 @@ class ManageGroupMembershipAction(BaseAction):
                             "manage_group_membership: another group of the "
                             f"domain is named '{codename}'"
                         )
-                elif operation == "remove":
+                elif operation == "remove" and group is None:
                     # Not created yet, or cleaned since: nobody is in it.
                     return {
                         "user_id": str(user.id),
