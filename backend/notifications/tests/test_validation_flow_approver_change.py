@@ -90,8 +90,10 @@ def test_same_approver_sends_nothing(
 
 
 def test_closed_flow_cannot_be_reassigned(flow, requester, new_approver):
+    # Superuser: an approver who could not revoke would be replaceable.
     ValidationFlow.objects.filter(pk=flow.pk).update(
-        status=ValidationFlow.Status.ACCEPTED
+        status=ValidationFlow.Status.ACCEPTED,
+        approver=User.objects.create_superuser("active@test.local"),
     )
     flow.refresh_from_db()
     with pytest.raises(PermissionDenied):

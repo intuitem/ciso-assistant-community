@@ -726,12 +726,20 @@ class VulnerabilityImportExportSerializer(BaseModelSerializer):
         ]
 
 
-def _replaces_missing_approver(instance, fields) -> bool:
-    """Only the approver can revoke an accepted record: once their account is deleted
-    or deactivated, another one may be named, and nothing else changed."""
-    return (instance.approver is None or not instance.approver.is_active) and set(
-        fields
-    ) == {"approver"}
+def _replaces_lost_approver(instance, fields, revoke_codename) -> bool:
+    """Only the approver can revoke an accepted record: once they no longer can
+    (account deleted or deactivated, permission lost), another one may be named, and
+    nothing else changed."""
+    if set(fields) != {"approver"}:
+        return False
+    approver = instance.approver
+    return (
+        approver is None
+        or not approver.is_active
+        or not RoleAssignment.is_access_allowed(
+            approver, Permission.objects.get(codename=revoke_codename), instance.folder
+        )
+    )
 
 
 class RiskAcceptanceWriteSerializer(BaseModelSerializer):
@@ -746,7 +754,8 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
     def _check_editable(self, instance, data):
         error = None
         if instance.state in RiskAcceptance.DECIDED_STATES and not (
-            instance.state == "accepted" and _replaces_missing_approver(instance, data)
+            instance.state == "accepted"
+            and _replaces_lost_approver(instance, data, "approve_riskacceptance")
         ):
             error = "riskAcceptanceStateDoesntAllowEdit"
         elif (
@@ -8525,7 +8534,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
     def _check_edit_rights(flow, user, fields):
         """While open, the requester edits the flow; the approver and administrators
         may only hand it over. Once decided, only its status can move, except to
-        replace a missing approver."""
+        replace an approver who can no longer revoke."""
         if not fields:
             return
         if flow.status not in (
@@ -8533,7 +8542,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             ValidationFlow.Status.CHANGE_REQUESTED,
         ) and not (
             flow.status == ValidationFlow.Status.ACCEPTED
-            and _replaces_missing_approver(flow, fields)
+            and _replaces_lost_approver(flow, fields, "change_validationflow")
         ):
             raise PermissionDenied({"error": "validationInTerminalState"})
         if user == flow.requester:

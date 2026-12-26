@@ -243,21 +243,23 @@ def test_shared_scenario_reopens_with_the_last_revocation(w, acceptance):
     assert seen == [("accept", "accept"), ("open", "open")]
 
 
-def lose_account(user, how):
+def lose_approver(user, how):
     if how == "deleted":
         user.delete()
+    elif how == "demoted":
+        user.user_groups.clear()
     else:
         User.objects.filter(pk=user.pk).update(is_active=False)
 
 
-@pytest.mark.parametrize("how", ["deleted", "deactivated"])
+@pytest.mark.parametrize("how", ["deleted", "deactivated", "demoted"])
 def test_accepted_acceptance_survives_the_loss_of_its_approver(w, acceptance, how):
     nora, nc = make_user("nora", "BI-UG-APP", w.d)
     acceptance.set_state("accepted")
     url = f"/api/risk-acceptances/{acceptance.id}/"
     to_nora = {"approver": str(nora.id)}
     assert w.ac.patch(url, to_nora, format="json").status_code == 400
-    lose_account(w.oskar, how)
+    lose_approver(w.oskar, how)
 
     for refused in (
         {**to_nora, "expiry_date": "2036-01-01"},
@@ -542,14 +544,14 @@ def test_accepted_flow_is_frozen(w, flow):
     assert w.oc.patch(url, {"status": "revoked"}, format="json").status_code == 200
 
 
-@pytest.mark.parametrize("how", ["deleted", "deactivated"])
+@pytest.mark.parametrize("how", ["deleted", "deactivated", "demoted"])
 def test_accepted_flow_survives_the_loss_of_its_approver(w, flow, how):
     nora, nc = make_user("nora", "BI-UG-APP", w.d)
     url = f"/api/validation-flows/{flow.id}/"
     res = w.oc.patch(url, {"status": "accepted"}, format="json")
     assert res.status_code == 200, res.data
     to_nora = {"approver": str(nora.id)}
-    lose_account(w.oskar, how)
+    lose_approver(w.oskar, how)
 
     swap = {**to_nora, "compliance_assessments": []}
     for client, data in ((w.ac, to_nora), (w.sc, swap), (w.adc, swap)):
