@@ -7142,6 +7142,10 @@ class LoadFileView(APIView):
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
         name_map = {}  # Map lowercased name to actual UUID — fallback when ref_id is absent
+        written_ref_ids = set()
+        visible_entities = Entity.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity)
+        )
 
         for record in records:
             try:
@@ -7199,9 +7203,9 @@ class LoadFileView(APIView):
                 # Check for existing entity by ref_id (if provided), else by name
                 existing_entity = None
                 if ref_id:
-                    existing_entity = Entity.objects.filter(ref_id=ref_id).first()
+                    existing_entity = visible_entities.filter(ref_id=ref_id).first()
                 if not existing_entity:
-                    existing_entity = Entity.objects.filter(
+                    existing_entity = visible_entities.filter(
                         name__iexact=name,
                         folder_id=domain,
                     ).first()
@@ -7220,6 +7224,8 @@ class LoadFileView(APIView):
                         instance=existing_entity,
                         data=entity_data,
                     )
+                    if action == "updated":
+                        written_ref_ids.add(ref_id)
                     if action == "stopped":
                         break
                     continue
@@ -7233,6 +7239,7 @@ class LoadFileView(APIView):
                 entity = serializer.save()
                 if ref_id:
                     ref_id_map[ref_id] = str(entity.id)
+                    written_ref_ids.add(ref_id)
                 name_map[name.lower()] = str(entity.id)
                 results["successful"] += 1
                 logger.debug(f"Created entity: {entity.name} with ref_id: {ref_id}")
@@ -7247,7 +7254,7 @@ class LoadFileView(APIView):
                 ref_id = record.get("ref_id", "").strip()
                 parent_ref_id = record.get("parent_entity_ref_id", "").strip()
 
-                if ref_id and parent_ref_id and ref_id in ref_id_map:
+                if ref_id and parent_ref_id and ref_id in written_ref_ids:
                     if parent_ref_id in ref_id_map:
                         entity = Entity.objects.get(id=ref_id_map[ref_id])
                         entity.parent_entity_id = ref_id_map[parent_ref_id]
@@ -7276,6 +7283,9 @@ class LoadFileView(APIView):
         """Process solutions from TPRM import"""
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
+        visible_solutions = Solution.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Solution)
+        )
 
         for record in records:
             try:
@@ -7328,9 +7338,9 @@ class LoadFileView(APIView):
                         solution_data["tier"] = tier.id
 
                 # Check for existing solution by ref_id or name
-                existing_solution = Solution.objects.filter(ref_id=ref_id).first()
+                existing_solution = visible_solutions.filter(ref_id=ref_id).first()
                 if not existing_solution:
-                    existing_solution = Solution.objects.filter(
+                    existing_solution = visible_solutions.filter(
                         name__iexact=record.get("name"),
                     ).first()
 
@@ -7393,6 +7403,14 @@ class LoadFileView(APIView):
             return None, f"Perimeter '{value}' not found"
         return perimeter, None
 
+    @staticmethod
+    def _get_hidden_solutions(user):
+        """Solutions the user cannot view: an update keeps the links to them, since
+        the import can neither match nor report them."""
+        return Solution.objects.exclude(
+            id__in=RoleAssignment.get_viewable_object_ids(user, Solution)
+        )
+
     def _process_entity_assessments(
         self,
         request,
@@ -7408,6 +7426,7 @@ class LoadFileView(APIView):
         changeable_audit_ids = RoleAssignment.get_changeable_object_ids(
             request.user, ComplianceAssessment
         )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7524,6 +7543,13 @@ class LoadFileView(APIView):
                 ).first()
 
                 if existing_assessment:
+                    if solution_ids:
+                        assessment_data["solutions"] = [
+                            *solution_ids,
+                            *hidden_solutions.filter(
+                                entity_assessments=existing_assessment
+                            ).values_list("id", flat=True),
+                        ]
                     action = self._handle_tprm_conflict(
                         request,
                         results,
@@ -7567,6 +7593,10 @@ class LoadFileView(APIView):
     ):
         """Process contracts from TPRM import"""
         results = self._empty_tprm_results()
+        visible_contracts = Contract.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Contract)
+        )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7666,12 +7696,17 @@ class LoadFileView(APIView):
 
                 def link_solutions(contract):
                     if solution_ids:
-                        contract.solutions.set(solution_ids)
+                        contract.solutions.set(
+                            [
+                                *solution_ids,
+                                *hidden_solutions.filter(contracts=contract),
+                            ]
+                        )
 
                 # Check for existing contract by ref_id or name
-                existing_contract = Contract.objects.filter(ref_id=ref_id).first()
+                existing_contract = visible_contracts.filter(ref_id=ref_id).first()
                 if not existing_contract:
-                    existing_contract = Contract.objects.filter(
+                    existing_contract = visible_contracts.filter(
                         name__iexact=record.get("name"),
                         folder_id=domain,
                     ).first()
