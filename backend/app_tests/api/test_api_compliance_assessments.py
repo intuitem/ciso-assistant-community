@@ -817,6 +817,40 @@ class TestComplianceAssessmentMapFrom:
         assert tx.result == R.PARTIALLY_COMPLIANT  # not overwritten
         assert ctrl in tx.applied_controls.all()  # but control added
 
+    @pytest.mark.parametrize("narrow_first", [True, False])
+    def test_cross_framework_takes_the_widest_of_equally_short_paths(
+        self, authenticated_client, narrow_first
+    ):
+        """Both intermediate frameworks are one hop from the source and one from
+        the target. The narrow path reaches three nodes, but only one of them is
+        assessable; the wide path reaches two assessable ones."""
+        src_fw = _make_framework()
+        tgt_fw = _make_framework()
+        _make_requirement(src_fw, "A")
+        for ref in ("X", "Y"):
+            _make_requirement(tgt_fw, ref)
+        for ref in ("H1", "H2"):
+            _make_requirement(tgt_fw, ref, assessable=False)
+
+        paths = [("X", "H1", "H2"), ("X", "Y")]
+        for targets in paths if narrow_first else reversed(paths):
+            mid_fw = _make_framework()
+            self._load_mapping(src_fw, mid_fw, [("A", "M", "equal")])
+            self._load_mapping(mid_fw, tgt_fw, [("M", t, "equal") for t in targets])
+
+        source = self._audit(src_fw)
+        target = self._audit(tgt_fw)
+        sa = self._ra(source, "A")
+        sa.result = R.COMPLIANT
+        sa.save()
+
+        resp = self._map_from(authenticated_client, target, source)
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert {r: self._ra(target, r).result for r in ("X", "Y")} == {
+            "X": R.COMPLIANT,
+            "Y": R.COMPLIANT,
+        }
+
     def test_cross_framework_no_mapping_path_rejected(self, authenticated_client):
         src_fw = _make_framework()
         tgt_fw = _make_framework()
