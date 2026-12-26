@@ -977,6 +977,32 @@ class TestBestMappingInferences:
             for src, ra in mi["source_requirement_assessments"].items()
         } == {"urn:req:A1": "First hop.", "urn:req:B1": "Second hop."}
 
+    def test_first_of_equally_wide_paths_wins(self):
+        def link(src, dst):
+            return {
+                "source_requirement_urn": f"urn:req:{src}",
+                "target_requirement_urn": f"urn:req:{dst}",
+                "relationship": "equal",
+            }
+
+        engine = self._build_engine_with_rms(
+            [
+                _rms("urn:fw:A", "urn:fw:B", [link("A1", "B1")]),
+                _rms("urn:fw:A", "urn:fw:C", [link("A1", "C1")]),
+                _rms("urn:fw:B", "urn:fw:D", [link("B1", "D1")]),
+                _rms("urn:fw:C", "urn:fw:D", [link("C1", "D2")]),
+            ]
+        )
+        source = _source_audit(
+            {"urn:req:A1": {"result": "compliant", "name": "A1", "id": "ra-a1-id"}}
+        )
+
+        _, best_path = engine.best_mapping_inferences(
+            source, "urn:fw:A", "urn:fw:D", target_urns={"urn:req:D1", "urn:req:D2"}
+        )
+
+        assert best_path == ["urn:fw:A", "urn:fw:B", "urn:fw:D"]
+
     def test_multi_hop_coverage_is_weakest_link(self):
         """Coverage along a path is weakest-link: an origin requirement is only
         'full' to the final target if EVERY hop is full (equal/superset).

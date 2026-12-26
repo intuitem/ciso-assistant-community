@@ -17174,6 +17174,12 @@ class ComplianceAssessmentViewSet(
                     dest_urn,
                     max_depth,
                     target_range=(instance.min_score, instance.max_score),
+                    target_urns={
+                        ra.requirement.urn
+                        for ra in instance.get_requirement_assessments(
+                            include_non_assessable=False, lightweight=True
+                        )
+                    },
                 )
                 # Empty when no mapping path exists between the two
                 # frameworks, which is a legitimate outcome: the audit is

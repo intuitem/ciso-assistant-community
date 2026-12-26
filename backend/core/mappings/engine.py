@@ -824,13 +824,16 @@ class MappingEngine:
         dest_urn: str,
         max_depth: Optional[int] = None,
         target_range: Optional[tuple[int, int]] = None,
+        target_urns: Optional[set[str]] = None,
     ) -> tuple[dict, list[str]]:
         paths = self.all_paths_between(source_urn, dest_urn, max_depth)
         inferences = {}
         best_path = []
         # Several paths can be equally short: keep the one that reaches the most
-        # assessable requirements of the target, the first on a tie.
-        assessable_urns = self._assessable_urns(dest_urn) if len(paths) > 1 else set()
+        # requirements of the target audit, the first on a tie. Without an audit,
+        # every assessable requirement of the framework counts.
+        if target_urns is None:
+            target_urns = self._assessable_urns(dest_urn) if len(paths) > 1 else set()
         best_reach = -1
 
         for path in paths:
@@ -853,9 +856,7 @@ class MappingEngine:
 
             if not tmp_inferences:
                 continue
-            reach = len(
-                assessable_urns & tmp_inferences["requirement_assessments"].keys()
-            )
+            reach = len(target_urns & tmp_inferences["requirement_assessments"].keys())
             if reach > best_reach:
                 inferences = tmp_inferences
                 best_path = path

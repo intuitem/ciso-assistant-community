@@ -588,6 +588,14 @@ class TestComplianceAssessmentMapFrom:
             content={"requirement_mapping_sets": [rms]},
         )
 
+    def _load_paths(self, source_fw, target_fw, paths):
+        """Loads one intermediate framework per path. A path is the target ref_ids
+        that it reaches from requirement A of the source."""
+        for targets in paths:
+            mid_fw = _make_framework()
+            self._load_mapping(source_fw, mid_fw, [("A", "M", "equal")])
+            self._load_mapping(mid_fw, target_fw, [("M", t, "equal") for t in targets])
+
     # --- same-framework merge strategy -------------------------------------
     def test_full_copy_into_empty_target(self, authenticated_client):
         """Same framework, empty target: source values are copied verbatim,
@@ -821,8 +829,7 @@ class TestComplianceAssessmentMapFrom:
     def test_cross_framework_takes_the_widest_of_equally_short_paths(
         self, authenticated_client, narrow_first
     ):
-        """Both intermediate frameworks are one hop from the source and one from
-        the target. The narrow path reaches three nodes, but only one of them is
+        """The narrow path reaches three nodes, but only one of them is
         assessable; the wide path reaches two assessable ones."""
         src_fw = _make_framework()
         tgt_fw = _make_framework()
@@ -831,12 +838,8 @@ class TestComplianceAssessmentMapFrom:
             _make_requirement(tgt_fw, ref)
         for ref in ("H1", "H2"):
             _make_requirement(tgt_fw, ref, assessable=False)
-
         paths = [("X", "H1", "H2"), ("X", "Y")]
-        for targets in paths if narrow_first else reversed(paths):
-            mid_fw = _make_framework()
-            self._load_mapping(src_fw, mid_fw, [("A", "M", "equal")])
-            self._load_mapping(mid_fw, tgt_fw, [("M", t, "equal") for t in targets])
+        self._load_paths(src_fw, tgt_fw, paths if narrow_first else paths[::-1])
 
         source = self._audit(src_fw)
         target = self._audit(tgt_fw)
@@ -850,6 +853,63 @@ class TestComplianceAssessmentMapFrom:
             "X": R.COMPLIANT,
             "Y": R.COMPLIANT,
         }
+
+        # The list of target frameworks takes the same path.
+        resp = authenticated_client.get(
+            f"/api/compliance-assessments/{source.id}/frameworks/"
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        [listed] = [f for f in resp.json() if f["id"] == str(tgt_fw.id)]
+        assert listed["results"]["compliant"] == 2
+
+    @pytest.mark.parametrize("narrow_first", [True, False])
+    def test_cross_framework_counts_the_groups_of_the_target_audit(
+        self, authenticated_client, narrow_first
+    ):
+        """One path reaches the only requirement of the selected group. The other
+        reaches two outside it, and two nodes of the group that are not
+        assessable."""
+        src_fw = _make_framework()
+        tgt_fw = _make_framework()
+        tgt_fw.implementation_groups_definition = [
+            {"ref_id": group, "name": group} for group in ("G1", "G2")
+        ]
+        tgt_fw.save()
+        _make_requirement(src_fw, "A")
+        _make_requirement(tgt_fw, "X", implementation_groups=["G1"])
+        for ref in ("Y", "Z"):
+            _make_requirement(tgt_fw, ref, implementation_groups=["G2"])
+        for ref in ("H1", "H2"):
+            _make_requirement(
+                tgt_fw, ref, assessable=False, implementation_groups=["G1"]
+            )
+        paths = [("X",), ("Y", "Z", "H1", "H2")]
+        self._load_paths(src_fw, tgt_fw, paths if narrow_first else paths[::-1])
+
+        source = self._audit(src_fw)
+        sa = self._ra(source, "A")
+        sa.result = R.COMPLIANT
+        sa.save()
+
+        target = self._audit(tgt_fw, selected_implementation_groups=["G1"])
+        resp = self._map_from(authenticated_client, target, source)
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert self._ra(target, "X").result == R.COMPLIANT
+
+        resp = authenticated_client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "mapped",
+                "folder": str(Folder.get_root_folder().id),
+                "framework": str(tgt_fw.id),
+                "baseline": str(source.id),
+                "selected_implementation_groups": ["G1"],
+            },
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        created = ComplianceAssessment.objects.get(id=resp.json()["id"])
+        assert self._ra(created, "X").result == R.COMPLIANT
 
     def test_cross_framework_no_mapping_path_rejected(self, authenticated_client):
         src_fw = _make_framework()
