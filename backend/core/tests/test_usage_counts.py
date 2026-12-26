@@ -2,9 +2,16 @@
 
 A viewset that declares `usage_relations` serves `GET <object>/usage/`: for each
 related model, how many objects linked to this one the user may view. Each
-count must be the one the matching tab's list reports, for every kind of user:
-this is checked here on the demo dataset, relation by relation.
+count must be the one the matching tab's list reports, for every kind of user.
+
+Two things keep that true. A relation may only point to a list that adds no
+rule of its own, which is checked on the source of every such list. And the
+counts are compared with the lists on the demo dataset, relation by relation.
 """
+
+import ast
+import inspect
+import textwrap
 
 import pytest
 from django.apps import apps
@@ -13,6 +20,7 @@ from django.urls import URLResolver, get_resolver, reverse
 from rest_framework.test import APIClient
 
 from core import demo
+from core.views import BaseModelViewSet
 from iam.models import User, UserGroup
 
 DOMAIN = "Usage counts test"
@@ -87,6 +95,100 @@ def most_linked(cls, folders) -> list:
 
 def test_some_viewsets_declare_their_tabs():
     assert len(WITH_USAGE) >= 14
+
+
+# The methods that decide what a list returns, and the calls that change its rows.
+LIST_METHODS = ("get_queryset", "filter_queryset", "list", "paginate_queryset")
+ROW_CALLS = {"filter", "exclude", "none", "union", "intersection", "difference"}
+BASE = set(BaseModelViewSet.__mro__)
+
+
+def starts_from_a_manager(node) -> bool:
+    """A call chain rooted in `<Model>.objects`: a subquery, not the list."""
+    while True:
+        if isinstance(node, ast.Call):
+            node = node.func
+        elif isinstance(node, ast.Attribute):
+            if node.attr == "objects":
+                return True
+            node = node.value
+        else:
+            return False
+
+
+def own_rules(function) -> list[str]:
+    """What an override does beyond decorating the base method's result."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+    found = set()
+    starts_from_base = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            receiver = node.func.value
+            if (
+                node.func.attr == function.__name__
+                and isinstance(receiver, ast.Call)
+                and getattr(receiver.func, "id", "") == "super"
+            ):
+                starts_from_base = True
+            if node.func.attr in ROW_CALLS and not starts_from_a_manager(receiver):
+                found.add(f"calls {node.func.attr}() on the list itself")
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.BitOr, ast.BitAnd)):
+            found.add("combines querysets")
+    if not starts_from_base:
+        found.add("does not start from the base method")
+    return sorted(found)
+
+
+def rules_of_its_own(cls) -> list[str]:
+    """Why the list of `cls` may differ from "what the user may view, filtered
+    on the relation": every override of a list method that does more than add
+    joins, prefetches or annotations to the base queryset."""
+    reasons = []
+    for klass in cls.__mro__:
+        if klass in BASE:
+            continue
+        for name in LIST_METHODS:
+            if name not in vars(klass):
+                continue
+            if name in ("filter_queryset", "paginate_queryset"):
+                reasons.append(f"{klass.__name__}.{name} is overridden")
+            else:
+                reasons += [
+                    f"{klass.__name__}.{name} {rule}"
+                    for rule in own_rules(vars(klass)[name])
+                ]
+    return reasons
+
+
+@pytest.mark.parametrize("cls", WITH_USAGE, ids=lambda cls: cls.__name__)
+def test_counted_lists_add_no_rule_of_their_own(cls):
+    """A count is taken as "objects the user may view, linked to this one". A
+    list that widens that (published documents), narrows it, or drops a filter
+    (a field hidden from a respondent) would report another number, and the
+    count could reveal what the list hides: such a list is not to be counted
+    here, its tab asks it directly."""
+    for label, _ in cls.usage_relations:
+        _, related = ROUTES[apps.get_model(label)]
+        assert not rules_of_its_own(related), (
+            f"{label} cannot be in {cls.__name__}.usage_relations: "
+            f"{rules_of_its_own(related)}"
+        )
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "core.RequirementAssessment",
+        "core.ComplianceAssessment",
+        "doc_management.DocumentContainer",
+        "core.Threat",
+    ],
+)
+def test_lists_with_rules_of_their_own_are_recognised(label):
+    """The check above must see the lists known to add a rule."""
+    _, related = ROUTES[apps.get_model(label)]
+    assert rules_of_its_own(related)
+    assert not any(label in dict(cls.usage_relations) for cls in WITH_USAGE)
 
 
 @pytest.mark.parametrize("cls", WITH_USAGE, ids=lambda cls: cls.__name__)

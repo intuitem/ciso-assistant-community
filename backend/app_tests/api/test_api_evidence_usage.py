@@ -29,6 +29,9 @@ TAB_LISTS = {
     "vulnerability": "/api/vulnerabilities/?evidences={id}&limit=1",
 }
 
+# Lists with visibility rules of their own: their tab asks them directly.
+OWN_RULES = {"requirementassessment", "complianceassessment"}
+
 
 def client_of(user):
     client = APIClient()
@@ -81,7 +84,7 @@ class TestEvidenceUsage:
         res = usage(setup["admin"], setup["evidence"])
         assert res.status_code == 200, res.json()
         counts = res.json()
-        assert set(counts) == set(TAB_LISTS)
+        assert set(counts) == set(TAB_LISTS) - OWN_RULES
         assert counts["appliedcontrol"] == 2
         assert counts["evidencerevision"] == 1
         assert sum(counts.values()) == 3
@@ -95,8 +98,8 @@ class TestEvidenceUsage:
     def test_each_count_is_the_one_its_tab_list_reports(self, setup, who):
         client, evidence = setup[who], setup["evidence"]
         counts = usage(client, evidence).json()
-        for name, url in TAB_LISTS.items():
-            listed = client.get(url.format(id=evidence.id))
+        for name in counts:
+            listed = client.get(TAB_LISTS[name].format(id=evidence.id))
             assert listed.status_code == 200, (name, listed.json())
             assert counts[name] == listed.json()["count"], name
 

@@ -345,7 +345,6 @@ def _assignee_lines(actors) -> str:
 class ProcessingViewSet(ExportMixin, BaseModelViewSet):
     model = Processing
     usage_relations = (
-        ("doc_management.DocumentContainer", "processings"),
         ("privacy.PersonalData", "processing"),
         ("privacy.DataSubject", "processing"),
         ("privacy.Purpose", "processing"),

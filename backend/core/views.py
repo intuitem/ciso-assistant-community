@@ -1656,8 +1656,11 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         return Response(build(self.get_object(), request.user))
 
     # What this model's page lists in tabs: each related model, as "app.Model",
-    # with the field that names this object on it. Only plain relations: a tab
-    # whose list filters another way keeps asking that list for its own count.
+    # with the field that names this object on it. A count here must be the one
+    # the tab's list would report, so only a relation to a list that adds no rule
+    # of its own belongs here: the objects the user may view, filtered on that
+    # field. A list that widens, narrows or drops filters (requirement
+    # assessments, audits, documents, threats) keeps answering for its own tab.
     usage_relations: tuple[tuple[str, str], ...] = ()
 
     @action(detail=True, methods=["get"], url_path="usage")
@@ -2858,7 +2861,6 @@ class PerimeterViewSet(BaseModelViewSet):
 
     model = Perimeter
     usage_relations = (
-        ("core.ComplianceAssessment", "perimeter"),
         ("core.RiskAssessment", "perimeter"),
         ("core.FindingsAssessment", "perimeter"),
         ("resilience.BusinessImpactAnalysis", "perimeter"),
@@ -3233,8 +3235,6 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
 
     model = Asset
     usage_relations = (
-        ("doc_management.DocumentContainer", "assets"),
-        ("core.ComplianceAssessment", "assets"),
         ("core.Finding", "asset"),
         ("resilience.AssetAssessment", "asset"),
         ("core.Vulnerability", "assets"),
@@ -6936,7 +6936,6 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         ("core.Evidence", "applied_controls"),
         ("core.TaskTemplate", "applied_controls"),
         ("metrology.MetricInstance", "applied_controls"),
-        ("core.RequirementAssessment", "applied_controls"),
         ("core.Finding", "applied_controls"),
         ("core.Asset", "applied_controls"),
         ("core.Vulnerability", "applied_controls"),
@@ -8938,7 +8937,6 @@ class PolicyViewSet(AppliedControlViewSet):
     model = Policy
     usage_relations = (
         ("core.Evidence", "applied_controls"),
-        ("core.RequirementAssessment", "applied_controls"),
         ("core.Finding", "applied_controls"),
     )
     filterset_fields = [
@@ -10933,7 +10931,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
     usage_relations = (
         ("iam.Folder", "parent_folder"),
         ("core.Perimeter", "folder"),
-        ("core.ComplianceAssessment", "folder"),
         ("core.RiskAssessment", "folder"),
         ("core.FindingsAssessment", "folder"),
         ("pmbok.Accreditation", "folder"),
@@ -13887,8 +13884,6 @@ class EvidenceViewSet(BaseModelViewSet):
     usage_relations = (
         ("core.EvidenceRevision", "evidence"),
         ("core.AppliedControl", "evidences"),
-        ("core.ComplianceAssessment", "evidences"),
-        ("core.RequirementAssessment", "evidences"),
         ("core.FindingsAssessment", "evidences"),
         ("core.Finding", "evidences"),
         ("core.TaskTemplate", "evidences"),
@@ -21022,7 +21017,6 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
         ("core.AppliedControl", "security_exceptions"),
         ("core.Asset", "security_exceptions"),
         ("core.Vulnerability", "security_exceptions"),
-        ("core.RequirementAssessment", "security_exceptions"),
         ("core.RiskScenario", "security_exceptions"),
     )
     filterset_fields = {
@@ -21729,7 +21723,6 @@ class FindingViewSet(ExportMixin, BaseModelViewSet):
         ("core.Vulnerability", "findings"),
         ("core.AppliedControl", "findings"),
         ("core.Evidence", "findings"),
-        ("core.Threat", "findings"),
         ("core.ReferenceControl", "findings"),
         ("core.TaskTemplate", "findings"),
     )
@@ -22812,7 +22805,6 @@ class TaskTemplateViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSet)
     model = TaskTemplate
     usage_relations = (
         ("core.Evidence", "task_templates"),
-        ("doc_management.DocumentContainer", "task_templates"),
         ("core.Incident", "task_templates"),
         ("core.Finding", "task_templates"),
         ("core.Vulnerability", "task_templates"),
