@@ -2189,9 +2189,15 @@ TEAM {
 - A report is exported as a JSON document compliant with the DORA IR schema v1.2.1 (`resilience/schemas/dora_ir_v1.2.1.json`), and can be validated against this schema.
 - The content of the reports is described by the xlsx template: https://www.bafin.de/SharedDocs/Downloads/EN/Anlage/dl_DORA_Incident_reporting_Template.html
 
-## Asset relations evolution
+---
 
-This evolution is planned and not implemented yet. In the current model, an asset has a parent relation (`parent_assets`) and overridden children capabilities (`overridden_children_capabilities`), with no `inherit_objectives` or `inherit_capabilities` flag, and entities have no `entity_type`.
+## Planned evolutions
+
+The sections below describe evolutions that are planned and not implemented yet. The rest of this document describes the current state.
+
+### Asset relations
+
+In the current model, an asset has a parent relation (`parent_assets`) and overridden children capabilities (`overridden_children_capabilities`), with no `inherit_objectives` or `inherit_capabilities` flag, and entities have no `entity_type`. The planned model is the following:
 
 ```mermaid
 erDiagram
@@ -2236,7 +2242,7 @@ ASSET_RELATION {
 - if inherit_objectives is true, then the objectives are calculated from the ascendant assets, and local objectives are ignored.
 - if inherit_capabilities is true, then the capabilities are calculated from the descendant assets, and local capabilities are ignored.
 
-### Migration
+#### Migration
 
 The new model is a superset of the current model, so it is possible to migrate properly.
 
