@@ -189,7 +189,7 @@ Wherever an audit reads the evidence of a requirement or of its controls and pol
 - **Submission gate.** A published document linked to a requirement flagged `evidence_required` satisfies the gate, whoever linked it. The respondent can then submit without uploading, and sees the document as a hidden item (rule 7). A document linked to a control does not satisfy the gate, which reads the requirement only.
 - **Yes-or-no answers.** The gate, coverage, the tree flag and the quality warnings ask whether evidence exists, and any eligible document answers yes.
 - **Lists and counts.** An existing field that lists or counts evidence keeps meaning collected evidence. This covers the evidence counts of the framework report, and the evidence list and count that workflows and derived metrics read. Documents are listed and counted in new fields beside them (rule 7). Where the interface shows one number of evidence, it adds the two.
-- **Status.** Document evidence has no status and no expiry date. A rule that looks at them (every evidence expired, an evidence rejected, none past draft, none usable) treats a published document as usable evidence that is neither expired, rejected nor draft. A published document is never stale either: the warning that the most recent evidence has not been updated for too long does not fire while one is linked. The age of a document is a matter for document management. In a breakdown by status, documents form their own entry.
+- **Status.** Document evidence has no status and no expiry date. A rule that looks at them (every evidence expired, an evidence rejected, none past draft, none usable) treats a published document as usable evidence that is neither expired, rejected nor draft. A published document is never stale either: the warning that the most recent evidence has not been updated for too long does not fire while one is linked. The age of a document is a matter for document management. A breakdown of evidence by status keeps its keys and counts collected evidence only; documents are counted in a new field beside it.
 
 These reads say that proof exists. Whether it is relevant and sufficient, and the resulting compliance, remain the judgement of the assessor and of the reviewer of a submission.
 
@@ -251,7 +251,7 @@ Locking does not freeze document revisions. Deleting a document still removes it
 - **Add evidence** offers four actions, subject to permissions and feature flags: upload a file, provide a URL, select an existing evidence, select an existing document. The first three give collected evidence.
 - **Scope.** The panel applies to requirement assessments, applied controls, policies and audit evidence lists. Other objects that carry evidence keep their current panel.
 - **Policy page.** The policy's own document stays in the existing Policy document block. It counts as evidence and is not repeated in the panel. The block follows the `policy_documents` flag alone. When that flag is off, the document appears in the panel instead, provided `document_management` is on. Documents linked through `control_documents` appear in the panel.
-- **Feature flag.** Turning `document_management` off hides document rows, their hidden-item count and the "select an existing document" action, and leaves documents out of audit exports and archives, as rows and as files. Associations are kept, and the submission gate, coverage and warnings still take them into account. A requirement can then show as covered with no document listed.
+- **Feature flag.** Turning `document_management` off hides document rows, their hidden-item count, document counts and the "select an existing document" action, and leaves documents out of audit exports and archives, as rows and as files. A number of evidence shown in the interface then counts collected evidence only. Associations are kept, the API still returns the document fields, and the yes-or-no answers (submission gate, coverage, tree flag, warnings) still take documents into account. A requirement can then show as covered with no document listed.
 
 ## Consequences
 
@@ -263,7 +263,7 @@ Locking does not freeze document revisions. Deleting a document still removes it
   - existing evidence lists and counts do not move, because they keep meaning collected evidence.
 - **Selection widens.** Linking a document to a control or a policy required full read access to the document. Published-only read access is now enough. It gives no access to unpublished content.
 - **Migration.** One schema migration adds the association between `RequirementAssessment` and `DocumentContainer`. No data is converted, duplicated or backfilled.
-- **Existing API clients.** Existing fields keep their shape and their meaning: evidence relationships, lists and counts stay collected evidence. New fields carry the document associations and their counts. Yes-or-no answers change in value, because they now take documents into account: coverage figures, the "has evidence" flag, quality warnings and the submission gate. The coverage breakdown by status gains an entry for documents, which is a new key in an existing field. The release notes state these changes and the change in selection rights.
+- **Existing API clients.** Existing fields keep their shape and their meaning: evidence relationships, lists and counts stay collected evidence. New fields carry the document associations and their counts. Yes-or-no answers change in value, because they now take documents into account: coverage figures, the "has evidence" flag, quality warnings and the submission gate. The release notes state these changes and the change in selection rights.
 - **Implementation keeps three concerns apart:** eligibility (does an item qualify), traversal (which associations a check follows) and visibility (what the viewer may see). One eligibility rule for documents serves every audit check. Document evidence takes no validation status from collected evidence.
 - **Unchanged:** `Evidence` and `EvidenceRevision`, evidence validation and expiry, the document publication lifecycle, the control plan, upload paths, respondent uploads, file storage, and evidence panels outside the scope above.
 
@@ -278,6 +278,7 @@ Locking does not freeze document revisions. Deleting a document still removes it
 | The collected evidence of a requirement has not been updated for a long time, and a published document is linked | The "not updated in over N days" warning does not fire |
 | A workflow reads the `evidences` and `evidences_count` of a requirement that has a linked document | Both are unchanged, and the document comes in the new fields |
 | A derived metric counts the documents of requirements | It counts the published documents within its folder scope |
+| Coverage is read for an audit whose requirements have linked documents | The breakdown of evidence by status has the same keys as before, and documents are counted in a new field |
 | A published policy document supports a requirement | It counts as indirect evidence |
 | A document is linked only to a task | It does not count |
 | A client sends a document association on the audit itself | No such field exists; evidence on the audit stays collected |
@@ -304,7 +305,7 @@ Locking does not freeze document revisions. Deleting a document still removes it
 | Both flags are off | The policy's own document appears nowhere on the page and still counts |
 | An audit export includes document evidence | Only documents the exporter can read are listed, with the file of each published language, followed by the number of hidden ones |
 | An exported document is a link, or an authored revision without a PDF snapshot | It is listed without a file |
-| `document_management` is off | Document rows, their hidden-item count and the selection action disappear; figures do not change |
+| `document_management` is off | Document rows, their hidden-item count, document counts and the selection action disappear from the interface; the submission gate, coverage and warnings do not change |
 | `document_management` is off and an audit is exported | The export lists no document and includes no document file |
 | An existing installation is upgraded | Eligible associations count without a data migration |
 
