@@ -7048,6 +7048,16 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         )
         return cls.objects.filter(pk=Subquery(newest)).filter(cls.HAS_CONTENT)
 
+    @classmethod
+    def evidence_ids_with_content(cls, evidence_ids) -> set:
+        """Of `evidence_ids`, the evidence whose newest revision holds something.
+        An evidence that holds nothing proves nothing, wherever proof is read."""
+        return set(
+            cls.current_with_content()
+            .filter(evidence_id__in=evidence_ids)
+            .values_list("evidence_id", flat=True)
+        )
+
     class Meta:
         verbose_name = _("Evidence Revision")
         verbose_name_plural = _("Evidence Revisions")

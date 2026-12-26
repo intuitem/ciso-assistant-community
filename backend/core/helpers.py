@@ -630,9 +630,10 @@ def annotate_tree_with_coverage(tree: dict[str, dict], compliance_assessment) ->
     """Flag each assessed node with whether it is covered by applied controls
     and by evidence.
 
-    ``has_evidence`` follows RequirementAssessment.has_evidence(): evidence
-    attached directly to the requirement assessment OR reachable through one
-    of its applied controls.
+    ``has_evidence`` follows the two paths of RequirementAssessment.has_evidence():
+    evidence attached directly to the requirement assessment OR reachable
+    through one of its applied controls. It counts an evidence only if it holds
+    something, as the submission gate and the quality check do.
 
     Keys are only emitted when True, so an uncovered audit — the case the
     coverage filter exists for — costs nothing in payload size.
@@ -641,15 +642,21 @@ def annotate_tree_with_coverage(tree: dict[str, dict], compliance_assessment) ->
         requirementassessment__compliance_assessment=compliance_assessment
     )
     with_controls = set(ac_through.values_list("requirementassessment_id", flat=True))
-    with_evidence = set(
+    evidence_links = list(
         RequirementAssessment.evidences.through.objects.filter(
             requirementassessment__compliance_assessment=compliance_assessment
-        ).values_list("requirementassessment_id", flat=True)
-    ) | set(
+        ).values_list("requirementassessment_id", "evidence_id")
+    ) + list(
         ac_through.filter(appliedcontrol__evidences__isnull=False).values_list(
-            "requirementassessment_id", flat=True
+            "requirementassessment_id", "appliedcontrol__evidences__id"
         )
     )
+    usable = EvidenceRevision.evidence_ids_with_content(
+        {evidence_id for _, evidence_id in evidence_links}
+    )
+    with_evidence = {
+        ra_id for ra_id, evidence_id in evidence_links if evidence_id in usable
+    }
 
     def _annotate(node: dict):
         ra_id = node.get("ra_id")
