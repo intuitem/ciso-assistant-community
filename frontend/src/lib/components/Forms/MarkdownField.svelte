@@ -154,7 +154,7 @@
 
 <div class={classesDisabled(disabled)}>
 	{#if label !== undefined && !hidden && label !== ''}
-		<div class="flex justify-between items-center">
+		<div class="flex justify-between items-center mb-1">
 			{#if currentConstraints?.required}
 				<label class="text-sm font-semibold" for={field}
 					>{label} <span class="text-red-500">*</span></label

@@ -18,6 +18,7 @@
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { goto } from '#lib/utils/breadcrumbs.js';
+	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
@@ -50,6 +51,7 @@
 		.sort((a, b) => a.value - b.value);
 
 	const modalStore: ModalStore = getModalStore();
+	const user = page.data.user;
 
 	function cancel(): void {
 		if (browser) {
@@ -109,6 +111,18 @@
 			title: safeTranslate('add-' + data.threatModelModel.localName)
 		});
 	}
+
+	const canViewAssets = hasPermissionAnywhere(user, 'view_asset');
+	const canViewThreat = hasPermissionAnywhere(user, 'view_threat');
+	const canViewVulnerabilities = hasPermissionAnywhere(user, 'view_vulnerability');
+	const canViewIncidents = hasPermissionAnywhere(user, 'view_incident');
+	const canViewExceptions = hasPermissionAnywhere(user, 'view_securityexception');
+	const canViewAssociatedObjects =
+		canViewAssets ||
+		canViewThreat ||
+		canViewVulnerabilities ||
+		canViewIncidents ||
+		canViewExceptions;
 
 	let refreshKey = $state(false);
 	run(() => {
@@ -243,7 +257,7 @@
 
 		<!-- ── Identity & Relations ── -->
 		<div class="flex flex-col lg:flex-row gap-3">
-			<div class="card px-5 py-4 bg-surface-50-950 shadow-lg lg:w-5/12 space-y-3">
+			<div class="card grow px-5 py-4 bg-surface-50-950 shadow-lg lg:w-5/12 space-y-3">
 				<div class="flex items-center gap-2 mb-1">
 					<i class="fa-solid fa-fingerprint text-xs text-indigo-400"></i>
 					<span class="text-xs font-semibold uppercase tracking-wider text-surface-400-600"
@@ -260,79 +274,91 @@
 				</div>
 				<MarkdownField form={_form} field="description" rows={6} label={m.description()} />
 			</div>
-			<div
-				class="card px-5 py-4 bg-surface-50-950 shadow-lg lg:w-7/12 max-h-[26rem] overflow-y-auto"
-			>
-				<div class="flex items-center gap-2 mb-3">
-					<i class="fa-solid fa-diagram-project text-xs text-indigo-400"></i>
-					<span class="text-xs font-semibold uppercase tracking-wider text-surface-400-600"
-						>{m.associatedObjects()}</span
-					>
+			{#if canViewAssociatedObjects}
+				<div
+					class="card px-5 py-4 grow bg-surface-50-950 shadow-lg lg:w-7/12 max-h-[26rem] overflow-y-auto"
+				>
+					<div class="flex items-center gap-2 mb-3">
+						<i class="fa-solid fa-diagram-project text-xs text-indigo-400"></i>
+						<span class="text-xs font-semibold uppercase tracking-wider text-surface-400-600"
+							>{m.associatedObjects()}</span
+						>
+					</div>
+					<div class="space-y-2">
+						{#if canViewAssets}
+							<AutocompleteSelect
+								multiple
+								form={_form}
+								optionsEndpoint="assets"
+								lazy
+								optionsLabelField="auto"
+								optionsExtraFields={[['folder', 'str']]}
+								optionsInfoFields={{
+									fields: [{ field: 'type' }],
+									classes: 'text-blue-500'
+								}}
+								field="assets"
+								portalDropdown
+								optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
+								label={m.assets()}
+							/>
+						{/if}
+						{#if canViewThreat}
+							<AutocompleteSelect
+								form={_form}
+								multiple
+								optionsEndpoint="threats"
+								lazy
+								optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
+								optionsExtraFields={[['folder', 'str']]}
+								optionsLabelField="auto"
+								field="threats"
+								portalDropdown
+								label={m.threats()}
+							/>
+						{/if}
+						{#if canViewVulnerabilities}
+							<AutocompleteSelect
+								multiple
+								lazy
+								form={_form}
+								optionsEndpoint="vulnerabilities"
+								optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
+								optionsExtraFields={[['folder', 'str']]}
+								optionsLabelField="auto"
+								field="vulnerabilities"
+								portalDropdown
+								label={m.vulnerabilities()}
+							/>
+						{/if}
+						{#if canViewIncidents}
+							<AutocompleteSelect
+								multiple
+								lazy
+								form={_form}
+								optionsEndpoint="incidents"
+								optionsLabelField="auto"
+								optionsExtraFields={[['folder', 'str']]}
+								field="incidents"
+								portalDropdown
+								label={m.incidents()}
+							/>
+						{/if}
+						{#if canViewExceptions}
+							<AutocompleteSelect
+								multiple
+								form={_form}
+								optionsEndpoint="security-exceptions"
+								lazy
+								optionsExtraFields={[['folder', 'str']]}
+								field="security_exceptions"
+								portalDropdown
+								label={m.securityExceptions()}
+							/>
+						{/if}
+					</div>
 				</div>
-				<div class="space-y-2">
-					<AutocompleteSelect
-						multiple
-						form={_form}
-						optionsEndpoint="assets"
-						lazy
-						optionsLabelField="auto"
-						optionsExtraFields={[['folder', 'str']]}
-						optionsInfoFields={{
-							fields: [{ field: 'type' }],
-							classes: 'text-blue-500'
-						}}
-						field="assets"
-						portalDropdown
-						optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
-						label={m.assets()}
-					/>
-					<AutocompleteSelect
-						form={_form}
-						multiple
-						optionsEndpoint="threats"
-						lazy
-						optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
-						optionsExtraFields={[['folder', 'str']]}
-						optionsLabelField="auto"
-						field="threats"
-						portalDropdown
-						label={m.threats()}
-					/>
-					<AutocompleteSelect
-						multiple
-						lazy
-						form={_form}
-						optionsEndpoint="vulnerabilities"
-						optionsDetailedUrlParameters={[['scope_folder_id', page.data.scenario.folder.id]]}
-						optionsExtraFields={[['folder', 'str']]}
-						optionsLabelField="auto"
-						field="vulnerabilities"
-						portalDropdown
-						label={m.vulnerabilities()}
-					/>
-					<AutocompleteSelect
-						multiple
-						lazy
-						form={_form}
-						optionsEndpoint="incidents"
-						optionsLabelField="auto"
-						optionsExtraFields={[['folder', 'str']]}
-						field="incidents"
-						portalDropdown
-						label={m.incidents()}
-					/>
-					<AutocompleteSelect
-						multiple
-						form={_form}
-						optionsEndpoint="security-exceptions"
-						lazy
-						optionsExtraFields={[['folder', 'str']]}
-						field="security_exceptions"
-						portalDropdown
-						label={m.securityExceptions()}
-					/>
-				</div>
-			</div>
+			{/if}
 		</div>
 
 		<!-- ── Risk Origin & Antecedent Scenarios ── -->

@@ -32,7 +32,7 @@
 	import ScorePair from '#lib/components/ComplianceAssessment/ScorePair.svelte';
 	import ApplicabilityToggle from '#lib/components/ComplianceAssessment/ApplicabilityToggle.svelte';
 	import NotApplicableScores from '#lib/components/ComplianceAssessment/NotApplicableScores.svelte';
-	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import { canPerformActionOnObject, hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { countMasked } from '#lib/utils/related-visibility.js';
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 
@@ -433,30 +433,43 @@
 	const canEditEvidences = $derived(canEdit('evidences'));
 
 	const isAuditor = $derived(viewerRole === 'auditor');
-	const canShowAppliedControls = $derived(showAppliedControls && !page.data.user.is_third_party);
-	// Same gate as applied controls, on top of the finding permissions.
+
+	const canShowAppliedControls = $derived(
+		showAppliedControls &&
+			!page.data.user.is_third_party &&
+			hasPermissionAnywhere(page.data.user, 'view_appliedcontrol')
+	);
+	const canShowTaskTemplates = $derived(
+		showTaskTemplates && hasPermissionAnywhere(page.data.user, 'view_tasktemplate')
+	);
+	const canShowEvidences = $derived(
+		showEvidences && hasPermissionAnywhere(page.data.user, 'view_evidence')
+	);
+	const canShowSecurityExceptions = $derived(
+		isAuditor && hasPermissionAnywhere(page.data.user, 'view_securityexception')
+	);
 	const showFindings = $derived(
 		(canRaiseFinding || canBindFinding) &&
 			isFieldVisible(complianceAssessment, 'findings', viewerRole) &&
-			!page.data.user.is_third_party
+			!page.data.user.is_third_party &&
+			hasPermissionAnywhere(page.data.user, 'view_finding')
 	);
 
 	function pickDefaultTab(): string {
 		if (canShowAppliedControls) return 'applied_controls';
-		if (showTaskTemplates) return 'task_templates';
-		if (showEvidences) return 'evidences';
+		if (canShowTaskTemplates) return 'task_templates';
+		if (canShowEvidences) return 'evidences';
 		if (showFindings) return 'findings';
-		// Security exceptions are auditor-only — not part of the per-CA visibility model.
-		if (isAuditor) return 'security_exceptions';
+		if (canShowSecurityExceptions) return 'security_exceptions';
 		return 'applied_controls';
 	}
 	// ?tab= opens a given tab (e.g. evidences from the auditor pre-read), if the user may see it.
 	const TAB_SHOWN: Record<string, () => boolean> = {
 		applied_controls: () => canShowAppliedControls,
-		task_templates: () => showTaskTemplates,
-		evidences: () => showEvidences,
+		task_templates: () => canShowTaskTemplates,
+		evidences: () => canShowEvidences,
 		findings: () => showFindings,
-		security_exceptions: () => isAuditor
+		security_exceptions: () => canShowSecurityExceptions
 	};
 	const askedTab = page.url.searchParams.get('tab') ?? '';
 	const openAskedTab = !!TAB_SHOWN[askedTab]?.();
@@ -741,7 +754,7 @@
 			{...rest}
 		>
 			{#snippet children({ form, data })}
-				{#if canShowAppliedControls || showTaskTemplates || showEvidences || showFindings || isAuditor}
+				{#if canShowAppliedControls || canShowTaskTemplates || canShowEvidences || showFindings || canShowSecurityExceptions}
 					<div class="card shadow-lg bg-surface-50-950 scroll-mt-28" bind:this={tabsEl}>
 						<Tabs
 							value={group}
@@ -758,7 +771,7 @@
 										)}</Tabs.Trigger
 									>
 								{/if}
-								{#if showTaskTemplates}
+								{#if canShowTaskTemplates}
 									<Tabs.Trigger value="task_templates" data-testid="task-templates-tab"
 										>{m.taskTemplates()}{@render tabCount(
 											$tabFormData.task_templates,
@@ -766,7 +779,7 @@
 										)}</Tabs.Trigger
 									>
 								{/if}
-								{#if showEvidences}
+								{#if canShowEvidences}
 									<Tabs.Trigger value="evidences" data-testid="evidences-tab"
 										>{m.evidences()}{@render tabCount(
 											$tabFormData.evidences,
@@ -774,7 +787,7 @@
 										)}</Tabs.Trigger
 									>
 								{/if}
-								{#if isAuditor}
+								{#if canShowSecurityExceptions}
 									<Tabs.Trigger value="security_exceptions"
 										>{m.securityExceptions()}{@render tabCount(
 											$tabFormData.security_exceptions,
@@ -874,7 +887,7 @@
 									</div>
 								</Tabs.Content>
 							{/if}
-							{#if showTaskTemplates}
+							{#if canShowTaskTemplates}
 								<Tabs.Content value="task_templates">
 									<div class="flex items-center mb-2 px-2 text-xs space-x-2">
 										<i class="fa-solid fa-info-circle"></i>
@@ -918,7 +931,7 @@
 									</div>
 								</Tabs.Content>
 							{/if}
-							{#if showEvidences}
+							{#if canShowEvidences}
 								<Tabs.Content value="evidences">
 									<div class="flex items-center mb-2 px-2 text-xs space-x-2">
 										<i class="fa-solid fa-info-circle"></i>
@@ -961,7 +974,7 @@
 									</div>
 								</Tabs.Content>
 							{/if}
-							{#if isAuditor}
+							{#if canShowSecurityExceptions}
 								<Tabs.Content value="security_exceptions">
 									<div class="h-full flex flex-col space-y-2 rounded-container p-4">
 										<span class="flex flex-row justify-end items-center">
