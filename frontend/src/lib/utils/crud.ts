@@ -1635,7 +1635,9 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'filtering_labels' }
 		],
 		// Derived from whether the evidence stands for a document: not a column.
-		unsortableColumns: ['type']
+		unsortableColumns: ['type'],
+		// One request for the counts of every tab, instead of one per tab.
+		reverseCountsEndpoint: 'usage'
 	},
 	'evidence-revisions': {
 		name: 'evidencerevision',

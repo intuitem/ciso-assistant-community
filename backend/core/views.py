@@ -1546,7 +1546,9 @@ class AutocompleteMixin:
         # nested folder must not leak where the user lacks view access.
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -1863,7 +1865,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer, model=model)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return data
 
@@ -1919,6 +1923,19 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             is_recursive=True,
         )
         return view_all_role_assignments.exists() and hidden_rows(user, model) is None
+
+    @staticmethod
+    def _related_models_in(data, field_models) -> set:
+        """The related models that `data` names at least once. A field left
+        empty on every row has nothing to mask, so what the user may view of its
+        model is not worked out: that work is paid per related model, and for
+        some users it grows with the size of the instance."""
+        rows = data if isinstance(data, list) else [data]
+        return {
+            model
+            for name, model in field_models.items()
+            if any(isinstance(row, dict) and row.get(name) for row in rows)
+        }
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.
@@ -2033,7 +2050,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
             field_models = self._get_fieldsrelated_map(serializer)
             if field_models:
-                allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+                allowed_ids = self._get_accessible_ids_map(
+                    self._related_models_in(data, field_models)
+                )
                 data = self._filter_related_fields(data, field_models, allowed_ids)
 
             return self.get_paginated_response(data)
@@ -2043,7 +2062,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
 
         return Response(data)
@@ -2055,7 +2076,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return Response(data)
 
@@ -13803,6 +13826,39 @@ class EvidenceViewSet(BaseModelViewSet):
     @action(detail=False, name="Get all evidences owners")
     def owner(self, request):
         return Response(self._viewable_actors(evidences__isnull=False))
+
+    # The objects an evidence is attached to, as its page lists them in tabs:
+    # each model, with the field that names the evidence on it.
+    USAGE_RELATIONS = (
+        (EvidenceRevision, "evidence"),
+        (AppliedControl, "evidences"),
+        (ComplianceAssessment, "evidences"),
+        (RequirementAssessment, "evidences"),
+        (FindingsAssessment, "evidences"),
+        (Finding, "evidences"),
+        (TaskTemplate, "evidences"),
+        (DataBreach, "evidences"),
+        (SecurityException, "evidences"),
+        (Vulnerability, "evidences"),
+    )
+
+    @action(detail=True, methods=["get"], url_path="usage")
+    def usage(self, request, pk=None):
+        """How many objects of each kind this evidence is attached to, among
+        those the user may view: the tab counts of its page in one request, where
+        asking each list for its count costs one request per tab."""
+        evidence = self.get_object()
+        counts = {}
+        for model, field in self.USAGE_RELATIONS:
+            attached = model.objects.filter(**{field: evidence})
+            # Nothing attached, nothing to count: what the user may view of this
+            # model is only worked out for a tab that has something in it.
+            if not attached.exists():
+                counts[model._meta.model_name] = 0
+                continue
+            viewable = RoleAssignment.get_viewable_object_ids(request.user, model)
+            counts[model._meta.model_name] = attached.filter(id__in=viewable).count()
+        return Response(counts)
 
     @action(methods=["get"], detail=True)
     def attachment(self, request, pk):
