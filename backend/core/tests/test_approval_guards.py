@@ -22,6 +22,7 @@ from core.models import (
     RiskScenario,
     ValidationFlow,
 )
+from core.serializers import RiskAcceptanceWriteSerializer
 from core.views import RiskAcceptanceViewSet
 from global_settings.models import GlobalSettings
 from iam.models import Folder, User, UserGroup
@@ -206,6 +207,40 @@ def test_acceptance_decision_rechecks_what_changed_meanwhile(
     assert (res.status_code, res.json()) == (403, {"error": error})
     acceptance.refresh_from_db()
     assert acceptance.state == meanwhile.get("state", "submitted")
+
+
+def test_edit_never_undoes_a_decision_made_meanwhile(w, acceptance, monkeypatch):
+    validate = RiskAcceptanceWriteSerializer.validate
+
+    def decided_after_validation(self, data):
+        data = validate(self, data)
+        RiskAcceptance.objects.get(pk=acceptance.pk).set_state("accepted")
+        return data
+
+    monkeypatch.setattr(
+        RiskAcceptanceWriteSerializer, "validate", decided_after_validation
+    )
+    url = f"/api/risk-acceptances/{acceptance.id}/"
+    res = w.ac.patch(url, {"expiry_date": "2036-01-01"}, format="json")
+    assert res.status_code == 400
+    assert res.json() == {"non_field_errors": ["riskAcceptanceStateDoesntAllowEdit"]}
+    acceptance.refresh_from_db()
+    assert acceptance.state == "accepted"
+    assert str(acceptance.expiry_date) == "2027-06-01"
+
+
+def test_shared_scenario_reopens_with_the_last_revocation(w, acceptance):
+    other = RiskAcceptance.objects.create(name="y", folder=w.d, approver=w.oskar)
+    other.risk_scenarios.set([w.s1, w.s2])
+    for each in (acceptance, other):
+        each.set_state("accepted")
+    seen = []
+    for each in (acceptance, other):
+        each.set_state("revoked")
+        for scenario in (w.s1, w.s2):
+            scenario.refresh_from_db()
+        seen.append((w.s1.treatment, w.s2.treatment))
+    assert seen == [("accept", "accept"), ("open", "open")]
 
 
 def import_tprm(client, folder, mode, **sheets):

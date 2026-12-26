@@ -735,18 +735,22 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
         model = RiskAcceptance
         exclude = ["accepted_at", "rejected_at", "revoked_at", "state"]
 
+    def _check_editable(self, instance, data):
+        error = None
+        if instance.state in RiskAcceptance.DECIDED_STATES:
+            error = "riskAcceptanceStateDoesntAllowEdit"
+        elif (
+            "justification" in data
+            and (data["justification"] or "") != (instance.justification or "")
+            and self.context["request"].user != instance.approver
+        ):
+            error = "The justification can only be edited by the approver"
+        if error:
+            raise serializers.ValidationError({"non_field_errors": [error]})
+
     def validate(self, data):
         if self.instance:
-            if self.instance.state in RiskAcceptance.DECIDED_STATES:
-                raise serializers.ValidationError("riskAcceptanceStateDoesntAllowEdit")
-            if (
-                "justification" in data
-                and (data["justification"] or "") != (self.instance.justification or "")
-                and self.context["request"].user != self.instance.approver
-            ):
-                raise serializers.ValidationError(
-                    "The justification can only be edited by the approver"
-                )
+            self._check_editable(self.instance, data)
         # `submit` is only honoured on create; don't reject updates that carry it.
         if not self.instance and data.get("submit") and not data.get("approver"):
             raise serializers.ValidationError(
@@ -794,7 +798,11 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
 
     def update(self, instance, validated_data):
         validated_data.pop("submit", False)
-        return super().update(instance, validated_data)
+        with transaction.atomic():
+            # Re-read under lock: saving a copy read before a decision would undo it.
+            instance = RiskAcceptance.objects.select_for_update().get(pk=instance.pk)
+            self._check_editable(instance, validated_data)
+            return super().update(instance, validated_data)
 
 
 class RiskAcceptanceReadSerializer(BaseModelSerializer):
