@@ -13,6 +13,7 @@ import os
 from dotenv import load_dotenv
 import json
 from rich import print as rprint
+from rich.markup import escape
 from typing import Optional, Dict
 import uuid
 
@@ -821,9 +822,68 @@ for cfg in DATA_WIZARD_COMMANDS:
     register_data_wizard_command(cfg)
 
 
+def resolve_evidence_id(name: str, headers: Dict[str, str]) -> str:
+    """Evidence ID for a name, or for a UUID passed as the name.
+
+    Evidence names are not unique: the API filters on the exact name and returns
+    every match, so an ambiguous name is refused instead of filing the file
+    against whichever one came back first.
+    """
+    if is_uuid(name):
+        # The upload route only matches the canonical hyphenated form, and
+        # uuid.UUID also accepts a 32-character or URN spelling.
+        return str(uuid.UUID(name))
+    try:
+        res = requests.get(
+            f"{API_URL}/evidences/",
+            headers=headers,
+            params={"name": name},
+            verify=VERIFY_CERTIFICATE,
+            timeout=(10, 60),
+        )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': {escape(str(e))}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error looking up evidence '{escape(name)}': {res.status_code} {escape(str(res.reason))}[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(escape(res.text), file=sys.stderr)
+        sys.exit(1)
+    data = res.json()
+    results = data.get("results") or []
+    if not results:
+        rprint(
+            f"[bold red]No evidence found with name '{escape(name)}'[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    # The page size is a server setting, so one page does not prove the name is
+    # unique: count is the number of matches the API found in total.
+    total = data.get("count") or len(results)
+    if total > 1:
+        matches = ", ".join(str(item["id"]) for item in results)
+        rprint(
+            f"[bold red]{total} evidences are named '{escape(name)}' (ids on the first "
+            f"page: {escape(matches)}). Pass the UUID of the one you mean with "
+            "--name.[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return results[0]["id"]
+
+
 @cli.command(name="upload-attachment")
 @click.option("--file", required=True, help="Path to the attachment to upload")
-@click.option("--name", required=True, help="Name of the evidence")
+@click.option(
+    "--name",
+    required=True,
+    help="Name of the evidence to file the attachment against, or its UUID.",
+)
 def upload_attachment(file, name):
     """Upload attachment as evidence"""
     if not TOKEN:
@@ -833,37 +893,59 @@ def upload_attachment(file, name):
         )
         sys.exit(1)
 
+    file_path = Path(file)
+    if not file_path.exists():
+        rprint(
+            f"[bold red]File not found: {escape(str(file_path))}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     headers = {
         "Authorization": f"Token {TOKEN}",
     }
-    # Get evidence ID by name
-    url = f"{API_URL}/evidences/"
-    res = requests.get(
-        url, headers=headers, params={"name": name}, verify=VERIFY_CERTIFICATE
-    )
-    data = res.json()
-    rprint(data)
-    if res.status_code != 200:
-        rprint(data)
-        rprint(f"Error: check credentials or filename.", file=sys.stderr)
-        return
-    if not data["results"]:
-        rprint(f"Error: No evidence found with name '{name}'", file=sys.stderr)
-        return
+    evidence_id = resolve_evidence_id(name, headers)
 
-    evidence_id = data["results"][0]["id"]
-
-    # Upload file
     url = f"{API_URL}/evidences/{evidence_id}/upload/"
-    filename = Path(file).name
+    filename = file_path.name
     headers = {
         "Authorization": f"Token {TOKEN}",
         "Content-Disposition": f'attachment;filename="{filename}"',
     }
-    with open(file, "rb") as f:
-        res = requests.post(url, headers=headers, data=f, verify=VERIFY_CERTIFICATE)
-    rprint(res)
-    rprint(res.text)
+    try:
+        with open(file_path, "rb") as f:
+            res = requests.post(
+                url,
+                headers=headers,
+                data=f,
+                verify=VERIFY_CERTIFICATE,
+                timeout=(10, 300),
+            )
+    except requests.exceptions.RequestException as e:
+        rprint(
+            f"[bold red]Error uploading {escape(filename)}: {escape(str(e))}[/bold red]",
+            file=sys.stderr,
+        )
+        if isinstance(e, requests.exceptions.ConnectTimeout):
+            # The connection was never established, so no bytes reached the server.
+            rprint("The upload did not reach the server.", file=sys.stderr)
+        else:
+            # A reset or a read timeout can come after the server read the body.
+            rprint(
+                "The server may have stored the attachment before the error; "
+                "check the evidence before retrying.",
+                file=sys.stderr,
+            )
+        sys.exit(1)
+    if res.status_code != 200:
+        rprint(
+            f"[bold red]Error uploading {escape(filename)}: {res.status_code} {escape(str(res.reason))}[/bold red]",
+            file=sys.stderr,
+        )
+        rprint(escape(res.text), file=sys.stderr)
+        sys.exit(1)
+
+    rprint(f"[green]✓ {escape(filename)} attached to evidence '{escape(name)}'[/green]")
 
 
 @cli.command(name="backup-full")
