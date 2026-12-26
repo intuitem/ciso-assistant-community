@@ -300,7 +300,10 @@ def get_sorted_requirement_nodes(
                 "weight": node.weight if node.weight else 1,
                 "questions": node.get_questions_translated,
                 "answers": build_answers_dict(req_as.answers.all()) if req_as else None,
-                "mapping_inference": req_as.mapping_inference if req_as else None,
+                # The requirement's own page shows the annotations of the links
+                "mapping_inference": without_link_annotations(req_as.mapping_inference)
+                if req_as
+                else None,
                 "status_display": req_as.get_status_display() if req_as else None,
                 "status_i18n": camel_case(req_as.status) if req_as else None,
                 "result_i18n": camel_case(req_as.result)
@@ -347,7 +350,9 @@ def get_sorted_requirement_nodes(
                     "answers": build_answers_dict(child_req_as.answers.all())
                     if child_req_as
                     else None,
-                    "mapping_inference": child_req_as.mapping_inference
+                    "mapping_inference": without_link_annotations(
+                        child_req_as.mapping_inference
+                    )
                     if child_req_as
                     else None,
                     "status_display": child_req_as.get_status_display()
@@ -3301,20 +3306,13 @@ def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dic
     ):
         # An anchored N/A gets a score of its own: the aggregate would reveal it.
         dropped |= {key for key in _TREE_FIELD_KEYS["score"] if "aggregated" in key}
-    hide_annotations = not is_field_visible_to(
-        compliance_assessment, "annotation", role
-    )
-    if not dropped and not hide_annotations:
+    if not dropped:
         return tree
 
     def walk(nodes):
         for node in nodes.values():
             for key in dropped:
                 node.pop(key, None)
-            if hide_annotations and node.get("mapping_inference"):
-                node["mapping_inference"] = without_link_annotations(
-                    node["mapping_inference"]
-                )
             walk(node.get("children") or {})
 
     walk(tree)

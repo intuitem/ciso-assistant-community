@@ -764,26 +764,35 @@ def test_annotations_of_mapping_links_follow_the_annotation_setting(setup):
         }
     }
     ra1.save()
-    urls = [
-        f"/api/requirement-assignments/{ra1.assignments.get().id}/requirements_list/",
-        _url(audit, "requirements_list"),
-        f"/api/requirement-assessments/{ra1.id}/",
-        _url(audit, "tree"),
-    ]
-    for access, served in (("read", True), ("hidden", False)):
-        audit.field_visibility = {
-            "annotation": {"auditor": "read", "respondent": access}
-        }
-        audit.save()
-        for url in urls:
-            body = client.get(url).content.decode()
-            assert "Source 1" in body
-            assert ("Link note" in body) is served
     auditor = APIClient()
     auditor.force_authenticate(
         user=User.objects.create_superuser("admin@internal.test", "x")
     )
-    assert all("Link note" in auditor.get(url).content.decode() for url in urls)
+    urls = [
+        f"/api/requirement-assignments/{ra1.assignments.get().id}/requirements_list/",
+        _url(audit, "requirements_list"),
+        f"/api/requirement-assessments/{ra1.id}/",
+    ]
+    trees = [_url(audit, action) for action in ("tree", "combined_tree", "soa")]
+    for hidden_from, reader in (("respondent", client), ("auditor", auditor)):
+        for access in ("hidden", "read"):
+            audit.field_visibility = {
+                "annotation": {
+                    "auditor": "read",
+                    "respondent": "read",
+                    hidden_from: access,
+                }
+            }
+            audit.save()
+            for url in urls:
+                body = reader.get(url).content.decode()
+                assert "Source 1" in body
+                assert ("Link note" in body) is (access == "read")
+    # The trees leave them out for every reader
+    for url in trees:
+        body = auditor.get(url).content.decode()
+        assert "Source 1" in body
+        assert "Link note" not in body
 
 
 @pytest.mark.django_db

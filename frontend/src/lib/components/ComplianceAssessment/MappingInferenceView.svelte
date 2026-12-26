@@ -64,7 +64,10 @@
 		if (mappingInference.source_requirement_assessments !== undefined) {
 			return Object.values(mappingInference.source_requirement_assessments);
 		} else {
-			return [mappingInference.source_requirement_assessment];
+			// The older format has one source; an annotation, if any, is next to it
+			const source =
+				mappingInference.source_requirement_assessment as MappedRequirementAssessmentInfo;
+			return [{ ...source, annotation: mappingInference.annotation }];
 		}
 	});
 
@@ -95,7 +98,6 @@
 	</button>
 	<ol class="ml-0 {!expandedInferences ? 'hidden' : ''}">
 		{#each sourceRequirementList as source_requirement_assessment, index}
-			{@const annotation = source_requirement_assessment.annotation || mappingInference.annotation}
 			<li class="p-2 border-2 border-b-primary-500">
 				<div class="mb-1">
 					{#if source_requirement_assessment.id}
@@ -149,9 +151,9 @@
 						{safeTranslate(mappingInference.result)}
 					</span>
 
-					{#if annotation}
+					{#if source_requirement_assessment.annotation}
 						<span class="font-medium">{m.annotationColon()}</span>
-						<span>{annotation}</span>
+						<span>{source_requirement_assessment.annotation}</span>
 					{/if}
 				</div>
 			</li>

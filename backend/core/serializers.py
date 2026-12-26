@@ -4739,9 +4739,7 @@ def redact_requirement_assessment(data, instance, context):
         data.pop("anchored_score", None)
     if isinstance(data.get("requirement"), dict):
         redact_requirements([data["requirement"]], ca, role)
-    if data.get("mapping_inference") and not is_field_visible_to(
-        ca, "annotation", role
-    ):
+    if "mapping_inference" in data and not is_field_visible_to(ca, "annotation", role):
         data["mapping_inference"] = without_link_annotations(data["mapping_inference"])
     return data
 
