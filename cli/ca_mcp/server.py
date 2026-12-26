@@ -147,6 +147,16 @@ from .tools.evidence_review_tools import (
     read_evidence,
     review_evidence,
 )
+from .tools.privacy_tools import (
+    create_processing,
+    create_purpose,
+    create_personal_data,
+    create_data_subject,
+    update_processing,
+    update_purpose,
+    update_personal_data,
+    update_data_subject,
+)
 from .tools.tprm_tools import (
     # Read tools
     get_entities,
@@ -312,6 +322,10 @@ CREATE_TOOLS = [
     create_elementary_action,
     create_operating_mode,
     create_kill_chain_step,
+    create_processing,
+    create_purpose,
+    create_personal_data,
+    create_data_subject,
     record_rehearsal,
     pair_evidence_request,
 ]
@@ -362,6 +376,10 @@ UPDATE_TOOLS = [
     update_operational_scenario,
     update_operating_mode,
     update_kill_chain_step,
+    update_processing,
+    update_purpose,
+    update_personal_data,
+    update_data_subject,
 ]
 
 DELETE_TOOLS = [
