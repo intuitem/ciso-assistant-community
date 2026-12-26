@@ -2586,13 +2586,17 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         # 0) PROTECT/RESTRICT references: NestedObjects.collect() swallows the
         # ProtectedError and parks the blockers here. The view set's own
         # blockers refuse the delete the same way.
+        # A blocker the caller may not see is not named, but still counted:
+        # the delete would be refused all the same.
+        hidden_blockers = 0
         for obj in [
             *getattr(collector, "protected", ()),
             *self.cascade_blockers(instance),
         ]:
-            if is_hidden_model(type(obj)) or not is_visible(obj):
-                continue
             if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
+                continue
+            if is_hidden_model(type(obj)) or not is_visible(obj):
+                hidden_blockers += 1
                 continue
             add_grouped(blocked_bucket, obj)
 
@@ -2747,7 +2751,8 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                 "level": "info",
             },
             "blocked": {
-                "count": blocked_count,
+                "count": blocked_count + hidden_blockers,
+                "hidden_count": hidden_blockers,
                 "grouped_objects": blocked_groups,
                 "related_objects": flatten(blocked_groups),
                 "message": "Deletion is blocked while these objects still reference this one.",
@@ -11217,7 +11222,12 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             return Response(
                 {"role": "iamGroupRoleNotAllowed"}, status=status.HTTP_400_BAD_REQUEST
             )
-        group = Folder.get_or_create_iam_group(folder, role)
+        try:
+            group = Folder.get_or_create_iam_group(folder, role)
+        except Folder.IamGroupNameTaken:
+            return Response(
+                {"error": "iamGroupNameTaken"}, status=status.HTTP_400_BAD_REQUEST
+            )
         logger.info(
             "IAM group requested for a role",
             user_group=group,
@@ -11268,19 +11278,29 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             )
 
         with transaction.atomic():
-            switched_off = list(forced_domains())
+            # The tree first, as a domain deletion takes it: saving a domain
+            # below takes it too, and one order rules out a deadlock.
+            Folder._lock_folder_tree()
+            removed = Folder.delete_unused_iam_groups(domains)
+            # Only where a group was really removed: one that came into use
+            # since the preview keeps its domain's flag.
+            switched_off = [
+                folder
+                for folder in domains.filter(create_iam_groups=True)
+                if folder.pk in removed
+            ]
             # Saved one by one so that each change reaches the audit log.
             for folder in switched_off:
                 folder.create_iam_groups = False
                 folder.save(update_fields=["create_iam_groups", "updated_at"])
-            removed = Folder.delete_unused_iam_groups(domains)
+        groups = sum(removed.values())
         logger.info(
             "unused IAM groups cleaned",
-            groups=removed,
+            groups=groups,
             domains=switched_off,
             actor=request.user,
         )
-        return Response({"groups": removed, "domains": len(switched_off)})
+        return Response({"groups": groups, "domains": len(switched_off)})
 
     @action(detail=False, methods=["post"])
     def reorganize(self, request):
@@ -11453,19 +11473,32 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         ]
 
     def cascade_blockers(self, instance):
-        """A portal or a quick form that outlives the folder while its audience
-        names a group that goes with it: without that group it could be open to
-        everyone."""
+        """What outlives the folder while configured with a group that goes
+        with it: a portal or a quick form whose audience names the group (without
+        it, it could be open to everyone), the SSO settings that list it as a
+        default group (a first sign-in would fail on it)."""
         deleted_folders = set(
             instance.get_sub_folders(include_self=True).values_list("pk", flat=True)
         )
         return [
-            audience
-            for audience in UserGroup.audiences_of(
+            kept
+            for kept in UserGroup.configured_with(
                 UserGroup.objects.filter(folder__in=deleted_folders)
             )
-            if getattr(Folder.get_folder(audience), "pk", None) not in deleted_folders
+            if getattr(Folder.get_folder(kept), "pk", None) not in deleted_folders
         ]
+
+    def perform_destroy(self, instance):
+        # The tree, then the groups that go with the folder, held until the
+        # commit and taken before cascade_blockers tests them.
+        with transaction.atomic():
+            Folder._lock_folder_tree()
+            UserGroup.lock_before_removal(
+                UserGroup.objects.filter(
+                    folder__in=instance.get_sub_folders(include_self=True)
+                )
+            )
+            super().perform_destroy(instance)
 
     @staticmethod
     def _folder_emptiness_blocker(folder, content_models) -> "str | None":
@@ -11476,8 +11509,9 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
         # Its groups go with the folder. People in them are no reason to keep it,
-        # but a group named as the audience of a portal or of a quick form is:
-        # left without it, that portal or form would be open to everyone.
+        # but a group something is configured with is: left without its audience
+        # group, a portal or a quick form would be open to everyone, and a first
+        # SSO sign-in fails on a default group that is gone.
         if UserGroup.objects.filter(
             UserGroup.uses(beyond_members=True), folder=folder
         ).exists():
@@ -11591,7 +11625,12 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 serializer.save()
 
             # Last, so a folder emptied by the moves above qualifies. The model scan
-            # is resolved once for the whole batch, not per folder.
+            # is resolved once for the whole batch, not per folder. The groups that
+            # go with the folders are locked before they are tested.
+            if planned_deletes:
+                UserGroup.lock_before_removal(
+                    UserGroup.objects.filter(folder__in=planned_deletes)
+                )
             blocked = []
             content_models = self._folder_content_models() if planned_deletes else []
             for folder in planned_deletes:

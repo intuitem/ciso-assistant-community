@@ -10,6 +10,7 @@ from knox.models import AuthToken
 from rest_framework.test import APIClient
 
 from core.models import AppliedControl, Perimeter
+from global_settings.models import GlobalSettings
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from portals.models import Portal
 
@@ -228,6 +229,19 @@ class TestReorganizeRights:
         assert response.json()["conflicts"][0]["reason"] == "groupRestrictsAccess"
         assert Folder.objects.filter(pk=tree["b"].pk).exists()
         assert list(portal.audience_groups.all()) == [group]
+
+    def test_a_domain_whose_group_is_an_sso_default_is_kept(self, tree, admin_client):
+        """A first SSO sign-in fails on a default group that no longer exists."""
+        group = UserGroup.objects.get(folder=tree["b"], name="BI-UG-AUD")
+        sso, _ = GlobalSettings.objects.get_or_create(
+            name=GlobalSettings.Names.SSO, defaults={"value": {}}
+        )
+        sso.value = {**sso.value, "default_user_groups": [str(group.id)]}
+        sso.save()
+        response = _post(admin_client, deletes=[tree["b"]])
+        assert response.status_code == 409
+        assert response.json()["conflicts"][0]["reason"] == "groupRestrictsAccess"
+        assert Folder.objects.filter(pk=tree["b"].pk).exists()
 
     def test_a_move_is_audited_once(self, tree, admin_client):
         """The trail must show the move, not a detour through another parent."""

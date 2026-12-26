@@ -2,9 +2,11 @@
 Inspired from Azure IAM model"""
 
 from __future__ import annotations
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import timedelta
+from functools import reduce
+from operator import or_
 from typing import Any, Literal, Optional, Final
 from typing import TYPE_CHECKING, cast
 import secrets
@@ -22,18 +24,16 @@ from django.urls.base import reverse_lazy
 from django.db.models import (
     BooleanField,
     Case,
-    Count,
     Exists,
     F,
     Func,
     OuterRef,
     Q,
     QuerySet,
-    Subquery,
     Value,
     When,
 )
-from django.db.models.functions import Coalesce, Lower
+from django.db.models.functions import Lower
 from django.db.models.lookups import Exact
 from django.core.exceptions import ValidationError
 from knox.models import AuthToken
@@ -885,6 +885,9 @@ class Folder(NameDescriptionMixin):
             if (name := Folder.iam_group_name(role)) not in existing
         ]
 
+    class IamGroupNameTaken(Exception):
+        """Another group of the domain carries the name of the group asked for."""
+
     @staticmethod
     def get_or_create_iam_group(folder: "Folder", role: "Role") -> "UserGroup":
         """The group that gives `role` on the domain `folder`, created if missing.
@@ -895,6 +898,11 @@ class Folder(NameDescriptionMixin):
         folder, recursive, with the domain as its perimeter. Locking the domain's
         row serialises concurrent first uses, which would otherwise create the
         group twice.
+
+        A group found under the name is the role's only if generation made it:
+        builtin, and with no assignment or one for this role. Any other group
+        raises IamGroupNameTaken: giving it the role would give the role to
+        whoever is in it.
         """
         if folder.content_type != Folder.ContentType.DOMAIN:
             raise ValueError("IAM groups are created in domains only")
@@ -904,12 +912,15 @@ class Folder(NameDescriptionMixin):
 
         with transaction.atomic():
             Folder.objects.select_for_update().filter(pk=folder.pk).first()
-            group, _ = UserGroup.objects.get_or_create(
-                name=name, folder=folder, defaults={"builtin": True}
-            )
-            if not group.builtin:
-                group.builtin = True
-                group.save(update_fields=["builtin"])
+            group = UserGroup.objects.filter(name=name, folder=folder).first()
+            if group is None:
+                group = UserGroup.objects.create(name=name, folder=folder, builtin=True)
+            else:
+                roles = set(group.roleassignment_set.values_list("role_id", flat=True))
+                if not group.builtin or (roles and role.pk not in roles):
+                    raise Folder.IamGroupNameTaken(
+                        f"{folder.name}: another group is named {name}"
+                    )
             assignment, _ = RoleAssignment.objects.get_or_create(
                 user_group=group,
                 role=role,
@@ -932,84 +943,81 @@ class Folder(NameDescriptionMixin):
 
         with transaction.atomic():
             for role in Folder.iam_group_roles():
-                Folder.get_or_create_iam_group(folder, role)
+                try:
+                    Folder.get_or_create_iam_group(folder, role)
+                except Folder.IamGroupNameTaken:
+                    # The other roles still get their group.
+                    logger.warning(
+                        "IAM group not created: its name is taken",
+                        folder=folder,
+                        role=role.name,
+                    )
 
     @staticmethod
     def unused_iam_groups(folders) -> QuerySet["UserGroup"]:
         """The IAM groups of the domains `folders` that nothing uses.
 
         A group is in use when anything refers to it (a user, an IdP group or a
-        team in it, a portal or a quick form that names it as its audience: see
-        `UserGroup.uses`), when the SSO settings list it as a default group, or
-        when it carries more than its generated assignment: another assignment,
-        or another perimeter folder.
+        team in it, a portal or a quick form that names it as its audience, the
+        SSO settings that list it as a default group: see `UserGroup.uses`), or
+        when it carries anything but the assignment generation gave it: another
+        assignment, an edited one, or another perimeter folder.
         """
-        from global_settings.models import GlobalSettings
-
-        sso = GlobalSettings.objects.filter(name=GlobalSettings.Names.SSO).first()
-        sso_default_groups = (sso.value or {}).get("default_user_groups") if sso else []
-
-        assignments = RoleAssignment.objects.filter(user_group=OuterRef("pk"))
+        # What `get_or_create_iam_group` creates: the role the name stands for,
+        # stored in the root folder, recursive.
+        generated = Q(folder=Folder.get_root_folder(), is_recursive=True) & reduce(
+            or_,
+            (
+                Q(role__builtin=True, role__name=role_name, user_group__name=group_name)
+                for role_name, group_name in Folder.IAM_GROUP_BUILTIN_ROLES.items()
+            ),
+            Q(role__builtin=False, role__name=F("user_group__name")),
+        )
+        other_assignments = RoleAssignment.objects.filter(
+            user_group=OuterRef("pk")
+        ).exclude(generated)
         other_perimeters = RoleAssignment.perimeter_folders.through.objects.filter(
             roleassignment__user_group=OuterRef("pk")
         ).exclude(folder_id=OuterRef("folder_id"))
-        return (
-            UserGroup.objects.filter(
-                builtin=True,
-                folder__in=folders,
-                folder__content_type=Folder.ContentType.DOMAIN,
-            )
-            .exclude(id__in=sso_default_groups or [])
-            .annotate(
-                assignment_count=Coalesce(
-                    Subquery(
-                        assignments.order_by()
-                        .values("user_group")
-                        .annotate(n=Count("pk"))
-                        .values("n")
-                    ),
-                    0,
-                )
-            )
-            .filter(
-                ~UserGroup.uses(),
-                ~Exists(other_perimeters),
-                assignment_count__lte=1,
-            )
+        return UserGroup.objects.filter(
+            ~UserGroup.uses(),
+            ~Exists(other_assignments),
+            ~Exists(other_perimeters),
+            builtin=True,
+            folder__in=folders,
+            folder__content_type=Folder.ContentType.DOMAIN,
         )
 
     @staticmethod
-    def delete_unused_iam_groups(folders) -> int:
+    def delete_unused_iam_groups(folders) -> dict:
         """Delete the IAM groups of the domains `folders` that nothing uses, with
-        their assignments, and return how many. The groups are locked before they
-        are tested: a membership written meanwhile either makes its group in use
-        or fails once the group is gone, and is never accepted then lost."""
-        from global_settings.models import GlobalSettings
-
+        their assignments. Returns how many each domain lost, by domain id. The
+        groups are locked before they are tested, and only locked ones are
+        deleted: a membership or an audience written meanwhile either makes its
+        group in use or fails once the group is gone, and is never accepted then
+        lost."""
         with transaction.atomic():
-            # The SSO default groups are ids in a settings row, not a relation.
-            # Saving the SSO settings holds this row's lock and checks the ids
-            # under it: taken here first, it keeps a group from being listed
-            # there while it is removed here.
-            GlobalSettings.objects.select_for_update().filter(
-                name=GlobalSettings.Names.SSO
-            ).first()
-            # Evaluated for its row locks, in one order so that two cleanups
-            # cannot deadlock.
-            list(
-                UserGroup.objects.select_for_update()
-                .filter(builtin=True, folder__in=folders)
-                .order_by("pk")
-                .only("pk")
+            # A group created after this point is not locked, and is left alone.
+            # Matched here and not in the query: on a large instance the ids
+            # are more than a query takes as parameters.
+            locked = set(
+                UserGroup.lock_before_removal(
+                    UserGroup.objects.filter(builtin=True, folder__in=folders)
+                )
             )
-            unused = list(
-                Folder.unused_iam_groups(folders).values_list("pk", flat=True)
-            )
-            for start in range(0, len(unused), 500):
-                batch = unused[start : start + 500]
+            unused = {
+                pk: folder_id
+                for pk, folder_id in Folder.unused_iam_groups(folders).values_list(
+                    "pk", "folder_id"
+                )
+                if pk in locked
+            }
+            ids = list(unused)
+            for start in range(0, len(ids), 500):
+                batch = ids[start : start + 500]
                 RoleAssignment.objects.filter(user_group_id__in=batch).delete()
                 UserGroup.objects.filter(pk__in=batch).delete()
-        return len(unused)
+        return dict(Counter(unused.values()))
 
     @staticmethod
     def _ensure_recursive_assignment(role_assignment: "RoleAssignment") -> None:
@@ -1072,6 +1080,34 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
     MEMBER_MODELS = frozenset({"iam.User", "iam.IdPGroup", "core.Team"})
 
     @staticmethod
+    def sso_default_ids() -> list[str]:
+        """The groups the SSO settings give to a user created at first sign-in.
+        Ids in a settings row, not a relation: nothing in the database ties them
+        to their groups."""
+        from global_settings.models import GlobalSettings
+
+        sso = GlobalSettings.objects.filter(name=GlobalSettings.Names.SSO).first()
+        return ((sso.value or {}).get("default_user_groups") or []) if sso else []
+
+    @staticmethod
+    def lock_before_removal(groups) -> list:
+        """Lock `groups`, and the SSO settings that may list them, until the
+        transaction ends, and return the ids locked. To call before testing
+        what uses them: a membership, an audience or an SSO default written
+        meanwhile then either shows in that test or fails once the group is
+        gone, and is never accepted then lost. Saving the SSO settings holds
+        the same row and checks its ids under it. Always the settings first,
+        then the groups in one order, so that two callers cannot deadlock."""
+        from global_settings.models import GlobalSettings
+
+        GlobalSettings.objects.select_for_update().filter(
+            name=GlobalSettings.Names.SSO
+        ).first()
+        return list(
+            groups.select_for_update().order_by("pk").values_list("pk", flat=True)
+        )
+
+    @staticmethod
     def _use_relations(*, beyond_members: bool) -> list:
         """The relations through which something uses a group, read from the
         model registry so that one added later counts without being listed
@@ -1089,10 +1125,11 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
     @staticmethod
     def uses(*, beyond_members: bool = False) -> Q:
         """A condition on groups: something refers to the group.
-        `beyond_members` leaves out the people in the group and keeps what the
-        group restricts: left without its last audience group, a portal or a
-        quick form is open to everyone."""
-        used = Q(pk__in=[])
+        `beyond_members` leaves out the people in the group and keeps what is
+        configured with it: an audience (left without its last audience group, a
+        portal or a quick form is open to everyone) and the SSO default groups
+        (a first sign-in fails on a group that no longer exists)."""
+        used = Q(pk__in=UserGroup.sso_default_ids())
         for relation in UserGroup._use_relations(beyond_members=beyond_members):
             used |= Q(
                 Exists(
@@ -1104,16 +1141,22 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
         return used
 
     @staticmethod
-    def audiences_of(groups) -> list[models.Model]:
-        """The objects that name one of `groups` as their audience: what
-        `uses(beyond_members=True)` tests, as objects."""
-        return [
+    def configured_with(groups) -> list[models.Model]:
+        """The objects configured with one of `groups`: what
+        `uses(beyond_members=True)` tests, as objects. A portal or a quick form
+        that names one as its audience, the SSO settings that list one."""
+        from global_settings.models import GlobalSettings
+
+        found = [
             audience
             for relation in UserGroup._use_relations(beyond_members=True)
             for audience in relation.related_model._base_manager.filter(
                 **{f"{relation.field.name}__in": groups}
             ).distinct()
         ]
+        if groups.filter(pk__in=UserGroup.sso_default_ids()).exists():
+            found += GlobalSettings.objects.filter(name=GlobalSettings.Names.SSO)
+        return found
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

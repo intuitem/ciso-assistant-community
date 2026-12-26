@@ -3250,17 +3250,34 @@ class ManageGroupMembershipAction(BaseAction):
             group = UserGroup.objects.filter(
                 folder=folder, name=codename, builtin=True
             ).first()
-            # A domain's group is created on first use, and adding someone is
-            # one. Inside the workflow's scope only, as the check below asks of
-            # a group that exists.
+            # A domain's group is created on first use. Inside the workflow's
+            # scope only, as the check below asks of a group that exists.
             if (
                 group is None
-                and config.get("operation", "add") == "add"
                 and folder.content_type == Folder.ContentType.DOMAIN
                 and folder.id in subtree_folder_ids(instance.folder)
                 and (role := Folder.iam_group_role(codename)) is not None
             ):
-                group = Folder.get_or_create_iam_group(folder, role)
+                operation = config.get("operation", "add")
+                if operation == "add":
+                    # Adding someone is a first use.
+                    try:
+                        group = Folder.get_or_create_iam_group(folder, role)
+                    except Folder.IamGroupNameTaken:
+                        raise ActionError(
+                            "manage_group_membership: another group of the "
+                            f"domain is named '{codename}'"
+                        )
+                elif operation == "remove":
+                    # Not created yet, or cleaned since: nobody is in it.
+                    return {
+                        "user_id": str(user.id),
+                        "group_id": None,
+                        "group_name": str(
+                            UserGroup(name=codename, folder=folder, builtin=True)
+                        ),
+                        "operation": operation,
+                    }
         if group is None:
             raise ActionError("manage_group_membership: group not found")
         # Subtree-only: an ancestor grant would let a domain admin add a user to

@@ -304,6 +304,62 @@ class TestFirstUseAction:
             assert not allows(codename, everything)
 
 
+@pytest.mark.django_db
+class TestNameTakenByAnotherGroup:
+    """A group found under the generated name is the role's only if generation
+    made it. Any other group is left alone: giving it the role would give the
+    role to whoever is in it."""
+
+    def test_an_ordinary_group_is_not_given_the_role(self, authenticated_client):
+        domain = _domain("on demand")
+        plain = UserGroup.objects.create(name="BI-UG-ANA", folder=domain)
+        member = User.objects.create_user("member@tests.com")
+        plain.user_set.add(member)
+
+        response = _post_role(authenticated_client, domain, _role("BI-RL-ANA"))
+        assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
+        assert response.json() == {"error": "iamGroupNameTaken"}
+        plain.refresh_from_db()
+        assert not plain.builtin
+        assert not plain.roleassignment_set.exists()
+        assert UserGroup.objects.filter(folder=domain).count() == 1
+
+    def test_the_group_of_another_role_is_not_given_the_role(
+        self, authenticated_client
+    ):
+        """A custom role named as the group of a built-in role."""
+        domain = _domain("on demand")
+        analysts = _group(domain, "BI-RL-ANA")
+        custom = Role.objects.create(name="BI-UG-ANA", folder=Folder.get_root_folder())
+
+        response = _post_role(authenticated_client, domain, custom)
+        assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
+        assert [a.role.name for a in analysts.roleassignment_set.all()] == ["BI-RL-ANA"]
+
+    def test_a_group_with_an_extra_assignment_is_still_the_role_s(self, app_config):
+        domain = _domain("on demand")
+        group = _group(domain, "BI-RL-ANA")
+        RoleAssignment.objects.create(
+            user_group=group, role=_role("BI-RL-AUD"), folder=Folder.get_root_folder()
+        )
+        assert _group(domain, "BI-RL-ANA") == group
+
+    def test_forced_creation_skips_the_taken_name_only(self, app_config):
+        domain = Folder.objects.create(
+            name="forced",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+            create_iam_groups=True,
+        )
+        plain = UserGroup.objects.create(name="BI-UG-ANA", folder=domain)
+        Folder.create_default_ug_and_ra(domain)
+        plain.refresh_from_db()
+        assert not plain.builtin and not plain.roleassignment_set.exists()
+        assert UserGroup.objects.filter(folder=domain, builtin=True).count() == (
+            len(DOMAIN_ROLES) - 1
+        )
+
+
 def _last_migrated_app():
     """The sender `startup` waits for before it does anything."""
     return [c for c in apps.get_app_configs() if c.models_module is not None][-1]
@@ -354,6 +410,16 @@ class TestInUse:
             model = apps.get_model(label)
             assert f'"{model._meta.db_table}"' in condition, label
 
+    def test_an_edited_assignment_makes_it_used(self, app_config):
+        """Only the assignment generation gave may go with an empty group."""
+        domain = _domain("forced", forced=True)
+        assignment = _group(domain, "BI-RL-AUD").roleassignment_set.get()
+        assignment.role = _role("BI-RL-ANA")
+        assignment.save()
+        not_recursive = _group(domain, "BI-RL-APP").roleassignment_set.get()
+        RoleAssignment.objects.filter(pk=not_recursive.pk).update(is_recursive=False)
+        assert _unused(domain) == {"BI-UG-ANA", "BI-UG-DMA", "BI-UG-ADE", "BI-UG-TST"}
+
     def test_an_sso_default_listing_makes_it_used(self, app_config):
         domain = _domain("forced", forced=True)
         sso, _ = GlobalSettings.objects.get_or_create(
@@ -379,7 +445,7 @@ class TestInUse:
             data={"default_user_groups": [str(group.id)]}
         )
         assert serializer.is_valid(), serializer.errors
-        assert Folder.delete_unused_iam_groups([domain.pk]) == 1
+        assert Folder.delete_unused_iam_groups([domain.pk]) == {domain.pk: 1}
 
         with pytest.raises(ValidationError) as refused:
             serializer.update(None, serializer.validated_data)
@@ -522,6 +588,35 @@ class TestCleanUnusedGroups:
         assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
 
 
+@pytest.mark.django_db
+class TestCleanupUnderLock:
+    """What the cleanup decides on is what it locked: a group created, or come
+    into use, after that is neither removed nor a reason to change its domain."""
+
+    def test_a_group_that_was_not_locked_is_left_alone(self, app_config, monkeypatch):
+        domain = _domain("forced", forced=True)
+        monkeypatch.setattr(UserGroup, "lock_before_removal", lambda groups: [])
+        assert Folder.delete_unused_iam_groups([domain.pk]) == {}
+        assert UserGroup.objects.filter(folder=domain).count() == len(DOMAIN_ROLES)
+
+    def test_the_flag_stays_where_nothing_was_removed(
+        self, authenticated_client, monkeypatch
+    ):
+        kept, cleaned = _domain("kept", forced=True), _domain("cleaned", forced=True)
+        real = Folder.unused_iam_groups
+        # As if every group of `kept` came into use after the preview.
+        monkeypatch.setattr(
+            Folder,
+            "unused_iam_groups",
+            lambda folders: real(folders).exclude(folder=kept),
+        )
+        response = authenticated_client.post(reverse(CLEAN_URL))
+        assert response.json() == {"groups": len(DOMAIN_ROLES), "domains": 1}
+        kept.refresh_from_db()
+        cleaned.refresh_from_db()
+        assert kept.create_iam_groups and not cleaned.create_iam_groups
+
+
 def _delete(client, folder):
     return client.delete(reverse("folders-detail", args=[folder.id]))
 
@@ -586,6 +681,45 @@ class TestDomainDeletionAndAudiences:
         response = _delete(authenticated_client, domain)
         assert response.status_code == status.HTTP_204_NO_CONTENT, response.content
         assert not reader.user_groups.exists()
+
+    def test_a_domain_whose_group_is_an_sso_default_is_kept(self, authenticated_client):
+        """A first SSO sign-in fails on a default group that no longer exists."""
+        domain = _domain("leaf")
+        sso, _ = GlobalSettings.objects.get_or_create(
+            name=GlobalSettings.Names.SSO, defaults={"value": {}}
+        )
+        sso.value = {
+            **sso.value,
+            "default_user_groups": [str(_group(domain, "BI-RL-AUD").id)],
+        }
+        sso.save()
+
+        assert _blocking(authenticated_client, domain) == ["sso"]
+        response = _delete(authenticated_client, domain)
+        assert response.status_code == status.HTTP_409_CONFLICT, response.content
+        assert "(sso)" in response.json()["detail"]
+
+        sso.value = {**sso.value, "default_user_groups": []}
+        sso.save()
+        assert _blocking(authenticated_client, domain) == []
+        response = _delete(authenticated_client, domain)
+        assert response.status_code == status.HTTP_204_NO_CONTENT, response.content
+
+    def test_a_blocker_the_caller_cannot_see_is_counted_not_named(self, app_config):
+        """The dialog must not offer a deletion that will be refused."""
+        domain = _domain("leaf")
+        portal = Portal.objects.create(name="restricted", folder=_domain("sibling"))
+        portal.audience_groups.add(_group(domain, "BI-RL-AUD"))
+        manager = _client(_member(domain, "BI-RL-DMA", "manager@tests.com"))
+
+        preview = manager.get(reverse("folders-cascade-info", args=[domain.id])).json()
+        assert preview["blocked"]["count"] == 1
+        assert preview["blocked"]["hidden_count"] == 1
+        assert preview["blocked"]["related_objects"] == []
+        response = _delete(manager, domain)
+        assert response.status_code == status.HTTP_409_CONFLICT, response.content
+        assert "restricted" not in response.json()["detail"]
+        assert Folder.objects.filter(pk=domain.pk).exists()
 
     def test_a_batch_delete_is_refused_as_well(self, authenticated_client):
         domain = _domain("leaf")
