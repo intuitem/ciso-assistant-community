@@ -4724,7 +4724,7 @@ def redact_requirement_assessment(data, instance, context):
     from core.utils import (
         is_applicability_readable,
         is_field_visible_to,
-        without_link_annotations,
+        without_source_fields,
     )
 
     ca = getattr(instance, "compliance_assessment", None)
@@ -4739,8 +4739,18 @@ def redact_requirement_assessment(data, instance, context):
         data.pop("anchored_score", None)
     if isinstance(data.get("requirement"), dict):
         redact_requirements([data["requirement"]], ca, role)
-    if "mapping_inference" in data and not is_field_visible_to(ca, "annotation", role):
-        data["mapping_inference"] = without_link_annotations(data["mapping_inference"])
+    is_respondent = role == "respondent"
+    if is_respondent and not is_field_visible_to(ca, "result", role):
+        data.pop("mapping_inference", None)
+    if "mapping_inference" in data:
+        hidden = []
+        if not is_field_visible_to(ca, "annotation", role):
+            hidden.append("annotation")
+        if is_respondent and not is_field_visible_to(ca, "score", role):
+            hidden += ["score", "is_scored"]
+        data["mapping_inference"] = without_source_fields(
+            data["mapping_inference"], *hidden
+        )
     return data
 
 

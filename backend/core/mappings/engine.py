@@ -603,13 +603,6 @@ class MappingEngine:
             )
 
             mapping_inference["used_path"] = path
-            incoming_annotation = src_assessment.get("mapping_inference", {}).get(
-                "annotation", ""
-            )
-            if incoming_annotation:
-                mapping_inference["annotation"] = incoming_annotation
-            else:
-                mapping_inference.setdefault("annotation", "")
 
             target_assessment["mapping_inference"] = mapping_inference
             target_assessment["mapping_inference"]["source_requirement_assessments"] = (
