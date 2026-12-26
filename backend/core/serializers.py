@@ -1951,6 +1951,21 @@ class AppliedControlWriteSerializer(
     def validate(self, attrs):
         return self.validate_commitment(super().validate(attrs))
 
+    @staticmethod
+    def _apply_control_documents(applied_control, documents, shown: set) -> None:
+        """`control_documents` is a view of the control's evidence: a document is
+        attached to a control through its evidence. The list is read as a change
+        against what it showed before the edit, so sending it back unchanged
+        leaves the `evidences` field in charge."""
+        for document in documents:
+            if document.pk not in shown:
+                document.attach_to([applied_control])
+        removed = shown - {document.pk for document in documents}
+        if removed:
+            applied_control.evidences.remove(
+                *Evidence.objects.filter(document_id__in=removed)
+            )
+
     def create(self, validated_data: Any):
         commitment_data = dict(validated_data)
         self.pop_commitment(validated_data)
@@ -1961,6 +1976,7 @@ class AppliedControlWriteSerializer(
         findings = validated_data.pop("findings", [])
         task_templates = validated_data.pop("task_templates", [])
         incidents = validated_data.pop("incidents", [])
+        control_documents = validated_data.pop("control_documents", [])
         applied_control = super().create(validated_data)
         if findings:
             applied_control.findings.set(findings)
@@ -1968,6 +1984,7 @@ class AppliedControlWriteSerializer(
             applied_control.task_templates.set(task_templates)
         if incidents:
             applied_control.incidents.set(incidents)
+        self._apply_control_documents(applied_control, control_documents, set())
 
         # Send notification to newly assigned owners
         if owner_data:
@@ -1991,6 +2008,12 @@ class AppliedControlWriteSerializer(
         findings = validated_data.pop("findings", None)
         task_templates = validated_data.pop("task_templates", None)
         incidents = validated_data.pop("incidents", None)
+        control_documents = validated_data.pop("control_documents", None)
+        shown_documents = (
+            set(instance.control_documents.values_list("pk", flat=True))
+            if control_documents is not None
+            else set()
+        )
 
         # The host and its promise move together: a failed commitment write must not
         # leave the date changed with nothing promised against it. Notifications stay
@@ -2004,6 +2027,10 @@ class AppliedControlWriteSerializer(
                 updated_instance.task_templates.set(task_templates)
             if incidents is not None:
                 updated_instance.incidents.set(incidents)
+            if control_documents is not None:
+                self._apply_control_documents(
+                    updated_instance, control_documents, shown_documents
+                )
 
             if old_folder_id != updated_instance.folder_id:
                 # A commitment is only ever as visible as the object it is about.

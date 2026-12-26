@@ -303,7 +303,7 @@ def _make_container(folder, name, *policies):
 
     c = DocumentContainer.objects.create(name=name, folder=folder)
     for p in policies:
-        c.policies.add(p)
+        c.attach_to([p])
     return c
 
 

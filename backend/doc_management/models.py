@@ -9,10 +9,12 @@ from auditlog.registry import auditlog
 
 from core.base_models import AbstractBaseModel
 from core.models import (
+    AppliedControl,
     Evidence,
     EvidenceRevision,
     FilteringLabelMixin,
     I18nObjectMixin,
+    Policy,
 )
 from core.validators import validate_file_name, validate_file_size
 from iam.models import FolderMixin, Folder, User
@@ -55,15 +57,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         verbose_name=_("Classification"),
     )
 
-    # Typed object links (Stream E.1). Policy is a proxy of AppliedControl, so the
-    # two M2Ms must use distinct reverse names or Django's E304 check fails (the
-    # proxy inherits the base's reverse accessor). The frontend labels both "Documents".
-    policies = models.ManyToManyField(
-        "core.Policy", blank=True, related_name="documents"
-    )
-    applied_controls = models.ManyToManyField(
-        "core.AppliedControl", blank=True, related_name="control_documents"
-    )
+    # Typed object links (Stream E.1). Applied controls and policies are not among
+    # them: a document is attached to those through its evidence, and
+    # `applied_controls` / `policies` below are views of that.
     task_templates = models.ManyToManyField(
         "core.TaskTemplate", blank=True, related_name="documents"
     )
@@ -145,6 +141,42 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             defaults={"name": self.evidence_name, "folder": self.folder},
         )
         return evidence
+
+    # A document is attached to an applied control or a policy through its
+    # evidence. These two are views of that list, policies apart, kept for the
+    # API fields and the filters that carried the former links.
+    @property
+    def applied_controls(self):
+        return AppliedControl.objects.filter(evidences__document=self).exclude(
+            category="policy"
+        )
+
+    @property
+    def policies(self):
+        return Policy.objects.filter(evidences__document=self)
+
+    def attach_to(self, controls) -> None:
+        """Attach this document to applied controls or policies: its evidence
+        becomes theirs."""
+        self.ensure_evidence().applied_controls.add(*controls)
+
+    def detach_from(self, controls) -> None:
+        self.ensure_evidence().applied_controls.remove(*controls)
+
+    @staticmethod
+    def text_of(policy) -> DocumentContainer | None:
+        """The document that is the text of `policy`: the first document of type
+        Policy attached to it."""
+        link = (
+            AppliedControl.evidences.through.objects.filter(
+                appliedcontrol_id=policy.pk,
+                evidence__document__document_type=DocumentContainer.DocumentType.POLICY,
+            )
+            .order_by("id")
+            .select_related("evidence__document")
+            .first()
+        )
+        return link.evidence.document if link else None
 
     def __str__(self):
         return self.name or str(self.id)
@@ -615,7 +647,7 @@ common_exclude = ["created_at", "updated_at"]
 # registry.
 auditlog.register(
     DocumentContainer,
-    m2m_fields={"policies", "applied_controls", "task_templates", "assets"},
+    m2m_fields={"task_templates", "assets"},
     exclude_fields=common_exclude,
 )
 auditlog.register(ManagedDocument, exclude_fields=common_exclude)

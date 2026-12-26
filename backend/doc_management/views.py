@@ -29,6 +29,7 @@ from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 import django_filters as df
 
+from core.models import AppliedControl, Policy
 from core.net_safety import BlockedRequestError, assert_public_url, public_get
 from core.typst_render import render_mermaid_svg
 from core.utils import get_report_timezone
@@ -249,6 +250,14 @@ class DocumentContainerFilter(GenericFilterSet):
     source = df.MultipleChoiceFilter(
         choices=DocumentRevision.Source.choices, method="filter_source"
     )
+    # The documents attached to an applied control or a policy, that is the
+    # ones whose evidence is theirs. Either parameter takes either kind.
+    policies = df.ModelMultipleChoiceFilter(
+        queryset=AppliedControl.objects.all(), method="filter_attached"
+    )
+    applied_controls = df.ModelMultipleChoiceFilter(
+        queryset=AppliedControl.objects.all(), method="filter_attached"
+    )
 
     class Meta:
         model = DocumentContainer
@@ -257,12 +266,15 @@ class DocumentContainerFilter(GenericFilterSet):
             "folder",
             "classification",
             "filtering_labels",
-            "policies",
-            "applied_controls",
             "task_templates",
             "processings",
             "assets",
         ]
+
+    def filter_attached(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(evidence__applied_controls__in=value).distinct()
 
     def _visible_state(self, queryset):
         ids = full_view_ids(self.request, DocumentContainer)
@@ -309,14 +321,24 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
     search_fields = ["name", "ref_id"]
     serializers_module = "doc_management.serializers"
 
+    def _get_fieldsrelated_map(self, serializer, **kwargs):
+        """`policies` and `applied_controls` are views of the evidence's links,
+        not model fields: they are masked like the direct links."""
+        related = super()._get_fieldsrelated_map(serializer, **kwargs)
+        fields = getattr(getattr(serializer, "child", serializer), "fields", {})
+        for name, model in (("policies", Policy), ("applied_controls", AppliedControl)):
+            if name in fields:
+                related[name] = model
+        return related
+
     def get_queryset(self):
         return (
             super()
             .get_queryset()
             .select_related("folder", "classification")
             .prefetch_related(
-                "policies",
-                "applied_controls",
+                # Feeds `policies` and `applied_controls` in the serializer.
+                "evidence__applied_controls",
                 "task_templates",
                 "processings",
                 "assets",
@@ -700,6 +722,24 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
         )
 
 
+class ManagedDocumentFilter(GenericFilterSet):
+    # The language versions of the text of a policy: the document its Policy
+    # document block shows, found among the documents attached to the policy.
+    container__policies = df.ModelChoiceFilter(
+        queryset=Policy.objects.all(), method="filter_policy_text"
+    )
+
+    class Meta:
+        model = ManagedDocument
+        fields = ["container", "folder", "locale", "container__document_type"]
+
+    def filter_policy_text(self, queryset, name, value):
+        if value is None:
+            return queryset
+        container = DocumentContainer.text_of(value)
+        return queryset.filter(container=container) if container else queryset.none()
+
+
 class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
     """
     API endpoint that allows managed documents to be viewed or edited.
@@ -709,13 +749,7 @@ class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
     # a document without its own name is displayed under its container's
     search_fields = ["name", "description", "container__name"]
-    filterset_fields = [
-        "container",
-        "folder",
-        "locale",
-        "container__policies",
-        "container__document_type",
-    ]
+    filterset_class = ManagedDocumentFilter
     serializers_module = "doc_management.serializers"
 
     @action(detail=False, methods=["get"])

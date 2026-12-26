@@ -55,7 +55,7 @@ def test_linking_one_document_does_not_drop_the_others(
     other = DocumentContainer.objects.create(
         name="Restore procedure", folder=control.folder
     )
-    control.control_documents.add(document)
+    document.attach_to([control])
 
     response = admin_client.patch(
         reverse("applied-controls-detail", args=[control.id]),

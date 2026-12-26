@@ -8268,6 +8268,14 @@ class AppliedControl(
     def has_evidences(self):
         return self.evidences.exists()
 
+    @property
+    def control_documents(self):
+        """The documents attached to this control: a view of its evidence, kept
+        for the API field that carried the former link."""
+        return apps.get_model("doc_management", "DocumentContainer").objects.filter(
+            evidence__applied_controls=self
+        )
+
     def eta_missed(self):
         return (
             self.eta < date.today() and self.status != "active" if self.eta else False

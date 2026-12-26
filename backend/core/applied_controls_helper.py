@@ -28,7 +28,6 @@ from core.models import (
 )
 from core.serializers import AppliedControlWriteSerializer
 from crq.models import QuantitativeRiskHypothesis
-from doc_management.models import DocumentContainer
 from ebios_rm.models import Stakeholder
 from iam.models import Folder, RoleAssignment
 from integrations.models import SyncMapping
@@ -74,12 +73,8 @@ def _reverse_m2m_through_tables() -> list[tuple[Any, str]]:
         ),
         # Through Policy (a proxy of AppliedControl — same table).
         (ValidationFlow.policies.through, "ValidationFlow_policies"),
-        # Document links (Stream E.1) — associative, unioned onto the target.
-        (DocumentContainer.policies.through, "DocumentContainer_policies"),
-        (
-            DocumentContainer.applied_controls.through,
-            "DocumentContainer_applied_controls",
-        ),
+        # Documents follow the control's own `evidences`: they are attached
+        # through their evidence, not through a link of their own.
         (ThreatModelNode.applied_controls.through, "ThreatModelNode"),
     ]
 
