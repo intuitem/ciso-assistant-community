@@ -9441,15 +9441,15 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
                 error=e,
             )
 
-    def _get_undecided_object(self):
-        risk_acceptance = self.get_object()
-        if risk_acceptance.state in RiskAcceptance.DECIDED_STATES:
+    @staticmethod
+    def _check_state(risk_acceptance, *allowed_states):
+        if risk_acceptance.state not in allowed_states:
             raise PermissionDenied({"error": "riskAcceptanceStateDoesntAllowEdit"})
-        return risk_acceptance
 
     @action(detail=True, methods=["post"], name="Submit risk acceptance")
     def submit(self, request, pk):
-        risk_acceptance = self._get_undecided_object()
+        risk_acceptance = self.get_object()
+        self._check_state(risk_acceptance, "created", "submitted")
         if risk_acceptance.approver:
             risk_acceptance.set_state("submitted")
             self._notify_state(request, risk_acceptance, "submitted")
@@ -9462,7 +9462,9 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
     # This set back risk acceptance to "Created"
     @action(detail=True, methods=["post"], name="Draft risk acceptance")
     def draft(self, request, pk):
-        self._get_undecided_object().set_state("created")
+        risk_acceptance = self.get_object()
+        self._check_state(risk_acceptance, "created", "submitted")
+        risk_acceptance.set_state("created")
         return Response({"results": "state updated back to created"})
 
     @action(detail=True, methods=["post"], name="Accept risk acceptance")
@@ -9481,6 +9483,7 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
+        self._check_state(risk_acceptance, "submitted")
         risk_acceptance.justification = justification
         risk_acceptance.set_state("accepted")
         self._notify_state(request, risk_acceptance, "accepted")
@@ -9502,6 +9505,7 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
+        self._check_state(risk_acceptance, "submitted")
         risk_acceptance.justification = justification
         risk_acceptance.set_state("rejected")
         self._notify_state(request, risk_acceptance, "rejected")
@@ -9522,6 +9526,7 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
+        self._check_state(risk_acceptance, "accepted")
         risk_acceptance.justification = justification
         risk_acceptance.set_state("revoked")
         self._notify_state(request, risk_acceptance, "revoked")

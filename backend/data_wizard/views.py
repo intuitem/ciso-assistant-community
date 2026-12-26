@@ -7283,6 +7283,9 @@ class LoadFileView(APIView):
         """Process solutions from TPRM import"""
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
+        visible_solutions = Solution.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Solution)
+        )
 
         for record in records:
             try:
@@ -7335,9 +7338,9 @@ class LoadFileView(APIView):
                         solution_data["tier"] = tier.id
 
                 # Check for existing solution by ref_id or name
-                existing_solution = Solution.objects.filter(ref_id=ref_id).first()
+                existing_solution = visible_solutions.filter(ref_id=ref_id).first()
                 if not existing_solution:
-                    existing_solution = Solution.objects.filter(
+                    existing_solution = visible_solutions.filter(
                         name__iexact=record.get("name"),
                     ).first()
 
@@ -7574,6 +7577,9 @@ class LoadFileView(APIView):
     ):
         """Process contracts from TPRM import"""
         results = self._empty_tprm_results()
+        visible_contracts = Contract.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Contract)
+        )
 
         for record in records:
             try:
@@ -7676,9 +7682,9 @@ class LoadFileView(APIView):
                         contract.solutions.set(solution_ids)
 
                 # Check for existing contract by ref_id or name
-                existing_contract = Contract.objects.filter(ref_id=ref_id).first()
+                existing_contract = visible_contracts.filter(ref_id=ref_id).first()
                 if not existing_contract:
-                    existing_contract = Contract.objects.filter(
+                    existing_contract = visible_contracts.filter(
                         name__iexact=record.get("name"),
                         folder_id=domain,
                     ).first()

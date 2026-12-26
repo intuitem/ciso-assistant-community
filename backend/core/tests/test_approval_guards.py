@@ -24,7 +24,7 @@ from core.models import (
 )
 from global_settings.models import GlobalSettings
 from iam.models import Folder, User, UserGroup
-from tprm.models import Entity
+from tprm.models import Contract, Entity, Solution
 
 pytestmark = pytest.mark.django_db
 
@@ -138,10 +138,53 @@ def test_open_acceptance_justification_is_the_approvers(w, acceptance):
     assert w.ac.post(f"{url}submit/", {}, format="json").status_code == 200
 
 
-def import_entities(client, folder, mode, rows):
+@pytest.mark.parametrize(
+    "state, action, result",
+    [
+        ("submitted", "accept", "accepted"),
+        ("submitted", "reject", "rejected"),
+        ("accepted", "revoke", "revoked"),
+        ("created", "accept", None),
+        ("created", "reject", None),
+        ("created", "revoke", None),
+        ("submitted", "revoke", None),
+        ("accepted", "accept", None),
+        ("accepted", "reject", None),
+        ("rejected", "accept", None),
+        ("rejected", "reject", None),
+        ("rejected", "revoke", None),
+        ("revoked", "accept", None),
+        ("revoked", "reject", None),
+        ("revoked", "revoke", None),
+    ],
+)
+def test_acceptance_decisions_follow_the_lifecycle(
+    w, acceptance, state, action, result
+):
+    RiskAcceptance.objects.filter(pk=acceptance.pk).update(state=state)
+    treatment = w.s1.treatment
+    res = w.oc.post(
+        f"/api/risk-acceptances/{acceptance.id}/{action}/",
+        {"justification": "new"},
+        format="json",
+    )
+    acceptance.refresh_from_db()
+    w.s1.refresh_from_db()
+    if result:
+        assert res.status_code == 200, res.data
+        assert (acceptance.state, acceptance.justification) == (result, "new")
+    else:
+        assert res.status_code == 403
+        assert res.json() == {"error": "riskAcceptanceStateDoesntAllowEdit"}
+        assert (acceptance.state, acceptance.justification) == (state, "Only this one")
+        assert w.s1.treatment == treatment
+
+
+def import_tprm(client, folder, mode, **sheets):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        pd.DataFrame(rows).to_excel(writer, sheet_name="Entities", index=False)
+        for sheet, rows in sheets.items():
+            pd.DataFrame(rows).to_excel(writer, sheet_name=sheet, index=False)
     res = client.post(
         "/api/data-wizard/load-file/",
         data=buffer.getvalue(),
@@ -152,7 +195,11 @@ def import_entities(client, folder, mode, rows):
         HTTP_X_ON_CONFLICT=mode,
     )
     assert res.status_code == 200, res.data
-    return res.data["results"]["entities"]
+    return res.data["results"]
+
+
+def import_entities(client, folder, mode, rows):
+    return import_tprm(client, folder, mode, Entities=rows)["entities"]
 
 
 ROWS = [
@@ -181,6 +228,66 @@ def test_import_links_parents_only_on_written_rows(w, mode, parent):
     import_entities(w.bc, w.d2, mode, ROWS)
     own.refresh_from_db()
     assert (own.parent_entity and own.parent_entity.ref_id) == parent
+
+
+@pytest.mark.parametrize("mode", ["skip", "update", "stop"])
+def test_import_never_reaches_hidden_solutions_and_contracts(w, mode):
+    provider = Entity.objects.create(name="Hidden provider", ref_id="HP", folder=w.d)
+    hidden_solution = Solution.objects.create(
+        name="Victim", ref_id="S1", provider_entity=provider
+    )
+    hidden_contract = Contract.objects.create(name="Victim", ref_id="C1", folder=w.d)
+    results = import_tprm(
+        w.bc,
+        w.d2,
+        mode,
+        Entities=[{"ref_id": "E1", "name": "Mine", "domain": ""}],
+        # The solution name matches the hidden one too: the fallback must not find it.
+        Solutions=[
+            {"ref_id": "S1", "name": "Victim", "provider_entity_ref_id": "E1"},
+        ],
+        Contracts=[
+            {
+                "ref_id": "C1",
+                "name": "Mine",
+                "domain": "",
+                "provider_entity_ref_id": "E1",
+                "solution_ref_id": "S1",
+            }
+        ],
+    )
+    for sheet in ("solutions", "contracts"):
+        counts = results[sheet]
+        assert (counts["successful"], counts["skipped"], counts["failed"]) == (1, 0, 0)
+    created = Contract.objects.get(ref_id="C1", folder=w.d2)
+    linked = created.solutions.get()
+    assert linked != hidden_solution
+    assert linked.provider_entity.ref_id == "E1"
+    hidden_contract.refresh_from_db()
+    assert (hidden_contract.name, hidden_contract.solutions.count()) == ("Victim", 0)
+
+
+def test_import_still_matches_visible_solutions_and_contracts(w):
+    sheets = {
+        "Entities": [{"ref_id": "E1", "name": "Mine", "domain": ""}],
+        "Solutions": [{"ref_id": "S1", "name": "S", "provider_entity_ref_id": "E1"}],
+        "Contracts": [
+            {
+                "ref_id": "C1",
+                "name": "C",
+                "domain": "",
+                "provider_entity_ref_id": "E1",
+                "solution_ref_id": "S1",
+            }
+        ],
+    }
+    # A row repeated in the file matches the one just created.
+    twice = {name: rows * 2 for name, rows in sheets.items()}
+    for rows, expected in ((twice, (1, 1)), (sheets, (0, 1))):
+        results = import_tprm(w.bc, w.d2, "skip", **rows)
+        for sheet in ("entities", "solutions", "contracts"):
+            counts = results[sheet]
+            assert (counts["successful"], counts["skipped"]) == expected
 
 
 @pytest.fixture
