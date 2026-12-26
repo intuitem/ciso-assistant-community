@@ -8,7 +8,12 @@ from django.utils.translation import gettext_lazy as _
 from auditlog.registry import auditlog
 
 from core.base_models import AbstractBaseModel
-from core.models import FilteringLabelMixin, I18nObjectMixin
+from core.models import (
+    Evidence,
+    EvidenceRevision,
+    FilteringLabelMixin,
+    I18nObjectMixin,
+)
 from core.validators import validate_file_name, validate_file_size
 from iam.models import FolderMixin, Folder, User
 
@@ -89,24 +94,57 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         ]
 
     def save(self, *args, **kwargs):
-        propagate = False
+        old = None
         if self.pk:
             old = (
-                DocumentContainer.objects.filter(pk=self.pk).values("folder_id").first()
+                DocumentContainer.objects.filter(pk=self.pk)
+                .values("folder_id", "name", "ref_id")
+                .first()
             )
-            if old and (old["folder_id"] != self.folder_id):
-                propagate = True
-        super().save(*args, **kwargs)
-        # Children denormalize folder from the container, so a
-        # container move/publish must reach the already-saved rows too.
-        if propagate:
-            fields = {"folder_id": self.folder_id}
-            self.documents.update(**fields)
-            DocumentRevision.objects.filter(document__container=self).update(**fields)
-            DocumentAttachment.objects.filter(document__container=self).update(**fields)
-            DocumentEdit.objects.filter(revision__document__container=self).update(
-                **fields
-            )
+        propagate = bool(old) and old["folder_id"] != self.folder_id
+        renamed = bool(old) and (old["name"], old["ref_id"]) != (
+            self.name,
+            self.ref_id,
+        )
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if old is None:
+                # Every document has its evidence, as every user has its actor.
+                self.ensure_evidence()
+            # Children denormalize folder from the container, so a
+            # container move/publish must reach the already-saved rows too.
+            if propagate:
+                fields = {"folder_id": self.folder_id}
+                self.documents.update(**fields)
+                DocumentRevision.objects.filter(document__container=self).update(
+                    **fields
+                )
+                DocumentAttachment.objects.filter(document__container=self).update(
+                    **fields
+                )
+                DocumentEdit.objects.filter(revision__document__container=self).update(
+                    **fields
+                )
+                Evidence.objects.filter(document=self).update(**fields)
+                EvidenceRevision.objects.filter(evidence__document=self).update(
+                    **fields
+                )
+            if renamed:
+                Evidence.objects.filter(document=self).update(name=self.evidence_name)
+
+    @property
+    def evidence_name(self) -> str:
+        """What the document's evidence is called: it has no name of its own."""
+        return self.name or self.ref_id or str(self.id)
+
+    def ensure_evidence(self) -> Evidence:
+        """The builtin evidence of this document, created with it. Empty until the
+        first publication files a revision on it."""
+        evidence, _created = Evidence.objects.get_or_create(
+            document=self,
+            defaults={"name": self.evidence_name, "folder": self.folder},
+        )
+        return evidence
 
     def __str__(self):
         return self.name or str(self.id)
@@ -303,6 +341,37 @@ class DocumentRevision(AbstractBaseModel, FolderMixin):
             # Set as current revision
             self.document.current_revision = self
             self.document.save()
+
+            self._file_evidence_revision()
+
+    def _file_evidence_revision(self):
+        """A publication files one revision on the document's evidence, which
+        makes it hold something and count wherever evidence is read."""
+        container = self.document.container
+        if container is None:
+            return
+        # Locked so two publications, in two languages, number their revisions
+        # one after the other.
+        evidence = Evidence.objects.select_for_update().get(
+            pk=container.ensure_evidence().pk
+        )
+        if evidence.revisions.filter(document_revision=self).exists():
+            return
+        latest = evidence.revisions.aggregate(models.Max("version"))["version__max"]
+        EvidenceRevision.objects.create(
+            evidence=evidence,
+            document_revision=self,
+            version=(latest or 0) + 1,
+            uploaded_by=self.author,
+            # The document was approved to be published: nothing left to review.
+            review_status=EvidenceRevision.ReviewStatus.APPROVED,
+            reviewed_by=self.reviewer,
+            reviewed_at=self.published_at,
+        )
+        if evidence.status != Evidence.Status.APPROVED:
+            Evidence.objects.filter(pk=evidence.pk).update(
+                status=Evidence.Status.APPROVED
+            )
 
     def mark_change_requested(self, reviewer=None, comments=""):
         """Mark this revision as needing changes."""

@@ -340,14 +340,21 @@ def _build_requirement_assessment_quality_context(
     if evidence_ids:
         EvidenceRevision = apps.get_model("core", "EvidenceRevision")
         # Ascending versions: the newest revision decides what is attached.
-        for evidence_id, attachment, link, updated_at in (
+        for evidence_id, attachment, link, document_revision_id, updated_at in (
             EvidenceRevision.objects.filter(evidence_id__in=evidence_ids)
             .order_by("version")
-            .values_list("evidence_id", "attachment", "link", "updated_at")
+            .values_list(
+                "evidence_id",
+                "attachment",
+                "link",
+                "document_revision_id",
+                "updated_at",
+            )
         ):
             _attached, latest = evidence_revisions.get(evidence_id, (False, None))
             evidence_revisions[evidence_id] = (
-                bool(attachment) or bool(link),
+                # EvidenceRevision.HAS_CONTENT, on the values already loaded.
+                bool(attachment) or bool(link) or document_revision_id is not None,
                 updated_at if latest is None else max(latest, updated_at),
             )
 
@@ -6855,12 +6862,39 @@ class Evidence(AutoRefIdMixin, NameDescriptionMixin, FolderMixin, FilteringLabel
         null=True,
         verbose_name=_("Expiry date"),
     )
+    # Set on the builtin evidence of a document: created with the document and
+    # written by the system only (see DocumentContainer.ensure_evidence).
+    document = models.OneToOneField(
+        "doc_management.DocumentContainer",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="evidence",
+        verbose_name=_("Document"),
+    )
 
     fields_to_check = ["name"]
 
     class Meta:
         verbose_name = _("Evidence")
         verbose_name_plural = _("Evidences")
+
+    @property
+    def builtin(self) -> bool:
+        """A document's evidence is builtin, so the protection of builtin objects
+        applies: read-only apart from its links, and not deletable by hand."""
+        return self.document_id is not None
+
+    def get_scope(self):
+        # A document's evidence carries the document's name, not one of its own:
+        # it takes no part in the uniqueness of evidence names.
+        return super().get_scope().filter(document__isnull=True)
+
+    def clean(self) -> None:
+        if self.document_id is not None:
+            return
+        super().clean()
 
     @property
     def last_revision(self):
@@ -6938,6 +6972,18 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
         verbose_name=_("Link"),
     )
     observation = models.TextField(verbose_name="Observation", blank=True, null=True)
+    # On a document's evidence: the published document revision this revision
+    # stands for. Deleted with it, so the newest revision of a document's
+    # evidence always stands for a revision that is published.
+    document_revision = models.ForeignKey(
+        "doc_management.DocumentRevision",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="evidence_revisions",
+        verbose_name=_("Document revision"),
+    )
 
     class ReviewStatus(models.TextChoices):
         PENDING = "pending", _("Pending")
@@ -6974,10 +7020,23 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
 
     fields_to_check = ["evidence", "version"]
 
-    # A revision without a file or a link carries no evidence.
-    HAS_CONTENT = (models.Q(attachment__isnull=False) & ~models.Q(attachment="")) | (
-        models.Q(link__isnull=False) & ~models.Q(link="")
+    # A revision without a file, a link or a published document revision carries
+    # no evidence. A document revision is only ever pointed to once published.
+    HAS_CONTENT = (
+        (models.Q(attachment__isnull=False) & ~models.Q(attachment=""))
+        | (models.Q(link__isnull=False) & ~models.Q(link=""))
+        | models.Q(document_revision__isnull=False)
     )
+
+    @property
+    def has_content(self) -> bool:
+        """HAS_CONTENT for a loaded revision."""
+        return bool(self.attachment or self.link or self.document_revision_id)
+
+    @property
+    def builtin(self) -> bool:
+        """The revisions of a document's evidence are builtin with it."""
+        return self.evidence.document_id is not None
 
     @classmethod
     def current_with_content(cls):
@@ -7067,6 +7126,16 @@ class EvidenceRevision(AbstractBaseModel, FolderMixin):
             evidence.save(update_fields=["status", "updated_at"])
 
     def save(self, *args, **kwargs):
+        # A document's evidence is written by the publication only: one revision
+        # per published document revision, never a file, a link or an edit.
+        if self.evidence.document_id is not None and not (
+            self._state.adding
+            and self.document_revision_id
+            and not self.attachment
+            and not self.link
+        ):
+            raise ValidationError({"evidence": "documentEvidenceIsReadOnly"})
+
         # Set folder to match the evidence's folder
         if hasattr(self.evidence, "folder") and self.evidence.folder:
             self.folder = self.evidence.folder

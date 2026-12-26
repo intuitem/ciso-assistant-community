@@ -184,7 +184,7 @@ def _evidence_summary(evidence):
         ),
         # The distinction that matters when a claim is being checked: an
         # evidence row can exist with nothing behind it.
-        "attached": bool(revision and (revision.attachment or revision.link)),
+        "attached": bool(revision and revision.has_content),
     }
 
 
