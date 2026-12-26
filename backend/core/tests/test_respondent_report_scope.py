@@ -777,11 +777,12 @@ def test_annotations_of_mapping_links_follow_the_annotation_setting(setup):
     for hidden_from, reader in (("respondent", client), ("auditor", auditor)):
         for access in ("hidden", "read"):
             audit.field_visibility = {
+                "result": {"auditor": "edit", "respondent": "read"},
                 "annotation": {
                     "auditor": "read",
                     "respondent": "read",
                     hidden_from: access,
-                }
+                },
             }
             audit.save()
             for url in urls:
@@ -793,6 +794,52 @@ def test_annotations_of_mapping_links_follow_the_annotation_setting(setup):
         body = auditor.get(url).content.decode()
         assert "Source 1" in body
         assert "Link note" not in body
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("old_format", [False, True])
+def test_mapping_inference_follows_the_result_and_score_settings(setup, old_format):
+    client, audit, ra1, *_ = setup
+    source = {"str": "Source 1", "score": 4242, "is_scored": True}
+    ra1.mapping_inference = {
+        "result": "non_compliant",
+        **(
+            {"source_requirement_assessment": source}
+            if old_format
+            else {"source_requirement_assessments": {"urn:test:source:1": source}}
+        ),
+    }
+    ra1.save()
+    urls = [
+        f"/api/requirement-assignments/{ra1.assignments.get().id}/requirements_list/",
+        _url(audit, "requirements_list"),
+        f"/api/requirement-assessments/{ra1.id}/",
+        _url(audit, "tree"),
+    ]
+    shown = {"auditor": "edit", "respondent": "read"}
+    hidden = {"auditor": "edit", "respondent": "hidden"}
+    for result, score in ((hidden, shown), (shown, hidden), (shown, shown)):
+        audit.field_visibility = {"result": result, "score": score, "is_scored": score}
+        audit.save()
+        for url in urls:
+            response = client.get(url)
+            assert response.status_code == 200
+            body = response.content.decode()
+            assert ("Source 1" in body) is (result is shown), url
+            assert ("4242" in body) is (result is shown and score is shown), url
+
+    auditor = APIClient()
+    auditor.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    everyone_hidden = {"auditor": "hidden", "respondent": "hidden"}
+    audit.field_visibility = {"result": everyone_hidden, "score": everyone_hidden}
+    audit.save()
+    for url in urls[:3]:
+        assert "4242" in auditor.get(url).content.decode(), url
+    audit.field_visibility = {"score": everyone_hidden}
+    audit.save()
+    assert "4242" in auditor.get(urls[3]).content.decode()
 
 
 @pytest.mark.django_db

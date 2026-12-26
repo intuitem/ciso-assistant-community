@@ -2215,19 +2215,25 @@ def is_field_visible_to(compliance_assessment, field_name, role):
     return _role_access(compliance_assessment, field_name, role) != "hidden"
 
 
-def without_link_annotations(mapping_inference):
-    """`mapping_inference` without the annotations of its mapping links. A copy: the
-    instance keeps them."""
+def without_source_fields(mapping_inference, *fields):
+    """A copy of `mapping_inference` without `fields`, on it and on its sources."""
     if not isinstance(mapping_inference, dict):
         return mapping_inference
-    kept = {k: v for k, v in mapping_inference.items() if k != "annotation"}
+
+    def strip(value):
+        if not isinstance(value, dict):
+            return value
+        return {k: v for k, v in value.items() if k not in fields}
+
+    kept = strip(mapping_inference)
+    if "source_requirement_assessment" in kept:
+        kept["source_requirement_assessment"] = strip(
+            kept["source_requirement_assessment"]
+        )
     sources = kept.get("source_requirement_assessments")
     if isinstance(sources, dict):
         kept["source_requirement_assessments"] = {
-            urn: {k: v for k, v in source.items() if k != "annotation"}
-            if isinstance(source, dict)
-            else source
-            for urn, source in sources.items()
+            urn: strip(source) for urn, source in sources.items()
         }
     return kept
 
