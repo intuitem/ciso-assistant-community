@@ -2215,6 +2215,23 @@ def is_field_visible_to(compliance_assessment, field_name, role):
     return _role_access(compliance_assessment, field_name, role) != "hidden"
 
 
+def without_link_annotations(mapping_inference):
+    """`mapping_inference` without the annotations of its mapping links. A copy: the
+    instance keeps them."""
+    if not isinstance(mapping_inference, dict):
+        return mapping_inference
+    kept = {k: v for k, v in mapping_inference.items() if k != "annotation"}
+    sources = kept.get("source_requirement_assessments")
+    if isinstance(sources, dict):
+        kept["source_requirement_assessments"] = {
+            urn: {k: v for k, v in source.items() if k != "annotation"}
+            if isinstance(source, dict)
+            else source
+            for urn, source in sources.items()
+        }
+    return kept
+
+
 def is_field_editable_by(compliance_assessment, field_name, role):
     """Whether a field is writable by the given role."""
     return _role_access(compliance_assessment, field_name, role) == "edit"
