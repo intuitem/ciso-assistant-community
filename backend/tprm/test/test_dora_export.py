@@ -10,7 +10,7 @@ from unittest.mock import patch
 from django.test import TestCase
 
 from core.models import Asset
-from tprm.models import Entity, Contract, Solution
+from tprm.models import Entity, Contract, Solution, SolutionSubcontractor
 from tprm import dora_export
 
 
@@ -66,6 +66,7 @@ class DoraDataFactory:
             dora_entity_type="eba_CT:x12",
             dora_competent_authority="FSMA",
             dora_entity_hierarchy="eba_RP:x53",
+            dora_provider_person_type="eba_CT:x212",
         )
 
         self.subsidiary = Entity.objects.create(
@@ -111,7 +112,9 @@ class DoraDataFactory:
         self.provider_intragroup = Entity.objects.create(
             name="Intragroup IT Services",
             legal_identifiers={"LEI": "INTRA000000000000000"},
+            country="BE",
             parent_entity=self.main_entity,
+            dora_provider_person_type="eba_CT:x212",
         )
 
         self.provider_with_parent = Entity.objects.create(
@@ -1578,15 +1581,16 @@ class TestGenerateB0501(DoraExportTestMixin, DoraDataFactory, TestCase):
         rows = self._read_csv(buf, self.CSV)
         self._assert_col_count(rows, 12)
 
-    def test_only_third_party_providers(self):
+    def test_intragroup_provider_and_its_parent_listed(self):
         buf = self._generate(
             dora_export.generate_b_05_01_provider_details,
             self.main_entity,
             Contract.objects.all(),
         )
-        rows = self._read_csv(buf, self.CSV)
-        provider_codes = [r[0] for r in self._data_rows(rows)]
-        self.assertNotIn("INTRA000000000000000", provider_codes)
+        rows = {r[0]: r for r in self._data_rows(self._read_csv(buf, self.CSV))}
+        # c0110: the ultimate parent is reported and has its own row
+        self.assertEqual(rows["INTRA000000000000000"][10], "MAIN1234567890123456")
+        self.assertIn("MAIN1234567890123456", rows)
 
     def test_provider_deduplication(self):
         # provider_external has 2 contracts (contract_main, contract_no_expense) → 1 row
@@ -2720,6 +2724,47 @@ class TestCrossTableReferentialIntegrity(
             missing,
             f"b_05.02 c0030 values missing from b_05.01 c0010: {sorted(missing)[:5]}",
         )
+
+    def test_intragroup_provider_codes_fk_to_b0501_c0010(self):
+        """EBA rule 807 also applies to intra-group providers and their subcontractors."""
+        self.solution_minimal.dora_ict_service_type = "eba_TA:S09"
+        self.solution_minimal.save()
+        subcontractor = Entity.objects.create(
+            name="Data Centre Operator",
+            legal_identifiers={"LEI": "INTRASUB000000000000"},
+            country="DE",
+            dora_provider_person_type="eba_CT:x212",
+        )
+        SolutionSubcontractor.objects.create(
+            solution=self.solution_minimal, subcontractor=subcontractor
+        )
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            dora_export.generate_b_02_02_ict_services(
+                z, self.all_contracts, business_function_asset_ids=self.biz_fn_ids
+            )
+            dora_export.generate_b_05_01_provider_details(
+                z, self.main_entity, self.all_contracts
+            )
+            dora_export.generate_b_05_02_supply_chains(z, self.all_contracts)
+            dora_export.generate_b_07_01_assessment(z, self.all_contracts)
+
+        def codes(table, col):
+            rows = self._read_csv(buf, f"reports/{table}.csv")
+            return {r[col] for r in self._data_rows(rows)}
+
+        c0010_ids = codes("b_05.01", 0)
+        for table, col in [
+            ("b_02.02", 2),
+            ("b_05.02", 2),
+            ("b_05.02", 5),
+            ("b_07.01", 1),
+        ]:
+            with self.subTest(table=table, col=col):
+                refs = codes(table, col)
+                self.assertIn("INTRA000000000000000", refs)
+                self.assertEqual(refs - c0010_ids, set())
+        self.assertIn("INTRASUB000000000000", codes("b_05.02", 2))
 
     def test_b0502_c0060_fk_to_b0501_c0010(self):
         """EBA rule 807: b_05.02 c0060 (recipient) must reference an existing b_05.01 c0010 row."""

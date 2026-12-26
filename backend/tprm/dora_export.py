@@ -1041,11 +1041,13 @@ def generate_b_05_01_provider_details(
     # Aggregate expenses by provider
     providers_data = {}
 
-    third_party_contracts = contracts.filter(
-        is_intragroup=False, provider_entity__isnull=False
-    ).select_related("provider_entity")
+    # Intra-group providers are listed too (ITS 2024/2956, B_05.01 (b)): b_02.02,
+    # b_05.02 and b_07.01 reference them, so c0010 must exist (EBA rule 807).
+    provider_contracts = contracts.filter(provider_entity__isnull=False).select_related(
+        "provider_entity"
+    )
 
-    for contract in third_party_contracts:
+    for contract in provider_contracts:
         provider = contract.provider_entity
         provider_id = provider.id
 
@@ -1064,7 +1066,7 @@ def generate_b_05_01_provider_details(
     # is not a direct provider of any contract, so it has no entry yet. Emit a
     # zero-expense, empty-currency row per subcontractor. Runs BEFORE the
     # parent-entity walker so ancestors of subcontractors are also registered.
-    for contract in third_party_contracts.prefetch_related(
+    for contract in provider_contracts.prefetch_related(
         "solutions__subcontracting_chain__subcontractor"
     ):
         for solution in contract.solutions.all():

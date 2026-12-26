@@ -62,7 +62,7 @@ This document describes every column of every tab in the DORA Register of Inform
 - **RT.03.02**: Non-intra-group contracts with a provider entity.
 - **RT.03.03**: Intra-group contracts — the provider entity's LEI is reported.
 - **RT.04.01**: For each contract: one row for the beneficiary entity (nature = "not a branch"), plus one row per branch whose parent is the beneficiary.
-- **RT.05.01**: Deduplicated provider entities across all non-intra-group contracts. Annual expense is summed.
+- **RT.05.01**: Deduplicated provider entities across all contracts, intra-group included, plus their subcontractors and parent entities. Annual expense is summed.
 - **RT.05.02**: Non-intra-group contracts × solutions. Rank is always `1` (sub-contracting chains not modelled).
 - **RT.06.01**: All assets with `is_business_function=True`.
 - **RT.07.01**: Non-intra-group contracts × solutions (same scope as RT.05.02).
@@ -793,7 +793,7 @@ The EBA DPM validation framework defines many rules, but only four cause **submi
 
 ### 4.11 RT.05.01 — ICT third-party service providers
 
-> One row per unique provider entity, aggregated across all non-intra-group contracts.
+> One row per unique provider entity, aggregated across all contracts, intra-group included.
 
 #### b_05.01.0010 — Identification code of ICT third-party service provider
 
