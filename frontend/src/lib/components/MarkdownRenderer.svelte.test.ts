@@ -45,6 +45,10 @@ describe('MarkdownRenderer', () => {
 		]);
 	});
 
+	it('lets a list go by an item that has a class', () => {
+		expect(directions('<ul><li class="x"><p>بند.</p></li></ul>')).toEqual(['ul auto']);
+	});
+
 	it('leaves a text in another language alone', () => {
 		expect(
 			directions('See https://example.com/ and `code()`.\n\n- Item.\n\n> Checked by the team.')

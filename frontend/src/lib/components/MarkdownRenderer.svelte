@@ -55,7 +55,7 @@
 		if (RTL_LETTER.test(content)) {
 			html = html
 				.replace(
-					/(?<!<(?:li|blockquote)>\s*)<(p|h[1-6]|ul|ol|table|blockquote)\b/g,
+					/(?<!<(?:li|blockquote)\b[^>]*>\s*)<(p|h[1-6]|ul|ol|table|blockquote)\b/g,
 					'<$1 dir="auto"'
 				)
 				.replace(/<(pre|code|div|a(?=[^>]*>(?:https?:|www\.)))\b/g, '<$1 dir="ltr"');
