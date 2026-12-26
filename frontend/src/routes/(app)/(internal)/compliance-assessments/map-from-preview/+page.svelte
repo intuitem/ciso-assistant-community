@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import UsedMappingSets from '#lib/components/Mapping/UsedMappingSets.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { getFlash } from 'sveltekit-flash-message';
@@ -140,6 +141,8 @@
 			<span class="font-semibold">{preview.updated_count}</span>
 			{m.requirementsUpdated()}
 		</div>
+
+		<UsedMappingSets mappingSets={preview.used_mapping_sets} class="mt-4" />
 	</div>
 
 	<!-- Compliance Distribution Comparison -->

@@ -168,7 +168,8 @@ def compute_map_from_merge(target_audit, source_audit):
     """
     Compute the merge of source audit data into a target audit.
 
-    Returns (mapped_results, merged_target, merge_details, target_data) where:
+    Returns (mapped_results, merged_target, merge_details, target_data,
+    mapping_path) where:
     - mapped_results: raw engine output (for M2M IDs)
     - merged_target: dict of {urn: merged_fields} for scalar updates
     - merge_details: list of per-RA merge info for preview/apply. Each entry
@@ -177,7 +178,9 @@ def compute_map_from_merge(target_audit, source_audit):
       a refreshed mapping_inference alone does not count.
     - target_data: load_audit_fields(target_audit), reused by the caller for
       IG-correct denominators and current/projected distributions.
-    Returns (None, None, None, None) when no mapping path exists.
+    - mapping_path: the framework urns the results came through, empty when both
+      audits are on the same framework.
+    Returns five None when no mapping path exists.
     """
     from core.mappings.engine import MappingEngine
     from core.views import get_mapping_max_depth
@@ -193,11 +196,12 @@ def compute_map_from_merge(target_audit, source_audit):
     same_framework = source_audit.framework_id == target_audit.framework_id
     target_range = (target_audit.min_score, target_audit.max_score)
 
+    mapping_path = []
     if same_framework:
         mapped_results = rescaled_to_target(audit_from_results, target_audit)
     else:
         max_depth = get_mapping_max_depth()
-        mapped_results, _ = engine.best_mapping_inferences(
+        mapped_results, mapping_path = engine.best_mapping_inferences(
             audit_from_results,
             source_urn,
             dest_urn,
@@ -206,7 +210,7 @@ def compute_map_from_merge(target_audit, source_audit):
         )
 
     if not mapped_results or not mapped_results.get("requirement_assessments"):
-        return None, None, None, None
+        return None, None, None, None, None
 
     target_data = engine.load_audit_fields(target_audit)
     target_ras = target_data.get("requirement_assessments", {})
@@ -256,4 +260,4 @@ def compute_map_from_merge(target_audit, source_audit):
             }
         )
 
-    return mapped_results, merged_target, merge_details, target_data
+    return mapped_results, merged_target, merge_details, target_data, mapping_path

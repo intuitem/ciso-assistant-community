@@ -15996,14 +15996,14 @@ class ComplianceAssessmentViewSet(
         max_depth = get_mapping_max_depth()
         data = []
         for dest_urn in sorted(
-            [
+            {
                 p[-1]
                 for p in engine.all_paths_from(
                     source_urn=audit.framework.urn, max_depth=max_depth
                 )
-            ]
+            }
         ):
-            best_results, _ = engine.best_mapping_inferences(
+            best_results, best_path = engine.best_mapping_inferences(
                 audit_from_results,
                 audit.framework.urn,
                 dest_urn,
@@ -16011,7 +16011,7 @@ class ComplianceAssessmentViewSet(
             )
             if best_results:
                 framework = Framework.objects.filter(urn=dest_urn).first()
-                if framework and str(framework) not in str(data):
+                if framework:
                     assessable_urns = set(
                         framework.requirement_nodes.filter(assessable=True).values_list(
                             "urn", flat=True
@@ -16025,6 +16025,7 @@ class ComplianceAssessmentViewSet(
                                 best_results, filter_urns=assessable_urns
                             ),
                             "assessable_requirements_count": len(assessable_urns),
+                            "used_mapping_sets": engine.used_mapping_sets(best_path),
                         }
                     )
         return Response(data, status=status.HTTP_200_OK)
@@ -18849,6 +18850,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             target_data,
+            mapping_path,
         ) = compute_map_from_merge(target_audit, source_audit)
 
         if mapped_results is None:
@@ -18942,6 +18944,7 @@ class ComplianceAssessmentViewSet(
                     "name": target_audit.name,
                     "framework": str(target_audit.framework),
                 },
+                "used_mapping_sets": engine.used_mapping_sets(mapping_path),
                 "updated_count": updated_count,
                 "current_results": current_results,
                 "projected_results": projected_results,
@@ -18968,6 +18971,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             _target_data,
+            _mapping_path,
         ) = compute_map_from_merge(target_audit, source_audit)
 
         if mapped_results is None:

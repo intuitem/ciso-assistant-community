@@ -20,7 +20,7 @@ A mapping is a directed graph linking a SRC framework to a TGT framework, where 
 
 To create your own, follow one of the examples under `/tools` in the repository, or bootstrap a starter using the `prepare_mapping` script.
 
-To apply a mapping, first load it from the library. Then head to your audit, click `apply mapping`, select the targeted framework, and watch the projection get created.
+To apply a mapping, first load it from the library. Then head to your audit, click `apply mapping`, select the targeted framework, and watch the projection get created. The descriptions of the mappings used appear under the framework you select, and in the preview when you map from another audit. Read them first: they may say what to check before you rely on the results.
 
 The list of targets isn't limited to frameworks you mapped directly. If a mapping exists from your framework to a pivot (e.g. ISO 27001) and from that pivot to another framework, the engine **chains them automatically** and offers the far framework as a target too — no dedicated crosswalk required. See [transitive inference](../concepts/mappings.md#transitive-inference-pivot-mappings) for how chained coverage is computed.
 

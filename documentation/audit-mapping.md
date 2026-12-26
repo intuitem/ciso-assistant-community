@@ -9,7 +9,7 @@ Both mapping directions live behind a single **Apply mapping** action on a compl
 | **Map to a framework** | outward → | a target **framework** | creates a **new** audit, mapped from this one |
 | **Map from an audit** | inward ← | a source **audit** | merges mapped results **into this** audit |
 
-Both reuse the same mapping engine; they differ only in direction and outcome. **Map to a framework** is the original behavior (create a new audit). The rest of this document focuses on **Map from an audit**, which is the inbound direction added later.
+Both reuse the same mapping engine; they differ only in direction and outcome. **Map to a framework** is the original behavior (create a new audit); its form shows the mappings that lead to the framework you pick, with their descriptions. The rest of this document focuses on **Map from an audit**, which is the inbound direction added later.
 
 Typical use of **Map from an audit**: you maintain a detailed ISO 27001 audit and want to seed/refresh a CyFun (or any mapped framework) audit with what you already assessed, without re-doing the work.
 
@@ -33,7 +33,7 @@ flowchart LR
 
 1. **Pick a source audit.** The picker lists every audit you can view (the current one is excluded). The framework is shown so you can tell same- vs cross-framework sources apart.
 2. **Preflight.** On submit, the modal calls the preview endpoint. If no mapping path connects the two frameworks, the error is shown **inline in the form** — you never reach a broken preview page.
-3. **Preview.** The preview page shows the **current** vs **projected** compliance distribution, a per-requirement diff (with the contributing **source requirements** and any controls/evidences/exceptions that would be added), and an honest count of how many requirements would actually change.
+3. **Preview.** The preview page names each mapping the results go through, with its description. It shows the **current** vs **projected** compliance distribution, a per-requirement diff (with the contributing **source requirements** and any controls/evidences/exceptions that would be added), and an honest count of how many requirements would actually change.
 4. **Confirm.** Applying merges the data into the target audit.
 
 ## Merge strategy
@@ -72,7 +72,7 @@ Crucially, the copy decision is based **only on the source audit's own requireme
 The "Map from an audit" flow is backed by these endpoints on `ComplianceAssessmentViewSet`. Both require change permission on the target; locked targets are rejected (`403`).
 
 - `GET /api/compliance-assessments/{id}/map_from_preview/?source_audit_id=<uuid>`
-  Read-only. Returns `current_results`, `projected_results`, `assessable_requirements_count` (implementation-group-correct), `updated_count` (requirements that actually change), and `differences[]` (each with `sources[]`). Returns `400` when no mapping path exists.
+  Read-only. Returns `used_mapping_sets` (`id`, `name` and `description` of each mapping set on the path, in order; empty for the same framework), `current_results`, `projected_results`, `assessable_requirements_count` (implementation-group-correct), `updated_count` (requirements that actually change), and `differences[]` (each with `sources[]`). Returns `400` when no mapping path exists.
 
 - `POST /api/compliance-assessments/{id}/map_from/` with body `{ "source_audit_id": "<uuid>" }`
   Applies the merge in a transaction and returns `{ updated_count, source_audit, source_framework }`.
