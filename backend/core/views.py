@@ -5899,6 +5899,11 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
 
+        if not dry_run and risk_assessment.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
+
         changes = risk_assessment.sync_to_applied_controls(
             reset_residual=reset_residual, dry_run=dry_run
         )
@@ -9298,6 +9303,11 @@ class RiskScenarioViewSet(ExportMixin, BaseModelViewSet):
             folder=Folder.get_folder(risk_scenario),
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+
+        if not dry_run and risk_scenario.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
 
         changes = risk_scenario.sync_to_applied_controls(
             reset_residual=reset_residual, dry_run=dry_run
@@ -19149,6 +19159,9 @@ class ComplianceAssessmentViewSet(
             folder=compliance_assessment.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+
+        if not dry_run and compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
 
         changes = compliance_assessment.sync_to_applied_controls(dry_run=dry_run)
         return Response({"changes": changes})
