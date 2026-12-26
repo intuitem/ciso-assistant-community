@@ -307,6 +307,47 @@ def test_extract_records_keeps_every_cost_column():
     assert record["cost_run_fixed"] == 200
 
 
+def test_extract_records_reads_percent_progress_cells():
+    workbook = Workbook()
+    sheet = workbook.active
+    for row in (["Name", "Progress", "Impact"], [], ["MFA", 1, 1], ["Backups", 1, 1]):
+        sheet.append(row)
+    sheet["B3"].number_format = "0%"
+    sheet["C3"].number_format = "0%"
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    doc = _StubDocument(buffer.getvalue(), XLSX_CT, "progress.xlsx")
+    mapped, _ = map_columns(["name", "progress", "impact"], "applied_control")
+
+    records = extract_records(doc, mapped)
+    assert [r["progress"] for r in records] == [100, 1]
+    assert records[0]["impact"] == 1  # only progress is a percentage
+
+
+def test_extract_records_stops_reading_percents_at_the_record_limit(monkeypatch):
+    import data_wizard.views as dw
+
+    workbook = Workbook()
+    sheet = workbook.active
+    for row in (["Name", "Progress"], [], ["A", 0.1], [], ["B", 0.2], ["C", 0.3]):
+        sheet.append(row)
+    for cell in sheet["B"]:
+        cell.number_format = "0%"
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    doc = _StubDocument(buffer.getvalue(), XLSX_CT, "progress.xlsx")
+    mapped, _ = map_columns(["name", "progress"], "applied_control")
+
+    found = []
+    read = dw.percent_cells
+    monkeypatch.setattr(
+        dw, "percent_cells", lambda *a, **kw: found.append(read(*a, **kw)) or found[-1]
+    )
+    monkeypatch.setattr("chat.tabular.MAX_COUNTED_ROWS", 2)
+    assert [r["progress"] for r in extract_records(doc, mapped)] == [10, 20]
+    assert found == [{2: 10, 4: 20}]  # blank rows count, the third record does not
+
+
 def test_detect_target_prefers_applied_control():
     headers = ["name", "status", "impact", "effort", "ref_id", "eta"]
     scores = detect_target(headers)

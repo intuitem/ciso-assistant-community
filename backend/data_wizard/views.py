@@ -4,6 +4,7 @@ import importlib
 import io
 import logging
 import math
+import operator
 import os
 import structlog
 import re
@@ -20,6 +21,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Final, Mapping, Optional
 from uuid import UUID
 
+import openpyxl
 import pandas as pd
 import structlog
 from django.conf import settings
@@ -286,14 +288,90 @@ def read_csv_file(file: io.BytesIO) -> pd.DataFrame:
     return pd.read_csv(file, sep=sep, encoding="utf-8-sig", dtype=dtype).fillna("")
 
 
-def read_excel_sheet(file: io.BytesIO, sheet_name=0) -> pd.DataFrame:
+PROGRESS_COLUMNS: Final[tuple[str, ...]] = ("progress_field", "progress")
+
+# Characters a number format shows, skips or repeats as is: in 0"%", the cell
+# holds 75, not 0.75.
+FORMAT_LITERAL: Final = re.compile(r'"[^"]*"|[\\_*].')
+FORMAT_CONDITION: Final = re.compile(r"\[(<=|>=|<>|<|>|=)(-?\d+(?:\.\d+)?)\]")
+FORMAT_OPERATORS: Final = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+    "=": operator.eq,
+    "<>": operator.ne,
+}
+
+
+def _shown_as_percent(value: float, number_format: str) -> bool:
+    """Whether Excel shows a number as a percentage. A format can hold sections:
+    "positive;negative;zero", or with conditions such as "[<=1]0%;0"."""
+    sections = FORMAT_LITERAL.sub("", number_format).split(";")[:3]
+    positive = value > 0 or (value == 0 and len(sections) < 3)
+    for section, applies in zip(sections, (positive, value < 0)):
+        if condition := FORMAT_CONDITION.search(section):
+            compare, limit = condition.groups()
+            applies = FORMAT_OPERATORS[compare](value, float(limit))
+        if applies:
+            return "%" in section
+    return "%" in sections[-1]
+
+
+def percent_cells(
+    file: io.BytesIO,
+    sheet_name: int | str,
+    column: int,
+    *,
+    max_row: int | None = None,
+) -> dict[int, float]:
+    """Numbers of a column's percent-formatted cells, by row (both 0-based), as
+    percentages: Excel stores 75% as 0.75, and pandas drops the format.
+    *max_row* is the number of rows to read, all of them by default."""
+    file.seek(0)
+    workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
+    try:
+        sheet = (
+            workbook.worksheets[sheet_name]
+            if isinstance(sheet_name, int)
+            else workbook[sheet_name]
+        )
+        sheet.reset_dimensions()  # the declared size can be wrong
+        rows = sheet.iter_rows(min_col=column + 1, max_col=column + 1, max_row=max_row)
+        # Rounding only drops float noise: a formula giving 30% can hold
+        # 0.30000000000000004. 75.5% stays 75.5, for the serializer to reject.
+        return {
+            row: round(cell.value * 100, 6)
+            for row, cells in enumerate(rows)
+            for cell in cells
+            if cell.data_type == "n"
+            and cell.value is not None
+            and _shown_as_percent(cell.value, cell.number_format)
+        }
+    finally:
+        workbook.close()
+        file.seek(0)
+
+
+def read_excel_sheet(
+    file: io.BytesIO | pd.ExcelFile,
+    sheet_name=0,
+    *,
+    percent_columns: tuple[str, ...] = (),
+) -> pd.DataFrame:
     """Read a sheet keeping text cells as text (pandas would turn "1.10" into 1.1),
     while numeric, boolean and date cells keep their inferred dtypes.
-    ref_id columns are always text, even when typed as numbers in Excel."""
+    ref_id columns are always text, even when typed as numbers in Excel.
+    Percent-formatted cells of *percent_columns* are read as percentages (75% is
+    75); this needs the file itself, not a pd.ExcelFile."""
     df = pd.read_excel(file, sheet_name=sheet_name, dtype=object)
-    for c in df.columns:
-        if str(c).strip().lower().endswith("ref_id"):
+    for position, c in enumerate(df.columns):
+        name = str(c).strip().lower()
+        if name.endswith("ref_id"):
             df[c] = df[c].map(lambda v: v if pd.isna(v) else str(v))
+        elif name in percent_columns:
+            for row, percent in percent_cells(file, sheet_name, position).items():
+                df.loc[row - 1, c] = percent  # the header is row 0
     return df.infer_objects()
 
 
@@ -963,6 +1041,16 @@ def _resolve_owners(value: Any, unresolved: list[str] | None = None) -> list[UUI
     """Owners: user emails or team names separated like any actor list, each
     actor kept once."""
     return list(dict.fromkeys(_resolve_actors(value, unresolved)))
+
+
+def _read_progress(record: dict) -> Optional[str]:
+    """Progress of a control or policy, None when blank. The serializer checks its
+    type and range, so a bad value fails the row."""
+    for column in PROGRESS_COLUMNS:
+        value = record.get(column)
+        if not is_blank_cell(value):
+            return str(value).strip().removesuffix("%")
+    return None
 
 
 def _owner_warning(record: dict, unresolved: list[str]) -> Optional["Error"]:
@@ -1827,6 +1915,7 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
     SERIALIZER_CLASS = AppliedControlWriteSerializer
     SOURCE_KEY_MAP: ClassVar[dict[str, tuple[str, ...]]] = {
         "control_impact": ("control_impact", "impact"),
+        "progress_field": PROGRESS_COLUMNS,
         "reference_control": ("reference_control", "reference_control_ref_id"),
         "owner": ("owner",),
         "cost": (
@@ -1954,6 +2043,10 @@ class AppliedControlRecordConsumer(RecordConsumer[AppliedControlContext]):
 
         if reference_control_id:
             data["reference_control"] = reference_control_id
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         has_cost_related_key = any(
             key in self.COST_KEYS and record.get(key) not in (None, "")
@@ -3011,6 +3104,9 @@ class PolicyRecordConsumer(RecordConsumer):
     """
 
     SERIALIZER_CLASS = PolicyWriteSerializer
+    SOURCE_KEY_MAP: ClassVar[Mapping[str, tuple[str, ...]]] = MappingProxyType(
+        {"progress_field": PROGRESS_COLUMNS}
+    )
 
     def create_context(self):
         return None, None
@@ -3048,6 +3144,10 @@ class PolicyRecordConsumer(RecordConsumer):
             "link": record.get("link", ""),
             "effort": record.get("effort"),
         }
+
+        progress = _read_progress(record)
+        if progress is not None:
+            data["progress_field"] = progress
 
         filtering_labels = _resolve_filtering_labels(record.get("filtering_labels"))
         if filtering_labels:
@@ -5522,7 +5622,9 @@ class LoadFileView(APIView):
                     is_excel = is_excel_file(record_file)
                     if is_excel:
                         df = normalize_datetime_columns(
-                            read_excel_sheet(record_file)
+                            read_excel_sheet(
+                                record_file, percent_columns=PROGRESS_COLUMNS
+                            )
                         ).fillna("")
                         if options.campaign_id and "perimeter" in df:
                             df["perimeter"] = pd.read_excel(

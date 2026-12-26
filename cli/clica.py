@@ -331,7 +331,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, category, "
             "status (to_do/in_progress/on_hold/active/deprecated), csf_function, "
-            "priority, effort (XS/S/M/L/XL), control_impact (1-5), "
+            "priority, effort (XS/S/M/L/XL), control_impact (1-5), progress (0-100), "
             "start_date, eta, expiry_date, link, observation, reference_control "
             "(ref_id), filtering_labels, owner (semicolon-separated emails/team names), "
             "domain\n"
@@ -553,7 +553,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, "
             "status (to_do/in_progress/on_hold/active/deprecated), "
-            "csf_function, priority, effort (XS/S/M/L/XL), "
+            "csf_function, priority, effort (XS/S/M/L/XL), progress (0-100), "
             "eta, expiry_date, link, filtering_labels, domain\n"
             "\nConflict detection: by name + folder"
         ),

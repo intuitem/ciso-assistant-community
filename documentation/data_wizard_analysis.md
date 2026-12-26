@@ -83,6 +83,7 @@ The Data Wizard defines the following `ModelType` enum for supported imports:
 | `link` | No | URL |
 | `effort` | No | Mapped: XS, S, M, L, XL (or full names) |
 | `control_impact` | No | Integer (1-5), also accepts `impact` |
+| `progress` | No | Integer (0-100), `75%` accepted, also accepts `progress_field`. Forced to 100 when status is `active` |
 | `reference_control` | No | Lookup by ref_id (also accepts `reference_control_ref_id`) |
 | `filtering_labels` | No | Pipe- or comma-separated label names (created if missing) |
 | `observation` | No | Free text |
@@ -396,6 +397,7 @@ Policy is a proxy model of AppliedControl with `category='policy'`.
 | `expiry_date` | No | Date (YYYY-MM-DD) |
 | `link` | No | URL |
 | `effort` | No | XS, S, M, L, XL |
+| `progress` | No | Integer (0-100), `75%` accepted, also accepts `progress_field`. Forced to 100 when status is `active` |
 | `filtering_labels` | No | Pipe- or comma-separated label names (created if missing) |
 
 **Missing Fields from Model:**

@@ -215,6 +215,8 @@ class TestSimpleTemplates:
         firewall = AppliedControl.objects.get(ref_id="AC-001")
         assert firewall.name == "Firewall"
         assert firewall.csf_function == "protect"
+        recovery = AppliedControl.objects.get(ref_id="AC-002")
+        assert recovery.progress_field == 60
 
     def test_perimeters_template(
         self, api_client, domain_folder, template_domains, all_accessible
@@ -343,6 +345,7 @@ class TestSimpleTemplates:
         first = Policy.objects.get(ref_id="POL.01")
         assert first.name == "Policy 1"
         assert first.status == "active"
+        assert first.progress_field == 100
 
     def test_vulnerabilities_template(self, api_client, domain_folder, all_accessible):
         for asset_name in ("website", "Office", "Wifi"):

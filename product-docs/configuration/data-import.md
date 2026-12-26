@@ -134,6 +134,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
   * `XL`
   * full names also accepted, e.g. `Extra Small`
 * control\_impact - integer 1–5; also accepted as `impact`
+* progress - whole number from 0 to 100, as a percentage (`75` or `75%`); also accepted as `progress_field`. In Excel, a cell in percentage format works too: a cell holding 75% is read as 75. In any other cell, `0.75` is rejected
 * start\_date - date (YYYY-MM-DD)
 * eta - estimated completion date (YYYY-MM-DD)
 * expiry\_date - expiry date (YYYY-MM-DD)
@@ -152,6 +153,7 @@ Unless marked as mandatory, ref\_id fields can be left blank but the column must
 
 * status will default to `to_do`
 * csf\_function will default to `govern`
+* progress defaults to 0 for a new control. A control whose status is `active` is always at 100, whatever the file says. A row whose progress is not a whole number from 0 to 100 is rejected
 * The `owner` field resolves against existing users (by email) and teams (by name). Ensure any referenced users and teams are created before importing. Unresolved entries are skipped with a warning and will not block the import.
 
 
@@ -799,6 +801,8 @@ Every choice column accepts either the raw key (e.g. `privacy_contract`) or its 
   * integer 1–4
 * `effort`&#x20;
   * size estimate: `XS`, `S`, `M`, `L`, `XL`
+* `progress`&#x20;
+  * whole number from 0 to 100 (`75` or `75%`), same rules as for [applied controls](#applied-controls)
 * `eta`&#x20;
   * estimated completion date (YYYY-MM-DD)
 * `expiry_date`&#x20;
