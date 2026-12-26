@@ -19,6 +19,9 @@
 		/src="(\/(frameworks|policies)\/[a-f0-9-]+\/[a-z]+\?_action=serve-image&[^"]*)"/g;
 	const INTERNAL_PLACEHOLDER = 'https://__ciso-internal__';
 
+	// Arabic script (also Urdu and Persian) or Hebrew
+	const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+
 	function processContent(content: string | null | undefined): string {
 		if (!content || content.trim() === '') return '';
 
@@ -44,6 +47,19 @@
 		);
 
 		html = wrapMermaidBlocks(html);
+
+		// In a text with right-to-left letters each block goes by its own first letter. dir="auto"
+		// skips elements that have their own dir, so the first block of a list item or a quote gets
+		// none: the list and the quote go by its letter. Code, diagrams and bare URLs always run
+		// from left to right.
+		if (RTL_LETTER.test(content)) {
+			html = html
+				.replace(
+					/(?<!<(?:li|blockquote)>\s*)<(p|h[1-6]|ul|ol|table|blockquote)\b/g,
+					'<$1 dir="auto"'
+				)
+				.replace(/<(pre|code|div|a(?=[^>]*>(?:https?:|www\.)))\b/g, '<$1 dir="ltr"');
+		}
 
 		// Clean up excessive spacing
 		html = html
@@ -78,6 +94,11 @@
 {/if}
 
 <style>
+	/* A list item around the text, or text-left on a parent, would keep it on the left. */
+	.prose :global([dir]) {
+		text-align: start;
+	}
+
 	:global(.mermaid-diagram) {
 		display: flex;
 		justify-content: center;
