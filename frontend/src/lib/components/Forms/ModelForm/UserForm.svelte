@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import UserGroupSelect from '../UserGroupSelect.svelte';
 	import TextField from '#lib/components/Forms/TextField.svelte';
 	import MarkdownField from '#lib/components/Forms/MarkdownField.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
@@ -58,17 +58,12 @@
 	/>
 {/if}
 {#if shape.user_groups}
-	<AutocompleteSelect
+	<UserGroupSelect
 		{form}
-		multiple
-		optionsEndpoint="user-groups"
-		lazy
-		field="user_groups"
-		pathField="path"
 		cacheLock={cacheLocks['user_groups']}
 		bind:cachedValue={formDataCache['user_groups']}
-		label={m.userGroups()}
 		helpText={isThirdParty ? m.thirdPartyUserGroupsHelpText() : undefined}
+		flat={isThirdParty}
 	/>
 {/if}
 {#if shape.is_active}

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import * as m from '#paraglide/messages.js';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import FileInput from '../FileInput.svelte';
@@ -29,16 +28,6 @@
 		object = {},
 		model
 	}: Props = $props();
-
-	onMount(() => {
-		const isEdit = Boolean(object?.id);
-		if (!isEdit && form.data?.create_iam_groups !== true) {
-			form.form.update((currentData) => ({
-				...currentData,
-				create_iam_groups: true
-			}));
-		}
-	});
 </script>
 
 {#if importFolder}

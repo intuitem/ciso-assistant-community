@@ -29,18 +29,29 @@ A parent domain you cannot read is shown greyed, by name only, so the domains yo
 
 A domain's own page lists its direct sub-domains in the **Domains** tab. Tick **Include sub-domains** to make every object tab list the objects of the whole sub-tree instead of the domain alone; a **Domain** column then tells where each object lives. The **Users** tab is not affected.
 
-## Organisational-only domains — the "Create IAM groups" flag
+## IAM groups — created when a role is first given
 
-Not every domain needs to be an IAM boundary. Sometimes you want a domain purely as an **organisational container** — a folder in the tree to group related work — without the platform spinning up the per-role user groups that come with a "real" scoping domain.
+People get access to a domain through its **IAM groups**: one user group per role (_Subsidiary - Analyst_, _Subsidiary - Reader_…). A domain does not need all of them, so a group is created the first time its role is given on the domain:
 
-The **Create IAM groups** checkbox on the domain form controls this:
+- in a form that picks user groups (a user, a team, an IdP group, the SSO default groups), click **Add or change groups**. Pick the domain in the tree or with the search, then tick the roles to give on it. The field lists the chosen groups by name (_Subsidiary - Analyst_), and a group that does not exist yet is created when its role is ticked;
+- on the domain's own page, pick a role and click **Add members**.
 
-- **On** _(default for new domains)_ — the platform auto-provisions one user group per role for the domain. Anyone who needs access to objects in this domain gets placed into one of those groups; the domain is a true IAM scope.
-- **Off** — no user groups are created. The domain exists in the tree, can be picked from selectors, and can host objects, but it carries **no scoping machinery of its own**. Access flows from whatever parent domain it sits under.
+The **User groups** list itself shows only the groups that exist.
 
-Turn the flag off when you want sub-domains that are just structure — for example, breaking a "Subsidiary" domain into a "2025 audits" / "2026 audits" tree purely for organisation, without giving each year its own IAM surface. The setting is shown by the on-form help text: _"IAM groups are used to assign roles to users."_
+A domain nobody was given a role on has no group at all: it is a plain **organisational container**, a folder in the tree that groups related work. Access to its objects comes from the roles given on its parent domains. It becomes an IAM boundary the day someone is given a role on it, with nothing to configure.
 
-The flag is **not a one-way choice**. You can flip it on a domain at any time — turning it on later provisions the per-role user groups, turning it off later removes them. So a domain you initially created as a pure folder can later become a real IAM scope (or vice versa) without recreating it or moving its content.
+The **Force creation of IAM groups** checkbox on the domain form changes this for one domain:
+
+- **Off** _(default for new domains)_ — groups are created on first use, as described above.
+- **On** — every role gets its group on the domain right away, and each new custom role adds one. Use it when a script or an integration expects all the groups of a domain to exist.
+
+You can flip it at any time. Turning it on creates the missing groups. Turning it off removes the groups nothing uses and keeps the others.
+
+### Cleaning unused groups
+
+On the **User groups** list, **Clean unused groups** removes the domain groups that nothing uses, on the domains you manage. It first tells you how many groups it will remove. A group is kept when it has a member, when a team or an IdP group uses it, when the SSO settings list it as a default group, or when an administrator gave it more than its original role assignment. Global groups and third-party workspace groups are never touched.
+
+Where it removes groups from a domain that has **Force creation of IAM groups** on, it also switches that setting off, otherwise the groups would be created again at the next restart. A removed group is created again the next time its role is given, with a new identifier.
 
 ## Restructuring the tree
 

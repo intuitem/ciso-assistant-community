@@ -71,7 +71,6 @@
 	"iamGroups": "IAM grupları",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM grupları, rolleri kullanıcılara atamak için kullanılır",
 	"globalFolderMustKeepIamGroupsEnabled": "Küresel klasörün IAM gruplarını etkin tutması gerekir.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM grupları kullanıcılara atanmışken devre dışı bırakılamaz.",
 	"addPerimeter": "Çevre ekle",
 	"addUser": "Kullanıcı ekle",
 	"addPolicy": "Politika ekle",

@@ -205,13 +205,17 @@ class TestReorganizeRights:
             assert response.status_code == 200, response.content
             assert _parent_id(tree["x"]) == parent.id
 
-    def test_a_domain_whose_groups_have_members_is_not_empty(self, tree, admin_client):
-        """Its groups would go with it, and its members' access with them."""
+    def test_a_domain_whose_groups_have_members_can_be_deleted(
+        self, tree, admin_client
+    ):
+        """As in a plain delete, its groups go with it: on an empty leaf their roles
+        apply to nothing."""
         _client(tree["b"])
         response = _post(admin_client, deletes=[tree["b"]])
-        assert response.status_code == 409
-        assert response.json()["conflicts"][0]["reason"] == "hasMembers"
-        assert Folder.objects.filter(pk=tree["b"].pk).exists()
+        assert response.status_code == 200, response.json()
+        assert not Folder.objects.filter(pk=tree["b"].pk).exists()
+        member = User.objects.get(email="b-bi-rl-dma@ee-tests.com")
+        assert not member.user_groups.exists()
 
     def test_a_move_is_audited_once(self, tree, admin_client):
         """The trail must show the move, not a detour through another parent."""

@@ -1,8 +1,7 @@
 <script lang="ts">
-	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import UserGroupSelect from '../UserGroupSelect.svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 	import type { ModelInfo, CacheLock } from '#lib/utils/types.js';
-	import { m } from '#paraglide/messages.js';
 
 	interface Props {
 		form: SuperValidated<any>;
@@ -24,15 +23,9 @@
 </script>
 
 {#if shape.user_groups}
-	<AutocompleteSelect
+	<UserGroupSelect
 		{form}
-		multiple
-		optionsEndpoint="user-groups"
-		lazy
-		field="user_groups"
-		pathField="path"
 		cacheLock={cacheLocks['user_groups']}
 		bind:cachedValue={formDataCache['user_groups']}
-		label={m.userGroups()}
 	/>
 {/if}

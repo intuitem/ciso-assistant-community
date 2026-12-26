@@ -3684,10 +3684,24 @@ class UserGroupReadSerializer(BaseModelSerializer):
     path = PathField(source="get_folder_full_path", read_only=True)
     name = serializers.CharField(source="__str__")
     folder = FieldsRelatedField()
+    # Counted by UserGroupViewSet among what the requester may see. Null where
+    # the group was not read through it, or does not exist yet.
+    user_count = serializers.SerializerMethodField()
+    team_count = serializers.SerializerMethodField()
+    idp_group_count = serializers.SerializerMethodField()
 
     class Meta:
         model = UserGroup
         fields = "__all__"
+
+    def get_user_count(self, obj) -> int | None:
+        return getattr(obj, "user_count", None)
+
+    def get_team_count(self, obj) -> int | None:
+        return getattr(obj, "team_count", None)
+
+    def get_idp_group_count(self, obj) -> int | None:
+        return getattr(obj, "idp_group_count", None)
 
 
 class UserGroupAutocompleteSerializer(build_autocomplete_serializer(UserGroup)):
@@ -3837,21 +3851,10 @@ class FolderWriteSerializer(BaseModelSerializer):
                     Folder.create_default_ug_and_ra(updated_instance)
                 return updated_instance
 
-            auto_groups = UserGroup.objects.filter(folder=instance, builtin=True)
-            auto_groups_exist = auto_groups.exists()
-            if auto_groups_exist and (
-                User.objects.filter(user_groups__in=auto_groups).exists()
-                or auto_groups.filter(idp_groups__isnull=False).exists()
-                or auto_groups.filter(teams__isnull=False).exists()
-            ):
-                raise serializers.ValidationError(
-                    {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
-                )
+            # Off, groups are created on first use: the ones in use stay.
             with transaction.atomic():
                 updated_instance = super().update(instance, validated_data)
-                if auto_groups_exist:
-                    RoleAssignment.objects.filter(user_group__in=auto_groups).delete()
-                    auto_groups.delete()
+                Folder.delete_unused_iam_groups([updated_instance.pk])
             return updated_instance
 
         return super().update(instance, validated_data)
@@ -7701,7 +7704,6 @@ class QuickStartSerializer(serializers.Serializer):
             folder_data = {
                 "content_type": Folder.ContentType.DOMAIN,
                 "name": "Starter",
-                "create_iam_groups": True,
             }
             folder_serializer = FolderWriteSerializer(
                 data=folder_data, context=self.context
@@ -7709,7 +7711,6 @@ class QuickStartSerializer(serializers.Serializer):
             if not folder_serializer.is_valid(raise_exception=True):
                 return None
             folder = folder_serializer.save()
-            Folder.create_default_ug_and_ra(folder)
 
         perimeter_data = {
             "folder": folder.id,

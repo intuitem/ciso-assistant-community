@@ -44,7 +44,6 @@
 	"iamGroups": "IAM-grupper",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-grupper brukes til å tildele roller til brukere",
 	"globalFolderMustKeepIamGroupsEnabled": "Det globale domenet må beholde IAM-grupper aktivert.",
-	"cannotDisableIamGroupsAssignedUsers": "Kan ikke deaktivere IAM-grupper mens de er tildelt brukere.",
 	"defaultRoleMustContainOnlyViewPermissions": "En standardrolle kan bare inneholde visningstillatelser.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Denne rollen brukes som standardrolle og kan bare inneholde visningstillatelser.",
 	"addPerimeter": "Legg til avgrensning",

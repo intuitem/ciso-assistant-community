@@ -454,7 +454,7 @@ class TestAssignmentRights:
             "user_groups": ["administratorGroupCannotBeAssignedToTeam"]
         }
 
-    def test_turning_off_iam_groups_is_blocked_while_a_team_has_one(
+    def test_turning_off_iam_groups_keeps_the_group_a_team_has(
         self, domains, admin_client
     ):
         team = Team.objects.create(name="team", folder=domains["a"])
@@ -465,10 +465,8 @@ class TestAssignmentRights:
             {"create_iam_groups": False},
             format="json",
         )
-        assert response.status_code == 400
-        assert response.json()["create_iam_groups"] == (
-            "cannotDisableIamGroupsAssignedUsers"
-        )
+        assert response.status_code == 200, response.content
+        assert team.user_groups.filter(pk=domains["group_a"].pk).exists()
 
 
 def _in_team(user, folder, *groups, position="members"):

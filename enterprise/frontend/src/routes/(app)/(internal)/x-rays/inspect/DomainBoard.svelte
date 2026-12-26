@@ -402,8 +402,7 @@
 		cannotMoveRoot: m.domainBoardCannotMoveRoot,
 		onlyDomains: m.domainBoardOnlyDomains,
 		hasSubDomains: m.domainBoardHasSubDomains,
-		notEmpty: m.domainBoardNotEmpty,
-		hasMembers: m.domainBoardHasMembers
+		notEmpty: m.domainBoardNotEmpty
 	};
 
 	async function postReorganize(moves: unknown[], deletes: string[]) {

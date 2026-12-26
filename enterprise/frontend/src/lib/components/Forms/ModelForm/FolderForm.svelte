@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
 	import * as m from '#paraglide/messages.js';
 	import type { SuperValidated } from 'sveltekit-superforms';
@@ -31,16 +30,6 @@
 	let displayDefaultRoleSelect = $derived(object.content_type !== 'EN'); // We want to hide the `"default_role"`field `Select` for enclave folders.
 
 	let isRootFolder = $derived(object.content_type === 'GL');
-
-	onMount(() => {
-		const isEdit = Boolean(object?.id);
-		if (!isEdit && form.data?.create_iam_groups !== true) {
-			form.form.update((currentData) => ({
-				...currentData,
-				create_iam_groups: true
-			}));
-		}
-	});
 </script>
 
 {#if importFolder}

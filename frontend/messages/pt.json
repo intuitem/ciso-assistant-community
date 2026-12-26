@@ -44,7 +44,6 @@
 	"iamGroups": "Grupos IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Os grupos IAM são usados para atribuir funções aos usuários",
 	"globalFolderMustKeepIamGroupsEnabled": "A pasta global deve manter os grupos IAM ativados.",
-	"cannotDisableIamGroupsAssignedUsers": "Não é possível desativar os grupos IAM enquanto estiverem atribuídos a usuários.",
 	"defaultRoleMustContainOnlyViewPermissions": "Um papel padrão só pode conter permissões de visualização.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Este perfil é usado como perfil padrão e só pode conter permissões de visualização.",
 	"addPerimeter": "Adicionar perímetro",

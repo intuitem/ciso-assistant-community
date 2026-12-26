@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
+	import UserGroupSelect from '#lib/components/Forms/UserGroupSelect.svelte';
 	import Checkbox from '#lib/components/Forms/Checkbox.svelte';
 	import HiddenInput from '#lib/components/Forms/HiddenInput.svelte';
 	import RadioGroup from '#lib/components/Forms/RadioGroup.svelte';
@@ -99,13 +100,9 @@
 			helpText={m.enableJitProvisioningHelpText()}
 			disabled={!data.is_enabled}
 		/>
-		<AutocompleteSelect
+		<UserGroupSelect
 			{form}
-			multiple
-			optionsEndpoint="user-groups"
-			lazy
 			field="default_user_groups"
-			pathField="path"
 			cacheLock={cacheLocks['default_user_groups']}
 			bind:cachedValue={formDataCache['default_user_groups']}
 			label={m.defaultUserGroups()}

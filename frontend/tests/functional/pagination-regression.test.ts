@@ -97,24 +97,22 @@ const pad = (i: number) => String(i).padStart(3, '0');
 /** Per-run suffix keeping object names unique across (possibly dirty) runs. */
 const suffix = randomBytes(3).toString('hex');
 
-test('lazy picker search finds a user group beyond the first page', async ({ logedPage, page }) => {
+test('user group field finds a domain beyond the first page', async ({ logedPage, page }) => {
 	test.slow();
 	const token = await getAuthToken(page.context());
 
-	// User groups cannot be created directly (no role carries add_usergroup:
-	// they are only provisioned automatically), so seed them through domains
-	// with create_iam_groups — each such domain provisions 6 builtin groups.
-	// 10 filler domains -> 60 groups that both sort (name ordering, "aa-" <
-	// "zz-") and were created (creation ordering) before the needle domain's
-	// groups: whatever the backend orders by, the needle group is beyond the
-	// first page of the unfiltered list.
-	for (let i = 0; i < 10; i++) {
-		await createDomain(page, token, `aa-pagination-filler-${pad(i)}-${suffix}`, true);
+	// The user group field picks a domain first, in a dialog whose search runs on
+	// the server and shows one page of results. 25 filler domains sort ("aa-" <
+	// "zz-") and were created before the needle domain: whatever the backend
+	// orders by, the needle is beyond the first page of a search on the suffix
+	// they all share.
+	for (let i = 0; i < 25; i++) {
+		await createDomain(page, token, `aa-pagination-filler-${pad(i)}-${suffix}`);
 	}
 	const needleName = `zz-pagination-needle-${suffix}`;
-	await createDomain(page, token, needleName, true);
+	await createDomain(page, token, needleName);
 
-	// A throwaway user whose edit form carries the user-group picker.
+	// A throwaway user whose edit form carries the user group field.
 	const email = getUniqueValue('pagination-picker@tests.com');
 	const userId = await apiCreateUser(page, token, email);
 	createdUserIds.push(userId);
@@ -123,12 +121,19 @@ test('lazy picker search finds a user group beyond the first page', async ({ log
 	await page.locator('body[data-hydrated="true"]').waitFor();
 
 	const groupsField = page.getByTestId('form-input-user-groups');
-	await groupsField.click();
-	await groupsField.getByRole('combobox').fill(needleName);
+	await groupsField.getByTestId('user-groups-open').click();
+	await groupsField.getByTestId('user-groups-domain-search').fill(needleName);
 
-	// A first-page-only consumer would filter only locally-known options and
+	// A first-page-only consumer would filter only locally-known domains and
 	// never surface the needle.
-	await expect(groupsField.getByRole('option', { name: needleName }).first()).toBeVisible();
+	const needle = groupsField.getByRole('option', { name: needleName, exact: true });
+	await expect(needle).toBeVisible();
+
+	// Its groups do not exist yet (they are created on first use) and are offered all the same.
+	await needle.click();
+	await expect(
+		groupsField.getByTestId('user-groups-roles').getByRole('button', { name: 'Analyst' })
+	).toBeVisible();
 });
 
 test('m2m links beyond one page survive an edit-form save that does not touch them', async ({

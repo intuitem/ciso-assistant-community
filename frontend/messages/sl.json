@@ -44,7 +44,6 @@
 	"iamGroups": "Skupine IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Skupine IAM se uporabljajo za dodeljevanje vlog uporabnikom",
 	"globalFolderMustKeepIamGroupsEnabled": "Globalna mapa mora ohraniti omogočene skupine IAM.",
-	"cannotDisableIamGroupsAssignedUsers": "Skupin IAM ni mogoče onemogočiti, dokler so dodeljene uporabnikom.",
 	"addPerimeter": "Dodaj območje",
 	"CatalogDescription": "Katalog je mesto, kamor uvažate repozitorije, grožnje, matrike in druge vnaprej določene objekte",
 	"securityAdvisoriesDescription": "Varnostna priporočila so obvestila o ranljivostih",

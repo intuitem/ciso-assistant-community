@@ -412,15 +412,13 @@ def seed(
         # alone would seed into a folder the scoped delete never cleans up.
         domain, created = Folder.objects.get_or_create(
             **demo_domain_filter(domain_name),
-            defaults={"description": description, "create_iam_groups": True},
+            defaults={"description": description},
         )
         if not created and not DemoManifest.objects.filter(domain=domain).exists():
             raise NotADemoDomain(
                 f"{domain_name!r} has no demo manifest, refusing to seed into it"
             )
         before = set() if created else _contents(_folder_ids(domain))
-        if created:
-            Folder.create_default_ug_and_ra(domain)
         ctx = DemoContext(
             domain=domain,
             anchor=FROZEN_ANCHOR if frozen else date.today(),

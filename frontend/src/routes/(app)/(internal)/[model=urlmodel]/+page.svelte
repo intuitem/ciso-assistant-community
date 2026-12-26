@@ -171,6 +171,57 @@
 	const isDomainTree = $derived(isDomainsPage && domainsViewReady && $domainsView === 'tree');
 	const canAddDomain = $derived(hasPermissionAnywhere(page.data.user, 'add_folder'));
 
+	// A domain's IAM groups are created on first use: the ones nothing uses can be
+	// removed. The backend decides on which domains (those the user manages) and
+	// which groups; the preview gives the counts the confirmation shows.
+	const canCleanIamGroups = $derived(
+		hasPermissionAnywhere(page.data.user, 'delete_usergroup') &&
+			hasPermissionAnywhere(page.data.user, 'change_folder')
+	);
+	let cleaningIamGroups = $state(false);
+
+	async function cleanUnusedIamGroups() {
+		if (cleaningIamGroups) return;
+		cleaningIamGroups = true;
+		const endpoint = '/fe-api/folders/clean-unused-iam-groups';
+		const failed = () =>
+			toastStore.trigger({ message: m.iamGroupsCleanUnusedFailed(), preset: 'error' });
+		try {
+			const preview = await fetch(endpoint);
+			if (!preview.ok) return failed();
+			const { groups, domains } = await preview.json();
+			if (!groups) {
+				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
+				return;
+			}
+			const confirmed = await new Promise<boolean>((resolve) =>
+				modalStore.trigger({
+					type: 'confirm',
+					title: m.iamGroupsCleanUnused(),
+					body:
+						m.iamGroupsCleanUnusedConfirm({ groups }) +
+						(domains ? ' ' + m.iamGroupsCleanUnusedConfirmDomains({ domains }) : ''),
+					response: resolve
+				})
+			);
+			if (!confirmed) return;
+			const res = await fetch(endpoint, { method: 'POST' });
+			if (!res.ok) return failed();
+			const result = await res.json();
+			toastStore.trigger({
+				message: m.iamGroupsCleanUnusedDone({ groups: result.groups }),
+				preset: 'success'
+			});
+			const refresh = $tableRefreshers['/user-groups'];
+			if (refresh) await refresh().catch(() => {});
+			else await refreshAll().catch(() => {});
+		} catch {
+			failed();
+		} finally {
+			cleaningIamGroups = false;
+		}
+	}
+
 	function buildTableExportOptions(filterSearch: string): ExportOption[] {
 		const opts: ExportOption[] = [
 			{
@@ -502,6 +553,17 @@
 				{#snippet optButton()}
 					{#if URLModel === 'folders'}
 						{@render domainsViewSwitch()}
+					{:else if URLModel === 'user-groups' && canCleanIamGroups}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface shrink-0"
+							title={m.iamGroupsCleanUnusedHelp()}
+							data-testid="clean-unused-iam-groups-button"
+							disabled={cleaningIamGroups}
+							onclick={cleanUnusedIamGroups}
+						>
+							<i class="fa-solid fa-broom mr-2"></i>{m.iamGroupsCleanUnused()}
+						</button>
 					{/if}
 				{/snippet}
 				{#snippet addButton()}

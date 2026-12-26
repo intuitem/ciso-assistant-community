@@ -57,7 +57,6 @@
 	"iamGroups": "Gruppi IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "I gruppi IAM vengono utilizzati per assegnare ruoli agli utenti",
 	"globalFolderMustKeepIamGroupsEnabled": "La cartella globale deve mantenere i gruppi IAM attivi.",
-	"cannotDisableIamGroupsAssignedUsers": "Impossibile disattivare i gruppi IAM finché sono assegnati agli utenti.",
 	"addPerimeter": "Aggiungi perimetro",
 	"addUser": "Aggiungi utente",
 	"addPolicy": "Aggiungi policy",

@@ -549,10 +549,8 @@ def import_objects(
             base_folder = Folder.objects.create(
                 name=domain_name,
                 content_type=Folder.ContentType.DOMAIN,
-                create_iam_groups=True,
             )
             link_dump_database_ids["base_folder"] = base_folder
-            Folder.create_default_ug_and_ra(base_folder)
 
             for library in required_libraries:
                 if not LoadedLibrary.objects.filter(

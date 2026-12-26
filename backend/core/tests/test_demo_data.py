@@ -281,7 +281,8 @@ def test_manifest_lists_what_the_seed_created_and_nothing_else():
     seeded = AppliedControl.objects.get(folder=ctx.domain, ref_id="AC.001")
     assert ("iam.Folder", str(ctx.domain.pk)) in contents
     assert ("core.AppliedControl", str(seeded.pk)) in contents
-    assert UserGroup.objects.filter(folder=ctx.domain).exists()
+    # No access is granted by the seed: the domain's groups come on first use.
+    assert not UserGroup.objects.filter(folder=ctx.domain).exists()
 
     theirs = AppliedControl.objects.create(name="Their control", folder=ctx.domain)
     demo.seed(domain_name=DOMAIN, modules=["core"], **quiet)

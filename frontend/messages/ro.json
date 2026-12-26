@@ -69,7 +69,6 @@
 	"iamGroups": "Grupuri IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Grupurile IAM sunt folosite pentru a atribui roluri utilizatorilor",
 	"globalFolderMustKeepIamGroupsEnabled": "Dosarul global trebuie să păstreze grupurile IAM activate.",
-	"cannotDisableIamGroupsAssignedUsers": "Nu se pot dezactiva grupurile IAM cât timp sunt atribuite utilizatorilor.",
 	"addPerimeter": "Adaugă întindere",
 	"addUser": "Adaugă utilizator",
 	"addPolicy": "Adaugă politică",

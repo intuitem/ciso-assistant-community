@@ -69,7 +69,6 @@
 	"iamGroups": "IAM-grupid",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-gruppe kasutatakse kasutajatele rollide määramiseks",
 	"globalFolderMustKeepIamGroupsEnabled": "Globaalses kaustas peab IAM-gruppide funktsioon jääma sisselülitatuks.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM-gruppe ei saa keelata, kui need on kasutajatele määratud.",
 	"addPerimeter": "Lisa perimeeter",
 	"CatalogDescription": "Kataloog on koht, kuhu imporditakse hoidlad, ohud, maatriksid ja muud eeldefineeritud objektid",
 	"securityAdvisoriesDescription": "Turvahoiatused on teavitused haavatavuste kohta",

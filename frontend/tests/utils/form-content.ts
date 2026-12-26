@@ -7,6 +7,7 @@ export enum FormFieldType {
 	SELECT = 'select',
 	SELECT_AUTOCOMPLETE = 'select-autocomplete',
 	SELECT_MULTIPLE_AUTOCOMPLETE = 'select-multi-autocomplete',
+	USER_GROUPS = 'user-groups',
 	TEXT = 'text',
 	NUMBER = 'number',
 	DURATION = 'duration'
@@ -183,6 +184,33 @@ export class FormContent {
 					) {
 						await field.locator.press('Escape');
 					}
+					break;
+				}
+				case FormFieldType.USER_GROUPS: {
+					// A group is given as "<domain> - <role>": in the field's dialog the
+					// domain is searched and picked, then the role ticked (see
+					// UserGroupSelect.svelte).
+					await field.locator.getByTestId('user-groups-open').click();
+					const dialog = field.locator.getByTestId('user-groups-dialog');
+					for (const val of values[key] as string[]) {
+						const picked = dialog.getByTestId('user-group-picked').filter({ hasText: val });
+						if ((await picked.count()) > 0) {
+							continue;
+						}
+						const cut = val.lastIndexOf(' - ');
+						const [domain, role] = [val.slice(0, cut), val.slice(cut + 3)];
+						await dialog.getByTestId('user-groups-domain-search').fill(domain);
+						const option = dialog.getByRole('option', { name: domain, exact: true });
+						await expect(option).toBeVisible({ timeout: 10_000 });
+						await option.click();
+						const toggle = dialog
+							.getByTestId('user-groups-roles')
+							.getByRole('button', { name: role, exact: true });
+						await expect(toggle).toBeVisible({ timeout: 10_000 });
+						await toggle.click();
+						await expect(picked.first()).toBeVisible({ timeout: 10_000 });
+					}
+					await dialog.getByTestId('user-groups-done').click();
 					break;
 				}
 				case FormFieldType.DATE:
