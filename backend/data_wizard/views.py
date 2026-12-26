@@ -7142,6 +7142,10 @@ class LoadFileView(APIView):
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
         name_map = {}  # Map lowercased name to actual UUID — fallback when ref_id is absent
+        written_ref_ids = set()
+        visible_entities = Entity.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity)
+        )
 
         for record in records:
             try:
@@ -7199,9 +7203,9 @@ class LoadFileView(APIView):
                 # Check for existing entity by ref_id (if provided), else by name
                 existing_entity = None
                 if ref_id:
-                    existing_entity = Entity.objects.filter(ref_id=ref_id).first()
+                    existing_entity = visible_entities.filter(ref_id=ref_id).first()
                 if not existing_entity:
-                    existing_entity = Entity.objects.filter(
+                    existing_entity = visible_entities.filter(
                         name__iexact=name,
                         folder_id=domain,
                     ).first()
@@ -7220,6 +7224,8 @@ class LoadFileView(APIView):
                         instance=existing_entity,
                         data=entity_data,
                     )
+                    if action == "updated":
+                        written_ref_ids.add(ref_id)
                     if action == "stopped":
                         break
                     continue
@@ -7233,6 +7239,7 @@ class LoadFileView(APIView):
                 entity = serializer.save()
                 if ref_id:
                     ref_id_map[ref_id] = str(entity.id)
+                    written_ref_ids.add(ref_id)
                 name_map[name.lower()] = str(entity.id)
                 results["successful"] += 1
                 logger.debug(f"Created entity: {entity.name} with ref_id: {ref_id}")
@@ -7247,7 +7254,7 @@ class LoadFileView(APIView):
                 ref_id = record.get("ref_id", "").strip()
                 parent_ref_id = record.get("parent_entity_ref_id", "").strip()
 
-                if ref_id and parent_ref_id and ref_id in ref_id_map:
+                if ref_id and parent_ref_id and ref_id in written_ref_ids:
                     if parent_ref_id in ref_id_map:
                         entity = Entity.objects.get(id=ref_id_map[ref_id])
                         entity.parent_entity_id = ref_id_map[parent_ref_id]

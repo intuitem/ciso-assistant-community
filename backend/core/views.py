@@ -9397,20 +9397,6 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
             )
         return justification, None
 
-    def update(self, request, *args, **kwargs):
-        initial_data = self.get_object()
-        updated_data = request.data
-        if (
-            updated_data.get("justification") != initial_data.justification
-            and request.user != initial_data.approver
-        ):
-            _data = {
-                "non_field_errors": "The justification can only be edited by the approver"
-            }
-            return Response(data=_data, status=status.HTTP_400_BAD_REQUEST)
-        else:
-            return super().update(request, *args, **kwargs)
-
     @action(detail=False, name="Get acceptances to review")
     def to_review(self, request):
         acceptances = self._mask_related_objects(
@@ -9455,10 +9441,16 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
                 error=e,
             )
 
+    def _get_undecided_object(self):
+        risk_acceptance = self.get_object()
+        if risk_acceptance.state in RiskAcceptance.DECIDED_STATES:
+            raise PermissionDenied({"error": "riskAcceptanceStateDoesntAllowEdit"})
+        return risk_acceptance
+
     @action(detail=True, methods=["post"], name="Submit risk acceptance")
     def submit(self, request, pk):
-        if self.get_object().approver:
-            risk_acceptance = self.get_object()
+        risk_acceptance = self._get_undecided_object()
+        if risk_acceptance.approver:
             risk_acceptance.set_state("submitted")
             self._notify_state(request, risk_acceptance, "submitted")
             return Response({"results": "state updated to submitted"})
@@ -9470,7 +9462,7 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
     # This set back risk acceptance to "Created"
     @action(detail=True, methods=["post"], name="Draft risk acceptance")
     def draft(self, request, pk):
-        self.get_object().set_state("created")
+        self._get_undecided_object().set_state("created")
         return Response({"results": "state updated back to created"})
 
     @action(detail=True, methods=["post"], name="Accept risk acceptance")
@@ -25878,22 +25870,20 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             qs = qs.filter(quick_form__in=forms_with_target(target))
         return qs
 
-    def destroy(self, request, *args, **kwargs):
+    def perform_destroy(self, instance):
         """Deletion is narrow by design. A draft may be deleted; past that, only an
         administrator may delete (e.g. test answers). Others drop the request, which
         leaves a record."""
-        response = self.get_object()
-        if not response.is_deletable(request.user):
-            return Response(
+        if not instance.is_deletable(self.request.user):
+            raise DRFValidationError(
                 {
                     "error": "closedRequestsAreAdminOnly"
-                    if response.status == QuickFormResponse.Status.CLOSED
+                    if instance.status == QuickFormResponse.Status.CLOSED
                     else "onlyDraftsCanBeDeleted",
-                    "status": response.status,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+                    "status": instance.status,
+                }
             )
-        return super().destroy(request, *args, **kwargs)
+        return super().perform_destroy(instance)
 
     @action(
         detail=True,

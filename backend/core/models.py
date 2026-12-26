@@ -13750,6 +13750,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ("rejected", "Rejected"),
         ("revoked", "Revoked"),
     ]
+    DECIDED_STATES = ("accepted", "rejected", "revoked")
 
     auto_ref_id_prefix = "RAC"
     auto_ref_id_parent = "folder"

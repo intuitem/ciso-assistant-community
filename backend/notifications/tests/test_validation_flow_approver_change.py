@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from rest_framework.exceptions import PermissionDenied
 
 from core.models import ValidationFlow
 from core.serializers import ValidationFlowWriteSerializer
@@ -88,20 +89,13 @@ def test_same_approver_sends_nothing(
     assert Notification.objects.filter(recipient=old_approver).exists()
 
 
-def test_closed_flow_reassignment_sends_nothing(
-    flow, requester, new_approver, django_capture_on_commit_callbacks
-):
+def test_closed_flow_cannot_be_reassigned(flow, requester, new_approver):
     ValidationFlow.objects.filter(pk=flow.pk).update(
         status=ValidationFlow.Status.ACCEPTED
     )
     flow.refresh_from_db()
-    with (
-        patch("core.tasks.send_validation_flow_created_notification") as send,
-        django_capture_on_commit_callbacks(execute=True),
-    ):
+    with pytest.raises(PermissionDenied):
         _patch(flow, requester, {"approver": str(new_approver.id)})
-
-    send.assert_not_called()
 
 
 def test_resubmit_with_new_approver_is_not_announced_twice(
