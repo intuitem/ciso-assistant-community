@@ -2,6 +2,7 @@
 	import { gotoOrLoad } from '#lib/utils/breadcrumbs.js';
 	import { deserialize } from '$app/forms';
 	import { onDestroy } from 'svelte';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import { getModalStore, type ModalStore } from './stores';
 	import FolderTreeSelect from '#lib/components/Forms/FolderTreeSelect.svelte';
@@ -68,7 +69,7 @@
 				modalStore.close();
 				await gotoOrLoad(result.data.redirect);
 			} else {
-				error = result.data?.error || m.assessmentLaunchFailed();
+				error = safeTranslate(result.data?.error || 'assessmentLaunchFailed');
 			}
 		} catch {
 			error = m.assessmentLaunchFailed();
