@@ -10,7 +10,11 @@ invariants specific to SolutionSubcontractor chains.
 from django.test import TestCase
 
 from iam.models import Folder
-from tprm.dora_linter import lint_subcontracting_chains
+from tprm.dora_linter import (
+    lint_main_entity,
+    lint_provider_entities,
+    lint_subcontracting_chains,
+)
 from tprm.models import (
     Contract,
     Entity,
@@ -346,3 +350,66 @@ class TestLintB0202KeyCollision(LintSubcontractingChainsBase):
         self.other.dora_data_sensitiveness = "eba_ZZ:x792"
         self.other.save()
         self.assertEqual(self._collisions(), [])
+
+
+class TestLintProviderEntitiesIntragroup(LintSubcontractingChainsBase):
+    def test_intragroup_provider_is_checked(self):
+        """Intra-group providers are rows of b_05.01, so their fields are mandatory."""
+        self.contract.is_intragroup = True
+        self.contract.save()
+        errors = self._errors(lint_provider_entities())
+        self.assertEqual(
+            {(e["object_id"], e["field"]) for e in errors},
+            {
+                (str(self.direct_provider.id), "country"),
+                (str(self.direct_provider.id), "dora_provider_person_type"),
+            },
+        )
+
+
+class TestLintMainEntityPersonType(LintSubcontractingChainsBase):
+    """c0070 is only required of the main entity when it has a b_05.01 row."""
+
+    def _severities(self):
+        return [
+            r["severity"]
+            for r in lint_main_entity(self.main_entity)
+            if r["field"] == "dora_provider_person_type"
+        ]
+
+    def _make_intragroup(self):
+        self.direct_provider.parent_entity = self.main_entity
+        self.direct_provider.save()
+        self.contract.is_intragroup = True
+        self.contract.save()
+
+    def test_not_checked_without_intragroup_provider(self):
+        self.assertEqual(self._severities(), [])
+
+    def test_missing_person_type_errors_for_parent_of_provider(self):
+        self._make_intragroup()
+        self.assertEqual(self._severities(), ["error"])
+
+    def test_person_type_set_is_ok(self):
+        self._make_intragroup()
+        self.main_entity.dora_provider_person_type = "eba_CT:x212"
+        self.main_entity.save()
+        self.assertEqual(self._severities(), ["ok"])
+
+    def test_missing_person_type_errors_for_parent_of_subcontractor(self):
+        self.subcontractor.parent_entity = self.main_entity
+        self.subcontractor.save()
+        SolutionSubcontractor.objects.create(
+            solution=self.solution, subcontractor=self.subcontractor
+        )
+        self.assertEqual(self._severities(), ["error"])
+
+    def test_not_checked_for_contracts_left_out_of_the_export(self):
+        self._make_intragroup()
+        for change in (
+            {"status": Contract.Status.DRAFT},
+            {"status": Contract.Status.ACTIVE, "dora_exclude": True},
+        ):
+            with self.subTest(**change):
+                Contract.objects.filter(pk=self.contract.pk).update(**change)
+                self.assertEqual(self._severities(), [])
