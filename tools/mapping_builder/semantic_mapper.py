@@ -586,7 +586,7 @@ def build_mapping_table(
 
     # Check for existing results to resume from
     results = []
-    processed_source_refs = set()
+    processed_source_urns = set()
     start_index = 0
 
     if resume and output_path and Path(output_path).exists():
@@ -601,10 +601,12 @@ def build_mapping_table(
         existing_df = existing_df[existing_df["model"] == model]
 
         results = existing_df.to_dict("records")
-        processed_source_refs = set(existing_df["source_ref_id"].tolist())
-        start_index = len(processed_source_refs)
+        # Track completed items by URN. A ref_id can be blank or shared by
+        # several requirements, a URN identifies exactly one.
+        processed_source_urns = set(existing_df["source_urn"].dropna().tolist())
+        start_index = len(processed_source_urns)
 
-        print(f"Loaded {len(processed_source_refs)} existing mappings")
+        print(f"Loaded {len(processed_source_urns)} existing mappings")
         print(f"Resuming from source item {start_index + 1}/{len(source_items)}")
 
     # Build mapping table
@@ -618,7 +620,7 @@ def build_mapping_table(
 
     for idx, source_item in enumerate(source_items):
         # Skip already processed items
-        if source_item.ref_id in processed_source_refs:
+        if source_item.urn in processed_source_urns:
             continue
 
         # Collect all matches for this source item
