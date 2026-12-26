@@ -1614,7 +1614,11 @@ def test_respondent_may_start_a_request_but_sees_only_their_own(app_config):
 
 @pytest.mark.django_db
 def test_a_disabled_form_starts_no_new_response(app_config):
-    """Direct creation, clone and inline portal tile; existing work goes on."""
+    """Direct creation, clone, inline portal tile and the shared start helper;
+    existing work goes on."""
+    from rest_framework.exceptions import ValidationError
+
+    from core.views import start_quick_form_response
     from global_settings.models import GlobalSettings
     from portals.models import Portal
 
@@ -1669,6 +1673,7 @@ def test_a_disabled_form_starts_no_new_response(app_config):
     clone_url = f"/api/my-requests/{draft.id}/clone/"
 
     QuickForm.objects.filter(pk=form.pk).update(enabled=False)
+    form.refresh_from_db()
     # The draft already open is handed back, not refused.
     assert launch().json()["resumed"] is True
     res = client.patch(
@@ -1676,11 +1681,15 @@ def test_a_disabled_form_starts_no_new_response(app_config):
     )
     assert res.status_code == 200, res.json()
     assert client.post(clone_url).json() == {"error": "quickFormDisabled"}
-    assert create().json() == {"quick_form": ["quickFormDisabled"]}
+    assert create().json() == {"error": "quickFormDisabled"}
+    helper = {"quick_form": form, "folder": folder}
+    assert start_quick_form_response(user, **helper) == (draft, True)
     draft.respondents.clear()
+    with pytest.raises(ValidationError):
+        start_quick_form_response(user, **helper)
     res = launch()
     assert res.status_code == 400
-    assert res.json() == {"detail": "This form is disabled."}
+    assert res.json() == {"error": "quickFormDisabled"}
     assert QuickFormResponse.objects.filter(folder=folder).count() == 1
 
     QuickForm.objects.filter(pk=form.pk).update(enabled=True)

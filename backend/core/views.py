@@ -25659,10 +25659,6 @@ class MyRequestViewSet(viewsets.ViewSet):
         source = self._own_response(request, pk)
         if source is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        if not source.quick_form.enabled:
-            return Response(
-                {"error": "quickFormDisabled"}, status=status.HTTP_400_BAD_REQUEST
-            )
 
         with transaction.atomic():
             clone = QuickFormResponse.objects.create(
