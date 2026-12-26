@@ -195,7 +195,7 @@ These reads say that proof exists. Whether it is relevant and sufficient, and th
 
 ### 5. Associating a document
 
-An association can be made from either end. In both cases the user needs the right to edit the object they are editing and read access to the object they link. Removing an association needs only the right to edit the object being edited, except for respondents (rule 6).
+An association can be made from either end. In both cases the user needs the right to edit the object they are editing and read access to the object they link. Removing an association needs only the right to edit the object being edited. Adding and removing are both refused for respondents (rule 6), for a role whose evidence field the audit makes read-only or hidden (rule 7), and while the audit is locked (rule 8).
 
 | Made from | Right to edit | Read access to |
 |---|---|---|
