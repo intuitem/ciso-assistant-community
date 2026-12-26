@@ -4,6 +4,7 @@
 	import { deserialize } from '$app/forms';
 	import { openPortalExternal } from '#lib/utils/external-links.js';
 	import { launchPermission } from '#lib/utils/portalTileAccess.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
 	import PortalGrid from '#lib/components/PortalGrid/PortalGrid.svelte';
 	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
@@ -86,7 +87,7 @@
 				}
 				await gotoOrLoad(result.data.redirect);
 			} else {
-				launchError = result.data?.error || m.assessmentLaunchFailed();
+				launchError = safeTranslate(result.data?.error || 'assessmentLaunchFailed');
 			}
 		} catch {
 			launchError = m.assessmentLaunchFailed();
