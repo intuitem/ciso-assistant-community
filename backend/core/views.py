@@ -24746,7 +24746,10 @@ class QuickFormViewSet(BaseModelViewSet):
     filterset_fields = ["folder", "library"]
     search_fields = ["name", "description", "ref_id"]
 
-    permission_overrides = {"always_review": "change_quickform"}
+    permission_overrides = {
+        "always_review": "change_quickform",
+        "enabled": "change_quickform",
+    }
 
     def get_queryset(self):
         return super().get_queryset().select_related("folder", "library")
@@ -24797,6 +24800,20 @@ class QuickFormViewSet(BaseModelViewSet):
         )
         return target, subject, may_start
 
+    @action(detail=True, methods=["post"], url_path="enabled")
+    def enabled(self, request, pk=None):
+        """The instance switch that hides a library form from assess menus."""
+        quick_form = self.get_object()
+        value = request.data.get("enabled")
+        if not isinstance(value, bool):
+            return Response(
+                {"error": "enabledMustBeBoolean"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        quick_form.enabled = value
+        quick_form.save(update_fields=["enabled", "updated_at"])
+        return Response({"enabled": value})
+
     @action(detail=False, url_path="assess-options", name="Forms that assess an object")
     def assess_options(self, request):
         """What the caller can start to assess an object through `target`:
@@ -24812,7 +24829,7 @@ class QuickFormViewSet(BaseModelViewSet):
         target, _, may_start = found
         options, seen = [], set()
         if may_start:
-            for quick_form in self.get_queryset().order_by("name"):
+            for quick_form in self.get_queryset().filter(enabled=True).order_by("name"):
                 if target.key in targets_of(quick_form):
                     seen.add(quick_form.id)
                     options.append(
@@ -24846,7 +24863,7 @@ class QuickFormViewSet(BaseModelViewSet):
         # form's folder (library content, in Global), which analysts — the
         # people assessing — do not hold. Reading the form is enough; the right
         # that matters is filing a response in the subject's domain (may_start).
-        quick_form = self.get_queryset().filter(pk=pk).first()
+        quick_form = self.get_queryset().filter(pk=pk, enabled=True).first()
         if quick_form is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
         subject_id = request.data.get("subject")
@@ -25248,7 +25265,7 @@ def entitled_quick_form_publications(user):
     any role on the domain their response lands in.
     """
     return (
-        QuickFormPublication.objects.filter(enabled=True)
+        QuickFormPublication.objects.filter(enabled=True, quick_form__enabled=True)
         .filter(
             Q(audience_groups__in=user.user_groups.all())
             | Q(audience_groups__in=Team.inherited_user_groups(user))

@@ -73,7 +73,7 @@ from privacy.models import (
     RightRequest,
 )
 from resilience.models import AssetAssessment, BusinessImpactAnalysis
-from tprm.models import Entity, EntityAssessment, EntityScore
+from tprm.models import Entity, EntityAssessment, EntityScore, Solution
 
 from .context import RESERVED_VARIABLE_KEYS, VARIABLE_KEY_RE, temporal_seeds
 from core.expressions import ExpressionError, compile_expression, evaluate
@@ -1594,6 +1594,10 @@ class UpdateEntry:
     m2m_fields: dict[str, tuple[type[Model], str]] = dataclass_field(
         default_factory=dict
     )
+    #: Relations that, as in the API, only link what the run identity may view.
+    #: shortcut: the older relations check scope alone; extend once existing
+    #: workflows are known to hold the view rights.
+    viewable_m2m: frozenset[str] = frozenset()
     #: Rows this model is writable on at all, when only some of them are (a
     #: published document revision is a record, its open draft is work).
     base_filter: Q | None = None
@@ -1604,6 +1608,8 @@ class UpdateEntry:
     #: field names, their pre-save values, instance) after save() so a run
     #: leaves the same trail.
     after_save: Callable | None = None
+    #: Same, for relations: called (obj, written relation names) once they are set.
+    after_relations: Callable | None = None
 
 
 _ACTOR = (Actor, "actors")
@@ -1612,6 +1618,8 @@ _CONTROLS = (AppliedControl, "applied-controls")
 _EVIDENCES = (Evidence, "evidences")
 _ASSETS = (Asset, "assets")
 _EXCEPTIONS = (SecurityException, "security-exceptions")
+_RELATIONSHIPS = (Terminology, "terminologies")
+_SOLUTIONS = (Solution, "solutions")
 
 # Lifecycle only; the verdict lives in the results, which are not writable.
 _ASSESSMENT_STATUSES = frozenset(
@@ -1670,6 +1678,13 @@ def _sync_entity_assessment_audit(entity_assessment, updated, before, instance):
     # Rendered values may still be strings in memory; sync compares dates.
     entity_assessment.refresh_from_db(fields=["due_date", "eta"])
     sync_audit_schedule(entity_assessment, audit)
+
+
+def _sync_entity_assessment_reviewers(entity_assessment, relations):
+    """Also from EntityAssessmentWriteSerializer: both share their reviewers."""
+    audit = entity_assessment.compliance_assessment
+    if "reviewers" in relations and audit is not None:
+        audit.reviewers.set(entity_assessment.reviewers.all())
 
 
 UPDATABLE_MODELS: dict[str, UpdateEntry] = {
@@ -1757,7 +1772,11 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
     "entity": UpdateEntry(
         model=Entity,
         fields=["description", "ref_id", "mission", "reference_link"],
-        m2m_fields={"filtering_labels": _LABELS},
+        m2m_fields={
+            "relationship": _RELATIONSHIPS,
+            "filtering_labels": _LABELS,
+        },
+        viewable_m2m=frozenset({"relationship"}),
     ),
     "findings_assessment": UpdateEntry(
         model=FindingsAssessment,
@@ -1800,7 +1819,10 @@ UPDATABLE_MODELS: dict[str, UpdateEntry] = {
         # No `conclusion`: that is the reviewer's verdict on the third party.
         fields=["status", "eta", "due_date", "description", "observation"],
         allowed_values={"status": _ASSESSMENT_STATUSES},
+        m2m_fields={"reviewers": _ACTOR, "solutions": _SOLUTIONS},
+        viewable_m2m=frozenset({"reviewers", "solutions"}),
         after_save=_sync_entity_assessment_audit,
+        after_relations=_sync_entity_assessment_reviewers,
     ),
     "task_node": UpdateEntry(
         model=TaskNode,
@@ -1925,6 +1947,8 @@ def _as_id_list(value):
 class UpdateObjectAction(BaseAction):
     action_type = "update_object"
 
+    # The engine keeps what a refused action wrote: undo the whole update here.
+    @transaction.atomic
     def execute(self, config, instance):
         entry = UPDATABLE_MODELS.get(config.get("model"))
         if entry is None:
@@ -1982,6 +2006,8 @@ class UpdateObjectAction(BaseAction):
             relations[field_name] = self._apply_m2m(
                 entry, obj, field_name, spec or {}, context, instance
             )
+        if relations and entry.after_relations is not None:
+            entry.after_relations(obj, relations.keys())
         return {
             "object_id": str(obj.id),
             "str": str(obj),
@@ -1990,6 +2016,9 @@ class UpdateObjectAction(BaseAction):
         }
 
     def _apply_m2m(self, entry, obj, field_name, spec, context, instance):
+        from . import authz
+        from .engine import run_identity
+
         relation = entry.m2m_fields.get(field_name)
         if relation is None:
             raise FatalActionError(
@@ -2005,8 +2034,21 @@ class UpdateObjectAction(BaseAction):
         if not ids:
             # `set` would clear the relation, add/remove would no-op.
             raise FatalActionError(f"update_object: '{field_name}' has no values")
+        manager = getattr(obj, field_name)
         try:
-            rows = list(target_model.objects.filter(id__in=ids))
+            targets = target_model.objects.filter(id__in=ids)
+            if operation != "remove":
+                # What the field itself accepts; a value since hidden can still go.
+                targets = targets.complex_filter(
+                    entry.model._meta.get_field(field_name).get_limit_choices_to()
+                )
+                if field_name in entry.viewable_m2m:
+                    identity = run_identity(instance)
+                    targets = targets.filter(
+                        Q(id__in=authz.viewable_ids(identity, target_model))
+                        | Q(id__in=manager.values("id"))
+                    )
+            rows = list(targets)
         except ValueError, ValidationError:
             raise FatalActionError(f"update_object: '{field_name}' has invalid ids")
         if len(rows) != len(set(ids)):
@@ -2017,12 +2059,11 @@ class UpdateObjectAction(BaseAction):
         # labels live in root.
         allowed_folders = accessible_folder_ids(instance.folder)
         for row in rows:
-            folder_id = getattr(row, "folder_id", None)
+            folder_id = _relation_folder_id(row)
             if folder_id is not None and folder_id not in allowed_folders:
                 raise ActionError(
                     f"update_object: {field_name} is outside this workflow's scope"
                 )
-        manager = getattr(obj, field_name)
         if operation == "add":
             manager.add(*rows)
         elif operation == "remove":
@@ -2033,8 +2074,8 @@ class UpdateObjectAction(BaseAction):
             displaced = [
                 row
                 for row in manager.exclude(id__in=[row.id for row in rows])
-                if getattr(row, "folder_id", None) is not None
-                and row.folder_id not in allowed_folders
+                if (folder_id := _relation_folder_id(row)) is not None
+                and folder_id not in allowed_folders
             ]
             if displaced:
                 raise ActionError(
@@ -2043,6 +2084,13 @@ class UpdateObjectAction(BaseAction):
                 )
             manager.set(rows)
         return {"op": operation, "count": len(rows)}
+
+
+def _relation_folder_id(row):
+    """Where a linked row lives; a solution, without a folder, with its provider."""
+    if isinstance(row, Solution):
+        return row.provider_entity.folder_id
+    return getattr(row, "folder_id", None)
 
 
 def _resolve_reference(model, value, instance, label, constraints=None):

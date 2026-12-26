@@ -129,6 +129,8 @@ from .tools.update_tools import (
     update_security_advisory,
     delete_security_advisory,
     enrich_security_advisory,
+    update_findings_assessment,
+    delete_findings_assessment,
     update_finding,
     update_incident,
     update_timeline_entry,
@@ -323,6 +325,7 @@ UPDATE_TOOLS = [
     update_vulnerability,
     update_security_advisory,
     enrich_security_advisory,
+    update_findings_assessment,
     update_finding,
     update_evidence,
     review_evidence,
@@ -361,7 +364,12 @@ UPDATE_TOOLS = [
     update_kill_chain_step,
 ]
 
-DELETE_TOOLS = [delete_task_template, delete_vulnerability, delete_security_advisory]
+DELETE_TOOLS = [
+    delete_task_template,
+    delete_vulnerability,
+    delete_security_advisory,
+    delete_findings_assessment,
+]
 
 WRITE_TOOLS = CREATE_TOOLS + UPDATE_TOOLS + DELETE_TOOLS
 
