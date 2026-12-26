@@ -4721,7 +4721,11 @@ def redact_requirement_assessment(data, instance, context):
     """Strip the fields the reader may not read, through the visibility cascade
     (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT), so default-hidden keys
     like `score` go even when the CA's field_visibility map is empty."""
-    from core.utils import is_applicability_readable, is_field_visible_to
+    from core.utils import (
+        is_applicability_readable,
+        is_field_visible_to,
+        without_source_fields,
+    )
 
     ca = getattr(instance, "compliance_assessment", None)
     if ca is None:
@@ -4735,6 +4739,18 @@ def redact_requirement_assessment(data, instance, context):
         data.pop("anchored_score", None)
     if isinstance(data.get("requirement"), dict):
         redact_requirements([data["requirement"]], ca, role)
+    is_respondent = role == "respondent"
+    if is_respondent and not is_field_visible_to(ca, "result", role):
+        data.pop("mapping_inference", None)
+    if "mapping_inference" in data:
+        hidden = []
+        if not is_field_visible_to(ca, "annotation", role):
+            hidden.append("annotation")
+        if is_respondent and not is_field_visible_to(ca, "score", role):
+            hidden += ["score", "is_scored"]
+        data["mapping_inference"] = without_source_fields(
+            data["mapping_inference"], *hidden
+        )
     return data
 
 

@@ -13117,7 +13117,14 @@ class QuickFormResponse(
 
     def seed_answers(self) -> None:
         """One empty Answer per question still in the form, like audits do at
-        creation, so progress counting and the renderer see every question."""
+        creation, so progress counting and the renderer see every question.
+
+        Every way of starting a response ends here, inside its transaction, and a
+        domain import does not: the one place that refuses a disabled form."""
+        from rest_framework.exceptions import ValidationError as APIValidationError
+
+        if not self.quick_form.enabled:
+            raise APIValidationError({"error": "quickFormDisabled"})
         existing = set(self.answers.values_list("question_id", flat=True))
         answers = [
             Answer(response=self, question=question, folder_id=self.folder_id)
