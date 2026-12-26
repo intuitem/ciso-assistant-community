@@ -480,7 +480,10 @@ class TestIamActions:
         assert not plain.roleassignment_set.exists()
         assert not user.user_groups.exists()
 
-    def test_membership_does_not_join_a_generated_group_that_gives_another_role(self):
+    @pytest.mark.parametrize("operation", ["add", "remove"])
+    def test_membership_leaves_a_generated_group_that_gives_another_role(
+        self, operation
+    ):
         from iam.models import Role, RoleAssignment
 
         domain = Folder.objects.create(
@@ -493,23 +496,57 @@ class TestIamActions:
         RoleAssignment.objects.create(
             user_group=taken, role=other, folder=Folder.get_root_folder()
         )
-        user = User.objects.create_user(email="assignee@example.com")
+        member = User.objects.create_user(email="member@example.com")
+        member.user_groups.add(taken)
+        User.objects.create_user(email="assignee@example.com")
         _, version = make_workflow(folder=domain)
         linear_graph(
             version,
             {
                 "type": "manage_group_membership",
-                "user": "assignee@example.com",
+                "user": "member@example.com"
+                if operation == "remove"
+                else "assignee@example.com",
                 "folder": str(domain.id),
                 "builtin_group": "BI-UG-ADE",
-                "operation": "add",
+                "operation": operation,
             },
         )
         assert start_instance(version).status == WorkflowInstance.Status.FAILED
         assert list(taken.roleassignment_set.values_list("role", flat=True)) == [
             other.id
         ]
-        assert not user.user_groups.exists()
+        assert list(taken.user_set.all()) == [member]
+
+    def test_membership_leaves_the_assignment_of_an_existing_group_as_it_is(self):
+        """Joining a group changes who is in it, not what it gives."""
+        parent = Folder.objects.create(
+            name="Scope",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        group = Folder.get_or_create_iam_group(
+            parent, Role.objects.get(name="BI-RL-ADE")
+        )
+        assignment = group.roleassignment_set.get()
+        assignment.is_recursive = False
+        assignment.save(update_fields=["is_recursive"])
+        user = User.objects.create_user(email="assignee@example.com")
+        _, version = make_workflow(folder=parent)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "assignee@example.com",
+                "folder": str(parent.id),
+                "builtin_group": "BI-UG-ADE",
+                "operation": "add",
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.COMPLETED
+        assert list(user.user_groups.all()) == [group]
+        assignment.refresh_from_db()
+        assert not assignment.is_recursive
 
     def test_membership_cannot_target_ancestor_group(self):
         """A workflow scoped to a child domain must not add a user to a group

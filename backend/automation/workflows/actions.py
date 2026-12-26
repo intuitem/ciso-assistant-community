@@ -3258,17 +3258,25 @@ class ManageGroupMembershipAction(BaseAction):
                 and (role := Folder.iam_group_role(codename)) is not None
             ):
                 operation = config.get("operation", "add")
-                if operation == "add":
-                    # Adding someone is a first use. A group found under the
-                    # name is checked as well: it may give another role.
+                taken = ActionError(
+                    "manage_group_membership: another group of the "
+                    f"domain is named '{codename}'"
+                )
+                if group is not None:
+                    # The name may be held by the group of another role. Only
+                    # read here: its assignment is left as it was set.
+                    roles = set(
+                        group.roleassignment_set.values_list("role_id", flat=True)
+                    )
+                    if roles and role.pk not in roles:
+                        raise taken
+                elif operation == "add":
+                    # Adding someone is a first use.
                     try:
                         group = Folder.get_or_create_iam_group(folder, role)
                     except Folder.IamGroupNameTaken:
-                        raise ActionError(
-                            "manage_group_membership: another group of the "
-                            f"domain is named '{codename}'"
-                        )
-                elif operation == "remove" and group is None:
+                        raise taken
+                elif operation == "remove":
                     # Not created yet, or cleaned since: nobody is in it.
                     return {
                         "user_id": str(user.id),
