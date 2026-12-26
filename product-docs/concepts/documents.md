@@ -2,7 +2,7 @@
 
 **Document management** lets you author, version, and publish documents — policies, procedures, charters, records, meeting minutes — directly inside CISO Assistant, so the text of your governance programme lives where the rest of your GRC data lives, with revision history and an approval workflow attached.
 
-Documents can be **authored in-platform** (a Markdown editor with a draft → published lifecycle), **uploaded** (an existing PDF or file carried through the same lifecycle), or **linked** (a pointer to a document that lives in another system). Whatever the source, a document can be classified, linked to the objects it governs, and referenced by other documents.
+Documents can be **authored in-platform** (a Markdown editor with a draft → published lifecycle), **uploaded** (an existing PDF or file carried through the same lifecycle), or **linked** (a pointer to a document that lives in another system). Whatever the source, a document can be classified, used as evidence, linked to the objects it governs, and referenced by other documents.
 
 {% hint style="info" %}
 Document management is controlled by the `document_management` [feature flag](../configuration/settings/feature-flags.md) (on by default). The **Documents** reading catalogue, the document list, and templates all live behind it.
@@ -18,10 +18,12 @@ graph TD
   T[Document template] -. seeds .-> MD
   DC -. classified by .-> CL[Classification level]
   DC -. references .-> DC
-  DC -. linked to .-> O[Policy / Control / Task / Processing]
+  DC -- has its own --> EV[Evidence]
+  EV -. attached to .-> PC[Policy / Applied control / Requirement]
+  DC -. linked to .-> O[Task / Processing / Asset]
 ```
 
-A **document container** is the language-independent identity of a document: it holds the document's type, its domain, its classification, and its links. Under it sit one **managed document** per language, and each managed document is a chain of **document revisions** — one per saved increment. A new document can be **seeded** from a template, **classified** with a level, **reference** other containers, and be **linked to** the objects it governs. Solid edges are always present; dashed edges are optional.
+A **document container** is the language-independent identity of a document: it holds the document's type, its domain, its classification, and its links. Under it sit one **managed document** per language, and each managed document is a chain of **document revisions** — one per saved increment. A new document can be **seeded** from a template, **classified** with a level, **reference** other containers, and be **linked to** the objects it governs. Every document also has its own **evidence**, which is what gets attached to a policy, an applied control or a requirement. Solid edges are always present; dashed edges are optional.
 
 | In the UI | Internally |
 | --- | --- |
@@ -78,11 +80,19 @@ When you link one document to another from inside the editor (**Link to document
 
 These are computed from the content — there is no separate list to maintain, and they stay accurate as the text changes.
 
-## Links to governed objects
+## Documents as evidence
 
-A document can be linked to one or more **Policies**, **Applied controls**, **Task definitions**, or **Processings**. The link is associative — it never changes the document's domain or publication state — and it is bi-directional: the linked object shows a **Documents** panel listing the documents attached to it.
+A published document is evidence, with no copy to upload. Each document has its own [evidence](evidence.md#evidence-of-a-document), created with it and filled by each publication. The **Evidence** button in the document's header opens it, and its page lists everything the document supports.
 
-This is how a policy or a control points at the document that describes it without duplicating the text. See [Policies → Authoring options](policies.md#authoring-options).
+- **On an applied control or a policy.** Attach the document's evidence from the **Evidences** tab with **Select existing**; on an applied control, the **Documents** tab does the same with the document itself. The two tabs show the same attachment. Once published, the document counts as evidence of the control, and of the requirements the control answers.
+- **On a requirement, a finding or any other object that takes evidence.** Pick the document's evidence with **Select existing**. It is listed with the type **Document**.
+- **A draft can be attached ahead of time.** It counts from its first publication.
+
+This is how a policy or a control points at the document that describes it without duplicating the text. A policy's own text is attached to the policy the same way. See [Policies → Authoring options](policies.md#authoring-options).
+
+## Links to tasks, processings and assets
+
+A document can also be linked to **Task definitions**, **Processings** and **Assets**, as an instruction or a reference. This link is associative — it never changes the document's domain or publication state, and it does not make the document count as evidence — and it is bi-directional: the linked object shows a **Documents** panel listing the documents attached to it.
 
 ## Classification
 
@@ -100,5 +110,6 @@ The **Documents** page is a read-oriented catalogue: published documents shown a
 
 - [Authoring documents](../guides/documents/authoring-documents.md)
 - [Document templates](../guides/documents/document-templates.md)
+- [Evidence](evidence.md)
 - [Policies](policies.md)
 - [Feature flags](../configuration/settings/feature-flags.md)

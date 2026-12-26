@@ -179,6 +179,12 @@ export const shots: Shot[] = [
 		usedBy: ['concepts/applied-controls.md']
 	},
 	{
+		// The Type column is the point: documents' evidence beside collected ones.
+		slug: 'evidences-list',
+		url: '/evidences',
+		usedBy: ['concepts/evidence.md']
+	},
+	{
 		slug: 'audits-list',
 		url: '/compliance-assessments',
 		usedBy: ['concepts/audits.md', 'guides/first-audit.md']

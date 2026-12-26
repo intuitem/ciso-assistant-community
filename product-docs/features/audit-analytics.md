@@ -40,7 +40,7 @@ Eight analytical surfaces stream into the page — each loads independently, so 
 | **Comparable Audits** | List | Other audits the platform considers comparable (same framework, similar scope) for benchmarking |
 | **Implementation Groups Breakdown** | Bar chart | Progress per implementation group defined by the framework |
 | **Mapping Projection** | Card list | Which other frameworks this audit can be projected onto via loaded mappings |
-| **Evidence Coverage** | Donut + breakdown | Fraction of requirements with evidence, split by direct / indirect / both; status mix of attached evidences |
+| **Evidence Coverage** | Donut + breakdown | Fraction of requirements with evidence, split by direct / indirect / both; status mix of attached evidences. An evidence counts once it holds a file, a link or a published document |
 | **Threats Overview** | Graph + table | Threats addressed by this audit's applied controls; unique threat count |
 | **Exceptions Overview** | Stats + table | Security exceptions currently in effect against this audit's requirements |
 

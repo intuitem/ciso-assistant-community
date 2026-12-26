@@ -5,7 +5,9 @@ document, one ``ManagedDocument`` per locale, and a revision chain walked
 through the editorial workflow (draft, in review, change requested, validated,
 published, deprecated). Publication is written directly rather than through
 ``DocumentRevision.publish()``, which stamps ``now()``; the PDF snapshot the
-publish view renders is never produced at seed time.
+publish view renders is never produced at seed time. What a publication leaves
+on the document's evidence is filed all the same, so a published document
+counts as evidence in the demo as it does in use.
 
 Revision authors and reviewers stay empty: the demo never creates users.
 """
@@ -1538,6 +1540,8 @@ class DocumentsBuilder(DemoBuilder):
                 reviewer_comments=comments or None,
                 published_at=at(ctx, offset) if published else None,
             )
+            if published:
+                revision._file_evidence_revision()
             # The serializer points a new document at v1; publishing moves it.
             if number == 1 or status == PUBLISHED:
                 current = revision
@@ -1569,5 +1573,6 @@ class DocumentsBuilder(DemoBuilder):
             change_summary="Linked to the intranet standard.",
             published_at=at(ctx, offset),
         )
+        revision._file_evidence_revision()
         document.current_revision = revision
         document.save()

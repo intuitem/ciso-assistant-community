@@ -23,6 +23,8 @@ Policies can come from either side of the divide:
 
 Both paths are first-class — you can mix them across an organisation, or even across policies in the same domain. The applied-control machinery (assignee, status, linked requirements, evidence) is the same either way.
 
+Either way, the policy's document is attached to the policy through [its evidence](evidence.md#evidence-of-a-document): once published, it counts as the policy's evidence, and as evidence of the requirements the policy answers, with nothing to upload. The **Policy document** block shows the first document of type **Policy** attached to the policy. Every document attached to the policy, its text included, appears in its **Evidences** and **Documents** tabs.
+
 ## Versioning, history, and diff
 
 For policies authored in CISO Assistant, every change produces a new **revision** of the managed document rather than overwriting the previous text. Each revision carries:

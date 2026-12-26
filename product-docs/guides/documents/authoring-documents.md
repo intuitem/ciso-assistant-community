@@ -53,7 +53,7 @@ When the document has **Reviewers** set, only they can approve or request change
 
 {% step %}
 ### Publish
-**Publish** makes the validated revision the live version and renders a PDF snapshot. Previous published revisions are deprecated automatically.
+**Publish** makes the validated revision the live version and renders a PDF snapshot. Previous published revisions are deprecated automatically. From then on the document counts as evidence wherever it is attached — see [Documents as evidence](../../concepts/documents.md#documents-as-evidence).
 {% endstep %}
 {% endstepper %}
 
