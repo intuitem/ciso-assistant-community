@@ -2595,7 +2595,13 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         ]:
             if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
                 continue
-            if is_hidden_model(type(obj)) or not is_visible(obj):
+            # A blocker outlives the delete, so even for a domain the caller
+            # must be allowed to read it.
+            if (
+                is_hidden_model(type(obj))
+                or not is_visible(obj)
+                or not viewable.allows(obj)
+            ):
                 hidden_blockers += 1
                 continue
             add_grouped(blocked_bucket, obj)

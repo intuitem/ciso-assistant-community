@@ -721,6 +721,27 @@ class TestDomainDeletionAndAudiences:
         assert "restricted" not in response.json()["detail"]
         assert Folder.objects.filter(pk=domain.pk).exists()
 
+    def test_a_blocker_in_a_visible_domain_still_needs_its_view_right(self, app_config):
+        """Seeing the domain a blocker is in does not give the right to read it."""
+        domain, sibling = _domain("leaf"), _domain("sibling")
+        portal = Portal.objects.create(name="restricted", folder=sibling)
+        portal.audience_groups.add(_group(domain, "BI-RL-AUD"))
+        user = _member(domain, "BI-RL-DMA", "manager@tests.com")
+        role = Role.objects.create(name="sees the domain only")
+        role.permissions.add(Permission.objects.get(codename="view_folder"))
+        assignment = RoleAssignment.objects.create(
+            user=user, role=role, folder=Folder.get_root_folder()
+        )
+        assignment.perimeter_folders.add(sibling)
+        manager = _client(user)
+
+        folders = manager.get(reverse("folders-list") + "?limit=100").json()
+        assert "sibling" in [row["name"] for row in folders["results"]]
+        preview = manager.get(reverse("folders-cascade-info", args=[domain.id])).json()
+        assert preview["blocked"]["count"] == 1
+        assert preview["blocked"]["hidden_count"] == 1
+        assert preview["blocked"]["related_objects"] == []
+
     def test_a_batch_delete_is_refused_as_well(self, authenticated_client):
         domain = _domain("leaf")
         portal = Portal.objects.create(
