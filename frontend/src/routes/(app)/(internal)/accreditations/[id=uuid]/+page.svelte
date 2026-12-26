@@ -68,7 +68,7 @@
 			icon: 'fa-solid fa-magnifying-glass'
 		},
 		{
-			key: 'documents',
+			key: 'evidences',
 			label: m.evidences(),
 			urlPattern: '/evidences/',
 			icon: 'fa-solid fa-file-lines'
@@ -92,7 +92,7 @@
 			icon: 'fa-solid fa-fire-extinguisher'
 		},
 		{
-			key: 'document_containers',
+			key: 'documents',
 			label: m.documentContainers(),
 			urlPattern: '/document-containers/',
 			icon: 'fa-solid fa-file-lines'

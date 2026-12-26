@@ -67,7 +67,7 @@ class TestGenericCollectionItems:
             {
                 "applied_controls": [str(control.id)],
                 "policies": [str(policy.id)],
-                "documents": [str(evidence.id)],
+                "evidences": [str(evidence.id)],
             },
             format="json",
         )
@@ -76,7 +76,7 @@ class TestGenericCollectionItems:
         data = setup["admin"].get(f"{URL}{collection.id}/").json()
         assert ids(data["applied_controls"]) == {str(control.id)}
         assert ids(data["policies"]) == {str(policy.id)}
-        assert ids(data["documents"]) == {str(evidence.id)}
+        assert ids(data["evidences"]) == {str(evidence.id)}
 
         res = setup["admin"].patch(
             f"{URL}{collection.id}/", {"applied_controls": []}, format="json"
@@ -89,7 +89,7 @@ class TestGenericCollectionItems:
         domain, collection = setup["domain"], setup["collection"]
         inside = Evidence.objects.create(name="Inside", folder=domain)
         Evidence.objects.create(name="Outside", folder=domain)
-        collection.set_items("documents", [inside])
+        collection.set_items("evidences", [inside])
 
         res = setup["admin"].get(f"/api/evidences/?genericcollection={collection.id}")
         assert res.status_code == 200
@@ -99,10 +99,10 @@ class TestGenericCollectionItems:
         collection = setup["collection"]
         own = Evidence.objects.create(name="Own", folder=setup["domain"])
         hidden = Evidence.objects.create(name="Hidden", folder=setup["other_domain"])
-        collection.set_items("documents", [own, hidden])
+        collection.set_items("evidences", [own, hidden])
 
         data = setup["analyst"].get(f"{URL}{collection.id}/object/").json()
-        assert data["documents"] == [str(own.id)]
+        assert data["evidences"] == [str(own.id)]
 
     def test_applied_controls_tab_and_picker_leave_policies_out(self, setup):
         domain, collection = setup["domain"], setup["collection"]
@@ -136,7 +136,7 @@ class TestGenericCollectionItems:
 
     def test_adding_an_item_is_audited(self, setup):
         evidence = Evidence.objects.create(name="Report", folder=setup["domain"])
-        setup["collection"].set_items("documents", [evidence])
+        setup["collection"].set_items("evidences", [evidence])
         assert LogEntry.objects.filter(
             content_type=ContentType.objects.get_for_model(CollectionItem),
             action=LogEntry.Action.CREATE,
@@ -145,7 +145,7 @@ class TestGenericCollectionItems:
 
     def test_deleting_an_object_drops_its_items(self, setup):
         evidence = Evidence.objects.create(name="Gone", folder=setup["domain"])
-        setup["collection"].set_items("documents", [evidence])
+        setup["collection"].set_items("evidences", [evidence])
         Evidence.objects.filter(pk=evidence.pk).delete()
         assert not CollectionItem.objects.filter(object_id=evidence.pk).exists()
 
@@ -153,22 +153,22 @@ class TestGenericCollectionItems:
         collection = setup["collection"]
         hidden = Evidence.objects.create(name="Hidden", folder=setup["other_domain"])
         own = Evidence.objects.create(name="Own", folder=setup["domain"])
-        collection.set_items("documents", [hidden])
+        collection.set_items("evidences", [hidden])
 
         data = setup["analyst"].get(f"{URL}{collection.id}/").json()
-        assert data["documents"] == []
+        assert data["evidences"] == []
 
         res = setup["analyst"].patch(
-            f"{URL}{collection.id}/", {"documents": [str(own.id)]}, format="json"
+            f"{URL}{collection.id}/", {"evidences": [str(own.id)]}, format="json"
         )
         assert res.status_code == 200, res.json()
-        assert set(collection.get_items("documents")) == {hidden, own}
+        assert set(collection.get_items("evidences")) == {hidden, own}
 
     def test_linking_a_hidden_item_is_refused(self, setup):
         hidden = Evidence.objects.create(name="Hidden", folder=setup["other_domain"])
         res = setup["analyst"].patch(
             f"{URL}{setup['collection'].id}/",
-            {"documents": [str(hidden.id)]},
+            {"evidences": [str(hidden.id)]},
             format="json",
         )
         assert res.status_code == 403
@@ -183,7 +183,7 @@ class TestGenericCollectionItems:
         serializer.is_valid(raise_exception=True)
         document = serializer.save()
         document.revisions.first().publish()
-        collection.set_items("document_containers", [document.container])
+        collection.set_items("documents", [document.container])
 
         reader = User.objects.create_user("collections-reader@tests.com")
         role = Role.objects.create(name="published-reader", folder=domain)
@@ -203,7 +203,7 @@ class TestGenericCollectionItems:
         client.force_authenticate(reader)
 
         data = client.get(f"{URL}{collection.id}/").json()
-        assert ids(data["document_containers"]) == {str(document.container.id)}
+        assert ids(data["documents"]) == {str(document.container.id)}
 
 
 @pytest.mark.django_db
@@ -230,7 +230,7 @@ class TestCollectionMembershipFromTheObject:
 
     def test_hidden_memberships_survive_an_edit(self, setup):
         evidence = Evidence.objects.create(name="Report", folder=setup["domain"])
-        setup["other_collection"].set_items("documents", [evidence])
+        setup["other_collection"].set_items("evidences", [evidence])
         res = setup["analyst"].patch(
             f"/api/evidences/{evidence.id}/",
             {"genericcollection": [str(setup["collection"].id)]},
@@ -244,7 +244,7 @@ class TestCollectionMembershipFromTheObject:
 
     def test_hidden_collections_do_not_filter_object_lists(self, setup):
         evidence = Evidence.objects.create(name="Report", folder=setup["domain"])
-        setup["other_collection"].set_items("documents", [evidence])
+        setup["other_collection"].set_items("evidences", [evidence])
         res = setup["analyst"].get(
             f"/api/evidences/?genericcollection={setup['other_collection'].id}"
         )

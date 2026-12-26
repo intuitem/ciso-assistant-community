@@ -4001,7 +4001,7 @@ export const URL_MODEL_MAP: ModelMap = {
 				field: 'genericcollection',
 				urlModel: 'evidences',
 				addExisting: {
-					parentField: 'documents'
+					parentField: 'evidences'
 				}
 			},
 			{
@@ -4025,7 +4025,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{
 				field: 'genericcollection',
 				urlModel: 'document-containers',
-				addExisting: { parentField: 'document_containers' }
+				addExisting: { parentField: 'documents' }
 			},
 			{
 				field: 'genericcollection',
