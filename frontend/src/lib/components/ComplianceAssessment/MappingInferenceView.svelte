@@ -25,6 +25,7 @@
 		coverage: 'full' | 'partial' | 'not_related';
 		source_framework?: SourceFramework;
 		used_mapping_set?: UsedMappingSet;
+		annotation?: string | null;
 	}
 
 	type SourceRequirementAssessmentSingular = {
@@ -94,6 +95,7 @@
 	</button>
 	<ol class="ml-0 {!expandedInferences ? 'hidden' : ''}">
 		{#each sourceRequirementList as source_requirement_assessment, index}
+			{@const annotation = source_requirement_assessment.annotation || mappingInference.annotation}
 			<li class="p-2 border-2 border-b-primary-500">
 				<div class="mb-1">
 					{#if source_requirement_assessment.id}
@@ -147,9 +149,9 @@
 						{safeTranslate(mappingInference.result)}
 					</span>
 
-					{#if mappingInference.annotation}
+					{#if annotation}
 						<span class="font-medium">{m.annotationColon()}</span>
-						<span>{mappingInference.annotation}</span>
+						<span>{annotation}</span>
 					{/if}
 				</div>
 			</li>

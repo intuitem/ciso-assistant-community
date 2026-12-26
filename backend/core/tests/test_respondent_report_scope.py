@@ -756,6 +756,37 @@ def test_hidden_annotation_is_not_served_to_respondents(setup):
 
 
 @pytest.mark.django_db
+def test_annotations_of_mapping_links_follow_the_annotation_setting(setup):
+    client, audit, ra1, *_ = setup
+    ra1.mapping_inference = {
+        "source_requirement_assessments": {
+            "urn:test:source:1": {"str": "Source 1", "annotation": "Link note"}
+        }
+    }
+    ra1.save()
+    urls = [
+        f"/api/requirement-assignments/{ra1.assignments.get().id}/requirements_list/",
+        _url(audit, "requirements_list"),
+        f"/api/requirement-assessments/{ra1.id}/",
+        _url(audit, "tree"),
+    ]
+    for access, served in (("read", True), ("hidden", False)):
+        audit.field_visibility = {
+            "annotation": {"auditor": "read", "respondent": access}
+        }
+        audit.save()
+        for url in urls:
+            body = client.get(url).content.decode()
+            assert "Source 1" in body
+            assert ("Link note" in body) is served
+    auditor = APIClient()
+    auditor.force_authenticate(
+        user=User.objects.create_superuser("admin@internal.test", "x")
+    )
+    assert all("Link note" in auditor.get(url).content.decode() for url in urls)
+
+
+@pytest.mark.django_db
 def test_last_sent_date_follows_the_emails(setup, monkeypatch):
     _, audit, *_ = setup
     admin = APIClient()

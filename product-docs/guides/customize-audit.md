@@ -61,7 +61,7 @@ In the order they appear on the panel (mirroring the respondent view). Defaults 
 | **Evidences** | Edit / Edit | Files / links proving the requirement. |
 | **Observation** | Edit / Edit | Free-text commentary. |
 | **Comments** | Edit / Edit | Per-row comments. Only visible when the `comments` feature flag is on. No _Read_ level. |
-| **Annotation** | Read / Read | The framework's notes on a requirement, its questions and their choices. Hiding it from respondents removes it from the questionnaire, but anyone who can open the framework itself still reads it there. |
+| **Annotation** | Read / Read | The framework's notes on a requirement, its questions and their choices, and a mapping's notes on its links. Hiding it from respondents removes it from the questionnaire, but anyone who can open the framework or the mapping itself still reads it there. |
 
 ### Parent / child constraints
 

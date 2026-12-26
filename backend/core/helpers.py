@@ -34,6 +34,7 @@ from .utils import (
     get_respondent_scoped_folder_ids,
     restrict_to_respondent_assignments,
     sanitize_xlsx_value,
+    without_link_annotations,
 )
 
 DRF_NON_FIELD_ERRORS = api_settings.NON_FIELD_ERRORS_KEY
@@ -3300,13 +3301,20 @@ def redact_requirement_tree(tree: dict, compliance_assessment, role: str) -> dic
     ):
         # An anchored N/A gets a score of its own: the aggregate would reveal it.
         dropped |= {key for key in _TREE_FIELD_KEYS["score"] if "aggregated" in key}
-    if not dropped:
+    hide_annotations = not is_field_visible_to(
+        compliance_assessment, "annotation", role
+    )
+    if not dropped and not hide_annotations:
         return tree
 
     def walk(nodes):
         for node in nodes.values():
             for key in dropped:
                 node.pop(key, None)
+            if hide_annotations and node.get("mapping_inference"):
+                node["mapping_inference"] = without_link_annotations(
+                    node["mapping_inference"]
+                )
             walk(node.get("children") or {})
 
     walk(tree)
