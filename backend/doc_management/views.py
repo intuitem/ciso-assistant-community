@@ -1304,7 +1304,15 @@ class DocumentRevisionViewSet(PublishedReadMixin, BaseModelViewSet):
                 {"error": "Only validated revisions can be published."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        revision.publish()
+        try:
+            revision.publish()
+        except DjangoValidationError as exc:
+            # The editor reads `error`, not the serializer's non_field_errors, so a
+            # refusal would otherwise reach the user as a bare "Error: 400".
+            return Response(
+                {"error": exc.messages[0] if exc.messages else "Publish refused."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         _queue_review_notification(request, revision)
 
         # Uploaded revisions ARE the artifact (a file) — no markdown to snapshot.
