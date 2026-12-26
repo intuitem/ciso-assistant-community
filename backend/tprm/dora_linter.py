@@ -26,7 +26,7 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
     Checks that providers, including intra-group ones, have:
     - At least one legal identifier (LEI, EUID, VAT, DUNS)
     - Country set
-    - DORA provider person type set (mandatory for b_05.01 c0040)
+    - DORA provider person type set (mandatory for b_05.01 c0070)
     - Parent entity with legal identifier (if parent exists)
 
     Returns:
@@ -90,7 +90,7 @@ def lint_provider_entities() -> List[Dict[str, Any]]:
             )
             provider_has_error = True
 
-        # Check DORA provider person type (mandatory for b_05.01 c0040)
+        # Check DORA provider person type (mandatory for b_05.01 c0070)
         if not provider.dora_provider_person_type:
             results.append(
                 {
@@ -1697,7 +1697,7 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
     )
 
     # --- Compute B_05.02 scope ---
-    # B_05.02 includes non-intragroup contracts with provider, solutions,
+    # B_05.02 includes contracts with provider, solutions,
     # and at least one solution with dora_ict_service_type set
     b_05_02_candidates = (
         Contract.objects.filter(
@@ -1766,8 +1766,6 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
     if missing_b_05_02:
         for contract in missing_b_05_02:
             reasons = []
-            if contract.is_intragroup:
-                reasons.append("is intragroup")
             if not contract.provider_entity:
                 reasons.append("has no provider entity")
             if not contract.solutions.exists():
@@ -1777,8 +1775,8 @@ def lint_cross_table_consistency() -> List[Dict[str, Any]]:
             ).exists():
                 reasons.append("all its solutions are missing ICT service type")
             reason = "; ".join(reasons) if reasons else "unknown reason"
-            # Contracts excluded from B_05.02 scope by design (intragroup,
-            # missing provider, etc.) are informational, not errors.
+            # Contracts excluded from B_05.02 scope by design (missing
+            # provider, etc.) are informational, not errors.
             severity = "info" if reasons else "error"
             contract_ref = contract.ref_id or contract.name
             results.append(

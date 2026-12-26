@@ -11,6 +11,7 @@ from django.test import TestCase
 
 from iam.models import Folder
 from tprm.dora_linter import (
+    lint_cross_table_consistency,
     lint_main_entity,
     lint_provider_entities,
     lint_subcontracting_chains,
@@ -413,3 +414,24 @@ class TestLintMainEntityPersonType(LintSubcontractingChainsBase):
             with self.subTest(**change):
                 Contract.objects.filter(pk=self.contract.pk).update(**change)
                 self.assertEqual(self._severities(), [])
+
+
+class TestLintB0502MissingContractReason(LintSubcontractingChainsBase):
+    def test_intragroup_is_not_given_as_reason(self):
+        """Intra-group contracts belong in b_05.02, only the real reason is named."""
+        self.contract.is_intragroup = True
+        self.contract.save()
+        self.solution.dora_ict_service_type = ""
+        self.solution.save()
+        messages = [
+            r["message"]
+            for r in lint_cross_table_consistency()
+            if "supply chain report" in r["message"]
+        ]
+        self.assertEqual(
+            messages,
+            [
+                "Contract 'CA-LINT' will not appear in the supply chain report: "
+                "all its solutions are missing ICT service type"
+            ],
+        )

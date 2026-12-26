@@ -45,9 +45,9 @@ This document describes every column of every tab in the DORA Register of Inform
 | RT.03.03 | Contract (intra-group) | One row per intra-group contract |
 | RT.04.01 | Contract × Entity/Branch | One row per contract for beneficiary + one per branch |
 | RT.05.01 | Entity (provider, deduplicated) | One row per unique provider (aggregated across contracts) |
-| RT.05.02 | Contract × Solution | One row per contract–solution combination (non-intra-group) |
+| RT.05.02 | Contract × Solution | One row per contract–solution combination |
 | RT.06.01 | Asset (business function) | One row per business function |
-| RT.07.01 | Contract × Solution | One row per contract–solution combination (non-intra-group) |
+| RT.07.01 | Contract × Solution | One row per contract–solution combination |
 | RT.99.01 | (computed) | One row of aggregated counts (headers-only placeholder) |
 
 ### 2.3 Row generation rules
@@ -63,9 +63,9 @@ This document describes every column of every tab in the DORA Register of Inform
 - **RT.03.03**: Intra-group contracts — the provider entity's LEI is reported.
 - **RT.04.01**: For each contract: one row for the beneficiary entity (nature = "not a branch"), plus one row per branch whose parent is the beneficiary.
 - **RT.05.01**: Deduplicated provider entities across all contracts, intra-group included, plus their subcontractors and parent entities. Annual expense is summed.
-- **RT.05.02**: Non-intra-group contracts × solutions. Rank is always `1` (sub-contracting chains not modelled).
+- **RT.05.02**: Contracts × solutions, intra-group included. Rank is always `1` (sub-contracting chains not modelled).
 - **RT.06.01**: All assets with `is_business_function=True`.
-- **RT.07.01**: Non-intra-group contracts × solutions (same scope as RT.05.02).
+- **RT.07.01**: Contracts × solutions, intra-group included (same scope as RT.05.02).
 - **RT.99.01**: Aggregation counts — currently headers only (placeholder).
 
 ---
@@ -893,7 +893,7 @@ The EBA DPM validation framework defines many rules, but only four cause **submi
 
 ### 4.12 RT.05.02 — ICT service supply chains
 
-> One row per contract × solution combination. Non-intra-group contracts only.
+> One row per contract × solution combination, intra-group contracts included.
 
 #### b_05.02.0010 — Contractual arrangement reference number
 
@@ -1223,7 +1223,7 @@ The EBA DPM validation framework defines many rules, but only four cause **submi
 
 ### 4.14 RT.07.01 — Assessment of the ICT services
 
-> One row per contract × solution combination. Non-intra-group contracts only.
+> One row per contract × solution combination, intra-group contracts included.
 
 #### b_07.01.0010 — Contractual arrangement reference number
 
