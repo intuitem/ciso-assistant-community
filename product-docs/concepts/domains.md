@@ -49,7 +49,7 @@ You can flip it at any time. Turning it on creates the missing groups. Turning i
 
 ### Cleaning unused groups
 
-On the **User groups** list, **Clean unused groups** removes the domain groups that nothing uses, on the domains you manage. It first tells you how many groups it will remove. A group is kept when it has a member, when a team or an IdP group uses it, when the SSO settings list it as a default group, or when an administrator gave it more than its original role assignment. Global groups and third-party workspace groups are never touched.
+On the **User groups** list, **Clean unused groups** removes the domain groups that nothing uses, on the domains you manage. It first tells you how many groups it will remove. A group is kept when it has a member, when a team or an IdP group uses it, when a portal or a quick form names it as its audience, when the SSO settings list it as a default group, or when an administrator gave it more than its original role assignment. Global groups and third-party workspace groups are never touched.
 
 Where it removes groups from a domain that has **Force creation of IAM groups** on, it also switches that setting off, otherwise the groups would be created again at the next restart. A removed group is created again the next time its role is given, with a new identifier.
 

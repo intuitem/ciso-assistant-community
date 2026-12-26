@@ -27,6 +27,7 @@ from iam.models import (
     UserGroup,
 )
 from iam.sso.serializers import SSOSettingsWriteSerializer
+from portals.models import Portal
 
 DOMAIN_ROLES = (
     "BI-RL-AUD",
@@ -326,6 +327,32 @@ class TestInUse:
         team = Team.objects.create(name="team", folder=domain)
         team.user_groups.add(_group(domain, "BI-RL-ANA"))
         assert _unused(domain) == {"BI-UG-DMA", "BI-UG-ADE", "BI-UG-TST"}
+
+    def test_being_the_audience_of_a_portal_makes_it_used(self, authenticated_client):
+        """Without its last audience group a portal is open to everyone, so the
+        group must survive the cleanup and the flag being turned off, members or
+        not."""
+        domain = _domain("forced", forced=True)
+        portal = Portal.objects.create(name="restricted", folder=domain)
+        portal.audience_groups.add(_group(domain, "BI-RL-AUD"))
+        assert "BI-UG-AUD" not in _unused(domain)
+
+        assert authenticated_client.post(reverse(CLEAN_URL)).status_code == 200
+        assert [g.name for g in portal.audience_groups.all()] == ["BI-UG-AUD"]
+        domain.refresh_from_db()
+        assert not domain.create_iam_groups
+
+    def test_every_relation_to_a_group_counts_as_a_use(self, app_config):
+        """The rule reads the relations from the models: none can be forgotten."""
+        relations = {
+            relation.related_model._meta.label
+            for relation in UserGroup._meta.related_objects
+        }
+        assert {"portals.Portal", "core.QuickFormPublication"} <= relations
+        condition = str(UserGroup.objects.filter(UserGroup.uses()).query)
+        for label in relations - {"iam.RoleAssignment"}:
+            model = apps.get_model(label)
+            assert f'"{model._meta.db_table}"' in condition, label
 
     def test_an_sso_default_listing_makes_it_used(self, app_config):
         domain = _domain("forced", forced=True)

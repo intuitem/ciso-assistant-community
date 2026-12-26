@@ -158,7 +158,11 @@
 		searchTimer = setTimeout(searchDomains, 200);
 	}
 
+	// Only the latest pick fills the pane and ends its loading state: an earlier
+	// one that answers late, even for the same domain, must do neither.
+	let pickRun = 0;
 	async function pick(domain: Domain) {
+		const run = ++pickRun;
 		current = domain;
 		choices = [];
 		loadingChoices = true;
@@ -167,11 +171,11 @@
 				fetch,
 				`/user-groups?folder=${domain.id}&include_uncreated=true`
 			);
-			if (current?.id === domain.id) choices = rows;
+			if (run === pickRun) choices = rows;
 		} catch {
-			fail();
+			if (run === pickRun) fail();
 		} finally {
-			loadingChoices = false;
+			if (run === pickRun) loadingChoices = false;
 		}
 	}
 

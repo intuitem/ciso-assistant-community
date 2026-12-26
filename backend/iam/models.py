@@ -845,6 +845,18 @@ class Folder(NameDescriptionMixin):
         return Folder.IAM_GROUP_BUILTIN_ROLES[role.name] if role.builtin else role.name
 
     @staticmethod
+    def iam_group_role(name: str) -> Optional["Role"]:
+        """The role whose group on a domain carries `name`, None if there is none."""
+        return next(
+            (
+                role
+                for role in Folder.iam_group_roles()
+                if Folder.iam_group_name(role) == name
+            ),
+            None,
+        )
+
+    @staticmethod
     def uncreated_iam_groups(user, folder_id) -> list["UserGroup"]:
         """Stand-ins for the IAM groups `user` could give on one domain and that
         do not exist yet.
@@ -926,17 +938,17 @@ class Folder(NameDescriptionMixin):
     def unused_iam_groups(folders) -> QuerySet["UserGroup"]:
         """The IAM groups of the domains `folders` that nothing uses.
 
-        A group is in use when it has a user, an IdP group or a team, when the SSO
-        settings list it as a default group, or when it carries more than its
-        generated assignment: another assignment, or another perimeter folder.
+        A group is in use when anything refers to it (a user, an IdP group or a
+        team in it, a portal or a quick form that names it as its audience: see
+        `UserGroup.uses`), when the SSO settings list it as a default group, or
+        when it carries more than its generated assignment: another assignment,
+        or another perimeter folder.
         """
-        from core.models import Team
         from global_settings.models import GlobalSettings
 
         sso = GlobalSettings.objects.filter(name=GlobalSettings.Names.SSO).first()
         sso_default_groups = (sso.value or {}).get("default_user_groups") if sso else []
 
-        of_group = {"user_groups": OuterRef("pk")}
         assignments = RoleAssignment.objects.filter(user_group=OuterRef("pk"))
         other_perimeters = RoleAssignment.perimeter_folders.through.objects.filter(
             roleassignment__user_group=OuterRef("pk")
@@ -960,9 +972,7 @@ class Folder(NameDescriptionMixin):
                 )
             )
             .filter(
-                ~Exists(User.objects.filter(**of_group)),
-                ~Exists(IdPGroup.objects.filter(**of_group)),
-                ~Exists(Team.objects.filter(**of_group)),
+                ~UserGroup.uses(),
                 ~Exists(other_perimeters),
                 assignment_count__lte=1,
             )
@@ -1056,6 +1066,32 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
 
     def get_name_display(self) -> str:
         return self.name
+
+    # The models that put people in a group. The others that point at a group
+    # name it to restrict access: the audience of a portal, of a quick form.
+    MEMBER_MODELS = frozenset({"iam.User", "iam.IdPGroup", "core.Team"})
+
+    @staticmethod
+    def uses(*, beyond_members: bool = False) -> Q:
+        """A condition on groups: something refers to the group. The relations
+        are read from the model registry, so that one added later counts without
+        being listed here. A group's role assignments are what it gives, not a
+        use of it. `beyond_members` leaves out the people in the group and keeps
+        what the group restricts: left without its last audience group, a portal
+        or a quick form is open to everyone."""
+        used = Q(pk__in=[])
+        for relation in UserGroup._meta.related_objects:
+            model = relation.related_model
+            if model is RoleAssignment or (
+                beyond_members and model._meta.label in UserGroup.MEMBER_MODELS
+            ):
+                continue
+            used |= Q(
+                Exists(
+                    model._base_manager.filter(**{relation.field.name: OuterRef("pk")})
+                )
+            )
+        return used
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

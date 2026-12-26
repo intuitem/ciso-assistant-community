@@ -397,6 +397,58 @@ class TestIamActions:
         assert Folder.objects.filter(name="HR — Engineering").count() == 1
         assert User.objects.filter(email="ada@example.com").count() == 1
 
+    def test_membership_creates_the_group_of_a_domain_on_first_use(self):
+        """A domain has no group until a role is given on it: the step that
+        gives one must not fail for want of the group."""
+        domain = Folder.objects.create(
+            name="No group yet",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        assert not UserGroup.objects.filter(folder=domain).exists()
+        _, version = make_workflow(folder=domain)
+        user = User.objects.create_user(email="assignee@example.com")
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "assignee@example.com",
+                "folder": str(domain.id),
+                "builtin_group": "BI-UG-ADE",
+                "operation": "add",
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        group = UserGroup.objects.get(folder=domain)
+        assert (group.name, group.builtin) == ("BI-UG-ADE", True)
+        assert group in user.user_groups.all()
+
+    def test_membership_creates_no_group_outside_its_scope_or_for_a_removal(self):
+        domain, other = (
+            Folder.objects.create(
+                name=name,
+                parent_folder=Folder.get_root_folder(),
+                content_type=Folder.ContentType.DOMAIN,
+            )
+            for name in ("Scope", "Elsewhere")
+        )
+        User.objects.create_user(email="assignee@example.com")
+        for folder, operation in ((other, "add"), (domain, "remove")):
+            _, version = make_workflow(name=f"{operation} flow", folder=domain)
+            linear_graph(
+                version,
+                {
+                    "type": "manage_group_membership",
+                    "user": "assignee@example.com",
+                    "folder": str(folder.id),
+                    "builtin_group": "BI-UG-ADE",
+                    "operation": operation,
+                },
+            )
+            assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert not UserGroup.objects.filter(folder__in=[domain, other]).exists()
+
     def test_membership_cannot_target_ancestor_group(self):
         """A workflow scoped to a child domain must not add a user to a group
         in an ancestor folder (privilege escalation to root global-admin)."""

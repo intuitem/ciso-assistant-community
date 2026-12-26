@@ -11444,6 +11444,13 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
+        # Its groups go with the folder. People in them are no reason to keep it,
+        # but a group named as the audience of a portal or of a quick form is:
+        # left without it, that portal or form would be open to everyone.
+        if UserGroup.objects.filter(
+            UserGroup.uses(beyond_members=True), folder=folder
+        ).exists():
+            return "groupRestrictsAccess"
         return None
 
     def _authorize_reorganisation(self, planned, planned_deletes):
