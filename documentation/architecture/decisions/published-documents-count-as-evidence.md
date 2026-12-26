@@ -170,8 +170,9 @@ Other objects that carry evidence, and evidence attached to the audit itself, ar
 
 An evidence that has a document is builtin. The existing protection of builtin objects applies to it.
 
-- Its links to the objects it supports, its collections and its labels can be edited. Every other field is read-only.
+- Its links to the objects it supports, its collections and its labels can be edited. Every other field is read-only: a write to one is ignored without an error, as on every builtin object.
 - It cannot be deleted by hand, one by one or in a batch, and it cannot be moved to another domain.
+- A batch action on it is refused whatever it changes, links and labels included, as for every builtin object. Lists do not offer it for selection.
 - No revision can be added, replaced or removed by hand. Every upload path is refused: file, URL, batch upload, upload link, workflow, and promotion of an answer attachment.
 - No review decision can be recorded on it.
 
@@ -237,7 +238,7 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 - **Page of a document's evidence.** Read-only, with a link to the document. Its revisions are the publications.
 - **Pickers and panels** show the type and the status, so that a document's evidence can be told from an uploaded copy that has the same name, and a draft from a published document.
 - **Add evidence** keeps its actions: upload a file, provide a URL, select an existing evidence.
-- **Document page.** It links to the document's evidence, and lists the objects it supports.
+- **Document page.** It links to the document's evidence, whose page lists the objects the document supports.
 - **Policy page.** The Policy document block shows the policy's text as before, now found among the policy's evidence. The text also appears in the policy's evidence list, with the type Document.
 - **Feature flag.** Turning `document_management` off hides the link to the document. The evidence stays listed, linked and counted.
 
@@ -250,7 +251,7 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 
   The submission gate does not move: it reads the requirement only, and nothing new is attached to a requirement.
 - **Migration.** One schema migration adds the two pointers. One data migration creates the evidence of every existing document and converts the links from documents to applied controls and to policies. A last schema migration removes the two stored links. They run on PostgreSQL and SQLite, and do not rely on model methods.
-- **Existing API clients.** Existing fields keep their shape. `control_documents` on an applied control, and a document's applied controls and policies, accept the same writes; attaching a document to a control or a policy now also makes it count as evidence. Their values change in one case: a policy's text now also appears among the documents attached to the policy, and the policy among the applied controls of that document. Evidence lists return documents' evidence too, so they hold more rows after the upgrade. An evidence gains a read-only `document` field, and an evidence revision a read-only pointer to its document revision. Writes to a document's evidence are refused, except to its links and labels. Coverage figures change in value. The release notes state these changes.
+- **Existing API clients.** Existing fields keep their shape. `control_documents` on an applied control, and a document's applied controls and policies, accept the same writes; attaching a document to a control or a policy now also makes it count as evidence. Their values change in two cases. A policy's text now also appears among the documents attached to the policy. And a document's two lists are sorted by what the object is, whichever list it was written to: a policy appears among the document's policies, any other control among its applied controls. Evidence lists return documents' evidence too, so they hold more rows after the upgrade. An evidence gains three read-only fields: `document`, `type` (document or collected) and `builtin`. The evidence list gains a filter on `type`. An evidence revision gains a read-only pointer to its document revision, and a document a read-only `evidence` field. On a document's evidence, a write to a field other than its links and labels is ignored, as on every builtin object. Deletion, uploads, review decisions and batch actions are refused. Coverage figures change in value. The release notes state these changes.
 - **Generic collections, breaking.** The key `documents`, which held evidence, becomes `evidences`. The key `document_containers` becomes `documents`. A client that still reads `documents` gets documents where it got evidence. A client that still writes evidence under `documents` is refused. A client that still writes `document_containers` is ignored without an error. The release notes state it.
 - **Required:** a document's evidence is created with its document or by the upgrade migration, and by nothing else.
 - **Required:** no check, count, list, export or visibility rule treats a document's evidence differently. A rule added to evidence later applies to it. The two exceptions are written here: the test for content (rule 4) and the visibility of drafts (rule 8).
@@ -275,7 +276,7 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 | The document has no name | Its evidence shows the document's reference |
 | The document moves to another domain | Its evidence follows |
 | The document is deleted | Its evidence is deleted with it, including where it was linked to a locked audit |
-| A user changes the name, status, expiry date or domain of a document's evidence | Refused |
+| A user changes the name, status, expiry date or domain of a document's evidence | The change is ignored and the values stay those of the document; in a batch it is refused |
 | A user deletes a document's evidence, alone or in a batch | Refused |
 | A file, a URL, a batch upload, an upload link, a workflow or a promoted answer attachment targets a document's evidence | Refused |
 | A review decision is sent on a revision of a document's evidence | Refused |
