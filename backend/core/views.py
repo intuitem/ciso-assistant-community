@@ -1546,7 +1546,9 @@ class AutocompleteMixin:
         # nested folder must not leak where the user lacks view access.
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -1652,6 +1654,32 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             raise PermissionDenied("This feature is not enabled.")
 
         return Response(build(self.get_object(), request.user))
+
+    # What this model's page lists in tabs: each related model, as "app.Model",
+    # with the field that names this object on it. Only plain relations: a tab
+    # whose list filters another way keeps asking that list for its own count.
+    usage_relations: tuple[tuple[str, str], ...] = ()
+
+    @action(detail=True, methods=["get"], url_path="usage")
+    def usage(self, request, pk=None):
+        """How many objects of each kind this one is linked to, among those the
+        user may view: the tab counts of its page in one request, where asking
+        each tab's list for its count costs one request per tab."""
+        if not self.usage_relations:
+            raise NotFound()
+        obj = self.get_object()
+        counts = {}
+        for label, field in self.usage_relations:
+            model = apps.get_model(label)
+            linked = model.objects.filter(**{field: obj})
+            # Nothing linked, nothing to count: what the user may view of this
+            # model is only worked out for a tab that has something in it.
+            if not linked.exists():
+                counts[model._meta.model_name] = 0
+                continue
+            viewable = RoleAssignment.get_viewable_object_ids(request.user, model)
+            counts[model._meta.model_name] = linked.filter(id__in=viewable).count()
+        return Response(counts)
 
     def get_queryset(self) -> models.query.QuerySet:
         if not self.model:
@@ -1863,7 +1891,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer, model=model)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return data
 
@@ -1922,6 +1952,19 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
             view_all_role_assignments.exists()
             and respondent_hidden_rows(user, model) is None
         )
+
+    @staticmethod
+    def _related_models_in(data, field_models) -> set:
+        """The related models that `data` names at least once. A field left
+        empty on every row has nothing to mask, so what the user may view of its
+        model is not worked out: that work is paid per related model, and for
+        some users it grows with the size of the instance."""
+        rows = data if isinstance(data, list) else [data]
+        return {
+            model
+            for name, model in field_models.items()
+            if any(isinstance(row, dict) and row.get(name) for row in rows)
+        }
 
     def _get_accessible_ids_map(self, related_models):
         """Return visible object IDs per related model for the current user.
@@ -2036,7 +2079,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
             field_models = self._get_fieldsrelated_map(serializer)
             if field_models:
-                allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+                allowed_ids = self._get_accessible_ids_map(
+                    self._related_models_in(data, field_models)
+                )
                 data = self._filter_related_fields(data, field_models, allowed_ids)
 
             return self.get_paginated_response(data)
@@ -2046,7 +2091,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
 
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
 
         return Response(data)
@@ -2058,7 +2105,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return Response(data)
 
@@ -2808,6 +2857,15 @@ class PerimeterViewSet(BaseModelViewSet):
     """
 
     model = Perimeter
+    usage_relations = (
+        ("core.ComplianceAssessment", "perimeter"),
+        ("core.RiskAssessment", "perimeter"),
+        ("core.FindingsAssessment", "perimeter"),
+        ("resilience.BusinessImpactAnalysis", "perimeter"),
+        ("tprm.EntityAssessment", "perimeter"),
+        ("core.Campaign", "perimeters"),
+        ("privacy.Processing", "perimeters"),
+    )
     filterset_class = PerimeterFilter
     search_fields = ["name", "ref_id", "description"]
     filterset_fields = ["name", "folder", "campaigns"]
@@ -3174,6 +3232,20 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
     """
 
     model = Asset
+    usage_relations = (
+        ("doc_management.DocumentContainer", "assets"),
+        ("core.ComplianceAssessment", "assets"),
+        ("core.Finding", "asset"),
+        ("resilience.AssetAssessment", "asset"),
+        ("core.Vulnerability", "assets"),
+        ("ebios_rm.EbiosRMStudy", "assets"),
+        ("core.RiskScenario", "assets"),
+        ("crq.QuantitativeRiskScenario", "assets"),
+        ("tprm.Solution", "assets"),
+        ("privacy.PersonalData", "assets"),
+        ("core.Incident", "assets"),
+        ("core.AppliedControl", "assets"),
+    )
     filterset_class = AssetFilter
     filter_backends = [
         CustomFieldSearchFilter if b is filters.SearchFilter else b
@@ -4470,6 +4542,17 @@ class VulnerabilityViewSet(BaseModelViewSet):
     """
 
     model = Vulnerability
+    usage_relations = (
+        ("core.Asset", "vulnerabilities"),
+        ("core.AppliedControl", "vulnerabilities"),
+        ("core.SecurityException", "vulnerabilities"),
+        ("core.Evidence", "vulnerabilities"),
+        ("core.TaskTemplate", "vulnerabilities"),
+        ("core.Incident", "vulnerabilities"),
+        ("core.RiskScenario", "vulnerabilities"),
+        ("crq.QuantitativeRiskScenario", "vulnerabilities"),
+        ("core.Finding", "vulnerabilities"),
+    )
     filterset_class = VulnerabilityFilterSet
     search_fields = ["name", "description", "ref_id"]
     # The SLA column sorts by urgency: the state's rank, then the due date (most
@@ -6849,6 +6932,16 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
     """
 
     model = AppliedControl
+    usage_relations = (
+        ("core.Evidence", "applied_controls"),
+        ("core.TaskTemplate", "applied_controls"),
+        ("metrology.MetricInstance", "applied_controls"),
+        ("core.RequirementAssessment", "applied_controls"),
+        ("core.Finding", "applied_controls"),
+        ("core.Asset", "applied_controls"),
+        ("core.Vulnerability", "applied_controls"),
+        ("core.Incident", "applied_controls"),
+    )
     filterset_class = AppliedControlFilterSet
     filter_backends = [
         CustomFieldSearchFilter if b is filters.SearchFilter else b
@@ -8843,6 +8936,11 @@ class RiskAssessmentActionPlanBudgetOverview(
 
 class PolicyViewSet(AppliedControlViewSet):
     model = Policy
+    usage_relations = (
+        ("core.Evidence", "applied_controls"),
+        ("core.RequirementAssessment", "applied_controls"),
+        ("core.Finding", "applied_controls"),
+    )
     filterset_fields = [
         "folder",
         "csf_function",
@@ -10832,6 +10930,20 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = Folder
+    usage_relations = (
+        ("iam.Folder", "parent_folder"),
+        ("core.Perimeter", "folder"),
+        ("core.ComplianceAssessment", "folder"),
+        ("core.RiskAssessment", "folder"),
+        ("core.FindingsAssessment", "folder"),
+        ("pmbok.Accreditation", "folder"),
+        ("tprm.Entity", "folder"),
+        ("core.Asset", "folder"),
+        ("core.AppliedControl", "folder"),
+        ("core.Evidence", "folder"),
+        ("core.TaskTemplate", "folder"),
+        ("privacy.Processing", "folder"),
+    )
     filterset_class = FolderFilter
     search_fields = ["name", "ref_id"]
 
@@ -13772,6 +13884,18 @@ class EvidenceViewSet(BaseModelViewSet):
     search_fields = ["name", "description", "ref_id"]
 
     model = Evidence
+    usage_relations = (
+        ("core.EvidenceRevision", "evidence"),
+        ("core.AppliedControl", "evidences"),
+        ("core.ComplianceAssessment", "evidences"),
+        ("core.RequirementAssessment", "evidences"),
+        ("core.FindingsAssessment", "evidences"),
+        ("core.Finding", "evidences"),
+        ("core.TaskTemplate", "evidences"),
+        ("privacy.DataBreach", "evidences"),
+        ("core.SecurityException", "evidences"),
+        ("core.Vulnerability", "evidences"),
+    )
     filterset_class = EvidenceFilterSet
 
     def get_queryset(self):
@@ -14976,6 +15100,12 @@ class JourneyStepViewSet(BaseModelViewSet):
 
 class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
     model = OrganisationObjective
+    usage_relations = (
+        ("core.AppliedControl", "objectives"),
+        ("core.TaskTemplate", "objectives"),
+        ("core.Asset", "organisation_objectives"),
+        ("metrology.MetricInstance", "organisation_objectives"),
+    )
     export_config = {
         "filename": "objectives_export",
         "fields": {
@@ -20887,6 +21017,14 @@ class SecurityExceptionViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = SecurityException
+    usage_relations = (
+        ("core.Evidence", "security_exceptions"),
+        ("core.AppliedControl", "security_exceptions"),
+        ("core.Asset", "security_exceptions"),
+        ("core.Vulnerability", "security_exceptions"),
+        ("core.RequirementAssessment", "security_exceptions"),
+        ("core.RiskScenario", "security_exceptions"),
+    )
     filterset_fields = {
         "name": ["exact"],
         "requirement_assessments": ["exact"],
@@ -21587,6 +21725,14 @@ class FindingFilterSet(GenericFilterSet):
 
 class FindingViewSet(ExportMixin, BaseModelViewSet):
     model = Finding
+    usage_relations = (
+        ("core.Vulnerability", "findings"),
+        ("core.AppliedControl", "findings"),
+        ("core.Evidence", "findings"),
+        ("core.Threat", "findings"),
+        ("core.ReferenceControl", "findings"),
+        ("core.TaskTemplate", "findings"),
+    )
     filterset_class = FindingFilterSet
     ordering = ["ref_id"]
     search_fields = [
@@ -21835,6 +21981,15 @@ class IncidentFilterSet(GenericFilterSet):
 
 class IncidentViewSet(ExportMixin, BaseModelViewSet):
     model = Incident
+    usage_relations = (
+        ("core.TimelineEntry", "incident"),
+        ("resilience.DoraIncidentReport", "incident"),
+        ("privacy.DataBreach", "incident"),
+        ("core.AppliedControl", "incidents"),
+        ("core.TaskTemplate", "incidents"),
+        ("core.RiskScenario", "incidents"),
+        ("core.Vulnerability", "incidents"),
+    )
     search_fields = ["name", "description", "ref_id"]
     filterset_class = IncidentFilterSet
 
@@ -22655,6 +22810,13 @@ READ_HEAVY_ACTIONS = frozenset({"list", "retrieve", "yearly_review"})
 
 class TaskTemplateViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSet):
     model = TaskTemplate
+    usage_relations = (
+        ("core.Evidence", "task_templates"),
+        ("doc_management.DocumentContainer", "task_templates"),
+        ("core.Incident", "task_templates"),
+        ("core.Finding", "task_templates"),
+        ("core.Vulnerability", "task_templates"),
+    )
 
     filterset_fields = [
         "assigned_to",

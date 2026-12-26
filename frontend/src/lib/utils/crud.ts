@@ -259,6 +259,7 @@ export interface ModelMapEntry {
 	foreignKeyFields?: ForeignKeyField[];
 	reverseForeignKeyFields?: ReverseForeignKeyField[];
 	hideEmptyReverseTabs?: boolean;
+	/** Detail action giving the tab counts in one request; a tab it leaves out asks its own list. */
 	reverseCountsEndpoint?: string;
 	selectFields?: SelectField[];
 	selectOptions?: Record<string, SelectFieldData[]>;
@@ -315,6 +316,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'domains',
 		verboseName: 'Domain',
 		verboseNamePlural: 'Domains',
+		reverseCountsEndpoint: 'usage',
 		listViewUrlParams: '?content_type=DO&content_type=GL',
 		foreignKeyFields: [
 			{ field: 'parent_folder', urlModel: 'folders' },
@@ -353,6 +355,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'perimeters',
 		verboseName: 'Perimeter',
 		verboseNamePlural: 'Perimeters',
+		reverseCountsEndpoint: 'usage',
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'default_assignee', urlModel: 'actors' }
@@ -621,6 +624,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'appliedControls',
 		verboseName: 'Applied control',
 		verboseNamePlural: 'Applied controls',
+		reverseCountsEndpoint: 'usage',
 		flaggedFields: {
 			commitment_state: 'commitment_management',
 			committed_eta: 'commitment_management',
@@ -788,6 +792,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'policies',
 		verboseName: 'Policy',
 		verboseNamePlural: 'Policies',
+		reverseCountsEndpoint: 'usage',
 		foreignKeyFields: [
 			{ field: 'reference_control', urlModel: 'reference-controls', urlParams: 'category=policy' },
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
@@ -871,6 +876,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'vulnerabilities',
 		verboseName: 'Vulnerability',
 		verboseNamePlural: 'Vulnerabilities',
+		reverseCountsEndpoint: 'usage',
 		flaggedFields: { state: 'vulnerability_sla' },
 		detailViewFields: [
 			{ field: 'ref_id' },
@@ -1142,6 +1148,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'assets',
 		verboseName: 'Asset',
 		verboseNamePlural: 'Assets',
+		reverseCountsEndpoint: 'usage',
 		detailViewFields: [
 			{ field: 'id' },
 			{ field: 'folder' },
@@ -1560,6 +1567,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'evidences',
 		verboseName: 'Evidence',
 		verboseNamePlural: 'Evidences',
+		reverseCountsEndpoint: 'usage',
 		fileFields: ['attachment'],
 		foreignKeyFields: [
 			{
@@ -1888,6 +1896,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'entities',
 		verboseName: 'Entity',
 		verboseNamePlural: 'Entities',
+		reverseCountsEndpoint: 'usage',
 		detailViewFields: [
 			{ field: 'id' },
 			{ field: 'ref_id' },
@@ -2370,6 +2379,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'processings',
 		verboseName: 'processing',
 		verboseNamePlural: 'processings',
+		reverseCountsEndpoint: 'usage',
 		selectFields: [{ field: 'status' }, { field: 'role' }],
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
@@ -3004,6 +3014,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'securityExceptions',
 		verboseName: 'Security exception',
 		verboseNamePlural: 'Security exceptions',
+		reverseCountsEndpoint: 'usage',
 		detailViewFields: [
 			{ field: 'ref_id' },
 			{ field: 'name' },
@@ -3179,6 +3190,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'findings',
 		verboseName: 'Finding',
 		verboseNamePlural: 'Findings',
+		reverseCountsEndpoint: 'usage',
 		markdownFields: ['recommendation'],
 		foreignKeyFields: [
 			{ field: 'findings_assessment', urlModel: 'findings-assessments' },
@@ -3301,6 +3313,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'incidents',
 		verboseName: 'Incident',
 		verboseNamePlural: 'Incidents',
+		reverseCountsEndpoint: 'usage',
 		flaggedFields: {
 			nis2_significant: 'nis2',
 			nis2_malicious_intent: 'nis2',
@@ -3429,6 +3442,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'taskTemplates',
 		verboseName: 'Task template',
 		verboseNamePlural: 'Task templates',
+		reverseCountsEndpoint: 'usage',
 		flaggedFields: {
 			commitment_state: 'commitment_management',
 			committed_eta: 'commitment_management',
@@ -3612,6 +3626,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		localNamePlural: 'organisationObjectives',
 		verboseName: 'Organisation objective',
 		verboseNamePlural: 'Organisation objectives',
+		reverseCountsEndpoint: 'usage',
 		selectFields: [{ field: 'status' }, { field: 'health' }],
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },

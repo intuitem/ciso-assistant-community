@@ -240,6 +240,15 @@ class EntityViewSet(ExportMixin, BaseModelViewSet):
     """
 
     model = Entity
+    usage_relations = (
+        ("tprm.EntityAssessment", "entity"),
+        ("tprm.Representative", "entity"),
+        ("tprm.Solution", "provider_entity"),
+        ("tprm.Contract", "provider_entity"),
+        ("core.Incident", "entities"),
+        ("tprm.EntityScore", "entity"),
+        ("tprm.EntityTierChange", "entity"),
+    )
     export_config = {
         "filename": "entities_export",
         "fields": {
