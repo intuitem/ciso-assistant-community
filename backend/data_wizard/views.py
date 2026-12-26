@@ -348,17 +348,23 @@ def percent_cells(
         file.seek(0)
 
 
-def read_excel_sheet(file: io.BytesIO, sheet_name=0) -> pd.DataFrame:
+def read_excel_sheet(
+    file: io.BytesIO | pd.ExcelFile,
+    sheet_name=0,
+    *,
+    percent_columns: tuple[str, ...] = (),
+) -> pd.DataFrame:
     """Read a sheet keeping text cells as text (pandas would turn "1.10" into 1.1),
     while numeric, boolean and date cells keep their inferred dtypes.
     ref_id columns are always text, even when typed as numbers in Excel.
-    Percent-formatted progress cells are read as percentages (75% is 75)."""
+    Percent-formatted cells of *percent_columns* are read as percentages (75% is
+    75); this needs the file itself, not a pd.ExcelFile."""
     df = pd.read_excel(file, sheet_name=sheet_name, dtype=object)
     for position, c in enumerate(df.columns):
         name = str(c).strip().lower()
         if name.endswith("ref_id"):
             df[c] = df[c].map(lambda v: v if pd.isna(v) else str(v))
-        elif name in PROGRESS_COLUMNS:
+        elif name in percent_columns:
             for row, percent in percent_cells(file, sheet_name, position).items():
                 df.loc[row - 1, c] = percent  # the header is row 0
     return df.infer_objects()
@@ -5132,7 +5138,9 @@ class LoadFileView(APIView):
                     is_excel = is_excel_file(record_file)
                     if is_excel:
                         df = normalize_datetime_columns(
-                            read_excel_sheet(record_file)
+                            read_excel_sheet(
+                                record_file, percent_columns=PROGRESS_COLUMNS
+                            )
                         ).fillna("")
                         if options.campaign_id and "perimeter" in df:
                             df["perimeter"] = pd.read_excel(

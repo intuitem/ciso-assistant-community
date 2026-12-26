@@ -2000,6 +2000,33 @@ class TestTaskTemplateEnabledRoundTrip:
         assert TaskTemplate.objects.get(ref_id="PC-3").enabled is False
 
 
+@pytest.mark.django_db
+def test_task_import_ignores_progress_columns(
+    api_client, domain_folder, all_accessible
+):
+    """Tasks have no progress: the column must not get in the way of an import."""
+    workbook = openpyxl.Workbook()
+    summary = workbook.active
+    summary.title = "Summary"
+    summary.append(["ref_id", "name", "progress"])
+    summary.append(["PC-1", "Access review", 0.75])
+    occurrences = workbook.create_sheet("1-Access review")
+    occurrences.append(["due_date", "status", "progress_field"])
+    occurrences.append(["2025-01-15", "completed", 1])
+    for sheet in (summary, occurrences):
+        sheet["C2"].number_format = "0%"
+    content = io.BytesIO()
+    workbook.save(content)
+
+    resp = _post(
+        api_client, content.getvalue(), "tasks.xlsx", "TaskTemplate", domain_folder.id
+    )
+    assert resp.status_code == 200
+    assert not resp.json()["results"]["task_nodes"]["errors"]
+    template = TaskTemplate.objects.get(ref_id="PC-1")
+    assert template.tasknode_set.get(due_date="2025-01-15").status == "completed"
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Evidence definitions + task-driven evidence creation, end to end
 # ─────────────────────────────────────────────────────────────────────────────
