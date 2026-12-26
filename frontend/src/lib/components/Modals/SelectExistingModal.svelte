@@ -33,6 +33,7 @@
 		optionsInfoFields?: {
 			fields: { field: string; translate?: boolean }[];
 			position?: 'suffix' | 'prefix';
+			separator?: string;
 			classes?: string;
 		};
 		lazy?: boolean;

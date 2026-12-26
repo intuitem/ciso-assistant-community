@@ -25,6 +25,8 @@ class DocumentContainerReadSerializer(BaseModelSerializer):
     # controls it is attached to. The viewset masks them like related fields.
     policies = serializers.SerializerMethodField()
     applied_controls = serializers.SerializerMethodField()
+    # Masked for a reader who cannot see evidence in the document's domain.
+    evidence = FieldsRelatedField()
     task_templates = FieldsRelatedField(many=True)
     processings = FieldsRelatedField(many=True)
     assets = FieldsRelatedField(many=True)

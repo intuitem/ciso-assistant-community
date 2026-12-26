@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import DocumentEvidenceLink from './DocumentEvidenceLink.svelte';
 	import { refreshAll, goto } from '$app/navigation';
 	import { LOCALE_MAP } from '#lib/utils/locales.js';
 	import {
@@ -252,6 +253,7 @@
 					</div>
 				{/if}
 			</div>
+			<DocumentEvidenceLink {parent} class="ml-auto shrink-0" />
 		</div>
 	</header>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import { FindingSchema, RequirementAssessmentSchema } from '#lib/utils/schemas.js';
 	import { getModelInfo } from '#lib/utils/crud.js';
 	import type { ActionData, PageData } from './$types';
@@ -942,6 +943,7 @@
 													lazy
 													{form}
 													optionsEndpoint="evidences"
+													optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 													optionsExtraFields={[['folder', 'str']]}
 													optionsDetailedUrlParameters={[
 														['scope_folder_id', page.data.requirementAssessment.folder.id]

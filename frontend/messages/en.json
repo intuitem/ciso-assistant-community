@@ -9205,5 +9205,9 @@
 	"recorded": "Recorded",
 	"recordedLate": "Recorded late",
 	"outsideUsualRange": "Outside this metric's usual range, {low} to {high}.",
-	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation."
+	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation.",
+	"collected": "Collected",
+	"documentEvidenceIsReadOnly": "This evidence follows its document: it takes no file, link or review decision by hand.",
+	"policyTextMustBeOfTypePolicy": "A policy's own document must be of type Policy.",
+	"controlDocuments": "Documents"
 }

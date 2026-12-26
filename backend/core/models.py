@@ -6886,6 +6886,16 @@ class Evidence(AutoRefIdMixin, NameDescriptionMixin, FolderMixin, FilteringLabel
         applies: read-only apart from its links, and not deletable by hand."""
         return self.document_id is not None
 
+    class Type(models.TextChoices):
+        DOCUMENT = "document", "Document"
+        COLLECTED = "collected", "Collected"
+
+    @property
+    def type(self) -> str:
+        """Tells a document's evidence from a collected one. It does not depend
+        on the reader's right to see the document, as the `document` link does."""
+        return self.Type.DOCUMENT if self.builtin else self.Type.COLLECTED
+
     def get_scope(self):
         # A document's evidence carries the document's name, not one of its own:
         # it takes no part in the uniqueness of evidence names.

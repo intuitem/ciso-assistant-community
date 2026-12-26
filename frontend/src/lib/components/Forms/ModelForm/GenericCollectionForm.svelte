@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AutocompleteSelect from '../AutocompleteSelect.svelte';
+	import { EVIDENCE_OPTIONS_INFO_FIELDS } from '#lib/utils/evidence.js';
 	import MarkdownField from '../MarkdownField.svelte';
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import type { CacheLock, ModelInfo } from '#lib/utils/types.js';
@@ -104,6 +105,7 @@
 		{form}
 		multiple
 		optionsEndpoint="evidences"
+		optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 		lazy
 		optionsExtraFields={[['folder', 'str']]}
 		optionsLabelField="auto"
@@ -279,6 +281,7 @@
 			{form}
 			multiple
 			optionsEndpoint="evidences"
+			optionsInfoFields={EVIDENCE_OPTIONS_INFO_FIELDS}
 			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"

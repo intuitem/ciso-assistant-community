@@ -13700,6 +13700,15 @@ class EvidenceFilterSet(GenericFilterSet):
             )
         )
 
+    type = df.MultipleChoiceFilter(choices=Evidence.Type.choices, method="filter_type")
+
+    def filter_type(self, queryset, name, value):
+        """A document's evidence, or a collected one."""
+        wanted = set(value)
+        if not wanted or wanted == set(Evidence.Type.values):
+            return queryset
+        return queryset.filter(document__isnull=Evidence.Type.DOCUMENT not in wanted)
+
     # The summary's "expired evidences": also those the nightly job has not marked yet.
     expired = df.BooleanFilter(method="filter_expired")
 
@@ -13770,6 +13779,9 @@ class EvidenceViewSet(BaseModelViewSet):
 
     model = Evidence
     filterset_class = EvidenceFilterSet
+    # What a picker shows beside the name: a document's evidence apart from a
+    # collected copy of the same name, a draft apart from a published document.
+    autocomplete_fields = ["type", "status"]
 
     def get_queryset(self):
         return (

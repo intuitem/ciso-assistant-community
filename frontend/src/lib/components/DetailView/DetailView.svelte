@@ -485,6 +485,10 @@
 		);
 	});
 
+	// A document's evidence takes its revisions from the document's publications.
+	const filledByPublications = (urlmodel: string) =>
+		urlmodel === 'evidence-revisions' && Boolean(data.data.builtin);
+
 	function getSortedRelatedModels() {
 		return Object.entries(data?.relatedModels ?? {}).sort((a: [string, any], b: [string, any]) => {
 			return getRelatedModelIndex(data.model, a[1]) - getRelatedModelIndex(data.model, b[1]);
@@ -1281,7 +1285,9 @@
 									source={acrossSubdomains
 										? withParentColumn(urlmodel, model.table, field)
 										: model.table}
-									disableCreate={disableCreate || model.disableCreate}
+									disableCreate={disableCreate ||
+										model.disableCreate ||
+										filledByPublications(urlmodel)}
 									disableEdit={disableEdit || model.disableEdit || Boolean(data.data.is_locked)}
 									disableDelete={disableDelete ||
 										model.disableDelete ||

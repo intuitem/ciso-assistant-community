@@ -4219,7 +4219,10 @@ class EvidenceReadSerializer(BaseModelSerializer):
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     owner = FieldsRelatedField(many=True)
     # The document this evidence stands for, when it is a document's evidence.
+    # Masked for a reader who cannot see the document: `type` still tells.
     document = FieldsRelatedField()
+    type = serializers.CharField(read_only=True)
+    builtin = serializers.BooleanField(read_only=True)
     status = serializers.CharField(source="get_status_display")
     status_code = serializers.CharField(source="status", read_only=True)
     link = serializers.SerializerMethodField()
@@ -4461,6 +4464,7 @@ class EvidenceRevisionReadSerializer(BaseModelSerializer):
     task_node = FieldsRelatedField()
     uploaded_by = FieldsRelatedField(["id", "email", "first_name", "last_name"])
     reviewed_by = FieldsRelatedField(["id", "email", "first_name", "last_name"])
+    builtin = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = EvidenceRevision
