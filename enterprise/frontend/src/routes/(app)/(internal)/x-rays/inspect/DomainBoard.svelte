@@ -403,7 +403,7 @@
 		onlyDomains: m.domainBoardOnlyDomains,
 		hasSubDomains: m.domainBoardHasSubDomains,
 		notEmpty: m.domainBoardNotEmpty,
-		hasMembers: m.domainBoardHasMembers
+		groupRestrictsAccess: m.domainBoardGroupRestrictsAccess
 	};
 
 	async function postReorganize(moves: unknown[], deletes: string[]) {

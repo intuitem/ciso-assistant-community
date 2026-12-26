@@ -24,6 +24,7 @@
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import { onMount } from 'svelte';
 	import {
+		confirmModal,
 		getModalStore,
 		type ModalComponent,
 		type ModalSettings,
@@ -170,6 +171,57 @@
 	const isDomainsPage = $derived(URLModel === 'folders');
 	const isDomainTree = $derived(isDomainsPage && domainsViewReady && $domainsView === 'tree');
 	const canAddDomain = $derived(hasPermissionAnywhere(page.data.user, 'add_folder'));
+
+	// A domain's IAM groups are created on first use: the ones nothing uses can be
+	// removed. The backend decides on which domains (those the user manages) and
+	// which groups; the preview gives the counts the confirmation shows.
+	// Both rights on a same folder, as the backend asks: each permission set is
+	// what the user holds on at least one folder.
+	const canCleanIamGroups = $derived(
+		(page.data.user?.permission_sets ?? []).some(
+			(codenames: string[]) =>
+				codenames.includes('delete_usergroup') && codenames.includes('change_folder')
+		)
+	);
+	let cleaningIamGroups = $state(false);
+
+	async function cleanUnusedIamGroups() {
+		if (cleaningIamGroups) return;
+		cleaningIamGroups = true;
+		const endpoint = '/fe-api/folders/clean-unused-iam-groups';
+		const failed = () =>
+			toastStore.trigger({ message: m.iamGroupsCleanUnusedFailed(), preset: 'error' });
+		try {
+			const preview = await fetch(endpoint);
+			if (!preview.ok) return failed();
+			const { groups, domains } = await preview.json();
+			if (!groups) {
+				toastStore.trigger({ message: m.iamGroupsCleanUnusedNothing(), preset: 'success' });
+				return;
+			}
+			const confirmed = await confirmModal(
+				modalStore,
+				m.iamGroupsCleanUnusedConfirm({ groups }) +
+					(domains ? ' ' + m.iamGroupsCleanUnusedConfirmDomains({ domains }) : ''),
+				m.iamGroupsCleanUnused()
+			);
+			if (!confirmed) return;
+			const res = await fetch(endpoint, { method: 'POST' });
+			if (!res.ok) return failed();
+			const result = await res.json();
+			toastStore.trigger({
+				message: m.iamGroupsCleanUnusedDone({ groups: result.groups }),
+				preset: 'success'
+			});
+			const refresh = $tableRefreshers['/user-groups'];
+			if (refresh) await refresh().catch(() => {});
+			else await refreshAll().catch(() => {});
+		} catch {
+			failed();
+		} finally {
+			cleaningIamGroups = false;
+		}
+	}
 
 	function buildTableExportOptions(filterSearch: string): ExportOption[] {
 		const opts: ExportOption[] = [
@@ -502,6 +554,17 @@
 				{#snippet optButton()}
 					{#if URLModel === 'folders'}
 						{@render domainsViewSwitch()}
+					{:else if URLModel === 'user-groups' && canCleanIamGroups}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface shrink-0"
+							title={m.iamGroupsCleanUnusedHelp()}
+							data-testid="clean-unused-iam-groups-button"
+							disabled={cleaningIamGroups}
+							onclick={cleanUnusedIamGroups}
+						>
+							<i class="fa-solid fa-broom mr-2"></i>{m.iamGroupsCleanUnused()}
+						</button>
 					{/if}
 				{/snippet}
 				{#snippet addButton()}

@@ -21,7 +21,7 @@ A `RoleAssignment` is a tuple *(principal, role, perimeter folders, is_recursive
 
 The product uses the kernel in one specific way, through two provisioning modes that are duals of each other:
 
-- **`Folder.create_iam_groups` — recursive mode, downward.** Per-folder generated groups with role assignments recursive over the subtree. Membership is explicit: users are placed in groups to get rights.
+- **Generated IAM groups — recursive mode, downward.** Per-folder groups, one per role, with role assignments recursive over the subtree. A group is created when its role is first given on the folder, or all of them at once where `Folder.create_iam_groups` is set (see [iam-groups-created-on-first-use](iam-groups-created-on-first-use.md)). Membership is explicit: users are placed in groups to get rights.
 - **`Folder.default_role` — non-recursive mode, upward.** A nullable FK to a `Role`. The folder grants that role, **non-recursively, on itself only**, to its *members*.
 
 **The definition, structural and identity-free:**

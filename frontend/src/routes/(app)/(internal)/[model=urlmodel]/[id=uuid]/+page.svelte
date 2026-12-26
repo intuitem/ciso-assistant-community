@@ -9,6 +9,7 @@
 	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { openEntityPicker } from '#lib/utils/entityPicker.js';
+	import IamGroupRolePicker from '#lib/components/Forms/IamGroupRolePicker.svelte';
 	import { canPerformAction } from '#lib/utils/access-control.js';
 	import { refreshAll } from '$app/navigation';
 	import type { PageData, ActionData } from './$types';
@@ -41,12 +42,30 @@
 		)
 	);
 
-	function addMembers(): void {
-		const groupId = data.data.id;
+	// A domain's group for a role is created on first use, so the domain page
+	// gives a role directly: pick the role, then the people. The backend applies
+	// the same right as above, on the domain.
+	const canGiveRoles = $derived(
+		Boolean(
+			data.model.name === 'folder' &&
+			data.data.content_type === 'DOMAIN' &&
+			canPerformAction({
+				user: page.data.user,
+				action: 'change',
+				model: 'usergroup',
+				domain: data.data.id
+			})
+		)
+	);
+
+	function addMembers(
+		groupId: string = data.data.id,
+		subtitle: string = data.data.name ?? data.data.str
+	): void {
 		const scopeFilters = { exclude_user_groups: groupId };
 		openEntityPicker(modalStore, {
 			title: m.addMembers(),
-			subtitle: data.data.name ?? data.data.str,
+			subtitle,
 			confirmLabel: m.addMembers(),
 			kinds: [
 				{
@@ -102,10 +121,20 @@
 			type="button"
 			class="btn preset-filled-primary-500"
 			data-testid="add-members-button"
-			onclick={addMembers}
+			onclick={() => addMembers()}
 		>
 			<i class="fa-solid fa-user-plus mr-2"></i>{m.addMembers()}
 		</button>
+	</div>
+{/if}
+
+{#if canGiveRoles}
+	<div class="flex items-center justify-end mb-4" data-testid="domain-give-role">
+		<IamGroupRolePicker
+			folderId={data.data.id}
+			actionLabel={m.addMembers()}
+			onGroup={(group) => addMembers(group.id, group.name)}
+		/>
 	</div>
 {/if}
 

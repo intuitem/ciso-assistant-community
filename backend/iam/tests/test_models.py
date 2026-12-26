@@ -1,8 +1,6 @@
 from django.core.exceptions import ValidationError
 import pytest
 
-from rest_framework import serializers
-
 from core.serializers import FolderWriteSerializer
 from core.utils import UserGroupCodename
 from iam.models import Folder, IdPGroup, User, UserGroup
@@ -48,7 +46,7 @@ class TestFolder:
         Folder.create_default_ug_and_ra(folder)
         assert not UserGroup.objects.filter(folder=folder).exists()
 
-    def test_disable_iam_groups_with_members_fails(self):
+    def test_disable_iam_groups_keeps_a_group_with_members(self):
         root_folder = Folder.objects.get(content_type=Folder.ContentType.ROOT)
         folder = Folder.objects.create(
             name="Domain IAM", parent_folder=root_folder, create_iam_groups=True
@@ -60,11 +58,13 @@ class TestFolder:
         user = User.objects.create_user(email="member@example.com")
         reader_group.user_set.add(user)
 
-        serializer = FolderWriteSerializer()
-        with pytest.raises(serializers.ValidationError):
-            serializer.update(folder, {"create_iam_groups": False})
+        FolderWriteSerializer().update(folder, {"create_iam_groups": False})
+        folder.refresh_from_db()
+        assert folder.create_iam_groups is False
+        assert list(UserGroup.objects.filter(folder=folder)) == [reader_group]
+        assert user.user_groups.filter(pk=reader_group.pk).exists()
 
-    def test_disable_iam_groups_blocked_by_idp_group_mapping(self):
+    def test_disable_iam_groups_keeps_a_group_with_an_idp_group_mapping(self):
         root_folder = Folder.objects.get(content_type=Folder.ContentType.ROOT)
         folder = Folder.objects.create(
             name="Domain IAM IdP", parent_folder=root_folder, create_iam_groups=True
@@ -76,9 +76,9 @@ class TestFolder:
         idp_group = IdPGroup.objects.create(name="idp_group")
         reader_group.idp_groups.add(idp_group)
 
-        serializer = FolderWriteSerializer()
-        with pytest.raises(serializers.ValidationError):
-            serializer.update(folder, {"create_iam_groups": False})
+        FolderWriteSerializer().update(folder, {"create_iam_groups": False})
+        assert list(UserGroup.objects.filter(folder=folder)) == [reader_group]
+        assert idp_group.user_groups.filter(pk=reader_group.pk).exists()
 
     def test_disable_iam_groups_without_members(self):
         root_folder = Folder.objects.get(content_type=Folder.ContentType.ROOT)

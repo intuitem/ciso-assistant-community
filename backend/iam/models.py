@@ -19,8 +19,21 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import AnonymousUser, Permission
 from django.utils.translation import gettext_lazy as _, override as translation_override
 from django.urls.base import reverse_lazy
-from django.db.models import Q, F, Func, QuerySet, Case, When, Value, BooleanField
-from django.db.models.functions import Lower
+from django.db.models import (
+    BooleanField,
+    Case,
+    Count,
+    Exists,
+    F,
+    Func,
+    OuterRef,
+    Q,
+    QuerySet,
+    Subquery,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce, Lower
 from django.db.models.lookups import Exact
 from django.core.exceptions import ValidationError
 from knox.models import AuthToken
@@ -804,63 +817,199 @@ class Folder(NameDescriptionMixin):
 
         return dict(user_roles)
 
+    # The built-in roles a domain's IAM groups give, each with the name of its
+    # group. A custom role's group carries the role's own name.
+    IAM_GROUP_BUILTIN_ROLES: Final = {
+        RoleCodename.READER.value: UserGroupCodename.READER.value,
+        RoleCodename.APPROVER.value: UserGroupCodename.APPROVER.value,
+        RoleCodename.ANALYST.value: UserGroupCodename.ANALYST.value,
+        RoleCodename.DOMAIN_MANAGER.value: UserGroupCodename.DOMAIN_MANAGER.value,
+        RoleCodename.AUDITEE.value: UserGroupCodename.AUDITEE.value,
+        RoleCodename.TECHNICAL_TESTER.value: UserGroupCodename.TECHNICAL_TESTER.value,
+    }
+
+    @staticmethod
+    def iam_group_roles() -> QuerySet["Role"]:
+        """The roles a domain's IAM groups are created for: six built-in ones and
+        every custom role. The dedicated role of a service account is not one."""
+        dedicated = ServiceAccount.objects.filter(role=OuterRef("pk"))
+        return Role.objects.filter(
+            Q(builtin=True, name__in=list(Folder.IAM_GROUP_BUILTIN_ROLES))
+            | (Q(builtin=False) & ~Exists(dedicated))
+        )
+
+    @staticmethod
+    def iam_group_name(role: "Role") -> str:
+        """The name of the group that gives `role` on a domain, for a role of
+        `iam_group_roles`."""
+        return Folder.IAM_GROUP_BUILTIN_ROLES[role.name] if role.builtin else role.name
+
+    @staticmethod
+    def iam_group_role(name: str) -> Optional["Role"]:
+        """The role whose group on a domain carries `name`, None if there is none."""
+        return next(
+            (
+                role
+                for role in Folder.iam_group_roles()
+                if Folder.iam_group_name(role) == name
+            ),
+            None,
+        )
+
+    @staticmethod
+    def uncreated_iam_groups(user, folder_id) -> list["UserGroup"]:
+        """Stand-ins for the IAM groups `user` could give on one domain and that
+        do not exist yet.
+
+        One unsaved group per role, when `user` holds change_usergroup on the
+        domain: what `get_or_create_iam_group` would create there. Its id,
+        `<domain id>:<role id>`, says what to ask for. With the groups that exist,
+        they are every group that can be given on the domain. One domain at a
+        time on purpose: every domain times every role is not a list to build.
+        """
+        folder = Folder.objects.filter(
+            id=folder_id,
+            content_type=Folder.ContentType.DOMAIN,
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("change", UserGroup)),
+        ).first()
+        if folder is None:
+            return []
+        existing = set(
+            UserGroup.objects.filter(folder=folder).values_list("name", flat=True)
+        )
+        return [
+            UserGroup(
+                id=f"{folder.id}:{role.id}", name=name, folder=folder, builtin=True
+            )
+            for role in Folder.iam_group_roles()
+            if (name := Folder.iam_group_name(role)) not in existing
+        ]
+
+    @staticmethod
+    def get_or_create_iam_group(folder: "Folder", role: "Role") -> "UserGroup":
+        """The group that gives `role` on the domain `folder`, created if missing.
+
+        The only place a domain's IAM group and its role assignment are created,
+        so the caller chooses nothing but the domain and the role: the group is
+        builtin and sits in the domain, the assignment is stored in the root
+        folder, recursive, with the domain as its perimeter. Locking the domain's
+        row serialises concurrent first uses, which would otherwise create the
+        group twice.
+        """
+        if folder.content_type != Folder.ContentType.DOMAIN:
+            raise ValueError("IAM groups are created in domains only")
+        if not Folder.iam_group_roles().filter(pk=role.pk).exists():
+            raise ValueError(f"No IAM group is created for the role {role.name}")
+        name = Folder.iam_group_name(role)
+
+        with transaction.atomic():
+            Folder.objects.select_for_update().filter(pk=folder.pk).first()
+            group, _ = UserGroup.objects.get_or_create(
+                name=name, folder=folder, defaults={"builtin": True}
+            )
+            if not group.builtin:
+                group.builtin = True
+                group.save(update_fields=["builtin"])
+            assignment, _ = RoleAssignment.objects.get_or_create(
+                user_group=group,
+                role=role,
+                folder=Folder.get_root_folder(),
+                defaults={"builtin": role.builtin, "is_recursive": True},
+            )
+            Folder._ensure_recursive_assignment(assignment)
+            assignment.perimeter_folders.add(folder)
+        return group
+
     @staticmethod
     def create_default_ug_and_ra(folder: "Folder"):
+        """Create every IAM group of a domain whose `create_iam_groups` forces
+        them. Without the flag, each group is created on first use."""
         if (
             folder.content_type != Folder.ContentType.DOMAIN
             or not folder.create_iam_groups
         ):
             return
 
-        root_folder = Folder.get_root_folder()
-        builtin_pairs = [
-            (UserGroupCodename.READER, RoleCodename.READER),
-            (UserGroupCodename.APPROVER, RoleCodename.APPROVER),
-            (UserGroupCodename.ANALYST, RoleCodename.ANALYST),
-            (UserGroupCodename.DOMAIN_MANAGER, RoleCodename.DOMAIN_MANAGER),
-            (UserGroupCodename.AUDITEE, RoleCodename.AUDITEE),
-            (UserGroupCodename.TECHNICAL_TESTER, RoleCodename.TECHNICAL_TESTER),
-        ]
+        with transaction.atomic():
+            for role in Folder.iam_group_roles():
+                Folder.get_or_create_iam_group(folder, role)
 
-        for ug_codename, role_codename in builtin_pairs:
-            ug, created = UserGroup.objects.get_or_create(
-                name=str(ug_codename),
-                folder=folder,
-                defaults={"builtin": True},
+    @staticmethod
+    def unused_iam_groups(folders) -> QuerySet["UserGroup"]:
+        """The IAM groups of the domains `folders` that nothing uses.
+
+        A group is in use when anything refers to it (a user, an IdP group or a
+        team in it, a portal or a quick form that names it as its audience: see
+        `UserGroup.uses`), when the SSO settings list it as a default group, or
+        when it carries more than its generated assignment: another assignment,
+        or another perimeter folder.
+        """
+        from global_settings.models import GlobalSettings
+
+        sso = GlobalSettings.objects.filter(name=GlobalSettings.Names.SSO).first()
+        sso_default_groups = (sso.value or {}).get("default_user_groups") if sso else []
+
+        assignments = RoleAssignment.objects.filter(user_group=OuterRef("pk"))
+        other_perimeters = RoleAssignment.perimeter_folders.through.objects.filter(
+            roleassignment__user_group=OuterRef("pk")
+        ).exclude(folder_id=OuterRef("folder_id"))
+        return (
+            UserGroup.objects.filter(
+                builtin=True,
+                folder__in=folders,
+                folder__content_type=Folder.ContentType.DOMAIN,
             )
-            if not created or not ug.builtin:
-                if not ug.builtin:
-                    ug.builtin = True
-                ug.save(update_fields=["builtin"])
-            role = Role.objects.get(name=str(role_codename))
-            ra, _ = RoleAssignment.objects.get_or_create(
-                user_group=ug,
-                role=role,
-                folder=root_folder,
-                defaults={"builtin": True, "is_recursive": True},
+            .exclude(id__in=sso_default_groups or [])
+            .annotate(
+                assignment_count=Coalesce(
+                    Subquery(
+                        assignments.order_by()
+                        .values("user_group")
+                        .annotate(n=Count("pk"))
+                        .values("n")
+                    ),
+                    0,
+                )
             )
-            Folder._ensure_recursive_assignment(ra)
-            ra.perimeter_folders.add(folder)
+            .filter(
+                ~UserGroup.uses(),
+                ~Exists(other_perimeters),
+                assignment_count__lte=1,
+            )
+        )
+
+    @staticmethod
+    def delete_unused_iam_groups(folders) -> int:
+        """Delete the IAM groups of the domains `folders` that nothing uses, with
+        their assignments, and return how many. The groups are locked before they
+        are tested: a membership written meanwhile either makes its group in use
+        or fails once the group is gone, and is never accepted then lost."""
+        from global_settings.models import GlobalSettings
 
         with transaction.atomic():
-            for role in Role.objects.filter(builtin=False):
-                ug, created = UserGroup.objects.get_or_create(
-                    name=role.name,
-                    folder=folder,
-                    defaults={"builtin": True},
-                )
-                if not created or not ug.builtin:
-                    if not ug.builtin:
-                        ug.builtin = True
-                    ug.save(update_fields=["builtin"])
-                ra, _ = RoleAssignment.objects.get_or_create(
-                    user_group=ug,
-                    role=role,
-                    folder=root_folder,
-                    defaults={"builtin": False, "is_recursive": True},
-                )
-                Folder._ensure_recursive_assignment(ra)
-                ra.perimeter_folders.add(folder)
+            # The SSO default groups are ids in a settings row, not a relation.
+            # Saving the SSO settings holds this row's lock and checks the ids
+            # under it: taken here first, it keeps a group from being listed
+            # there while it is removed here.
+            GlobalSettings.objects.select_for_update().filter(
+                name=GlobalSettings.Names.SSO
+            ).first()
+            # Evaluated for its row locks, in one order so that two cleanups
+            # cannot deadlock.
+            list(
+                UserGroup.objects.select_for_update()
+                .filter(builtin=True, folder__in=folders)
+                .order_by("pk")
+                .only("pk")
+            )
+            unused = list(
+                Folder.unused_iam_groups(folders).values_list("pk", flat=True)
+            )
+            for start in range(0, len(unused), 500):
+                batch = unused[start : start + 500]
+                RoleAssignment.objects.filter(user_group_id__in=batch).delete()
+                UserGroup.objects.filter(pk__in=batch).delete()
+        return len(unused)
 
     @staticmethod
     def _ensure_recursive_assignment(role_assignment: "RoleAssignment") -> None:
@@ -917,6 +1066,54 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
 
     def get_name_display(self) -> str:
         return self.name
+
+    # The models that put people in a group. The others that point at a group
+    # name it to restrict access: the audience of a portal, of a quick form.
+    MEMBER_MODELS = frozenset({"iam.User", "iam.IdPGroup", "core.Team"})
+
+    @staticmethod
+    def _use_relations(*, beyond_members: bool) -> list:
+        """The relations through which something uses a group, read from the
+        model registry so that one added later counts without being listed
+        here. A group's role assignments are what it gives, not a use of it."""
+        return [
+            relation
+            for relation in UserGroup._meta.related_objects
+            if relation.related_model is not RoleAssignment
+            and not (
+                beyond_members
+                and relation.related_model._meta.label in UserGroup.MEMBER_MODELS
+            )
+        ]
+
+    @staticmethod
+    def uses(*, beyond_members: bool = False) -> Q:
+        """A condition on groups: something refers to the group.
+        `beyond_members` leaves out the people in the group and keeps what the
+        group restricts: left without its last audience group, a portal or a
+        quick form is open to everyone."""
+        used = Q(pk__in=[])
+        for relation in UserGroup._use_relations(beyond_members=beyond_members):
+            used |= Q(
+                Exists(
+                    relation.related_model._base_manager.filter(
+                        **{relation.field.name: OuterRef("pk")}
+                    )
+                )
+            )
+        return used
+
+    @staticmethod
+    def audiences_of(groups) -> list[models.Model]:
+        """The objects that name one of `groups` as their audience: what
+        `uses(beyond_members=True)` tests, as objects."""
+        return [
+            audience
+            for relation in UserGroup._use_relations(beyond_members=True)
+            for audience in relation.related_model._base_manager.filter(
+                **{f"{relation.field.name}__in": groups}
+            ).distinct()
+        ]
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

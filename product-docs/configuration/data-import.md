@@ -903,7 +903,7 @@ Folders (domains) are the top-level organisational units in CISO Assistant. Impo
 * `description`
 * `domain` - name of the parent folder, must match exactly one existing folder name (case-insensitive)
 * `labels` - pipe- or comma-separated label names (created if missing); also accepted as `label` or `filtering_labels`
-* `create_iam_groups` - whether the domain gets its IAM groups (true/false, yes/no or 1/0)
+* `create_iam_groups` - whether all the IAM groups of the domain are created right away (true/false, yes/no or 1/0); left out or false, each group is created when its role is first given
 
 ### Template
 
@@ -915,7 +915,7 @@ Folders (domains) are the top-level organisational units in CISO Assistant. Impo
 * When `domain` is left blank the folder is attached to the root of the tenant.
 * `domain` is looked up among domains and the root folder (enclaves and personal folders are ignored). An error is returned if it matches more than one, unless the row's `internal_id` points to a domain whose current parent has that name.
 * Label names may only contain letters, digits, `_` or `-` (36 characters at most); a row with an invalid label is rejected. Creating a label that does not exist yet requires the permission to add labels.
-* Setting `create_iam_groups` to true creates the domain's IAM groups. Setting it to false on an existing domain removes them, which is refused while users are assigned to them.
+* Setting `create_iam_groups` to true creates all the IAM groups of the domain. Setting it to false on an existing domain removes the groups nothing uses and keeps the others.
 * The domains list can be exported to Excel or CSV with the same columns, so an export can be edited and re-imported with the **Update** strategy. In update mode, a blank cell leaves the field untouched.
 
 ***

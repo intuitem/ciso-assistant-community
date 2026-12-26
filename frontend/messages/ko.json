@@ -69,7 +69,6 @@
 	"iamGroups": "IAM 그룹",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM 그룹은 사용자에게 역할을 할당하는 데 사용됩니다",
 	"globalFolderMustKeepIamGroupsEnabled": "전역 폴더에서는 IAM 그룹을 활성화된 상태로 유지해야 합니다.",
-	"cannotDisableIamGroupsAssignedUsers": "사용자에게 할당된 동안에는 IAM 그룹을 비활성화할 수 없습니다.",
 	"addPerimeter": "세부 범위 추가",
 	"addUser": "사용자 추가",
 	"addPolicy": "정책 추가",

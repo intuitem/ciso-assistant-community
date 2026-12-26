@@ -362,6 +362,16 @@ class SSOSettingsWriteSerializer(BaseModelSerializer):
             name=GlobalSettings.Names.SSO
         )
 
+        # Checked again under the lock: field validation ran before it, and a
+        # cleanup of unused groups, which takes the same lock, may have removed
+        # one of these since. Only what this request submits: a list already
+        # stored is left as it is.
+        if "default_user_groups" in validated_data:
+            try:
+                self.validate_default_user_groups(validated_data["default_user_groups"])
+            except serializers.ValidationError as exc:
+                raise serializers.ValidationError({"default_user_groups": exc.detail})
+
         # The stored value is replaced wholesale at the end of this method, and
         # to_internal_value builds a nested mapping only for the dotted sources
         # it actually received. A payload that omits a whole section therefore

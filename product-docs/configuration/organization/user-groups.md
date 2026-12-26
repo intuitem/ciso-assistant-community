@@ -23,7 +23,7 @@ There are 8 built-in roles, plus one more in the PRO edition (see [Delegating us
 | Third-party respondent | The same answering capability as a Respondent, restricted to the questionnaire of the entity assessment the user was invited to. See [tprm.md](../../guides/tprm.md "mention").      | See or do anything outside that questionnaire. Create or update applied controls.                                                |
 | Technical tester       | Create and run [technical postures](../../concepts/technical-postures.md) and their results, and manage the findings binders and findings that follow up on them.                | Everything else — read-only on assets, frameworks and perimeters, no access to audits or risk assessments.                        |
 
-The _Technical tester_ role is only useful once the `posture_assessments` feature flag is on (default off) — see [Technical postures](../../concepts/technical-postures.md). Its user group is created on every domain regardless.
+The _Technical tester_ role is only useful once the `posture_assessments` feature flag is on (default off) — see [Technical postures](../../concepts/technical-postures.md). Its user group can be created on any domain regardless.
 
 {% hint style="info" %}
 Django superuser is given administrator rights automatically on startup.
@@ -51,7 +51,7 @@ A domain manager who also belongs to _Global - User creator_ can onboard someone
 
 ### Domain user groups
 
-They are created for each domain you add. For example, if you create a domain _R\&D_, there will be:
+Each one gives a role on a domain. For example, on a domain _R\&D_ there can be:
 
 * R\&D - Domain Manager
 * R\&D - Analyst
@@ -61,6 +61,8 @@ They are created for each domain you add. For example, if you create a domain _R
 * R\&D - Technical tester
 
 They give corresponding permissions on the domain scope so on every object inside _R\&D_.
+
+A domain group is created the first time its role is given on the domain, so a domain only has the groups it uses. You do not have to create it yourself: in any field that picks user groups, click **Add or change groups**, pick the domain in the tree or with the search, then tick the roles to give on it. Global is one of the entries. The group for a ticked role is created if it does not exist yet. You can also pick a role on the domain's own page and click **Add members**. The user groups list shows only the groups that exist. A domain with **Force creation of IAM groups** ticked has all its groups from the start. **Clean unused groups**, on the user groups list, removes the groups nothing uses. See [Domains](../../concepts/domains.md#iam-groups-created-when-a-role-is-first-given).
 
 The _Third-party respondent_ group is the exception: it is not created upfront on domains, but on the [third-party workspace](../../concepts/third-party-risk.md#the-third-party-workspace) of an entity, when you invite that third party's contacts to answer a questionnaire. There is one workspace — and therefore one respondent group — per third party per domain, so a vendor assessed several times keeps the same access across rounds.
 

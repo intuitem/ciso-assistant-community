@@ -2087,11 +2087,23 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         preview reports them as deleted instead of "kept, loses a link"."""
         return []
 
+    def cascade_blockers(self, instance):
+        """Objects that forbid deleting `instance` although no PROTECT reference
+        says so. Listed here rather than in a perform_destroy override so the
+        cascade_info preview shows them as blocking and the delete is refused
+        for the same ones, as for a PROTECT reference."""
+        return []
+
     def perform_destroy(self, instance):
         # resolve for "destroy" explicitly so batch_action can call this too
         serializer_class = self.get_serializer_class(action="destroy")
         serializer = serializer_class(instance, context=self.get_serializer_context())
         with transaction.atomic():
+            if blockers := self.cascade_blockers(instance):
+                raise ProtectedError(
+                    f"Cannot delete '{instance}': other objects depend on it.",
+                    set(blockers),
+                )
             for queryset in self.cascade_preclear(instance):
                 queryset.delete()
             serializer.delete(instance)
@@ -2572,8 +2584,12 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     precleared_index.add((model.__name__, str(getattr(o, "pk", ""))))
 
         # 0) PROTECT/RESTRICT references: NestedObjects.collect() swallows the
-        # ProtectedError and parks the blockers here.
-        for obj in getattr(collector, "protected", ()):
+        # ProtectedError and parks the blockers here. The view set's own
+        # blockers refuse the delete the same way.
+        for obj in [
+            *getattr(collector, "protected", ()),
+            *self.cascade_blockers(instance),
+        ]:
             if is_hidden_model(type(obj)) or not is_visible(obj):
                 continue
             if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
@@ -10248,6 +10264,16 @@ class UserViewSet(BaseModelViewSet):
             | Q(folder_id__in=full_user_view_folder_ids(self.request))
         )
 
+    @classmethod
+    def listed_for(cls, request) -> models.QuerySet:
+        """The users this endpoint lists for the request, as a bare queryset: what
+        a count of users shown elsewhere must be limited to, so that it never
+        tells more than the list does."""
+        view = cls()
+        view.request = request
+        view.action = "autocomplete"
+        return view.get_queryset()
+
     def get_queryset(self):
         # Use base IAM filtering
         # but ensure current user is always included
@@ -10511,6 +10537,7 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
     """
 
     translated_ordering_field = "name"
+    UNCREATED_PARAM = "include_uncreated"
 
     def _full_display(self, obj):
         """Build the full searchable label from the complete folder path.
@@ -10523,6 +10550,11 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
         path = tuple(f.name.casefold() for f in obj.get_folder_full_path())
         return path + (str(obj).casefold(),)
 
+    def domain_sort_key(self, obj):
+        """By the domain's name as the list shows it, then by group name. Not by
+        its path: a column sorts on what it displays."""
+        return (str(obj.folder).casefold(), str(obj).casefold(), str(obj.pk))
+
     def filter_queryset(self, request, queryset, view):
         # autocomplete serves the same rows to lazy pickers and must get the
         # same in-memory search and stable ordering as list.
@@ -10530,6 +10562,19 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
             return queryset
 
         data = list(queryset)
+
+        # A domain's group for a role is created on first use. A picker that
+        # gives access asks, for the domain it shows, for the ones not created
+        # yet as well: every group that can be given there is then offered.
+        # Only with a folder (see Folder.uncreated_iam_groups), and never when
+        # rows are looked up by id: these have none.
+        folder_id = request.query_params.get("folder")
+        if (
+            request.query_params.get(self.UNCREATED_PARAM) == "true"
+            and folder_id
+            and not request.query_params.get("id")
+        ):
+            data += Folder.uncreated_iam_groups(request.user, folder_id)
 
         # In-memory search: match against full rendered label
         search_term = request.query_params.get("search", "").strip()
@@ -10539,11 +10584,22 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
 
         # In-memory ordering
         ordering = self._requested_ordering(request, queryset, view)
-        if (
-            len(ordering) == 1
-            and ordering[0].lstrip("-") == self.translated_ordering_field
-        ):
-            desc = ordering[0].startswith("-")
+        field = ordering[0].lstrip("-") if len(ordering) == 1 else None
+        desc = field is not None and ordering[0].startswith("-")
+        if field == "folder__name":
+            # The Domain column: `folder` as SmartOrderingFilter resolves it.
+            data.sort(key=self.domain_sort_key, reverse=desc)
+        elif field in ("user_count", "team_count", "idp_group_count"):
+            # A count the requester is not given, or of a group not created
+            # yet, sorts as zero.
+            data.sort(
+                key=lambda obj: (
+                    getattr(obj, field, None) or 0,
+                    self._stable_sort_key(obj),
+                ),
+                reverse=desc,
+            )
+        elif field == self.translated_ordering_field:
             data.sort(key=self._stable_sort_key, reverse=desc)
         else:
             # Default: sort by translated name (naturally groups by folder)
@@ -10558,7 +10614,7 @@ class UserGroupViewSet(BaseModelViewSet):
     """
 
     model = UserGroup
-    ordering_fields = ["name"]
+    ordering_fields = ["name", "folder", "user_count", "team_count", "idp_group_count"]
     filterset_fields = ["folder"]
     filter_backends = [
         DjangoFilterBackend,
@@ -10583,7 +10639,40 @@ class UserGroupViewSet(BaseModelViewSet):
         # request. Other actions read the path of one group at most.
         if self.action in ("list", "autocomplete"):
             queryset = queryset.prefetch_related("folder__ancestors")
+        if self.action in ("list", "retrieve"):
+            queryset = queryset.annotate(**self._member_counts())
         return queryset
+
+    def _member_counts(self) -> dict:
+        """How many users, teams and IdP groups a group has, among those the
+        requester may see: what its Users and Teams tabs and the IdP groups
+        screen list. One subquery each: joined together, the three relations
+        would multiply each other's rows. IdP groups are left out for a requester
+        who may view none, so that the answer is "unknown" and not zero."""
+        user = self.request.user
+
+        def count(related_model, member, visible):
+            rows = related_model.user_groups.through.objects.filter(
+                usergroup_id=OuterRef("pk"), **{f"{member}_id__in": visible}
+            )
+            per_group = rows.order_by().values("usergroup_id")
+            return Coalesce(Subquery(per_group.annotate(n=Count("pk")).values("n")), 0)
+
+        counts = {
+            "user_count": count(
+                User, "user", UserViewSet.listed_for(self.request).values("pk")
+            ),
+            "team_count": count(
+                Team, "team", RoleAssignment.get_viewable_object_ids(user, Team)
+            ),
+        }
+        if RoleAssignment.has_permission_anywhere(user, "view_idpgroup"):
+            counts["idp_group_count"] = count(
+                IdPGroup,
+                "idpgroup",
+                RoleAssignment.get_viewable_object_ids(user, IdPGroup),
+            )
+        return counts
 
     # Deletion of built-in groups is blocked generically by the permission layer.
 
@@ -10834,6 +10923,10 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
     model = Folder
     filterset_class = FolderFilter
     search_fields = ["name", "ref_id"]
+    # Giving a role on a domain decides who joins its groups: it asks for the
+    # right that already governs their membership (see UserGroupViewSet), on the
+    # domain itself, and not for a right on the domain object.
+    permission_overrides = {"iam_groups": "change_usergroup"}
 
     # Columns mirror the domains import template, so an export can be re-imported.
     export_config = {
@@ -11064,10 +11157,130 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
 
     def perform_create(self, serializer):
         """
-        Create the default user groups after domain creation
+        Create every IAM group when the domain forces them (`create_iam_groups`).
+        Otherwise each one is created on first use: see `iam_groups`.
         """
         folder = serializer.save()
         Folder.create_default_ug_and_ra(folder)
+
+    @action(detail=True, methods=["get", "post"], url_path="iam-groups")
+    def iam_groups(self, request, pk=None):
+        """The roles that can be given on this domain, each with its group.
+
+        GET lists them; `user_group` is null while no group exists for the role.
+        POST `{"role": id}` returns the group that gives the role on this
+        domain, created if it did not exist yet. Nothing else is read from the
+        request: the group and its assignment are what `create_iam_groups` creates.
+
+        Asks for change_usergroup on the domain, the right that already decides
+        who joins its groups (see UserGroupViewSet.permission_overrides).
+        """
+        folder = self.get_object()
+        # Checked here as well: the permission layer applies permission_overrides
+        # to writes only, and a read must not list the roles to every reader.
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename="change_usergroup"),
+            folder=folder,
+        ):
+            raise PermissionDenied()
+        if folder.content_type != Folder.ContentType.DOMAIN:
+            return Response(
+                {"error": "iamGroupsOnlyInDomains"}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        roles = Folder.iam_group_roles()
+        if request.method == "GET":
+            # A role's group: the builtin group of the domain that carries the
+            # role's assignment under the name generation gives it.
+            groups = {
+                (name, role_id): group_id
+                for name, role_id, group_id in RoleAssignment.objects.filter(
+                    user_group__folder=folder, user_group__builtin=True
+                ).values_list("user_group__name", "role_id", "user_group_id")
+            }
+            choices = [
+                {
+                    "role": str(role.id),
+                    "name": str(role),
+                    "user_group": groups.get((Folder.iam_group_name(role), role.id)),
+                }
+                for role in roles
+            ]
+            return Response(sorted(choices, key=lambda choice: choice["name"].lower()))
+
+        try:
+            role = roles.filter(pk=request.data.get("role")).first()
+        except ValidationError, ValueError, TypeError:
+            role = None
+        if role is None:
+            return Response(
+                {"role": "iamGroupRoleNotAllowed"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        group = Folder.get_or_create_iam_group(folder, role)
+        logger.info(
+            "IAM group requested for a role",
+            user_group=group,
+            role=role.name,
+            folder=folder,
+            actor=request.user,
+        )
+        return Response(UserGroupReadSerializer(group).data)
+
+    def _iam_group_cleanup_domains(self, user) -> models.QuerySet:
+        """The domains whose unused IAM groups `user` may clean. Changing the
+        domain is required as well as deleting its groups: the cleanup switches
+        its `create_iam_groups` flag off."""
+        return Folder.objects.filter(
+            content_type=Folder.ContentType.DOMAIN,
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("change", Folder)),
+        ).filter(
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("delete", UserGroup))
+        )
+
+    @action(detail=False, methods=["get", "post"], url_path="clean-unused-iam-groups")
+    def clean_unused_iam_groups(self, request):
+        """Remove the IAM groups nothing uses, on the domains the caller manages.
+
+        GET returns what a POST would do, POST does it. Both answer `groups`,
+        the number of groups removed, and `domains`, the number of domains whose
+        `create_iam_groups` flag is switched off: left on, startup would create
+        their groups again. A group in use is never removed (see
+        `Folder.unused_iam_groups`); one removed is created again on first use.
+        403 when the caller manages no domain.
+        """
+        domains = self._iam_group_cleanup_domains(request.user)
+        if not domains.exists():
+            raise PermissionDenied()
+
+        def forced_domains():
+            return domains.filter(
+                create_iam_groups=True,
+                id__in=Folder.unused_iam_groups(domains).values("folder_id"),
+            )
+
+        if request.method == "GET":
+            return Response(
+                {
+                    "groups": Folder.unused_iam_groups(domains).count(),
+                    "domains": forced_domains().count(),
+                }
+            )
+
+        with transaction.atomic():
+            switched_off = list(forced_domains())
+            # Saved one by one so that each change reaches the audit log.
+            for folder in switched_off:
+                folder.create_iam_groups = False
+                folder.save(update_fields=["create_iam_groups", "updated_at"])
+            removed = Folder.delete_unused_iam_groups(domains)
+        logger.info(
+            "unused IAM groups cleaned",
+            groups=removed,
+            domains=switched_off,
+            actor=request.user,
+        )
+        return Response({"groups": removed, "domains": len(switched_off)})
 
     @action(detail=False, methods=["post"])
     def reorganize(self, request):
@@ -11239,6 +11452,21 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             )
         ]
 
+    def cascade_blockers(self, instance):
+        """A portal or a quick form that outlives the folder while its audience
+        names a group that goes with it: without that group it could be open to
+        everyone."""
+        deleted_folders = set(
+            instance.get_sub_folders(include_self=True).values_list("pk", flat=True)
+        )
+        return [
+            audience
+            for audience in UserGroup.audiences_of(
+                UserGroup.objects.filter(folder__in=deleted_folders)
+            )
+            if getattr(Folder.get_folder(audience), "pk", None) not in deleted_folders
+        ]
+
     @staticmethod
     def _folder_emptiness_blocker(folder, content_models) -> "str | None":
         """Why this folder may not be deleted, or None."""
@@ -11247,14 +11475,13 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
-        # The auto-provisioned groups go with the folder, and with them the access of
-        # whoever is in them.
-        if (
-            UserGroup.objects.filter(folder=folder)
-            .filter(Q(user__isnull=False) | Q(idp_groups__isnull=False))
-            .exists()
-        ):
-            return "hasMembers"
+        # Its groups go with the folder. People in them are no reason to keep it,
+        # but a group named as the audience of a portal or of a quick form is:
+        # left without it, that portal or form would be open to everyone.
+        if UserGroup.objects.filter(
+            UserGroup.uses(beyond_members=True), folder=folder
+        ).exists():
+            return "groupRestrictsAccess"
         return None
 
     def _authorize_reorganisation(self, planned, planned_deletes):
@@ -11511,6 +11738,77 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         if content_counts is not None and root_folder.id in viewable_objects:
             root_entry["content_count"] = content_counts.get(root_folder.id, 0)
         return Response(root_entry)
+
+    TREE_CHILDREN_PAGE = 50
+
+    @action(detail=False, methods=["get"], url_path="tree-children")
+    def tree_children(self, request):
+        """One level of the domain tree, a page at a time.
+
+        The domains `org_tree` shows directly under `parent` (the root when left
+        out), by name: `count` and `results`, each with `uuid`, `name`,
+        `viewable` (false for a domain shown only because it leads to one the
+        caller may view) and `has_children`. Domains only. For a picker that
+        must not load every domain: `org_tree` answers with the whole tree.
+        `limit` (at most `BATCH_SIZE_LIMIT`) and `offset` page a level.
+        """
+        params = request.query_params
+        try:
+            parent_id = UUID(params["parent"]) if params.get("parent") else None
+            limit = int(params.get("limit", self.TREE_CHILDREN_PAGE))
+            offset = int(params.get("offset", 0))
+        except ValueError:
+            return Response(
+                {"error": "invalidParameters"}, status=status.HTTP_400_BAD_REQUEST
+            )
+        limit = max(1, min(limit, BATCH_SIZE_LIMIT))
+        offset = max(0, offset)
+
+        viewable = set(RoleAssignment.get_viewable_object_ids(request.user, Folder))
+        children_by_parent, parent_of, _ = build_folder_indexes(
+            include_perimeters=False
+        )
+        root_id = Folder.get_root_folder().id
+        enclave_ids = {
+            f["id"]
+            for children in children_by_parent.values()
+            for f in children
+            if f["content_type"] == Folder.ContentType.ENCLAVE
+        }
+        shown = folders_shown_in_tree(viewable, parent_of, enclave_ids)
+        children_by_parent = children_by_shown_parent(
+            children_by_parent, parent_of, shown, root_id
+        )
+
+        def domains_under(folder_id):
+            return [
+                f
+                for f in children_by_parent.get(folder_id, ())
+                if f["content_type"] == Folder.ContentType.DOMAIN
+            ]
+
+        # A parent the caller is not shown answers as one without children.
+        if parent_id not in (None, root_id) and parent_id not in shown:
+            level = []
+        else:
+            level = sorted(
+                domains_under(parent_id or root_id),
+                key=lambda f: (f["name"].casefold(), str(f["id"])),
+            )
+        return Response(
+            {
+                "count": len(level),
+                "results": [
+                    {
+                        "uuid": str(f["id"]),
+                        "name": f["name"],
+                        "viewable": f["id"] in viewable,
+                        "has_children": bool(domains_under(f["id"])),
+                    }
+                    for f in level[offset : offset + limit]
+                ],
+            }
+        )
 
     @action(detail=False, methods=["get"])
     def ids(self, request):

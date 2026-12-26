@@ -462,7 +462,7 @@ export const test = base.extend<Fixtures>({
 			{ name: 'email', type: type.TEXT },
 			{ name: 'first_name', type: type.TEXT },
 			{ name: 'last_name', type: type.TEXT },
-			{ name: 'user_groups', type: type.SELECT_MULTIPLE_AUTOCOMPLETE },
+			{ name: 'user_groups', type: type.USER_GROUPS },
 			{ name: 'is_active', type: type.CHECKBOX },
 			{ name: 'new_password', type: type.TEXT },
 			{ name: 'confirm_new_password', type: type.TEXT }

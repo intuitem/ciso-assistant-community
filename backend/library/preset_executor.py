@@ -393,13 +393,10 @@ class PresetExecutor:
         folder_data = {
             "content_type": Folder.ContentType.DOMAIN,
             "name": name,
-            "create_iam_groups": True,
         }
         serializer = FolderWriteSerializer(data=folder_data, context=context)
         serializer.is_valid(raise_exception=True)
-        folder = serializer.save()
-        Folder.create_default_ug_and_ra(folder)
-        return folder
+        return serializer.save()
 
     def _create_default_perimeter(
         self, folder: Folder, existing_refs: dict | None = None

@@ -2440,9 +2440,13 @@ export const listViewFields = {
 		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
-		head: ['name'],
-		body: ['name'],
-		meta: ['id', 'builtin']
+		head: ['domain', 'name', 'users', 'teams', 'idpGroups'],
+		body: ['folder', 'name', 'user_count', 'team_count', 'idp_group_count'],
+		meta: ['id', 'builtin'],
+		// The role is part of the name, which the search box matches.
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	'idp-groups': {
 		head: ['name', 'userGroups'],

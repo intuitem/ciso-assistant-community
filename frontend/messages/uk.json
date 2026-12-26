@@ -51,7 +51,6 @@
 	"iamGroups": "Групи IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Групи IAM використовуються для призначення ролей користувачам",
 	"globalFolderMustKeepIamGroupsEnabled": "Глобальна папка має залишати групи IAM увімкненими.",
-	"cannotDisableIamGroupsAssignedUsers": "Неможливо вимкнути групи IAM, поки вони призначені користувачам.",
 	"defaultRoleMustContainOnlyViewPermissions": "Роль за замовчуванням може містити лише дозволи на перегляд.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ця роль використовується як роль за замовчуванням і може містити лише дозволи на перегляд.",
 	"addPerimeter": "Додати периметр",

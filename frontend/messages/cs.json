@@ -63,7 +63,6 @@
 	"iamGroups": "Skupiny IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Skupiny IAM slouží k přiřazení rolí uživatelům",
 	"globalFolderMustKeepIamGroupsEnabled": "Globální složka musí mít skupiny IAM povolené.",
-	"cannotDisableIamGroupsAssignedUsers": "Skupiny IAM nelze deaktivovat, pokud jsou přiřazeny uživatelům.",
 	"addPerimeter": "Nový rozsah",
 	"addUser": "Přidat uživatele",
 	"addPolicy": "Přidat politiku",

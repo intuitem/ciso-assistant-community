@@ -15,7 +15,7 @@ from core.models import (
     RequirementAssignment,
     Team,
 )
-from iam.models import Folder, User, UserGroup
+from iam.models import Folder, Role, ServiceAccount, User, UserGroup
 from tprm.models import Entity, Representative
 from automation.workflows.engine import run_instance
 from automation.workflows.events import payload_from_log_entry
@@ -220,12 +220,15 @@ class TestAssignmentRespondents:
 
         assert respondents(domain) == set()
 
-    def test_a_failed_grant_fails_the_run(self, run_now):
+    def test_a_domain_without_groups_gets_its_respondent_group(self, run_now):
+        """A domain's group is created the first time its role is given: the
+        grant must not fail for want of it."""
         domain = Folder.objects.create(
             name="No groups",
             parent_folder=Folder.get_root_folder(),
             content_type=Folder.ContentType.DOMAIN,
         )
+        assert not UserGroup.objects.filter(folder=domain).exists()
         workflow = install(domain)
         user = User.objects.create_user(email="direct@example.com")
         assignment = RequirementAssignment.objects.create(
@@ -236,7 +239,27 @@ class TestAssignmentRespondents:
         dispatch_internal_event_task.call_local(last_update(assignment).pk, 0)
 
         instance = WorkflowInstance.objects.get(workflow=workflow)
+        assert instance.status == WorkflowInstance.Status.COMPLETED, instance.variables
+        assert respondents(domain) == {"direct@example.com"}
+
+    def test_a_failed_grant_fails_the_run(self, run_now):
+        """A service account joins no user group, so its grant is refused."""
+        domain = make_domain("Domain")
+        workflow = install(domain)
+        user = User.objects.create_user(email="direct@example.com")
+        ServiceAccount.objects.create(
+            name="sa", user=user, role=Role.objects.create(name="sa role")
+        )
+        assignment = RequirementAssignment.objects.create(
+            compliance_assessment=make_audit(domain), folder=domain
+        )
+        assignment.actor.add(Actor.objects.get(user=user))
+
+        dispatch_internal_event_task.call_local(last_update(assignment).pk, 0)
+
+        instance = WorkflowInstance.objects.get(workflow=workflow)
         assert instance.status == WorkflowInstance.Status.FAILED
+        assert respondents(domain) == set()
 
     def test_a_framework_out_of_reach_is_not_read(self, run_now):
         domain = make_domain("Domain")
