@@ -1121,7 +1121,9 @@ class TestProcessingConsumer:
         assert record_data["name"] == "HR Payroll Processing"
         assert record_data["role"] == "privacy_controller"
 
-    def test_role_and_controllers_from_export(self, base_context, domain_folder):
+    def test_role_and_controllers_from_export(
+        self, base_context, domain_folder, all_accessible
+    ):
         from tprm.models import Entity
 
         client = Entity.objects.create(name="Client A", folder=domain_folder)
@@ -1176,7 +1178,7 @@ class TestProcessingConsumer:
         assert "Processor" in error.error
 
     def test_controllers_with_commas_and_unknown_names(
-        self, base_context, domain_folder
+        self, base_context, domain_folder, all_accessible
     ):
         from tprm.models import Entity
 
