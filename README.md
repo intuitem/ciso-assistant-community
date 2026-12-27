@@ -376,8 +376,9 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
 126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
-127. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
-128. COBAC R-2024/01 - Gestion du risque informatique dans les établissements assujettis à la COBAC (CEMAC) 🏦🌍
+127. ICO Data protection audit framework: the nine audit toolkits, including AI and age appropriate design 🇬🇧
+128. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
+129. COBAC R-2024/01 - Gestion du risque informatique dans les établissements assujettis à la COBAC (CEMAC) 🏦🌍
 
 ### Community contributions
 
@@ -458,11 +459,9 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 
 Checkout the [library](/backend/library/libraries/) and [tools](/tools/) for the Domain Specific Language used and how you can define your own.
 
-### Coming soon
+### Something is missing?
 
-- ICO Data protection self-assessment 🇬🇧
-
-- and much more: just ask on [Discord](https://discord.gg/qvkaMdQ8da). If it's an open standard, we'll do it for you, _free of charge_ 😉
+just ask on Github or Discord. If it's an open standard, we'll do it for you, _free of charge_ 😉
 
 ## Add your own custom library
 
