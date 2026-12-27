@@ -2403,9 +2403,12 @@ objects:
 
         - 6.5.6 Document how staff should securely keep and destroy records when working from home.
 
-        - 6.5.7 Document how staff should securely keep and destroy records when working from home.'
+        - 6.5.7 Implement appropriate security measures for records transported on mobile and remote media
+        devices.'
       implementation_groups:
       - records-management
+      annotation: 'Editor''s note: the ICO tracker repeats 6.5.6 under 6.5.7. The text of 6.5.7 comes
+        from the ICO''s web toolkit.'
     - urn: urn:intuitem:risk:req_node:ico-data-protection-audit-framework:records-management-6.6
       assessable: true
       depth: 3
@@ -5860,27 +5863,31 @@ objects:
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ico-data-protection-audit-framework:artificial-intelligence-1
       ref_id: AI 1.9
-      description: "There is a comprehensive and effective approach in place to ensure:\n\nWays to meet\
-        \ our expectations:\n- 1.9.1 Check the purposes and lawful basis when information was collected\
-        \ and ensure they have not changed when developing the AI system.\n- 1.9.2 Undertake due diligence\
-        \ when sourcing information indirectly to train your AI system to check:\n  - under which lawful\
-        \ basis the information was originally collected;\n  - what privacy information was provided to\
-        \ support its repurpose; and\n  - there is not a change in lawful basis when using the information\
-        \ to train the system.\n- 1.9.3 Ensure due diligence checks include the entire information supply\
-        \ chain.\n- 1.9.4 Check that if the information was originally collected under consent, the consent\
-        \ statement was clear and granular enough to permit you to use it to train the AI system (and\
-        \ that people are aware that their information will be used in this way).\n- 1.9.5 Conduct a fairness\
-        \ and lawfulness assessment as part of the DPIA.\n- 1.9.6 Establish comprehensive audit trails\
-        \ to log and monitor access to datasets. This includes tracking who accessed the information,\
-        \ when, and for what purpose.\n- 1.9.7 Use role-based access control (RBAC) mechanisms to assign\
-        \ permissions based on staff roles and responsibilities.\n- 1.9.8 Ensure only authorised staff\
-        \ or systems have access to the specific datasets they need. This reduces the opportunity for\
-        \ repurposing the information.\n- 1.9.9 Employ encryption techniques to protect information both\
-        \ in transit and at rest. This ensures that even if unauthorised access occurs, the information\
+      description: "There is a comprehensive and effective approach in place to ensure:\n- personal information\
+        \ has not been repurposed beyond its original purpose; or\n- there has been a change in lawful\
+        \ basis within the information supply chain in order to build or train the underlying technology.\n\
+        \nWays to meet our expectations:\n- 1.9.1 Check the purposes and lawful basis when information\
+        \ was collected and ensure they have not changed when developing the AI system.\n- 1.9.2 Undertake\
+        \ due diligence when sourcing information indirectly to train your AI system to check:\n  - under\
+        \ which lawful basis the information was originally collected;\n  - what privacy information was\
+        \ provided to support its repurpose; and\n  - there is not a change in lawful basis when using\
+        \ the information to train the system.\n- 1.9.3 Ensure due diligence checks include the entire\
+        \ information supply chain.\n- 1.9.4 Check that if the information was originally collected under\
+        \ consent, the consent statement was clear and granular enough to permit you to use it to train\
+        \ the AI system (and that people are aware that their information will be used in this way).\n\
+        - 1.9.5 Conduct a fairness and lawfulness assessment as part of the DPIA.\n- 1.9.6 Establish comprehensive\
+        \ audit trails to log and monitor access to datasets. This includes tracking who accessed the\
+        \ information, when, and for what purpose.\n- 1.9.7 Use role-based access control (RBAC) mechanisms\
+        \ to assign permissions based on staff roles and responsibilities.\n- 1.9.8 Ensure only authorised\
+        \ staff or systems have access to the specific datasets they need. This reduces the opportunity\
+        \ for repurposing the information.\n- 1.9.9 Employ encryption techniques to protect information\
+        \ both in transit and at rest. This ensures that even if unauthorised access occurs, the information\
         \ remains unintelligible without the appropriate decryption keys.\n- 1.9.10 Apply anonymisation\
         \ and pseudonymisation techniques to remove personal information in the datasets."
       implementation_groups:
       - artificial-intelligence
+      annotation: 'Editor''s note: the ICO tracker stops at "to ensure:". The two points that follow come
+        from the ICO''s web toolkit, as printed there.'
     - urn: urn:intuitem:risk:req_node:ico-data-protection-audit-framework:artificial-intelligence-1.10
       assessable: true
       depth: 3
@@ -7842,6 +7849,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:ico-data-protection-audit-framework:age-appropriate-design-11
       implementation_groups:
       - age-appropriate-design
+      name: Security of children's geolocation data
       description: 'There are appropriate measures in place for the security and integrity of children''s
         geolocation data.
 
@@ -7861,7 +7869,7 @@ objects:
 
         - Redact or anonymise location data, wherever possible.'
       annotation: 'Editor''s note: this control measure is in the ICO''s web toolkit but missing from
-        its tracker, so it has no ICO number.'
+        its tracker, so it has no ICO number. Its title is ours.'
     - urn: urn:intuitem:risk:req_node:ico-data-protection-audit-framework:age-appropriate-design-12
       assessable: false
       depth: 2
