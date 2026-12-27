@@ -35,7 +35,8 @@ def favor_equals_filter(df: pd.DataFrame) -> pd.DataFrame:
 
 def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = False):
     """Create Excel file for mapping review."""
-    df = pd.read_csv(input_csv)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_csv, dtype={"source_ref_id": str, "target_ref_id": str})
 
     if favor_equals:
         original_count = len(df)
@@ -83,7 +84,8 @@ def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = 
 
 def create_html_review(input_csv: str, output_html: str, favor_equals: bool = False):
     """Create standalone HTML file for mapping review."""
-    df = pd.read_csv(input_csv)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_csv, dtype={"source_ref_id": str, "target_ref_id": str})
 
     if favor_equals:
         original_count = len(df)
