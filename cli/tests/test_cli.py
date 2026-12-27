@@ -199,6 +199,10 @@ def test_import_assets_fails_when_the_server_error_is_not_json(tmp_path):
         )
 
     assert result.exit_code == 1, result.output
+    # Exit 1 on its own would also be an uncaught exception; the command is
+    # meant to report the failure and exit.
+    assert isinstance(result.exception, SystemExit)
+    assert "Internal Server Error" in result.output
 
 
 def test_import_assets_succeeds_when_the_server_accepts_the_file(tmp_path):
