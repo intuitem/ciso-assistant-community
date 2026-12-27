@@ -9397,20 +9397,6 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
             )
         return justification, None
 
-    def update(self, request, *args, **kwargs):
-        initial_data = self.get_object()
-        updated_data = request.data
-        if (
-            updated_data.get("justification") != initial_data.justification
-            and request.user != initial_data.approver
-        ):
-            _data = {
-                "non_field_errors": "The justification can only be edited by the approver"
-            }
-            return Response(data=_data, status=status.HTTP_400_BAD_REQUEST)
-        else:
-            return super().update(request, *args, **kwargs)
-
     @action(detail=False, name="Get acceptances to review")
     def to_review(self, request):
         acceptances = self._mask_related_objects(
@@ -9455,22 +9441,43 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
                 error=e,
             )
 
+    @staticmethod
+    def _lock_in_state(risk_acceptance, *allowed_states, approver=None):
+        """Re-read under lock: concurrent requests must not both validate the same
+        starting state. Call it in the transaction that changes the state."""
+        locked = RiskAcceptance.objects.select_for_update().get(pk=risk_acceptance.pk)
+        if approver is not None and locked.approver_id != approver.pk:
+            raise PermissionDenied(
+                {"error": "Only the approver can decide on the risk acceptance"}
+            )
+        if locked.state not in allowed_states:
+            raise PermissionDenied({"error": "riskAcceptanceStateDoesntAllowEdit"})
+        return locked
+
     @action(detail=True, methods=["post"], name="Submit risk acceptance")
     def submit(self, request, pk):
-        if self.get_object().approver:
-            risk_acceptance = self.get_object()
-            risk_acceptance.set_state("submitted")
-            self._notify_state(request, risk_acceptance, "submitted")
-            return Response({"results": "state updated to submitted"})
-        else:
-            return Response(
-                {"error": "Missing 'approver' field"}, status=status.HTTP_403_FORBIDDEN
+        risk_acceptance = self.get_object()
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "created", "submitted"
             )
+            if not risk_acceptance.approver:
+                return Response(
+                    {"error": "Missing 'approver' field"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            risk_acceptance.set_state("submitted")
+        self._notify_state(request, risk_acceptance, "submitted")
+        return Response({"results": "state updated to submitted"})
 
     # This set back risk acceptance to "Created"
     @action(detail=True, methods=["post"], name="Draft risk acceptance")
     def draft(self, request, pk):
-        self.get_object().set_state("created")
+        risk_acceptance = self.get_object()
+        with transaction.atomic():
+            self._lock_in_state(risk_acceptance, "created", "submitted").set_state(
+                "created"
+            )
         return Response({"results": "state updated back to created"})
 
     @action(detail=True, methods=["post"], name="Accept risk acceptance")
@@ -9489,8 +9496,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("accepted")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("accepted")
         self._notify_state(request, risk_acceptance, "accepted")
         return Response({"results": "state updated to accepted"})
 
@@ -9510,8 +9521,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("rejected")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "submitted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("rejected")
         self._notify_state(request, risk_acceptance, "rejected")
         return Response({"results": "state updated to rejected"})
 
@@ -9530,8 +9545,12 @@ class RiskAcceptanceViewSet(BaseModelViewSet):
         if justification is None:
             return res
         risk_acceptance = self.get_object()
-        risk_acceptance.justification = justification
-        risk_acceptance.set_state("revoked")
+        with transaction.atomic():
+            risk_acceptance = self._lock_in_state(
+                risk_acceptance, "accepted", approver=request.user
+            )
+            risk_acceptance.justification = justification
+            risk_acceptance.set_state("revoked")
         self._notify_state(request, risk_acceptance, "revoked")
         return Response({"results": "state updated to revoked"})
 
@@ -25878,22 +25897,20 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             qs = qs.filter(quick_form__in=forms_with_target(target))
         return qs
 
-    def destroy(self, request, *args, **kwargs):
+    def perform_destroy(self, instance):
         """Deletion is narrow by design. A draft may be deleted; past that, only an
         administrator may delete (e.g. test answers). Others drop the request, which
         leaves a record."""
-        response = self.get_object()
-        if not response.is_deletable(request.user):
-            return Response(
+        if not instance.is_deletable(self.request.user):
+            raise DRFValidationError(
                 {
                     "error": "closedRequestsAreAdminOnly"
-                    if response.status == QuickFormResponse.Status.CLOSED
+                    if instance.status == QuickFormResponse.Status.CLOSED
                     else "onlyDraftsCanBeDeleted",
-                    "status": response.status,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+                    "status": instance.status,
+                }
             )
-        return super().destroy(request, *args, **kwargs)
+        return super().perform_destroy(instance)
 
     @action(
         detail=True,
