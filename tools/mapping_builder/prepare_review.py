@@ -14,23 +14,16 @@ from openpyxl.styles import Alignment
 def favor_equals_filter(df: pd.DataFrame) -> pd.DataFrame:
     """
     Filter DataFrame to favor equal relationships.
-    For each source_ref_id, keep only 'equal' relationships if they exist,
+    For each source item, keep only 'equal' relationships if they exist,
     otherwise keep all relationships for that source.
     """
-    filtered_rows = []
+    # ref_id is optional and can repeat within a framework, so identify the
+    # source item by its URN. Older mapping files only have source_ref_id.
+    key = "source_urn" if "source_urn" in df.columns else "source_ref_id"
+    is_equal = df["relationship"] == "equal"
+    has_equal = is_equal.groupby(df[key], dropna=False).transform("any")
 
-    for source_id in df["source_ref_id"].unique():
-        source_matches = df[df["source_ref_id"] == source_id]
-        equal_matches = source_matches[source_matches["relationship"] == "equal"]
-
-        if len(equal_matches) > 0:
-            # Has equal matches, keep only those
-            filtered_rows.append(equal_matches)
-        else:
-            # No equal matches, keep all matches for this source
-            filtered_rows.append(source_matches)
-
-    return pd.concat(filtered_rows, ignore_index=True)
+    return df[is_equal | ~has_equal].reset_index(drop=True)
 
 
 def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = False):
