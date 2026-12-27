@@ -576,6 +576,49 @@ class TestIamActions:
         assert assignment.role == role and assignment.is_recursive
         assert list(assignment.perimeter_folders.all()) == [domain]
 
+    @pytest.mark.parametrize("lost_assignment", [True, False])
+    @pytest.mark.parametrize("refused", ["third party", "service account"])
+    def test_a_refused_membership_gives_nothing_to_anyone(
+        self, refused, lost_assignment
+    ):
+        """Neither a group nor the assignment a group has lost comes back from
+        a step that fails."""
+        domain = Folder.objects.create(
+            name="Scope",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        member = User.objects.create_user(email="member@example.com")
+        if lost_assignment:
+            group = Folder.get_or_create_iam_group(
+                domain, Role.objects.get(name="BI-RL-ADE")
+            )
+            group.roleassignment_set.all().delete()
+            member.user_groups.add(group)
+        user = User.objects.create_user(
+            email="refused@example.com", is_third_party=refused == "third party"
+        )
+        if refused == "service account":
+            ServiceAccount.objects.create(
+                name="sa", user=user, role=Role.objects.create(name="sa role")
+            )
+        _, version = make_workflow(folder=domain)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "refused@example.com",
+                "folder": str(domain.id),
+                "builtin_group": "BI-UG-ADE",
+                "operation": "add",
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert not user.user_groups.exists()
+        groups = UserGroup.objects.filter(folder=domain)
+        assert groups.count() == (1 if lost_assignment else 0)
+        assert not any(group.roleassignment_set.exists() for group in groups)
+
     def test_membership_cannot_target_ancestor_group(self):
         """A workflow scoped to a child domain must not add a user to a group
         in an ancestor folder (privilege escalation to root global-admin)."""

@@ -3222,6 +3222,12 @@ class ManageGroupMembershipAction(BaseAction):
     action_type = "manage_group_membership"
 
     def execute(self, config, instance):
+        # One piece: a refused membership also undoes the group or the
+        # assignment that a first use created on the way.
+        with transaction.atomic():
+            return self._execute(config, instance)
+
+    def _execute(self, config, instance):
         from iam.models import Folder, ServiceAccount, User, UserGroup
 
         context = _render_context(instance)
