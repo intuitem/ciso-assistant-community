@@ -684,7 +684,7 @@ def test_starting_the_steps_does_not_reveal_a_hidden_asset(ctx):
     )
     assert _override(ctx, asset, "standard").status_code == 201
     lead = _client_with(
-        ctx["domain"],
+        Folder.get_root_folder(),
         "view_folder",
         "view_project",
         "view_quickform",
