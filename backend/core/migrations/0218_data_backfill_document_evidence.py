@@ -1,4 +1,5 @@
 from django.db import migrations
+from django.db.models import F
 
 BATCH_SIZE = 2000
 
@@ -68,6 +69,11 @@ def backfill_document_evidence(apps, schema_editor):
         ),
         batch_size=BATCH_SIZE,
     )
+    # bulk_create stamps `updated_at` with the time of the upgrade, and the
+    # staleness warning reads it: a publication keeps its own date.
+    EvidenceRevision.objects.filter(
+        document_revision__isnull=False, reviewed_at__isnull=False
+    ).update(updated_at=F("reviewed_at"))
 
 
 def remove_document_evidence(apps, schema_editor):

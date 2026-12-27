@@ -315,6 +315,35 @@ def test_evidence_through_applied_control_is_counted_and_attributed():
     # evidence answers the request too.
     assert "Review export" in [e["name"] for e in item["filed"]["r2"]]
 
+    # A document attached through a task holds something once it is published,
+    # like one attached to the requirement or to a control.
+    from doc_management.models import (
+        DocumentContainer,
+        DocumentRevision,
+        ManagedDocument,
+    )
+
+    procedure = DocumentContainer.objects.create(
+        name="Offboarding procedure", folder=folder
+    )
+    managed = ManagedDocument.objects.create(container=procedure, folder=folder)
+    drill.evidences.add(procedure.evidence)
+
+    def read_procedure():
+        item = auditor_preread(audit, user)["items"][0]
+        return {e["name"]: e for e in item["evidences"]}["Offboarding procedure"]
+
+    assert read_procedure()["has_file"] is False
+    DocumentRevision.objects.create(
+        document=managed,
+        folder=folder,
+        version_number=1,
+        status=DocumentRevision.Status.VALIDATED,
+        content="Text",
+    ).publish()
+    assert read_procedure()["has_file"] is True
+    assert read_procedure()["issue"] != "no_file"
+
 
 def test_guide_key_falls_back_to_the_parent_number():
     keys = {"4.2", "4.3", "9.3.2", "a.5.18", "a.5.1"}

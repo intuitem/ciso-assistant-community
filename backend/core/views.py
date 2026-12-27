@@ -14070,8 +14070,11 @@ class EvidenceViewSet(BaseModelViewSet):
                 results.append(result)
                 continue
 
-            # Name-based conflict
-            existing = Evidence.objects.filter(folder=folder, name=name).first()
+            # Name-based conflict. A document's evidence takes no upload: a file
+            # named like one becomes an evidence of its own.
+            existing = Evidence.objects.filter(
+                folder=folder, name=name, document__isnull=True
+            ).first()
             if (
                 existing is not None
                 and strategy != self.BatchConflictStrategy.RENAME

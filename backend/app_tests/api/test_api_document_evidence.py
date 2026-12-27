@@ -4,11 +4,15 @@ publications, and written by nothing else.
 See documentation/architecture/decisions/published-documents-count-as-evidence.md.
 """
 
+import json
+from datetime import timedelta
 from importlib import import_module
 
 import pytest
 from django.apps import apps
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from core.models import AppliedControl, Evidence, EvidenceRevision
@@ -285,6 +289,33 @@ class TestWrittenByNothingElse:
         assert evidence.revisions.count() == 1
         assert evidence.status == Evidence.Status.APPROVED
 
+    @pytest.mark.parametrize("strategy", ["add_revision", "replace"])
+    def test_a_batch_upload_named_like_it_leaves_it_alone(
+        self, setup, evidence, strategy
+    ):
+        res = setup["client"].post(
+            "/api/evidences/batch-upload/",
+            {
+                "folder": str(setup["domain"].id),
+                "conflict_strategy": strategy,
+                "manifest": json.dumps(
+                    [
+                        {"field": "file_0", "name": evidence.name},
+                        {"field": "file_1", "name": "other.pdf"},
+                    ]
+                ),
+                "file_0": SimpleUploadedFile("policy.pdf", b"%PDF-1.4 one"),
+                "file_1": SimpleUploadedFile("other.pdf", b"%PDF-1.4 two"),
+            },
+            format="multipart",
+        )
+        assert res.status_code == 200, res.json()
+        # The file becomes an evidence of its own, and the batch goes on.
+        assert [r["outcome"] for r in res.json()["results"]] == ["created", "created"]
+        assert evidence.revisions.count() == 1
+        collected = Evidence.objects.get(name=evidence.name, document__isnull=True)
+        assert collected.revisions.get().attachment
+
     def test_no_review_decision_can_be_recorded_on_it(self, setup, evidence):
         revision = evidence.revisions.get()
         res = setup["client"].post(
@@ -335,6 +366,20 @@ class TestUpgrade:
         empty = Evidence.objects.get(document=draft)
         assert empty.status == Evidence.Status.DRAFT
         assert not empty.revisions.exists()
+
+    def test_a_publication_keeps_its_date(self, setup):
+        """The staleness warning reads when a revision was last updated."""
+        container, document = new_document(setup["domain"])
+        revision = publish(document)
+        long_ago = timezone.now() - timedelta(days=800)
+        DocumentRevision.objects.filter(pk=revision.pk).update(published_at=long_ago)
+        Evidence.objects.filter(document__isnull=False).delete()
+
+        backfill.backfill_document_evidence(apps, None)
+
+        filed = Evidence.objects.get(document=container).revisions.get()
+        assert filed.reviewed_at == long_ago
+        assert filed.updated_at == long_ago
 
     def test_the_backfill_can_run_twice(self, setup):
         container, document = new_document(setup["domain"])

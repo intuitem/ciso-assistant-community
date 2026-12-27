@@ -116,7 +116,7 @@ class TestContainerGrouping:
         fr = self._create(policy=str(policy.id), locale="fr")
         assert en.container_id == fr.container_id
         assert fr.default_locale is False
-        assert DocumentContainer.objects.filter(policies=policy).count() == 1
+        assert DocumentContainer.objects.filter(text_of=policy).count() == 1
 
     def test_standalone_document_creates_own_container(self):
         folder = Folder.objects.create(

@@ -680,10 +680,13 @@ def get_domain_export_objects(domain: Folder) -> dict[str, Iterable[models.Model
         | Q(contracts__in=contracts)
         | Q(vulnerabilities__in=vulnerabilities)
     ).distinct()
+    # Documents do not travel, so neither does the evidence that stands for one:
+    # alone, it would arrive as an evidence that holds nothing.
+    evidences = evidences.filter(document__isnull=True)
 
     evidence_revisions = EvidenceRevision.objects.filter(
         Q(folder__in=folders) | Q(folder__in=enclaves) | Q(evidence__in=evidences)
-    )
+    ).filter(evidence__document__isnull=True)
 
     loaded_libraries = LoadedLibrary.objects.filter(
         Q(folder__in=folders)

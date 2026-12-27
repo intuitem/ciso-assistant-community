@@ -281,11 +281,15 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 | A user changes the name, status, expiry date or domain of a document's evidence | The change is ignored and the values stay those of the document; in a batch it is refused |
 | A user deletes a document's evidence, alone or in a batch | Refused |
 | A file, a URL, a batch upload, an upload link, a workflow or a promoted answer attachment targets a document's evidence | Refused |
+| A batch upload holds a file named like a document of the domain | The file becomes a collected evidence of its own; the document's evidence is left alone and the batch goes on |
 | A review decision is sent on a revision of a document's evidence | Refused |
 | The evidence of a published document is linked to a requirement that has no other evidence | The requirement is covered by direct evidence, its "has evidence" flag is set and its "no evidence" warning clears |
 | It is linked to a control of a requirement that has no other evidence | The requirement is covered by indirect evidence and its "no evidence" warning clears; the submission gate does not move |
 | It is linked to an `evidence_required` requirement assigned to a respondent | The respondent can submit without uploading, and sees it by name |
 | The last publication is older than the staleness threshold and the requirement has no more recent evidence | The "not updated in over N days" warning fires |
+| A document was published long before the upgrade | Its evidence carries the date of that publication, and the warning counts from it |
+| It is attached to a task of a requirement and to nothing else | The auditor pre-read shows it as holding a file once it is published |
+| A domain that holds documents is exported | The export leaves out the documents' evidence, as it leaves out the documents; an import brings no empty evidence in their name |
 | It is linked to a finding, a security exception or a contract | Accepted, as any evidence |
 | A workflow reads the `evidences` and `evidences_count` of a requirement that has one | Both include it |
 | A collected evidence with no file and no link is the only evidence of a requirement | The requirement no longer counts as covered, and its "has evidence" flag is not set |
