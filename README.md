@@ -376,6 +376,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
 126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
+127. ICO Data protection audit framework: the nine audit toolkits, including AI and age appropriate design 🇬🇧
 
 ### Community contributions
 
@@ -460,7 +461,6 @@ Checkout the [library](/backend/library/libraries/) and [tools](/tools/) for the
 
 - Indonesia PDP 🇮🇩
 - COBAC R-2024/01
-- ICO Data protection self-assessment 🇬🇧
 
 - and much more: just ask on [Discord](https://discord.gg/qvkaMdQ8da). If it's an open standard, we'll do it for you, _free of charge_ 😉
 
