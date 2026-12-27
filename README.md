@@ -377,6 +377,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
 126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
 127. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
+128. COBAC R-2024/01 - Gestion du risque informatique dans les établissements assujettis à la COBAC (CEMAC) 🏦🌍
 
 ### Community contributions
 
@@ -459,7 +460,6 @@ Checkout the [library](/backend/library/libraries/) and [tools](/tools/) for the
 
 ### Coming soon
 
-- COBAC R-2024/01
 - ICO Data protection self-assessment 🇬🇧
 
 - and much more: just ask on [Discord](https://discord.gg/qvkaMdQ8da). If it's an open standard, we'll do it for you, _free of charge_ 😉
