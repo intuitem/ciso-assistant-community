@@ -120,6 +120,7 @@
 	"policy": "Policy",
 	"policies": "Policies",
 	"policyDocument": "Policy document",
+	"policyDocumentHelpText": "The document that is the text of this policy. Once published, it counts as the policy's evidence.",
 	"policyDocuments": "Policy documents",
 	"managedDocuments": "Documents",
 	"documentContainer": "Document",
@@ -9208,6 +9209,5 @@
 	"outsideUsualRangeCheck": "Outside this metric's usual range, {low} to {high}. Check the value, or say why in the observation.",
 	"collected": "Collected",
 	"documentEvidenceIsReadOnly": "This evidence follows its document: it takes no file, link or review decision by hand.",
-	"policyTextMustBeOfTypePolicy": "A policy's own document must be of type Policy.",
 	"controlDocuments": "Documents"
 }

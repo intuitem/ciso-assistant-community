@@ -144,7 +144,9 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
 
     # A document is attached to an applied control or a policy through its
     # evidence. These two are views of that list, policies apart, kept for the
-    # API fields and the filters that carried the former links.
+    # API fields and the filters that carried the former links. Which document
+    # is the text of a policy is a separate fact: `AppliedControl.document`,
+    # read from here as `text_of`.
     @property
     def applied_controls(self):
         return AppliedControl.objects.filter(evidences__document=self).exclude(
@@ -162,21 +164,6 @@ class DocumentContainer(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
 
     def detach_from(self, controls) -> None:
         self.ensure_evidence().applied_controls.remove(*controls)
-
-    @staticmethod
-    def text_of(policy) -> DocumentContainer | None:
-        """The document that is the text of `policy`: the first document of type
-        Policy attached to it."""
-        link = (
-            AppliedControl.evidences.through.objects.filter(
-                appliedcontrol_id=policy.pk,
-                evidence__document__document_type=DocumentContainer.DocumentType.POLICY,
-            )
-            .order_by("id")
-            .select_related("evidence__document")
-            .first()
-        )
-        return link.evidence.document if link else None
 
     def __str__(self):
         return self.name or str(self.id)

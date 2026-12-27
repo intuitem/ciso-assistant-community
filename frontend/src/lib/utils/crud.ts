@@ -795,6 +795,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'reference_control', urlModel: 'reference-controls', urlParams: 'category=policy' },
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
 			{ field: 'evidences', urlModel: 'evidences' },
+			{ field: 'document', urlModel: 'document-containers' },
 			{ field: 'owner', urlModel: 'actors' },
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' }
 		],
@@ -804,6 +805,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'ref_id' },
 			{ field: 'name' },
 			{ field: 'description' },
+			{ field: 'document' },
 			{ field: 'priority' },
 			{ field: 'effort' },
 			{ field: 'control_impact' },
@@ -820,10 +822,6 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'sync_mappings' }
 		],
 		reverseForeignKeyFields: [
-			{
-				field: 'policies',
-				urlModel: 'document-containers'
-			},
 			{
 				field: 'applied_controls',
 				urlModel: 'evidences',
@@ -1676,7 +1674,6 @@ export const URL_MODEL_MAP: ModelMap = {
 		verboseNamePlural: 'Documents',
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' },
-			{ field: 'policies', urlModel: 'policies' },
 			{ field: 'applied_controls', urlModel: 'applied-controls' },
 			{ field: 'task_templates', urlModel: 'task-templates' },
 			{ field: 'processings', urlModel: 'processings' },

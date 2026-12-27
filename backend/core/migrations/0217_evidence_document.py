@@ -12,6 +12,18 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.AddField(
+            model_name="appliedcontrol",
+            name="document",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="text_of",
+                to="doc_management.documentcontainer",
+                verbose_name="Document",
+            ),
+        ),
+        migrations.AddField(
             model_name="evidence",
             name="document",
             field=models.OneToOneField(

@@ -7035,7 +7035,7 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
                 scoped_findings_prefetch(self.request),
             )
 
-        return qs.prefetch_related(
+        return qs.select_related("document").prefetch_related(
             "commitments__committed_by",
             "owner",
             "filtering_labels__folder",

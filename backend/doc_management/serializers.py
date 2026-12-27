@@ -293,15 +293,6 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
             validated_data.pop("document_type", None)
             or DocumentContainer.DocumentType.POLICY
         )
-        if (
-            policy is not None
-            and document_type != DocumentContainer.DocumentType.POLICY
-        ):
-            # The text of a policy is told apart by its type among the documents
-            # attached to the policy (DocumentContainer.text_of).
-            raise serializers.ValidationError(
-                {"document_type": "policyTextMustBeOfTypePolicy"}
-            )
         initial_version = validated_data.pop("initial_version", 1)
 
         # Auto-create an initial draft revision atomically with the document
@@ -325,14 +316,14 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
                 content = template.content
         with transaction.atomic():
             # Resolve the container that groups this document's locale variants.
-            # Legacy/policy flow: one container per policy. Standalone: a fresh one.
+            # Policy flow: the document of the policy. Standalone: a fresh one.
             container = validated_data.get("container")
             if container is None:
                 if policy is not None:
                     # Lock the policy row so concurrent creates for the same
                     # policy can't each build a duplicate container.
                     policy = Policy.objects.select_for_update().get(pk=policy.pk)
-                    container = DocumentContainer.text_of(policy)
+                    container = policy.document
                     if container is None:
                         container = DocumentContainer.objects.create(
                             document_type=document_type,
@@ -340,9 +331,14 @@ class ManagedDocumentWriteSerializer(BaseModelSerializer):
                             or getattr(policy, "name", ""),
                             folder=policy.folder,
                         )
-                        # The text of a policy is attached to it like any other
-                        # document: through its evidence.
-                        container.attach_to([policy])
+                        # The new document becomes the text of the policy, and
+                        # its evidence the policy's. Nothing an outbound sync
+                        # should react to.
+                        policy.document = container
+                        policy.save(
+                            update_fields=["document", "updated_at"], skip_sync=True
+                        )
+                        policy.follow_document(None)
                     else:
                         container = DocumentContainer.objects.select_for_update().get(
                             pk=container.pk

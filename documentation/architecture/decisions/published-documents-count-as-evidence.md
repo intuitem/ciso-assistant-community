@@ -20,7 +20,7 @@ Evidence remains the only thing an audit reads. A document becomes the evidence 
 
 - One pointer from an evidence to its document, and one from an evidence revision to the document revision it stands for.
 - Creating a document creates its evidence, and each publication files a revision on it. At upgrade, each existing document gets one.
-- On an applied control and on a policy, documents and evidence become one list. The fields that exposed their documents stay in the API as views of that list. A policy's own document, its text, is merged too.
+- On an applied control and on a policy, documents and evidence become one list. The fields that exposed their documents stay in the API as views of that list. A policy's own document, its text, counts as its evidence too, and the policy points to it.
 - Coverage and the "has evidence" flag count only evidence that holds something, as the submission gate and the quality check already do.
 - The evidence list shows a type, Document or Collected, and can filter on it.
 - Generic collections name their items like every other object: evidence under `evidences`, documents under `documents`. This breaks clients of that API, which is experimental.
@@ -66,7 +66,7 @@ The code already has the pattern for an object that the system creates for anoth
 
 ## Decision
 
-We will give each document one builtin evidence, created with it and maintained by the system. We will keep `Evidence` as the only object that audits, exports and the API read as proof. On applied controls and policies, we will merge the documents into the list of evidence, a policy's own document included.
+We will give each document one builtin evidence, created with it and maintained by the system. We will keep `Evidence` as the only object that audits, exports and the API read as proof. On applied controls and policies, we will merge the documents into the list of evidence, a policy's own document included. A policy will point to the one document that is its text.
 
 ### Vocabulary
 
@@ -75,7 +75,7 @@ We will give each document one builtin evidence, created with it and maintained 
 - **A document's evidence:** the builtin evidence of a document. The interface shows it with the type Document.
 - **Collected evidence:** every other evidence. The interface shows it with the type Collected.
 
-In the API, `evidences` names evidence on every object that carries it. An applied control lists its documents under `control_documents`, and a document lists the applied controls and the policies it is attached to. These three stay as views of the evidence list (rule 7). In generic collections, documents are under `documents`. The pointer from an evidence to its document is named `document`.
+In the API, `evidences` names evidence on every object that carries it. An applied control lists its documents under `control_documents`, and a document lists the applied controls and the policies it is attached to. These three stay as views of the evidence list (rule 7). In generic collections, documents are under `documents`. The pointer from an evidence to its document is named `document`, and so is the pointer from a policy to its text.
 
 | | A document's evidence | Collected evidence |
 |---|---|---|
@@ -105,6 +105,7 @@ erDiagram
     TASK_NODE              |o--o{ EVIDENCE_REVISION      : files
 
     EVIDENCE               ||--o| DOCUMENT_CONTAINER     : "stands_for (new)"
+    APPLIED_CONTROL        }o--o| DOCUMENT_CONTAINER     : "has_as_text (new)"
     EVIDENCE_REVISION      }o--o| DOCUMENT_REVISION      : "stands_for (new)"
     DOCUMENT_CONTAINER     |o--o{ MANAGED_DOCUMENT       : "has, one per language"
     MANAGED_DOCUMENT       ||--o{ DOCUMENT_REVISION      : has
@@ -146,7 +147,7 @@ erDiagram
 
 - **Top:** what an audit assesses. A policy is an applied control whose category is `policy`.
 - **Middle:** evidence, as today. Every link that carries proof ends on an evidence.
-- **Bottom:** the document. Every document has exactly one evidence. The two links marked new are the only additions to the schema.
+- **Bottom:** the document. Every document has exactly one evidence. The three links marked new are the only additions to the schema. The third one is used by policies only.
 - **Removed:** the two stored links from documents, to applied controls and to policies. Both are now read from the evidence of the control or the policy (rule 7).
 
 Other objects that carry evidence, and evidence attached to the audit itself, are not drawn. They are unchanged.
@@ -210,10 +211,11 @@ These reads say that proof exists. Whether it is relevant and sufficient, and th
 ### 7. One list on applied controls and policies
 
 - An applied control no longer has a separate list of documents. A document is attached to a control by attaching its evidence, and it counts: direct evidence of the control, indirect evidence of the requirements the control answers. A policy is an applied control and follows the same rule.
-- **A policy's text.** A policy's own document is attached to the policy in the same way, by its evidence. It counts as the policy's evidence once it is published. The Policy document block shows the first document of type Policy attached to the policy. Creating the document from the policy page attaches its evidence to the policy.
-- Where a policy is also backed by another document of type Policy, the block keeps showing the first one attached. The other appears in the policy's evidence list only.
-- **Views kept in the API.** `control_documents` on an applied control, and a document's lists of applied controls and of policies, remain as views of the evidence list. Reading one returns the documents, or the controls, that an evidence links. Writing one attaches or detaches that evidence. The filter that finds the documents of a policy remains too.
-- The two links from documents, to applied controls and to policies, are no longer stored. At upgrade, every existing link becomes a link between the control or the policy and the document's evidence, drafts included.
+- **A policy's text.** A policy points to the one document that is its text. The document can be of any type, and one document can be the text of several policies. The pointer is set from the policy: by choosing a document in the policy form, or by creating the document from the policy page. The Policy document block shows the document the policy points to.
+- **The text counts as evidence.** Setting the pointer attaches the document's evidence to the policy, so the text counts as the policy's evidence once it is published. Changing or clearing the pointer detaches the evidence of the former text. Removing that evidence from the policy by hand does not change the text: it stops counting, and stays the text.
+- Any other document attached to a policy is its evidence only, whatever its type. It appears in the policy's evidence list, never in the block.
+- **Views kept in the API.** `control_documents` on an applied control, and a document's lists of applied controls and of policies, remain as views of the evidence list. Reading one returns the documents, or the controls, that an evidence links. Writing one attaches or detaches that evidence. The filter that finds the language versions of a policy's text remains too, and reads the pointer.
+- The two links from documents, to applied controls and to policies, are no longer stored. At upgrade, every existing link becomes a link between the control or the policy and the document's evidence, drafts included. The former link to policies also sets each policy's text. Where it held several documents for one policy, the text is the first of type Policy, else the first one linked: the policy page showed any of them.
 - **Not merged.** The documents of tasks, processings and assets are instructions and reference, and keep their fields.
 
 ### 8. Who sees it
@@ -239,7 +241,7 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 - **Pickers and panels** show the type and the status, so that a document's evidence can be told from an uploaded copy that has the same name, and a draft from a published document.
 - **Add evidence** keeps its actions: upload a file, provide a URL, select an existing evidence.
 - **Document page.** It links to the document's evidence, whose page lists the objects the document supports.
-- **Policy page.** The Policy document block shows the policy's text as before, now found among the policy's evidence. The text also appears in the policy's evidence list, with the type Document.
+- **Policy page.** The Policy document block shows the policy's text as before, now the document the policy points to. The policy form chooses that document. The text also appears in the policy's evidence list, with the type Document. A policy has no separate list of documents, and the document form no longer selects policies: a document reaches a policy as its text or as evidence, from the policy.
 - **Feature flag.** Turning `document_management` off hides the link to the document. The evidence stays listed, linked and counted.
 
 ## Consequences
@@ -250,8 +252,8 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
   - evidence that holds nothing stops counting in coverage and in the "has evidence" flag, so these figures can drop.
 
   The submission gate does not move: it reads the requirement only, and nothing new is attached to a requirement.
-- **Migration.** One schema migration adds the two pointers. One data migration creates the evidence of every existing document and converts the links from documents to applied controls and to policies. A last schema migration removes the two stored links. They run on PostgreSQL and SQLite, and do not rely on model methods.
-- **Existing API clients.** Existing fields keep their shape. `control_documents` on an applied control, and a document's applied controls and policies, accept the same writes; attaching a document to a control or a policy now also makes it count as evidence. Their values change in two cases. A policy's text now also appears among the documents attached to the policy. And a document's two lists are sorted by what the object is, whichever list it was written to: a policy appears among the document's policies, any other control among its applied controls. Evidence lists return documents' evidence too, so they hold more rows after the upgrade. An evidence gains three read-only fields: `document`, `type` (document or collected) and `builtin`. The evidence list gains a filter on `type`. An evidence revision gains a read-only pointer to its document revision, and a document a read-only `evidence` field. On a document's evidence, a write to a field other than its links and labels is ignored, as on every builtin object. Deletion, uploads, review decisions and batch actions are refused. Coverage figures change in value. The release notes state these changes.
+- **Migration.** One schema migration adds the three pointers. One data migration creates the evidence of every existing document; a second one converts the links from documents to applied controls and to policies, and sets the text of each policy. A last schema migration removes the two stored links. They run on PostgreSQL and SQLite, and do not rely on model methods. Going back returns each policy's text to the former link with policies, and the other attached documents to the one with applied controls.
+- **Existing API clients.** Existing fields keep their shape. `control_documents` on an applied control, and a document's applied controls and policies, accept the same writes; attaching a document to a control or a policy now also makes it count as evidence. Their values change in two cases. A policy's text now also appears among the documents attached to the policy. And a document's two lists are sorted by what the object is, whichever list it was written to: a policy appears among the document's policies, any other control among its applied controls. Evidence lists return documents' evidence too, so they hold more rows after the upgrade. A policy gains a `document` field, read and write: its text. An evidence gains three read-only fields: `document`, `type` (document or collected) and `builtin`. The evidence list gains a filter on `type`. An evidence revision gains a read-only pointer to its document revision, and a document a read-only `evidence` field. On a document's evidence, a write to a field other than its links and labels is ignored, as on every builtin object. Deletion, uploads, review decisions and batch actions are refused. Coverage figures change in value. The release notes state these changes.
 - **Generic collections, breaking.** The key `documents`, which held evidence, becomes `evidences`. The key `document_containers` becomes `documents`. A client that still reads `documents` gets documents where it got evidence. A client that still writes evidence under `documents` is refused. A client that still writes `document_containers` is ignored without an error. The release notes state it.
 - **Required:** a document's evidence is created with its document or by the upgrade migration, and by nothing else.
 - **Required:** no check, count, list, export or visibility rule treats a document's evidence differently. A rule added to evidence later applies to it. The two exceptions are written here: the test for content (rule 4) and the visibility of drafts (rule 8).
@@ -290,10 +292,16 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 | A document is attached to an applied control through `control_documents` | Its evidence is attached to the control and appears in the control's evidence |
 | `control_documents` is read on an applied control | It returns the documents whose evidence is attached to the control, for the documents the reader can read |
 | A document's evidence is removed from an applied control | The document leaves `control_documents`, and the control leaves the document's applied controls |
-| A document is created from the policy page | Its evidence is attached to the policy, and the Policy document block shows the document |
+| A document is created from the policy page | The policy points to it, its evidence is attached to the policy, and the Policy document block shows the document |
 | The text of a policy is published | It counts as the policy's evidence, and as indirect evidence of the requirements the policy answers |
-| A policy has two documents of type Policy attached | The Policy document block shows the first one attached; both appear in the policy's evidence list |
+| A document is chosen as the text of a policy | The policy points to it, the block shows it, and its evidence is attached to the policy |
+| Another document is chosen in its place | The policy points to the new one; the evidence of the former text is detached, the policy's other evidence stays |
+| A second document is attached to a policy that has a text | The block keeps showing the text; both appear in the policy's evidence list |
+| One document is chosen as the text of two policies | Both blocks show it, and once published it counts as evidence of both |
+| The text of a policy is deleted | The policy has no text, and loses that evidence |
+| A user who cannot see a document chooses it as the text of a policy | Refused; one already in place stays through their other edits, and its name is hidden from them |
 | A policy had its own document before the upgrade | The block shows the same document, and its evidence is attached to the policy |
+| A policy had several documents linked before the upgrade | Its text is the first of type Policy, else the first one linked; all of them are attached as its evidence |
 | A user who can see it and may edit the target selects it | It is linked; no document permission is checked |
 | A user who can read a draft selects its evidence on a control | It is linked, shows as Draft, and counts once the document is published |
 | A user with published-only read lists evidence in a domain that has drafts | The evidence of drafts does not appear |
@@ -347,6 +355,7 @@ The last three were found by reading the code and need to be confirmed by a test
 5. **Linking follows the existing rule.** The right to edit the object being edited, and the right to see the evidence. Linking grants nothing on the document.
 6. **Respondents gain no access to documents.** They hold no document permission. An auditee sees the evidence of a published document as any evidence of the domain, by name, and cannot open the document. A third-party respondent sees only their enclave.
 7. **A view cannot show more than its list.** The views kept in the API return documents and controls from the evidence list, and only those the reader can read.
+8. **A policy's text follows the linking rule.** Choosing it takes the right to edit the policy and to see the document. The pointer shows a reader nothing of a document they cannot see, and grants nothing on it.
 
 The acceptance criteria above become API tests when the decision is implemented. The canary test of [reports-read-through-a-scope](reports-read-through-a-scope.md) will cover exports once that decision is implemented.
 

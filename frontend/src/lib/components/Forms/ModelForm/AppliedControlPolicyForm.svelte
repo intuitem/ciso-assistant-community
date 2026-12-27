@@ -146,6 +146,24 @@
 		bind:cachedValue={formDataCache['evidences']}
 		label={m.evidences()}
 	/>
+	{#if schema.shape.document}
+		<AutocompleteSelect
+			{form}
+			nullable
+			optionsEndpoint="document-containers"
+			lazy
+			optionsExtraFields={[['folder', 'str']]}
+			optionsInfoFields={{
+				fields: [{ field: 'document_type', translate: true }],
+				classes: 'text-surface-600-400'
+			}}
+			field="document"
+			cacheLock={cacheLocks['document']}
+			bind:cachedValue={formDataCache['document']}
+			label={m.policyDocument()}
+			helpText={m.policyDocumentHelpText()}
+		/>
+	{/if}
 
 	<Dropdown
 		open={false}

@@ -723,8 +723,8 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
 
 
 class ManagedDocumentFilter(GenericFilterSet):
-    # The language versions of the text of a policy: the document its Policy
-    # document block shows, found among the documents attached to the policy.
+    # The language versions of the text of a policy: the document the policy
+    # points to, which its Policy document block shows.
     container__policies = df.ModelChoiceFilter(
         queryset=Policy.objects.all(), method="filter_policy_text"
     )
@@ -736,8 +736,9 @@ class ManagedDocumentFilter(GenericFilterSet):
     def filter_policy_text(self, queryset, name, value):
         if value is None:
             return queryset
-        container = DocumentContainer.text_of(value)
-        return queryset.filter(container=container) if container else queryset.none()
+        if value.document_id is None:
+            return queryset.none()
+        return queryset.filter(container_id=value.document_id)
 
 
 class ManagedDocumentViewSet(PublishedReadMixin, BaseModelViewSet):

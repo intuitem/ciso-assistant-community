@@ -166,6 +166,17 @@ class TestFullSeed:
             seen.add(bool(publications))
         assert seen == {True, False}, "the demo needs published and draft documents"
 
+    def test_a_policy_text_counts_as_evidence_of_its_policy(self, seeded):
+        from core.models import Policy
+
+        policies = Policy.objects.filter(
+            folder__in=seeded.folders(), document__isnull=False
+        )
+        assert policies.exists(), "the demo needs a policy with its document"
+        for policy in policies:
+            assert policy.document.document_type == "policy", policy
+            assert policy.evidences.filter(document=policy.document).exists(), policy
+
     def test_seed_switches_on_the_modules_it_fills(self, seeded):
         from global_settings.utils import ff_is_enabled
 

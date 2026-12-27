@@ -375,7 +375,10 @@ export const AppliedControlDuplicateSchema = z.object({
 	duplicate_evidences: z.boolean().optional()
 });
 
-export const PolicySchema = AppliedControlSchema.omit({ category: true });
+// A policy points to the one document that is its text.
+export const PolicySchema = AppliedControlSchema.omit({ category: true }).extend({
+	document: z.string().uuid().optional().nullable()
+});
 
 export const RiskAcceptanceSchema = z.object({
 	ref_id: z.string().optional(),
@@ -2260,7 +2263,6 @@ export const DocumentContainerSchema = z.object({
 	document_type: z.string().optional().default('policy'),
 	folder: z.string(),
 	classification: z.string().uuid().optional().nullable(),
-	policies: z.array(z.string().uuid()).optional().default([]),
 	applied_controls: z.array(z.string().uuid()).optional().default([]),
 	task_templates: z.array(z.string().uuid()).optional().default([]),
 	processings: z.array(z.string().uuid()).optional().default([]),

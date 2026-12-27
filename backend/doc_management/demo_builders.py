@@ -1482,7 +1482,11 @@ class DocumentsBuilder(DemoBuilder):
         if not created:
             return
         if links["policies"]:
-            container.attach_to(Policy.objects.filter(folder=ctx.domain))
+            policies = Policy.objects.filter(folder=ctx.domain)
+            container.attach_to(policies)
+            if document_type == DocumentContainer.DocumentType.POLICY:
+                # One document can be the text of several policies.
+                policies.filter(document__isnull=True).update(document=container)
         if links["controls"]:
             container.attach_to(
                 [c for c in ctx.refs["controls"] if c.ref_id in links["controls"]]

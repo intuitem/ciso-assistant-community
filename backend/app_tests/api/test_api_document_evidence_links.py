@@ -19,6 +19,7 @@ from iam.models import Folder, Role, RoleAssignment, User
 pytestmark = pytest.mark.django_db
 
 CONTROLS = "/api/applied-controls/"
+POLICIES = "/api/policies/"
 DOCUMENTS = "/api/document-containers/"
 
 
@@ -266,6 +267,9 @@ class TestTheDocumentSide:
 
 
 class TestThePolicyText:
+    """A policy points to the one document that is its text. Other documents
+    attached to it are its evidence, like on any control."""
+
     def create_text(self, setup, **extra):
         return setup["client"].post(
             "/api/managed-documents/",
@@ -273,21 +277,31 @@ class TestThePolicyText:
             format="json",
         )
 
-    def text_documents(self, setup):
+    def choose(self, setup, text, client=None):
+        return (client or setup["client"]).patch(
+            f"{POLICIES}{setup['policy'].id}/",
+            {"document": str(text.id) if text else None},
+            format="json",
+        )
+
+    def text_documents(self, setup, policy=None):
         res = setup["client"].get(
-            f"/api/managed-documents/?container__policies={setup['policy'].id}"
+            f"/api/managed-documents/?container__policies={(policy or setup['policy']).id}"
         )
         assert res.status_code == 200, res.json()
         return res.json()["results"]
 
-    def test_created_from_the_policy_it_is_attached_to_it(self, setup):
+    def policy(self, setup):
+        return Policy.objects.get(pk=setup["policy"].pk)
+
+    def test_created_from_the_policy_it_becomes_its_document(self, setup):
         res = self.create_text(setup)
         assert res.status_code == 201, res.json()
-        text = DocumentContainer.text_of(setup["policy"])
+        policy = self.policy(setup)
 
-        assert text is not None
-        assert text.document_type == "policy"
-        assert list(setup["policy"].evidences.all()) == [text.evidence]
+        assert policy.document is not None
+        assert policy.document.document_type == "policy"
+        assert list(policy.evidences.all()) == [policy.document.evidence]
         assert ids(self.text_documents(setup)) == {res.json()["id"]}
 
     def test_a_second_language_joins_the_same_text(self, setup):
@@ -298,43 +312,173 @@ class TestThePolicyText:
         assert DocumentContainer.objects.filter(document_type="policy").count() == 1
         assert len(self.text_documents(setup)) == 2
 
-    def test_a_procedure_attached_first_is_not_the_text(self, setup):
+    def test_it_can_be_of_any_type(self, setup):
+        res = self.create_text(setup, document_type="charter")
+        assert res.status_code == 201, res.json()
+
+        assert self.policy(setup).document.document_type == "charter"
+        assert ids(self.text_documents(setup)) == {res.json()["id"]}
+
+    def test_a_document_attached_as_evidence_is_not_the_text(self, setup):
         setup["procedure"].attach_to([setup["policy"]])
-        assert DocumentContainer.text_of(setup["policy"]) is None
+        assert self.policy(setup).document is None
         assert self.text_documents(setup) == []
 
         self.create_text(setup)
-        text = DocumentContainer.text_of(setup["policy"])
-        assert text is not None and text != setup["procedure"]
+        policy = self.policy(setup)
+        assert policy.document not in (None, setup["procedure"])
+        assert set(policy.evidences.all()) == {
+            setup["procedure"].evidence,
+            policy.document.evidence,
+        }
 
-    def test_with_two_policy_documents_the_first_attached_is_the_text(self, setup):
-        self.create_text(setup)
-        text = DocumentContainer.text_of(setup["policy"])
-        other = document(setup["domain"], "Group policy")
-        other.attach_to([setup["policy"]])
+    def test_choosing_a_document_attaches_its_evidence(self, setup):
+        text = document(setup["domain"], "Security policy")
+        res = self.choose(setup, text)
+        assert res.status_code == 200, res.json()
+        policy = self.policy(setup)
 
-        assert DocumentContainer.text_of(setup["policy"]) == text
-        assert setup["policy"].evidences.count() == 2
+        assert policy.document == text
+        assert list(policy.evidences.all()) == [text.evidence]
+        read = setup["client"].get(f"{POLICIES}{policy.id}/").json()
+        assert read["document"]["id"] == str(text.id)
 
-    def test_the_text_of_a_policy_is_of_type_policy(self, setup):
-        res = self.create_text(setup, document_type="procedure")
-        assert res.status_code == 400, res.json()
-        assert DocumentContainer.text_of(setup["policy"]) is None
+    def test_changing_it_swaps_the_evidence(self, setup):
+        first = document(setup["domain"], "Security policy")
+        second = document(setup["domain"], "Group policy", "charter")
+        self.choose(setup, first)
+        res = self.choose(setup, second)
+        assert res.status_code == 200, res.json()
+        policy = self.policy(setup)
+
+        assert policy.document == second
+        assert list(policy.evidences.all()) == [second.evidence]
+
+    def test_clearing_it_detaches_the_evidence(self, setup):
+        self.choose(setup, document(setup["domain"], "Security policy"))
+        res = self.choose(setup, None)
+        assert res.status_code == 200, res.json()
+        policy = self.policy(setup)
+
+        assert policy.document is None
+        assert not policy.evidences.exists()
+
+    def test_the_other_evidence_of_the_policy_is_left_alone(self, setup):
+        minutes = Evidence.objects.create(name="Minutes", folder=setup["domain"])
+        setup["policy"].evidences.add(minutes)
+        setup["procedure"].attach_to([setup["policy"]])
+        first = document(setup["domain"], "Security policy")
+        second = document(setup["domain"], "Group policy")
+
+        self.choose(setup, first)
+        self.choose(setup, second)
+
+        assert set(self.policy(setup).evidences.all()) == {
+            minutes,
+            setup["procedure"].evidence,
+            second.evidence,
+        }
+
+    def test_removing_its_evidence_does_not_change_the_text(self, setup):
+        text = document(setup["domain"], "Security policy")
+        self.choose(setup, text)
+        res = setup["client"].patch(
+            f"{POLICIES}{setup['policy'].id}/", {"evidences": []}, format="json"
+        )
+        assert res.status_code == 200, res.json()
+        policy = self.policy(setup)
+
+        assert policy.document == text
+        assert not policy.evidences.exists()
+
+    def test_one_document_is_the_text_of_several_policies(self, setup):
+        created = self.create_text(setup)
+        text = self.policy(setup).document
+        other = Policy.objects.create(name="Password policy", folder=setup["domain"])
+        res = setup["client"].patch(
+            f"{POLICIES}{other.id}/", {"document": str(text.id)}, format="json"
+        )
+        assert res.status_code == 200, res.json()
+
+        assert set(text.text_of.all()) == {
+            AppliedControl.objects.get(pk=setup["policy"].pk),
+            AppliedControl.objects.get(pk=other.pk),
+        }
+        assert ids(self.text_documents(setup, other)) == {created.json()["id"]}
+        assert list(other.evidences.all()) == [text.evidence]
+
+    def test_a_deleted_document_leaves_the_policy_without_text(self, setup):
+        text = document(setup["domain"], "Security policy")
+        self.choose(setup, text)
+        text.delete()
+        policy = self.policy(setup)
+
+        assert policy.document is None
+        assert not policy.evidences.exists()
+        assert self.text_documents(setup) == []
+
+    def test_it_is_set_at_creation(self, setup):
+        text = document(setup["domain"], "Security policy")
+        res = setup["client"].post(
+            POLICIES,
+            {
+                "name": "Remote work policy",
+                "folder": str(setup["domain"].id),
+                "document": str(text.id),
+            },
+            format="json",
+        )
+        assert res.status_code == 201, res.json()
+        policy = Policy.objects.get(pk=res.json()["id"])
+
+        assert policy.document == text
+        assert list(policy.evidences.all()) == [text.evidence]
+
+    def test_it_takes_the_right_to_read_the_document(self, setup):
+        elsewhere = Folder.objects.create(
+            parent_folder=setup["root"],
+            name="Elsewhere",
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        hidden = document(elsewhere, "Secret policy")
+        user = User.objects.create_user("policy-editor@tests.com")
+        role = Role.objects.create(name="policy-editor", folder=setup["domain"])
+        role.permissions.set(
+            Permission.objects.filter(
+                codename__in=[
+                    "view_folder",
+                    "view_policy",
+                    "change_policy",
+                    "view_documentcontainer",
+                ]
+            )
+        )
+        RoleAssignment.objects.create(
+            user=user, role=role, folder=setup["domain"], is_recursive=True
+        ).perimeter_folders.add(setup["domain"])
+        editor = client_of(user)
+
+        res = self.choose(setup, hidden, client=editor)
+        assert res.status_code == 403, res.json()
+        assert self.policy(setup).document is None
+
+        # One a colleague put in place stays through an unrelated edit.
+        self.choose(setup, hidden)
+        res = editor.patch(
+            f"{POLICIES}{setup['policy'].id}/",
+            {"document": str(hidden.id), "name": "Access policy, renamed"},
+            format="json",
+        )
+        assert res.status_code == 200, res.json()
+        assert self.policy(setup).document == hidden
+        # And its name is not shown to someone who cannot read it.
+        assert editor.get(f"{POLICIES}{setup['policy'].id}/").json()["document"] == {}
 
 
 class TestUpgrade:
-    def test_the_former_links_become_evidence_links(self, transactional_db):
-        domain = Folder.objects.create(
-            parent_folder=Folder.get_root_folder(),
-            name="Upgraded",
-            content_type=Folder.ContentType.DOMAIN,
-        )
-        control = AppliedControl.objects.create(name="MFA", folder=domain)
-        policy = Policy.objects.create(name="Access policy", folder=domain)
-        text = document(domain, "Access policy")
-        other_policy_document = document(domain, "Group policy")
-        procedure = document(domain, "Access procedure", "procedure")
-
+    def migrate_with(self, link_formerly):
+        """Runs the link conversion over former links that `link_formerly`
+        writes with the models as they were before it."""
         executor = MigrationExecutor(connection)
         before = [
             ("doc_management", "0009_published_read_permission"),
@@ -342,9 +486,31 @@ class TestUpgrade:
         ]
         executor.migrate(before)
         try:
-            former = executor.loader.project_state(before).apps.get_model(
-                "doc_management", "DocumentContainer"
+            link_formerly(
+                executor.loader.project_state(before).apps.get_model(
+                    "doc_management", "DocumentContainer"
+                )
             )
+        finally:
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def domain(self):
+        return Folder.objects.create(
+            parent_folder=Folder.get_root_folder(),
+            name="Upgraded",
+            content_type=Folder.ContentType.DOMAIN,
+        )
+
+    def test_the_former_links_become_evidence_links(self, transactional_db):
+        domain = self.domain()
+        control = AppliedControl.objects.create(name="MFA", folder=domain)
+        policy = Policy.objects.create(name="Access policy", folder=domain)
+        text = document(domain, "Access policy")
+        other_policy_document = document(domain, "Group policy")
+        procedure = document(domain, "Access procedure", "procedure")
+
+        def link_formerly(former):
             # A document attached to the policy before its own text was linked.
             former.applied_controls.through.objects.create(
                 documentcontainer_id=other_policy_document.id,
@@ -356,9 +522,8 @@ class TestUpgrade:
             former.policies.through.objects.create(
                 documentcontainer_id=text.id, policy_id=policy.id
             )
-        finally:
-            executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes())
+
+        self.migrate_with(link_formerly)
 
         assert list(control.evidences.all()) == [procedure.evidence]
         assert set(policy.evidences.all()) == {
@@ -366,5 +531,69 @@ class TestUpgrade:
             other_policy_document.evidence,
         }
         # The policy's own document stays its text.
-        assert DocumentContainer.text_of(policy) == text
+        assert Policy.objects.get(pk=policy.pk).document == text
+        assert AppliedControl.objects.get(pk=control.pk).document is None
         assert list(control.control_documents.all()) == [procedure]
+
+    def test_a_policy_keeps_the_document_its_page_showed(self, transactional_db):
+        domain = self.domain()
+        typed = Policy.objects.create(name="Access policy", folder=domain)
+        untyped = Policy.objects.create(name="Security charter", folder=domain)
+        without = Policy.objects.create(name="Password policy", folder=domain)
+        procedure = document(domain, "Access procedure", "procedure")
+        text = document(domain, "Access policy")
+        charter = document(domain, "Security charter", "charter")
+        record = document(domain, "Approval record", "record")
+        edited = Policy.objects.get(pk=untyped.pk).updated_at
+
+        def link_formerly(former):
+            links = former.policies.through.objects
+            # A related procedure was linked before the text of type Policy.
+            links.create(documentcontainer_id=procedure.id, policy_id=typed.id)
+            links.create(documentcontainer_id=text.id, policy_id=typed.id)
+            # No document of type Policy: the first one linked was on the page.
+            links.create(documentcontainer_id=charter.id, policy_id=untyped.id)
+            links.create(documentcontainer_id=record.id, policy_id=untyped.id)
+
+        self.migrate_with(link_formerly)
+
+        assert Policy.objects.get(pk=typed.pk).document == text
+        assert Policy.objects.get(pk=untyped.pk).document == charter
+        assert Policy.objects.get(pk=without.pk).document is None
+        # Every former link still counts as evidence of its policy.
+        assert set(typed.evidences.all()) == {procedure.evidence, text.evidence}
+        assert set(untyped.evidences.all()) == {charter.evidence, record.evidence}
+        assert Policy.objects.get(pk=untyped.pk).updated_at == edited
+
+    def test_going_back_restores_the_text_of_a_policy(self, transactional_db):
+        domain = self.domain()
+        policy = Policy.objects.create(name="Access policy", folder=domain)
+        control = AppliedControl.objects.create(name="MFA", folder=domain)
+        text = document(domain, "Access policy")
+        procedure = document(domain, "Access procedure", "procedure")
+        Policy.objects.filter(pk=policy.pk).update(document=text)
+        text.attach_to([policy])
+        procedure.attach_to([policy, control])
+
+        seen = {}
+
+        def read_former(former):
+            seen["policies"] = set(
+                former.policies.through.objects.values_list(
+                    "documentcontainer_id", "policy_id"
+                )
+            )
+            seen["controls"] = set(
+                former.applied_controls.through.objects.values_list(
+                    "documentcontainer_id", "appliedcontrol_id"
+                )
+            )
+
+        self.migrate_with(read_former)
+
+        assert seen["policies"] == {(text.id, policy.id)}
+        assert seen["controls"] == {
+            (procedure.id, policy.id),
+            (procedure.id, control.id),
+        }
+        assert Policy.objects.get(pk=policy.pk).document == text

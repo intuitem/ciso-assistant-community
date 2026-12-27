@@ -88,7 +88,7 @@ A published document is evidence, with no copy to upload. Each document has its 
 - **On a requirement, a finding or any other object that takes evidence.** Pick the document's evidence with **Select existing**. It is listed with the type **Document**.
 - **A draft can be attached ahead of time.** It counts from its first publication.
 
-This is how a policy or a control points at the document that describes it without duplicating the text. A policy's own text is attached to the policy the same way. See [Policies → Authoring options](policies.md#authoring-options).
+This is how a policy or a control points at the document that describes it without duplicating the text. A policy's own text is chosen on the policy, in its **Policy document** field, and counts as its evidence the same way. See [Policies → Authoring options](policies.md#authoring-options).
 
 ## Links to tasks, processings and assets
 

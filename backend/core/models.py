@@ -7959,6 +7959,17 @@ class AppliedControl(
         verbose_name=_("Evidences"),
         related_name="applied_controls",
     )
+    # The document that is the text of this policy: one per policy, and one
+    # document can be the text of several policies. Written with
+    # `follow_document`, so that the text counts as the policy's evidence.
+    document = models.ForeignKey(
+        "doc_management.DocumentContainer",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="text_of",
+        verbose_name=_("Document"),
+    )
     metric_instances = models.ManyToManyField(
         "metrology.MetricInstance",
         blank=True,
@@ -8285,6 +8296,19 @@ class AppliedControl(
         return apps.get_model("doc_management", "DocumentContainer").objects.filter(
             evidence__applied_controls=self
         )
+
+    def follow_document(self, former_document_id) -> None:
+        """Called once `document` is written, with the value it replaces. The
+        text of a policy counts as its evidence: the evidence of the new text is
+        attached, that of the former one detached."""
+        if former_document_id == self.document_id:
+            return
+        if former_document_id:
+            self.evidences.remove(
+                *Evidence.objects.filter(document_id=former_document_id)
+            )
+        if self.document_id:
+            self.document.attach_to([self])
 
     def eta_missed(self):
         return (

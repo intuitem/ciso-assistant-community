@@ -1984,6 +1984,7 @@ class AppliedControlWriteSerializer(
             applied_control.task_templates.set(task_templates)
         if incidents:
             applied_control.incidents.set(incidents)
+        applied_control.follow_document(None)
         self._apply_control_documents(applied_control, control_documents, set())
 
         # Send notification to newly assigned owners
@@ -2014,6 +2015,7 @@ class AppliedControlWriteSerializer(
             if control_documents is not None
             else set()
         )
+        former_document_id = instance.document_id
 
         # The host and its promise move together: a failed commitment write must not
         # leave the date changed with nothing promised against it. Notifications stay
@@ -2027,6 +2029,7 @@ class AppliedControlWriteSerializer(
                 updated_instance.task_templates.set(task_templates)
             if incidents is not None:
                 updated_instance.incidents.set(incidents)
+            updated_instance.follow_document(former_document_id)
             if control_documents is not None:
                 self._apply_control_documents(
                     updated_instance, control_documents, shown_documents
@@ -2118,6 +2121,8 @@ class AppliedControlReadSerializer(AppliedControlWriteSerializer):
         source="get_csf_function_display"
     )  # type : get_type_display
     evidences = FieldsRelatedField(many=True)
+    # The text of a policy. Masked for a reader who cannot see the document.
+    document = FieldsRelatedField()
     metric_instances = FieldsRelatedField(many=True)
     objectives = FieldsRelatedField(many=True)
     effort = serializers.CharField(source="get_effort_display")

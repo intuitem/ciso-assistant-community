@@ -18,12 +18,14 @@ The Policies page in the platform is a filtered view of applied controls where t
 
 Policies can come from either side of the divide:
 
-- **Author in CISO Assistant.** Each policy can carry one or more **managed documents** — versioned documents tracked in-platform through a draft → in-review → validated → published → deprecated lifecycle. Useful when you want the policy text to live where the rest of the GRC programme lives, with revision history and approval workflow attached.
-- **Bring an existing document.** If a policy already exists as a file, or lives in Confluence, SharePoint, or a DMS, its managed document can be **uploaded** (the file itself) or **linked** (a pointer to where it lives) — the same lifecycle, versioning, and links apply, without duplicating the source of truth.
+- **Author in CISO Assistant.** Each policy has one **document** as its text — versioned, with one version per language, tracked in-platform through a draft → in-review → validated → published → deprecated lifecycle. Useful when you want the policy text to live where the rest of the GRC programme lives, with revision history and approval workflow attached.
+- **Bring an existing document.** If a policy already exists as a file, or lives in Confluence, SharePoint, or a DMS, create its document in the **Documents** catalogue as **uploaded** (the file itself) or **linked** (a pointer to where it lives), then choose it in the **Policy document** field of the policy — the same lifecycle, versioning, and links apply, without duplicating the source of truth.
 
 Both paths are first-class — you can mix them across an organisation, or even across policies in the same domain. The applied-control machinery (assignee, status, linked requirements, evidence) is the same either way.
 
-Either way, the policy's document is attached to the policy through [its evidence](evidence.md#evidence-of-a-document): once published, it counts as the policy's evidence, and as evidence of the requirements the policy answers, with nothing to upload. The **Policy document** block shows the first document of type **Policy** attached to the policy. Every document attached to the policy, its text included, appears in its **Evidences** and **Documents** tabs.
+Either way, a policy points to one document, its text. Writing the document from the policy page sets it, and the **Policy document** field of the policy form chooses or changes it. The **Policy document** block shows that document, whatever its type, and one document can be the text of several policies.
+
+The text is attached to the policy through [its evidence](evidence.md#evidence-of-a-document): once published, it counts as the policy's evidence, and as evidence of the requirements the policy answers, with nothing to upload. Any other document attached to the policy is evidence of it, and appears in its **Evidences** tab.
 
 ## Versioning, history, and diff
 

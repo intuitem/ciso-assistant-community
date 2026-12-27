@@ -234,16 +234,6 @@
 		<AutocompleteSelect
 			form={_form}
 			multiple
-			optionsEndpoint="policies"
-			lazy
-			optionsExtraFields={[['folder', 'str']]}
-			optionsLabelField="auto"
-			field="policies"
-			label={m.policies()}
-		/>
-		<AutocompleteSelect
-			form={_form}
-			multiple
 			optionsEndpoint="applied-controls"
 			lazy
 			optionsExtraFields={[['folder', 'str']]}
