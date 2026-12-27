@@ -164,9 +164,10 @@ def rescaled_to_target(audit_results, target_audit):
     }
 
 
-def compute_map_from_merge(target_audit, source_audit):
+def compute_map_from_merge(target_audit, source_audit, user):
     """
-    Compute the merge of source audit data into a target audit.
+    Compute the merge of source audit data into a target audit, leaving out the
+    linked objects `user` cannot view.
 
     Returns (mapped_results, merged_target, merge_details, target_data) where:
     - mapped_results: raw engine output (for M2M IDs)
@@ -188,7 +189,7 @@ def compute_map_from_merge(target_audit, source_audit):
     dest_urn = target_audit.framework.urn
     origin_fw_id = str(source_audit.framework_id)
 
-    audit_from_results = engine.load_audit_fields(source_audit)
+    audit_from_results = engine.load_audit_fields(source_audit, user)
 
     same_framework = source_audit.framework_id == target_audit.framework_id
     target_range = (target_audit.min_score, target_audit.max_score)

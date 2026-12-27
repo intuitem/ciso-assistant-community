@@ -30,7 +30,11 @@ from tprm.models import Contract, Solution
 from threat_modeling.models import ThreatModel
 from pmbok.models import GenericCollection
 from doc_management.models import DocumentContainer
-from global_settings.utils import default_can_use_pat, ff_is_enabled
+from global_settings.utils import (
+    default_can_use_pat,
+    ff_is_enabled,
+    general_setting_is_enabled,
+)
 
 from core.commitment import COMMITMENT_LIST_FIELDS, CommitmentSerializerMixin
 from core.scenario_selection import LINK_ALL, linked_scenarios_q
@@ -310,6 +314,32 @@ class BaseModelSerializer(serializers.ModelSerializer):
                         }
                     )
 
+    def _check_submitted_requirements(self, data: dict) -> None:
+        """The submission lock of RequirementAssessmentWriteSerializer, for the
+        objects that write the link from their own side."""
+        request = self.context.get("request")
+        if request is None or "requirement_assessments" not in data:
+            return
+        changed = {ra.pk for ra in data["requirement_assessments"]}
+        if isinstance(self.instance, models.Model):
+            changed ^= set(
+                self.instance.requirement_assessments.values_list("pk", flat=True)
+            )
+        if not changed:
+            return
+        from core.utils import get_respondent_scoped_folder_ids
+
+        if RequirementAssessment.objects.filter(
+            pk__in=changed,
+            compliance_assessment__folder_id__in=get_respondent_scoped_folder_ids(
+                request.user
+            ),
+            assignments__status__in=["submitted", "closed"],
+        ).exists():
+            raise serializers.ValidationError(
+                "Cannot modify: this requirement's assignment has been submitted or closed."
+            )
+
     def _viewable_ids(self, model: type[models.Model]) -> models.QuerySet:
         cache = self.context.setdefault("viewable_ids", {})
         if model not in cache:
@@ -322,6 +352,7 @@ class BaseModelSerializer(serializers.ModelSerializer):
     def validate(self, data):
         data = super().validate(data)
         self._check_m2m_visibility(data)
+        self._check_submitted_requirements(data)
         data = self._strip_respondent_protected_fields(data)
         return data
 
@@ -722,6 +753,22 @@ class VulnerabilityImportExportSerializer(BaseModelSerializer):
         ]
 
 
+def _replaces_lost_approver(instance, fields, revoke_codename) -> bool:
+    """Only the approver can revoke an accepted record: once they no longer can
+    (account deleted or deactivated, permission lost), another one may be named, and
+    nothing else changed."""
+    if set(fields) != {"approver"}:
+        return False
+    approver = instance.approver
+    return (
+        approver is None
+        or not approver.is_active
+        or not RoleAssignment.is_access_allowed(
+            approver, Permission.objects.get(codename=revoke_codename), instance.folder
+        )
+    )
+
+
 class RiskAcceptanceWriteSerializer(BaseModelSerializer):
     # Write-only flag so a new acceptance can be submitted for approval directly
     # from the creation form, instead of creating a draft then submitting it.
@@ -731,7 +778,25 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
         model = RiskAcceptance
         exclude = ["accepted_at", "rejected_at", "revoked_at", "state"]
 
+    def _check_editable(self, instance, data):
+        error = None
+        if instance.state in RiskAcceptance.DECIDED_STATES and not (
+            instance.state == "accepted"
+            and _replaces_lost_approver(instance, data, "approve_riskacceptance")
+        ):
+            error = "riskAcceptanceStateDoesntAllowEdit"
+        elif (
+            "justification" in data
+            and (data["justification"] or "") != (instance.justification or "")
+            and self.context["request"].user != instance.approver
+        ):
+            error = "The justification can only be edited by the approver"
+        if error:
+            raise serializers.ValidationError({"non_field_errors": [error]})
+
     def validate(self, data):
+        if self.instance:
+            self._check_editable(self.instance, data)
         # `submit` is only honoured on create; don't reject updates that carry it.
         if not self.instance and data.get("submit") and not data.get("approver"):
             raise serializers.ValidationError(
@@ -779,7 +844,11 @@ class RiskAcceptanceWriteSerializer(BaseModelSerializer):
 
     def update(self, instance, validated_data):
         validated_data.pop("submit", False)
-        return super().update(instance, validated_data)
+        with transaction.atomic():
+            # Re-read under lock: saving a copy read before a decision would undo it.
+            instance = RiskAcceptance.objects.select_for_update().get(pk=instance.pk)
+            self._check_editable(instance, validated_data)
+            return super().update(instance, validated_data)
 
 
 class RiskAcceptanceReadSerializer(BaseModelSerializer):
@@ -4724,7 +4793,11 @@ def redact_requirement_assessment(data, instance, context):
     """Strip the fields the reader may not read, through the visibility cascade
     (CA overrides → DEFAULT_VISIBILITY → EVERYONE_EDIT), so default-hidden keys
     like `score` go even when the CA's field_visibility map is empty."""
-    from core.utils import is_applicability_readable, is_field_visible_to
+    from core.utils import (
+        is_applicability_readable,
+        is_field_visible_to,
+        without_source_fields,
+    )
 
     ca = getattr(instance, "compliance_assessment", None)
     if ca is None:
@@ -4738,6 +4811,18 @@ def redact_requirement_assessment(data, instance, context):
         data.pop("anchored_score", None)
     if isinstance(data.get("requirement"), dict):
         redact_requirements([data["requirement"]], ca, role)
+    is_respondent = role == "respondent"
+    if is_respondent and not is_field_visible_to(ca, "result", role):
+        data.pop("mapping_inference", None)
+    if "mapping_inference" in data:
+        hidden = []
+        if not is_field_visible_to(ca, "annotation", role):
+            hidden.append("annotation")
+        if is_respondent and not is_field_visible_to(ca, "score", role):
+            hidden += ["score", "is_scored"]
+        data["mapping_inference"] = without_source_fields(
+            data["mapping_inference"], *hidden
+        )
     return data
 
 
@@ -5766,8 +5851,11 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 data = {
                     k: v
                     for k, v in data.items()
-                    if is_field_editable_by(ca, k, "respondent")
-                    or is_applicability_write(ca, k, v, "respondent")
+                    if k != "mapping_inference"
+                    and (
+                        is_field_editable_by(ca, k, "respondent")
+                        or is_applicability_write(ca, k, v, "respondent")
+                    )
                 }
             else:
                 # Only fields explicitly read-only for the auditor: the defaults hide
@@ -5825,6 +5913,10 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 )
             }
         return super().to_internal_value(data)
+
+    def validate_compliance_assessment(self, value):
+        self._ensure_immutable("compliance_assessment", value)
+        return value
 
     def validate_answers(self, value):
         if value is not None and not isinstance(value, dict):
@@ -6216,6 +6308,10 @@ class AnswerWriteSerializer(BaseModelSerializer):
     selected_choices = serializers.PrimaryKeyRelatedField(
         queryset=QuestionChoice.objects.all(), many=True, required=False
     )
+
+    def validate_requirement_assessment(self, value):
+        self._ensure_immutable("requirement_assessment", value)
+        return value
 
     def validate(self, attrs):
         requirement_assessment = attrs.get("requirement_assessment") or (
@@ -8461,6 +8557,39 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError("validationMustStartAsSubmitted")
         return value
 
+    def validate_approver(self, value):
+        requester = (
+            self.instance.requester if self.instance else self.context["request"].user
+        )
+        if (
+            value
+            and value == requester
+            and not general_setting_is_enabled("allow_self_validation")
+        ):
+            raise serializers.ValidationError("selfValidationNotAllowed")
+        return value
+
+    @staticmethod
+    def _check_edit_rights(flow, user, fields):
+        """While open, the requester edits the flow; the approver and administrators
+        may only hand it over. Once decided, only its status can move, except to
+        replace an approver who can no longer revoke."""
+        if not fields:
+            return
+        if flow.status not in (
+            ValidationFlow.Status.SUBMITTED,
+            ValidationFlow.Status.CHANGE_REQUESTED,
+        ) and not (
+            flow.status == ValidationFlow.Status.ACCEPTED
+            and _replaces_lost_approver(flow, fields, "change_validationflow")
+        ):
+            raise PermissionDenied({"error": "validationInTerminalState"})
+        if user == flow.requester:
+            return
+        if fields == {"approver"} and (user == flow.approver or user.is_admin()):
+            return
+        raise PermissionDenied({"error": "validationOnlyRequesterCanAct"})
+
     def create(self, validated_data: dict) -> ValidationFlow:
         """
         Override create to automatically set the requester to the current user
@@ -8559,8 +8688,6 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
         from core.models import FlowEvent
 
         request_user = self.context["request"].user
-        old_folder_id = instance.folder_id
-        old_approver_id = instance.approver_id
 
         # Check if status is being modified
         if "status" in validated_data:
@@ -8575,6 +8702,11 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                     pk=instance.pk
                 )
                 current_status = instance.status
+                old_folder_id = instance.folder_id
+                old_approver_id = instance.approver_id
+                self._check_edit_rights(
+                    instance, request_user, set(validated_data) - {"status"}
+                )
 
                 # Define who can modify based on current status
                 if current_status in ["submitted", "accepted"]:
@@ -8603,6 +8735,13 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 else:
                     # Terminal states (rejected, revoked, dropped, expired) cannot be modified
                     raise PermissionDenied({"error": "validationInTerminalState"})
+
+                if (
+                    new_status == ValidationFlow.Status.ACCEPTED
+                    and instance.requester == request_user
+                    and not general_setting_is_enabled("allow_self_validation")
+                ):
+                    raise PermissionDenied({"error": "selfValidationNotAllowed"})
 
                 if (
                     new_status != current_status
@@ -8695,7 +8834,12 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
 
             return updated_instance
 
+        validated_data.pop("event_notes", None)
         with transaction.atomic():
+            instance = ValidationFlow.objects.select_for_update().get(pk=instance.pk)
+            old_folder_id = instance.folder_id
+            old_approver_id = instance.approver_id
+            self._check_edit_rights(instance, request_user, set(validated_data))
             updated_instance = super().update(instance, validated_data)
 
             if old_folder_id != updated_instance.folder_id:
@@ -9139,6 +9283,12 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
             "submitted_at",
             # Frozen on submit: the record of what was assessed.
             "facts_snapshot",
+            "submitted_by",
+            "decided_by",
+            "resolution",
+            "observation",
+            "outcome_refs",
+            "subject_locked",
         ]
 
     def validate_respondents(self, value):
@@ -9174,6 +9324,18 @@ class QuickFormResponseWriteSerializer(BaseModelSerializer):
                 )
             if self.instance.changes_locked_subject(attrs["answers"]):
                 raise serializers.ValidationError({"answers": "subjectLocked"})
+        # Respondents cannot decide, so leaving the list would lift that restriction.
+        if (
+            self.instance
+            and "respondents" in attrs
+            and self.instance.status != QuickFormResponse.Status.DRAFT
+            and set(attrs["respondents"]) != set(self.instance.respondents.all())
+        ):
+            raise serializers.ValidationError(
+                {
+                    "respondents": "Respondents can only be modified while the response is in progress."
+                }
+            )
         if self.instance and "quick_form" in attrs:
             if attrs["quick_form"] != self.instance.quick_form:
                 raise serializers.ValidationError(

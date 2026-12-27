@@ -3,9 +3,11 @@ from core.models import (
     Framework,
     StoredLibrary,
     ComplianceAssessment,
+    RequirementAssessment,
     RequirementNode,
     rescale_score,
 )
+from iam.models import RoleAssignment
 from django.db.models.query import QuerySet
 from collections import defaultdict, deque
 from typing import Optional
@@ -603,13 +605,6 @@ class MappingEngine:
             )
 
             mapping_inference["used_path"] = path
-            incoming_annotation = src_assessment.get("mapping_inference", {}).get(
-                "annotation", ""
-            )
-            if incoming_annotation:
-                mapping_inference["annotation"] = incoming_annotation
-            else:
-                mapping_inference.setdefault("annotation", "")
 
             target_assessment["mapping_inference"] = mapping_inference
             target_assessment["mapping_inference"]["source_requirement_assessments"] = (
@@ -654,6 +649,7 @@ class MappingEngine:
                         "is_scored": ra.get("is_scored"),
                         "source_framework": ra.get("source_framework"),
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
             else:
@@ -694,6 +690,7 @@ class MappingEngine:
                             "name": src_fw_info.get("name", src_fw_urn),
                         },
                         "used_mapping_set": mapping_set_info,
+                        "annotation": mapping.get("annotation"),
                     },
                 )
 
@@ -860,11 +857,13 @@ class MappingEngine:
     def load_audit_fields(
         self,
         audit: ComplianceAssessment,
+        user=None,
     ) -> dict[str, str | dict[str, str]]:
         """
         Extracts requirement assessments from a compliance audit.
         Args:
             audit: The compliance assessment object.
+            user: When given, linked objects they cannot view are left out.
             fields: The fields to extrract from each requirement assessment.
         Returns:
             A dictionary mapping requirement URNs to their requested fields.
@@ -875,6 +874,14 @@ class MappingEngine:
             "min_score": audit.min_score,
             "max_score": audit.max_score,
             "requirement_assessments": defaultdict(dict),
+        }
+        viewable_ids = {
+            field: set(
+                RoleAssignment.get_viewable_object_ids(
+                    user, RequirementAssessment._meta.get_field(field).related_model
+                )
+            )
+            for field in (self.m2m_fields if user else ())
         }
         for ra in all_ra:
             audit_results["requirement_assessments"][ra.requirement.urn] = {
@@ -898,7 +905,11 @@ class MappingEngine:
                     related_items = list(attr.all())
                     audit_results["requirement_assessments"][ra.requirement.urn][
                         m2m_field
-                    ] = [item.id for item in related_items]
+                    ] = [
+                        item.id
+                        for item in related_items
+                        if not user or item.id in viewable_ids[m2m_field]
+                    ]
                 else:
                     audit_results["requirement_assessments"][ra.requirement.urn][
                         m2m_field
