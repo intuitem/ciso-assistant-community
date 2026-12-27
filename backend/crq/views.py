@@ -63,6 +63,7 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
         Returns combined ALE metrics for the quantitative risk study:
         - Current ALE Combined: Sum of current ALE from all scenarios
         - Residual ALE Combined: Sum of ALE from selected residual hypotheses per scenario
+        - Risk reduction: Sum of current minus residual ALE over the scenarios that have both
         """
         study: QuantitativeRiskStudy = self.get_object()  # type: ignore[unreachable]
 
@@ -109,6 +110,15 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
         def format_currency(value):
             return _fmt_currency(value, currency)
 
+        # A scenario without a residual ALE has not been treated: its current ALE
+        # must not be counted as a reduction.
+        reductions = [
+            s["current_ale"] - s["residual_ale"]
+            for s in scenarios_data
+            if s["current_ale"] is not None and s["residual_ale"] is not None
+        ]
+        risk_reduction = sum(reductions) if reductions else None
+
         return Response(
             {
                 "study_id": str(study.id),
@@ -127,13 +137,9 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
                     )
                     if residual_ale_combined > 0
                     else "No residual ALE data",
-                    "risk_reduction": current_ale_combined - residual_ale_combined
-                    if current_ale_combined > 0 and residual_ale_combined > 0
-                    else None,
-                    "risk_reduction_display": format_currency(
-                        current_ale_combined - residual_ale_combined
-                    )
-                    if current_ale_combined > 0 and residual_ale_combined > 0
+                    "risk_reduction": risk_reduction,
+                    "risk_reduction_display": format_currency(risk_reduction)
+                    if risk_reduction is not None
                     else "Cannot calculate",
                 },
                 "scenarios": scenarios_data,
@@ -144,6 +150,7 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
                 "scenarios_with_residual_ale": sum(
                     1 for s in scenarios_data if s["residual_ale"] is not None
                 ),
+                "scenarios_with_both_ale": len(reductions),
             }
         )
 
