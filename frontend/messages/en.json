@@ -9234,7 +9234,7 @@
 	"assetTierRequired": "Assess the security needs first",
 	"assetNameMissing": "Pick an application or name a new one",
 	"assetNameTaken": "An asset with this name already exists in this domain: pick it from the list",
-	"projectNameTaken": "A project with this name already exists in this domain: pick it from the list",
+	"projectNameTaken": "A project with this name already exists in this domain: choose another name",
 	"projectHasOtherAsset": "This project already has another main asset",
 	"mainAssetLocked": "The security steps have already started for this asset: the main asset can no longer change",
 	"projectPermissionRequired": "You need the right to edit the project and start its journey",

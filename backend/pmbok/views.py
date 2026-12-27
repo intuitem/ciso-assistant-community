@@ -1,6 +1,7 @@
 import structlog
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
 from rest_framework import status
@@ -35,7 +36,6 @@ from pmbok.models import (
 from iam.models import Folder, RoleAssignment
 from pmbok.security_targets import (
     may_use_preset,
-    names_project,
     start_journey,
     stored_preset,
 )
@@ -176,19 +176,16 @@ class ProjectViewSet(BaseModelViewSet):
             ),
             quick_form=form,
         ).exclude(status=QuickFormResponse.Status.CLOSED)
-        if project.main_asset_id is None:
-            # Only the answer naming the project ties a response to it.
-            answers = Answer.objects.filter(
-                response__in=responses,
-                question__urn=str(config.get("project_question")).lower(),
-            ).values_list("response_id", "value")
-            return next(
-                (str(id) for id, value in answers if str(project.pk) in (value or [])),
-                None,
-            )
-        responses = responses.filter(subject_object_id=project.main_asset_id)
+        if project.main_asset_id:
+            responses = responses.filter(subject_object_id=project.main_asset_id)
+        # Only the answer naming the project ties a response to it.
+        answers = Answer.objects.filter(
+            response__in=responses,
+            question__urn=str(config.get("project_question")).lower(),
+        ).values_list("response_id", "value")
         return next(
-            (str(r.id) for r in responses if names_project(r, config, project)), None
+            (str(id) for id, value in answers if str(project.pk) in (value or [])),
+            None,
         )
 
     @action(detail=True, url_path="security-forms", name="Forms that qualify it")
@@ -237,7 +234,12 @@ class ProjectViewSet(BaseModelViewSet):
         if start:
             stored = stored_preset(config.get("preset"))
             with transaction.atomic():
-                project = Project.objects.select_for_update().get(pk=project.pk)
+                # The permission was checked on this folder.
+                project = get_object_or_404(
+                    Project.objects.select_for_update(),
+                    pk=project.pk,
+                    folder=project.folder_id,
+                )
                 journey = PresetJourney.objects.filter(project=project).first()
                 if journey is None:
                     asset = project.main_asset

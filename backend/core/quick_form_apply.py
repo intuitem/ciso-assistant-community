@@ -227,6 +227,16 @@ def subject_not_created(items: list[dict]) -> str | None:
     return None
 
 
+def blocking_reason(items: list[dict]) -> str | None:
+    """The first refusal that must be settled before accepting."""
+    for item in items:
+        reason = item["proposal"].reason
+        target = get_target(item["target"])
+        if target is not None and reason in target.blocking_reasons:
+            return reason
+    return None
+
+
 def apply_on_accept(
     response, user, overrides: dict | None = None, items: list[dict] | None = None
 ) -> list[dict]:

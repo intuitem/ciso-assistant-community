@@ -128,7 +128,8 @@
 		string,
 		{
 			reasons: string[];
-			options: () => Promise<OverrideOption[] | null>;
+			// Without options, the reviewer types a new name.
+			options?: () => Promise<OverrideOption[] | null>;
 			payload: (value: string) => Record<string, unknown>;
 		}
 	> = {
@@ -137,6 +138,10 @@
 		'asset.security_tier': tierOverride(
 			'/terminologies?field_path=asset.security_tier&is_visible=true'
 		),
+		'asset.project': {
+			reasons: ['projectNameTaken'],
+			payload: (value) => ({ name: value })
+		},
 		'processing.dpia_required': {
 			reasons: ['reviewerDecides', 'noVerdictResolved', 'conflictingVerdicts'],
 			options: async () => [
@@ -155,8 +160,9 @@
 			overrides = rest;
 			return;
 		}
-		if (!overrideOptions[target]) {
-			const options = await OVERRIDABLE[target].options();
+		const loadOptions = OVERRIDABLE[target].options;
+		if (loadOptions && !overrideOptions[target]) {
+			const options = await loadOptions();
 			if (!options) {
 				toastStore.trigger({
 					message: m.anErrorOccurred(),
@@ -628,24 +634,36 @@
 										})}
 									</p>
 								{/if}
-								{#if row.ok && row.affects}
+								{#if (row.ok || overrides[row.target]) && row.affects}
 									<p class="w-full text-xs text-warning-700 dark:text-warning-400">
 										<i class="fa-solid fa-circle-info mr-1"></i>{m.onAcceptAffectsProjects({
 											projects: row.affects
 										})}
 									</p>
 								{/if}
-								{#if OVERRIDABLE[row.target] && (row.ok || OVERRIDABLE[row.target].reasons.includes(row.reason))}
+								{#if (row.ok && OVERRIDABLE[row.target]?.options) || OVERRIDABLE[row.target]?.reasons.includes(row.reason)}
 									<button
 										type="button"
 										class="text-xs anchor"
 										onclick={() => toggleOverride(row.target)}
 										data-testid="override-toggle"
 									>
-										{overrides[row.target] ? m.cancel() : m.overrideAtAccept()}
+										{overrides[row.target]
+											? m.cancel()
+											: OVERRIDABLE[row.target].options
+												? m.overrideAtAccept()
+												: m.rename()}
 									</button>
 								{/if}
-								{#if overrides[row.target]}
+								{#if overrides[row.target] && !OVERRIDABLE[row.target].options}
+									<input
+										class="input w-full text-sm"
+										maxlength="200"
+										aria-label={m.name()}
+										placeholder={m.name()}
+										bind:value={overrides[row.target].value}
+									/>
+								{:else if overrides[row.target]}
 									<div class="flex w-full flex-wrap items-center gap-2" data-testid="override-form">
 										<select class="select w-40 text-sm" bind:value={overrides[row.target].value}>
 											<option value="">--</option>

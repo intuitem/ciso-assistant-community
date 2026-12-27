@@ -38,6 +38,8 @@ class Target:
     #: Refusals that mean nothing to write by design: they do not hold back
     #: applying the other targets on submit.
     idle_reasons: frozenset[str] = frozenset()
+    #: Refusals the reviewer has to settle first: nothing can be accepted.
+    blocking_reasons: frozenset[str] = frozenset()
     #: Permission needed in the response's domain to create a missing subject;
     #: empty when the target cannot create one.
     create_permission: str = ""

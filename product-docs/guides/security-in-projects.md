@@ -58,7 +58,7 @@ The steps of the asset's projects follow the new tier. Steps already started or 
 
 ## Optional: let project teams ask
 
-People without edit rights can answer too, and a reviewer accepts the result from **Requests**. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. There, **Project name** is optional. If it is filled in, the project is created too, with its security steps started. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
+People without edit rights can answer too, and a reviewer accepts the result from **Requests**. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. There, **Project name** is optional. If it is filled in, the project is created too, with its security steps ready to start. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
 
 ## Optional: use your own form
 

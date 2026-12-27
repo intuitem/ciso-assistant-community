@@ -55,14 +55,6 @@ def _picked_project(response, config) -> Project | None:
     return Project.objects.filter(pk__in=ids).first() if ids else None
 
 
-def names_project(response, config, project) -> bool:
-    """Whether `response` is about `project`, or names no project at all."""
-    ids = _answer(response, config.get("project_question"))
-    if ids:
-        return str(project.pk) in ids
-    return not _text(response, config.get("project_name_question"))
-
-
 def _names(projects, user) -> str:
     viewable = RoleAssignment.get_viewable_object_ids(user, Project)
     projects = projects.distinct().order_by("name")
@@ -221,6 +213,7 @@ class AssetProjectTarget(Target):
     permission = "view_asset"
     label = "project"
     idle_reasons = frozenset({"noProject"})
+    blocking_reasons = frozenset({"projectNameTaken"})
 
     def validate_config(self, config, quick_form) -> list[str]:
         return [] if isinstance(config.get("preset"), str) else ["presetRequired"]
@@ -260,12 +253,17 @@ class AssetProjectTarget(Target):
         if stored_preset(config.get("preset")) is None:
             return Proposal.refuse("presetNotFound")
         if not project:
+            renamed = str((override or {}).get("name") or "").strip()
+            name = renamed or name
             if Project.objects.filter(
                 folder=response.folder, name__iexact=name
             ).exists():
                 return Proposal.refuse("projectNameTaken")
             return Proposal(
-                ok=True, value={"name": name, "preset": config["preset"]}, display=name
+                ok=True,
+                value={"name": name, "preset": config["preset"]},
+                display=name,
+                overridden=bool(renamed),
             )
         if project.main_asset_id not in (None, response.subject_object_id):
             return Proposal.refuse("projectHasOtherAsset")

@@ -9252,7 +9252,7 @@
 	"assetTierRequired": "Évaluez d'abord les besoins de sécurité",
 	"assetNameMissing": "Choisissez une application ou nommez-en une nouvelle",
 	"assetNameTaken": "Un actif porte déjà ce nom dans ce domaine : choisissez-le dans la liste",
-	"projectNameTaken": "Un projet porte déjà ce nom dans ce domaine : choisissez-le dans la liste",
+	"projectNameTaken": "Un projet porte déjà ce nom dans ce domaine : choisissez un autre nom",
 	"projectHasOtherAsset": "Ce projet a déjà un autre actif principal",
 	"mainAssetLocked": "Les étapes de sécurité ont déjà commencé pour cet actif : l'actif principal ne peut plus changer",
 	"projectPermissionRequired": "Vous devez pouvoir modifier le projet et démarrer son parcours",

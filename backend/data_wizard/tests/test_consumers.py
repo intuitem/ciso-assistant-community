@@ -220,7 +220,9 @@ class TestAssetConsumer:
         record = {"name": "X", flag: cell}
         consumer = AssetRecordConsumer(base_context)
         record_data, _ = consumer.prepare_create(record, [1, 2, 3, 4])
-        assert consumer._build_update_data(record, record_data).get(flag) is expected
+        update = consumer._build_update_data(record, record_data)
+        assert (flag in update) is (expected is not None)
+        assert update.get(flag) is expected
 
     @pytest.mark.parametrize("value", ["phasing_out", "Phasing out"])
     def test_lifecycle_stage_resolves_name_or_label(self, base_context, value):

@@ -26587,7 +26587,11 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             if resolution == QuickFormResponse.Resolution.ACCEPTED:
-                from core.quick_form_apply import plan, subject_not_created
+                from core.quick_form_apply import (
+                    blocking_reason,
+                    plan,
+                    subject_not_created,
+                )
 
                 if not isinstance(overrides, dict):
                     return Response(
@@ -26600,6 +26604,10 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                     return Response(
                         {"error": "subjectNotCreated", "reason": reason},
                         status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if reason := blocking_reason(planned):
+                    return Response(
+                        {"error": reason}, status=status.HTTP_400_BAD_REQUEST
                     )
                 for item in planned:
                     proposal = item["proposal"]

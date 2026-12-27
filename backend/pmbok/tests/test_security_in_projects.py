@@ -118,10 +118,10 @@ def _submitted(ctx, yes, **application):
     return response
 
 
-def _accept(ctx, response):
+def _accept(ctx, response, **extra):
     return ctx["client"].post(
         f"/api/quick-form-responses/{response.id}/set-status/",
-        {"status": "closed", "resolution": "accepted"},
+        {"status": "closed", "resolution": "accepted", **extra},
         format="json",
     )
 
@@ -232,6 +232,22 @@ def test_a_taken_name_blocks_the_accept(ctx):
     response.refresh_from_db()
     assert response.status == QuickFormResponse.Status.SUBMITTED
     assert Asset.objects.filter(name__iexact="shop").count() == 1
+
+
+def test_a_taken_project_name_blocks_until_the_reviewer_renames_it(ctx):
+    Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)], project_name="shop V2")
+    for name in ("", "SHOP v2"):
+        refused = _accept(ctx, response, overrides={"asset.project": {"name": name}})
+        assert refused.status_code == 400, refused.content
+        assert refused.json()["error"] == "projectNameTaken"
+    asset.refresh_from_db()
+    assert asset.security_tier is None
+
+    renamed = {"asset.project": {"name": "Shop v3"}}
+    assert _accept(ctx, response, overrides=renamed).status_code == 200
+    assert asset.main_projects.get().name == "Shop v3"
 
 
 def test_an_asset_that_cannot_be_created_leaves_the_response_open(ctx):
@@ -473,16 +489,19 @@ def test_an_open_form_belongs_to_the_project_it_names(ctx):
         Project.objects.create(name=name, folder=ctx["domain"], main_asset=asset)
         for name in ("First", "Second")
     )
-    body = {"quick_form": str(ctx["form"].id)}
-    started = ctx["client"].put(
-        f"/api/pmbok/projects/{first.id}/qualify/", body, "json"
-    )
-    response_id = started.json()["redirect"].split("/")[-1]
 
     def open_response(project):
         url = f"/api/pmbok/projects/{project.id}/security-forms/"
         return ctx["client"].get(url).json()[0]["open_response"]
 
+    _submitted(ctx, STANDARD, asset=[str(asset.id)])
+    assert open_response(first) is None
+
+    body = {"quick_form": str(ctx["form"].id)}
+    started = ctx["client"].put(
+        f"/api/pmbok/projects/{first.id}/qualify/", body, "json"
+    )
+    response_id = started.json()["redirect"].split("/")[-1]
     assert open_response(first) == response_id
     assert open_response(second) is None
     Project.objects.update(main_asset=None)
