@@ -8,11 +8,12 @@ description: 'Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelin
 
 
   Persyaratan yang dapat dinilai adalah ketentuan yang pelanggarannya dikenai sanksi administratif menurut
-  Pasal 57 ayat (1), ditambah hak Subjek Data Pribadi (Pasal 5-14) serta Pasal 17 ayat (1) dan Pasal 18
-  ayat (2). Peraturan Pemerintah Nomor 33 Tahun 2026 sebagai peraturan pelaksana tidak dimodelkan di sini.
-  Perubahan akibat Putusan Mahkamah Konstitusi Nomor 151/PUU-XXII/2024 dan Undang-Undang Nomor 1 Tahun
-  2026 dicantumkan sebagai catatan penyunting. Teks resmi yang berlaku adalah teks bahasa Indonesia; terjemahan
-  bahasa Inggris dalam pustaka ini tidak resmi.
+  Pasal 57 ayat (1), ditambah hak Subjek Data Pribadi (Pasal 5-14, kecuali Pasal 12 tentang hak menggugat
+  dan menerima ganti rugi) serta Pasal 17 ayat (1) dan Pasal 18 ayat (2). Peraturan Pemerintah Nomor 33
+  Tahun 2026 sebagai peraturan pelaksana tidak dimodelkan di sini. Perubahan akibat Putusan Mahkamah Konstitusi
+  Nomor 151/PUU-XXII/2024 dan Undang-Undang Nomor 1 Tahun 2026 dicantumkan sebagai catatan penyunting.
+  Teks resmi yang berlaku adalah teks bahasa Indonesia; terjemahan bahasa Inggris dalam pustaka ini tidak
+  resmi.
 
 
   Sumber: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022'
@@ -30,10 +31,11 @@ translations:
 
 
       Assessable requirements are the provisions whose breach carries administrative sanctions under Article
-      57(1), plus data subject rights (Articles 5-14) and Articles 17(1) and 18(2). The implementing Government
-      Regulation No. 33 of 2026 is not modelled here. Changes made by Constitutional Court Decision No.
-      151/PUU-XXII/2024 and Law No. 1 of 2026 are given as editor''s notes. The authoritative text is
-      Indonesian; the English text is an unofficial translation.
+      57(1), plus data subject rights (Articles 5-14, except Article 12 on the right to sue and receive
+      compensation) and Articles 17(1) and 18(2). The implementing Government Regulation No. 33 of 2026
+      is not modelled here. Changes made by Constitutional Court Decision No. 151/PUU-XXII/2024 and Law
+      No. 1 of 2026 are given as editor''s notes. The authoritative text is Indonesian; the English text
+      is an unofficial translation.
 
 
       Source: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022'
@@ -589,6 +591,8 @@ objects:
       ref_id: 10(2)
       description: Ketentuan lebih lanjut mengenai pengajuan keberatan atas pemrosesan secara otomatis
         sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on objecting to automated processing as referred to in paragraph
@@ -624,6 +628,8 @@ objects:
       ref_id: 12(1)
       description: Subjek Data Pribadi berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan
         Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The data subject has the right to sue and to receive compensation for violations
@@ -635,6 +641,8 @@ objects:
       ref_id: 12(2)
       description: Ketentuan lebih lanjut mengenai pelanggaran pemrosesan Data Pribadi dan tata cara pengenaan
         ganti rugi sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on violations in the processing of personal data and the procedures
@@ -685,6 +693,8 @@ objects:
       ref_id: 13(3)
       description: Ketentuan lebih lanjut mengenai hak Subjek Data Pribadi untuk menggunakan dan mengirimkan
         Data Pribadi sebagaimana dimaksud pada ayat (2) diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on the data subject's right to use and send personal data as
@@ -732,6 +742,8 @@ objects:
         keuangan yang dilakukan dalam rangka penyelenggaraan negara; atau
 
         e. kepentingan statistik dan penelitian ilmiah.'
+      implementation_groups:
+      - pengendali
       annotation: 'Huruf b: Yang dimaksud dengan "kepentingan proses penegakan hukum" adalah kepentingan
         yang berkaitan dengan upaya atau langkah dalam rangka menjalankan atau menegakkan aturan hukum
         berdasarkan ketentuan peraturan perundang-undangan antara lain proses penyelidikan, penyidikan,
@@ -780,6 +792,8 @@ objects:
       ref_id: 15(2)
       description: Pengecualian sebagaimana dimaksud pada ayat (1) dilaksanakan hanya dalam rangka pelaksanaan
         ketentuan Undang-Undang.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The exceptions referred to in paragraph (1) apply only in the context of implementing
@@ -819,6 +833,9 @@ objects:
         e. penampilan, pengumuman, transfer, penyebarluasan, atau pengungkapan; dan/atau
 
         f. penghapusan atau pemusnahan.'
+      implementation_groups:
+      - pengendali
+      - prosesor
       annotation: 'Huruf e: Yang dimaksud dengan "penampilan" adalah perbuatan memperlihatkan Data Pribadi
         untuk tujuan tertentu dan pihak-pihak tertentu. Yang dimaksud dengan "pengumuman" adalah pemberitahuan
         sebuah Informasi yang ditujukan kepada orang banyak dan bersifat umum. Yang dimaksud dengan "transfer"
@@ -871,6 +888,9 @@ objects:
         Subjek Data Pribadi, kecuali ditentukan lain oleh peraturan perundang-undangan; dan
 
         h. pemrosesan Data Pribadi dilakukan secara bertanggung jawab dan dapat dibuktikan secara jelas.'
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: 'The processing of personal data as referred to in paragraph (1) is carried out
@@ -903,6 +923,9 @@ objects:
       ref_id: 16(3)
       description: Ketentuan lebih lanjut mengenai pelaksanaan pemrosesan Data Pribadi sebagaimana dimaksud
         pada ayat (1) diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: Further provisions on the processing of personal data as referred to in paragraph
@@ -952,6 +975,8 @@ objects:
       ref_id: 17(2)
       description: Ketentuan sebagaimana dimaksud pada ayat (1) huruf b dan huruf c dikecualikan untuk
         pencegahan tindak pidana dan proses penegakan hukum sesuai dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The conditions referred to in paragraph (1) points b and c do not apply to the
@@ -972,6 +997,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-18
       ref_id: 18(1)
       description: Pemrosesan Data Pribadi dapat dilakukan oleh 2 (dua) atau lebih Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Personal data may be processed by 2 (two) or more controllers.
@@ -1034,6 +1061,9 @@ objects:
         b. Badan Publik; dan
 
         c. Organisasi Internasional.'
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           name: Controllers and processors
@@ -1095,6 +1125,8 @@ objects:
 
         f. pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan
         kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi.'
+      implementation_groups:
+      - pengendali
       annotation: 'Huruf d: Yang dimaksud dengan "kepentingan vital Subjek Data Pribadi" adalah terkait
         dengan keberlangsungan hidup dari Subjek Data Pribadi misalnya ketika pemrosesan Data Pribadi
         diperlukan untuk tindakan perawatan medis serius.'
@@ -1214,6 +1246,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
       ref_id: 22(1)
       description: Persetujuan pemrosesan Data Pribadi dilakukan melalui persetujuan tertulis atau terekam.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Consent to the processing of personal data is given in writing or in recorded form.
@@ -1224,6 +1258,8 @@ objects:
       ref_id: 22(2)
       description: Persetujuan sebagaimana dimaksud pada ayat (1) dapat disampaikan secara elektronik
         atau nonelektronik.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Consent as referred to in paragraph (1) may be given electronically or non-electronically.
@@ -1233,6 +1269,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
       ref_id: 22(3)
       description: Persetujuan sebagaimana dimaksud pada ayat (1) mempunyai kekuatan hukum yang sama.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The forms of consent referred to in paragraph (1) have the same legal force.
@@ -1249,6 +1287,8 @@ objects:
         b. dibuat dengan format yang dapat dipahami dan mudah diakses; dan
 
         c. menggunakan bahasa yang sederhana dan jelas.'
+      implementation_groups:
+      - pengendali
       annotation: 'Huruf c: Yang dimaksud dengan "bahasa" adalah Bahasa Indonesia.'
       translations:
         en:
@@ -1268,6 +1308,8 @@ objects:
       ref_id: 22(5)
       description: Persetujuan yang tidak memenuhi ketentuan sebagaimana dimaksud pada ayat (1) dan ayat
         (4) dinyatakan batal demi hukum.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Consent that does not meet the conditions referred to in paragraphs (1) and (4)
@@ -1281,6 +1323,8 @@ objects:
       description: Klausul perjanjian yang di dalamnya terdapat permintaan pemrosesan Data Pribadi yang
         tidak memuat persetujuan yang sah secara eksplisit dari Subjek Data Pribadi dinyatakan batal demi
         hukum.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           name: Contract clauses lacking explicit consent
@@ -1317,6 +1361,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-25
       ref_id: 25(1)
       description: Pemrosesan Data Pribadi anak diselenggarakan secara khusus.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The processing of children's personal data is subject to special arrangements.
@@ -1348,6 +1394,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-26
       ref_id: 26(1)
       description: Pemrosesan Data Pribadi penyandang disabilitas diselenggarakan secara khusus.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The processing of the personal data of persons with disabilities is subject to
@@ -1359,6 +1407,8 @@ objects:
       ref_id: 26(2)
       description: Pemrosesan Data Pribadi penyandang disabilitas sebagaimana dimaksud pada ayat (1) dilakukan
         melalui komunikasi dengan menggunakan cara tertentu sesuai dengan ketentuan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The processing of the personal data of persons with disabilities as referred to
@@ -1544,6 +1594,8 @@ objects:
       ref_id: 32(2)
       description: Akses sebagaimana dimaksud pada ayat (1) diberikan paling lambat 3 x 24 (tiga kali
         dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima permintaan akses.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The access referred to in paragraph (1) is given no later than 3 x 24 (three times
@@ -1641,6 +1693,8 @@ objects:
         f. penggunaan teknologi baru dalam pemrosesan Data Pribadi; dan/atau
 
         g. pemrosesan Data Pribadi yang membatasi pelaksanaan hak Subjek Data Pribadi.'
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: 'Processing of personal data with a potentially high risk as referred to in paragraph
@@ -1667,6 +1721,8 @@ objects:
       ref_id: 34(3)
       description: Ketentuan lebih lanjut mengenai penilaian dampak Pelindungan Data Pribadi diatur dalam
         Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on data protection impact assessments are laid down in a Government
@@ -1774,6 +1830,9 @@ objects:
       description: Pencegahan sebagaimana dimaksud pada ayat (1) dilakukan dengan menggunakan sistem keamanan
         terhadap Data Pribadi yang diproses dan/atau memproses Data Pribadi menggunakan sistem elektronik
         secara andal, aman, dan bertanggung jawab.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: The prevention referred to in paragraph (1) is carried out by using a security
@@ -1786,6 +1845,9 @@ objects:
       ref_id: 39(3)
       description: Pencegahan sebagaimana dimaksud pada ayat (2) dilakukan sesuai dengan ketentuan peraturan
         perundang-undangan.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: The prevention referred to in paragraph (2) is carried out in accordance with laws
@@ -1820,6 +1882,8 @@ objects:
       description: Penghentian pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan paling
         lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima
         permintaan penarikan kembali persetujuan pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The processing of personal data as referred to in paragraph (1) is stopped no later
@@ -1864,6 +1928,8 @@ objects:
 
         c. Subjek Data Pribadi terikat perjanjian tertulis dengan Pengendali Data Pribadi yang tidak memungkinkan
         dilakukan penundaan dan pembatasan pemrosesan Data Pribadi.'
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: 'The suspension and restriction of the processing of personal data as referred
@@ -1928,6 +1994,8 @@ objects:
       ref_id: 42(2)
       description: Pengakhiran pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai
         dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The processing of personal data as referred to in paragraph (1) is ended in accordance
@@ -1976,6 +2044,8 @@ objects:
       ref_id: 43(2)
       description: Penghapusan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan
         ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The erasure of personal data as referred to in paragraph (1) is carried out in
@@ -2029,6 +2099,8 @@ objects:
       ref_id: 44(2)
       description: Pemusnahan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan
         ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The destruction of personal data as referred to in paragraph (1) is carried out
@@ -2101,6 +2173,8 @@ objects:
         b. kapan dan bagaimana Data Pribadi terungkap; dan
 
         c. upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi.'
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: 'The written notification referred to in paragraph (1) contains at least:
@@ -2178,6 +2252,8 @@ objects:
       description: Pemberitahuan pengalihan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan
         sebelum dan sesudah penggabungan, pemisahan, pengambilalihan, peleburan, atau pembubaran badan
         hukum.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Notification of the transfer of personal data as referred to in paragraph (1) is
@@ -2191,6 +2267,8 @@ objects:
       description: Dalam hal Pengendali Data Pribadi berbentuk badan hukum melakukan pembubaran atau dibubarkan,
         penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi dilaksanakan sesuai dengan
         ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Where a controller that is a legal entity dissolves itself or is dissolved, the
@@ -2203,6 +2281,8 @@ objects:
       ref_id: 48(4)
       description: Penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi sebagaimana dimaksud
         pada ayat (3) diberitahukan kepada Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The data subject is notified of the storage, transfer, erasure or destruction of
@@ -2214,6 +2294,8 @@ objects:
       ref_id: 48(5)
       description: Ketentuan lebih lanjut mengenai tata cara pemberitahuan sebagaimana dimaksud pada ayat
         (1), ayat (2), dan ayat (4) diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on the notification procedures referred to in paragraphs (1),
@@ -2260,6 +2342,8 @@ objects:
 
         d. kepentingan pengawasan sektor jasa keuangan, moneter, sistem pembayaran, dan stabilitas sistem
         keuangan yang dilakukan dalam rangka penyelenggaraan negara.'
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: 'The controller''s obligations as referred to in Article 30, Article 32, Article
@@ -2282,6 +2366,8 @@ objects:
       ref_id: 50(2)
       description: Pengecualian sebagaimana dimaksud pada ayat (1) dilaksanakan hanya dalam rangka pelaksanaan
         ketentuan Undang-Undang.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The exceptions referred to in paragraph (1) apply only in the context of implementing
@@ -2312,7 +2398,6 @@ objects:
       description: Dalam hal Pengendali Data Pribadi menunjuk Prosesor Data Pribadi, Prosesor Data Pribadi
         wajib melakukan pemrosesan Data Pribadi berdasarkan perintah Pengendali Data Pribadi.
       implementation_groups:
-      - pengendali
       - prosesor
       translations:
         en:
@@ -2325,6 +2410,8 @@ objects:
       ref_id: 51(2)
       description: Pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1), dilaksanakan sesuai ketentuan
         yang diatur dalam Undang-Undang ini.
+      implementation_groups:
+      - prosesor
       translations:
         en:
           description: The processing of personal data as referred to in paragraph (1) is carried out
@@ -2336,6 +2423,9 @@ objects:
       ref_id: 51(3)
       description: Pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) termasuk dalam tanggung
         jawab Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: The processing of personal data as referred to in paragraph (1) falls under the
@@ -2347,6 +2437,8 @@ objects:
       ref_id: 51(4)
       description: Prosesor Data Pribadi dapat melibatkan Prosesor Data Pribadi lain dalam melakukan pemrosesan
         Data Pribadi.
+      implementation_groups:
+      - prosesor
       translations:
         en:
           description: The processor may involve another processor in the processing of personal data.
@@ -2358,7 +2450,6 @@ objects:
       description: Prosesor Data Pribadi wajib mendapatkan persetujuan tertulis dari Pengendali Data Pribadi
         sebelum melibatkan Prosesor Data Pribadi lain sebagaimana dimaksud pada ayat (4).
       implementation_groups:
-      - pengendali
       - prosesor
       translations:
         en:
@@ -2372,6 +2463,8 @@ objects:
       description: Dalam hal Prosesor Data Pribadi melakukan pemrosesan Data Pribadi di luar perintah
         dan tujuan yang ditetapkan Pengendali Data Pribadi, pemrosesan Data Pribadi menjadi tanggung jawab
         Prosesor Data Pribadi.
+      implementation_groups:
+      - prosesor
       translations:
         en:
           description: Where the processor processes personal data outside the orders and purposes set
@@ -2386,7 +2479,6 @@ objects:
         29, Pasal 31, Pasal 35, Pasal 36, Pasal 37, Pasal 38, dan Pasal 39 berlaku juga terhadap Prosesor
         Data Pribadi.
       implementation_groups:
-      - pengendali
       - prosesor
       translations:
         en:
@@ -2463,6 +2555,9 @@ objects:
       description: Pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi sebagaimana
         dimaksud pada ayat (1) ditunjuk berdasarkan profesionalitas, pengetahuan mengenai hukum, praktik
         Pelindungan Data Pribadi, dan kemampuan untuk memenuhi tugas-tugasnya.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: The data protection officer referred to in paragraph (1) is appointed on the basis
@@ -2476,6 +2571,9 @@ objects:
       description: Pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi sebagaimana
         dimaksud pada ayat (2) dapat berasal dari dalam dan/atau luar Pengendali Data Pribadi atau Prosesor
         Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: The data protection officer referred to in paragraph (2) may come from inside and/or
@@ -2508,6 +2606,9 @@ objects:
 
         d. berkoordinasi dan bertindak sebagai narahubung untuk isu yang berkaitan dengan pemrosesan Data
         Pribadi.'
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: 'The data protection officer has at least the following tasks:
@@ -2531,6 +2632,9 @@ objects:
       description: Dalam melaksanakan tugas sebagaimana dimaksud pada ayat (1), pejabat atau petugas yang
         melaksanakan fungsi Pelindungan Data Pribadi memperhatikan risiko terkait pemrosesan Data Pribadi,
         dengan mempertimbangkan sifat, ruang lingkup, konteks, dan tujuan pemrosesan.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: In carrying out the tasks referred to in paragraph (1), the data protection officer
@@ -2543,6 +2647,9 @@ objects:
       ref_id: 54(3)
       description: Ketentuan lebih lanjut mengenai pejabat atau petugas yang melaksanakan fungsi Pelindungan
         Data Pribadi diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
+      - prosesor
       translations:
         en:
           description: Further provisions on the data protection officer are laid down in a Government
@@ -2580,6 +2687,8 @@ objects:
       ref_id: 55(1)
       description: Pengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data
         Pribadi lainnya dalam wilayah hukum Negara Republik Indonesia.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The controller may transfer personal data to another controller within the jurisdiction
@@ -2624,6 +2733,8 @@ objects:
       description: Pengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data
         Pribadi dan/atau Prosesor Data Pribadi di luar wilayah hukum Negara Republik Indonesia sesuai
         dengan ketentuan yang diatur dalam Undang-Undang ini.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: The controller may transfer personal data to a controller and/or processor outside
@@ -2677,6 +2788,8 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
       ref_id: 56(5)
       description: Ketentuan lebih lanjut mengenai transfer Data Pribadi diatur dalam Peraturan Pemerintah.
+      implementation_groups:
+      - pengendali
       translations:
         en:
           description: Further provisions on the transfer of personal data are laid down in a Government
