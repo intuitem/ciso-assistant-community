@@ -1331,11 +1331,18 @@ def export_domain(folder, output):
         sys.exit(1)
 
     folder_id = resolve_folder_id(folder, required=True)
-    headers = {"Authorization": f"Token {TOKEN}"}
+    headers = {
+        "Authorization": f"Token {TOKEN}",
+        # Content-Length counts the bytes on the wire, while iter_content hands
+        # back the decompressed ones, so a proxy that gzips the response would
+        # make a complete archive look short.
+        "Accept-Encoding": "identity",
+    }
     url = f"{API_URL}/folders/{folder_id}/export/"
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
-    # Write where a symlinked --output points, as the direct write used to.
-    target_path = Path(os.path.realpath(out_path))
+    # Use the path as given and let the OS follow a symlink: the archive is
+    # moved onto it, so a symlinked --output ends up replaced by a regular file.
+    target_path = out_path
     # Download to a file this run owns, and only move it onto the target once the
     # whole archive is here: a dropped connection used to leave a truncated zip at
     # the real filename, which the next import then failed on. mkstemp creates the
@@ -1403,15 +1410,28 @@ def export_domain(folder, output):
             )
             sys.exit(1)
 
-        if target_path.exists():
-            # Keep the permissions the archive already had instead of mkstemp's 0600.
-            os.chmod(partial_path, target_path.stat().st_mode & 0o777)
-        else:
-            # Match what open(..., "wb") used to create for a fresh archive.
-            umask = os.umask(0)
-            os.umask(umask)
-            os.chmod(partial_path, 0o666 & ~umask)
-        partial_path.replace(target_path)
+        try:
+            if target_path.exists():
+                # Keep the permissions the archive already had instead of mkstemp's 0600.
+                mode = target_path.stat().st_mode & 0o777
+            else:
+                # Match what open(..., "wb") used to create for a fresh archive.
+                umask = os.umask(0)
+                os.umask(umask)
+                mode = 0o666 & ~umask
+            try:
+                os.chmod(partial_path, mode)
+            except OSError:
+                # Some mounts do not support chmod; the archive is still good.
+                pass
+            partial_path.replace(target_path)
+        except OSError as exc:
+            rprint(
+                f"[bold red]Export failed, the archive could not be saved to "
+                f"{out_path}: {exc}[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
     finally:
         partial_path.unlink(missing_ok=True)
 

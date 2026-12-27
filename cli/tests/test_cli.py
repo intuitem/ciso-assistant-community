@@ -379,8 +379,75 @@ def test_export_domain_writes_through_a_symlinked_output(tmp_path):
         )
 
     assert result.exit_code == 0, result.output
-    assert target.is_symlink()
-    assert real.read_bytes() == body
+    # The archive is moved onto the path as given, so the link is replaced.
+    assert not target.is_symlink()
+    assert target.read_bytes() == body
+    assert real.read_bytes() == b"old export"
+
+
+def test_export_domain_reports_a_failed_save_and_keeps_the_old_archive(tmp_path):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+        patch(
+            "pathlib.Path.replace",
+            side_effect=OSError("Read-only file system"),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert "could not be saved" in result.output
+    assert target.read_bytes() == b"old export"
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_export_domain_still_saves_when_chmod_is_not_supported(tmp_path):
+    target = tmp_path / "domain.zip"
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+        patch("clica.os.chmod", side_effect=OSError("Operation not supported")),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert target.read_bytes() == body
+    assert not list(tmp_path.glob("*.part"))
 
 
 def test_export_domain_accepts_an_output_name_near_the_filesystem_limit(tmp_path):
