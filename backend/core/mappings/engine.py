@@ -865,12 +865,17 @@ class MappingEngine:
 
     @staticmethod
     def assessed_urns(audit: ComplianceAssessment) -> set[str]:
-        """The requirements that the audit assesses, within its selected groups."""
+        """The requirements that the audit assesses, within its selected groups.
+
+        Same rules as `get_requirement_assessments(include_non_assessable=False)`,
+        without loading questions and answers.
+        """
+        selected = set(audit.selected_implementation_groups or [])
+        rows = audit.requirement_assessments.filter(
+            requirement__assessable=True
+        ).values_list("requirement__urn", "requirement__implementation_groups")
         return {
-            ra.requirement.urn
-            for ra in audit.get_requirement_assessments(
-                include_non_assessable=False, lightweight=True
-            )
+            urn for urn, groups in rows if not selected or selected & set(groups or [])
         }
 
     def _assessable_urns(self, framework_urn: str) -> set[str]:
