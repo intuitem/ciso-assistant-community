@@ -188,7 +188,7 @@ class MappingEngine:
             Q(content__requirement_mapping_set__isnull=False)
             | Q(content__requirement_mapping_sets__isnull=False),
             is_loaded=True,
-        ):
+        ).order_by("urn"):
             library_urn = lib.urn
             lib_id = lib.id
             library = {
@@ -846,6 +846,7 @@ class MappingEngine:
         paths = self.all_paths_between(source_urn, dest_urn, max_depth)
         inferences = {}
         best_path = []
+        best_coverage = -1
 
         for path in paths:
             tmp_inferences = source_audit.copy()
@@ -865,9 +866,11 @@ class MappingEngine:
                 hop_index += 1
                 tmp_urn = urn
 
-            if len(tmp_inferences) > len(inferences):
+            coverage = len(tmp_inferences.get("requirement_assessments", {}))
+            if tmp_inferences and coverage > best_coverage:
                 inferences = tmp_inferences
                 best_path = path
+                best_coverage = coverage
         return inferences, best_path
 
     def load_audit_fields(
