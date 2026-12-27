@@ -1,0 +1,3597 @@
+urn: urn:intuitem:risk:library:id-uu-pdp-2022
+locale: id
+ref_id: id-uu-pdp-2022
+name: UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi
+description: 'Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (Lembaran
+  Negara Tahun 2022 Nomor 196), disahkan dan diundangkan pada 17 Oktober 2022. Masa penyesuaian dua tahun
+  berakhir pada 17 Oktober 2024.
+
+
+  Persyaratan yang dapat dinilai adalah ketentuan yang pelanggarannya dikenai sanksi administratif menurut
+  Pasal 57 ayat (1), ditambah hak Subjek Data Pribadi (Pasal 5-14) serta Pasal 17 ayat (1) dan Pasal 18
+  ayat (2). Peraturan Pemerintah Nomor 33 Tahun 2026 sebagai peraturan pelaksana tidak dimodelkan di sini.
+  Perubahan akibat Putusan Mahkamah Konstitusi Nomor 151/PUU-XXII/2024 dan Undang-Undang Nomor 1 Tahun
+  2026 dicantumkan sebagai catatan penyunting. Teks resmi yang berlaku adalah teks bahasa Indonesia; terjemahan
+  bahasa Inggris dalam pustaka ini tidak resmi.
+
+
+  Sumber: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022'
+copyright: Peraturan perundang-undangan Republik Indonesia; tidak ada Hak Cipta atas peraturan perundang-undangan
+  (Pasal 42 UU No. 28 Tahun 2014 tentang Hak Cipta).
+version: 1
+publication_date: '2026-12-27'
+provider: Republik Indonesia
+packager: intuitem
+translations:
+  en:
+    name: Indonesia Personal Data Protection Law (Law No. 27 of 2022)
+    description: 'Law of the Republic of Indonesia No. 27 of 2022 on Personal Data Protection (UU PDP),
+      enacted and promulgated on 17 October 2022; the two-year transition period ended on 17 October 2024.
+
+
+      Assessable requirements are the provisions whose breach carries administrative sanctions under Article
+      57(1), plus data subject rights (Articles 5-14) and Articles 17(1) and 18(2). The implementing Government
+      Regulation No. 33 of 2026 is not modelled here. Changes made by Constitutional Court Decision No.
+      151/PUU-XXII/2024 and Law No. 1 of 2026 are given as editor''s notes. The authoritative text is
+      Indonesian; the English text is an unofficial translation.
+
+
+      Source: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022'
+objects:
+  framework:
+    urn: urn:intuitem:risk:framework:id-uu-pdp-2022
+    ref_id: id-uu-pdp-2022
+    name: UU PDP 2022
+    description: Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Teks resmi yang berlaku
+      adalah teks bahasa Indonesia; terjemahan bahasa Inggris dalam pustaka ini tidak resmi.
+    translations:
+      en:
+        name: Indonesia PDP Law 2022
+        description: Law No. 27 of 2022 on Personal Data Protection. The authoritative text is Indonesian;
+          the English text is an unofficial translation.
+    implementation_groups_definition:
+    - ref_id: pengendali
+      name: Pengendali Data Pribadi
+      description: Semua persyaratan yang berlaku bagi Pengendali Data Pribadi
+      translations:
+        en:
+          name: Controller
+          description: All requirements applicable to a personal data controller
+    - ref_id: prosesor
+      name: Prosesor Data Pribadi
+      description: Persyaratan yang berlaku bagi Prosesor Data Pribadi (Pasal 49, 51, 52, 53)
+      translations:
+        en:
+          name: Processor
+          description: Requirements applicable to a personal data processor (Articles 49, 51, 52, 53)
+    requirement_nodes:
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-i
+      assessable: false
+      depth: 1
+      ref_id: BAB I
+      name: Ketentuan Umum
+      translations:
+        en:
+          name: General provisions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-i
+      ref_id: Pasal 1
+      name: Definisi
+      description: 'Dalam Undang-Undang ini yang dimaksud dengan:
+
+        1. Data Pribadi adalah data tentang orang perseorangan yang teridentifikasi atau dapat diidentifikasi
+        secara tersendiri atau dikombinasi dengan informasi lainnya baik secara langsung maupun tidak
+        langsung melalui sistem elektronik atau nonelektronik.
+
+        2. Pelindungan Data Pribadi adalah keseluruhan upaya untuk melindungi Data Pribadi dalam rangkaian
+        pemrosesan Data Pribadi guna menjamin hak konstitusional subjek Data Pribadi.
+
+        3. Informasi adalah keterangan, pernyataan, gagasan, dan tanda-tanda yang mengandung nilai, makna,
+        dan pesan, baik data, fakta, maupun penjelasannya yang dapat dilihat, didengar, dan dibaca yang
+        disajikan dalam berbagai kemasan dan format sesuai dengan perkembangan teknologi informasi dan
+        komunikasi secara elektronik ataupun nonelektronik.
+
+        4. Pengendali Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang
+        bertindak sendiri-sendiri atau bersama-sama dalam menentukan tujuan dan melakukan kendali pemrosesan
+        Data Pribadi.
+
+        5. Prosesor Data Pribadi adalah setiap orang, badan publik, dan organisasi internasional yang
+        bertindak sendiri-sendiri atau bersama-sama dalam melakukan pemrosesan Data Pribadi atas nama
+        Pengendali Data Pribadi.
+
+        6. Subjek Data Pribadi adalah orang perseorangan yang pada dirinya melekat Data Pribadi.
+
+        7. Setiap Orang adalah orang perseorangan atau korporasi.
+
+        8. Korporasi adalah kumpulan orang dan/atau kekayaan yang terorganisasi baik yang berbadan hukum
+        maupun tidak berbadan hukum.
+
+        9. Badan Publik adalah lembaga eksekutif, legislatif, yudikatif, dan badan lain yang fungsi dan
+        tugas pokoknya berkaitan dengan penyelenggaraan negara, yang sebagian atau seluruh dananya bersumber
+        dari Anggaran Pendapatan dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, atau
+        organisasi nonpemerintah sepanjang sebagian atau seluruh dananya bersumber dari Anggaran Pendapatan
+        dan Belanja Negara dan/atau Anggaran Pendapatan dan Belanja Daerah, sumbangan masyarakat, dan/atau
+        luar negeri.
+
+        10. Organisasi Internasional adalah organisasi yang diakui sebagai subjek hukum internasional
+        dan mempunyai kapasitas untuk membuat perjanjian internasional.
+
+        11. Pemerintah Pusat yang selanjutnya disebut Pemerintah adalah Presiden Republik Indonesia yang
+        memegang kekuasaan pemerintahan Negara Republik Indonesia sebagaimana dimaksud dalam Undang-Undang
+        Dasar Negara Republik Indonesia Tahun 1945.'
+      translations:
+        en:
+          name: Definitions
+          description: 'In this Law:
+
+            1. Personal data means data about an individual who is identified or can be identified, on
+            its own or in combination with other information, directly or indirectly, through an electronic
+            or non-electronic system.
+
+            2. Personal data protection means all efforts to protect personal data throughout the processing
+            of personal data in order to guarantee the constitutional rights of the data subject.
+
+            3. Information means particulars, statements, ideas and signs that carry value, meaning and
+            messages, whether data, facts or their explanation, that can be seen, heard and read and that
+            are presented in various forms and formats in line with the development of information and
+            communication technology, electronically or non-electronically.
+
+            4. Personal data controller (controller) means any person, public body or international organisation
+            that acts individually or jointly in determining the purposes of, and exercising control over,
+            the processing of personal data.
+
+            5. Personal data processor (processor) means any person, public body or international organisation
+            that acts individually or jointly in processing personal data on behalf of the controller.
+
+            6. Personal data subject (data subject) means the individual to whom the personal data relates.
+
+            7. Any person means an individual or a corporation.
+
+            8. Corporation means an organised group of persons and/or assets, whether or not it is a legal
+            entity.
+
+            9. Public body means an executive, legislative or judicial institution, or another body whose
+            main functions and duties relate to the administration of the state, that is funded in part
+            or in full from the state budget and/or regional budgets; or a non-governmental organisation
+            to the extent that it is funded in part or in full from the state budget and/or regional budgets,
+            public donations and/or foreign sources.
+
+            10. International organisation means an organisation that is recognised as a subject of international
+            law and has the capacity to conclude international agreements.
+
+            11. Central Government (the Government) means the President of the Republic of Indonesia,
+            who holds the power of government of the Republic of Indonesia as referred to in the 1945
+            Constitution of the Republic of Indonesia.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-i
+      ref_id: Pasal 2
+      name: Ruang lingkup berlaku
+      translations:
+        en:
+          name: Scope of application
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:2.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-2
+      ref_id: 2(1)
+      description: "Undang-Undang ini berlaku untuk Setiap Orang, Badan Publik, dan Organisasi Internasional\
+        \ yang melakukan perbuatan hukum sebagaimana diatur dalam Undang-Undang ini:\na. yang berada di\
+        \ wilayah hukum Negara Republik Indonesia; dan\nb. di luar wilayah hukum Negara Republik Indonesia,\
+        \ yang memiliki akibat hukum:\n   1. di wilayah hukum Negara Republik Indonesia; dan/atau\n  \
+        \ 2. bagi Subjek Data Pribadi warga negara Indonesia di luar wilayah hukum Negara Republik Indonesia."
+      translations:
+        en:
+          description: "This Law applies to any person, public body and international organisation that\
+            \ performs legal acts as regulated in this Law:\na. within the jurisdiction of the Republic\
+            \ of Indonesia; and\nb. outside the jurisdiction of the Republic of Indonesia, where those\
+            \ acts have legal consequences:\n   1. within the jurisdiction of the Republic of Indonesia;\
+            \ and/or\n   2. for data subjects who are Indonesian citizens outside the jurisdiction of\
+            \ the Republic of Indonesia."
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:2.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-2
+      ref_id: 2(2)
+      description: Undang-Undang ini tidak berlaku untuk pemrosesan Data Pribadi oleh orang perseorangan
+        dalam kegiatan pribadi atau rumah tangga.
+      translations:
+        en:
+          description: This Law does not apply to the processing of personal data by individuals in the
+            course of personal or household activities.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ii
+      assessable: false
+      depth: 1
+      ref_id: BAB II
+      name: Asas
+      translations:
+        en:
+          name: Principles
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ii
+      ref_id: Pasal 3
+      name: Asas
+      description: 'Undang-Undang ini berasaskan:
+
+        a. pelindungan;
+
+        b. kepastian hukum;
+
+        c. kepentingan umum;
+
+        d. kemanfaatan;
+
+        e. kehati-hatian;
+
+        f. keseimbangan;
+
+        g. pertanggungjawaban; dan
+
+        h. kerahasiaan.'
+      annotation: 'Huruf a: Yang dimaksud dengan "asas pelindungan" adalah bahwa setiap pemrosesan Data
+        Pribadi dilakukan dengan memberikan pelindungan kepada Subjek Data Pribadi atas Data Pribadinya
+        dan Data Pribadi tersebut agar tidak disalahgunakan.
+
+        Huruf b: Yang dimaksud dengan "asas kepastian hukum" adalah bahwa setiap pemrosesan Data Pribadi
+        dilakukan berdasarkan landasan hukum untuk mewujudkan Pelindungan Data Pribadi serta segala sesuatu
+        yang mendukung penyelenggaraannya sehingga mendapatkan pengakuan hukum di dalam dan di luar pengadilan.
+
+        Huruf c: Yang dimaksud dengan "asas kepentingan umum" adalah bahwa dalam menegakkan Pelindungan
+        Data Pribadi harus memperhatikan kepentingan umum atau masyarakat secara luas. Kepentingan umum
+        tersebut antara lain kepentingan penyelenggaraan negara dan pertahanan dan keamanan nasional.
+
+        Huruf d: Yang dimaksud dengan "asas kemanfaatan" adalah bahwa pengaturan Pelindungan Data Pribadi
+        harus bermanfaat bagi kepentingan nasional, khususnya dalam mewujudkan cita-cita kesejahteraan
+        umum.
+
+        Huruf e: Yang dimaksud dengan "asas kehati-hatian" adalah bahwa para pihak yang terkait dengan
+        pemrosesan dan pengawasan Data Pribadi harus memperhatikan segenap aspek yang berpotensi mendatangkan
+        kerugian.
+
+        Huruf f: Yang dimaksud dengan "asas keseimbangan" adalah sebagai upaya Pelindungan Data Pribadi
+        untuk menyeimbangkan antara hak atas Data Pribadi di satu pihak dengan hak negara yang sah berdasarkan
+        kepentingan umum.
+
+        Huruf g: Yang dimaksud dengan "asas pertanggungjawaban" adalah bahwa semua pihak yang terkait
+        dengan pemrosesan dan pengawasan Data Pribadi bertindak secara bertanggung jawab sehingga mampu
+        menjamin keseimbangan hak dan kewajiban para pihak yang terkait termasuk Subjek Data Pribadi.
+
+        Huruf h: Yang dimaksud dengan "asas kerahasiaan" adalah bahwa Data Pribadi terlindungi dari pihak
+        yang tidak berhak dan/atau dari kegiatan pemrosesan Data Pribadi yang tidak sah.'
+      translations:
+        en:
+          name: Principles of the Law
+          description: 'This Law is based on the principles of:
+
+            a. protection;
+
+            b. legal certainty;
+
+            c. public interest;
+
+            d. benefit;
+
+            e. prudence;
+
+            f. balance;
+
+            g. accountability; and
+
+            h. confidentiality.'
+          annotation: 'Point a: The "principle of protection" means that all processing of personal data
+            is carried out by giving data subjects protection over their personal data, and by protecting
+            that personal data against misuse.
+
+            Point b: The "principle of legal certainty" means that all processing of personal data is
+            carried out on a legal basis in order to achieve personal data protection, together with everything
+            that supports its implementation, so that it is legally recognised in and out of court.
+
+            Point c: The "principle of public interest" means that the enforcement of personal data protection
+            must take account of the interests of the public or of society at large. Those public interests
+            include the administration of the state and national defence and security.
+
+            Point d: The "principle of benefit" means that the regulation of personal data protection
+            must benefit the national interest, in particular in achieving the ideal of general welfare.
+
+            Point e: The "principle of prudence" means that the parties involved in the processing and
+            supervision of personal data must pay attention to all aspects that could cause harm.
+
+            Point f: The "principle of balance" means that personal data protection seeks to balance the
+            right to personal data on the one hand with the legitimate rights of the state based on the
+            public interest on the other.
+
+            Point g: The "principle of accountability" means that all parties involved in the processing
+            and supervision of personal data act responsibly, so as to guarantee a balance between the
+            rights and obligations of the parties concerned, including the data subject.
+
+            Point h: The "principle of confidentiality" means that personal data is protected from unauthorised
+            parties and/or from unlawful processing of personal data.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iii
+      assessable: false
+      depth: 1
+      ref_id: BAB III
+      name: Jenis Data Pribadi
+      translations:
+        en:
+          name: Types of personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iii
+      ref_id: Pasal 4
+      name: Jenis Data Pribadi
+      translations:
+        en:
+          name: Types of personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:4.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-4
+      ref_id: 4(1)
+      description: 'Data Pribadi terdiri atas:
+
+        a. Data Pribadi yang bersifat spesifik; dan
+
+        b. Data Pribadi yang bersifat umum.'
+      annotation: 'Huruf a: Data Pribadi yang bersifat spesifik merupakan Data Pribadi yang apabila dalam
+        pemrosesannya dapat mengakibatkan dampak lebih besar kepada Subjek Data Pribadi, antara lain tindakan
+        diskriminasi dan kerugian yang lebih besar Subjek Data Pribadi.'
+      translations:
+        en:
+          description: 'Personal data consists of:
+
+            a. specific personal data; and
+
+            b. general personal data.'
+          annotation: 'Point a: Specific personal data is personal data whose processing may have a greater
+            impact on the data subject, including acts of discrimination and greater harm to the data
+            subject.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:4.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-4
+      ref_id: 4(2)
+      description: 'Data Pribadi yang bersifat spesifik sebagaimana dimaksud pada ayat (1) huruf a meliputi:
+
+        a. data dan informasi kesehatan;
+
+        b. data biometrik;
+
+        c. data genetika;
+
+        d. catatan kejahatan;
+
+        e. data anak;
+
+        f. data keuangan pribadi; dan/atau
+
+        g. data lainnya sesuai dengan ketentuan peraturan perundang-undangan.'
+      annotation: 'Huruf a: Yang dimaksud dengan "data dan informasi kesehatan" adalah catatan atau keterangan
+        individu yang berkaitan dengan kesehatan fisik, kesehatan mental, dan/atau pelayanan kesehatan.
+
+        Huruf b: Yang dimaksud dengan "data biometrik" adalah data yang berkaitan dengan fisik, fisiologis,
+        atau karakteristik perilaku individu yang memungkinkan identifikasi unik terhadap individu, seperti
+        gambar wajah atau data daktiloskopi. Data biometrik juga menjelaskan pada sifat keunikan dan/atau
+        karakteristik seseorang yang harus dijaga dan dirawat, termasuk namun tidak terbatas pada rekam
+        sidik jari, retina mata, dan sampel DNA.
+
+        Huruf c: Yang dimaksud dengan "data genetika" adalah semua data jenis apapun mengenai karakteristik
+        suatu individu yang diwariskan atau diperoleh selama perkembangan prenatal awal.
+
+        Huruf d: Yang dimaksud dengan "catatan kejahatan" merupakan catatan tertulis tentang seseorang
+        yang pernah melakukan perbuatan melawan hukum atau melanggar hukum atau sedang dalam proses peradilan
+        atas perbuatan yang dilakukan, antara lain catatan kepolisian dan pencantuman dalam daftar pencegahan
+        atau penangkalan.
+
+        Huruf f: Yang dimaksud dengan "data keuangan pribadi" adalah termasuk namun tidak terbatas kepada
+        data jumlah simpanan pada bank termasuk tabungan, deposito, dan data kartu kredit.'
+      translations:
+        en:
+          description: 'Specific personal data as referred to in paragraph (1) point a includes:
+
+            a. health data and information;
+
+            b. biometric data;
+
+            c. genetic data;
+
+            d. criminal records;
+
+            e. children''s data;
+
+            f. personal financial data; and/or
+
+            g. other data in accordance with laws and regulations.'
+          annotation: 'Point a: "Health data and information" means an individual''s records or information
+            relating to physical health, mental health and/or health services.
+
+            Point b: "Biometric data" means data relating to an individual''s physical, physiological
+            or behavioural characteristics that allows the individual to be uniquely identified, such
+            as facial images or dactyloscopic data. Biometric data also describes the unique nature and/or
+            characteristics of a person that must be safeguarded and maintained, including but not limited
+            to fingerprint records, eye retinas and DNA samples.
+
+            Point c: "Genetic data" means all data of any kind on the characteristics of an individual
+            that are inherited or acquired during early prenatal development.
+
+            Point d: "Criminal records" means written records about a person who has committed an unlawful
+            act or broken the law, or who is undergoing judicial proceedings for an act committed, including
+            police records and inclusion in lists of persons barred from leaving or entering the country.
+
+            Point f: "Personal financial data" includes but is not limited to data on the amount of deposits
+            held at banks, including savings and time deposits, and credit card data.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:4.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-4
+      ref_id: 4(3)
+      description: 'Data Pribadi yang bersifat umum sebagaimana dimaksud pada ayat (1) huruf b meliputi:
+
+        a. nama lengkap;
+
+        b. jenis kelamin;
+
+        c. kewarganegaraan;
+
+        d. agama;
+
+        e. status perkawinan; dan/atau
+
+        f. Data Pribadi yang dikombinasikan untuk mengidentifikasi seseorang.'
+      annotation: 'Huruf f: Yang dimaksud dengan "Data Pribadi yang dikombinasikan untuk mengidentifikasi
+        seseorang" antara lain nomor telepon seluler dan IP Address.'
+      translations:
+        en:
+          description: 'General personal data as referred to in paragraph (1) point b includes:
+
+            a. full name;
+
+            b. sex;
+
+            c. nationality;
+
+            d. religion;
+
+            e. marital status; and/or
+
+            f. personal data combined to identify a person.'
+          annotation: 'Point f: "Personal data combined to identify a person" includes mobile phone numbers
+            and IP addresses.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      assessable: false
+      depth: 1
+      ref_id: BAB IV
+      name: Hak Subjek Data Pribadi
+      translations:
+        en:
+          name: Rights of the data subject
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-5
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 5
+      name: Hak atas informasi
+      description: Subjek Data Pribadi berhak mendapatkan Informasi tentang kejelasan identitas, dasar
+        kepentingan hukum, tujuan permintaan dan penggunaan Data Pribadi, dan akuntabilitas pihak yang
+        meminta Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right to information
+          description: The data subject has the right to obtain information on the clear identity, the
+            basis of the legal interest, the purpose of the request for and use of the personal data,
+            and the accountability of the party requesting the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-6
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 6
+      name: Hak atas perbaikan
+      description: Subjek Data Pribadi berhak melengkapi, memperbarui, dan/atau memperbaiki kesalahan
+        dan/atau ketidakakuratan Data Pribadi tentang dirinya sesuai dengan tujuan pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right to rectification
+          description: The data subject has the right to complete, update and/or correct errors and/or
+            inaccuracies in their personal data in line with the purpose of the processing of the personal
+            data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-7
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 7
+      name: Hak akses dan salinan
+      description: Subjek Data Pribadi berhak mendapatkan akses dan memperoleh salinan Data Pribadi tentang
+        dirinya sesuai dengan ketentuan peraturan perundang-undangan.
+      annotation: Hak untuk memperoleh salinan Data Pribadi dilakukan secara gratis, kecuali untuk kondisi
+        tertentu yang memang membutuhkan biaya.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right of access and to a copy
+          description: The data subject has the right to access and obtain a copy of their personal data
+            in accordance with laws and regulations.
+          annotation: The right to obtain a copy of personal data is exercised free of charge, except
+            in certain circumstances that do require a fee.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-8
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 8
+      name: Hak penghapusan
+      description: Subjek Data Pribadi berhak untuk mengakhiri pemrosesan, menghapus, dan/atau memusnahkan
+        Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right to erasure
+          description: The data subject has the right to have the processing of their personal data ended
+            and to have their personal data erased and/or destroyed in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-9
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 9
+      name: Hak menarik kembali persetujuan
+      description: Subjek Data Pribadi berhak menarik kembali persetujuan pemrosesan Data Pribadi tentang
+        dirinya yang telah diberikan kepada Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right to withdraw consent
+          description: The data subject has the right to withdraw the consent to the processing of their
+            personal data that they have given to the controller.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-10
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 10
+      name: Keberatan atas keputusan otomatis
+      translations:
+        en:
+          name: Objection to automated decision-making
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:10.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-10
+      ref_id: 10(1)
+      description: Subjek Data Pribadi berhak untuk mengajukan keberatan atas tindakan pengambilan keputusan
+        yang hanya didasarkan pada pemrosesan secara otomatis, termasuk pemrofilan, yang menimbulkan akibat
+        hukum atau berdampak signifikan pada Subjek Data Pribadi.
+      annotation: Yang dimaksud dengan "pemrofilan" adalah kegiatan mengidentifikasi seseorang termasuk
+        namun tidak terbatas pada riwayat pekerjaan, kondisi ekonomi, kesehatan, preferensi pribadi, minat,
+        keandalan, perilaku, lokasi, atau pergerakan Subjek Data Pribadi secara elektronik.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The data subject has the right to object to a decision-making act based solely
+            on automated processing, including profiling, that produces legal effects for or has a significant
+            impact on the data subject.
+          annotation: '"Profiling" means the activity of identifying a person electronically, including
+            but not limited to the data subject''s employment history, economic situation, health, personal
+            preferences, interests, reliability, behaviour, location or movements.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:10.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-10
+      ref_id: 10(2)
+      description: Ketentuan lebih lanjut mengenai pengajuan keberatan atas pemrosesan secara otomatis
+        sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on objecting to automated processing as referred to in paragraph
+            (1) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-11
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 11
+      name: Hak penundaan atau pembatasan
+      description: Subjek Data Pribadi berhak menunda atau membatasi pemrosesan Data Pribadi secara proporsional
+        sesuai dengan tujuan pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Right to restriction of processing
+          description: The data subject has the right to suspend or restrict the processing of personal
+            data in a manner proportionate to the purpose of the processing of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-12
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 12
+      name: Hak menggugat dan ganti rugi
+      translations:
+        en:
+          name: Right to sue and to compensation
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:12.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-12
+      ref_id: 12(1)
+      description: Subjek Data Pribadi berhak menggugat dan menerima ganti rugi atas pelanggaran pemrosesan
+        Data Pribadi tentang dirinya sesuai dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The data subject has the right to sue and to receive compensation for violations
+            in the processing of their personal data in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:12.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-12
+      ref_id: 12(2)
+      description: Ketentuan lebih lanjut mengenai pelanggaran pemrosesan Data Pribadi dan tata cara pengenaan
+        ganti rugi sebagaimana dimaksud pada ayat (1) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on violations in the processing of personal data and the procedures
+            for imposing compensation as referred to in paragraph (1) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-13
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 13
+      name: Hak portabilitas data
+      translations:
+        en:
+          name: Right to data portability
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:13.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-13
+      ref_id: 13(1)
+      description: Subjek Data Pribadi berhak mendapatkan dan/atau menggunakan Data Pribadi tentang dirinya
+        dari Pengendali Data Pribadi dalam bentuk yang sesuai dengan struktur dan/atau format yang lazim
+        digunakan atau dapat dibaca oleh sistem elektronik.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The data subject has the right to obtain and/or use their personal data from the
+            controller in a form consistent with a structure and/or format that is commonly used or readable
+            by an electronic system.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:13.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-13
+      ref_id: 13(2)
+      description: Subjek Data Pribadi berhak menggunakan dan mengirimkan Data Pribadi tentang dirinya
+        ke Pengendali Data Pribadi lainnya, sepanjang sistem yang digunakan dapat saling berkomunikasi
+        secara aman sesuai dengan prinsip Pelindungan Data Pribadi berdasarkan Undang-Undang ini.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The data subject has the right to use their personal data and send it to another
+            controller, provided that the systems used can communicate with each other securely in accordance
+            with the personal data protection principles under this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:13.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-13
+      ref_id: 13(3)
+      description: Ketentuan lebih lanjut mengenai hak Subjek Data Pribadi untuk menggunakan dan mengirimkan
+        Data Pribadi sebagaimana dimaksud pada ayat (2) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the data subject's right to use and send personal data as
+            referred to in paragraph (2) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-14
+      assessable: true
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 14
+      name: Permohonan pelaksanaan hak
+      description: Pelaksanaan hak Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 6 sampai dengan
+        Pasal 11 diajukan melalui permohonan tercatat yang disampaikan secara elektronik atau nonelektronik
+        kepada Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Requests to exercise rights
+          description: The exercise of the data subject's rights as referred to in Articles 6 to 11 is
+            requested through a recorded request submitted to the controller electronically or non-electronically.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-15
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-iv
+      ref_id: Pasal 15
+      name: Pengecualian hak
+      translations:
+        en:
+          name: Exceptions to data subject rights
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:15.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-15
+      ref_id: 15(1)
+      description: 'Hak-hak Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 8, Pasal 9, Pasal 10
+        ayat (1), Pasal 11, dan Pasal 13 ayat (1) dan ayat (2) dikecualikan untuk:
+
+        a. kepentingan pertahanan dan keamanan nasional;
+
+        b. kepentingan proses penegakan hukum;
+
+        c. kepentingan umum dalam rangka penyelenggaraan negara;
+
+        d. kepentingan pengawasan sektor jasa keuangan, moneter, sistem pembayaran, dan stabilitas sistem
+        keuangan yang dilakukan dalam rangka penyelenggaraan negara; atau
+
+        e. kepentingan statistik dan penelitian ilmiah.'
+      annotation: 'Huruf b: Yang dimaksud dengan "kepentingan proses penegakan hukum" adalah kepentingan
+        yang berkaitan dengan upaya atau langkah dalam rangka menjalankan atau menegakkan aturan hukum
+        berdasarkan ketentuan peraturan perundang-undangan antara lain proses penyelidikan, penyidikan,
+        dan penuntutan.
+
+        Huruf c: Yang dimaksud dengan "kepentingan umum dalam rangka penyelenggaraan negara" antara lain
+        penyelenggaraan administrasi kependudukan, jaminan sosial, perpajakan, kepabeanan, dan pelayanan
+        perizinan berusaha terintegrasi secara elektronik.
+
+        Huruf d: Yang dimaksud dengan "sektor jasa keuangan" adalah perbankan, pasar modal, asuransi,
+        lembaga pembiayaan, dana pensiun, regulasi berbasis teknologi, teknologi finansial, dan teknologi
+        yang berbasis lainnya yang berada dalam pengawasan Bank Indonesia, Otoritas Jasa Keuangan, dan
+        Lembaga Penjamin Simpanan.'
+      translations:
+        en:
+          description: 'The rights of the data subject as referred to in Article 8, Article 9, Article
+            10 paragraph (1), Article 11 and Article 13 paragraphs (1) and (2) do not apply for:
+
+            a. the interests of national defence and security;
+
+            b. the interests of law enforcement processes;
+
+            c. the public interest in the context of the administration of the state;
+
+            d. the interests of supervision of the financial services sector, the monetary sector, payment
+            systems and financial system stability carried out in the context of the administration of
+            the state; or
+
+            e. the interests of statistics and scientific research.'
+          annotation: 'Point b: "The interests of law enforcement processes" means interests relating
+            to efforts or steps to apply or enforce the law under laws and regulations, including preliminary
+            inquiry, investigation and prosecution.
+
+            Point c: "The public interest in the context of the administration of the state" includes
+            population administration, social security, taxation, customs, and electronically integrated
+            business licensing services.
+
+            Point d: "The financial services sector" means banking, capital markets, insurance, financing
+            institutions, pension funds, regulatory technology, financial technology, and other technology-based
+            services under the supervision of Bank Indonesia, the Financial Services Authority (OJK) and
+            the Deposit Insurance Corporation (LPS).'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:15.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-15
+      ref_id: 15(2)
+      description: Pengecualian sebagaimana dimaksud pada ayat (1) dilaksanakan hanya dalam rangka pelaksanaan
+        ketentuan Undang-Undang.
+      translations:
+        en:
+          description: The exceptions referred to in paragraph (1) apply only in the context of implementing
+            the provisions of Laws.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-v
+      assessable: false
+      depth: 1
+      ref_id: BAB V
+      name: Pemrosesan Data Pribadi
+      translations:
+        en:
+          name: Processing of personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-16
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-v
+      ref_id: Pasal 16
+      name: Lingkup dan prinsip pemrosesan
+      translations:
+        en:
+          name: Processing activities and principles
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:16.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-16
+      ref_id: 16(1)
+      description: 'Pemrosesan Data Pribadi meliputi:
+
+        a. pemerolehan dan pengumpulan;
+
+        b. pengolahan dan penganalisisan;
+
+        c. penyimpanan;
+
+        d. perbaikan dan pembaruan;
+
+        e. penampilan, pengumuman, transfer, penyebarluasan, atau pengungkapan; dan/atau
+
+        f. penghapusan atau pemusnahan.'
+      annotation: 'Huruf e: Yang dimaksud dengan "penampilan" adalah perbuatan memperlihatkan Data Pribadi
+        untuk tujuan tertentu dan pihak-pihak tertentu. Yang dimaksud dengan "pengumuman" adalah pemberitahuan
+        sebuah Informasi yang ditujukan kepada orang banyak dan bersifat umum. Yang dimaksud dengan "transfer"
+        adalah perpindahan, pengiriman, dan/atau penggandaan Data Pribadi baik secara elektronik maupun
+        nonelektronik dari Pengendali Data Pribadi kepada pihak lain.'
+      translations:
+        en:
+          description: 'The processing of personal data includes:
+
+            a. acquisition and collection;
+
+            b. processing and analysis;
+
+            c. storage;
+
+            d. correction and updating;
+
+            e. display, announcement, transfer, dissemination or disclosure; and/or
+
+            f. erasure or destruction.'
+          annotation: 'Point e: "Display" means the act of showing personal data for a specific purpose
+            and to specific parties. "Announcement" means the communication of information that is addressed
+            to many people and is general in nature. "Transfer" means the movement, sending and/or duplication
+            of personal data, electronically or non-electronically, from the controller to another party.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:16.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-16
+      ref_id: 16(2)
+      description: 'Pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan
+        prinsip Pelindungan Data Pribadi meliputi:
+
+        a. pengumpulan Data Pribadi dilakukan secara terbatas dan spesifik, sah secara hukum, dan transparan;
+
+        b. pemrosesan Data Pribadi dilakukan sesuai dengan tujuannya;
+
+        c. pemrosesan Data Pribadi dilakukan dengan menjamin hak Subjek Data Pribadi;
+
+        d. pemrosesan Data Pribadi dilakukan secara akurat, lengkap, tidak menyesatkan, mutakhir, dan
+        dapat dipertanggungjawabkan;
+
+        e. pemrosesan Data Pribadi dilakukan dengan melindungi keamanan Data Pribadi dari pengaksesan
+        yang tidak sah, pengungkapan yang tidak sah, pengubahan yang tidak sah, penyalahgunaan, perusakan,
+        dan/atau penghilangan Data Pribadi;
+
+        f. pemrosesan Data Pribadi dilakukan dengan memberitahukan tujuan dan aktivitas pemrosesan, serta
+        kegagalan Pelindungan Data Pribadi;
+
+        g. Data Pribadi dimusnahkan dan/atau dihapus setelah masa retensi berakhir atau berdasarkan permintaan
+        Subjek Data Pribadi, kecuali ditentukan lain oleh peraturan perundang-undangan; dan
+
+        h. pemrosesan Data Pribadi dilakukan secara bertanggung jawab dan dapat dibuktikan secara jelas.'
+      translations:
+        en:
+          description: 'The processing of personal data as referred to in paragraph (1) is carried out
+            in accordance with the personal data protection principles, which are:
+
+            a. personal data is collected in a limited and specific, lawful and transparent manner;
+
+            b. personal data is processed in accordance with its purpose;
+
+            c. personal data is processed in a way that guarantees the rights of the data subject;
+
+            d. personal data is processed in an accurate, complete, non-misleading, up-to-date and accountable
+            manner;
+
+            e. personal data is processed in a way that protects the security of the personal data against
+            unauthorised access, unauthorised disclosure, unauthorised alteration, misuse, damage and/or
+            loss;
+
+            f. personal data is processed with notification of the purposes and activities of the processing,
+            and of personal data breaches;
+
+            g. personal data is destroyed and/or erased after the retention period ends or at the request
+            of the data subject, unless laws and regulations provide otherwise; and
+
+            h. personal data is processed responsibly and in a manner that can be clearly demonstrated.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:16.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-16
+      ref_id: 16(3)
+      description: Ketentuan lebih lanjut mengenai pelaksanaan pemrosesan Data Pribadi sebagaimana dimaksud
+        pada ayat (1) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the processing of personal data as referred to in paragraph
+            (1) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-17
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-v
+      ref_id: Pasal 17
+      name: Alat pengolah data visual di tempat umum
+      translations:
+        en:
+          name: Visual data devices in public places
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:17.1
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-17
+      ref_id: 17(1)
+      description: 'Pemasangan alat pemroses atau pengolah data visual di tempat umum dan/atau pada fasilitas
+        pelayanan publik dilakukan dengan ketentuan:
+
+        a. untuk tujuan keamanan, pencegahan bencana, dan/atau penyelenggaraan lalu lintas atau pengumpulan,
+        analisis, dan pengaturan Informasi lalu lintas;
+
+        b. harus menampilkan Informasi pada area yang telah dipasang alat pemroses atau pengolah data
+        visual; dan
+
+        c. tidak digunakan untuk mengidentifikasi seseorang.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'The installation of visual data processing devices in public places and/or in
+            public service facilities is subject to the following conditions:
+
+            a. it is for the purposes of security, disaster prevention and/or traffic management, or the
+            collection, analysis and management of traffic information;
+
+            b. information must be displayed in the area where the visual data processing device has been
+            installed; and
+
+            c. it is not used to identify a person.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:17.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-17
+      ref_id: 17(2)
+      description: Ketentuan sebagaimana dimaksud pada ayat (1) huruf b dan huruf c dikecualikan untuk
+        pencegahan tindak pidana dan proses penegakan hukum sesuai dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The conditions referred to in paragraph (1) points b and c do not apply to the
+            prevention of criminal offences and to law enforcement processes in accordance with laws and
+            regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-18
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-v
+      ref_id: Pasal 18
+      name: Pengendali bersama
+      translations:
+        en:
+          name: Joint controllers
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:18.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-18
+      ref_id: 18(1)
+      description: Pemrosesan Data Pribadi dapat dilakukan oleh 2 (dua) atau lebih Pengendali Data Pribadi.
+      translations:
+        en:
+          description: Personal data may be processed by 2 (two) or more controllers.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:18.2
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-18
+      ref_id: 18(2)
+      description: 'Dalam hal Pemrosesan Data Pribadi dilakukan oleh 2 (dua) atau lebih Pengendali Data
+        Pribadi harus memenuhi syarat minimal:
+
+        a. terdapat perjanjian antara para Pengendali Data Pribadi yang memuat peran, tanggung jawab,
+        dan hubungan antar-Pengendali Data Pribadi;
+
+        b. terdapat tujuan yang saling berkaitan dan cara pemrosesan Data Pribadi yang ditentukan secara
+        bersama; dan
+
+        c. terdapat narahubung yang ditunjuk secara bersama-sama.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'Where personal data is processed by 2 (two) or more controllers, the following
+            minimum requirements must be met:
+
+            a. there is an agreement between the controllers that sets out their roles, their responsibilities
+            and the relationship between them;
+
+            b. there are interrelated purposes and jointly determined means of processing the personal
+            data; and
+
+            c. there is a jointly appointed contact person.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi
+      assessable: false
+      depth: 1
+      ref_id: BAB VI
+      name: Kewajiban Pengendali Data Pribadi dan Prosesor Data Pribadi dalam Pemrosesan Data Pribadi
+      translations:
+        en:
+          name: Obligations of controllers and processors in processing personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi
+      ref_id: Bagian Kesatu
+      name: Umum
+      translations:
+        en:
+          name: General
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-19
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-1
+      ref_id: Pasal 19
+      name: Pengendali dan prosesor
+      description: 'Pengendali Data Pribadi dan Prosesor Data Pribadi meliputi:
+
+        a. Setiap Orang;
+
+        b. Badan Publik; dan
+
+        c. Organisasi Internasional.'
+      translations:
+        en:
+          name: Controllers and processors
+          description: 'Controllers and processors include:
+
+            a. any person;
+
+            b. public bodies; and
+
+            c. international organisations.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi
+      ref_id: Bagian Kedua
+      name: Kewajiban Pengendali Data Pribadi
+      translations:
+        en:
+          name: Obligations of the controller
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-20
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 20
+      name: Dasar pemrosesan
+      translations:
+        en:
+          name: Lawful basis for processing
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:20.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-20
+      ref_id: 20(1)
+      description: Pengendali Data Pribadi wajib memiliki dasar pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must have a basis for the processing of personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:20.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-20
+      ref_id: 20(2)
+      description: 'Dasar pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) meliputi:
+
+        a. persetujuan yang sah secara eksplisit dari Subjek Data Pribadi untuk 1 (satu) atau beberapa
+        tujuan tertentu yang telah disampaikan oleh Pengendali Data Pribadi kepada Subjek Data Pribadi;
+
+        b. pemenuhan kewajiban perjanjian dalam hal Subjek Data Pribadi merupakan salah satu pihak atau
+        untuk memenuhi permintaan Subjek Data Pribadi pada saat akan melakukan perjanjian;
+
+        c. pemenuhan kewajiban hukum dari Pengendali Data Pribadi sesuai dengan ketentuan peraturan perundang-undangan;
+
+        d. pemenuhan pelindungan kepentingan vital Subjek Data Pribadi;
+
+        e. pelaksanaan tugas dalam rangka kepentingan umum, pelayanan publik, atau pelaksanaan kewenangan
+        Pengendali Data Pribadi berdasarkan peraturan perundang-undangan; dan/atau
+
+        f. pemenuhan kepentingan yang sah lainnya dengan memperhatikan tujuan, kebutuhan, dan keseimbangan
+        kepentingan Pengendali Data Pribadi dan hak Subjek Data Pribadi.'
+      annotation: 'Huruf d: Yang dimaksud dengan "kepentingan vital Subjek Data Pribadi" adalah terkait
+        dengan keberlangsungan hidup dari Subjek Data Pribadi misalnya ketika pemrosesan Data Pribadi
+        diperlukan untuk tindakan perawatan medis serius.'
+      translations:
+        en:
+          description: 'The basis for the processing of personal data as referred to in paragraph (1)
+            includes:
+
+            a. the explicit valid consent of the data subject for 1 (one) or more specific purposes that
+            the controller has communicated to the data subject;
+
+            b. the performance of contractual obligations where the data subject is a party, or to fulfil
+            a request of the data subject when about to enter into a contract;
+
+            c. compliance with the controller''s legal obligations in accordance with laws and regulations;
+
+            d. the protection of the vital interests of the data subject;
+
+            e. the performance of tasks in the public interest, the provision of public services or the
+            exercise of the controller''s authority under laws and regulations; and/or
+
+            f. the fulfilment of other legitimate interests, taking into account the purposes, the needs
+            and the balance between the interests of the controller and the rights of the data subject.'
+          annotation: 'Point d: "The vital interests of the data subject" relates to the survival of the
+            data subject, for example where the processing of personal data is necessary for serious medical
+            treatment.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-21
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 21
+      name: Informasi dalam hal persetujuan
+      translations:
+        en:
+          name: Information provided when relying on consent
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:21.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-21
+      ref_id: 21(1)
+      description: 'Dalam hal pemrosesan Data Pribadi berdasarkan persetujuan sebagaimana dimaksud dalam
+        Pasal 20 ayat (2) huruf a, Pengendali Data Pribadi wajib menyampaikan Informasi mengenai:
+
+        a. legalitas dari pemrosesan Data Pribadi;
+
+        b. tujuan pemrosesan Data Pribadi;
+
+        c. jenis dan relevansi Data Pribadi yang akan diproses;
+
+        d. jangka waktu retensi dokumen yang memuat Data Pribadi;
+
+        e. rincian mengenai Informasi yang dikumpulkan;
+
+        f. jangka waktu pemrosesan Data Pribadi; dan
+
+        g. hak Subjek Data Pribadi.'
+      annotation: 'Huruf e: Yang dimaksud dengan "rincian mengenai Informasi yang dikumpulkan" adalah
+        daftar Informasi mengenai Data Pribadi Subjek Data Pribadi, baik berupa Data Pribadi yang bersifat
+        umum maupun Data Pribadi yang bersifat spesifik, yang dikumpulkan oleh Pengendali Data Pribadi
+        dalam rangka pemrosesan Data Pribadi.
+
+        Huruf f: Yang dimaksud dengan "jangka waktu pemrosesan Data Pribadi" adalah rentang waktu dimulainya
+        hingga selesainya serangkaian kegiatan pemrosesan Data Pribadi sesuai dengan tujuan pemrosesan
+        Data Pribadi.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'Where the processing of personal data is based on consent as referred to in Article
+            20 paragraph (2) point a, the controller must provide information on:
+
+            a. the legality of the processing of the personal data;
+
+            b. the purpose of the processing of the personal data;
+
+            c. the type and relevance of the personal data to be processed;
+
+            d. the retention period of the documents containing the personal data;
+
+            e. the details of the information collected;
+
+            f. the period of processing of the personal data; and
+
+            g. the rights of the data subject.'
+          annotation: 'Point e: "The details of the information collected" means a list of information
+            on the data subject''s personal data, both general and specific, that the controller collects
+            in the context of the processing of personal data.
+
+            Point f: "The period of processing of the personal data" means the time from the start to
+            the completion of the set of personal data processing activities, in line with the purpose
+            of the processing.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:21.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-21
+      ref_id: 21(2)
+      description: Dalam hal terdapat perubahan Informasi sebagaimana dimaksud pada ayat (1), Pengendali
+        Data Pribadi wajib memberitahukan kepada Subjek Data Pribadi sebelum terjadi perubahan Informasi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: Where the information referred to in paragraph (1) changes, the controller must
+            notify the data subject before the change takes place.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 22
+      name: Bentuk persetujuan
+      translations:
+        en:
+          name: Form of consent
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:22.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      ref_id: 22(1)
+      description: Persetujuan pemrosesan Data Pribadi dilakukan melalui persetujuan tertulis atau terekam.
+      translations:
+        en:
+          description: Consent to the processing of personal data is given in writing or in recorded form.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:22.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      ref_id: 22(2)
+      description: Persetujuan sebagaimana dimaksud pada ayat (1) dapat disampaikan secara elektronik
+        atau nonelektronik.
+      translations:
+        en:
+          description: Consent as referred to in paragraph (1) may be given electronically or non-electronically.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:22.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      ref_id: 22(3)
+      description: Persetujuan sebagaimana dimaksud pada ayat (1) mempunyai kekuatan hukum yang sama.
+      translations:
+        en:
+          description: The forms of consent referred to in paragraph (1) have the same legal force.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:22.4
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      ref_id: 22(4)
+      description: 'Dalam hal persetujuan sebagaimana dimaksud pada ayat (1) memuat tujuan lain, permintaan
+        persetujuan harus memenuhi ketentuan:
+
+        a. dapat dibedakan secara jelas dengan hal lainnya;
+
+        b. dibuat dengan format yang dapat dipahami dan mudah diakses; dan
+
+        c. menggunakan bahasa yang sederhana dan jelas.'
+      annotation: 'Huruf c: Yang dimaksud dengan "bahasa" adalah Bahasa Indonesia.'
+      translations:
+        en:
+          description: 'Where the consent referred to in paragraph (1) covers other purposes, the request
+            for consent must meet the following conditions:
+
+            a. it is clearly distinguishable from other matters;
+
+            b. it is made in an intelligible and easily accessible format; and
+
+            c. it uses simple and clear language.'
+          annotation: 'Point c: "Language" means the Indonesian language.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:22.5
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-22
+      ref_id: 22(5)
+      description: Persetujuan yang tidak memenuhi ketentuan sebagaimana dimaksud pada ayat (1) dan ayat
+        (4) dinyatakan batal demi hukum.
+      translations:
+        en:
+          description: Consent that does not meet the conditions referred to in paragraphs (1) and (4)
+            is null and void by operation of law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-23
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 23
+      name: Klausul perjanjian tanpa persetujuan
+      description: Klausul perjanjian yang di dalamnya terdapat permintaan pemrosesan Data Pribadi yang
+        tidak memuat persetujuan yang sah secara eksplisit dari Subjek Data Pribadi dinyatakan batal demi
+        hukum.
+      translations:
+        en:
+          name: Contract clauses lacking explicit consent
+          description: A contract clause containing a request for the processing of personal data that
+            does not include the explicit valid consent of the data subject is null and void by operation
+            of law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-24
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 24
+      name: Bukti persetujuan
+      description: Dalam melakukan pemrosesan Data Pribadi, Pengendali Data Pribadi wajib menunjukkan
+        bukti persetujuan yang telah diberikan oleh Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Proof of consent
+          description: When processing personal data, the controller must be able to show proof of the
+            consent given by the data subject.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-25
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 25
+      name: Data Pribadi anak
+      translations:
+        en:
+          name: Children's personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:25.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-25
+      ref_id: 25(1)
+      description: Pemrosesan Data Pribadi anak diselenggarakan secara khusus.
+      translations:
+        en:
+          description: The processing of children's personal data is subject to special arrangements.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:25.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-25
+      ref_id: 25(2)
+      description: Pemrosesan Data Pribadi anak sebagaimana dimaksud pada ayat (1) wajib mendapat persetujuan
+        dari orang tua anak dan/atau wali anak sesuai dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The processing of children's personal data as referred to in paragraph (1) requires
+            the consent of the child's parents and/or guardian in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-26
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 26
+      name: Data Pribadi penyandang disabilitas
+      translations:
+        en:
+          name: Personal data of persons with disabilities
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:26.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-26
+      ref_id: 26(1)
+      description: Pemrosesan Data Pribadi penyandang disabilitas diselenggarakan secara khusus.
+      translations:
+        en:
+          description: The processing of the personal data of persons with disabilities is subject to
+            special arrangements.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:26.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-26
+      ref_id: 26(2)
+      description: Pemrosesan Data Pribadi penyandang disabilitas sebagaimana dimaksud pada ayat (1) dilakukan
+        melalui komunikasi dengan menggunakan cara tertentu sesuai dengan ketentuan perundang-undangan.
+      translations:
+        en:
+          description: The processing of the personal data of persons with disabilities as referred to
+            in paragraph (1) is carried out through communication using specific means in accordance with
+            laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:26.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-26
+      ref_id: 26(3)
+      description: Pemrosesan Data Pribadi penyandang disabilitas sebagaimana dimaksud pada ayat (2) wajib
+        mendapat persetujuan dari penyandang disabilitas dan/atau wali penyandang disabilitas sesuai dengan
+        ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The processing of the personal data of persons with disabilities as referred to
+            in paragraph (2) requires the consent of the person with disabilities and/or their guardian
+            in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-27
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 27
+      name: Pemrosesan terbatas, sah, dan transparan
+      description: Pengendali Data Pribadi wajib melakukan pemrosesan Data Pribadi secara terbatas dan
+        spesifik, sah secara hukum, dan transparan.
+      annotation: Yang dimaksud dengan "secara terbatas dan spesifik" adalah pengumpulan Data Pribadi
+        harus terbatas sesuai dengan tujuan pemrosesannya serta tujuan pemrosesan Data Pribadi harus secara
+        eksplisit, sah, dan telah ditentukan pada saat pengumpulan Data Pribadi. Yang dimaksud dengan
+        "sah secara hukum" adalah pemrosesan Data Pribadi dilakukan sesuai dengan ketentuan peraturan
+        perundang-undangan. Yang dimaksud dengan "transparan" adalah pemrosesan Data Pribadi dilakukan
+        dengan memastikan bahwa Subjek Data Pribadi telah mengetahui Data Pribadi yang diproses dan bagaimana
+        Data Pribadi tersebut diproses, serta setiap Informasi dan komunikasi yang berkaitan dengan pemrosesan
+        Data Pribadi tersebut mudah diakses dan dipahami, dengan menggunakan bahasa yang jelas.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Limited, lawful and transparent processing
+          description: The controller must process personal data in a limited and specific, lawful and
+            transparent manner.
+          annotation: '"In a limited and specific manner" means that the collection of personal data must
+            be limited to the purpose of its processing, and that the purposes of the processing must
+            be explicit, legitimate and determined at the time the personal data is collected. "Lawful"
+            means that personal data is processed in accordance with laws and regulations. "Transparent"
+            means that personal data is processed in a way that ensures that the data subject knows which
+            personal data is processed and how it is processed, and that all information and communication
+            relating to the processing is easily accessible and understandable, using clear language.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-28
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 28
+      name: Kesesuaian dengan tujuan
+      description: Pengendali Data Pribadi wajib melakukan pemrosesan Data Pribadi sesuai dengan tujuan
+        pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Purpose limitation
+          description: The controller must process personal data in accordance with the purpose of the
+            processing of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-29
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 29
+      name: Akurasi dan verifikasi
+      translations:
+        en:
+          name: Accuracy and verification
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:29.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-29
+      ref_id: 29(1)
+      description: Pengendali Data Pribadi wajib memastikan akurasi, kelengkapan, dan konsistensi Data
+        Pribadi sesuai dengan ketentuan peraturan perundang-undangan.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: The controller must ensure the accuracy, completeness and consistency of personal
+            data in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:29.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-29
+      ref_id: 29(2)
+      description: Dalam memastikan akurasi, kelengkapan, dan konsistensi Data Pribadi sebagaimana dimaksud
+        pada ayat (1) Pengendali Data Pribadi wajib melakukan verifikasi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: To ensure the accuracy, completeness and consistency of personal data as referred
+            to in paragraph (1), the controller must carry out verification.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-30
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 30
+      name: Pembaruan dan perbaikan
+      translations:
+        en:
+          name: Updating and rectification
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:30.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-30
+      ref_id: 30(1)
+      description: Pengendali Data Pribadi wajib memperbarui dan/atau memperbaiki kesalahan dan/atau ketidakakuratan
+        Data Pribadi paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak Pengendali Data
+        Pribadi menerima permintaan pembaruan dan/atau perbaikan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must update personal data and/or correct errors and/or inaccuracies
+            in it no later than 3 x 24 (three times twenty-four) hours after the controller receives the
+            request to update and/or correct the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:30.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-30
+      ref_id: 30(2)
+      description: Pengendali Data Pribadi wajib memberitahukan hasil pembaruan dan/atau perbaikan Data
+        Pribadi kepada Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must notify the data subject of the result of the updating and/or
+            correction of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-31
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 31
+      name: Perekaman kegiatan pemrosesan
+      description: Pengendali Data Pribadi wajib melakukan perekaman terhadap seluruh kegiatan pemrosesan
+        Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Record of processing activities
+          description: The controller must record all personal data processing activities.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-32
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 32
+      name: Pemberian akses
+      translations:
+        en:
+          name: Providing access
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:32.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-32
+      ref_id: 32(1)
+      description: Pengendali Data Pribadi wajib memberikan akses kepada Subjek Data Pribadi terhadap
+        Data Pribadi yang diproses beserta rekam jejak pemrosesan Data Pribadi sesuai dengan jangka waktu
+        penyimpanan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must give the data subject access to the personal data processed,
+            together with the processing history of the personal data, in line with the storage period
+            of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:32.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-32
+      ref_id: 32(2)
+      description: Akses sebagaimana dimaksud pada ayat (1) diberikan paling lambat 3 x 24 (tiga kali
+        dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima permintaan akses.
+      translations:
+        en:
+          description: The access referred to in paragraph (1) is given no later than 3 x 24 (three times
+            twenty-four) hours after the controller receives the access request.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-33
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 33
+      name: Penolakan akses perubahan
+      description: 'Pengendali Data Pribadi wajib menolak memberikan akses perubahan terhadap Data Pribadi
+        kepada Subjek Data Pribadi dalam hal:
+
+        a. membahayakan keamanan, kesehatan fisik, atau kesehatan mental Subjek Data Pribadi dan/atau
+        orang lain;
+
+        b. berdampak pada pengungkapan Data Pribadi milik orang lain; dan/atau
+
+        c. bertentangan dengan kepentingan pertahanan dan keamanan nasional.'
+      annotation: 'Huruf a: Yang dimaksud dengan "membahayakan keamanan, kesehatan fisik, atau kesehatan
+        mental Subjek Data Pribadi dan/atau orang lain" antara lain perubahan data riwayat penyakit yang
+        berpotensi membahayakan keamanan diri sendiri dan/atau orang lain.
+
+        Huruf b: Yang dimaksud dengan "berdampak pada pengungkapan Data Pribadi milik orang lain" antara
+        lain perubahan Data Pribadi nasabah yang berdampak pada pengungkapan Data Pribadi orang lain.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Refusal of access for modification
+          description: 'The controller must refuse to give the data subject access to modify personal
+            data where the modification:
+
+            a. endangers the safety, physical health or mental health of the data subject and/or another
+            person;
+
+            b. results in the disclosure of another person''s personal data; and/or
+
+            c. is contrary to the interests of national defence and security.'
+          annotation: 'Point a: "Endangers the safety, physical health or mental health of the data subject
+            and/or another person" includes changes to medical history data that could endanger the safety
+            of the data subject and/or another person.
+
+            Point b: "Results in the disclosure of another person''s personal data" includes changes to
+            a customer''s personal data that result in the disclosure of another person''s personal data.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-34
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 34
+      name: Penilaian dampak Pelindungan Data Pribadi
+      translations:
+        en:
+          name: Data protection impact assessment
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:34.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-34
+      ref_id: 34(1)
+      description: Pengendali Data Pribadi wajib melakukan penilaian dampak Pelindungan Data Pribadi dalam
+        hal pemrosesan Data Pribadi memiliki potensi risiko tinggi terhadap Subjek Data Pribadi.
+      annotation: Penilaian dampak Pelindungan Data Pribadi dilakukan untuk mengevaluasi potensi risiko
+        yang timbul dari suatu pemrosesan Data Pribadi serta upaya atau langkah yang harus dilakukan untuk
+        memitigasi risiko, termasuk terhadap hak Subjek Data Pribadi dan mematuhi Undang-Undang ini.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must carry out a data protection impact assessment where the processing
+            of personal data has a potentially high risk for the data subject.
+          annotation: A data protection impact assessment is carried out to evaluate the potential risks
+            arising from the processing of personal data, and the efforts or steps that must be taken
+            to mitigate those risks, including risks to the rights of the data subject, and to comply
+            with this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:34.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-34
+      ref_id: 34(2)
+      description: 'Pemrosesan Data Pribadi memiliki potensi risiko tinggi sebagaimana dimaksud pada ayat
+        (1) meliputi:
+
+        a. pengambilan keputusan secara otomatis yang memiliki akibat hukum atau dampak yang signifikan
+        terhadap Subjek Data Pribadi;
+
+        b. pemrosesan atas Data Pribadi yang bersifat spesifik;
+
+        c. pemrosesan Data Pribadi dalam skala besar;
+
+        d. pemrosesan Data Pribadi untuk kegiatan evaluasi, penskoran, atau pemantauan yang sistematis
+        terhadap Subjek Data Pribadi;
+
+        e. pemrosesan Data Pribadi untuk kegiatan pencocokan atau penggabungan sekelompok data;
+
+        f. penggunaan teknologi baru dalam pemrosesan Data Pribadi; dan/atau
+
+        g. pemrosesan Data Pribadi yang membatasi pelaksanaan hak Subjek Data Pribadi.'
+      translations:
+        en:
+          description: 'Processing of personal data with a potentially high risk as referred to in paragraph
+            (1) includes:
+
+            a. automated decision-making that has legal effects or a significant impact on the data subject;
+
+            b. the processing of specific personal data;
+
+            c. the processing of personal data on a large scale;
+
+            d. the processing of personal data for the systematic evaluation, scoring or monitoring of
+            data subjects;
+
+            e. the processing of personal data for matching or combining groups of data;
+
+            f. the use of new technologies in the processing of personal data; and/or
+
+            g. processing of personal data that restricts the exercise of the data subject''s rights.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:34.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-34
+      ref_id: 34(3)
+      description: Ketentuan lebih lanjut mengenai penilaian dampak Pelindungan Data Pribadi diatur dalam
+        Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on data protection impact assessments are laid down in a Government
+            Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-35
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 35
+      name: Keamanan Data Pribadi
+      description: 'Pengendali Data Pribadi wajib melindungi dan memastikan keamanan Data Pribadi yang
+        diprosesnya, dengan melakukan:
+
+        a. penyusunan dan penerapan langkah teknis operasional untuk melindungi Data Pribadi dari gangguan
+        pemrosesan Data Pribadi yang bertentangan dengan ketentuan peraturan perundang-undangan; dan
+
+        b. penentuan tingkat keamanan Data Pribadi dengan memperhatikan sifat dan risiko dari Data Pribadi
+        yang harus dilindungi dalam pemrosesan Data Pribadi.'
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Security of personal data
+          description: 'The controller must protect and ensure the security of the personal data it processes,
+            by:
+
+            a. preparing and implementing operational technical measures to protect personal data against
+            interference with its processing that is contrary to laws and regulations; and
+
+            b. determining the level of security of the personal data, taking into account the nature
+            and the risks of the personal data to be protected in the processing.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-36
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 36
+      name: Kerahasiaan
+      description: Dalam melakukan pemrosesan Data Pribadi, Pengendali Data Pribadi wajib menjaga kerahasiaan
+        Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Confidentiality
+          description: When processing personal data, the controller must maintain the confidentiality
+            of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-37
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 37
+      name: Pengawasan pihak yang terlibat
+      description: Pengendali Data Pribadi wajib melakukan pengawasan terhadap setiap pihak yang terlibat
+        dalam pemrosesan Data Pribadi di bawah kendali Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Oversight of parties involved in processing
+          description: The controller must supervise every party involved in the processing of personal
+            data under the controller's control.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-38
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 38
+      name: Pelindungan dari pemrosesan tidak sah
+      description: Pengendali Data Pribadi wajib melindungi Data Pribadi dari pemrosesan yang tidak sah.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Protection against unlawful processing
+          description: The controller must protect personal data against unlawful processing.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-39
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 39
+      name: Pencegahan akses tidak sah
+      translations:
+        en:
+          name: Prevention of unauthorised access
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:39.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-39
+      ref_id: 39(1)
+      description: Pengendali Data Pribadi wajib mencegah Data Pribadi diakses secara tidak sah.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: The controller must prevent personal data from being accessed unlawfully.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:39.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-39
+      ref_id: 39(2)
+      description: Pencegahan sebagaimana dimaksud pada ayat (1) dilakukan dengan menggunakan sistem keamanan
+        terhadap Data Pribadi yang diproses dan/atau memproses Data Pribadi menggunakan sistem elektronik
+        secara andal, aman, dan bertanggung jawab.
+      translations:
+        en:
+          description: The prevention referred to in paragraph (1) is carried out by using a security
+            system for the personal data processed and/or by processing personal data using electronic
+            systems in a reliable, secure and responsible manner.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:39.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-39
+      ref_id: 39(3)
+      description: Pencegahan sebagaimana dimaksud pada ayat (2) dilakukan sesuai dengan ketentuan peraturan
+        perundang-undangan.
+      translations:
+        en:
+          description: The prevention referred to in paragraph (2) is carried out in accordance with laws
+            and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-40
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 40
+      name: Penghentian pemrosesan
+      translations:
+        en:
+          name: Stopping processing after consent is withdrawn
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:40.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-40
+      ref_id: 40(1)
+      description: Pengendali Data Pribadi wajib menghentikan pemrosesan Data Pribadi dalam hal Subjek
+        Data Pribadi menarik kembali persetujuan pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must stop processing personal data where the data subject withdraws
+            consent to the processing of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:40.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-40
+      ref_id: 40(2)
+      description: Penghentian pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan paling
+        lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung sejak Pengendali Data Pribadi menerima
+        permintaan penarikan kembali persetujuan pemrosesan Data Pribadi.
+      translations:
+        en:
+          description: The processing of personal data as referred to in paragraph (1) is stopped no later
+            than 3 x 24 (three times twenty-four) hours after the controller receives the request to withdraw
+            consent to the processing of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-41
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 41
+      name: Penundaan dan pembatasan pemrosesan
+      translations:
+        en:
+          name: Suspension and restriction of processing
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:41.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-41
+      ref_id: 41(1)
+      description: Pengendali Data Pribadi wajib melakukan penundaan dan pembatasan pemrosesan Data Pribadi
+        baik sebagian maupun seluruhnya paling lambat 3 x 24 (tiga kali dua puluh empat) jam terhitung
+        sejak Pengendali Data Pribadi menerima permintaan penundaan dan pembatasan pemrosesan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must suspend and restrict the processing of personal data, in part
+            or in full, no later than 3 x 24 (three times twenty-four) hours after the controller receives
+            the request to suspend and restrict the processing of the personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:41.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-41
+      ref_id: 41(2)
+      description: 'Penundaan dan pembatasan pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1)
+        dikecualikan dalam hal:
+
+        a. terdapat ketentuan peraturan perundang-undangan yang tidak memungkinkan dilakukan penundaan
+        dan pembatasan pemrosesan Data Pribadi;
+
+        b. dapat membahayakan keselamatan pihak lain; dan/atau
+
+        c. Subjek Data Pribadi terikat perjanjian tertulis dengan Pengendali Data Pribadi yang tidak memungkinkan
+        dilakukan penundaan dan pembatasan pemrosesan Data Pribadi.'
+      translations:
+        en:
+          description: 'The suspension and restriction of the processing of personal data as referred
+            to in paragraph (1) do not apply where:
+
+            a. provisions of laws and regulations do not allow the processing of the personal data to
+            be suspended and restricted;
+
+            b. they could endanger the safety of another party; and/or
+
+            c. the data subject is bound by a written agreement with the controller that does not allow
+            the processing of the personal data to be suspended and restricted.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:41.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-41
+      ref_id: 41(3)
+      description: Pengendali Data Pribadi wajib memberitahukan telah dilaksanakan penundaan dan pembatasan
+        pemrosesan Data Pribadi kepada Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller must notify the data subject that the processing of the personal
+            data has been suspended and restricted.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-42
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 42
+      name: Pengakhiran pemrosesan
+      translations:
+        en:
+          name: Ending processing
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:42.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-42
+      ref_id: 42(1)
+      description: 'Pengendali Data Pribadi wajib mengakhiri pemrosesan Data Pribadi dalam hal:
+
+        a. telah mencapai masa retensi;
+
+        b. tujuan pemrosesan Data Pribadi telah tercapai; atau
+
+        c. terdapat permintaan dari Subjek Data Pribadi.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'The controller must end the processing of personal data where:
+
+            a. the retention period has been reached;
+
+            b. the purpose of the processing of the personal data has been achieved; or
+
+            c. the data subject requests it.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:42.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-42
+      ref_id: 42(2)
+      description: Pengakhiran pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai
+        dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The processing of personal data as referred to in paragraph (1) is ended in accordance
+            with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-43
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 43
+      name: Penghapusan
+      translations:
+        en:
+          name: Erasure
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:43.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-43
+      ref_id: 43(1)
+      description: 'Pengendali Data Pribadi wajib menghapus Data Pribadi dalam hal:
+
+        a. Data Pribadi tidak lagi diperlukan untuk pencapaian tujuan pemrosesan Data Pribadi;
+
+        b. Subjek Data Pribadi telah melakukan penarikan kembali persetujuan pemrosesan Data Pribadi;
+
+        c. terdapat permintaan dari Subjek Data Pribadi; atau
+
+        d. Data Pribadi diperoleh dan/atau diproses dengan cara melawan hukum.'
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'The controller must erase personal data where:
+
+            a. the personal data is no longer necessary to achieve the purpose of the processing of the
+            personal data;
+
+            b. the data subject has withdrawn consent to the processing of the personal data;
+
+            c. the data subject requests it; or
+
+            d. the personal data was obtained and/or processed unlawfully.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:43.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-43
+      ref_id: 43(2)
+      description: Penghapusan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan
+        ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The erasure of personal data as referred to in paragraph (1) is carried out in
+            accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-44
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 44
+      name: Pemusnahan
+      translations:
+        en:
+          name: Destruction
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:44.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-44
+      ref_id: 44(1)
+      description: 'Pengendali Data Pribadi wajib memusnahkan Data Pribadi dalam hal:
+
+        a. telah habis masa retensinya dan berketerangan dimusnahkan berdasarkan jadwal retensi arsip;
+
+        b. terdapat permintaan dari Subjek Data Pribadi;
+
+        c. tidak berkaitan dengan penyelesaian proses hukum suatu perkara; dan/atau
+
+        d. Data Pribadi diperoleh dan/atau diproses dengan cara melawan hukum.'
+      annotation: Yang dimaksud dengan "memusnahkan" adalah tindakan untuk menghilangkan, melenyapkan,
+        atau menghancurkan Data Pribadi sehingga tidak lagi dapat digunakan untuk mengidentifikasi Subjek
+        Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'The controller must destroy personal data where:
+
+            a. its retention period has expired and it is marked for destruction under the records retention
+            schedule;
+
+            b. the data subject requests it;
+
+            c. it is not related to the resolution of legal proceedings in a case; and/or
+
+            d. the personal data was obtained and/or processed unlawfully.'
+          annotation: '"Destroy" means the act of removing, eliminating or destroying personal data so
+            that it can no longer be used to identify the data subject.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:44.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-44
+      ref_id: 44(2)
+      description: Pemusnahan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan sesuai dengan
+        ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The destruction of personal data as referred to in paragraph (1) is carried out
+            in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-45
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 45
+      name: Pemberitahuan penghapusan dan pemusnahan
+      description: Pengendali Data Pribadi wajib memberitahukan penghapusan dan/atau pemusnahan Data Pribadi
+        kepada Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Notification of erasure and destruction
+          description: The controller must notify the data subject of the erasure and/or destruction of
+            personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-46
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 46
+      name: Pemberitahuan kegagalan Pelindungan Data Pribadi
+      translations:
+        en:
+          name: Personal data breach notification
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:46.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-46
+      ref_id: 46(1)
+      description: 'Dalam hal terjadi kegagalan Pelindungan Data Pribadi, Pengendali Data Pribadi wajib
+        menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam
+        kepada:
+
+        a. Subjek Data Pribadi; dan
+
+        b. lembaga.'
+      annotation: Yang dimaksud dengan "kegagalan Pelindungan Data Pribadi" adalah kegagalan melindungi
+        Data Pribadi seseorang dalam hal kerahasiaan, integritas, dan ketersediaan Data Pribadi, termasuk
+        pelanggaran keamanan, baik yang disengaja maupun tidak disengaja, yang mengarah pada perusakan,
+        kehilangan, perubahan, pengungkapan, atau akses yang tidak sah terhadap Data Pribadi yang dikirim,
+        disimpan, atau diproses.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: 'In the event of a personal data breach, the controller must give written notification
+            no later than 3 x 24 (three times twenty-four) hours to:
+
+            a. the data subject; and
+
+            b. the authority.'
+          annotation: '"Personal data breach" (literally: failure of personal data protection) means a
+            failure to protect a person''s personal data in terms of its confidentiality, integrity and
+            availability, including security breaches, whether intentional or unintentional, leading to
+            the damage, loss, alteration, disclosure of or unauthorised access to personal data that is
+            sent, stored or processed.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:46.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-46
+      ref_id: 46(2)
+      description: 'Pemberitahuan tertulis sebagaimana dimaksud pada ayat (1) minimal memuat:
+
+        a. Data Pribadi yang terungkap;
+
+        b. kapan dan bagaimana Data Pribadi terungkap; dan
+
+        c. upaya penanganan dan pemulihan atas terungkapnya Data Pribadi oleh Pengendali Data Pribadi.'
+      translations:
+        en:
+          description: 'The written notification referred to in paragraph (1) contains at least:
+
+            a. the personal data disclosed;
+
+            b. when and how the personal data was disclosed; and
+
+            c. the efforts made by the controller to handle and recover from the disclosure of the personal
+            data.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:46.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-46
+      ref_id: 46(3)
+      description: Dalam hal tertentu, Pengendali Data Pribadi wajib memberitahukan kepada masyarakat
+        mengenai kegagalan Pelindungan Data Pribadi.
+      annotation: Yang dimaksud dengan "dalam hal tertentu" antara lain jika kegagalan Pelindungan Data
+        Pribadi mengganggu pelayanan publik dan/atau berdampak serius terhadap kepentingan masyarakat.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: In certain cases, the controller must notify the public of the personal data breach.
+          annotation: '"In certain cases" includes where the personal data breach disrupts public services
+            and/or has a serious impact on the interests of the public.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-47
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 47
+      name: Akuntabilitas
+      description: Pengendali Data Pribadi wajib bertanggung jawab atas pemrosesan Data Pribadi dan menunjukkan
+        pertanggungjawaban dalam pemenuhan kewajiban pelaksanaan prinsip Pelindungan Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          name: Accountability
+          description: The controller must be responsible for the processing of personal data and demonstrate
+            accountability in fulfilling its obligations to implement the personal data protection principles.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 48
+      name: Penggabungan, pemisahan, dan pembubaran
+      translations:
+        en:
+          name: Mergers, demergers and dissolution
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:48.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      ref_id: 48(1)
+      description: Pengendali Data Pribadi berbentuk badan hukum yang melakukan penggabungan, pemisahan,
+        pengambilalihan, peleburan, atau pembubaran badan hukum wajib menyampaikan pemberitahuan pengalihan
+        Data Pribadi kepada Subjek Data Pribadi.
+      annotation: Yang dimaksud dengan "pemberitahuan" adalah pemberitahuan kepada Subjek Data Pribadi
+        atau pemberitahuan secara umum melalui media massa baik elektronik maupun nonelektronik.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: A controller that is a legal entity and that carries out a merger, demerger, acquisition,
+            consolidation or dissolution of the legal entity must notify the data subject of the transfer
+            of the personal data.
+          annotation: '"Notify" refers to notification to the data subject or general notification through
+            the mass media, electronic or non-electronic.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:48.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      ref_id: 48(2)
+      description: Pemberitahuan pengalihan Data Pribadi sebagaimana dimaksud pada ayat (1) dilakukan
+        sebelum dan sesudah penggabungan, pemisahan, pengambilalihan, peleburan, atau pembubaran badan
+        hukum.
+      translations:
+        en:
+          description: Notification of the transfer of personal data as referred to in paragraph (1) is
+            given before and after the merger, demerger, acquisition, consolidation or dissolution of
+            the legal entity.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:48.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      ref_id: 48(3)
+      description: Dalam hal Pengendali Data Pribadi berbentuk badan hukum melakukan pembubaran atau dibubarkan,
+        penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi dilaksanakan sesuai dengan
+        ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: Where a controller that is a legal entity dissolves itself or is dissolved, the
+            storage, transfer, erasure or destruction of the personal data is carried out in accordance
+            with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:48.4
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      ref_id: 48(4)
+      description: Penyimpanan, pentransferan, penghapusan, atau pemusnahan Data Pribadi sebagaimana dimaksud
+        pada ayat (3) diberitahukan kepada Subjek Data Pribadi.
+      translations:
+        en:
+          description: The data subject is notified of the storage, transfer, erasure or destruction of
+            personal data as referred to in paragraph (3).
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:48.5
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-48
+      ref_id: 48(5)
+      description: Ketentuan lebih lanjut mengenai tata cara pemberitahuan sebagaimana dimaksud pada ayat
+        (1), ayat (2), dan ayat (4) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the notification procedures referred to in paragraphs (1),
+            (2) and (4) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-49
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 49
+      name: Pelaksanaan perintah lembaga
+      description: Pengendali Data Pribadi dan/atau Prosesor Data Pribadi wajib melaksanakan perintah
+        lembaga dalam rangka penyelenggaraan Pelindungan Data Pribadi sesuai dengan Undang-Undang ini.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Compliance with orders of the authority
+          description: The controller and/or the processor must carry out the orders of the authority
+            in the context of implementing personal data protection in accordance with this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-50
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-2
+      ref_id: Pasal 50
+      name: Pengecualian kewajiban
+      translations:
+        en:
+          name: Exceptions to controller obligations
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:50.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-50
+      ref_id: 50(1)
+      description: 'Kewajiban Pengendali Data Pribadi sebagaimana dimaksud dalam Pasal 30, Pasal 32, Pasal
+        36, Pasal 42, Pasal 43 ayat (1) huruf a sampai dengan huruf c, Pasal 44 ayat (1) huruf b, Pasal
+        45, dan Pasal 46 ayat (1) huruf a, dikecualikan untuk:
+
+        a. kepentingan pertahanan dan keamanan nasional;
+
+        b. kepentingan proses penegakan hukum;
+
+        c. kepentingan umum dalam rangka penyelenggaraan negara; atau
+
+        d. kepentingan pengawasan sektor jasa keuangan, moneter, sistem pembayaran, dan stabilitas sistem
+        keuangan yang dilakukan dalam rangka penyelenggaraan negara.'
+      translations:
+        en:
+          description: 'The controller''s obligations as referred to in Article 30, Article 32, Article
+            36, Article 42, Article 43 paragraph (1) points a to c, Article 44 paragraph (1) point b,
+            Article 45 and Article 46 paragraph (1) point a do not apply for:
+
+            a. the interests of national defence and security;
+
+            b. the interests of law enforcement processes;
+
+            c. the public interest in the context of the administration of the state; or
+
+            d. the interests of supervision of the financial services sector, the monetary sector, payment
+            systems and financial system stability carried out in the context of the administration of
+            the state.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:50.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-50
+      ref_id: 50(2)
+      description: Pengecualian sebagaimana dimaksud pada ayat (1) dilaksanakan hanya dalam rangka pelaksanaan
+        ketentuan Undang-Undang.
+      translations:
+        en:
+          description: The exceptions referred to in paragraph (1) apply only in the context of implementing
+            the provisions of Laws.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-3
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi
+      ref_id: Bagian Ketiga
+      name: Kewajiban Prosesor Data Pribadi
+      translations:
+        en:
+          name: Obligations of the processor
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-3
+      ref_id: Pasal 51
+      name: Kewajiban prosesor
+      translations:
+        en:
+          name: Processor obligations
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(1)
+      description: Dalam hal Pengendali Data Pribadi menunjuk Prosesor Data Pribadi, Prosesor Data Pribadi
+        wajib melakukan pemrosesan Data Pribadi berdasarkan perintah Pengendali Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: Where the controller appoints a processor, the processor must process personal
+            data on the basis of the controller's orders.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(2)
+      description: Pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1), dilaksanakan sesuai ketentuan
+        yang diatur dalam Undang-Undang ini.
+      translations:
+        en:
+          description: The processing of personal data as referred to in paragraph (1) is carried out
+            in accordance with the provisions of this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(3)
+      description: Pemrosesan Data Pribadi sebagaimana dimaksud pada ayat (1) termasuk dalam tanggung
+        jawab Pengendali Data Pribadi.
+      translations:
+        en:
+          description: The processing of personal data as referred to in paragraph (1) falls under the
+            responsibility of the controller.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.4
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(4)
+      description: Prosesor Data Pribadi dapat melibatkan Prosesor Data Pribadi lain dalam melakukan pemrosesan
+        Data Pribadi.
+      translations:
+        en:
+          description: The processor may involve another processor in the processing of personal data.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.5
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(5)
+      description: Prosesor Data Pribadi wajib mendapatkan persetujuan tertulis dari Pengendali Data Pribadi
+        sebelum melibatkan Prosesor Data Pribadi lain sebagaimana dimaksud pada ayat (4).
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: The processor must obtain the written approval of the controller before involving
+            another processor as referred to in paragraph (4).
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:51.6
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-51
+      ref_id: 51(6)
+      description: Dalam hal Prosesor Data Pribadi melakukan pemrosesan Data Pribadi di luar perintah
+        dan tujuan yang ditetapkan Pengendali Data Pribadi, pemrosesan Data Pribadi menjadi tanggung jawab
+        Prosesor Data Pribadi.
+      translations:
+        en:
+          description: Where the processor processes personal data outside the orders and purposes set
+            by the controller, that processing becomes the responsibility of the processor.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-52
+      assessable: true
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-3
+      ref_id: Pasal 52
+      name: Kewajiban pengendali yang berlaku bagi prosesor
+      description: Ketentuan mengenai kewajiban Pengendali Data Pribadi sebagaimana dimaksud dalam Pasal
+        29, Pasal 31, Pasal 35, Pasal 36, Pasal 37, Pasal 38, dan Pasal 39 berlaku juga terhadap Prosesor
+        Data Pribadi.
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          name: Controller obligations applying to processors
+          description: The provisions on the controller's obligations as referred to in Article 29, Article
+            31, Article 35, Article 36, Article 37, Article 38 and Article 39 also apply to the processor.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-4
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi
+      ref_id: Bagian Keempat
+      name: Pejabat atau Petugas yang Melaksanakan Fungsi Pelindungan Data Pribadi
+      translations:
+        en:
+          name: Data protection officer
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-53
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-4
+      ref_id: Pasal 53
+      name: Penunjukan pejabat pelindungan data
+      translations:
+        en:
+          name: Appointment of a data protection officer
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:53.1
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-53
+      ref_id: 53(1)
+      description: 'Pengendali Data Pribadi dan Prosesor Data Pribadi wajib menunjuk pejabat atau petugas
+        yang melaksanakan fungsi Pelindungan Data Pribadi dalam hal:
+
+        a. pemrosesan Data Pribadi untuk kepentingan pelayanan publik;
+
+        b. kegiatan inti Pengendali Data Pribadi memiliki sifat, ruang lingkup, dan/atau tujuan yang memerlukan
+        pemantauan secara teratur dan sistematis atas Data Pribadi dengan skala besar; dan
+
+        c. kegiatan inti Pengendali Data Pribadi terdiri dari pemrosesan Data Pribadi dalam skala besar
+        untuk Data Pribadi yang bersifat spesifik dan/atau Data Pribadi yang berkaitan dengan tindak pidana.'
+      annotation: 'Yang dimaksud dengan "pejabat atau petugas yang melaksanakan fungsi Pelindungan Data
+        Pribadi" adalah pejabat atau petugas yang bertanggung jawab untuk memastikan pemenuhan kepatuhan
+        atas prinsip Pelindungan Data Pribadi dan mitigasi risiko pelanggaran Pelindungan Data Pribadi.
+
+        Catatan penyunting: Putusan Mahkamah Konstitusi Nomor 151/PUU-XXII/2024 (30 Juli 2025) menyatakan
+        kata "dan" pada huruf b inkonstitusional bersyarat sepanjang tidak dimaknai "dan/atau". Kewajiban
+        penunjukan berlaku apabila salah satu dari huruf a, huruf b, atau huruf c terpenuhi.'
+      implementation_groups:
+      - pengendali
+      - prosesor
+      translations:
+        en:
+          description: 'The controller and the processor must appoint an official or officer who carries
+            out the personal data protection function (data protection officer) where:
+
+            a. personal data is processed for the purposes of public services;
+
+            b. the controller''s core activities have a nature, scope and/or purpose that require regular
+            and systematic monitoring of personal data on a large scale; and
+
+            c. the controller''s core activities consist of large-scale processing of specific personal
+            data and/or personal data relating to criminal offences.'
+          annotation: '"Official or officer who carries out the personal data protection function" means
+            the official or officer responsible for ensuring compliance with the personal data protection
+            principles and mitigating the risk of personal data protection violations.
+
+            Editor''s note: Constitutional Court Decision No. 151/PUU-XXII/2024 (30 July 2025) declared
+            the word "and" in point b conditionally unconstitutional unless it is read as "and/or". The
+            duty to appoint applies as soon as any one of points a, b or c is met.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:53.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-53
+      ref_id: 53(2)
+      description: Pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi sebagaimana
+        dimaksud pada ayat (1) ditunjuk berdasarkan profesionalitas, pengetahuan mengenai hukum, praktik
+        Pelindungan Data Pribadi, dan kemampuan untuk memenuhi tugas-tugasnya.
+      translations:
+        en:
+          description: The data protection officer referred to in paragraph (1) is appointed on the basis
+            of professionalism, knowledge of the law, personal data protection practice, and the ability
+            to fulfil their tasks.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:53.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-53
+      ref_id: 53(3)
+      description: Pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi sebagaimana
+        dimaksud pada ayat (2) dapat berasal dari dalam dan/atau luar Pengendali Data Pribadi atau Prosesor
+        Data Pribadi.
+      translations:
+        en:
+          description: The data protection officer referred to in paragraph (2) may come from inside and/or
+            outside the controller or the processor.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-54
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vi-bagian-4
+      ref_id: Pasal 54
+      name: Tugas pejabat pelindungan data
+      translations:
+        en:
+          name: Tasks of the data protection officer
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:54.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-54
+      ref_id: 54(1)
+      description: 'Pejabat atau petugas yang melaksanakan fungsi Pelindungan Data Pribadi memiliki tugas
+        paling sedikit:
+
+        a. menginformasikan dan memberikan saran kepada Pengendali Data Pribadi atau Prosesor Data Pribadi
+        agar mematuhi ketentuan dalam Undang-Undang ini;
+
+        b. memantau dan memastikan kepatuhan terhadap Undang-Undang ini dan kebijakan Pengendali Data
+        Pribadi atau Prosesor Data Pribadi;
+
+        c. memberikan saran mengenai penilaian dampak Pelindungan Data Pribadi dan memantau kinerja Pengendali
+        Data Pribadi dan Prosesor Data Pribadi; dan
+
+        d. berkoordinasi dan bertindak sebagai narahubung untuk isu yang berkaitan dengan pemrosesan Data
+        Pribadi.'
+      translations:
+        en:
+          description: 'The data protection officer has at least the following tasks:
+
+            a. to inform and advise the controller or the processor so that they comply with the provisions
+            of this Law;
+
+            b. to monitor and ensure compliance with this Law and with the policies of the controller
+            or the processor;
+
+            c. to advise on data protection impact assessments and monitor the performance of the controller
+            and the processor; and
+
+            d. to coordinate and act as the contact person for issues relating to the processing of personal
+            data.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:54.2
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-54
+      ref_id: 54(2)
+      description: Dalam melaksanakan tugas sebagaimana dimaksud pada ayat (1), pejabat atau petugas yang
+        melaksanakan fungsi Pelindungan Data Pribadi memperhatikan risiko terkait pemrosesan Data Pribadi,
+        dengan mempertimbangkan sifat, ruang lingkup, konteks, dan tujuan pemrosesan.
+      translations:
+        en:
+          description: In carrying out the tasks referred to in paragraph (1), the data protection officer
+            pays attention to the risks relating to the processing of personal data, taking into account
+            the nature, scope, context and purposes of the processing.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:54.3
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-54
+      ref_id: 54(3)
+      description: Ketentuan lebih lanjut mengenai pejabat atau petugas yang melaksanakan fungsi Pelindungan
+        Data Pribadi diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the data protection officer are laid down in a Government
+            Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii
+      assessable: false
+      depth: 1
+      ref_id: BAB VII
+      name: Transfer Data Pribadi
+      translations:
+        en:
+          name: Transfer of personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii-bagian-1
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii
+      ref_id: Bagian Kesatu
+      name: Transfer Data Pribadi Dalam Wilayah Hukum Negara Republik Indonesia
+      translations:
+        en:
+          name: Transfers within the jurisdiction of Indonesia
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-55
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii-bagian-1
+      ref_id: Pasal 55
+      name: Transfer dalam wilayah Indonesia
+      translations:
+        en:
+          name: Transfers within Indonesia
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:55.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-55
+      ref_id: 55(1)
+      description: Pengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data
+        Pribadi lainnya dalam wilayah hukum Negara Republik Indonesia.
+      translations:
+        en:
+          description: The controller may transfer personal data to another controller within the jurisdiction
+            of the Republic of Indonesia.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:55.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-55
+      ref_id: 55(2)
+      description: Pengendali Data Pribadi yang melakukan transfer Data Pribadi dan yang menerima transfer
+        Data Pribadi wajib melakukan Pelindungan Data Pribadi sebagaimana dimaksud dalam Undang-Undang
+        ini.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: The controller that transfers personal data and the controller that receives it
+            must carry out personal data protection as referred to in this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii-bagian-2
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii
+      ref_id: Bagian Kedua
+      name: Transfer Data Pribadi ke Luar Wilayah Hukum Negara Republik Indonesia
+      translations:
+        en:
+          name: Transfers outside the jurisdiction of Indonesia
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-vii-bagian-2
+      ref_id: Pasal 56
+      name: Transfer ke luar wilayah Indonesia
+      translations:
+        en:
+          name: Transfers outside Indonesia
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:56.1
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      ref_id: 56(1)
+      description: Pengendali Data Pribadi dapat melakukan transfer Data Pribadi kepada Pengendali Data
+        Pribadi dan/atau Prosesor Data Pribadi di luar wilayah hukum Negara Republik Indonesia sesuai
+        dengan ketentuan yang diatur dalam Undang-Undang ini.
+      translations:
+        en:
+          description: The controller may transfer personal data to a controller and/or processor outside
+            the jurisdiction of the Republic of Indonesia in accordance with the provisions of this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:56.2
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      ref_id: 56(2)
+      description: Dalam melakukan transfer Data Pribadi sebagaimana dimaksud pada ayat (1), Pengendali
+        Data Pribadi wajib memastikan negara tempat kedudukan Pengendali Data Pribadi dan/atau Prosesor
+        Data Pribadi yang menerima transfer Data Pribadi memiliki tingkat Pelindungan Data Pribadi yang
+        setara atau lebih tinggi dari yang diatur dalam Undang-Undang ini.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: When transferring personal data as referred to in paragraph (1), the controller
+            must ensure that the country in which the controller and/or processor receiving the personal
+            data is established has a level of personal data protection equal to or higher than that provided
+            for in this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:56.3
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      ref_id: 56(3)
+      description: Dalam hal ketentuan sebagaimana dimaksud pada ayat (2) tidak terpenuhi, Pengendali
+        Data Pribadi wajib memastikan terdapat Pelindungan Data Pribadi yang memadai dan bersifat mengikat.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: Where the condition referred to in paragraph (2) is not met, the controller must
+            ensure that there is adequate and binding personal data protection.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:56.4
+      assessable: true
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      ref_id: 56(4)
+      description: Dalam hal ketentuan sebagaimana dimaksud pada ayat (2) dan ayat (3) tidak terpenuhi,
+        Pengendali Data Pribadi wajib mendapatkan persetujuan Subjek Data Pribadi.
+      implementation_groups:
+      - pengendali
+      translations:
+        en:
+          description: Where the conditions referred to in paragraphs (2) and (3) are not met, the controller
+            must obtain the consent of the data subject.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:56.5
+      assessable: false
+      depth: 4
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-56
+      ref_id: 56(5)
+      description: Ketentuan lebih lanjut mengenai transfer Data Pribadi diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the transfer of personal data are laid down in a Government
+            Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-viii
+      assessable: false
+      depth: 1
+      ref_id: BAB VIII
+      name: Sanksi Administratif
+      translations:
+        en:
+          name: Administrative sanctions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-viii
+      ref_id: Pasal 57
+      name: Sanksi administratif
+      translations:
+        en:
+          name: Administrative sanctions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:57.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      ref_id: 57(1)
+      description: Pelanggaran terhadap ketentuan Pasal 20 ayat (1), Pasal 21, Pasal 24, Pasal 25 ayat
+        (2), Pasal 26 ayat (3), Pasal 27, Pasal 28, Pasal 29, Pasal 30, Pasal 31, Pasal 32 ayat (1), Pasal
+        33, Pasal 34 ayat (1), Pasal 35, Pasal 36, Pasal 37, Pasal 38, Pasal 39 ayat (1), Pasal 40 ayat
+        (1), Pasal 41 ayat (1) dan ayat (3), Pasal 42 ayat (1), Pasal 43 ayat (1), Pasal 44 ayat (1),
+        Pasal 45, Pasal 46 ayat (1) dan ayat (3), Pasal 47, Pasal 48 ayat (1), Pasal 49, Pasal 51 ayat
+        (1) dan ayat (5), Pasal 52, Pasal 53 ayat (1), Pasal 55 ayat (2), dan Pasal 56 ayat (2) sampai
+        dengan ayat (4) dikenai sanksi administratif.
+      translations:
+        en:
+          description: Violations of the provisions of Article 20 paragraph (1), Article 21, Article 24,
+            Article 25 paragraph (2), Article 26 paragraph (3), Article 27, Article 28, Article 29, Article
+            30, Article 31, Article 32 paragraph (1), Article 33, Article 34 paragraph (1), Article 35,
+            Article 36, Article 37, Article 38, Article 39 paragraph (1), Article 40 paragraph (1), Article
+            41 paragraphs (1) and (3), Article 42 paragraph (1), Article 43 paragraph (1), Article 44
+            paragraph (1), Article 45, Article 46 paragraphs (1) and (3), Article 47, Article 48 paragraph
+            (1), Article 49, Article 51 paragraphs (1) and (5), Article 52, Article 53 paragraph (1),
+            Article 55 paragraph (2) and Article 56 paragraphs (2) to (4) are subject to administrative
+            sanctions.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:57.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      ref_id: 57(2)
+      description: 'Sanksi administratif sebagaimana dimaksud pada ayat (1) berupa:
+
+        a. peringatan tertulis;
+
+        b. penghentian sementara kegiatan pemrosesan Data Pribadi;
+
+        c. penghapusan atau pemusnahan Data Pribadi; dan/atau
+
+        d. denda administratif.'
+      translations:
+        en:
+          description: 'The administrative sanctions referred to in paragraph (1) take the form of:
+
+            a. a written warning;
+
+            b. temporary suspension of personal data processing activities;
+
+            c. erasure or destruction of personal data; and/or
+
+            d. an administrative fine.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:57.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      ref_id: 57(3)
+      description: Sanksi administratif berupa denda administratif sebagaimana dimaksud pada ayat (2)
+        huruf d paling tinggi 2 (dua) persen dari pendapatan tahunan atau penerimaan tahunan terhadap
+        variabel pelanggaran.
+      annotation: Yang dimaksud dengan "pendapatan" adalah arus masuk bruto dari manfaat ekonomi yang
+        timbul dari aktivitas normal entitas selama periode jika arus masuk tersebut mengakibatkan kenaikan
+        ekuitas yang tidak berasal dari kontribusi penanam modal.
+      translations:
+        en:
+          description: The administrative sanction in the form of an administrative fine as referred to
+            in paragraph (2) point d is at most 2 (two) percent of annual income or annual receipts, applied
+            to the violation variable.
+          annotation: '"Income" means the gross inflow of economic benefits arising from the entity''s
+            normal activities during the period, where that inflow results in an increase in equity that
+            does not come from contributions by investors.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:57.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      ref_id: 57(4)
+      description: Penjatuhan sanksi administratif sebagaimana dimaksud pada ayat (2) diberikan oleh lembaga.
+      translations:
+        en:
+          description: The administrative sanctions referred to in paragraph (2) are imposed by the authority.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:57.5
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-57
+      ref_id: 57(5)
+      description: Ketentuan lebih lanjut mengenai tata cara pengenaan sanksi administratif sebagaimana
+        dimaksud pada ayat (3) diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          description: Further provisions on the procedures for imposing administrative sanctions as referred
+            to in paragraph (3) are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ix
+      assessable: false
+      depth: 1
+      ref_id: BAB IX
+      name: Kelembagaan
+      translations:
+        en:
+          name: Institutional framework
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ix
+      ref_id: Pasal 58
+      name: Lembaga
+      translations:
+        en:
+          name: The authority
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:58.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      ref_id: 58(1)
+      description: Pemerintah berperan dalam mewujudkan penyelenggaraan Pelindungan Data Pribadi sesuai
+        dengan ketentuan Undang-Undang ini.
+      translations:
+        en:
+          description: The Government plays a role in achieving the implementation of personal data protection
+            in accordance with the provisions of this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:58.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      ref_id: 58(2)
+      description: Penyelenggaraan Pelindungan Data Pribadi sebagaimana dimaksud pada ayat (1) dilaksanakan
+        oleh lembaga.
+      translations:
+        en:
+          description: The implementation of personal data protection as referred to in paragraph (1)
+            is carried out by an institution (the authority).
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:58.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      ref_id: 58(3)
+      description: Lembaga sebagaimana dimaksud pada ayat (2) ditetapkan oleh Presiden.
+      translations:
+        en:
+          description: The authority referred to in paragraph (2) is designated by the President.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:58.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      ref_id: 58(4)
+      description: Lembaga sebagaimana dimaksud pada ayat (2) bertanggung jawab kepada Presiden.
+      translations:
+        en:
+          description: The authority referred to in paragraph (2) is accountable to the President.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:58.5
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-58
+      ref_id: 58(5)
+      description: Ketentuan lebih lanjut mengenai lembaga sebagaimana dimaksud pada ayat (2) diatur dengan
+        Peraturan Presiden.
+      translations:
+        en:
+          description: Further provisions on the authority referred to in paragraph (2) are laid down
+            by Presidential Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-59
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ix
+      ref_id: Pasal 59
+      name: Tugas lembaga
+      description: 'Lembaga sebagaimana dimaksud dalam Pasal 58 ayat (2) melaksanakan:
+
+        a. perumusan dan penetapan kebijakan dan strategi Pelindungan Data Pribadi yang menjadi panduan
+        bagi Subjek Data Pribadi, Pengendali Data Pribadi, dan Prosesor Data Pribadi;
+
+        b. pengawasan terhadap penyelenggaraan Pelindungan Data Pribadi;
+
+        c. penegakan hukum administratif terhadap pelanggaran Undang-Undang ini; dan
+
+        d. fasilitasi penyelesaian sengketa di luar pengadilan.'
+      annotation: 'Huruf d: Yang dimaksud dengan "fasilitasi penyelesaian sengketa di luar pengadilan"
+        adalah pemberian sarana penyelesaian sengketa melalui prosedur yang disepakati para pihak, yakni
+        penyelesaian di luar pengadilan dengan cara konsultasi, arbitrase, negosiasi, mediasi, konsiliasi,
+        atau penilaian ahli sesuai dengan ketentuan peraturan perundang-undangan.'
+      translations:
+        en:
+          name: Functions of the authority
+          description: 'The authority referred to in Article 58 paragraph (2) carries out:
+
+            a. the formulation and adoption of personal data protection policies and strategies that serve
+            as guidance for data subjects, controllers and processors;
+
+            b. the supervision of the implementation of personal data protection;
+
+            c. administrative law enforcement against violations of this Law; and
+
+            d. the facilitation of out-of-court dispute resolution.'
+          annotation: 'Point d: "The facilitation of out-of-court dispute resolution" means the provision
+            of means to resolve disputes through procedures agreed by the parties, namely resolution out
+            of court by consultation, arbitration, negotiation, mediation, conciliation or expert assessment
+            in accordance with laws and regulations.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-60
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ix
+      ref_id: Pasal 60
+      name: Wewenang lembaga
+      description: 'Lembaga sebagaimana dimaksud dalam Pasal 58 ayat (2) berwenang:
+
+        a. merumuskan dan menetapkan kebijakan di bidang Pelindungan Data Pribadi;
+
+        b. melakukan pengawasan terhadap kepatuhan Pengendali Data Pribadi;
+
+        c. menjatuhkan sanksi administratif atas pelanggaran Pelindungan Data Pribadi yang dilakukan Pengendali
+        Data Pribadi dan/atau Prosesor Data Pribadi;
+
+        d. membantu aparat penegak hukum dalam penanganan dugaan tindak pidana Data Pribadi sebagaimana
+        dimaksud dalam Undang-Undang ini;
+
+        e. bekerja sama dengan lembaga Pelindungan Data Pribadi negara lain dalam rangka penyelesaian
+        dugaan pelanggaran Pelindungan Data Pribadi lintas negara;
+
+        f. melakukan penilaian terhadap pemenuhan persyaratan transfer Data Pribadi ke luar wilayah hukum
+        Negara Republik Indonesia;
+
+        g. memberikan perintah dalam rangka tindak lanjut hasil pengawasan kepada Pengendali Data Pribadi
+        dan/atau Prosesor Data Pribadi;
+
+        h. melakukan publikasi hasil pelaksanaan pengawasan Pelindungan Data Pribadi sesuai dengan ketentuan
+        peraturan perundang-undangan;
+
+        i. menerima aduan dan/atau laporan tentang dugaan terjadinya pelanggaran Pelindungan Data Pribadi;
+
+        j. melakukan pemeriksaan dan penelusuran atas pengaduan, laporan, dan/atau hasil pengawasan terhadap
+        dugaan terjadinya pelanggaran Pelindungan Data Pribadi;
+
+        k. memanggil dan menghadirkan Setiap Orang dan/atau Badan Publik yang terkait dengan dugaan pelanggaran
+        Pelindungan Data Pribadi;
+
+        l. meminta keterangan, data, Informasi, dan dokumen dari Setiap Orang dan/atau Badan Publik terkait
+        dugaan pelanggaran Pelindungan Data Pribadi;
+
+        m. memanggil dan menghadirkan ahli yang diperlukan dalam pemeriksaan dan penelusuran terkait dugaan
+        pelanggaran Pelindungan Data Pribadi;
+
+        n. melakukan pemeriksaan dan penelusuran terhadap sistem elektronik, sarana, ruang, dan/atau tempat
+        yang digunakan Pengendali Data Pribadi dan/atau Prosesor Data Pribadi, termasuk memperoleh akses
+        terhadap data dan/atau menunjuk pihak ketiga; dan
+
+        o. meminta bantuan hukum kepada kejaksaan dalam penyelesaian sengketa Pelindungan Data Pribadi.'
+      annotation: 'Huruf a: Dalam hal perumusan dan penetapan kebijakan Pelindungan Data Pribadi, lembaga
+        melibatkan organisasi usaha sesuai dengan ketentuan peraturan perundang-undangan.'
+      translations:
+        en:
+          name: Powers of the authority
+          description: 'The authority referred to in Article 58 paragraph (2) has the power to:
+
+            a. formulate and adopt policies in the field of personal data protection;
+
+            b. supervise the compliance of controllers;
+
+            c. impose administrative sanctions for personal data protection violations committed by controllers
+            and/or processors;
+
+            d. assist law enforcement officials in handling suspected personal data offences as referred
+            to in this Law;
+
+            e. cooperate with the personal data protection authorities of other countries in resolving
+            suspected cross-border personal data protection violations;
+
+            f. assess compliance with the requirements for transferring personal data outside the jurisdiction
+            of the Republic of Indonesia;
+
+            g. issue orders to controllers and/or processors to follow up on the results of supervision;
+
+            h. publish the results of the supervision of personal data protection in accordance with laws
+            and regulations;
+
+            i. receive complaints and/or reports about suspected personal data protection violations;
+
+            j. examine and trace complaints, reports and/or supervision results concerning suspected personal
+            data protection violations;
+
+            k. summon and require the presence of any person and/or public body connected with a suspected
+            personal data protection violation;
+
+            l. request statements, data, information and documents from any person and/or public body
+            in connection with a suspected personal data protection violation;
+
+            m. summon and require the presence of experts needed in the examination and tracing of a suspected
+            personal data protection violation;
+
+            n. examine and trace the electronic systems, facilities, spaces and/or places used by controllers
+            and/or processors, including obtaining access to data and/or appointing a third party; and
+
+            o. request legal assistance from the public prosecutor''s office in resolving personal data
+            protection disputes.'
+          annotation: 'Point a: In formulating and adopting personal data protection policies, the authority
+            involves business organisations in accordance with laws and regulations.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-61
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-ix
+      ref_id: Pasal 61
+      name: Tata cara pelaksanaan wewenang
+      description: Ketentuan mengenai tata cara pelaksanaan wewenang lembaga sebagaimana dimaksud dalam
+        Pasal 60 diatur dalam Peraturan Pemerintah.
+      translations:
+        en:
+          name: Procedures for exercising powers
+          description: Provisions on the procedures for exercising the powers of the authority as referred
+            to in Article 60 are laid down in a Government Regulation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-x
+      assessable: false
+      depth: 1
+      ref_id: BAB X
+      name: Kerja Sama Internasional
+      translations:
+        en:
+          name: International cooperation
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-62
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-x
+      ref_id: Pasal 62
+      name: Kerja sama internasional
+      translations:
+        en:
+          name: International cooperation
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:62.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-62
+      ref_id: 62(1)
+      description: Kerja sama internasional dilakukan oleh Pemerintah dengan pemerintah negara lain atau
+        Organisasi Internasional terkait dengan Pelindungan Data Pribadi.
+      translations:
+        en:
+          description: International cooperation relating to personal data protection is carried out by
+            the Government with the governments of other countries or with international organisations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:62.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-62
+      ref_id: 62(2)
+      description: Kerja sama internasional dalam rangka pelaksanaan Undang-Undang ini dilaksanakan sesuai
+        dengan ketentuan peraturan perundang-undangan dan prinsip hukum internasional.
+      translations:
+        en:
+          description: International cooperation in the context of implementing this Law is carried out
+            in accordance with laws and regulations and the principles of international law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xi
+      assessable: false
+      depth: 1
+      ref_id: BAB XI
+      name: Partisipasi Masyarakat
+      translations:
+        en:
+          name: Public participation
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-63
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xi
+      ref_id: Pasal 63
+      name: Peran masyarakat
+      translations:
+        en:
+          name: Public participation
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:63.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-63
+      ref_id: 63(1)
+      description: Masyarakat dapat berperan baik secara langsung maupun tidak langsung dalam mendukung
+        terselenggaranya Pelindungan Data Pribadi.
+      translations:
+        en:
+          description: The public may play a role, directly or indirectly, in supporting the implementation
+            of personal data protection.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:63.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-63
+      ref_id: 63(2)
+      description: Pelaksanaan peran sebagaimana dimaksud pada ayat (1) dapat dilakukan melalui pendidikan,
+        pelatihan, advokasi, sosialisasi, dan/atau pengawasan sesuai dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The role referred to in paragraph (1) may be carried out through education, training,
+            advocacy, awareness-raising and/or supervision in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xii
+      assessable: false
+      depth: 1
+      ref_id: BAB XII
+      name: Penyelesaian Sengketa dan Hukum Acara
+      translations:
+        en:
+          name: Dispute resolution and procedural law
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-64
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xii
+      ref_id: Pasal 64
+      name: Penyelesaian sengketa
+      translations:
+        en:
+          name: Dispute resolution
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:64.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-64
+      ref_id: 64(1)
+      description: Penyelesaian sengketa Pelindungan Data Pribadi dilakukan melalui arbitrase, pengadilan,
+        atau lembaga penyelesaian sengketa alternatif lainnya sesuai dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: Personal data protection disputes are resolved through arbitration, the courts
+            or other alternative dispute resolution institutions in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:64.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-64
+      ref_id: 64(2)
+      description: Hukum acara yang berlaku dalam penyelesaian sengketa dan/atau proses peradilan Pelindungan
+        Data Pribadi sebagaimana dimaksud pada ayat (1) dilaksanakan berdasarkan hukum acara yang berlaku
+        sesuai dengan ketentuan peraturan perundang-undangan.
+      translations:
+        en:
+          description: The procedural law applicable to the resolution of disputes and/or to judicial
+            proceedings on personal data protection as referred to in paragraph (1) is the procedural
+            law in force in accordance with laws and regulations.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:64.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-64
+      ref_id: 64(3)
+      description: 'Alat bukti yang sah dalam Undang-Undang ini meliputi:
+
+        a. alat bukti sebagaimana dimaksud dalam hukum acara; dan
+
+        b. alat bukti lain berupa informasi elektronik dan/atau dokumen elektronik sesuai dengan ketentuan
+        peraturan perundang-undangan.'
+      translations:
+        en:
+          description: 'Valid evidence under this Law includes:
+
+            a. evidence as referred to in procedural law; and
+
+            b. other evidence in the form of electronic information and/or electronic documents in accordance
+            with laws and regulations.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:64.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-64
+      ref_id: 64(4)
+      description: Dalam hal diperlukan untuk melindungi Data Pribadi, proses persidangan dilakukan secara
+        tertutup.
+      translations:
+        en:
+          description: Where necessary to protect personal data, court hearings are held in private.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiii
+      assessable: false
+      depth: 1
+      ref_id: BAB XIII
+      name: Larangan dalam Penggunaan Data Pribadi
+      translations:
+        en:
+          name: Prohibitions on the use of personal data
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-65
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiii
+      ref_id: Pasal 65
+      name: Larangan memperoleh, mengungkapkan, dan menggunakan
+      translations:
+        en:
+          name: Prohibited obtaining, disclosure and use
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:65.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-65
+      ref_id: 65(1)
+      description: Setiap Orang dilarang secara melawan hukum memperoleh atau mengumpulkan Data Pribadi
+        yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat
+        mengakibatkan kerugian Subjek Data Pribadi.
+      translations:
+        en:
+          description: Any person is prohibited from unlawfully obtaining or collecting personal data
+            that does not belong to them with the intention of benefiting themselves or another person,
+            which may result in harm to the data subject.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:65.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-65
+      ref_id: 65(2)
+      description: Setiap Orang dilarang secara melawan hukum mengungkapkan Data Pribadi yang bukan miliknya.
+      translations:
+        en:
+          description: Any person is prohibited from unlawfully disclosing personal data that does not
+            belong to them.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:65.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-65
+      ref_id: 65(3)
+      description: Setiap Orang dilarang secara melawan hukum menggunakan Data Pribadi yang bukan miliknya.
+      translations:
+        en:
+          description: Any person is prohibited from unlawfully using personal data that does not belong
+            to them.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-66
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiii
+      ref_id: Pasal 66
+      name: Larangan pemalsuan
+      description: Setiap Orang dilarang membuat Data Pribadi palsu atau memalsukan Data Pribadi dengan
+        maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian bagi
+        orang lain.
+      translations:
+        en:
+          name: Prohibition of falsification
+          description: Any person is prohibited from creating false personal data or falsifying personal
+            data with the intention of benefiting themselves or another person, which may result in harm
+            to another person.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      assessable: false
+      depth: 1
+      ref_id: BAB XIV
+      name: Ketentuan Pidana
+      translations:
+        en:
+          name: Criminal provisions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-67
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 67
+      name: Pidana perolehan, pengungkapan, dan penggunaan
+      translations:
+        en:
+          name: Penalties for unlawful obtaining, disclosure and use
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:67.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-67
+      ref_id: 67(1)
+      description: Setiap Orang yang dengan sengaja dan melawan hukum memperoleh atau mengumpulkan Data
+        Pribadi yang bukan miliknya dengan maksud untuk menguntungkan diri sendiri atau orang lain yang
+        dapat mengakibatkan kerugian Subjek Data Pribadi sebagaimana dimaksud dalam Pasal 65 ayat (1)
+        dipidana dengan pidana penjara paling lama 5 (lima) tahun dan/atau pidana denda paling banyak
+        Rp5.000.000.000,00 (lima miliar rupiah).
+      annotation: 'Catatan penyunting: Sejak 2 Januari 2026, pidana denda diubah menjadi paling banyak
+        kategori IV (Rp200.000.000,00) berdasarkan Pasal II dan Lampiran I nomor 137 Undang-Undang Nomor
+        1 Tahun 2026 tentang Penyesuaian Pidana. Ancaman pidana penjara tidak berubah.'
+      translations:
+        en:
+          description: Any person who intentionally and unlawfully obtains or collects personal data that
+            does not belong to them with the intention of benefiting themselves or another person, which
+            may result in harm to the data subject, as referred to in Article 65 paragraph (1), is punishable
+            by imprisonment of up to 5 (five) years and/or a fine of up to Rp5,000,000,000.00 (five billion
+            rupiah).
+          annotation: 'Editor''s note: Since 2 January 2026, the maximum fine has been changed to category
+            IV (Rp200,000,000.00) by Article II and Annex I no. 137 of Law No. 1 of 2026 on Criminal Penalty
+            Adjustment. The term of imprisonment is unchanged.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:67.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-67
+      ref_id: 67(2)
+      description: Setiap Orang yang dengan sengaja dan melawan hukum mengungkapkan Data Pribadi yang
+        bukan miliknya sebagaimana dimaksud dalam Pasal 65 ayat (2) dipidana dengan pidana penjara paling
+        lama 4 (empat) tahun dan/atau pidana denda paling banyak Rp4.000.000.000,00 (empat miliar rupiah).
+      annotation: 'Catatan penyunting: Sejak 2 Januari 2026, pidana denda diubah menjadi paling banyak
+        kategori IV (Rp200.000.000,00) berdasarkan Pasal II dan Lampiran I nomor 137 Undang-Undang Nomor
+        1 Tahun 2026 tentang Penyesuaian Pidana. Ancaman pidana penjara tidak berubah.'
+      translations:
+        en:
+          description: Any person who intentionally and unlawfully discloses personal data that does not
+            belong to them, as referred to in Article 65 paragraph (2), is punishable by imprisonment
+            of up to 4 (four) years and/or a fine of up to Rp4,000,000,000.00 (four billion rupiah).
+          annotation: 'Editor''s note: Since 2 January 2026, the maximum fine has been changed to category
+            IV (Rp200,000,000.00) by Article II and Annex I no. 137 of Law No. 1 of 2026 on Criminal Penalty
+            Adjustment. The term of imprisonment is unchanged.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:67.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-67
+      ref_id: 67(3)
+      description: Setiap Orang yang dengan sengaja dan melawan hukum menggunakan Data Pribadi yang bukan
+        miliknya sebagaimana dimaksud dalam Pasal 65 ayat (3) dipidana dengan pidana penjara paling lama
+        5 (lima) tahun dan/atau pidana denda paling banyak Rp5.000.000.000,00 (lima miliar rupiah).
+      annotation: 'Catatan penyunting: Sejak 2 Januari 2026, pidana denda diubah menjadi paling banyak
+        kategori IV (Rp200.000.000,00) berdasarkan Pasal II dan Lampiran I nomor 137 Undang-Undang Nomor
+        1 Tahun 2026 tentang Penyesuaian Pidana. Ancaman pidana penjara tidak berubah.'
+      translations:
+        en:
+          description: Any person who intentionally and unlawfully uses personal data that does not belong
+            to them, as referred to in Article 65 paragraph (3), is punishable by imprisonment of up to
+            5 (five) years and/or a fine of up to Rp5,000,000,000.00 (five billion rupiah).
+          annotation: 'Editor''s note: Since 2 January 2026, the maximum fine has been changed to category
+            IV (Rp200,000,000.00) by Article II and Annex I no. 137 of Law No. 1 of 2026 on Criminal Penalty
+            Adjustment. The term of imprisonment is unchanged.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-68
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 68
+      name: Pidana pemalsuan
+      description: Setiap Orang yang dengan sengaja membuat Data Pribadi palsu atau memalsukan Data Pribadi
+        dengan maksud untuk menguntungkan diri sendiri atau orang lain yang dapat mengakibatkan kerugian
+        bagi orang lain sebagaimana dimaksud dalam Pasal 66 dipidana dengan pidana penjara paling lama
+        6 (enam) tahun dan/atau pidana denda paling banyak Rp6.000.000.000,00 (enam miliar rupiah).
+      annotation: 'Catatan penyunting: Sejak 2 Januari 2026, pidana denda diubah menjadi paling banyak
+        kategori V (Rp500.000.000,00) berdasarkan Pasal II dan Lampiran I nomor 137 Undang-Undang Nomor
+        1 Tahun 2026 tentang Penyesuaian Pidana. Ancaman pidana penjara tidak berubah.'
+      translations:
+        en:
+          name: Penalties for falsification
+          description: Any person who intentionally creates false personal data or falsifies personal
+            data with the intention of benefiting themselves or another person, which may result in harm
+            to another person, as referred to in Article 66, is punishable by imprisonment of up to 6
+            (six) years and/or a fine of up to Rp6,000,000,000.00 (six billion rupiah).
+          annotation: 'Editor''s note: Since 2 January 2026, the maximum fine has been changed to category
+            V (Rp500,000,000.00) by Article II and Annex I no. 137 of Law No. 1 of 2026 on Criminal Penalty
+            Adjustment. The term of imprisonment is unchanged.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-69
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 69
+      name: Pidana tambahan
+      description: Selain dijatuhi pidana sebagaimana dimaksud dalam Pasal 67 dan Pasal 68 juga dapat
+        dijatuhi pidana tambahan berupa perampasan keuntungan dan/atau harta kekayaan yang diperoleh atau
+        hasil dari tindak pidana dan pembayaran ganti kerugian.
+      translations:
+        en:
+          name: Additional penalties
+          description: In addition to the penalties referred to in Article 67 and Article 68, additional
+            penalties may be imposed in the form of confiscation of the profits and/or assets obtained
+            or resulting from the offence, and payment of compensation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-70
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 70
+      name: Pidana korporasi
+      translations:
+        en:
+          name: Corporate criminal liability
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:70.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-70
+      ref_id: 70(1)
+      description: Dalam hal tindak pidana sebagaimana dimaksud dalam Pasal 67 dan Pasal 68 dilakukan
+        oleh Korporasi, pidana dapat dijatuhkan kepada pengurus, pemegang kendali, pemberi perintah, pemilik
+        manfaat, dan/atau Korporasi.
+      translations:
+        en:
+          description: Where the offences referred to in Article 67 and Article 68 are committed by a
+            corporation, penalties may be imposed on the management, the controlling party, the person
+            who gave the order, the beneficial owner and/or the corporation.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:70.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-70
+      ref_id: 70(2)
+      description: Pidana yang dapat dijatuhkan terhadap Korporasi hanya pidana denda.
+      translations:
+        en:
+          description: The only penalty that may be imposed on a corporation is a fine.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:70.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-70
+      ref_id: 70(3)
+      description: Pidana denda yang dijatuhkan kepada Korporasi paling banyak 10 (sepuluh) kali dari
+        maksimal pidana denda yang diancamkan.
+      translations:
+        en:
+          description: The fine imposed on a corporation is at most 10 (ten) times the maximum fine provided
+            for.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:70.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-70
+      ref_id: 70(4)
+      description: 'Selain dijatuhi pidana denda sebagaimana dimaksud pada ayat (2), Korporasi dapat dijatuhi
+        pidana tambahan berupa:
+
+        a. perampasan keuntungan dan/atau harta kekayaan yang diperoleh atau hasil dari tindak pidana;
+
+        b. pembekuan seluruh atau sebagian usaha Korporasi;
+
+        c. pelarangan permanen melakukan perbuatan tertentu;
+
+        d. penutupan seluruh atau sebagian tempat usaha dan/atau kegiatan Korporasi;
+
+        e. melaksanakan kewajiban yang telah dilalaikan;
+
+        f. pembayaran ganti kerugian;
+
+        g. pencabutan izin; dan/atau
+
+        h. pembubaran Korporasi.'
+      translations:
+        en:
+          description: 'In addition to a fine as referred to in paragraph (2), a corporation may be subject
+            to additional penalties in the form of:
+
+            a. confiscation of the profits and/or assets obtained or resulting from the offence;
+
+            b. suspension of all or part of the corporation''s business;
+
+            c. a permanent ban on carrying out certain acts;
+
+            d. closure of all or part of the corporation''s places of business and/or activities;
+
+            e. performance of the obligations that have been neglected;
+
+            f. payment of compensation;
+
+            g. revocation of licences; and/or
+
+            h. dissolution of the corporation.'
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 71
+      name: Pembayaran pidana denda
+      translations:
+        en:
+          name: Payment of fines
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:71.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      ref_id: 71(1)
+      description: Dalam hal pengadilan menjatuhkan putusan pidana denda, terpidana diberikan jangka waktu
+        1 (satu) bulan sejak putusan telah memperoleh kekuatan hukum tetap untuk membayar denda tersebut.
+      translations:
+        en:
+          description: Where a court imposes a fine, the convicted person is given a period of 1 (one)
+            month from the date the judgment becomes final and binding to pay the fine.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:71.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      ref_id: 71(2)
+      description: Dalam hal terdapat alasan kuat, jangka waktu sebagaimana dimaksud pada ayat (1) dapat
+        diperpanjang untuk waktu paling lama 1 (satu) bulan.
+      translations:
+        en:
+          description: Where there are strong grounds, the period referred to in paragraph (1) may be
+            extended by up to 1 (one) month.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:71.3
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      ref_id: 71(3)
+      description: Dalam hal terpidana tidak membayar pidana denda dalam jangka waktu sebagaimana dimaksud
+        pada ayat (1) atau ayat (2) maka harta kekayaan atau pendapatan terpidana dapat disita dan dilelang
+        oleh jaksa untuk melunasi pidana denda yang tidak dibayar.
+      translations:
+        en:
+          description: Where the convicted person does not pay the fine within the period referred to
+            in paragraph (1) or paragraph (2), their assets or income may be seized and auctioned by the
+            public prosecutor to settle the unpaid fine.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:71.4
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      ref_id: 71(4)
+      description: Dalam hal penyitaan dan pelelangan harta kekayaan atau pendapatan sebagaimana dimaksud
+        pada ayat (3) tidak cukup atau tidak memungkinkan untuk dilaksanakan, pidana denda yang tidak
+        dibayar diganti dengan pidana penjara paling lama sebagaimana diancamkan untuk tindak pidana yang
+        bersangkutan.
+      translations:
+        en:
+          description: Where the seizure and auction of assets or income as referred to in paragraph (3)
+            is insufficient or cannot be carried out, the unpaid fine is replaced by imprisonment for
+            no longer than the maximum term provided for the offence concerned.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:71.5
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-71
+      ref_id: 71(5)
+      description: Lamanya pidana penjara sebagaimana dimaksud pada ayat (4) yang ditentukan oleh hakim,
+        dicantumkan dalam putusan pengadilan.
+      translations:
+        en:
+          description: The length of the imprisonment referred to in paragraph (4), as determined by the
+            judge, is stated in the court judgment.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-72
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 72
+      name: Pidana pengganti korporasi
+      translations:
+        en:
+          name: Substitute penalty for corporations
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:72.1
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-72
+      ref_id: 72(1)
+      description: Dalam hal penyitaan dan pelelangan harta kekayaan atau pendapatan sebagaimana dimaksud
+        dalam Pasal 71 ayat (4) dilakukan terhadap terpidana Korporasi dan tidak cukup untuk melunasi
+        pidana denda, Korporasi dikenakan pidana pengganti berupa pembekuan sebagian atau seluruh kegiatan
+        usaha Korporasi untuk jangka waktu paling lama 5 (lima) tahun.
+      translations:
+        en:
+          description: Where the seizure and auction of assets or income as referred to in Article 71
+            paragraph (4) is carried out against a convicted corporation and is insufficient to settle
+            the fine, the corporation is subject to a substitute penalty in the form of suspension of
+            part or all of its business activities for a period of up to 5 (five) years.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:72.2
+      assessable: false
+      depth: 3
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-72
+      ref_id: 72(2)
+      description: Lamanya pembekuan sebagian atau seluruh kegiatan usaha Korporasi sebagaimana dimaksud
+        pada ayat (1) yang ditentukan oleh hakim, dicantumkan dalam putusan pengadilan.
+      translations:
+        en:
+          description: The length of the suspension of part or all of the corporation's business activities
+            as referred to in paragraph (1), as determined by the judge, is stated in the court judgment.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-73
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xiv
+      ref_id: Pasal 73
+      name: Ganti kerugian
+      description: Ketentuan sebagaimana dimaksud dalam Pasal 71 dan Pasal 72 juga berlaku dalam hal penjatuhan
+        pidana tambahan berupa pembayaran ganti kerugian.
+      translations:
+        en:
+          name: Payment of compensation
+          description: The provisions of Article 71 and Article 72 also apply where an additional penalty
+            in the form of payment of compensation is imposed.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xv
+      assessable: false
+      depth: 1
+      ref_id: BAB XV
+      name: Ketentuan Peralihan
+      translations:
+        en:
+          name: Transitional provisions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-74
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xv
+      ref_id: Pasal 74
+      name: Masa penyesuaian
+      description: Pada saat Undang-Undang ini mulai berlaku, Pengendali Data Pribadi, Prosesor Data Pribadi,
+        dan pihak lain yang terkait dengan pemrosesan Data Pribadi, wajib menyesuaikan dengan ketentuan
+        pemrosesan Data Pribadi berdasarkan Undang-Undang ini paling lama 2 (dua) tahun sejak Undang-Undang
+        ini diundangkan.
+      translations:
+        en:
+          name: Transition period
+          description: When this Law enters into force, controllers, processors and other parties involved
+            in the processing of personal data must bring themselves into line with the provisions on
+            the processing of personal data under this Law no later than 2 (two) years after the promulgation
+            of this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-75
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xv
+      ref_id: Pasal 75
+      name: Peraturan yang tetap berlaku
+      description: Pada saat Undang-Undang ini mulai berlaku, semua ketentuan peraturan perundang-undangan
+        yang mengatur mengenai Pelindungan Data Pribadi, dinyatakan masih tetap berlaku sepanjang tidak
+        bertentangan dengan ketentuan dalam Undang-Undang ini.
+      translations:
+        en:
+          name: Existing regulations remain in force
+          description: When this Law enters into force, all provisions of laws and regulations governing
+            personal data protection are declared to remain in force to the extent that they do not conflict
+            with the provisions of this Law.
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xvi
+      assessable: false
+      depth: 1
+      ref_id: BAB XVI
+      name: Ketentuan Penutup
+      translations:
+        en:
+          name: Closing provisions
+    - urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:pasal-76
+      assessable: false
+      depth: 2
+      parent_urn: urn:intuitem:risk:req_node:id-uu-pdp-2022:bab-xvi
+      ref_id: Pasal 76
+      name: Mulai berlaku
+      description: Undang-Undang ini mulai berlaku pada tanggal diundangkan. Agar setiap orang mengetahuinya,
+        memerintahkan pengundangan Undang-Undang ini dengan penempatannya dalam Lembaran Negara Republik
+        Indonesia.
+      translations:
+        en:
+          name: Entry into force
+          description: This Law enters into force on the date of its promulgation. So that every person
+            may know of it, this Law is ordered to be promulgated by publication in the State Gazette
+            of the Republic of Indonesia.

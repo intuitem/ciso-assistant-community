@@ -376,6 +376,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 124. SOC-CMM 2.4.2 (Basic), plus a self-assessment with manual scoring 🌐
 125. DGSSI : Guide de bonnes pratiques pour une utilisation sécurisée de l'IA (v1.0), with its self-assessment grid 🇲🇦🤖
 126. Prestataires de réponse aux incidents de sécurité (PRIS) - Référentiel d’exigences v3.2 and v3.3, with the ANSSI evaluation grid checks 🇫🇷
+127. Indonesia: Personal Data Protection Law (UU PDP, Law No. 27 of 2022) 🇮🇩
 
 ### Community contributions
 
@@ -410,7 +411,7 @@ CISO Assistant ships 200+ frameworks, plus threat and TTP catalogs and reference
 29. AI Defense Matrix 🤖🌐
 30. Zero Trust for Operational Technology (ZT OT) 🇺🇸🏭
 31. T.C. CBDDO Bilgi ve İletişim Güvenliği Rehberi (BİGR) 🇹🇷
-32. NCA NCNICC-1:2025, CCC-1:2020, CCC-2:2024, CSCC-1:2019 and DCC-1:2022 🇸🇦
+32. NCA NCNICC-1:2025, CCC-1:2020, CCC-2:2024, CSCC-1:2019, CSCC-2:2026 and DCC-1:2022 🇸🇦
 33. Hungarian NIS2 audit requirements – elementary requirements of 1/2025. (I. 31.) SZTFH rendelet, structured by the 7/2024. (VI. 24.) MK rendelet protective measures 🇭🇺
 34. Hungarian NIS2 protective measures catalogue (7/2024. (VI. 24.) MK rendelet, annex 2) 🇭🇺
 35. BCCR–SINPE NT-RCS edition 7, categories 1 and 2 (Banco Central de Costa Rica) 🏦🇨🇷
@@ -458,7 +459,6 @@ Checkout the [library](/backend/library/libraries/) and [tools](/tools/) for the
 
 ### Coming soon
 
-- Indonesia PDP 🇮🇩
 - COBAC R-2024/01
 - ICO Data protection self-assessment 🇬🇧
 
