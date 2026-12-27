@@ -3262,6 +3262,7 @@ class ManageGroupMembershipAction(BaseAction):
                     "manage_group_membership: another group of the "
                     f"domain is named '{codename}'"
                 )
+                roles = set()
                 if group is not None:
                     # The name may be held by the group of another role. Only
                     # read here: its assignment is left as it was set.
@@ -3270,13 +3271,14 @@ class ManageGroupMembershipAction(BaseAction):
                     )
                     if roles and role.pk not in roles:
                         raise taken
-                elif operation == "add":
-                    # Adding someone is a first use.
+                if operation == "add" and not roles:
+                    # Adding someone is a first use, of a group that is missing
+                    # or that has lost its assignment and would give nothing.
                     try:
                         group = Folder.get_or_create_iam_group(folder, role)
                     except Folder.IamGroupNameTaken:
                         raise taken
-                elif operation == "remove":
+                elif operation == "remove" and group is None:
                     # Not created yet, or cleaned since: nobody is in it.
                     return {
                         "user_id": str(user.id),

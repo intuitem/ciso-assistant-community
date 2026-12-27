@@ -548,6 +548,34 @@ class TestIamActions:
         assignment.refresh_from_db()
         assert not assignment.is_recursive
 
+    def test_membership_restores_the_assignment_a_group_has_lost(self):
+        """Joining a group that gives nothing would report a role never given."""
+        domain = Folder.objects.create(
+            name="Scope",
+            parent_folder=Folder.get_root_folder(),
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        role = Role.objects.get(name="BI-RL-ADE")
+        group = Folder.get_or_create_iam_group(domain, role)
+        group.roleassignment_set.all().delete()
+        user = User.objects.create_user(email="assignee@example.com")
+        _, version = make_workflow(folder=domain)
+        linear_graph(
+            version,
+            {
+                "type": "manage_group_membership",
+                "user": "assignee@example.com",
+                "folder": str(domain.id),
+                "builtin_group": "BI-UG-ADE",
+                "operation": "add",
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.COMPLETED
+        assert list(user.user_groups.all()) == [group]
+        assignment = group.roleassignment_set.get()
+        assert assignment.role == role and assignment.is_recursive
+        assert list(assignment.perimeter_folders.all()) == [domain]
+
     def test_membership_cannot_target_ancestor_group(self):
         """A workflow scoped to a child domain must not add a user to a group
         in an ancestor folder (privilege escalation to root global-admin)."""
