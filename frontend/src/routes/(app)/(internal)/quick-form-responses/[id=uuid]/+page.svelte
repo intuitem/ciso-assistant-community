@@ -439,7 +439,9 @@
 
 		{#if content.projection?.length && !content.applications?.length}
 			<ProjectionCard
-				rows={content.projection}
+				rows={acceptPreview.length
+					? content.projection.map((row) => ({ ...row, affects: undefined }))
+					: content.projection}
 				rules={content.quick_form?.outcomes_definition ?? []}
 				nested
 			/>
