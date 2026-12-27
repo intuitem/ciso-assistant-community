@@ -10268,8 +10268,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None, reset_status: bool = False
+        self, baseline: Self | None = None, reset_status: bool = False, user=None
     ) -> list["RequirementAssessment"]:
+        """When `user` is given, the baseline's evidences and controls they cannot
+        view are left out."""
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
             framework=self.framework
@@ -10429,6 +10431,21 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                 )
 
             # Handle M2M relationships
+            if user:
+                from iam.models import RoleAssignment
+
+                viewable_evidences, viewable_controls = (
+                    set(RoleAssignment.get_viewable_object_ids(user, model))
+                    for model in (Evidence, AppliedControl)
+                )
+                m2m_operations = [
+                    (
+                        assessment,
+                        [e for e in evidences if e.id in viewable_evidences],
+                        [c for c in controls if c.id in viewable_controls],
+                    )
+                    for assessment, evidences, controls in m2m_operations
+                ]
             for assessment, evidences, controls in m2m_operations:
                 assessment.evidences.set(evidences)
                 assessment.applied_controls.set(controls)
