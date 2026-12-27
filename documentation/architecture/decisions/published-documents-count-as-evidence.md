@@ -241,7 +241,7 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 - **Pickers and panels** show the type and the status, so that a document's evidence can be told from an uploaded copy that has the same name, and a draft from a published document.
 - **Add evidence** keeps its actions: upload a file, provide a URL, select an existing evidence.
 - **Document page.** It links to the document's evidence, whose page lists the objects the document supports.
-- **Policy page.** The Policy document block shows the policy's text as before, now the document the policy points to. The policy form chooses that document. The text also appears in the policy's evidence list, with the type Document. A policy has no separate list of documents, and the document form no longer selects policies: a document reaches a policy as its text or as evidence, from the policy.
+- **Policy page.** The Policy document block shows the policy's text as before, now the document the policy points to. The policy form chooses that document. The text also appears in the policy's evidence list, with the type Document. A policy has no separate list of documents, and the document form no longer selects policies, in a field of their own or among applied controls: a document reaches a policy as its text or as evidence, from the policy.
 - **Feature flag.** Turning `document_management` off hides the link to the document. The evidence stays listed, linked and counted.
 
 ## Consequences
@@ -304,6 +304,10 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 | One document is chosen as the text of two policies | Both blocks show it, and once published it counts as evidence of both |
 | The text of a policy is deleted | The policy has no text, and loses that evidence |
 | A user who cannot see a document chooses it as the text of a policy | Refused; one already in place stays through their other edits, and its name is hidden from them |
+| A member of a domain chooses a published document of Global as the text of a policy of their domain | Accepted: the baseline role lets every member read it once published. A draft of Global is refused |
+| A user who reads a document as published-only opens a policy or an evidence that points to it | The document is named and linked; one that is still a draft stays hidden |
+| Two policies are merged and only the merged one has a text | The survivor takes it. Where the survivor has its own, or the merged ones disagree, no pointer moves and the texts stay as evidence |
+| Document management is switched off while the policy editor stays on | The policy form and page no longer show the document field; the Policy document block stays |
 | A policy had its own document before the upgrade | The block shows the same document, and its evidence is attached to the policy |
 | A policy had several documents linked before the upgrade | Its text is the first of type Policy, else the first one linked; all of them are attached as its evidence |
 | A user who can see it and may edit the target selects it | It is linked; no document permission is checked |
@@ -359,7 +363,7 @@ The last three were found by reading the code and need to be confirmed by a test
 5. **Linking follows the existing rule.** The right to edit the object being edited, and the right to see the evidence. Linking grants nothing on the document.
 6. **Respondents gain no access to documents.** They hold no document permission. An auditee sees the evidence of a published document as any evidence of the domain, by name, and cannot open the document. A third-party respondent sees only their enclave.
 7. **A view cannot show more than its list.** The views kept in the API return documents and controls from the evidence list, and only those the reader can read.
-8. **A policy's text follows the linking rule.** Choosing it takes the right to edit the policy and to see the document. The pointer shows a reader nothing of a document they cannot see, and grants nothing on it.
+8. **A policy's text follows the linking rule.** Choosing it takes the right to edit the policy and to read the document, in full or once published. The pointer shows a reader nothing of a document they cannot read, and grants nothing on it. The same reading decides whether an evidence names its document.
 
 The acceptance criteria above become API tests when the decision is implemented. The canary test of [reports-read-through-a-scope](reports-read-through-a-scope.md) will cover exports once that decision is implemented.
 

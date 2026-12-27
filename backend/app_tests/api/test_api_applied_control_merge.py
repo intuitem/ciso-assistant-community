@@ -345,6 +345,73 @@ def test_single_policy_document_repoints_onto_target(authenticated_client, folde
     assert src.id not in policy_ids
 
 
+def _give_text(policy, container):
+    """Make `container` the text of `policy`, as the policy form does."""
+    policy.document = container
+    policy.save()
+    policy.follow_document(None)
+
+
+@pytest.mark.django_db
+def test_merge_gives_the_survivor_the_text_it_lacks(authenticated_client, folder):
+    src = _make_policy(folder, "src")
+    target = _make_policy(folder, "tgt")
+    text = _make_container(folder, "text")
+    _give_text(src, text)
+
+    payload = {
+        "source_ids": [str(src.id)],
+        "target": {"type": "existing", "id": str(target.id)},
+    }
+    resp = authenticated_client.post(MERGE_URL, payload, format="json")
+    assert resp.status_code == 200, resp.json()
+    target.refresh_from_db()
+    assert target.document == text
+    assert list(target.evidences.all()) == [text.evidence]
+
+
+@pytest.mark.django_db
+def test_merge_keeps_the_text_of_the_survivor(authenticated_client, folder):
+    src = _make_policy(folder, "src")
+    target = _make_policy(folder, "tgt")
+    merged_text = _make_container(folder, "merged text")
+    own_text = _make_container(folder, "own text")
+    _give_text(src, merged_text)
+    _give_text(target, own_text)
+
+    payload = {
+        "source_ids": [str(src.id)],
+        "target": {"type": "existing", "id": str(target.id)},
+    }
+    resp = authenticated_client.post(MERGE_URL, payload, format="json")
+    assert resp.status_code == 200, resp.json()
+    target.refresh_from_db()
+    assert target.document == own_text
+    # The other text stays, as evidence of the survivor.
+    assert set(target.evidences.all()) == {own_text.evidence, merged_text.evidence}
+
+
+@pytest.mark.django_db
+def test_merge_takes_no_text_when_the_merged_policies_disagree(
+    authenticated_client, folder
+):
+    src1 = _make_policy(folder, "p1")
+    src2 = _make_policy(folder, "p2")
+    target = _make_policy(folder, "tgt")
+    _give_text(src1, _make_container(folder, "text 1"))
+    _give_text(src2, _make_container(folder, "text 2"))
+
+    payload = {
+        "source_ids": [str(src1.id), str(src2.id)],
+        "target": {"type": "existing", "id": str(target.id)},
+    }
+    resp = authenticated_client.post(MERGE_URL, payload, format="json")
+    assert resp.status_code == 200, resp.json()
+    target.refresh_from_db()
+    assert target.document is None
+    assert target.evidences.count() == 2
+
+
 # --- policy proxy path ------------------------------------------------------
 
 

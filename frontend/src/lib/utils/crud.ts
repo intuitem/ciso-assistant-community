@@ -821,6 +821,9 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'filtering_labels', urlModel: 'filtering-labels' },
 			{ field: 'sync_mappings' }
 		],
+		// The link to the document goes with document management; the Policy
+		// document block stays with the policy editor.
+		flaggedFields: { document: 'document_management' },
 		reverseForeignKeyFields: [
 			{
 				field: 'applied_controls',

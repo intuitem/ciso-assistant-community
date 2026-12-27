@@ -368,6 +368,15 @@ def merge_applied_controls(
 
         unioned = _union_direct_m2ms(target_obj, sources)
 
+        # The text of a policy is no list to union. The survivor keeps its own,
+        # and takes the one of the merged policies when it has none and they
+        # name a single document.
+        if target_obj.document_id is None:
+            texts = {source.document_id for source in sources if source.document_id}
+            if len(texts) == 1:
+                target_obj.document_id = texts.pop()
+                target_obj.save(update_fields=["document", "updated_at"])
+
         rewired: dict[str, int] = {}
         for through, key in _reverse_m2m_through_tables():
             rewired[key] = _rewire_through(through, source_id_list, target_obj.id)

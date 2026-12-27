@@ -234,7 +234,7 @@
 		<AutocompleteSelect
 			form={_form}
 			multiple
-			optionsEndpoint="applied-controls"
+			optionsEndpoint="applied-controls?exclude_category=policy"
 			lazy
 			optionsExtraFields={[['folder', 'str']]}
 			optionsLabelField="auto"

@@ -17,6 +17,7 @@
 	import { run } from 'svelte/legacy';
 	import { page } from '$app/state';
 	import { safeTranslate } from '#lib/utils/i18n.js';
+	import { isFieldFlagEnabled } from '#lib/utils/crud.js';
 	import { formatDate } from '#lib/utils/datetime.js';
 	import { getLocale } from '#paraglide/runtime.js';
 
@@ -146,7 +147,7 @@
 		bind:cachedValue={formDataCache['evidences']}
 		label={m.evidences()}
 	/>
-	{#if schema.shape.document}
+	{#if schema.shape.document && isFieldFlagEnabled('document_management', page.data?.featureflags ?? {})}
 		<AutocompleteSelect
 			{form}
 			nullable

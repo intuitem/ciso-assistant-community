@@ -252,6 +252,7 @@ from ebios_rm.models import (
     Stakeholder,
 )
 
+from doc_management.access import PublishedRelatedMixin
 from tprm.models import Entity, Representative, SolutionSubcontractor
 from privacy.models import Processing, DataBreach
 from resilience.models import AssetAssessment, DoraIncidentReport
@@ -6840,7 +6841,9 @@ class CommitmentActionsMixin:
         return Response(dict(Commitment.State.choices))
 
 
-class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSet):
+class AppliedControlViewSet(
+    PublishedRelatedMixin, CommitmentActionsMixin, ExportMixin, BaseModelViewSet
+):
     """
     API endpoint that allows applied controls to be viewed or edited.
     """
@@ -13766,7 +13769,7 @@ class EvidenceFilterSet(GenericFilterSet):
         ]
 
 
-class EvidenceViewSet(BaseModelViewSet):
+class EvidenceViewSet(PublishedRelatedMixin, BaseModelViewSet):
     """
     API endpoint that allows evidences to be viewed or edited.
     """

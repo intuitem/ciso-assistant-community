@@ -14,7 +14,7 @@ from rest_framework.test import APIClient
 
 from core.models import AppliedControl, Evidence, EvidenceRevision, Policy
 from doc_management.models import DocumentContainer, DocumentRevision, ManagedDocument
-from iam.models import Folder, Role, RoleAssignment, User
+from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 
 pytestmark = pytest.mark.django_db
 
@@ -162,6 +162,13 @@ class TestControlDocumentsIsAView:
 
 
 class TestTheDocumentSide:
+    def test_the_lazy_picker_gets_its_type(self, setup):
+        """Above a hundred documents a picker asks for this lighter list."""
+        res = setup["client"].get(f"{DOCUMENTS}autocomplete/?search=Access")
+        assert res.status_code == 200, res.json()
+        rows = res.json()["results"] if isinstance(res.json(), dict) else res.json()
+        assert [row["document_type"] for row in rows] == ["procedure"]
+
     def test_its_lists_keep_policies_apart(self, setup):
         procedure = setup["procedure"]
         procedure.attach_to([setup["control"], setup["policy"]])
@@ -473,6 +480,93 @@ class TestThePolicyText:
         assert self.policy(setup).document == hidden
         # And its name is not shown to someone who cannot read it.
         assert editor.get(f"{POLICIES}{setup['policy'].id}/").json()["document"] == {}
+
+
+class TestADocumentOfGlobal:
+    """The baseline role gives every member a published-only reading of the
+    documents of Global: enough to use one as the text of a policy of their
+    domain, and to be shown it wherever it is pointed to."""
+
+    @pytest.fixture
+    def member(self, setup):
+        root = setup["root"]
+        baseline = Role.objects.get(name="BI-RL-BSL")
+        if root.default_role_id != baseline.id:
+            root.default_role = baseline
+            root.save()
+        domain = Folder.objects.create(
+            parent_folder=root,
+            name="Site",
+            content_type=Folder.ContentType.DOMAIN,
+            create_iam_groups=True,
+        )
+        Folder.create_default_ug_and_ra(domain)
+        analyst = User.objects.create_user("site-analyst@tests.com")
+        UserGroup.objects.get(folder=domain, name="BI-UG-ANA").user_set.add(analyst)
+
+        published = document(root, "Group security policy")
+        managed = ManagedDocument.objects.create(container=published, folder=root)
+        DocumentRevision.objects.create(
+            document=managed,
+            folder=root,
+            version_number=1,
+            status=DocumentRevision.Status.VALIDATED,
+            content="Text",
+        ).publish()
+        return {
+            "client": client_of(analyst),
+            "policy": Policy.objects.create(name="Site access policy", folder=domain),
+            "published": published,
+            "draft": document(root, "Group policy, next version"),
+        }
+
+    def choose(self, member, text):
+        return member["client"].patch(
+            f"{POLICIES}{member['policy'].id}/",
+            {"document": str(text.id)},
+            format="json",
+        )
+
+    def test_a_member_chooses_a_published_one_as_the_text_of_their_policy(self, member):
+        res = self.choose(member, member["published"])
+        assert res.status_code == 200, res.json()
+        policy = Policy.objects.get(pk=member["policy"].pk)
+
+        assert policy.document == member["published"]
+        assert list(policy.evidences.all()) == [member["published"].evidence]
+        read = member["client"].get(f"{POLICIES}{policy.id}/").json()
+        assert read["document"]["id"] == str(member["published"].id)
+
+    def test_a_draft_one_is_refused(self, member):
+        res = self.choose(member, member["draft"])
+        assert res.status_code == 403, res.json()
+        assert Policy.objects.get(pk=member["policy"].pk).document is None
+
+    def test_a_policy_of_global_shows_its_published_text_only(self, setup, member):
+        shown = Policy.objects.create(
+            name="Group policy", folder=setup["root"], document=member["published"]
+        )
+        hidden = Policy.objects.create(
+            name="Group policy, next", folder=setup["root"], document=member["draft"]
+        )
+
+        read = member["client"].get(f"{POLICIES}{shown.id}/").json()
+        assert read["document"]["id"] == str(member["published"].id)
+        assert member["client"].get(f"{POLICIES}{hidden.id}/").json()["document"] == {}
+
+    def test_its_evidence_names_it(self, member):
+        evidence = member["published"].evidence
+        read = member["client"].get(f"/api/evidences/{evidence.id}/")
+        assert read.status_code == 200, read.json()
+        assert read.json()["document"]["id"] == str(member["published"].id)
+
+        listed = member["client"].get("/api/evidences/?type=document").json()
+        assert {
+            row["document"]["id"] for row in listed["results"] if row["document"]
+        } == {str(member["published"].id)}
+        # The evidence of a draft stays hidden from who cannot read the draft.
+        draft = member["client"].get(f"/api/evidences/{member['draft'].evidence.id}/")
+        assert draft.status_code == 404
 
 
 class TestUpgrade:

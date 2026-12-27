@@ -316,6 +316,8 @@ class DocumentContainerViewSet(PublishedReadMixin, BaseModelViewSet):
     """
 
     model = DocumentContainer
+    # Shown beside each name by the pickers.
+    autocomplete_fields = ["document_type"]
     permission_classes = [IsAuthenticated, DocumentRBACPermissions]
     filterset_class = DocumentContainerFilter
     search_fields = ["name", "ref_id"]

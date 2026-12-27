@@ -1951,6 +1951,21 @@ class AppliedControlWriteSerializer(
     def validate(self, attrs):
         return self.validate_commitment(super().validate(attrs))
 
+    def _viewable_ids(self, model):
+        """A document read as published-only can be chosen as the text of a
+        policy: the baseline role gives every member that reading of the
+        documents of Global, where a text shared by several policies lives."""
+        cache = self.context.setdefault("viewable_ids", {})
+        if model is DocumentContainer and model not in cache:
+            from doc_management.access import published_only_ids
+
+            user = self.context["request"].user
+            cache[model] = DocumentContainer.objects.filter(
+                Q(id__in=RoleAssignment.get_viewable_object_ids(user, model))
+                | Q(id__in=published_only_ids(user, model))
+            ).values_list("id", flat=True)
+        return super()._viewable_ids(model)
+
     @staticmethod
     def _apply_control_documents(applied_control, documents, shown: set) -> None:
         """`control_documents` is a view of the control's evidence: a document is
