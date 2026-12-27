@@ -1341,8 +1341,10 @@ def export_domain(folder, output):
     # the real filename, which the next import then failed on. mkstemp creates the
     # file exclusively, so a leftover file of ours, or a symlink, is never reused.
     try:
+        # A fixed, short prefix: a long output basename plus a suffix would hit
+        # the filesystem's name limit before mkstemp adds its random characters.
         partial_fd, partial_name = tempfile.mkstemp(
-            dir=target_path.parent, prefix=f"{target_path.name}.", suffix=".part"
+            dir=target_path.parent, prefix=".clica-export-", suffix=".part"
         )
     except OSError as exc:
         rprint(
