@@ -687,6 +687,7 @@ def test_starting_the_steps_does_not_reveal_a_hidden_asset(ctx):
         ctx["domain"],
         "view_folder",
         "view_project",
+        "view_quickform",
         "change_project",
         "add_presetjourney",
     )
