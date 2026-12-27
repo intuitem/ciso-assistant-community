@@ -8963,7 +8963,6 @@
 	"domainBoardMovedElsewhere": "presunutá iným používateľom",
 	"domainBoardHasSubDomains": "stále obsahuje podriadené organizačné oblasti",
 	"domainBoardNotEmpty": "stále obsahuje objekty",
-	"domainBoardHasMembers": "jej skupiny používateľov stále obsahujú členov",
 	"domainBoardSaveFailed": "Zmenu sa nepodarilo uložiť.",
 	"domainBoardNothingApplied": "Žiadne zmeny neboli použité: {details}. Obnovte stránku a zobrazte aktuálnu stromovú štruktúru.",
 	"domainBoardApplied": "Zmeny boli použité. Presunuté organizačné oblasti: {moved}, odstránené: {deleted}.",

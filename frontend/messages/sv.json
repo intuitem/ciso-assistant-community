@@ -8865,7 +8865,6 @@
 	"domainBoardMovedElsewhere": "flyttad av någon annan",
 	"domainBoardHasSubDomains": "har fortfarande underdomäner",
 	"domainBoardNotEmpty": "innehåller fortfarande objekt",
-	"domainBoardHasMembers": "dess användargrupper har fortfarande medlemmar",
 	"domainBoardSaveFailed": "Det gick inte att spara ändringen.",
 	"domainBoardNothingApplied": "Inget tillämpades: {details}. Ladda om sidan för att se det aktuella trädet.",
 	"domainBoardApplied": "Ändringarna tillämpades. Flyttade domäner: {moved}, borttagna: {deleted}.",

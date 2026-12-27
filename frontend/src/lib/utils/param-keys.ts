@@ -285,7 +285,10 @@ export const FIELD_KEYS = new Set([
 	'version',
 	'version_number',
 	'widget_count',
-	'within_tolerance'
+	'within_tolerance',
+	'idp_group_count',
+	'team_count',
+	'user_count'
 ]);
 
 // Every listViewFields[*].filters key, matched by [filter=filters]
