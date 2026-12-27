@@ -1,4 +1,5 @@
 import os
+import requests
 import sys
 import tempfile
 from click.testing import CliRunner
@@ -6,7 +7,7 @@ from unittest.mock import MagicMock, call, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
-from clica import ensure_identifier, import_risk_assessment  # noqa: E402
+from clica import cli, ensure_identifier, import_risk_assessment  # noqa: E402
 
 
 def response(payload):
@@ -170,3 +171,119 @@ class TestImportRiskAssessmentCommand:
             assert "Missing option '--matrix'" in result.output
         finally:
             os.unlink(file_path)
+
+
+class _StreamingResponse:
+    """Minimal stand-in for a streamed requests response."""
+
+    def __init__(self, chunks, declared_size=None, error=None):
+        self.status_code = 200
+        self.reason = "OK"
+        self.text = ""
+        self.headers = (
+            {} if declared_size is None else {"Content-Length": str(declared_size)}
+        )
+        self._chunks = chunks
+        self._error = error
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+
+    def iter_content(self, chunk_size=1):
+        yield from self._chunks
+        if self._error is not None:
+            raise self._error
+
+
+def test_export_domain_writes_the_archive_only_after_it_arrives(tmp_path):
+    target = tmp_path / "domain.zip"
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert target.read_bytes() == body
+    assert not target.with_name("domain.zip.part").exists()
+
+
+def test_export_domain_saves_nothing_when_the_download_breaks(tmp_path):
+    target = tmp_path / "domain.zip"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse(
+                [b"PK\x03\x04half"],
+                declared_size=4096,
+                error=requests.exceptions.ChunkedEncodingError("connection lost"),
+            ),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert "did not finish" in result.output
+    assert not target.exists()
+    assert not target.with_name("domain.zip.part").exists()
+
+
+def test_export_domain_rejects_a_body_shorter_than_it_was_told(tmp_path):
+    target = tmp_path / "domain.zip"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([b"PK\x03\x04half"], declared_size=4096),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert "Nothing was saved" in result.output
+    assert not target.exists()
+    assert not target.with_name("domain.zip.part").exists()
