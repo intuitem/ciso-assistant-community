@@ -314,6 +314,32 @@ class BaseModelSerializer(serializers.ModelSerializer):
                         }
                     )
 
+    def _check_submitted_requirements(self, data: dict) -> None:
+        """The submission lock of RequirementAssessmentWriteSerializer, for the
+        objects that write the link from their own side."""
+        request = self.context.get("request")
+        if request is None or "requirement_assessments" not in data:
+            return
+        changed = {ra.pk for ra in data["requirement_assessments"]}
+        if isinstance(self.instance, models.Model):
+            changed ^= set(
+                self.instance.requirement_assessments.values_list("pk", flat=True)
+            )
+        if not changed:
+            return
+        from core.utils import get_respondent_scoped_folder_ids
+
+        if RequirementAssessment.objects.filter(
+            pk__in=changed,
+            compliance_assessment__folder_id__in=get_respondent_scoped_folder_ids(
+                request.user
+            ),
+            assignments__status__in=["submitted", "closed"],
+        ).exists():
+            raise serializers.ValidationError(
+                "Cannot modify: this requirement's assignment has been submitted or closed."
+            )
+
     def _viewable_ids(self, model: type[models.Model]) -> models.QuerySet:
         cache = self.context.setdefault("viewable_ids", {})
         if model not in cache:
@@ -326,6 +352,7 @@ class BaseModelSerializer(serializers.ModelSerializer):
     def validate(self, data):
         data = super().validate(data)
         self._check_m2m_visibility(data)
+        self._check_submitted_requirements(data)
         data = self._strip_respondent_protected_fields(data)
         return data
 
@@ -5821,8 +5848,11 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 data = {
                     k: v
                     for k, v in data.items()
-                    if is_field_editable_by(ca, k, "respondent")
-                    or is_applicability_write(ca, k, v, "respondent")
+                    if k != "mapping_inference"
+                    and (
+                        is_field_editable_by(ca, k, "respondent")
+                        or is_applicability_write(ca, k, v, "respondent")
+                    )
                 }
             else:
                 # Only fields explicitly read-only for the auditor: the defaults hide
@@ -5880,6 +5910,10 @@ class RequirementAssessmentWriteSerializer(BaseModelSerializer):
                 )
             }
         return super().to_internal_value(data)
+
+    def validate_compliance_assessment(self, value):
+        self._ensure_immutable("compliance_assessment", value)
+        return value
 
     def validate_answers(self, value):
         if value is not None and not isinstance(value, dict):
@@ -6271,6 +6305,10 @@ class AnswerWriteSerializer(BaseModelSerializer):
     selected_choices = serializers.PrimaryKeyRelatedField(
         queryset=QuestionChoice.objects.all(), many=True, required=False
     )
+
+    def validate_requirement_assessment(self, value):
+        self._ensure_immutable("requirement_assessment", value)
+        return value
 
     def validate(self, attrs):
         requirement_assessment = attrs.get("requirement_assessment") or (
