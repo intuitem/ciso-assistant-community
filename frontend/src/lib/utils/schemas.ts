@@ -504,6 +504,7 @@ export const AssetSchema = z.object({
 	incidents: z.string().uuid().optional().array().optional(),
 	organisation_objectives: z.string().uuid().optional().array().optional(),
 	is_internet_facing: z.boolean().default(false),
+	is_crown_jewel: z.boolean().default(false),
 	is_business_function: z.boolean().default(false),
 	dora_licenced_activity: z.string().optional().nullable(),
 	dora_criticality_assessment: z.string().default('eba_BT:x21'),

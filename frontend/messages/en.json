@@ -9212,6 +9212,8 @@
 	"securityTier": "Security tier",
 	"assetSecurityTier": "Asset security tier",
 	"isInternetFacing": "Internet-facing",
+	"isCrownJewel": "Crown jewel",
+	"isCrownJewelHelpText": "One of the few assets your organization can least afford to lose or see compromised",
 	"mainAsset": "Main asset",
 	"mainAssetHelpText": "The application this project builds or changes. Its security tier decides which security steps apply.",
 	"securityPath": "Security steps",

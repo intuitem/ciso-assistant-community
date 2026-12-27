@@ -3066,6 +3066,7 @@ class AssetFilter(GenericFilterSet):
             "personal_data",
             "is_business_function",
             "is_internet_facing",
+            "is_crown_jewel",
             "dora_licenced_activity",
             "dora_criticality_assessment",
             "dora_discontinuing_impact",
@@ -3923,6 +3924,10 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
             "is_internet_facing": {
                 "source": "is_internet_facing",
                 "label": "is_internet_facing",
+            },
+            "is_crown_jewel": {
+                "source": "is_crown_jewel",
+                "label": "is_crown_jewel",
             },
         },
         "wrap_columns": ["name", "description", "observation"],

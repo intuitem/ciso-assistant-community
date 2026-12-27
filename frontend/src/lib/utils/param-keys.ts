@@ -353,6 +353,7 @@ export const FILTER_KEYS = new Set([
 	'is_active',
 	'is_assigned',
 	'is_business_function',
+	'is_crown_jewel',
 	'is_custom',
 	'is_enabled',
 	'is_internet_facing',

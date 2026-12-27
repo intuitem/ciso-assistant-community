@@ -1679,9 +1679,10 @@ class AssetRecordConsumer(RecordConsumer[list]):
         }
 
         # Absent or blank leaves the stored value alone on update.
-        value = record.get("is_internet_facing")
-        if raw := ("" if value is None else str(value).strip().lower()):
-            data["is_internet_facing"] = raw in ("true", "yes")
+        for flag in ("is_internet_facing", "is_crown_jewel"):
+            value = record.get(flag)
+            if raw := ("" if value is None else str(value).strip().lower()):
+                data[flag] = raw in ("true", "yes")
 
         raw_labels = (
             record.get("filtering_labels")

@@ -1155,6 +1155,7 @@ export const URL_MODEL_MAP: ModelMap = {
 			{ field: 'lifecycle_stage' },
 			{ field: 'security_tier' },
 			{ field: 'is_internet_facing' },
+			{ field: 'is_crown_jewel' },
 			{ field: 'parent_assets' },
 			{ field: 'support_assets' },
 			{ field: 'children_assets' },

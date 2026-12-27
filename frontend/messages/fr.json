@@ -9230,6 +9230,8 @@
 	"securityTier": "Niveau de sécurité",
 	"assetSecurityTier": "Niveau de sécurité des actifs",
 	"isInternetFacing": "Exposé sur Internet",
+	"isCrownJewel": "Actif stratégique",
+	"isCrownJewelHelpText": "L'un des rares actifs dont la perte ou la compromission serait la plus grave pour l'organisation",
 	"mainAsset": "Actif principal",
 	"mainAssetHelpText": "L'application que ce projet construit ou modifie. Son niveau de sécurité détermine les étapes de sécurité applicables.",
 	"securityPath": "Étapes de sécurité",

@@ -5609,6 +5609,7 @@ class Asset(
 
     is_business_function = models.BooleanField("is_business_function", default=False)
     is_internet_facing = models.BooleanField(_("Internet-facing"), default=False)
+    is_crown_jewel = models.BooleanField(_("Crown jewel"), default=False)
     dora_licenced_activity = models.CharField(
         max_length=50,
         choices=dora.DORA_LICENSED_ACTIVITY_CHOICES,

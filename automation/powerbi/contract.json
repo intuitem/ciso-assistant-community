@@ -284,6 +284,7 @@
         { "name": "is_primary", "path": ["is_primary"], "type": "boolean" },
         { "name": "is_business_function", "path": ["is_business_function"], "type": "boolean" },
         { "name": "is_internet_facing", "path": ["is_internet_facing"], "type": "boolean" },
+        { "name": "is_crown_jewel", "path": ["is_crown_jewel"], "type": "boolean" },
         { "name": "security_tier_id", "path": ["security_tier", "id"], "type": "string" },
         { "name": "security_tier_name", "path": ["security_tier", "name"], "type": "string" },
         { "name": "asset_class_id", "path": ["asset_class", "id"], "type": "string" },

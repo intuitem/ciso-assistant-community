@@ -202,26 +202,16 @@ class TestAssetConsumer:
 
         assert record_data["asset_class"] == cls.id
 
+    @pytest.mark.parametrize("flag", ["is_internet_facing", "is_crown_jewel"])
     @pytest.mark.parametrize(
         "cell,expected",
-        [
-            (False, {"is_internet_facing": False}),
-            (True, {"is_internet_facing": True}),
-            ("no", {"is_internet_facing": False}),
-            ("", {}),
-            (None, {}),
-        ],
+        [(False, False), (True, True), ("no", False), ("", None), (None, None)],
     )
-    def test_a_blank_internet_facing_cell_is_not_a_no(
-        self, base_context, cell, expected
-    ):
-        record = {"name": "X", "is_internet_facing": cell}
+    def test_a_blank_flag_cell_is_not_a_no(self, base_context, flag, cell, expected):
+        record = {"name": "X", flag: cell}
         consumer = AssetRecordConsumer(base_context)
         record_data, _ = consumer.prepare_create(record, [1, 2, 3, 4])
-        update = consumer._build_update_data(record, record_data)
-        assert {k: v for k, v in update.items() if k == "is_internet_facing"} == (
-            expected
-        )
+        assert consumer._build_update_data(record, record_data).get(flag) is expected
 
     @pytest.mark.parametrize("value", ["phasing_out", "Phasing out"])
     def test_lifecycle_stage_resolves_name_or_label(self, base_context, value):

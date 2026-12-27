@@ -21,6 +21,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name="asset",
+            name="is_crown_jewel",
+            field=models.BooleanField(default=False, verbose_name="Crown jewel"),
+        ),
+        migrations.AddField(
+            model_name="asset",
             name="security_tier",
             field=models.ForeignKey(
                 blank=True,

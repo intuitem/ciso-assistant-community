@@ -24,6 +24,7 @@ const POLARITY_MAP: Map<string, BooleanPolarity> = new Map([
 	['is_visible', 'warning_when_false'],
 	['is_business_function', 'warning'],
 	['is_internet_facing', 'warning'],
+	['is_crown_jewel', 'warning'],
 	['is_intragroup', 'warning'],
 	['dpia_required', 'warning'],
 	['has_sensitive_personal_data', 'warning'],

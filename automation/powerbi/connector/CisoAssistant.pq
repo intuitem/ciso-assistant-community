@@ -601,6 +601,7 @@ AssetSpec = {
     { "is_primary", { "is_primary" }, type logical },
     { "is_business_function", { "is_business_function" }, type logical },
     { "is_internet_facing", { "is_internet_facing" }, type logical },
+    { "is_crown_jewel", { "is_crown_jewel" }, type logical },
     { "security_tier_id", { "security_tier", "id" }, type text },
     { "security_tier_name", { "security_tier", "name" }, type text },
     { "asset_class_id", { "asset_class", "id" }, type text },

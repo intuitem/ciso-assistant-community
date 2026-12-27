@@ -1557,6 +1557,15 @@ const ASSET_IS_INTERNET_FACING_FILTER: ListViewFilterConfig = {
 	}
 };
 
+const ASSET_IS_CROWN_JEWEL_FILTER: ListViewFilterConfig = {
+	component: AutocompleteSelect,
+	props: {
+		label: 'isCrownJewel',
+		options: YES_NO_OPTIONS,
+		multiple: false
+	}
+};
+
 export const REFERENCE_CONTROL_CATEGORY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
@@ -2393,6 +2402,7 @@ export const listViewFields = {
 				'lifecycleStage',
 				'securityTier',
 				'isInternetFacing',
+				'isCrownJewel',
 				'referenceLink',
 				'createdAt',
 				'updatedAt'
@@ -2402,6 +2412,7 @@ export const listViewFields = {
 				'lifecycle_stage',
 				'security_tier',
 				'is_internet_facing',
+				'is_crown_jewel',
 				'reference_link',
 				'created_at',
 				'updated_at'
@@ -2415,6 +2426,7 @@ export const listViewFields = {
 			lifecycle_stage: ASSET_LIFECYCLE_STAGE_FILTER,
 			security_tier: ASSET_SECURITY_TIER_FILTER,
 			is_internet_facing: ASSET_IS_INTERNET_FACING_FILTER,
+			is_crown_jewel: ASSET_IS_CROWN_JEWEL_FILTER,
 			is_business_function: ASSET_IS_BUSINESS_FUNCTION_FILTER,
 			created_at: CREATED_AT_FILTER,
 			updated_at: UPDATED_AT_FILTER
