@@ -1368,9 +1368,15 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                 if isinstance(answer_value, list)
                 else ([answer_value] if answer_value else [])
             )
+            if owner_field == "response":
+                owner.refresh_subject_from_answers()
             try:
                 answer.value = validate_ids(
-                    question, owner.folder, [str(i) for i in ids], user=user
+                    question,
+                    owner.folder,
+                    [str(i) for i in ids],
+                    user=user,
+                    subject=getattr(owner, "subject", None),
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)

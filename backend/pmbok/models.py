@@ -408,11 +408,16 @@ class Project(
         """Work done for an application must not pass for work on another one,
         even once that application is deleted."""
         Status = PresetJourneyStep.Status
-        return (
-            PresetJourneyStep.objects.filter(journey__project=self)
-            .exclude(key__in=["intake", "qualification"])
-            .exclude(status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE])
-            .exists()
+        steps = PresetJourneyStep.objects.filter(journey__project=self).exclude(
+            key__in=["intake", "qualification"]
+        )
+        # A deleted deliverable leaves its link behind.
+        return steps.exclude(
+            status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE]
+        ).exists() or any(
+            link.target_object is not None
+            for step in steps.prefetch_related("produced_links")
+            for link in step.produced_links.all()
         )
 
     @transaction.atomic

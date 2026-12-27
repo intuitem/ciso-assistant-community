@@ -16,6 +16,7 @@ from core.models import (
     Preset,
     PresetJourney,
     PresetJourneyStep,
+    ProducedObjectLink,
     Question,
     QuickForm,
     QuickFormPublication,
@@ -550,6 +551,19 @@ def test_the_main_asset_is_locked_once_the_work_has_started(ctx):
         assert refused.json() == {"main_asset": ["mainAssetLocked"]}
     assert move(shop).status_code == 200
 
+    # Resetting a step keeps what was linked to it.
+    step = project.journeys.get().steps.get(key="pentest")
+    PresetJourneyStep.objects.filter(pk=step.pk).update(status=Status.NOT_STARTED)
+    assert move(str(other.id)).status_code == 200
+    assert move(shop).status_code == 200
+    report = Asset.objects.create(name="Report", folder=ctx["domain"])
+    ProducedObjectLink.record(step, report)
+    assert move(str(other.id)).status_code == 400
+    report.delete()
+    assert move(str(other.id)).status_code == 200
+    assert move(shop).status_code == 200
+    PresetJourneyStep.objects.filter(pk=step.pk).update(status=Status.IN_PROGRESS)
+
     # Deleting the application does not hand its work over to the next one.
     Asset.objects.get(pk=shop).delete()
     assert move(str(other.id)).status_code == 400
@@ -622,6 +636,68 @@ def test_nothing_is_accepted_when_the_project_cannot_follow(ctx, reason):
     response.refresh_from_db()
     assert asset.security_tier is None
     assert response.status == QuickFormResponse.Status.SUBMITTED
+
+
+@pytest.mark.parametrize("change", ["deleted", "journey removed"])
+def test_what_changed_since_the_plan_leaves_the_response_open(ctx, monkeypatch, change):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)])
+    _pick_project(response, project)
+
+    def plan_then_change(*args):
+        items = plan(*args)
+        assert all(item["proposal"].ok for item in items)
+        if change == "deleted":
+            project.delete()
+        else:
+            monkeypatch.setattr(
+                "pmbok.security_targets.may_use_preset", lambda *args: False
+            )
+        return items
+
+    monkeypatch.setattr("core.quick_form_apply.plan", plan_then_change)
+    refused = _accept(ctx, response)
+    assert (refused.status_code, refused.json()["error"]) == (400, "targetError")
+    response.refresh_from_db()
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+
+
+def test_accepting_fits_an_existing_journey_to_the_new_asset(ctx):
+    _accept(ctx, _submitted(ctx, STANDARD, asset_name="Old", project_name="Shop v2"))
+    project = Project.objects.get(name="Shop v2")
+    journey = project.journeys.get()
+    assert _statuses(journey)["pentest"] == Status.NOT_APPLICABLE
+    project.main_asset.delete()
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    assert _override(ctx, asset, "critical").status_code == 201
+    response = _submitted(ctx, CRITICAL, asset=[str(asset.id)])
+    _pick_project(response, project)
+    assert _accept(ctx, response).status_code == 200
+    assert _statuses(journey)["pentest"] == Status.NOT_STARTED
+
+
+def test_starting_the_steps_does_not_reveal_a_hidden_asset(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(
+        name="Shop v2", folder=ctx["domain"], main_asset=asset
+    )
+    assert _override(ctx, asset, "standard").status_code == 201
+    lead = _client_with(
+        ctx["domain"],
+        "view_folder",
+        "view_project",
+        "change_project",
+        "add_presetjourney",
+    )
+    refused = lead.put(
+        f"/api/pmbok/projects/{project.id}/qualify/",
+        {"quick_form": str(ctx["form"].id), "start_journey": True},
+        format="json",
+    )
+    assert refused.status_code == 400, refused.content
+    assert refused.json()["error"] == "assetTierRequired"
+    assert not project.journeys.exists()
 
 
 def test_rights_are_checked_where_the_project_is_when_accepting(ctx, monkeypatch):

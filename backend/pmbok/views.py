@@ -255,6 +255,10 @@ class ProjectViewSet(BaseModelViewSet):
                 journey = PresetJourney.objects.filter(project=project).first()
                 if journey is None:
                     asset = project.main_asset
+                    if asset and not RoleAssignment.is_object_readable(
+                        request.user, Asset, asset.pk
+                    ):
+                        asset = None
                     if stored is None or asset is None or asset.security_tier is None:
                         return Response(
                             {

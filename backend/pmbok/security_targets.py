@@ -15,7 +15,7 @@ import uuid
 from django.db.models import F
 from django.utils import timezone
 
-from core.asset_tiers import set_asset_tier
+from core.asset_tiers import replan, set_asset_tier
 from core.models import (
     Actor,
     Answer,
@@ -311,6 +311,8 @@ class AssetProjectTarget(Target):
             if ids
             else [self._create_project(proposal.value["name"], subject, response)]
         )
+        if not projects:
+            raise ValueError("The project was deleted meanwhile")
         proposal.value["projects"] = [str(p.id) for p in projects]
         for project in projects:
             if project.main_asset_id not in (None, subject.pk):
@@ -323,7 +325,10 @@ class AssetProjectTarget(Target):
                     raise ValueError("The project's security work has started")
                 project.main_asset = subject
                 project.save(update_fields=["main_asset", "updated_at"])
+                replan(subject)
             if subject.security_tier_id and not project.journeys.exists():
+                if not may_use_preset(user, proposal.value["preset"]):
+                    raise PermissionError("The reviewer may not install the preset")
                 start_journey(project, stored_preset(proposal.value["preset"]), user)
 
     def display(self, value, text, user) -> str:

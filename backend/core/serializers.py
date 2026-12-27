@@ -6627,6 +6627,7 @@ class AnswerWriteSerializer(BaseModelSerializer):
                         folder,
                         value or [],
                         user=getattr(request, "user", None),
+                        subject=getattr(owner, "subject", None),
                     )
                 except ReferenceError_ as e:
                     # The code, not the exception text: the response is translatable and

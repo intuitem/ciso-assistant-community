@@ -25204,7 +25204,11 @@ def _reference_labels(response, user=None):
             continue
         try:
             out[answer.question.urn] = labels_for(
-                answer.question, response.folder, answer.value or [], user=user
+                answer.question,
+                response.folder,
+                answer.value or [],
+                user=user,
+                subject=response.subject,
             )
         except ReferenceError_:
             out[answer.question.urn] = []
