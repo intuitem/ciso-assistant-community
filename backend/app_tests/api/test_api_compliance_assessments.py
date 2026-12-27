@@ -9,11 +9,13 @@ from rest_framework.test import APIClient
 from core.models import (
     AppliedControl,
     ComplianceAssessment,
+    Evidence,
     Framework,
     HistoricalMetric,
     Perimeter,
     RequirementAssessment,
     RequirementNode,
+    SecurityException,
     StoredLibrary,
 )
 from iam.models import Folder, Role, RoleAssignment, User
@@ -953,6 +955,87 @@ class TestComplianceAssessmentMapFrom:
             assert [s["description"] for s in used] == (
                 ["For auditors only."] if may_read_libraries else []
             )
+
+    @pytest.mark.parametrize("cross_framework", [False, True])
+    def test_only_links_the_caller_can_view_are_copied(
+        self, cross_framework, app_config
+    ):
+        root = Folder.get_root_folder()
+        domain, other = (
+            Folder.objects.create(name=name, parent_folder=root)
+            for name in ("domain", "other")
+        )
+        src_fw = tgt_fw = _make_framework()
+        _make_requirement(src_fw, "A")
+        if cross_framework:
+            tgt_fw = _make_framework()
+            _make_requirement(tgt_fw, "A")
+            self._load_mapping(src_fw, tgt_fw, [("A", "A", "equal")])
+        source, target = _make_audit(domain, src_fw), _make_audit(domain, tgt_fw)
+        for audit in (source, target):
+            audit.create_requirement_assessments()
+        links = {
+            "applied_controls": AppliedControl,
+            "evidences": Evidence,
+            "security_exceptions": SecurityException,
+        }
+        source_ra, target_ra = self._ra(source, "A"), self._ra(target, "A")
+        source_ra.result = R.COMPLIANT
+        source_ra.save()
+        for field, model in links.items():
+            for name, folder in (("visible", domain), ("hidden", other)):
+                getattr(source_ra, field).add(
+                    model.objects.create(name=name, folder=folder)
+                )
+            getattr(target_ra, field).add(
+                model.objects.create(name="already linked", folder=other)
+            )
+
+        analyst = User.objects.create_user("analyst@tests.com")
+        reader = Role.objects.create(name="framework reader", folder=root)
+        reader.permissions.set(Permission.objects.filter(codename="view_framework"))
+        for role, folder in (
+            (Role.objects.get(name="BI-RL-ANA"), domain),
+            (reader, root),
+        ):
+            RoleAssignment.objects.create(
+                user=analyst, role=role, folder=root, is_recursive=role != reader
+            ).perimeter_folders.add(folder)
+        client = APIClient()
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=analyst)[1]}"
+        )
+
+        def linked(ra, field):
+            return set(getattr(ra, field).values_list("name", flat=True))
+
+        preview = self._preview(client, target, source.id)
+        assert preview.status_code == status.HTTP_200_OK, preview.content
+        (difference,) = preview.json()["differences"]
+        assert difference["m2m_added"] == dict.fromkeys(links, 1)
+        applied = self._map_from(client, target, source)
+        assert applied.status_code == status.HTTP_200_OK, applied.content
+        for field in links:
+            assert linked(target_ra, field) == {"visible", "already linked"}
+
+        created = client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "copy",
+                "folder": str(domain.id),
+                "framework": str(tgt_fw.id),
+                "baseline": str(source.id),
+            },
+            format="json",
+        )
+        assert created.status_code == status.HTTP_201_CREATED, created.content
+        copy_ra = self._ra(
+            ComplianceAssessment.objects.get(id=created.json()["id"]), "A"
+        )
+        for field in links:
+            # A same-framework baseline has never carried security exceptions.
+            carried = cross_framework or field != "security_exceptions"
+            assert linked(copy_ra, field) == ({"visible"} if carried else set())
 
 
 # ---------------------------------------------------------------------------

@@ -12,7 +12,8 @@ from rest_framework import status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.utils import escape_excel_formula
+from core.models import ComplianceAssessment
+from core.utils import escape_excel_formula, get_respondent_scoped_folder_ids
 from core.views import BaseModelViewSet, ExportMixin, GenericFilterSet, LONG_CACHE_TTL
 from iam.models import Folder, RoleAssignment
 from django.contrib.auth.models import Permission
@@ -64,9 +65,17 @@ def _user_can_read_target(user, content_type, object_id):
     except ValueError, TypeError:
         return False
     try:
-        return RoleAssignment.is_object_readable(user, target_model, object_uuid)
+        if not RoleAssignment.is_object_readable(user, target_model, object_uuid):
+            return False
     except NotImplementedError:
         return False
+    # Audit metrics cover every requirement, not only the respondent's own.
+    return not (
+        target_model is ComplianceAssessment
+        and target_model.objects.filter(
+            id=object_uuid, folder_id__in=get_respondent_scoped_folder_ids(user)
+        ).exists()
+    )
 
 
 class StandingFilter(df.MultipleChoiceFilter):
