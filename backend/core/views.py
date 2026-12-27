@@ -26698,6 +26698,11 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                         {"error": "subjectNotCreated", "reason": reason},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
+                if reason := blocking_reason(planned):
+                    transaction.set_rollback(True)
+                    return Response(
+                        {"error": reason}, status=status.HTTP_400_BAD_REQUEST
+                    )
 
         if is_real_submission:
             emit_quick_form_submitted(response)

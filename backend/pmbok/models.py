@@ -14,6 +14,7 @@ from core.models import (
     FilteringLabelMixin,
     FindingsAssessment,
     Policy,
+    PresetJourneyStep,
     ComplianceAssessment,
     RiskAssessment,
     Evidence,
@@ -402,6 +403,17 @@ class Project(
     observation = models.TextField(blank=True, null=True)
 
     fields_to_check = ["ref_id", "name"]
+
+    def security_work_started(self) -> bool:
+        """Work done for an application must not pass for work on another one,
+        even once that application is deleted."""
+        Status = PresetJourneyStep.Status
+        return (
+            PresetJourneyStep.objects.filter(journey__project=self)
+            .exclude(key__in=["intake", "qualification"])
+            .exclude(status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE])
+            .exists()
+        )
 
     @transaction.atomic
     def save(self, *args, **kwargs):

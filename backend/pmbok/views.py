@@ -13,6 +13,7 @@ from rest_framework.filters import SearchFilter
 from core.constants import CURRENCY_CHOICES
 from core.models import (
     Answer,
+    Asset,
     LoadedLibrary,
     PresetJourney,
     Question,
@@ -135,6 +136,17 @@ class ProjectViewSet(BaseModelViewSet):
             .select_related("main_asset__security_tier")
             .prefetch_related("custom_field_values__definition", "journeys__steps")
         )
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        if self.request.query_params.get("main_asset__security_tier"):
+            # Or the result would tell the tier of an asset they may not view.
+            queryset = queryset.filter(
+                main_asset__in=RoleAssignment.get_viewable_object_ids(
+                    self.request.user, Asset
+                )
+            )
+        return queryset
 
     def _security_forms(self) -> dict[str, tuple]:
         """{id: (form, config)} of the forms that can qualify a project."""

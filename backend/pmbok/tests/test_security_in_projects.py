@@ -24,7 +24,7 @@ from core.models import (
     Terminology,
     User,
 )
-from core.quick_form_apply import on_accept_health
+from core.quick_form_apply import on_accept_health, plan
 from core.quick_form_targets import get_target
 from core.utils import _is_question_visible, apply_answers_dict
 from iam.models import Folder, Role, RoleAssignment, UserGroup
@@ -549,6 +549,127 @@ def test_the_main_asset_is_locked_once_the_work_has_started(ctx):
         assert refused.status_code == 400
         assert refused.json() == {"main_asset": ["mainAssetLocked"]}
     assert move(shop).status_code == 200
+
+    # Deleting the application does not hand its work over to the next one.
+    Asset.objects.get(pk=shop).delete()
+    assert move(str(other.id)).status_code == 400
+    response = _submitted(ctx, STANDARD, asset=[str(other.id)])
+    _pick_project(response, project)
+    refused = _accept(ctx, response)
+    assert (refused.status_code, refused.json()["error"]) == (400, "mainAssetLocked")
+
+
+def _pick_project(response, project):
+    answer = response.answers.get(question__urn=f"{APP}:project")
+    answer.value = [str(project.id)]
+    answer.save()
+
+
+def test_steps_that_cannot_be_created_leave_the_response_open(ctx, monkeypatch):
+    def fail(*args):
+        raise RuntimeError
+
+    monkeypatch.setattr("pmbok.security_targets.start_journey", fail)
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)], project_name="Shop v2")
+    refused = _accept(ctx, response)
+    assert (refused.status_code, refused.json()["error"]) == (400, "targetError")
+    response.refresh_from_db()
+    asset.refresh_from_db()
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+    assert asset.security_tier is None
+    assert not asset.tier_changes.exists()
+    assert not Project.objects.filter(name="Shop v2").exists()
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "projectHasOtherAsset",
+        "projectPermissionRequired",
+        "presetNotFound",
+        "presetNotInstalled",
+    ],
+)
+def test_nothing_is_accepted_when_the_project_cannot_follow(ctx, reason):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)])
+    _pick_project(response, project)
+    rights = [
+        "view_folder",
+        "view_quickformresponse",
+        "change_quickformresponse",
+        "approve_quickformresponse",
+        "view_asset",
+        "change_asset",
+        "change_project",
+        "add_presetjourney",
+    ]
+    if reason == "projectHasOtherAsset":
+        project.main_asset = Asset.objects.create(name="Other", folder=ctx["domain"])
+        project.save()
+    elif reason == "projectPermissionRequired":
+        rights.remove("change_project")
+    elif reason == "presetNotFound":
+        StoredLibrary.objects.filter(urn=PRESET).delete()
+    else:
+        Preset.objects.filter(urn=PRESET).delete()
+    refused = _accept({"client": _client_with(ctx["domain"], *rights)}, response)
+    assert refused.status_code == 400, refused.content
+    assert refused.json()["error"] == reason
+    asset.refresh_from_db()
+    response.refresh_from_db()
+    assert asset.security_tier is None
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+
+
+def test_rights_are_checked_where_the_project_is_when_accepting(ctx, monkeypatch):
+    other = Folder.objects.create(
+        name="it",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+    )
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)])
+    _pick_project(response, project)
+    reviewer = _client_with(
+        ctx["domain"],
+        "view_folder",
+        "view_quickformresponse",
+        "change_quickformresponse",
+        "approve_quickformresponse",
+        "view_asset",
+        "change_asset",
+        "change_project",
+        "add_presetjourney",
+    )
+
+    def plan_then_move(*args):
+        items = plan(*args)
+        assert all(item["proposal"].ok for item in items)
+        Project.objects.filter(pk=project.pk).update(folder=other)
+        return items
+
+    monkeypatch.setattr("core.quick_form_apply.plan", plan_then_move)
+    refused = _accept({"client": reviewer}, response)
+    assert (refused.status_code, refused.json()["error"]) == (400, "targetError")
+    project.refresh_from_db()
+    assert project.main_asset is None
+    assert not project.journeys.exists()
+
+
+def test_the_tier_filter_does_not_reveal_a_hidden_asset(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    Project.objects.create(name="Shop v2", folder=ctx["domain"], main_asset=asset)
+    assert _override(ctx, asset, "critical").status_code == 201
+    asset.refresh_from_db()
+    url = f"/api/pmbok/projects/?main_asset__security_tier={asset.security_tier_id}"
+    assert ctx["client"].get(url).json()["count"] == 1
+    reader = _client_with(ctx["domain"], "view_folder", "view_project")
+    assert reader.get("/api/pmbok/projects/").json()["count"] == 1
+    assert reader.get(url).json()["count"] == 0
 
 
 def test_starting_the_steps_leaves_the_installed_preset_alone(ctx):

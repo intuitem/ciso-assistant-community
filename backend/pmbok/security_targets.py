@@ -55,6 +55,13 @@ def _picked_project(response, config) -> Project | None:
     return Project.objects.filter(pk__in=ids).first() if ids else None
 
 
+def _may_write(user, project) -> bool:
+    codenames = ["change_project"]
+    if not project.journeys.exists():
+        codenames.append("add_presetjourney")
+    return all(_allowed_in(user, codename, project.folder) for codename in codenames)
+
+
 def _names(projects, user) -> str:
     viewable = RoleAssignment.get_viewable_object_ids(user, Project)
     projects = projects.distinct().order_by("name")
@@ -115,7 +122,7 @@ class AssetSecurityTierTarget(EntityTierTarget):
     permission = "change_asset"
     create_permission = "add_asset"
     label = "securityTier"
-    blocking_reasons = frozenset({"subjectPermissionRequired"})
+    blocking_reasons = frozenset({"subjectPermissionRequired", "targetError"})
 
     def tiers(self):
         return Terminology.objects.filter(
@@ -180,7 +187,7 @@ class AssetInternetFacingTarget(Target):
     subject_model = "core.Asset"
     permission = "change_asset"
     label = "isInternetFacing"
-    blocking_reasons = frozenset({"subjectPermissionRequired"})
+    blocking_reasons = frozenset({"subjectPermissionRequired", "targetError"})
 
     def validate_config(self, config, quick_form) -> list[str]:
         return [] if isinstance(config.get("choice"), str) else ["choiceRequired"]
@@ -215,7 +222,17 @@ class AssetProjectTarget(Target):
     permission = "view_asset"
     label = "project"
     idle_reasons = frozenset({"noProject"})
-    blocking_reasons = frozenset({"projectNameTaken"})
+    blocking_reasons = frozenset(
+        {
+            "mainAssetLocked",
+            "presetNotFound",
+            "presetNotInstalled",
+            "projectHasOtherAsset",
+            "projectNameTaken",
+            "projectPermissionRequired",
+            "targetError",
+        }
+    )
 
     def validate_config(self, config, quick_form) -> list[str]:
         return [] if isinstance(config.get("preset"), str) else ["presetRequired"]
@@ -229,15 +246,16 @@ class AssetProjectTarget(Target):
     def refusal(self, user, response, config) -> str:
         project = _picked_project(response, config)
         if project:
-            folder, codenames = project.folder, ["change_project"]
+            allowed = _may_write(user, project)
         elif _text(response, config.get("project_name_question")):
-            folder, codenames = response.folder, ["add_project"]
+            allowed = all(
+                _allowed_in(user, codename, response.folder)
+                for codename in ("add_project", "add_presetjourney")
+            )
         else:
             return ""
         starts = project is None or not project.journeys.exists()
-        if starts:
-            codenames.append("add_presetjourney")
-        if not all(_allowed_in(user, codename, folder) for codename in codenames):
+        if not allowed:
             return "projectPermissionRequired"
         if starts and not may_use_preset(user, config.get("preset")):
             return "presetNotInstalled"
@@ -269,6 +287,8 @@ class AssetProjectTarget(Target):
             )
         if project.main_asset_id not in (None, response.subject_object_id):
             return Proposal.refuse("projectHasOtherAsset")
+        if project.main_asset_id is None and project.security_work_started():
+            return Proposal.refuse("mainAssetLocked")
         return Proposal(
             ok=True,
             value={"projects": [str(project.id)], "preset": config["preset"]},
@@ -295,7 +315,12 @@ class AssetProjectTarget(Target):
         for project in projects:
             if project.main_asset_id not in (None, subject.pk):
                 raise ValueError("The project got another main asset meanwhile")
+            # It may have moved to another domain since the plan.
+            if ids and not _may_write(user, project):
+                raise PermissionError("The project is out of the reviewer's reach")
             if project.main_asset_id is None:
+                if project.security_work_started():
+                    raise ValueError("The project's security work has started")
                 project.main_asset = subject
                 project.save(update_fields=["main_asset", "updated_at"])
             if subject.security_tier_id and not project.journeys.exists():

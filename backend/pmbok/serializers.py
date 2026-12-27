@@ -290,17 +290,11 @@ class ProjectWriteSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
         return super().validate(data)
 
     def validate_main_asset(self, value):
-        """Work done for an application must not pass for work on another one."""
-        current = getattr(self.instance, "main_asset_id", None)
-        if current is None or current == getattr(value, "pk", None):
-            return value
-        Status = PresetJourneyStep.Status
-        started = (
-            PresetJourneyStep.objects.filter(journey__project=self.instance)
-            .exclude(key__in=["intake", "qualification"])
-            .exclude(status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE])
-        )
-        if started.exists():
+        if (
+            self.instance
+            and self.instance.main_asset_id != getattr(value, "pk", None)
+            and self.instance.security_work_started()
+        ):
             raise serializers.ValidationError("mainAssetLocked")
         return value
 
