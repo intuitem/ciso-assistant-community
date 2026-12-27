@@ -2995,6 +2995,11 @@ class AssetFilter(GenericFilterSet):
             field_path=Terminology.FieldPath.ASSET_LIFECYCLE_STAGE
         )
     )
+    security_tier = df.ModelMultipleChoiceFilter(
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.ASSET_SECURITY_TIER
+        )
+    )
     # BIA report: only assets assessed in the given BIA.
     bia = df.UUIDFilter(method="filter_bia")
     # Add-only pickers: drop assets already assessed in the given BIA.
@@ -3060,12 +3065,36 @@ class AssetFilter(GenericFilterSet):
             "filtering_labels",
             "personal_data",
             "is_business_function",
+            "is_internet_facing",
             "dora_licenced_activity",
             "dora_criticality_assessment",
             "dora_discontinuing_impact",
             "organisation_objectives",
             "lifecycle_stage",
+            "security_tier",
         ]
+
+
+class AssetTierChangeViewSet(BaseModelViewSet):
+    """History of an asset's security tier. Adding a row overrides the tier."""
+
+    model = AssetTierChange
+    http_method_names = ["get", "post", "head", "options"]
+    filterset_fields = ["asset", "tier", "source", "changed_by"]
+    ordering = ["-created_at"]
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .select_related(
+                "asset__folder", "tier", "previous_tier", "changed_by", "response"
+            )
+        )
+
+    @action(detail=False, name="Get source choices")
+    def source(self, request):
+        return Response(dict(AssetTierChange.Source.choices))
 
 
 class AssetCapabilityViewSet(BaseModelViewSet):
@@ -3187,7 +3216,7 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         qs = (
             super()
             .get_queryset()
-            .select_related("asset_class", "folder", "lifecycle_stage")
+            .select_related("asset_class", "folder", "lifecycle_stage", "security_tier")
         )
         if self.action == "autocomplete":
             return qs
@@ -3820,6 +3849,11 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
                 "label": "lifecycle_stage",
                 "format": lambda t: t.name if t else "",
             },
+            "security_tier": {
+                "source": "security_tier",
+                "label": "security_tier",
+                "format": lambda t: t.name if t else "",
+            },
             "security_objectives": {
                 "source": "get_security_objectives_display",
                 "label": "security_objectives",
@@ -3886,10 +3920,19 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
                 "source": "is_business_function",
                 "label": "Is a business function ?",
             },
+            "is_internet_facing": {
+                "source": "is_internet_facing",
+                "label": "is_internet_facing",
+            },
         },
         "wrap_columns": ["name", "description", "observation"],
         "filename": "assets_export",
-        "select_related": ["folder", "asset_class", "lifecycle_stage"],
+        "select_related": [
+            "folder",
+            "asset_class",
+            "lifecycle_stage",
+            "security_tier",
+        ],
         "prefetch_related": [
             "owner",
             "parent_assets",
@@ -14862,7 +14905,7 @@ class PresetViewSet(BaseModelViewSet):
 
 class JourneyViewSet(BaseModelViewSet):
     model = PresetJourney
-    filterset_fields = ["folder", "preset"]
+    filterset_fields = ["folder", "preset", "project"]
     search_fields = ["name", "description"]
 
     @action(detail=True, methods=["get"])
@@ -14873,7 +14916,11 @@ class JourneyViewSet(BaseModelViewSet):
             PresetJourneyStepReadSerializer,
         )
 
-        steps = PresetJourneyStepReadSerializer(journey.steps.all(), many=True).data
+        steps = PresetJourneyStepReadSerializer(
+            journey.steps.prefetch_related("produced_links__content_type"),
+            many=True,
+            context={"request": request},
+        ).data
         stats = self._compute_stats(journey)
         journey_data = PresetJourneyReadSerializer(journey).data
         return Response(
@@ -14947,7 +14994,7 @@ class JourneyViewSet(BaseModelViewSet):
 
     def _compute_stats(self, journey):
         folder = journey.folder
-        steps = journey.steps.all()
+        steps = journey.steps.exclude(status=PresetJourneyStep.Status.NOT_APPLICABLE)
         total_steps = steps.count()
         completed_steps = steps.filter(
             status__in=[PresetJourneyStep.Status.DONE, PresetJourneyStep.Status.SKIPPED]
@@ -14991,6 +15038,44 @@ class JourneyStepViewSet(BaseModelViewSet):
     model = PresetJourneyStep
     filterset_fields = ["journey", "status"]
     search_fields = ["title", "description"]
+
+    # PUT/PATCH/DELETE map to the step's change permission, POST would ask for `add`.
+    @action(detail=True, methods=["put"], name="Link or unlink a deliverable")
+    def deliverables(self, request, pk=None):
+        """`{model: <url model>, id, linked: bool}`"""
+        from core.urls import router
+
+        step = self.get_object()
+        model = next(
+            (
+                getattr(viewset, "model", None)
+                for prefix, viewset, _ in router.registry
+                if prefix == request.data.get("model")
+            ),
+            None,
+        )
+        try:
+            readable = model is not None and RoleAssignment.is_object_readable(
+                request.user, model, uuid.UUID(str(request.data.get("id")))
+            )
+        except ValueError, NotImplementedError:
+            readable = False
+        if not readable:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        target = model.objects.get(pk=request.data["id"])
+        if request.data.get("linked", True):
+            ProducedObjectLink.record(step, target)
+            if step.status == PresetJourneyStep.Status.NOT_STARTED:
+                step.status = PresetJourneyStep.Status.IN_PROGRESS
+                step.save(update_fields=["status", "updated_at"])
+        else:
+            ProducedObjectLink.produced_from(step).filter(
+                content_type=ContentType.objects.get_for_model(target),
+                object_id=target.pk,
+            ).delete()
+        return Response(
+            PresetJourneyStepReadSerializer(step, context={"request": request}).data
+        )
 
 
 class OrganisationObjectiveViewSet(ExportMixin, BaseModelViewSet):
@@ -25063,7 +25148,7 @@ def _close_on_submit(response, user, evaluation=None) -> list[dict] | None:
     All or nothing: if a target fails to write, nothing is kept and the
     response goes to review."""
     from core.cel_service import evaluate_quick_form
-    from core.quick_form_apply import apply_on_accept
+    from core.quick_form_apply import apply_on_accept, idle
 
     if not response.quick_form.on_accept or always_reviewed(response):
         return None
@@ -25081,7 +25166,9 @@ def _close_on_submit(response, user, evaluation=None) -> list[dict] | None:
                 update_fields=["status", "resolution", "decided_by", "updated_at"]
             )
             applied = apply_on_accept(response, user)
-            if not all(row["applied"] for row in applied):
+            if not all(
+                row["applied"] or idle(row["target"], row["reason"]) for row in applied
+            ):
                 raise _NotAllApplied
     except _NotAllApplied:
         response.refresh_from_db()
@@ -25219,6 +25306,7 @@ def quick_form_response_content(response, user=None):
                 evaluation["computed_outcome"],
                 ready=evaluation["context"]["response"]["scored_complete"],
                 score=evaluation["score"],
+                response=response,
             )
             if response.quick_form.on_accept
             and (response.publication is None or response.publication.show_projection)
@@ -25235,6 +25323,9 @@ def quick_form_response_content(response, user=None):
                     "new": a.new_display if subject_readable else None,
                     "overridden": a.overridden,
                     "note": a.note if subject_readable else None,
+                    "link": target.link(a, user)
+                    if subject_readable and (target := get_target(a.target))
+                    else None,
                     # No `applied_by`: this payload also reaches requesters, and
                     # who decided is the reviewers' business (the log keeps it).
                     "applied_at": a.created_at,
@@ -25297,7 +25388,13 @@ def entitled_quick_form_publications(user):
 
 
 def start_quick_form_response(
-    user, publication=None, subject_id=None, *, quick_form=None, folder=None
+    user,
+    publication=None,
+    subject_id=None,
+    *,
+    quick_form=None,
+    folder=None,
+    references: dict | None = None,
 ):
     """Create `user`'s response for `publication`, or hand back the draft they
     already have. Returns (response, resumed).
@@ -25310,6 +25407,9 @@ def start_quick_form_response(
     like any answer the requester could give, and only a draft about that same
     subject is resumed. Raises ReferenceError_ when the form has no subject
     question or the requester could not have picked that object.
+
+    `references` pre-answers other object questions, {question: id}, with the same
+    check.
 
     Built through the ORM rather than the write serializer: that serializer checks
     `add_quickformresponse` on the target folder, the permission a requester is
@@ -25335,6 +25435,9 @@ def start_quick_form_response(
             user=user,
         )
 
+    for question, object_id in (references or {}).items():
+        validate_ids(question, folder, [str(object_id)], user=user)
+
     with transaction.atomic():
         multiple = publication is not None and publication.allow_multiple_drafts
         if requester is not None and not multiple:
@@ -25352,6 +25455,10 @@ def start_quick_form_response(
             if subject_id is not None:
                 # A draft about another vendor is not the one being asked for.
                 drafts = drafts.filter(subject_object_id=subject_id)
+            for question, object_id in (references or {}).items():
+                drafts = drafts.filter(
+                    answers__question=question, answers__value=[str(object_id)]
+                )
             draft = drafts.order_by("-created_at").first()
             if draft is not None:
                 return draft, True
@@ -25382,6 +25489,11 @@ def start_quick_form_response(
             Answer.objects.filter(response=response, question=subject_question).update(
                 value=[str(subject_id)]
             )
+        for question, object_id in (references or {}).items():
+            Answer.objects.filter(response=response, question=question).update(
+                value=[str(object_id)]
+            )
+        if subject_question is not None or references:
             response.recompute()
     return response, False
 
@@ -26376,8 +26488,8 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            if resolution == QuickFormResponse.Resolution.ACCEPTED and overrides:
-                from core.quick_form_apply import plan
+            if resolution == QuickFormResponse.Resolution.ACCEPTED:
+                from core.quick_form_apply import plan, subject_not_created
 
                 if not isinstance(overrides, dict):
                     return Response(
@@ -26385,6 +26497,12 @@ class QuickFormResponseViewSet(BaseModelViewSet):
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 planned = plan(response, request.user, overrides)
+                reason = subject_not_created(planned)
+                if reason:
+                    return Response(
+                        {"error": "subjectNotCreated", "reason": reason},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
                 for item in planned:
                     proposal = item["proposal"]
                     if (

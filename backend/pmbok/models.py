@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from iam.models import Folder, FolderMixin
 from core.models import (
     AppliedControl,
+    Asset,
     FilteringLabelMixin,
     FindingsAssessment,
     Policy,
@@ -158,6 +159,14 @@ class Accreditation(AutoRefIdMixin, NameDescriptionFolderMixin, FilteringLabelMi
     auto_ref_id_parent = "folder"
 
     ref_id = models.CharField(max_length=100, blank=True)
+    asset = models.ForeignKey(
+        Asset,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="accreditations",
+        help_text="The system this accreditation covers",
+    )
     category = models.ForeignKey(
         Terminology,
         on_delete=models.PROTECT,
@@ -379,6 +388,14 @@ class Project(
         null=True,
         blank=True,
         related_name="sub_projects",
+    )
+    main_asset = models.ForeignKey(
+        Asset,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="main_projects",
+        verbose_name=_("Main asset"),
     )
     tolerances = models.JSONField(default=dict, blank=True)
 

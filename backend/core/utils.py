@@ -1271,11 +1271,16 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
             return False
 
     target_answer = answers_by_urn.get(dep_ref)
+    condition = depends_on.get("condition", "any")
     # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
-    if target_answer is None or (isinstance(target_answer, list) and not target_answer):
+    unanswered = target_answer in (None, "") or (
+        isinstance(target_answer, list) and not target_answer
+    )
+    if condition == "unanswered":
+        return unanswered
+    if unanswered:
         return False
 
-    condition = depends_on.get("condition", "any")
     dep_answers = depends_on.get("answers", [])
 
     if condition == "any":

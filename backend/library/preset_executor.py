@@ -14,6 +14,14 @@ _URL_REF_RE = re.compile(r"\{\{ref:([A-Za-z0-9_]+)\}\}")
 _DEFAULT_PERIMETER_REF = "__default_perimeter__"
 
 
+def _tier_fields(step_def: dict) -> dict:
+    return {
+        "kind": step_def.get("kind") or PresetJourneyStep.Kind.ACTIVITY,
+        "phase": step_def.get("phase") or "",
+        "tiers": step_def.get("tiers") or [],
+    }
+
+
 def _resolve_url_refs(url: str | None, object_refs: dict) -> str | None:
     """Substitute {{ref:<name>}} in a step's target_url (e.g. an audit id in the
     path); a URL with an unresolved ref is not linkable, so None."""
@@ -121,6 +129,7 @@ from pmbok.serializers import (
     ProjectWriteSerializer,
     ResponsibilityMatrixWriteSerializer,
 )
+from core.asset_tiers import replan
 from global_settings.models import GlobalSettings
 from iam.models import Folder, User
 
@@ -169,6 +178,7 @@ class PresetExecutor:
         folder_id: str | None = None,
         create_objects: bool = True,
         apply_feature_flags: bool = True,
+        project: Project | None = None,
     ) -> PresetJourney:
         self._load_dependencies()
         if apply_feature_flags:
@@ -194,7 +204,9 @@ class PresetExecutor:
         journey_name, journey_description = self._localized_name_description()
 
         journey = PresetJourney.objects.create(
-            name=journey_name,
+            name=f"{journey_name} - {project.name}"[:200]
+            if project
+            else self._suffixed(journey_name),
             description=journey_description,
             folder=folder,
             preset=self._preset,
@@ -202,8 +214,11 @@ class PresetExecutor:
             sequence=self._sequence,
             object_refs=object_refs,
             applied_by=self._user,
+            project=project,
         )
         self._create_steps(journey, object_refs)
+        if project and project.main_asset:
+            replan(project.main_asset)
         return journey
 
     def _localized_name_description(self) -> tuple[str, str]:
@@ -212,7 +227,7 @@ class PresetExecutor:
         translations = self._preset.translations or {}
         locale_tr = translations.get(locale, {}) or {}
         return (
-            self._suffixed(locale_tr.get("name", self._preset.name)),
+            locale_tr.get("name", self._preset.name),
             locale_tr.get("description", self._preset.description or ""),
         )
 
@@ -228,6 +243,14 @@ class PresetExecutor:
         """
         self._sequence = journey.sequence
         self._load_dependencies()
+        if journey.project_id:
+            # Built without scaffolded objects or feature flags: upgraded the same way.
+            self._sync_steps(journey, journey.object_refs or {})
+            if journey.project.main_asset:
+                replan(journey.project.main_asset)
+            journey.applied_version = self._preset.version
+            journey.save()
+            return journey
         if apply_feature_flags:
             self._apply_feature_flags()
 
@@ -258,7 +281,7 @@ class PresetExecutor:
         - Existing steps (matched by key): update order, title, description, target_model, target_ref.
           Preserves status, notes, completed_at, completed_by.
         - New keys: create new steps with NOT_STARTED status.
-        - Removed keys: delete orphaned steps.
+        - Removed keys: delete orphaned steps; a project's journey keeps the started ones.
         """
         steps_config = self._preset.steps or []
         existing_steps = {step.key: step for step in journey.steps.all()}
@@ -284,12 +307,20 @@ class PresetExecutor:
                 step.title = step_def.get("title", "")
                 step.description = step_def.get("description", "")
                 step.translations = step_def.get("translations")
+                # A link set by hand fills a ref the preset leaves unresolved.
+                if (
+                    step_target_ref
+                    or not target_ref_key
+                    or step.target_model != step_def.get("target_model")
+                ):
+                    step.target_ref = step_target_ref
                 step.target_model = step_def.get("target_model")
-                step.target_ref = step_target_ref
                 step.target_url = _resolve_url_refs(
                     step_def.get("target_url"), object_refs
                 )
                 step.target_params = resolved_params
+                for field, value in _tier_fields(step_def).items():
+                    setattr(step, field, value)
                 to_update.append(step)
             else:
                 PresetJourneyStep.objects.create(
@@ -305,6 +336,7 @@ class PresetExecutor:
                         step_def.get("target_url"), object_refs
                     ),
                     target_params=resolved_params,
+                    **_tier_fields(step_def),
                     status=PresetJourneyStep.Status.NOT_STARTED,
                 )
 
@@ -320,13 +352,24 @@ class PresetExecutor:
                     "target_ref",
                     "target_url",
                     "target_params",
+                    "kind",
+                    "phase",
+                    "tiers",
                 ],
             )
 
         # Delete orphaned steps
         orphaned_keys = set(existing_steps.keys()) - new_keys
         if orphaned_keys:
-            journey.steps.filter(key__in=orphaned_keys).delete()
+            orphaned = journey.steps.filter(key__in=orphaned_keys)
+            if journey.project_id:
+                orphaned = orphaned.filter(
+                    status__in=[
+                        PresetJourneyStep.Status.NOT_STARTED,
+                        PresetJourneyStep.Status.NOT_APPLICABLE,
+                    ]
+                )
+            orphaned.delete()
 
     def _load_dependencies(self):
         dependencies = self._preset.dependencies or []
@@ -1001,5 +1044,6 @@ class PresetExecutor:
                 target_params=_resolve_param_refs(
                     step_def.get("target_params"), object_refs
                 ),
+                **_tier_fields(step_def),
                 status=PresetJourneyStep.Status.NOT_STARTED,
             )

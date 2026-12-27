@@ -1,6 +1,7 @@
 import { describe, it, test, expect } from 'vitest';
 
 import {
+	isQuestionVisible,
 	normalizeSearchString,
 	getSearchTarget,
 	roundScore,
@@ -23,6 +24,17 @@ describe('getFieldVisibility documentation score', () => {
 			field_visibility: { documentation_score: { auditor: 'edit', respondent: 'read' } }
 		};
 		expect(getFieldVisibility(shown, 'respondent').showDocumentationScore).toBe(true);
+	});
+});
+
+describe('isQuestionVisible on an unanswered question', () => {
+	const question = { depends_on: { question: 'asset', condition: 'unanswered' } };
+
+	it.each([undefined, null, '', []])('shows it for %j', (asset) => {
+		expect(isQuestionVisible(question, { asset })).toBe(true);
+	});
+	it('hides it once answered', () => {
+		expect(isQuestionVisible(question, { asset: ['some-id'] })).toBe(false);
 	});
 });
 

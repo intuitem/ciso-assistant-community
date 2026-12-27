@@ -2,7 +2,8 @@ from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from rest_framework import serializers
 
-from core.models import Terminology
+from core.asset_tiers import replan
+from core.models import PresetJourneyStep, Terminology
 from core.serializers import BaseModelSerializer
 from core.serializer_fields import FieldsRelatedField, PathField
 from custom_fields.serializers import CustomFieldsSerializerMixin
@@ -116,6 +117,7 @@ class GenericCollectionWriteSerializer(
 class AccreditationReadSerializer(BaseModelSerializer):
     path = PathField(read_only=True)
     folder = FieldsRelatedField()
+    asset = FieldsRelatedField()
     author = FieldsRelatedField()
     authority = FieldsRelatedField()
     linked_collection = FieldsRelatedField()
@@ -197,6 +199,21 @@ class ProjectReadSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     status = FieldsRelatedField(["id", "name", "hexcolor"])
     health = FieldsRelatedField(["id", "name", "hexcolor"])
+    main_asset = FieldsRelatedField(
+        ["id", {"security_tier": ["id", "name", "hexcolor"]}]
+    )
+    security_path = serializers.SerializerMethodField()
+
+    def get_security_path(self, obj) -> dict | None:
+        """Progress of the project's current journey."""
+        journeys = obj.journeys.all()
+        if not journeys:
+            return None
+        Status = PresetJourneyStep.Status
+        statuses = [s.status for s in journeys[0].steps.all()]
+        total = len(statuses) - statuses.count(Status.NOT_APPLICABLE)
+        done = statuses.count(Status.DONE) + statuses.count(Status.SKIPPED)
+        return {"id": str(journeys[0].id), "done": done, "total": total}
 
     class Meta:
         model = Project
@@ -242,7 +259,11 @@ class ProjectWriteSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
 
     def update(self, instance, validated_data):
         validated_data.pop("create_collection", None)
-        return super().update(instance, validated_data)
+        asset_id = instance.main_asset_id
+        project = super().update(instance, validated_data)
+        if project.main_asset and project.main_asset_id != asset_id:
+            replan(project.main_asset)
+        return project
 
     def validate(self, data):
         instance = getattr(self, "instance", None)

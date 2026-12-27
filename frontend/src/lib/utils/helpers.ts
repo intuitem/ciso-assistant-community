@@ -310,11 +310,16 @@ export function isQuestionVisible(
 	}
 
 	const targetAnswer = answers[targetUrn];
-	if (targetAnswer === undefined || targetAnswer === null) return false;
-
 	// Mirror backend default: missing `condition` (e.g. hand-authored YAML)
 	// is treated as "any".
 	const condition = dependency.condition ?? 'any';
+	const unanswered =
+		targetAnswer === undefined ||
+		targetAnswer === null ||
+		targetAnswer === '' ||
+		(Array.isArray(targetAnswer) && targetAnswer.length === 0);
+	if (condition === 'unanswered') return unanswered;
+	if (unanswered) return false;
 
 	if (condition === 'any') {
 		if (Array.isArray(targetAnswer)) {

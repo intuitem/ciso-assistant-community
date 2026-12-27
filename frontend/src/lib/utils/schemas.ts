@@ -503,6 +503,7 @@ export const AssetSchema = z.object({
 	vulnerabilities: z.string().uuid().optional().array().optional(),
 	incidents: z.string().uuid().optional().array().optional(),
 	organisation_objectives: z.string().uuid().optional().array().optional(),
+	is_internet_facing: z.boolean().default(false),
 	is_business_function: z.boolean().default(false),
 	dora_licenced_activity: z.string().optional().nullable(),
 	dora_criticality_assessment: z.string().default('eba_BT:x21'),
@@ -2062,6 +2063,7 @@ export const AccreditationSchema = z.object({
 	expiry_date: z.union([z.literal('').transform(() => null), z.iso.date()]).nullish(),
 	linked_collection: z.string().uuid().optional().nullable(),
 	checklist: z.string().uuid().optional().nullable(),
+	asset: z.string().uuid().optional().nullable(),
 	decision_evidence: z.array(z.string().uuid().optional()).optional(),
 	observation: z.string().optional().nullable(),
 	filtering_labels: z.array(z.string().uuid().optional()).optional()
@@ -2100,6 +2102,7 @@ export const ProjectSchema = z.object({
 	linked_collection: z.string().uuid().optional().nullable(),
 	create_collection: z.boolean().optional().default(true),
 	parent_project: z.string().uuid().optional().nullable(),
+	main_asset: z.string().uuid().optional().nullable(),
 	tolerances: z.record(z.string(), z.unknown()).optional(),
 	observation: z.string().optional().nullable(),
 	filtering_labels: z.array(z.string().uuid().optional()).optional(),

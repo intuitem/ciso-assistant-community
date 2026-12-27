@@ -137,8 +137,11 @@
 		risk_scenario: { label: () => m.riskScenario(), icon: 'fa-biohazard' }
 	};
 
+	const applicableSteps = (journey: any): any[] =>
+		(journey.steps || []).filter((s: any) => s.status !== 'not_applicable');
+
 	function getProgressPercent(journey: any): number {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		if (steps.length === 0) return 0;
 
 		const completed = steps.filter(
@@ -149,7 +152,7 @@
 	}
 
 	function getStepCounts(journey: any): { completed: number; total: number } {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		const completed = steps.filter(
 			(s: any) => s.status === 'done' || s.status === 'skipped'
 		).length;

@@ -1,0 +1,355 @@
+"""Security in projects with the shipped starter: the questionnaire settles the
+asset's tier, and the project of that asset gets its journey."""
+
+from pathlib import Path
+
+import pytest
+from knox.models import AuthToken
+from rest_framework.test import APIClient
+
+from core.apps import startup
+from core.models import (
+    Asset,
+    AssetTierChange,
+    PresetJourney,
+    PresetJourneyStep,
+    Question,
+    QuickForm,
+    QuickFormPublication,
+    QuickFormResponse,
+    StoredLibrary,
+    Terminology,
+    User,
+)
+from core.quick_form_apply import on_accept_health
+from core.utils import apply_answers_dict
+from iam.models import Folder, UserGroup
+from pmbok.models import Project
+
+LIBRARIES = Path(__file__).resolve().parents[2] / "library" / "libraries"
+PAGE = "urn:intuitem:risk:qf_page:app-qualification"
+APP = f"{PAGE}:application:question"
+QUESTIONS = f"{PAGE}:questions:question"
+KEYS = [
+    "personal_data",
+    "internet",
+    "critical",
+    "third_parties",
+    "regulated",
+    "sensitive_data",
+    "identities",
+]
+STANDARD = ["internet"]
+IMPORTANT = ["internet", "personal_data"]
+CRITICAL = ["internet", "personal_data", "critical", "regulated"]
+Status = PresetJourneyStep.Status
+
+
+def _store(filename):
+    stored, error = StoredLibrary.store_library_content(
+        (LIBRARIES / filename).read_bytes()
+    )
+    if stored is None:
+        urn = f"urn:intuitem:risk:{filename}"
+        stored = StoredLibrary.objects.get(
+            urn=urn.replace("quick-form-", "library:")
+            .replace("preset-", "preset:")
+            .removesuffix(".yaml")
+        )
+    return stored
+
+
+@pytest.fixture
+def ctx(db):
+    startup(sender=None)
+    _store("preset-security-in-projects.yaml")
+    _store("quick-form-app-qualification.yaml").load()
+    domain = Folder.objects.create(
+        name="apps",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+    )
+    user = User.objects.create_user(email="analyst@test.local", is_published=True)
+    UserGroup.objects.get(name="BI-UG-ADM").user_set.add(user)
+    client = APIClient()
+    client.credentials(
+        HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=user)[1]}"
+    )
+    form = QuickForm.objects.get(urn="urn:intuitem:risk:quick_form:app-qualification")
+    return {"domain": domain, "user": user, "client": client, "form": form}
+
+
+def _fill(response, yes, **application):
+    questions = {
+        q.urn: q for q in Question.objects.filter(page__quick_form=response.quick_form)
+    }
+    answers = {
+        f"{QUESTIONS}:{key}": f"{QUESTIONS}:{key}:choice:{'yes' if key in yes else 'no'}"
+        for key in KEYS
+    }
+    answers |= {f"{APP}:{key}": value for key, value in application.items()}
+    apply_answers_dict("response", response, questions, answers)
+    response.refresh_from_db()
+    response.recompute()
+
+
+def _submitted(ctx, yes, **application):
+    publication, _ = QuickFormPublication.objects.get_or_create(
+        name="Qualify", quick_form=ctx["form"], folder=ctx["domain"]
+    )
+    response = QuickFormResponse.objects.create(
+        name="r",
+        quick_form=ctx["form"],
+        folder=ctx["domain"],
+        publication=publication,
+    )
+    response.seed_answers()
+    _fill(response, yes, **application)
+    owner, _ = User.objects.get_or_create(email="owner@test.local")
+    response.respondents.add(owner.actor)
+    QuickFormResponse.objects.filter(pk=response.pk).update(
+        status=QuickFormResponse.Status.SUBMITTED, submitted_by=owner
+    )
+    response.refresh_from_db()
+    return response
+
+
+def _accept(ctx, response):
+    return ctx["client"].post(
+        f"/api/quick-form-responses/{response.id}/set-status/",
+        {"status": "closed", "resolution": "accepted"},
+        format="json",
+    )
+
+
+def _statuses(journey):
+    return dict(journey.steps.values_list("key", "status"))
+
+
+def _override(ctx, asset, tier, note="Decided with the CISO"):
+    term = Terminology.objects.get(
+        field_path=Terminology.FieldPath.ASSET_SECURITY_TIER, name=tier
+    )
+    return ctx["client"].post(
+        "/api/asset-tier-changes/",
+        {"asset": str(asset.id), "tier": str(term.id), "note": note},
+        format="json",
+    )
+
+
+def test_starter_is_healthy(ctx):
+    assert [row["problems"] for row in on_accept_health(ctx["form"])] == [[], [], []]
+
+
+@pytest.mark.parametrize(
+    "yes,tier",
+    [
+        ([], "standard"),
+        (STANDARD, "standard"),
+        (["sensitive_data"], "important"),
+        (IMPORTANT, "important"),
+        (CRITICAL, "critical"),
+        (KEYS, "critical"),
+    ],
+)
+def test_answers_give_the_tier(ctx, yes, tier):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    response = _submitted(ctx, yes, asset=[str(asset.id)])
+    result = _accept(ctx, response)
+    assert result.status_code == 200, result.content
+    asset.refresh_from_db()
+    assert asset.security_tier.name == tier
+    assert asset.is_internet_facing is ("internet" in yes)
+    change = asset.tier_changes.get()
+    assert (change.source, change.response) == ("assessment", response)
+    assert not PresetJourney.objects.filter(project__isnull=False).exists()
+
+
+def test_new_application_and_project_are_created_on_accept(ctx):
+    response = _submitted(ctx, IMPORTANT, asset_name="Shop", project_name="Shop v2")
+    assert not Asset.objects.filter(name="Shop").exists()
+    result = _accept(ctx, response)
+    assert result.status_code == 200, result.content
+    asset = Asset.objects.get(name="Shop")
+    project = Project.objects.get(name="Shop v2")
+    assert project.main_asset == asset
+    assert project.owner == response.submitted_by.actor == asset.owner.get()
+    content = ctx["client"].get(f"/api/quick-form-responses/{response.id}/content/")
+    links = {a["target"]: a["link"] for a in content.json()["applications"]}
+    assert links == {
+        "asset.security_tier": None,
+        "asset.internet_facing": None,
+        "asset.project": f"/projects/{project.id}",
+    }
+    statuses = _statuses(project.journeys.get())
+    assert statuses["qualification"] == Status.DONE
+    assert statuses["design_review"] == Status.NOT_STARTED
+    assert statuses["self_check"] == statuses["pentest"] == Status.NOT_APPLICABLE
+
+
+def test_a_taken_name_blocks_the_accept(ctx):
+    Asset.objects.create(name="Shop", folder=ctx["domain"])
+    response = _submitted(ctx, STANDARD, asset_name="shop")
+    result = _accept(ctx, response)
+    assert result.status_code == 400, result.content
+    response.refresh_from_db()
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+    assert Asset.objects.filter(name__iexact="shop").count() == 1
+
+
+def test_project_lead_qualifies_from_the_project(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(
+        name="Shop v2", folder=ctx["domain"], main_asset=asset
+    )
+    url = f"/api/pmbok/projects/{project.id}"
+    client = ctx["client"]
+    forms = client.get(f"{url}/security-forms/").json()
+    assert [f["id"] for f in forms] == [str(ctx["form"].id)]
+    body = {"quick_form": forms[0]["id"]}
+
+    early = client.put(
+        f"{url}/qualify/", {**body, "start_journey": True}, format="json"
+    )
+    assert (early.status_code, early.json()["error"]) == (400, "assetTierRequired")
+
+    started = client.put(f"{url}/qualify/", body, format="json")
+    assert started.status_code == 200, started.content
+    response = QuickFormResponse.objects.get(
+        pk=started.json()["redirect"].split("/")[-1]
+    )
+    _fill(response, CRITICAL)
+    submitted = client.post(
+        f"/api/quick-form-responses/{response.id}/set-status/",
+        {"status": "submitted"},
+        format="json",
+    )
+    assert submitted.status_code == 200, submitted.content
+    asset.refresh_from_db()
+    assert asset.security_tier.name == "critical"
+    journey = project.journeys.get()
+    assert _statuses(journey)["pentest"] == Status.NOT_STARTED
+
+    row = client.get(
+        f"/api/pmbok/projects/?main_asset__security_tier={asset.security_tier_id}"
+    )
+    (found,) = row.json()["results"]
+    assert found["main_asset"]["security_tier"]["name"] == "critical"
+    assert found["security_path"] == {"id": str(journey.id), "done": 1, "total": 7}
+
+
+def test_a_disabled_form_is_not_offered(ctx):
+    project = Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    ctx["form"].enabled = False
+    ctx["form"].save()
+    url = f"/api/pmbok/projects/{project.id}"
+    assert ctx["client"].get(f"{url}/security-forms/").json() == []
+    body = {"quick_form": str(ctx["form"].id)}
+    assert ctx["client"].put(f"{url}/qualify/", body, "json").status_code == 404
+
+
+def test_qualify_loads_the_shipped_form(ctx):
+    project = Project.objects.create(name="Shop v2", folder=ctx["domain"])
+    urn = "urn:intuitem:risk:library:app-qualification"
+    ctx["form"].library.delete()
+    url = f"/api/pmbok/projects/{project.id}"
+    reader = User.objects.create_user(email="reader@test.local", is_published=True)
+    UserGroup.objects.get(name="BI-UG-GAD").user_set.add(reader)
+    limited = APIClient()
+    limited.credentials(
+        HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=reader)[1]}"
+    )
+    assert limited.get(f"{url}/security-forms/").json() == []
+    body = {"quick_form": urn}
+    assert limited.put(f"{url}/qualify/", body, "json").status_code in (403, 404)
+    assert not QuickForm.objects.filter(library__urn=urn).exists()
+
+    (form,) = ctx["client"].get(f"{url}/security-forms/").json()
+    assert form["id"] == urn
+    started = ctx["client"].put(f"{url}/qualify/", body, "json")
+    assert started.status_code == 200, started.content
+    assert QuickForm.objects.filter(library__urn=urn).exists()
+
+
+def test_a_settled_tier_starts_the_journey_without_asking_again(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(
+        name="Shop v2", folder=ctx["domain"], main_asset=asset
+    )
+    assert _override(ctx, asset, "standard").status_code == 201
+    for _ in range(2):
+        started = ctx["client"].put(
+            f"/api/pmbok/projects/{project.id}/qualify/",
+            {"quick_form": str(ctx["form"].id), "start_journey": True},
+            format="json",
+        )
+        assert started.status_code == 200, started.content
+    assert _statuses(project.journeys.get())["self_check"] == Status.NOT_STARTED
+    steps = ctx["client"].get(
+        f"/api/journeys/{project.journeys.get().id}/dashboard/",
+        HTTP_ACCEPT_LANGUAGE="fr",
+    )
+    assert steps.json()["steps"][0]["phase"] == "Démarrage"
+
+
+def test_override_needs_a_reason_and_only_goes_through_its_endpoint(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    assert _override(ctx, asset, "critical", note="").status_code == 400
+    assert _override(ctx, asset, "critical").status_code == 201
+    asset.refresh_from_db()
+    change = asset.tier_changes.get()
+    assert (change.source, change.changed_by, change.note) == (
+        AssetTierChange.Source.MANUAL,
+        ctx["user"],
+        "Decided with the CISO",
+    )
+    patched = ctx["client"].patch(
+        f"/api/assets/{asset.id}/", {"security_tier": None}, format="json"
+    )
+    assert patched.status_code == 200
+    asset.refresh_from_db()
+    assert asset.security_tier.name == "critical"
+
+
+def test_a_tier_change_replans_only_what_nobody_started(ctx):
+    response = _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2")
+    _accept(ctx, response)
+    asset = Asset.objects.get(name="Shop")
+    journey = PresetJourney.objects.get(project__name="Shop v2")
+    journey.steps.filter(key="pentest").update(status=Status.IN_PROGRESS)
+    journey.steps.filter(key="design_review").update(status=Status.DONE)
+
+    _override(ctx, asset, "standard")
+    statuses = _statuses(journey)
+    assert statuses["pentest"] == Status.IN_PROGRESS
+    assert statuses["design_review"] == Status.DONE
+    assert statuses["code_scans"] == Status.NOT_APPLICABLE
+    assert statuses["self_check"] == Status.NOT_STARTED
+
+    _override(ctx, asset, "critical")
+    assert _statuses(journey)["code_scans"] == Status.NOT_STARTED
+
+
+def test_step_deliverables(ctx):
+    _accept(ctx, _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2"))
+    step = PresetJourneyStep.objects.get(key="design_review")
+    asset = Asset.objects.create(name="Diagram", folder=ctx["domain"])
+    url = f"/api/journey-steps/{step.id}/deliverables/"
+    body = {"model": "assets", "id": str(asset.id)}
+    for _ in range(2):
+        linked = ctx["client"].put(url, body, format="json")
+        assert linked.status_code == 200, linked.content
+    (deliverable,) = linked.json()["deliverables"]
+    assert linked.json()["status"] == Status.IN_PROGRESS
+    assert deliverable["id"] == str(asset.id)
+    steps = (
+        ctx["client"].get(f"/api/journeys/{step.journey_id}/dashboard/").json()["steps"]
+    )
+    assert [s["deliverables"] for s in steps if s["id"] == str(step.id)] == [
+        [deliverable]
+    ]
+    unknown = ctx["client"].put(url, {"model": "nope", "id": "x"}, format="json")
+    assert unknown.status_code == 404
+    removed = ctx["client"].put(url, {**body, "linked": False}, format="json")
+    assert removed.json()["deliverables"] == []
+    assert Asset.objects.filter(pk=asset.pk).exists()

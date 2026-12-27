@@ -1,0 +1,261 @@
+urn: urn:intuitem:risk:library:app-qualification
+locale: en
+ref_id: app-qualification
+name: Application security qualification
+description: 'Seven yes/no questions that give an application its security tier: Critical, Important or Standard.
+  An accepted response writes the tier on the application''s asset and starts the security journey of its project.'
+copyright: © intuitem
+version: 1
+publication_date: '2026-12-23'
+provider: intuitem
+packager: intuitem
+translations:
+  fr:
+    name: Qualification de sécurité d'une application
+    description: 'Sept questions oui/non qui donnent à une application son niveau de sécurité : Critique, Important
+      ou Standard. Une réponse acceptée inscrit le niveau sur l''actif de l''application et démarre le parcours
+      de sécurité de son projet.'
+objects:
+  quick_forms:
+  - urn: urn:intuitem:risk:quick_form:app-qualification
+    ref_id: app-qualification
+    name: Application security qualification
+    description: Tell us which application this is about, then answer seven yes/no questions. The answers decide
+      which security steps its project goes through.
+    annotation: 'Points add up to 16 at most: Standard from 0, Important from 5, Critical from 10. Sensitive data
+      makes the application at least Important.'
+    translations:
+      fr:
+        name: Qualification de sécurité d'une application
+        description: Indiquez l'application concernée, puis répondez à sept questions oui/non. Les réponses déterminent
+          les étapes de sécurité que suivra son projet.
+        annotation: 'Le total va jusqu''à 16 points : Standard dès 0, Important dès 5, Critique dès 10. Des données
+          sensibles rendent l''application au moins Importante.'
+    ref_id_prefix: AQ
+    subject_question_urn: urn:intuitem:risk:qf_page:app-qualification:application:question:asset
+    on_accept:
+    - target: asset.security_tier
+      config:
+        name_question: urn:intuitem:risk:qf_page:app-qualification:application:question:asset_name
+        project_question: urn:intuitem:risk:qf_page:app-qualification:application:question:project
+        bands:
+          thresholds:
+          - tier: critical
+            min: 10
+          - tier: important
+            min: 5
+          - tier: standard
+        mapping:
+        - outcome: sensitive_data
+          tier: important
+    - target: asset.internet_facing
+      config:
+        choice: urn:intuitem:risk:qf_page:app-qualification:questions:question:internet:choice:yes
+    - target: asset.project
+      config:
+        preset: urn:intuitem:risk:preset:security-in-projects
+        project_question: urn:intuitem:risk:qf_page:app-qualification:application:question:project
+        project_name_question: urn:intuitem:risk:qf_page:app-qualification:application:question:project_name
+    scores_definition:
+      min: 0
+      max: 16
+      aggregation: sum
+    outcomes_definition:
+    - ref_id: sensitive_data
+      label: Sensitive data
+      color: '#ca8a04'
+      expression: '"questions:question:sensitive_data:choice:yes" in answers["questions:question:sensitive_data"].selected_choices'
+      translations:
+        fr:
+          label: Données sensibles
+    pages:
+    - urn: urn:intuitem:risk:qf_page:app-qualification:application
+      ref_id: application
+      name: Application
+      translations:
+        fr:
+          name: Application
+      questions:
+        urn:intuitem:risk:qf_page:app-qualification:application:question:asset:
+          type: object_reference
+          text: Application
+          annotation: Leave empty if it is not in the list.
+          required: false
+          config:
+            model: asset
+          translations:
+            fr:
+              text: Application
+              annotation: Laissez vide si elle n'est pas dans la liste.
+        urn:intuitem:risk:qf_page:app-qualification:application:question:asset_name:
+          type: text
+          text: Name of the new application
+          depends_on:
+            question: urn:intuitem:risk:qf_page:app-qualification:application:question:asset
+            condition: unanswered
+          translations:
+            fr:
+              text: Nom de la nouvelle application
+        urn:intuitem:risk:qf_page:app-qualification:application:question:project:
+          type: object_reference
+          text: Project
+          annotation: The project that builds or changes the application, if there is one.
+          required: false
+          config:
+            model: project
+          translations:
+            fr:
+              text: Projet
+              annotation: Le projet qui construit ou modifie l'application, s'il existe.
+        urn:intuitem:risk:qf_page:app-qualification:application:question:project_name:
+          type: text
+          text: Name of a new project
+          annotation: Leave empty to qualify the application without a project.
+          required: false
+          depends_on:
+            question: urn:intuitem:risk:qf_page:app-qualification:application:question:project
+            condition: unanswered
+          translations:
+            fr:
+              text: Nom d'un nouveau projet
+              annotation: Laissez vide pour qualifier l'application sans projet.
+    - urn: urn:intuitem:risk:qf_page:app-qualification:questions
+      ref_id: questions
+      name: Security questions
+      translations:
+        fr:
+          name: Questions de sécurité
+      questions:
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:personal_data:
+          type: unique_choice
+          text: Does it handle personal data?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:personal_data:choice:yes
+            value: 'Yes'
+            add_score: 2
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:personal_data:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Traite-t-elle des données personnelles ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:internet:
+          type: unique_choice
+          text: Is it exposed to the internet?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:internet:choice:yes
+            value: 'Yes'
+            add_score: 3
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:internet:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Est-elle exposée sur Internet ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:critical:
+          type: unique_choice
+          text: Is it business critical if it goes down?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:critical:choice:yes
+            value: 'Yes'
+            add_score: 3
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:critical:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Son arrêt serait-il critique pour l'activité ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:third_parties:
+          type: unique_choice
+          text: Are third parties involved?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:third_parties:choice:yes
+            value: 'Yes'
+            add_score: 1
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:third_parties:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Des tiers sont-ils impliqués ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:regulated:
+          type: unique_choice
+          text: Is it in regulatory scope (e.g. GDPR, NIS2)?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:regulated:choice:yes
+            value: 'Yes'
+            add_score: 2
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:regulated:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Relève-t-elle d'une réglementation (RGPD, NIS2, etc.) ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:sensitive_data:
+          type: unique_choice
+          text: Does it handle sensitive data (health, financial, secrets, special-category)?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:sensitive_data:choice:yes
+            value: 'Yes'
+            add_score: 3
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:sensitive_data:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Traite-t-elle des données sensibles (santé, finance, secrets, catégories particulières) ?
+        urn:intuitem:risk:qf_page:app-qualification:questions:question:identities:
+          type: unique_choice
+          text: Does it manage identities or admin access to other systems?
+          choices:
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:identities:choice:yes
+            value: 'Yes'
+            add_score: 2
+            translations:
+              fr:
+                value: Oui
+          - urn: urn:intuitem:risk:qf_page:app-qualification:questions:question:identities:choice:no
+            value: 'No'
+            add_score: 0
+            translations:
+              fr:
+                value: Non
+          translations:
+            fr:
+              text: Gère-t-elle des identités ou des accès d'administration à d'autres systèmes ?

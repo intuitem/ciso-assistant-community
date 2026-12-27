@@ -1,0 +1,305 @@
+"""What an accepted qualification writes on its asset.
+
+`asset.security_tier` takes the bands and mapping of `entity.tier`, plus
+`name_question`: the text question naming an asset to create when none is picked.
+`asset.internet_facing` is true when `choice`, a choice's urn, was selected.
+`asset.project` makes the asset the main asset of a project and starts its journey:
+
+    preset: <preset library urn>
+    project_question: <urn>        # an existing project
+    project_name_question: <urn>   # or the name of one to create
+"""
+
+import uuid
+
+from django.db.models import F
+from django.utils import timezone
+
+from core.asset_tiers import set_asset_tier
+from core.models import (
+    Actor,
+    Answer,
+    Asset,
+    PresetJourneyStep,
+    StoredLibrary,
+    Terminology,
+)
+from core.quick_form_apply import _allowed_in
+from core.quick_form_targets import Proposal, Target, register
+from core.serializers import AssetWriteSerializer
+from iam.models import RoleAssignment
+from library.preset_executor import PresetExecutor
+from pmbok.models import Project
+from pmbok.serializers import ProjectWriteSerializer
+from tprm.tier_target import EntityTierTarget
+
+
+def _answer(response, urn):
+    if response is None or not urn:
+        return None
+    return (
+        Answer.objects.filter(response=response, question__urn=str(urn).lower())
+        .values_list("value", flat=True)
+        .first()
+    )
+
+
+def _text(response, urn) -> str:
+    value = _answer(response, urn)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _picked_project(response, config) -> Project | None:
+    ids = _answer(response, config.get("project_question"))
+    return Project.objects.filter(pk__in=ids).first() if ids else None
+
+
+def _requester(response) -> Actor | None:
+    return response.respondents.filter(user__isnull=False).first()
+
+
+def _yes_no(value: bool) -> str:
+    return "yes" if value else "no"
+
+
+def stored_preset(urn) -> StoredLibrary | None:
+    stored = StoredLibrary.objects.filter(urn=urn).order_by("-version").first()
+    return stored if stored and stored.content.get("preset") else None
+
+
+def start_journey(project, stored, user):
+    """Only once the main asset has a tier: the qualification step is over."""
+    journey = PresetExecutor(stored, user).apply(
+        folder_id=str(project.folder_id),
+        create_objects=False,
+        apply_feature_flags=False,
+        project=project,
+    )
+    journey.steps.filter(key="qualification").update(
+        status=PresetJourneyStep.Status.DONE,
+        completed_at=timezone.now(),
+        completed_by=user,
+    )
+    return journey
+
+
+@register
+class AssetSecurityTierTarget(EntityTierTarget):
+    key = "asset.security_tier"
+    subject_model = "core.Asset"
+    permission = "change_asset"
+    create_permission = "add_asset"
+    label = "securityTier"
+
+    def tiers(self):
+        return Terminology.objects.filter(
+            field_path=Terminology.FieldPath.ASSET_SECURITY_TIER
+        ).annotate(key=F("name"), rank=-F("order"))
+
+    def current(self, subject):
+        tier = subject.security_tier
+        return (str(tier.id), tier.name) if tier else (None, "")
+
+    def origin(self, subject, response):
+        change = subject.tier_changes.order_by("-created_at").first()
+        if (
+            change is None
+            or change.response is None
+            or change.response.quick_form_id == response.quick_form_id
+        ):
+            return None
+        return {
+            "form": change.response.quick_form.get_name_translated,
+            "set_at": change.created_at.isoformat(),
+        }
+
+    def set_tier(self, subject, tier, **kwargs):
+        set_asset_tier(subject, tier, **kwargs)
+
+    def new_subject(self, response, config) -> Proposal:
+        if not config.get("name_question"):
+            return Proposal.refuse("noSubject")
+        name = _text(response, config["name_question"])
+        if not name:
+            return Proposal.refuse("assetNameMissing")
+        if Asset.objects.filter(folder=response.folder, name__iexact=name).exists():
+            return Proposal.refuse("assetNameTaken")
+        project = _picked_project(response, config)
+        owner = (project and project.owner) or _requester(response)
+        return Proposal(
+            ok=True,
+            value={"name": name, "owner": [str(owner.id)] if owner else []},
+            display=name,
+        )
+
+    def create_subject(self, fields, response, user):
+        serializer = AssetWriteSerializer(
+            data={
+                "folder": str(response.folder_id),
+                "type": Asset.Type.PRIMARY,
+                **fields,
+            }
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
+
+@register
+class AssetInternetFacingTarget(Target):
+    key = "asset.internet_facing"
+    subject_model = "core.Asset"
+    permission = "change_asset"
+    label = "isInternetFacing"
+
+    def validate_config(self, config, quick_form) -> list[str]:
+        return [] if isinstance(config.get("choice"), str) else ["choiceRequired"]
+
+    def current(self, subject):
+        return subject.is_internet_facing, _yes_no(subject.is_internet_facing)
+
+    def resolve(self, response, config, override=None) -> Proposal:
+        # A projection passes the results only, with the response when there is one.
+        response = getattr(response, "response", response)
+        chosen = response and (
+            Answer.objects.filter(
+                response=response, question__choices__urn=config["choice"]
+            )
+            .values_list("selected_choices__urn", flat=True)
+            .first()
+        )
+        if not chosen:
+            return Proposal.refuse("notAnswered")
+        value = chosen == config["choice"]
+        return Proposal(ok=True, value=value, display=_yes_no(value))
+
+    def apply(self, subject, proposal, *, response, user) -> None:
+        subject.is_internet_facing = proposal.value
+        subject.save(update_fields=["is_internet_facing", "updated_at"])
+
+
+@register
+class AssetProjectTarget(Target):
+    key = "asset.project"
+    subject_model = "core.Asset"
+    permission = "view_asset"
+    label = "project"
+    idle_reasons = frozenset({"noProject"})
+
+    def validate_config(self, config, quick_form) -> list[str]:
+        return [] if isinstance(config.get("preset"), str) else ["presetRequired"]
+
+    def health(self, config, quick_form, cache=None) -> list[str]:
+        problems = self.validate_config(config, quick_form)
+        if not problems and stored_preset(config["preset"]) is None:
+            problems = ["presetNotFound"]
+        return problems
+
+    def _projects(self, response, config) -> list[Project]:
+        """The project picked in the form, else those already waiting on this
+        asset's tier to get their journey."""
+        picked = _picked_project(response, config)
+        if picked:
+            return [picked]
+        if _text(response, config.get("project_name_question")):
+            return []
+        if (
+            response.subject_content_type_id is None
+            or response.subject_content_type.model_class() is not Asset
+        ):
+            return []
+        return list(
+            Project.objects.filter(
+                main_asset=response.subject_object_id, journeys__isnull=True
+            )
+        )
+
+    def refusal(self, user, response, config) -> str:
+        projects = self._projects(response, config)
+        checks = [("change_project", p.folder) for p in projects]
+        folders = [p.folder for p in projects if not p.journeys.exists()]
+        if not projects and _text(response, config.get("project_name_question")):
+            checks.append(("add_project", response.folder))
+            folders = [response.folder]
+        checks += [("add_presetjourney", folder) for folder in folders]
+        if all(_allowed_in(user, codename, folder) for codename, folder in checks):
+            return ""
+        return "projectPermissionRequired"
+
+    def resolve(self, response, config, override=None) -> Proposal:
+        # A projection passes the results only, with the response when there is one.
+        response = getattr(response, "response", response)
+        if response is None:
+            return Proposal.refuse("noProject")
+        projects = self._projects(response, config)
+        name = _text(response, config.get("project_name_question"))
+        if not projects and not name:
+            return Proposal.refuse("noProject")
+        if stored_preset(config.get("preset")) is None:
+            return Proposal.refuse("presetNotFound")
+        if not projects:
+            if Project.objects.filter(
+                folder=response.folder, name__iexact=name
+            ).exists():
+                return Proposal.refuse("projectNameTaken")
+            return Proposal(
+                ok=True, value={"name": name, "preset": config["preset"]}, display=name
+            )
+        if any(
+            p.main_asset_id and p.main_asset_id != response.subject_object_id
+            for p in projects
+        ):
+            return Proposal.refuse("projectHasOtherAsset")
+        return Proposal(
+            ok=True,
+            value={
+                "projects": [str(p.id) for p in projects],
+                "preset": config["preset"],
+            },
+            display=", ".join(p.name for p in projects),
+        )
+
+    def current(self, subject):
+        projects = list(subject.main_projects.order_by("name"))
+        return (
+            [str(p.id) for p in projects] or None,
+            ", ".join(p.name for p in projects),
+        )
+
+    def apply(self, subject, proposal, *, response, user) -> None:
+        # The tier target wrote through another instance.
+        subject.refresh_from_db()
+        ids = proposal.value.get("projects")
+        projects = (
+            list(Project.objects.filter(pk__in=ids))
+            if ids
+            else [self._create_project(proposal.value["name"], subject, response)]
+        )
+        proposal.value["projects"] = [str(p.id) for p in projects]
+        for project in projects:
+            if project.main_asset_id != subject.pk:
+                project.main_asset = subject
+                project.save(update_fields=["main_asset", "updated_at"])
+            if subject.security_tier_id and not project.journeys.exists():
+                start_journey(project, stored_preset(proposal.value["preset"]), user)
+
+    def link(self, application, user) -> str | None:
+        ids = (application.new_value or {}).get("projects") or []
+        if len(ids) != 1 or not RoleAssignment.is_object_readable(
+            user, Project, uuid.UUID(ids[0])
+        ):
+            return None
+        return f"/projects/{ids[0]}"
+
+    def _create_project(self, name, asset, response) -> Project:
+        owner = asset.owner.first() or _requester(response)
+        serializer = ProjectWriteSerializer(
+            data={
+                "folder": str(response.folder_id),
+                "name": name,
+                "kind": Project.Kind.PROJECT,
+                "main_asset": str(asset.id),
+                "owner": str(owner.id) if owner else None,
+            }
+        )
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()

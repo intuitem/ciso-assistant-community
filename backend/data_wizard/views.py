@@ -1669,6 +1669,10 @@ class AssetRecordConsumer(RecordConsumer[list]):
             "is_business_function": is_business_function,
         }
 
+        # Absent or blank leaves the stored value alone on update.
+        if raw := str(record.get("is_internet_facing") or "").strip().lower():
+            data["is_internet_facing"] = raw in ("true", "yes")
+
         raw_labels = (
             record.get("filtering_labels")
             or record.get("labels")

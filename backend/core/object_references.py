@@ -18,6 +18,7 @@ REFERENCEABLE = {
         "label": "name",
         "folder": "provider_entity__folder",
     },
+    "project": {"model": "pmbok.Project", "label": "name"},
     "processing": {"model": "privacy.Processing", "label": "name"},
 }
 

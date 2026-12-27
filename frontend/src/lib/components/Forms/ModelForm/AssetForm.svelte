@@ -249,6 +249,13 @@
 		</Dropdown>
 	{/key}
 {/if}
+<Checkbox
+	{form}
+	field="is_internet_facing"
+	label={m.isInternetFacing()}
+	cacheLock={cacheLocks['is_internet_facing']}
+	bind:cachedValue={formDataCache['is_internet_facing']}
+/>
 {#if data.type === 'PR' && doraEnabled}
 	<Dropdown
 		open={false}

@@ -65,6 +65,7 @@ async def update_asset(
     observation: str = None,
     reference_link: str = None,
     is_business_function: bool = None,
+    is_internet_facing: bool = None,
     folder_id: str = None,
     parent_assets: list[str] = None,
     support_assets: list[str] = None,
@@ -134,6 +135,7 @@ async def update_asset(
         observation: Observation text
         reference_link: External URL (e.g. Jira ticket)
         is_business_function: Business function flag
+        is_internet_facing: Reachable from the internet
         folder_id: Folder ID/name
         parent_assets: List of parent asset IDs/names (replaces existing)
         support_assets: List of support asset UUIDs (replaces existing)
@@ -208,6 +210,8 @@ async def update_asset(
             payload["reference_link"] = reference_link
         if is_business_function is not None:
             payload["is_business_function"] = is_business_function
+        if is_internet_facing is not None:
+            payload["is_internet_facing"] = is_internet_facing
         if dora_licenced_activity is not None:
             payload["dora_licenced_activity"] = dora_licenced_activity
         if dora_criticality_assessment is not None:

@@ -100,11 +100,11 @@
 	// Override at accept, per target: what the reviewer may pick, the refusals
 	// that still leave the call to them, and the payload the target reads.
 	type OverrideOption = { id: string; name: string };
-	const TIER_OVERRIDE = {
+	const tierOverride = (endpoint: string) => ({
 		reasons: ['noTierResolved'],
 		options: async () => {
 			try {
-				const res = await fetch('/tiers?is_visible=true');
+				const res = await fetch(endpoint);
 				const body = res.ok ? await res.json().catch(() => null) : null;
 				const tiers = body?.results ?? body;
 				return Array.isArray(tiers) && tiers.length ? tiers : null;
@@ -113,7 +113,7 @@
 			}
 		},
 		payload: (value: string) => ({ tier: value })
-	};
+	});
 	const OVERRIDABLE: Record<
 		string,
 		{
@@ -122,8 +122,11 @@
 			payload: (value: string) => Record<string, unknown>;
 		}
 	> = {
-		'entity.tier': TIER_OVERRIDE,
-		'solution.tier': TIER_OVERRIDE,
+		'entity.tier': tierOverride('/tiers?is_visible=true'),
+		'solution.tier': tierOverride('/tiers?is_visible=true'),
+		'asset.security_tier': tierOverride(
+			'/terminologies?field_path=asset.security_tier&is_visible=true'
+		),
 		'processing.dpia_required': {
 			reasons: ['reviewerDecides', 'noVerdictResolved', 'conflictingVerdicts'],
 			options: async () => [
@@ -454,6 +457,11 @@
 									>{safeTranslate(application.previous || '—')} → {safeTranslate(
 										application.new
 									)}</span
+								>
+							{/if}
+							{#if application.link}
+								<a class="btn btn-sm preset-filled-primary-500" href={application.link}
+									>{m.open()}</a
 								>
 							{/if}
 							{#if application.overridden}
@@ -803,6 +811,7 @@
 							? [content.quick_form.subject_question_urn]
 							: []}
 						onChange={saveAnswer}
+						plain
 					/>
 				</div>
 			{/key}
