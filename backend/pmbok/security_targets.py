@@ -63,6 +63,13 @@ def names_project(response, config, project) -> bool:
     return not _text(response, config.get("project_name_question"))
 
 
+def _names(projects, user) -> str:
+    viewable = RoleAssignment.get_viewable_object_ids(user, Project)
+    projects = projects.distinct().order_by("name")
+    names = [p.name for p in projects.filter(pk__in=viewable)]
+    return ", ".join(names + ["…"] * (projects.count() > len(names)))
+
+
 def _requester(response) -> Actor | None:
     return response.respondents.filter(user__isnull=False).first()
 
@@ -138,6 +145,10 @@ class AssetSecurityTierTarget(EntityTierTarget):
             "form": change.response.quick_form.get_name_translated,
             "set_at": change.created_at.isoformat(),
         }
+
+    def affects(self, subject, user):
+        # `replan` fits the steps of every one of them to the new tier.
+        return _names(subject.main_projects.filter(journeys__isnull=False), user)
 
     def set_tier(self, subject, tier, **kwargs):
         set_asset_tier(subject, tier, **kwargs)
@@ -220,36 +231,20 @@ class AssetProjectTarget(Target):
             problems = ["presetNotFound"]
         return problems
 
-    def _projects(self, response, config) -> list[Project]:
-        """The project picked in the form, else those already waiting on this
-        asset's tier to get their journey."""
-        picked = _picked_project(response, config)
-        if picked:
-            return [picked]
-        if _text(response, config.get("project_name_question")):
-            return []
-        if (
-            response.subject_content_type_id is None
-            or response.subject_content_type.model_class() is not Asset
-        ):
-            return []
-        return list(
-            Project.objects.filter(
-                main_asset=response.subject_object_id, journeys__isnull=True
-            )
-        )
-
     def refusal(self, user, response, config) -> str:
-        projects = self._projects(response, config)
-        checks = [("change_project", p.folder) for p in projects]
-        folders = [p.folder for p in projects if not p.journeys.exists()]
-        if not projects and _text(response, config.get("project_name_question")):
-            checks.append(("add_project", response.folder))
-            folders = [response.folder]
-        checks += [("add_presetjourney", folder) for folder in folders]
-        if not all(_allowed_in(user, codename, folder) for codename, folder in checks):
+        project = _picked_project(response, config)
+        if project:
+            folder, codenames = project.folder, ["change_project"]
+        elif _text(response, config.get("project_name_question")):
+            folder, codenames = response.folder, ["add_project"]
+        else:
+            return ""
+        starts = project is None or not project.journeys.exists()
+        if starts:
+            codenames.append("add_presetjourney")
+        if not all(_allowed_in(user, codename, folder) for codename in codenames):
             return "projectPermissionRequired"
-        if folders and not may_use_preset(user, config.get("preset")):
+        if starts and not may_use_preset(user, config.get("preset")):
             return "presetNotInstalled"
         return ""
 
@@ -258,13 +253,13 @@ class AssetProjectTarget(Target):
         response = getattr(response, "response", response)
         if response is None:
             return Proposal.refuse("noProject")
-        projects = self._projects(response, config)
+        project = _picked_project(response, config)
         name = _text(response, config.get("project_name_question"))
-        if not projects and not name:
+        if not project and not name:
             return Proposal.refuse("noProject")
         if stored_preset(config.get("preset")) is None:
             return Proposal.refuse("presetNotFound")
-        if not projects:
+        if not project:
             if Project.objects.filter(
                 folder=response.folder, name__iexact=name
             ).exists():
@@ -272,18 +267,12 @@ class AssetProjectTarget(Target):
             return Proposal(
                 ok=True, value={"name": name, "preset": config["preset"]}, display=name
             )
-        if any(
-            p.main_asset_id and p.main_asset_id != response.subject_object_id
-            for p in projects
-        ):
+        if project.main_asset_id not in (None, response.subject_object_id):
             return Proposal.refuse("projectHasOtherAsset")
         return Proposal(
             ok=True,
-            value={
-                "projects": [str(p.id) for p in projects],
-                "preset": config["preset"],
-            },
-            display=", ".join(p.name for p in projects),
+            value={"projects": [str(project.id)], "preset": config["preset"]},
+            display=project.name,
         )
 
     def current(self, subject):

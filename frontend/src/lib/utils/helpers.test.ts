@@ -36,6 +36,15 @@ describe('isQuestionVisible on an unanswered question', () => {
 	it('hides it once answered', () => {
 		expect(isQuestionVisible(question, { asset: ['some-id'] })).toBe(false);
 	});
+	it('shows a prefilled question only when it holds an answer', () => {
+		const project = { depends_on: { question: 'project', condition: 'answered' } };
+		const name = { depends_on: { question: 'project', condition: 'unanswered' } };
+		const questions = { project, name };
+		expect(isQuestionVisible(project, {}, questions)).toBe(false);
+		expect(isQuestionVisible(name, {}, questions)).toBe(true);
+		expect(isQuestionVisible(project, { project: ['some-id'] }, questions)).toBe(true);
+		expect(isQuestionVisible(name, { project: ['some-id'] }, questions)).toBe(false);
+	});
 });
 
 describe('normalizeSearchString', () => {

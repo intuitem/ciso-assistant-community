@@ -1262,6 +1262,16 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
             return True
         visited = visited | {q_urn}
 
+    target_answer = answers_by_urn.get(dep_ref)
+    condition = depends_on.get("condition", "any")
+    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
+    unanswered = target_answer in (None, "") or (
+        isinstance(target_answer, list) and not target_answer
+    )
+    # Whether or not the target is itself shown: a question may depend on its own answer.
+    if condition in ("answered", "unanswered"):
+        return unanswered == (condition == "unanswered")
+
     # Check parent question visibility first (recursive chain)
     if questions_by_urn:
         parent_question = questions_by_urn.get(dep_ref)
@@ -1270,14 +1280,6 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
         ):
             return False
 
-    target_answer = answers_by_urn.get(dep_ref)
-    condition = depends_on.get("condition", "any")
-    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
-    unanswered = target_answer in (None, "") or (
-        isinstance(target_answer, list) and not target_answer
-    )
-    if condition == "unanswered":
-        return unanswered
     if unanswered:
         return False
 

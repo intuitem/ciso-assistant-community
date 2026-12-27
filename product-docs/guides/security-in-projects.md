@@ -10,12 +10,14 @@ Not every project needs a penetration test. Answer seven yes/no questions about 
 
 Turn on **Project management** in the [feature flags](../configuration/settings/feature-flags.md), if it is off.
 
-The first **Qualify** loads the form for you if you are allowed to load libraries. Otherwise, ask an administrator to load **Application security qualification** from **Libraries**.
+The first click on **Assess security needs** loads the form for you if you are allowed to load libraries. Otherwise, ask an administrator to load **Application security qualification** from **Libraries**.
 
-## Qualify a project
+## Assess the security needs of a project
+
+The tier belongs to the asset, not to the project: all the projects with the same **Main asset** share it. When it changes, their unstarted security steps follow, and the form names those projects before the result is accepted.
 
 1. Open the project and go to its **Security** tab.
-2. Click **Qualify**. If the project has no **Main asset** yet, pick the application in the form, or name a new one and it is created for you.
+2. Click **Assess security needs**. If the project has no **Main asset** yet, pick the application, or type its name and it is created for you.
 3. Answer the seven questions and click **Submit**.
 
 If you have the rights to edit the asset and the project and to start a journey, the result applies at once. Otherwise it waits for a reviewer (see [below](#optional-let-project-teams-ask)). The answer about internet exposure also sets **Internet-facing** on the asset.
@@ -56,4 +58,10 @@ The steps of the asset's projects follow the new tier. Steps already started or 
 
 ## Optional: let project teams ask
 
-People without edit rights can answer too, and a reviewer accepts the result from **Requests**. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
+People without edit rights can answer too, and a reviewer accepts the result from **Requests**. For this, turn on **Forms and Requests** in the feature flags. To offer the form outside the project page, publish it and add it to a portal. There, **Project name** is optional. If it is filled in, the project is created too, with its security steps started. See [Quick forms and requests](../concepts/quick-forms.md) and [Portals](../features/portals.md).
+
+## Optional: use your own form
+
+In the library builder, copy the form into a draft with **Import objects (clone)**, then change its questions, points and rules. Every form that starts a project's security steps gets its own button on the **Security** tab. See [Library builder](../configuration/authoring/library-builder.md).
+
+The points needed for each tier and the preset that brings the steps are set under `on_accept` in the library's YAML file. The builder keeps them but does not show them: export the library, edit the file, then bring it back with **Import YAML**.

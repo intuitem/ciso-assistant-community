@@ -71,6 +71,11 @@ class Target:
     def apply(self, subject, proposal: Proposal, *, response, user) -> None:
         raise NotImplementedError
 
+    def affects(self, subject, user) -> str:
+        """Names of other objects that follow this write, "…" for the ones
+        `user` may not view."""
+        return ""
+
     def refusal(self, user, response, config: dict) -> str:
         """Why this user may not write what the target reaches beyond its subject."""
         return ""

@@ -41,7 +41,17 @@
 	// Rating outcomes get a last "Results" step after the pages.
 	const ratings = $derived((content.ratings ?? []) as any[]);
 	const stepCount = $derived(visiblePages.length + (ratings.length ? 1 : 0));
-	let pageIndex = $state(0);
+	// Started from an object: open on the first page that still needs an answer.
+	let pageIndex = $state(
+		data.response.subject_locked
+			? Math.max(
+					0,
+					visiblePages.findIndex((p: any) =>
+						(content.missing_required ?? []).some((urn: string) => p.questions?.[urn])
+					)
+				)
+			: 0
+	);
 	$effect(() => {
 		if (pageIndex > stepCount - 1) pageIndex = Math.max(0, stepCount - 1);
 	});
@@ -613,6 +623,13 @@
 											date: row.replaces.set_at
 												? new Date(row.replaces.set_at).toLocaleDateString(getLocale())
 												: '—'
+										})}
+									</p>
+								{/if}
+								{#if row.ok && row.affects}
+									<p class="w-full text-xs text-warning-700 dark:text-warning-400">
+										<i class="fa-solid fa-circle-info mr-1"></i>{m.onAcceptAffectsProjects({
+											projects: row.affects
 										})}
 									</p>
 								{/if}

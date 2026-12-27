@@ -171,6 +171,13 @@ def _resolve(target, response, entry, overrides, user) -> Proposal:
         return Proposal.refuse("targetError")
 
 
+def _affects(target, subject, user) -> dict:
+    if subject is None or not _readable(user, subject):
+        return {}
+    names = target.affects(subject, user)
+    return {"affects": names} if names else {}
+
+
 def serialize_plan(items: list[dict], user) -> list[dict]:
     rows = []
     for item in items:
@@ -204,6 +211,7 @@ def serialize_plan(items: list[dict], user) -> list[dict]:
                     if readable and item.get("origin")
                     else {}
                 ),
+                **_affects(target, item["subject"], user),
             }
         )
     return rows
@@ -439,6 +447,7 @@ def project(
                 if isinstance(proposal.value, dict)
                 else None,
                 **({"extra": proposal.extra} if proposal.extra else {}),
+                **_affects(target, response and _subject_for(response, target), user),
             }
         )
     return rows

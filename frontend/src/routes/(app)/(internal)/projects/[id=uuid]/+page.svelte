@@ -1724,7 +1724,9 @@
 							class="flex flex-wrap items-center gap-2"
 						>
 							<input type="hidden" name="quick_form" value={securityForm.id} />
-							<span class="text-sm">{securityForm.name}</span>
+							{#if data.securityForms.length > 1}
+								<span class="text-sm">{securityForm.name}</span>
+							{/if}
 							{#if project.main_asset?.security_tier && !securityJourney}
 								<button
 									name="start_journey"

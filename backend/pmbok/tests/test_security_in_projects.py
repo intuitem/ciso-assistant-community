@@ -25,7 +25,7 @@ from core.models import (
 )
 from core.quick_form_apply import on_accept_health
 from core.quick_form_targets import get_target
-from core.utils import apply_answers_dict
+from core.utils import _is_question_visible, apply_answers_dict
 from iam.models import Folder, Role, RoleAssignment, UserGroup
 from pmbok.models import Project
 
@@ -191,6 +191,39 @@ def test_new_application_and_project_are_created_on_accept(ctx):
     assert statuses["self_check"] == statuses["pentest"] == Status.NOT_APPLICABLE
 
 
+def test_only_the_project_named_in_the_form_is_touched(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    first, second = (
+        Project.objects.create(name=name, folder=ctx["domain"], main_asset=main)
+        for name, main in (("First", None), ("Second", asset))
+    )
+    result = _accept(ctx, _submitted(ctx, STANDARD, asset=[str(asset.id)]))
+    assert result.status_code == 200, result.content
+    assert not PresetJourney.objects.filter(project__isnull=False).exists()
+
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)], project=[str(first.id)])
+    result = _accept(ctx, response)
+    assert result.status_code == 200, result.content
+    first.refresh_from_db()
+    assert first.main_asset == asset
+    assert first.journeys.exists() and not second.journeys.exists()
+
+
+def test_the_project_is_only_asked_by_name_unless_prefilled():
+    def shown(key, answers):
+        questions = {
+            "p": {"urn": "p", "depends_on": {"question": "p", "condition": "answered"}},
+            "n": {
+                "urn": "n",
+                "depends_on": {"question": "p", "condition": "unanswered"},
+            },
+        }
+        return _is_question_visible(questions[key], answers, questions)
+
+    assert (shown("p", {}), shown("n", {})) == (False, True)
+    assert (shown("p", {"p": ["id"]}), shown("n", {"p": ["id"]})) == (True, False)
+
+
 def test_a_taken_name_blocks_the_accept(ctx):
     Asset.objects.create(name="Shop", folder=ctx["domain"])
     response = _submitted(ctx, STANDARD, asset_name="shop")
@@ -342,6 +375,26 @@ def test_a_tier_change_replans_only_what_nobody_started(ctx):
 
     _override(ctx, asset, "critical")
     assert _statuses(journey)["code_scans"] == Status.NOT_STARTED
+
+
+def test_the_projects_that_follow_the_tier_are_announced(ctx):
+    _accept(ctx, _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2"))
+    asset = Asset.objects.get(name="Shop")
+    Project.objects.create(name="No steps", folder=ctx["domain"], main_asset=asset)
+    response = _submitted(ctx, STANDARD, asset=[str(asset.id)])
+
+    preview = ctx["client"].get(
+        f"/api/quick-form-responses/{response.id}/accept-preview/"
+    )
+    affects = {row["target"]: row.get("affects") for row in preview.json()}
+    assert affects == {
+        "asset.security_tier": "Shop v2",
+        "asset.internet_facing": None,
+        "asset.project": None,
+    }
+    stranger = User.objects.create_user(email="stranger@test.local")
+    target = get_target("asset.security_tier")
+    assert target.affects(asset, stranger) == "…"
 
 
 def test_step_deliverables(ctx):

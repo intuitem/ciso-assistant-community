@@ -3,7 +3,8 @@ locale: en
 ref_id: app-qualification
 name: Application security qualification
 description: 'Seven yes/no questions that give an application its security tier: Critical, Important or Standard.
-  An accepted response writes the tier on the application''s asset and starts the security journey of its project.'
+  An accepted response writes the tier on the application''s asset. If a project is given, it is linked to that
+  asset and its security journey starts.'
 copyright: © intuitem
 version: 1
 publication_date: '2026-12-23'
@@ -13,8 +14,8 @@ translations:
   fr:
     name: Qualification de sécurité d'une application
     description: 'Sept questions oui/non qui donnent à une application son niveau de sécurité : Critique, Important
-      ou Standard. Une réponse acceptée inscrit le niveau sur l''actif de l''application et démarre le parcours
-      de sécurité de son projet.'
+      ou Standard. Une réponse acceptée inscrit le niveau sur l''actif de l''application. Si un projet est indiqué,
+      il est rattaché à cet actif et son parcours de sécurité démarre.'
 dependencies:
 - urn:intuitem:risk:preset:security-in-projects
 objects:
@@ -22,15 +23,15 @@ objects:
   - urn: urn:intuitem:risk:quick_form:app-qualification
     ref_id: app-qualification
     name: Application security qualification
-    description: Tell us which application this is about, then answer seven yes/no questions. The answers decide
-      which security steps its project goes through.
+    description: Tell us which application this is about, then answer seven yes/no questions to find out which
+      security steps apply.
     annotation: 'Points add up to 16 at most: Standard from 0, Important from 5, Critical from 10. Sensitive data
       makes the application at least Important.'
     translations:
       fr:
         name: Qualification de sécurité d'une application
-        description: Indiquez l'application concernée, puis répondez à sept questions oui/non. Les réponses déterminent
-          les étapes de sécurité que suivra son projet.
+        description: Indiquez l'application concernée, puis répondez à sept questions oui/non pour savoir quelles étapes
+          de sécurité s'appliquent.
         annotation: 'Le total va jusqu''à 16 points : Standard dès 0, Important dès 5, Critique dès 10. Des données
           sensibles rendent l''application au moins Importante.'
     ref_id_prefix: AQ
@@ -81,46 +82,45 @@ objects:
         urn:intuitem:risk:qf_page:app-qualification:application:question:asset:
           type: object_reference
           text: Application
-          annotation: Leave empty if it is not in the list.
+          annotation: Not in the list? Leave this empty and type its name below.
           required: false
           config:
             model: asset
           translations:
             fr:
               text: Application
-              annotation: Laissez vide si elle n'est pas dans la liste.
+              annotation: Absente de la liste ? Laissez vide et saisissez son nom ci-dessous.
         urn:intuitem:risk:qf_page:app-qualification:application:question:asset_name:
           type: text
-          text: Name of the new application
+          text: Name of the application
           depends_on:
             question: urn:intuitem:risk:qf_page:app-qualification:application:question:asset
             condition: unanswered
           translations:
             fr:
-              text: Nom de la nouvelle application
+              text: Nom de l'application
         urn:intuitem:risk:qf_page:app-qualification:application:question:project:
           type: object_reference
           text: Project
-          annotation: The project that builds or changes the application, if there is one.
           required: false
+          depends_on:
+            question: urn:intuitem:risk:qf_page:app-qualification:application:question:project
+            condition: answered
           config:
             model: project
           translations:
             fr:
               text: Projet
-              annotation: Le projet qui construit ou modifie l'application, s'il existe.
         urn:intuitem:risk:qf_page:app-qualification:application:question:project_name:
           type: text
-          text: Name of a new project
-          annotation: Leave empty to qualify the application without a project.
+          text: Project name
           required: false
           depends_on:
             question: urn:intuitem:risk:qf_page:app-qualification:application:question:project
             condition: unanswered
           translations:
             fr:
-              text: Nom d'un nouveau projet
-              annotation: Laissez vide pour qualifier l'application sans projet.
+              text: Nom du projet
     - urn: urn:intuitem:risk:qf_page:app-qualification:questions
       ref_id: questions
       name: Security questions

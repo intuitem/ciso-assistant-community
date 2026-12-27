@@ -300,15 +300,6 @@ export function isQuestionVisible(
 	const dependency = question.depends_on;
 	const targetUrn = dependency.question;
 
-	if (questions && targetUrn && !visited.has(targetUrn)) {
-		const parent = questions[targetUrn];
-		if (parent) {
-			const nextVisited = new Set(visited);
-			nextVisited.add(targetUrn);
-			if (!isQuestionVisible(parent, answers, questions, nextVisited)) return false;
-		}
-	}
-
 	const targetAnswer = answers[targetUrn];
 	// Mirror backend default: missing `condition` (e.g. hand-authored YAML)
 	// is treated as "any".
@@ -319,6 +310,17 @@ export function isQuestionVisible(
 		targetAnswer === '' ||
 		(Array.isArray(targetAnswer) && targetAnswer.length === 0);
 	if (condition === 'unanswered') return unanswered;
+	if (condition === 'answered') return !unanswered;
+
+	if (questions && targetUrn && !visited.has(targetUrn)) {
+		const parent = questions[targetUrn];
+		if (parent) {
+			const nextVisited = new Set(visited);
+			nextVisited.add(targetUrn);
+			if (!isQuestionVisible(parent, answers, questions, nextVisited)) return false;
+		}
+	}
+
 	if (unanswered) return false;
 
 	if (condition === 'any') {
