@@ -17166,6 +17166,8 @@ class ComplianceAssessmentViewSet(
         with optimized database operations for different scenarios.
         """
         baseline = serializer.validated_data.pop("baseline", None)
+        if baseline and audit_reader_role(self.request.user, baseline) == "respondent":
+            raise PermissionDenied
         create_applied_controls = serializer.validated_data.pop(
             "create_applied_controls_from_suggestions", False
         )
@@ -17173,7 +17175,9 @@ class ComplianceAssessmentViewSet(
 
         with transaction.atomic():
             instance: ComplianceAssessment = serializer.save()
-            instance.create_requirement_assessments(baseline, reset_status=reset_status)
+            instance.create_requirement_assessments(
+                baseline, reset_status=reset_status, user=self.request.user
+            )
 
             if baseline and baseline.framework != instance.framework:
                 # Built here rather than above: it reads the whole mapping
@@ -17183,7 +17187,9 @@ class ComplianceAssessmentViewSet(
                 engine = MappingEngine()
 
                 source_urn = baseline.framework.urn
-                audit_from_results = engine.load_audit_fields(baseline)
+                audit_from_results = engine.load_audit_fields(
+                    baseline, self.request.user
+                )
                 dest_urn = serializer.validated_data["framework"].urn
                 max_depth = get_mapping_max_depth()
 
@@ -18218,6 +18224,19 @@ class ComplianceAssessmentViewSet(
             respondent_folders and compliance_assessment.folder_id in respondent_folders
         )
         viewer_role = "respondent" if is_respondent else "auditor"
+        # Respondents can no longer change these.
+        submitted_ids = (
+            list(
+                compliance_assessment.requirement_assessments.filter(
+                    id__in=[ra.id for ra in requirement_assessments_objects],
+                    assignments__status__in=["submitted", "closed"],
+                )
+                .values_list("id", flat=True)
+                .distinct()
+            )
+            if is_respondent
+            else []
+        )
 
         requirement_assessments = requirement_assessments_payload(
             self, requirement_assessments_objects, viewer_role
@@ -18231,6 +18250,7 @@ class ComplianceAssessmentViewSet(
             "requirements": requirements,
             "requirement_assessments": requirement_assessments,
             "viewer_role": viewer_role,
+            "submitted_ids": submitted_ids,
         }
         return Response(requirements_list, status=status.HTTP_200_OK)
 
@@ -18848,6 +18868,8 @@ class ComplianceAssessmentViewSet(
                 {"error": "Source audit not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
+        if denied := respondent_forbidden(request.user, source_audit):
+            return None, denied
 
         return (target_audit, source_audit), None
 
@@ -18868,7 +18890,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             target_data,
-        ) = compute_map_from_merge(target_audit, source_audit)
+        ) = compute_map_from_merge(target_audit, source_audit, request.user)
 
         if mapped_results is None:
             return Response(
@@ -18987,7 +19009,7 @@ class ComplianceAssessmentViewSet(
             merged_target,
             merge_details,
             _target_data,
-        ) = compute_map_from_merge(target_audit, source_audit)
+        ) = compute_map_from_merge(target_audit, source_audit, request.user)
 
         if mapped_results is None:
             return Response(
@@ -19097,7 +19119,15 @@ class ComplianceAssessmentViewSet(
     @api_view(["GET", "POST"])
     @renderer_classes([JSONRenderer])
     def create_suggested_applied_controls(request, pk):
-        compliance_assessment = ComplianceAssessment.objects.get(id=pk)
+        compliance_assessment = get_object_or_404(
+            ComplianceAssessment,
+            id=pk,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, ComplianceAssessment
+            ),
+        )
+        if denied := respondent_forbidden(request.user, compliance_assessment):
+            return denied
         dry_run = str(request.query_params.get("dry_run", "false")).lower() in {
             "true",
             "1",
@@ -19974,7 +20004,7 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 }
                 for audit in audits.only("id", "field_visibility")
                 if not is_field_visible_to(audit, field, "respondent")
-            }
+            } | {"mapping_inference"}
             params = self.request._request.GET.copy()
             for key in list(params):
                 if key.split("__")[0] in hidden:
@@ -20106,18 +20136,39 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
     @api_view(["GET", "POST"])
     @renderer_classes([JSONRenderer])
     def create_suggested_applied_controls(request, pk):
-        requirement_assessment = RequirementAssessment.objects.get(id=pk)
+        requirement_assessment = get_object_or_404(
+            RequirementAssessment,
+            id=pk,
+            id__in=RoleAssignment.get_viewable_object_ids(
+                request.user, RequirementAssessment
+            ),
+        )
         dry_run = str(request.query_params.get("dry_run", "false")).lower() in {
             "true",
             "1",
             "yes",
         }
+        if request.method == "GET":
+            dry_run = True
         if not RoleAssignment.is_access_allowed(
             user=request.user,
             perm=Permission.objects.get(codename="add_appliedcontrol"),
             folder=requirement_assessment.folder,
         ):
             return Response(status=status.HTTP_403_FORBIDDEN)
+        if (
+            not dry_run
+            and audit_reader_role(
+                request.user, requirement_assessment.compliance_assessment
+            )
+            == "respondent"
+            and requirement_assessment.assignments.filter(
+                status__in=["submitted", "closed"]
+            ).exists()
+        ):
+            raise PermissionDenied(
+                "Cannot modify: this requirement's assignment has been submitted or closed."
+            )
         selected_reference_control_ids = None
         if request.method == "POST" and request.data:
             raw = request.data.get("selected_reference_control_ids")
