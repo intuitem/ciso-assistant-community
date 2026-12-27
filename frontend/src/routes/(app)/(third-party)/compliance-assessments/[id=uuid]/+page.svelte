@@ -92,6 +92,15 @@
 		model: model.name,
 		object: compliance_assessment
 	});
+	// The API refuses respondents a copy of the audit or its audit-wide suggestions.
+	const canReadFullAudit = $derived(
+		canPerformActionOnObject({
+			user,
+			action: 'view',
+			model: 'compliance_assessment_full',
+			object: compliance_assessment
+		})
+	);
 	// Assignments that have actually been sent out: a draft has nothing to review yet.
 	const activeAssignments = $derived(
 		(compliance_assessment.requirement_assignments ?? []).filter(
@@ -1158,22 +1167,24 @@
 								>{m.actions()}</span
 							>
 							<div class="grid grid-cols-2 gap-2">
-								<button
-									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-									onclick={() => modalApplyMapping()}
-									data-testid="apply-mapping-button"
-								>
-									<i class="fa-solid fa-diagram-project text-emerald-500 text-base"></i>
-									<span class="text-sm font-medium leading-tight">{m.applyMapping()}</span>
-								</button>
-								<button
-									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
-									onclick={() => modalCreateCloneForm()}
-									data-testid="clone-audit-button"
-								>
-									<i class="fa-solid fa-copy text-fuchsia-500 text-base"></i>
-									<span class="text-sm font-medium leading-tight">{m.cloneAudit()}</span>
-								</button>
+								{#if canReadFullAudit}
+									<button
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+										onclick={() => modalApplyMapping()}
+										data-testid="apply-mapping-button"
+									>
+										<i class="fa-solid fa-diagram-project text-emerald-500 text-base"></i>
+										<span class="text-sm font-medium leading-tight">{m.applyMapping()}</span>
+									</button>
+									<button
+										class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
+										onclick={() => modalCreateCloneForm()}
+										data-testid="clone-audit-button"
+									>
+										<i class="fa-solid fa-copy text-fuchsia-500 text-base"></i>
+										<span class="text-sm font-medium leading-tight">{m.cloneAudit()}</span>
+									</button>
+								{/if}
 								<button
 									class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
 									onclick={() => modalCompareAudit()}
@@ -1218,7 +1229,7 @@
 											>{m.syncToAppliedControls()}</span
 										>
 									</button>
-									{#if canPerformActionOnObject( { user: page.data.user, action: 'add', model: 'appliedcontrol', object: data.compliance_assessment } ) && data.compliance_assessment.framework.reference_controls.length > 0}
+									{#if canReadFullAudit && canPerformActionOnObject( { user: page.data.user, action: 'add', model: 'appliedcontrol', object: data.compliance_assessment } ) && data.compliance_assessment.framework.reference_controls.length > 0}
 										<button
 											class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-surface-200-800 bg-surface-50-950 text-surface-700-300 hover:bg-surface-100-900 hover:border-surface-300-700 transition-colors cursor-pointer text-left"
 											onclick={() => {

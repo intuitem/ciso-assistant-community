@@ -1294,6 +1294,7 @@ class RecordConsumer[Context = None](ABC):
         # The object each row stands for, by row index; a failed row has none
         self.row_ids: dict[int, UUID] = {}
         self._last_saved_id: Optional[UUID] = None
+        self._viewable_ids: dict = {}
 
     def __init_subclass__(cls):
         provided_class = getattr(cls, "SERIALIZER_CLASS", None)
@@ -1324,6 +1325,14 @@ class RecordConsumer[Context = None](ABC):
         self, record: dict, context: Context
     ) -> tuple[dict, Optional[Error]]:
         pass
+
+    def _viewable_objects(self, model):
+        # Kept as an unevaluated queryset: rows this file wrote are found too.
+        if model not in self._viewable_ids:
+            self._viewable_ids[model] = RoleAssignment.get_viewable_object_ids(
+                self.request.user, model
+            )
+        return model.objects.filter(id__in=self._viewable_ids[model])
 
     def find_existing(self, record_data: dict):
         """Find an existing record matching this data based on the model's fields_to_check.
@@ -4800,17 +4809,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if perimeter_value:
             try:
                 perimeter_uuid = UUID(str(perimeter_value))
-                perimeter = Perimeter.objects.filter(id=perimeter_uuid).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter).filter(id=perimeter_uuid).first()
+                )
                 if perimeter:
                     return perimeter, None
             except ValueError, TypeError:
                 pass
 
-            perimeter = Perimeter.objects.filter(ref_id=perimeter_value).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(ref_id=perimeter_value).first()
+            )
             if perimeter is None:
-                perimeter = Perimeter.objects.filter(
-                    name__iexact=perimeter_value
-                ).first()
+                perimeter = (
+                    self._viewable_objects(Perimeter)
+                    .filter(name__iexact=perimeter_value)
+                    .first()
+                )
 
             if perimeter is None:
                 return None, Error(
@@ -4821,7 +4836,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
             return perimeter, None
 
         if self.perimeter_id:
-            perimeter = Perimeter.objects.filter(id=self.perimeter_id).first()
+            perimeter = (
+                self._viewable_objects(Perimeter).filter(id=self.perimeter_id).first()
+            )
             if perimeter is None:
                 return None, Error(
                     record=record,
@@ -4836,7 +4853,9 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
     ) -> tuple[Optional[RiskMatrix], Optional[Error]]:
         # Form-selected matrix takes priority over whatever is in the file.
         if self.matrix_id:
-            risk_matrix = RiskMatrix.objects.filter(id=self.matrix_id).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(id=self.matrix_id).first()
+            )
             if risk_matrix is None:
                 return None, Error(
                     record=record,
@@ -4854,17 +4873,23 @@ class BusinessImpactAnalysisRecordConsumer(RecordConsumer):
         if matrix_value:
             try:
                 matrix_uuid = UUID(str(matrix_value))
-                risk_matrix = RiskMatrix.objects.filter(id=matrix_uuid).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix).filter(id=matrix_uuid).first()
+                )
                 if risk_matrix:
                     return risk_matrix, None
             except ValueError, TypeError:
                 pass
 
-            risk_matrix = RiskMatrix.objects.filter(ref_id=matrix_value).first()
+            risk_matrix = (
+                self._viewable_objects(RiskMatrix).filter(ref_id=matrix_value).first()
+            )
             if risk_matrix is None:
-                risk_matrix = RiskMatrix.objects.filter(
-                    name__iexact=matrix_value
-                ).first()
+                risk_matrix = (
+                    self._viewable_objects(RiskMatrix)
+                    .filter(name__iexact=matrix_value)
+                    .first()
+                )
 
             if risk_matrix is None:
                 return None, Error(
@@ -4948,13 +4973,21 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -4973,15 +5006,17 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -5012,14 +5047,24 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 control_uuid = UUID(str(item))
-                control = AppliedControl.objects.filter(id=control_uuid).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(id=control_uuid)
+                    .first()
+                )
             except ValueError, TypeError:
                 control = None
 
             if control is None:
-                control = AppliedControl.objects.filter(ref_id=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl).filter(ref_id=item).first()
+                )
             if control is None:
-                control = AppliedControl.objects.filter(name__iexact=item).first()
+                control = (
+                    self._viewable_objects(AppliedControl)
+                    .filter(name__iexact=item)
+                    .first()
+                )
             if control is None:
                 return [], Error(
                     record=record,
@@ -5038,12 +5083,16 @@ class AssetAssessmentRecordConsumer(RecordConsumer):
         for item in items:
             try:
                 evidence_uuid = UUID(str(item))
-                evidence = Evidence.objects.filter(id=evidence_uuid).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(id=evidence_uuid).first()
+                )
             except ValueError, TypeError:
                 evidence = None
 
             if evidence is None:
-                evidence = Evidence.objects.filter(name__iexact=item).first()
+                evidence = (
+                    self._viewable_objects(Evidence).filter(name__iexact=item).first()
+                )
             if evidence is None:
                 return [], Error(
                     record=record,
@@ -5125,13 +5174,21 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             bia_uuid = UUID(str(bia_value))
-            bia = BusinessImpactAnalysis.objects.filter(id=bia_uuid).first()
+            bia = (
+                self._viewable_objects(BusinessImpactAnalysis)
+                .filter(id=bia_uuid)
+                .first()
+            )
             if bia:
                 return bia, None
         except ValueError, TypeError:
             pass
 
-        bia = BusinessImpactAnalysis.objects.filter(name__iexact=bia_value).first()
+        bia = (
+            self._viewable_objects(BusinessImpactAnalysis)
+            .filter(name__iexact=bia_value)
+            .first()
+        )
 
         if bia is None:
             return None, Error(record=record, error=f"Unknown BIA '{bia_value}'")
@@ -5150,15 +5207,17 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         try:
             asset_uuid = UUID(str(asset_value))
-            asset = Asset.objects.filter(id=asset_uuid).first()
+            asset = self._viewable_objects(Asset).filter(id=asset_uuid).first()
             if asset:
                 return asset, None
         except ValueError, TypeError:
             pass
 
-        asset = Asset.objects.filter(ref_id=asset_value).first()
+        asset = self._viewable_objects(Asset).filter(ref_id=asset_value).first()
         if asset is None:
-            asset = Asset.objects.filter(name__iexact=asset_value).first()
+            asset = (
+                self._viewable_objects(Asset).filter(name__iexact=asset_value).first()
+            )
 
         if asset is None:
             return None, Error(record=record, error=f"Unknown asset '{asset_value}'")
@@ -5173,7 +5232,11 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if asset_assessment_value:
             try:
                 assessment_uuid = UUID(str(asset_assessment_value))
-                assessment = AssetAssessment.objects.filter(id=assessment_uuid).first()
+                assessment = (
+                    self._viewable_objects(AssetAssessment)
+                    .filter(id=assessment_uuid)
+                    .first()
+                )
                 if assessment:
                     return assessment, None
             except ValueError, TypeError:
@@ -5187,12 +5250,19 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
         if error:
             return None, error
 
-        assessment, _ = AssetAssessment.objects.get_or_create(
-            bia=bia,
-            asset=asset,
-            defaults={"folder": bia.folder},
+        assessment = AssetAssessment.objects.filter(bia=bia, asset=asset).first()
+        return assessment or AssetAssessment(
+            bia=bia, asset=asset, folder=bia.folder
+        ), None
+
+    def resolve_deferred(self, data: dict, instance=None) -> dict:
+        if not (new_assessment := data.get("new_assessment")):
+            return data
+        serializer = AssetAssessmentWriteSerializer(
+            data=new_assessment, context={"request": self.request}
         )
-        return assessment, None
+        serializer.is_valid(raise_exception=True)
+        return {**data, "asset_assessment": serializer.save().id}
 
     def _resolve_qualifications(
         self, value: object, record: dict
@@ -5293,6 +5363,13 @@ class EscalationThresholdRecordConsumer(RecordConsumer):
 
         return {
             "asset_assessment": asset_assessment.id,
+            "new_assessment": {
+                "bia": asset_assessment.bia_id,
+                "asset": asset_assessment.asset_id,
+                "folder": asset_assessment.folder_id,
+            }
+            if asset_assessment._state.adding
+            else None,
             "folder": asset_assessment.bia.folder_id,
             "point_in_time": point_in_time,
             "quali_impact": quali_impact_value,
@@ -7142,6 +7219,10 @@ class LoadFileView(APIView):
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
         name_map = {}  # Map lowercased name to actual UUID — fallback when ref_id is absent
+        written_ref_ids = set()
+        visible_entities = Entity.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Entity)
+        )
 
         for record in records:
             try:
@@ -7199,9 +7280,9 @@ class LoadFileView(APIView):
                 # Check for existing entity by ref_id (if provided), else by name
                 existing_entity = None
                 if ref_id:
-                    existing_entity = Entity.objects.filter(ref_id=ref_id).first()
+                    existing_entity = visible_entities.filter(ref_id=ref_id).first()
                 if not existing_entity:
-                    existing_entity = Entity.objects.filter(
+                    existing_entity = visible_entities.filter(
                         name__iexact=name,
                         folder_id=domain,
                     ).first()
@@ -7220,6 +7301,8 @@ class LoadFileView(APIView):
                         instance=existing_entity,
                         data=entity_data,
                     )
+                    if action == "updated":
+                        written_ref_ids.add(ref_id)
                     if action == "stopped":
                         break
                     continue
@@ -7233,6 +7316,7 @@ class LoadFileView(APIView):
                 entity = serializer.save()
                 if ref_id:
                     ref_id_map[ref_id] = str(entity.id)
+                    written_ref_ids.add(ref_id)
                 name_map[name.lower()] = str(entity.id)
                 results["successful"] += 1
                 logger.debug(f"Created entity: {entity.name} with ref_id: {ref_id}")
@@ -7247,7 +7331,7 @@ class LoadFileView(APIView):
                 ref_id = record.get("ref_id", "").strip()
                 parent_ref_id = record.get("parent_entity_ref_id", "").strip()
 
-                if ref_id and parent_ref_id and ref_id in ref_id_map:
+                if ref_id and parent_ref_id and ref_id in written_ref_ids:
                     if parent_ref_id in ref_id_map:
                         entity = Entity.objects.get(id=ref_id_map[ref_id])
                         entity.parent_entity_id = ref_id_map[parent_ref_id]
@@ -7276,6 +7360,9 @@ class LoadFileView(APIView):
         """Process solutions from TPRM import"""
         results = self._empty_tprm_results()
         ref_id_map = {}  # Map ref_id to actual UUID
+        visible_solutions = Solution.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Solution)
+        )
 
         for record in records:
             try:
@@ -7328,9 +7415,9 @@ class LoadFileView(APIView):
                         solution_data["tier"] = tier.id
 
                 # Check for existing solution by ref_id or name
-                existing_solution = Solution.objects.filter(ref_id=ref_id).first()
+                existing_solution = visible_solutions.filter(ref_id=ref_id).first()
                 if not existing_solution:
-                    existing_solution = Solution.objects.filter(
+                    existing_solution = visible_solutions.filter(
                         name__iexact=record.get("name"),
                     ).first()
 
@@ -7393,6 +7480,14 @@ class LoadFileView(APIView):
             return None, f"Perimeter '{value}' not found"
         return perimeter, None
 
+    @staticmethod
+    def _get_hidden_solutions(user):
+        """Solutions the user cannot view: an update keeps the links to them, since
+        the import can neither match nor report them."""
+        return Solution.objects.exclude(
+            id__in=RoleAssignment.get_viewable_object_ids(user, Solution)
+        )
+
     def _process_entity_assessments(
         self,
         request,
@@ -7408,6 +7503,7 @@ class LoadFileView(APIView):
         changeable_audit_ids = RoleAssignment.get_changeable_object_ids(
             request.user, ComplianceAssessment
         )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7524,6 +7620,13 @@ class LoadFileView(APIView):
                 ).first()
 
                 if existing_assessment:
+                    if solution_ids:
+                        assessment_data["solutions"] = [
+                            *solution_ids,
+                            *hidden_solutions.filter(
+                                entity_assessments=existing_assessment
+                            ).values_list("id", flat=True),
+                        ]
                     action = self._handle_tprm_conflict(
                         request,
                         results,
@@ -7567,6 +7670,10 @@ class LoadFileView(APIView):
     ):
         """Process contracts from TPRM import"""
         results = self._empty_tprm_results()
+        visible_contracts = Contract.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(request.user, Contract)
+        )
+        hidden_solutions = self._get_hidden_solutions(request.user)
 
         for record in records:
             try:
@@ -7666,12 +7773,17 @@ class LoadFileView(APIView):
 
                 def link_solutions(contract):
                     if solution_ids:
-                        contract.solutions.set(solution_ids)
+                        contract.solutions.set(
+                            [
+                                *solution_ids,
+                                *hidden_solutions.filter(contracts=contract),
+                            ]
+                        )
 
                 # Check for existing contract by ref_id or name
-                existing_contract = Contract.objects.filter(ref_id=ref_id).first()
+                existing_contract = visible_contracts.filter(ref_id=ref_id).first()
                 if not existing_contract:
-                    existing_contract = Contract.objects.filter(
+                    existing_contract = visible_contracts.filter(
                         name__iexact=record.get("name"),
                         folder_id=domain,
                     ).first()

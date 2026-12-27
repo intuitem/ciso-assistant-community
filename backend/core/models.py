@@ -10163,8 +10163,10 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
             defer_outcome_evaluation(self.pk)
 
     def create_requirement_assessments(
-        self, baseline: Self | None = None, reset_status: bool = False
+        self, baseline: Self | None = None, reset_status: bool = False, user=None
     ) -> list["RequirementAssessment"]:
+        """When `user` is given, the baseline's evidences and controls they cannot
+        view are left out."""
         # Fetch all requirements in a single query
         requirements = RequirementNode.objects.filter(
             framework=self.framework
@@ -10324,6 +10326,21 @@ class ComplianceAssessment(AutoRefIdMixin, Assessment, FilteringLabelMixin):
                 )
 
             # Handle M2M relationships
+            if user:
+                from iam.models import RoleAssignment
+
+                viewable_evidences, viewable_controls = (
+                    set(RoleAssignment.get_viewable_object_ids(user, model))
+                    for model in (Evidence, AppliedControl)
+                )
+                m2m_operations = [
+                    (
+                        assessment,
+                        [e for e in evidences if e.id in viewable_evidences],
+                        [c for c in controls if c.id in viewable_controls],
+                    )
+                    for assessment, evidences, controls in m2m_operations
+                ]
             for assessment, evidences, controls in m2m_operations:
                 assessment.evidences.set(evidences)
                 assessment.applied_controls.set(controls)
@@ -13750,6 +13767,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
         ("rejected", "Rejected"),
         ("revoked", "Revoked"),
     ]
+    DECIDED_STATES = ("accepted", "rejected", "revoked")
 
     auto_ref_id_prefix = "RAC"
     auto_ref_id_parent = "folder"
@@ -13824,6 +13842,15 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             self.name,
         )
 
+    def _lock_risk_scenarios(self):
+        """Lock the scenarios, always in the same order: acceptances that share one
+        must decide on its treatment in turn, each seeing the state the other saved."""
+        return (
+            RiskScenario.objects.select_for_update()
+            .filter(pk__in=self.risk_scenarios.values("pk"))
+            .order_by("pk")
+        )
+
     def set_state(self, state):
         # Scenario treatments and the acceptance state must move together, so all
         # writes are wrapped in a single transaction.
@@ -13832,7 +13859,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
             if state == "accepted":
                 self.accepted_at = timezone.now()
                 # iterate over the risk scenarios to set their treatment to accepted
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     scenario.treatment = "accept"
                     scenario.save()
             if state == "rejected":
@@ -13842,7 +13869,7 @@ class RiskAcceptance(AutoRefIdMixin, NameDescriptionMixin, FolderMixin):
                 # revert the treatment set on acceptance, leaving scenarios that have
                 # since moved to another treatment, or are still covered by another
                 # accepted acceptance, untouched
-                for scenario in self.risk_scenarios.all():
+                for scenario in self._lock_risk_scenarios():
                     if scenario.treatment != "accept":
                         continue
                     still_accepted = (
