@@ -370,7 +370,10 @@ def merge_applied_controls(
 
         # The text of a policy is no list to union. The survivor keeps its own,
         # and takes the one of the merged policies when it has none and they
-        # name a single document.
+        # name a single document. Its own is read again now that its row is
+        # locked: someone may have chosen one since it was first loaded.
+        if not target_is_new:
+            target_obj.refresh_from_db(fields=["document"])
         if target_obj.document_id is None:
             texts = {source.document_id for source in sources if source.document_id}
             if len(texts) == 1:

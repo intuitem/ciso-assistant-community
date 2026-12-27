@@ -10,9 +10,10 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APIRequestFactory
 
 from core.models import AppliedControl, Evidence, EvidenceRevision, Policy
+from core.serializers import PolicyWriteSerializer
 from doc_management.models import DocumentContainer, DocumentRevision, ManagedDocument
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 
@@ -413,6 +414,55 @@ class TestThePolicyText:
         }
         assert ids(self.text_documents(setup, other)) == {created.json()["id"]}
         assert list(other.evidences.all()) == [text.evidence]
+
+    def test_the_texts_of_several_policies_are_listed_together(self, setup):
+        first = self.create_text(setup).json()["id"]
+        other = Policy.objects.create(name="Password policy", folder=setup["domain"])
+        second = (
+            setup["client"]
+            .post(
+                "/api/managed-documents/",
+                {"policy": str(other.id), "locale": "en"},
+                format="json",
+            )
+            .json()["id"]
+        )
+        without = Policy.objects.create(name="Remote work", folder=setup["domain"])
+
+        def listed(*policies):
+            query = "&".join(f"container__policies={p.id}" for p in policies)
+            res = setup["client"].get(f"/api/managed-documents/?{query}")
+            assert res.status_code == 200, res.json()
+            return ids(res.json()["results"])
+
+        assert listed(setup["policy"], other) == {first, second}
+        assert listed(setup["policy"], without) == {first}
+        assert listed(without) == set()
+
+    def test_two_editors_changing_it_at_once_leave_one_text(self, setup):
+        """The second edit starts from a policy read before the first one landed:
+        it must still detach the text the first one put in place."""
+        first = document(setup["domain"], "Security policy")
+        theirs = document(setup["domain"], "Their choice")
+        mine = document(setup["domain"], "My choice")
+        self.choose(setup, first)
+        stale = self.policy(setup)
+
+        self.choose(setup, theirs)
+        request = APIRequestFactory().patch("/")
+        request.user = User.objects.get(email="links-admin@tests.com")
+        serializer = PolicyWriteSerializer(
+            stale,
+            data={"document": str(mine.id)},
+            partial=True,
+            context={"request": request},
+        )
+        assert serializer.is_valid(), serializer.errors
+        serializer.save()
+        policy = self.policy(setup)
+
+        assert policy.document == mine
+        assert list(policy.evidences.all()) == [mine.evidence]
 
     def test_a_deleted_document_leaves_the_policy_without_text(self, setup):
         text = document(setup["domain"], "Security policy")

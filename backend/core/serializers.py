@@ -2030,12 +2030,20 @@ class AppliedControlWriteSerializer(
             if control_documents is not None
             else set()
         )
-        former_document_id = instance.document_id
 
         # The host and its promise move together: a failed commitment write must not
         # leave the date changed with nothing promised against it. Notifications stay
         # outside — they are not part of the record.
         with transaction.atomic():
+            former_document_id = instance.document_id
+            if "document" in validated_data:
+                # Read under a lock: of two editors changing the text at once,
+                # the second must detach the text the first one put in place.
+                former_document_id = (
+                    AppliedControl.objects.select_for_update()
+                    .values_list("document_id", flat=True)
+                    .get(pk=instance.pk)
+                )
             updated_instance = super().update(instance, validated_data)
 
             if findings is not None:

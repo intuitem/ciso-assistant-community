@@ -13852,6 +13852,13 @@ class EvidenceViewSet(PublishedRelatedMixin, BaseModelViewSet):
                 {"detail": "You do not have permission to change this evidence."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        # A document's evidence takes no upload: refused here rather than when
+        # the file arrives on a link that could never be used.
+        if evidence.builtin:
+            return Response(
+                {"evidence": ["documentEvidenceIsReadOnly"]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         from core.validators import ALLOWED_UPLOAD_EXTENSIONS
 
         data = request.data if isinstance(request.data, dict) else {}

@@ -316,6 +316,15 @@ class TestWrittenByNothingElse:
         collected = Evidence.objects.get(name=evidence.name, document__isnull=True)
         assert collected.revisions.get().attachment
 
+    def test_no_upload_link_is_issued_for_it(self, setup, evidence):
+        res = setup["client"].post(
+            f"/api/evidences/{evidence.id}/upload-url/",
+            {"filename": "proof.pdf"},
+            format="json",
+        )
+        assert res.status_code == 400, res.json()
+        assert res.json() == {"evidence": ["documentEvidenceIsReadOnly"]}
+
     def test_no_review_decision_can_be_recorded_on_it(self, setup, evidence):
         revision = evidence.revisions.get()
         res = setup["client"].post(

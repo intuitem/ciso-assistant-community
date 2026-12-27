@@ -300,6 +300,8 @@ A document's evidence follows the rules of any evidence, on a locked audit and u
 | The text of a policy is published | It counts as the policy's evidence, and as indirect evidence of the requirements the policy answers |
 | A document is chosen as the text of a policy | The policy points to it, the block shows it, and its evidence is attached to the policy |
 | Another document is chosen in its place | The policy points to the new one; the evidence of the former text is detached, the policy's other evidence stays |
+| Two editors choose a different text for the same policy at the same time | The policy points to the later choice, and only that text stays attached as its evidence |
+| An upload link is asked for a document's evidence | Refused at once; no link is issued |
 | A second document is attached to a policy that has a text | The block keeps showing the text; both appear in the policy's evidence list |
 | One document is chosen as the text of two policies | Both blocks show it, and once published it counts as evidence of both |
 | The text of a policy is deleted | The policy has no text, and loses that evidence |
