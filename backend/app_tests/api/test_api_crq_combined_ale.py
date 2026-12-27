@@ -75,3 +75,35 @@ class TestCombinedAleRiskReduction:
         assert metrics["risk_reduction"] is None
         assert metrics["risk_reduction_display"] == "Cannot calculate"
         assert body["scenarios_with_both_ale"] == 0
+
+    def test_simulated_probability_zero_is_a_full_reduction(self, client, study):
+        add_scenario(study, "Removed", current=100_000)
+        add_scenario(study, "Reduced", current=50_000, residual=20_000)
+        hypothesis = QuantitativeRiskHypothesis.objects.create(
+            name="Removed residual",
+            quantitative_risk_scenario=study.risk_scenarios.get(name="Removed"),
+            risk_stage="residual",
+            is_selected=True,
+            parameters={
+                "probability": 0,
+                "impact": {
+                    "distribution": "LOGNORMAL-CI90",
+                    "lb": 10_000,
+                    "ub": 100_000,
+                },
+            },
+        )
+        hypothesis.run_simulation()
+
+        body = combined_ale(client, study)
+        assert body["combined_metrics"]["residual_ale_combined"] == 20_000
+        assert body["combined_metrics"]["risk_reduction"] == 130_000
+        assert body["scenarios_with_both_ale"] == 2
+
+    def test_a_total_of_zero_is_shown_as_an_amount(self, client, study):
+        add_scenario(study, "Removed", current=0, residual=0)
+
+        metrics = combined_ale(client, study)["combined_metrics"]
+        assert metrics["current_ale_combined_display"] != "No current ALE data"
+        assert metrics["residual_ale_combined_display"] != "No residual ALE data"
+        assert metrics["risk_reduction"] == 0

@@ -110,6 +110,13 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
         def format_currency(value):
             return _fmt_currency(value, currency)
 
+        scenarios_with_current_ale = sum(
+            1 for s in scenarios_data if s["current_ale"] is not None
+        )
+        scenarios_with_residual_ale = sum(
+            1 for s in scenarios_data if s["residual_ale"] is not None
+        )
+
         # A scenario without a residual ALE has not been treated: its current ALE
         # must not be counted as a reduction.
         reductions = [
@@ -129,13 +136,13 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
                     "current_ale_combined_display": format_currency(
                         current_ale_combined
                     )
-                    if current_ale_combined > 0
+                    if scenarios_with_current_ale
                     else "No current ALE data",
                     "residual_ale_combined": residual_ale_combined,
                     "residual_ale_combined_display": format_currency(
                         residual_ale_combined
                     )
-                    if residual_ale_combined > 0
+                    if scenarios_with_residual_ale
                     else "No residual ALE data",
                     "risk_reduction": risk_reduction,
                     "risk_reduction_display": format_currency(risk_reduction)
@@ -144,12 +151,8 @@ class QuantitativeRiskStudyViewSet(BaseModelViewSet):
                 },
                 "scenarios": scenarios_data,
                 "total_scenarios": len(scenarios_data),
-                "scenarios_with_current_ale": sum(
-                    1 for s in scenarios_data if s["current_ale"] is not None
-                ),
-                "scenarios_with_residual_ale": sum(
-                    1 for s in scenarios_data if s["residual_ale"] is not None
-                ),
+                "scenarios_with_current_ale": scenarios_with_current_ale,
+                "scenarios_with_residual_ale": scenarios_with_residual_ale,
                 "scenarios_with_both_ale": len(reductions),
             }
         )
