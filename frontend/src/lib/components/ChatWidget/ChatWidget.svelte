@@ -714,7 +714,7 @@
 {#if view === 'window'}
 	<div
 		transition:fly={{ y: 20, duration: 200 }}
-		class="fixed bottom-6 right-6 z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
+		class="fixed bottom-6 right-6 compact:inset-2 compact:h-auto compact:w-auto z-950 flex h-[520px] w-[400px] flex-col overflow-hidden
 			rounded-2xl bg-surface-50-950 shadow-2xl"
 	>
 		<!-- Header -->
