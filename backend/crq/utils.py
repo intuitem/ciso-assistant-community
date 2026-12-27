@@ -88,7 +88,7 @@ def calculate_risk_insights(
     Returns:
         Dictionary of risk metrics
     """
-    if len(losses) == 0 or np.max(losses) == 0:
+    if len(losses) == 0:
         return {}
 
     metrics = {
