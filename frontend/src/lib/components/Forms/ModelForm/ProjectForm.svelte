@@ -63,6 +63,20 @@
 	label={m.status()}
 />
 
+<AutocompleteSelect
+	{form}
+	optionsEndpoint="assets"
+	lazy
+	optionsLabelField="auto"
+	optionsExtraFields={[['folder', 'str']]}
+	field="main_asset"
+	cacheLock={cacheLocks['main_asset']}
+	bind:cachedValue={formDataCache['main_asset']}
+	nullable={true}
+	label={m.mainAsset()}
+	helpText={m.mainAssetHelpText()}
+/>
+
 <CustomFieldsSection {form} model="pmbok.project" folderId={$folderId} />
 
 {#if !object?.id}
