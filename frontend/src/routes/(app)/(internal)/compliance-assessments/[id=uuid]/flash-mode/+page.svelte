@@ -14,6 +14,8 @@
 	} from '#lib/utils/helpers.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { page } from '$app/state';
+	import { deserialize } from '$app/forms';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
 	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
 	import { URL_MODEL_MAP } from '#lib/utils/crud.js';
 
@@ -175,6 +177,55 @@
 		observation = currentRequirementAssessment?.observation ?? '';
 	});
 
+	const toastStore = getToastStore();
+
+	// The action always answers 200; the backend status travels in its data.
+	// Returns the saved requirement assessment, or null when it was not saved.
+	async function save(
+		id: string,
+		changes: Record<string, unknown>,
+		errorMessage = m.notSaved()
+	): Promise<Record<string, any> | null> {
+		try {
+			const response = await fetch('?/updateRequirementAssessment', {
+				method: 'POST',
+				body: JSON.stringify({ id, ...changes })
+			});
+			const action = deserialize(await response.text());
+			if (action.type === 'success' && Number(action.data?.status ?? 500) < 400) {
+				return action.data?.body as Record<string, any>;
+			}
+		} catch (error) {
+			console.error('Error saving requirement assessment:', error);
+		}
+		toastStore.trigger({
+			message: errorMessage,
+			background: 'preset-filled-error-500'
+		});
+		return null;
+	}
+
+	// Per value, what the server last confirmed. Several saves of one value can be under
+	// way: the last to return decides what is shown, whether it was saved or not.
+	const saves: Record<string, { stored: any; sent: number; confirmed: number; open: number }> = {};
+	function startSave(key: string, stored: any) {
+		const value = (saves[key] ??= { stored, sent: 0, confirmed: 0, open: 0 });
+		const turn = ++value.sent;
+		value.open += 1;
+		return {
+			confirm(saved: any) {
+				// The reply to an earlier save can arrive late.
+				if (turn < value.confirmed) return;
+				value.stored = saved;
+				value.confirmed = turn;
+			},
+			finish(show: (stored: any) => void) {
+				value.open -= 1;
+				if (value.open === 0) show(value.stored);
+			}
+		};
+	}
+
 	// Debounce timer for observation saves
 	let observationTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -188,15 +239,7 @@
 
 	function saveObservation(value: string) {
 		currentRequirementAssessment.observation = value;
-		const form = document.getElementById('flashModeForm');
-		const formData = {
-			id: currentRequirementAssessment.id,
-			observation: value
-		};
-		fetch(form!.action, {
-			method: 'POST',
-			body: JSON.stringify(formData)
-		});
+		save(currentRequirementAssessment.id, { observation: value }, m.textRefused());
 	}
 
 	function handleObservationInput(value: string) {
@@ -205,49 +248,42 @@
 		observationTimer = setTimeout(() => saveObservation(value), 500);
 	}
 
+	let questionList = $state<Question>();
+
 	async function saveAnswer(urn: string, newAnswer: any) {
 		if (!currentRequirementAssessment) return;
-		if (!currentRequirementAssessment.answers) currentRequirementAssessment.answers = {};
-		currentRequirementAssessment.answers[urn] = newAnswer;
+		// The user may move on before the save returns: update the one that was sent.
+		const ra = currentRequirementAssessment;
+		const isTyped = ['text', 'number'].includes(currentQuestions?.[urn]?.type);
+		const answerSave = startSave(`${ra.id} ${urn}`, ra.answers?.[urn]);
+		const resultSave = startSave(ra.id, ra.result);
+		if (!ra.answers) ra.answers = {};
+		ra.answers[urn] = newAnswer;
 		// Optimistic preview from the shared compute helper (kept in sync with
 		// the backend aggregation).
-		const computed = computeRequirementScoreAndResult(
-			currentRequirementAssessment,
-			currentRequirementAssessment.answers
-		);
-		if (computed.result !== null) {
-			currentRequirementAssessment.result = computed.result;
-			result = computed.result;
-		}
+		const computed = computeRequirementScoreAndResult(ra, ra.answers);
+		if (computed.result !== null) ra.result = computed.result;
 
-		const form = document.getElementById('flashModeForm');
-		const targetRa = currentRequirementAssessment;
-		try {
-			const res = await fetch(form!.action, {
-				method: 'POST',
-				body: JSON.stringify({
-					id: targetRa.id,
-					answers: { [urn]: newAnswer }
-				})
-			});
-			// SvelteKit wraps action responses; the actual API body lives at
-			// `data.body`. If the server recomputed a different result/score
-			// (e.g. due to logic the optimistic preview cannot mirror),
-			// reconcile so the badge matches persisted state.
-			const payload = await res.json().catch(() => null);
-			const apiBody = payload?.data?.body ?? payload?.body ?? null;
-			if (apiBody && targetRa.id === currentRequirementAssessment?.id) {
-				if (apiBody.result !== undefined && apiBody.result !== null) {
-					currentRequirementAssessment.result = apiBody.result;
-					result = apiBody.result;
-				}
-				if (apiBody.score !== undefined) {
-					currentRequirementAssessment.score = apiBody.score;
-				}
-			}
-		} catch (err) {
-			console.error('flash-mode saveAnswer failed', err);
+		const saved = await save(
+			ra.id,
+			{ answers: { [urn]: newAnswer } },
+			isTyped ? m.textRefused() : m.notSaved()
+		);
+		if (saved) {
+			answerSave.confirm(newAnswer);
+			// If the server recomputed a different result/score (e.g. due to logic the
+			// optimistic preview cannot mirror), reconcile so the badge matches
+			// persisted state.
+			resultSave.confirm(saved.result ?? ra.result);
+			if (saved.score !== undefined) ra.score = saved.score;
 		}
+		resultSave.finish((stored) => (ra.result = stored));
+		answerSave.finish((stored) => {
+			// Typed text stays, so that it is not lost.
+			if (isTyped || ra.answers[urn] === stored) return;
+			ra.answers[urn] = stored;
+			if (ra === currentRequirementAssessment) questionList?.setAnswer(urn, stored);
+		});
 	}
 
 	let currentQuestions = $derived(
@@ -258,18 +294,13 @@
 	let hasQuestions = $derived(currentQuestions != null && Object.keys(currentQuestions).length > 0);
 	let currentHasComputedResult = $derived(hasComputedResult(currentQuestions));
 
-	function updateResult(newResult: string | null) {
-		currentRequirementAssessment.result = newResult;
-		result = newResult;
-		const form = document.getElementById('flashModeForm');
-		const formData = {
-			id: currentRequirementAssessment.id,
-			result: newResult
-		};
-		fetch(form!.action, {
-			method: 'POST',
-			body: JSON.stringify(formData)
-		});
+	async function updateResult(newResult: string | null) {
+		const ra = currentRequirementAssessment;
+		const resultSave = startSave(ra.id, ra.result);
+		ra.result = newResult;
+		const saved = await save(ra.id, { result: newResult });
+		if (saved) resultSave.confirm(saved.result ?? newResult);
+		resultSave.finish((stored) => (ra.result = stored));
 	}
 
 	// Navigation state
@@ -471,6 +502,7 @@
 							{#if showAnswers && hasQuestions}
 								<div class="mt-4">
 									<Question
+										bind:this={questionList}
 										questions={currentQuestions}
 										initialValue={currentRequirementAssessment.answers ?? {}}
 										field="answers"
