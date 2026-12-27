@@ -49,6 +49,16 @@ function renderPage() {
 									{ urn: 'urn:choice:no', value: 'Not done' }
 								]
 							},
+							'urn:second': {
+								type: 'unique_choice',
+								text: 'Is it agreed?',
+								choices: [{ urn: 'urn:second:yes', value: 'Agreed' }]
+							},
+							'urn:slider': {
+								type: 'number',
+								text: 'How much?',
+								config: { widget: 'slider' }
+							},
 							'urn:text': { type: 'text', text: 'How?' }
 						}
 					}
@@ -81,17 +91,22 @@ function stubSave(status: number, body: Record<string, unknown> = {}) {
 // The replies arrive when, and in the order in which, the test sends them.
 function holdSaves() {
 	const replies: ((status: number, body?: Record<string, unknown>) => Promise<void>)[] = [];
-	vi.stubGlobal('fetch', () => {
-		return new Promise((resolve) =>
-			replies.push(async (status, body = {}) => {
-				const action = { type: 'success', status: 200, data: { status, body } };
-				resolve(new Response(JSON.stringify(action)));
-				await new Promise((settled) => setTimeout(settled));
-			})
-		);
-	});
+	const fetchMock = vi.fn(
+		(..._: unknown[]) =>
+			new Promise((resolve) =>
+				replies.push(async (status, body = {}) => {
+					const action = { type: 'success', status: 200, data: { status, body } };
+					resolve(new Response(JSON.stringify(action)));
+					await new Promise((settled) => setTimeout(settled));
+				})
+			)
+	);
+	vi.stubGlobal('fetch', fetchMock);
 	return replies;
 }
+
+const sent = () =>
+	vi.mocked(fetch).mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string));
 
 const radio = (container: Element, value: string) =>
 	container.querySelector<HTMLInputElement>(`input[type=radio][value=${value}]`)!;
@@ -149,19 +164,74 @@ describe('flash mode', () => {
 		const { container } = renderPage();
 		await fireEvent.click(radio(container, 'compliant'));
 		await fireEvent.click(radio(container, 'partially_compliant'));
-		await replies[1](400);
 		await replies[0](200, { result: 'compliant' });
+		await replies[1](400);
 		expect(radio(container, 'compliant').checked).toBe(true);
 	});
 
-	it('keeps the last choice when the replies arrive in another order', async () => {
+	it('shows the stored result after two quick answers', async () => {
+		// The first request takes longer. The result is computed from the answers stored so far.
+		const stored: Record<string, unknown> = {};
+		let requests = 0;
+		vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+			await new Promise((processed) => setTimeout(processed, requests++ === 0 ? 40 : 5));
+			Object.assign(stored, JSON.parse(init.body as string).answers);
+			const result = Object.keys(stored).length === 2 ? 'compliant' : 'not_assessed';
+			const action = { type: 'success', status: 200, data: { status: 200, body: { result } } };
+			return new Response(JSON.stringify(action));
+		});
+		const { container } = renderPage();
+		await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Agreed' }));
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		expect(Object.keys(stored)).toHaveLength(2);
+		expect(radio(container, 'compliant').checked).toBe(true);
+	});
+
+	it('leaves out a waiting value that a newer one replaced', async () => {
+		const replies = holdSaves();
+		renderPage();
+		const slider = screen.getByRole('slider', { name: 'How much?' });
+		for (const value of [10, 20, 30]) await fireEvent.input(slider, { target: { value } });
+		await replies[0](200);
+		await replies[1](200);
+		expect(sent().map(({ answers }) => answers['urn:slider'])).toEqual([10, 30]);
+		expect(slider.getAttribute('aria-valuetext')).toBe('30');
+	});
+
+	it('keeps a value that was stored although its reply was lost', async () => {
+		const fetchMock = stubSave(200, { result: 'compliant' });
+		fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+		const { container } = renderPage();
+		await fireEvent.click(radio(container, 'compliant'));
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(sent()[1]).toEqual(sent()[0]);
+		expect(radio(container, 'compliant').checked).toBe(true);
+		expect(trigger).not.toHaveBeenCalled();
+	});
+
+	it('takes back a slider value that is not saved', async () => {
+		stubSave(400);
+		renderPage();
+		const slider = screen.getByRole('slider', { name: 'How much?' });
+		await fireEvent.input(slider, { target: { value: 40 } });
+		await waitFor(() =>
+			expect(trigger).toHaveBeenCalledWith(expect.objectContaining({ message: 'notSaved' }))
+		);
+		await waitFor(() => expect(slider.getAttribute('aria-valuetext')).toBe('—'));
+	});
+
+	it('keeps an observation being typed when a result is not saved', async () => {
 		const replies = holdSaves();
 		const { container } = renderPage();
 		await fireEvent.click(radio(container, 'compliant'));
-		await fireEvent.click(radio(container, 'partially_compliant'));
-		await replies[1](200, { result: 'partially_compliant' });
-		await replies[0](200, { result: 'compliant' });
-		expect(radio(container, 'partially_compliant').checked).toBe(true);
+		const field = screen.getByPlaceholderText<HTMLTextAreaElement>('observation...');
+		await fireEvent.input(field, { target: { value: 'Seen on site' } });
+		await replies[0](400);
+		expect(field.value).toBe('Seen on site');
+		await fireEvent.click(screen.getByRole('button', { name: /^next/ }));
+		await waitFor(() => expect(sent()[1]).toEqual({ id: 'ra', observation: 'Seen on site' }));
 	});
 
 	it('takes back two answers in a row that are not saved', async () => {

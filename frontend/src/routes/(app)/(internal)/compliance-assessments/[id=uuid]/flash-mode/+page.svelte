@@ -174,24 +174,30 @@
 	let observation = $state(currentRequirementAssessment?.observation ?? '');
 	$effect(() => {
 		result = currentRequirementAssessment?.result ?? null;
+	});
+	// On its own: a result that changes must not replace an observation being typed.
+	$effect(() => {
 		observation = currentRequirementAssessment?.observation ?? '';
 	});
 
 	const toastStore = getToastStore();
 
+	async function post(body: string): Promise<string> {
+		const response = await fetch('?/updateRequirementAssessment', { method: 'POST', body });
+		return response.text();
+	}
+
 	// The action always answers 200; the backend status travels in its data.
 	// Returns the saved requirement assessment, or null when it was not saved.
-	async function save(
+	async function send(
 		id: string,
 		changes: Record<string, unknown>,
-		errorMessage = m.notSaved()
+		errorMessage: string
 	): Promise<Record<string, any> | null> {
 		try {
-			const response = await fetch('?/updateRequirementAssessment', {
-				method: 'POST',
-				body: JSON.stringify({ id, ...changes })
-			});
-			const action = deserialize(await response.text());
+			const body = JSON.stringify({ id, ...changes });
+			// Without a reply the value may be stored or not: sending it again settles that.
+			const action = deserialize(await post(body).catch(() => post(body)));
 			if (action.type === 'success' && Number(action.data?.status ?? 500) < 400) {
 				return action.data?.body as Record<string, any>;
 			}
@@ -205,19 +211,30 @@
 		return null;
 	}
 
-	// Per value, what the server last confirmed. Several saves of one value can be under
-	// way: the last to return decides what is shown, whether it was saved or not.
-	const saves: Record<string, { stored: any; sent: number; confirmed: number; open: number }> = {};
+	// The saves of one requirement assessment go out one after the other: the backend computes
+	// its result from what is stored, so the last reply is then the stored state.
+	const queues: Record<string, Promise<unknown>> = {};
+	const latest: Record<string, unknown> = {};
+	function save(id: string, changes: Record<string, unknown>, errorMessage = m.notSaved()) {
+		const field = `${id} ${Object.keys(changes.answers ?? changes)[0]}`;
+		latest[field] = changes;
+		const saved = (queues[id] ?? Promise.resolve()).then(() =>
+			// A slider saves at every step: only the newest of the waiting values is sent.
+			latest[field] === changes ? send(id, changes, errorMessage) : null
+		);
+		queues[id] = saved;
+		return saved;
+	}
+
+	// Per value, what the server last confirmed. Several saves of one value can be waiting:
+	// the last to return decides what is shown, whether it was saved or not.
+	const saves: Record<string, { stored: any; open: number }> = {};
 	function startSave(key: string, stored: any) {
-		const value = (saves[key] ??= { stored, sent: 0, confirmed: 0, open: 0 });
-		const turn = ++value.sent;
+		const value = (saves[key] ??= { stored, open: 0 });
 		value.open += 1;
 		return {
 			confirm(saved: any) {
-				// The reply to an earlier save can arrive late.
-				if (turn < value.confirmed) return;
 				value.stored = saved;
-				value.confirmed = turn;
 			},
 			finish(show: (stored: any) => void) {
 				value.open -= 1;
@@ -254,7 +271,10 @@
 		if (!currentRequirementAssessment) return;
 		// The user may move on before the save returns: update the one that was sent.
 		const ra = currentRequirementAssessment;
-		const isTyped = ['text', 'number'].includes(currentQuestions?.[urn]?.type);
+		const question = currentQuestions?.[urn];
+		const isTyped =
+			question?.type === 'text' ||
+			(question?.type === 'number' && question.config?.widget !== 'slider');
 		const answerSave = startSave(`${ra.id} ${urn}`, ra.answers?.[urn]);
 		const resultSave = startSave(ra.id, ra.result);
 		if (!ra.answers) ra.answers = {};
