@@ -5161,6 +5161,11 @@ class RiskAssessmentViewSet(XRaysMixin, BaseModelViewSet):
 
         risk_assessment = self.get_object()
 
+        if risk_assessment.is_locked:
+            return Response(
+                {"error": "riskAssessmentLocked"}, status=status.HTTP_403_FORBIDDEN
+            )
+
         if not risk_assessment.ebios_rm_study:
             return Response(
                 {"error": "Risk assessment is not linked to an EBIOS RM study"},
@@ -16971,6 +16976,8 @@ class ComplianceAssessmentViewSet(
         )
         if compliance_assessment.id not in changeable_objects:
             return Response(status=status.HTTP_403_FORBIDDEN)
+        if compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         try:
             urn = request.data.get("urn")
             result = request.data.get("result")
@@ -19174,6 +19181,8 @@ class ComplianceAssessmentViewSet(
                 _serialize_suggestion_preview(preview),
                 status=status.HTTP_200_OK,
             )
+        if compliance_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         requirement_assessments = compliance_assessment.requirement_assessments.all()
         controls = []
         for requirement_assessment in requirement_assessments:
@@ -20204,6 +20213,8 @@ class RequirementAssessmentViewSet(RespondentActionGuardMixin, BaseModelViewSet)
                 _serialize_suggestion_preview(preview),
                 status=status.HTTP_200_OK,
             )
+        if requirement_assessment.is_locked:
+            return Response({"error": "auditLocked"}, status=status.HTTP_403_FORBIDDEN)
         controls = requirement_assessment.create_applied_controls_from_suggestions(
             dry_run=dry_run,
             selected_reference_control_ids=selected_reference_control_ids,

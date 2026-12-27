@@ -1,4 +1,4 @@
-"""Sync to actions leaves a locked assessment as it is."""
+"""Write actions leave a locked assessment as it is."""
 
 import pytest
 
@@ -6,12 +6,14 @@ from core.models import (
     AppliedControl,
     ComplianceAssessment,
     Framework,
+    ReferenceControl,
     RequirementAssessment,
     RequirementNode,
     RiskAssessment,
     RiskMatrix,
     RiskScenario,
 )
+from ebios_rm.models import EbiosRMStudy, FearedEvent
 from iam.models import Folder
 from test_fixtures import RISK_MATRIX_JSON_DEFINITION
 
@@ -85,3 +87,61 @@ def test_locked_risk_assessment_is_not_synced(authenticated_client, scenario, ro
     assert authenticated_client.post(url).status_code == 200
     assert scenario.applied_controls.count() == 0
     assert scenario.existing_applied_controls.count() == 1
+
+
+@pytest.mark.django_db
+def test_locked_audit_requirement_is_not_updated(authenticated_client, audit):
+    url = f"/api/compliance-assessments/{audit.id}/update_requirement/"
+    payload = {"urn": "urn:test:sync-locked:1", "result": "compliant"}
+    result = audit.requirement_assessments.values_list("result", flat=True)
+
+    _lock(ComplianceAssessment, audit.pk, True)
+    response = authenticated_client.post(url, payload, format="json")
+    assert response.status_code == 403
+    assert result.get() == RequirementAssessment.Result.NOT_ASSESSED
+
+    _lock(ComplianceAssessment, audit.pk, False)
+    response = authenticated_client.post(url, payload, format="json")
+    assert response.status_code == 200
+    assert result.get() == RequirementAssessment.Result.COMPLIANT
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("route", ["compliance-assessments", "requirement-assessments"])
+def test_locked_audit_gets_no_suggested_controls(authenticated_client, audit, route):
+    ra = audit.requirement_assessments.get()
+    ra.requirement.reference_controls.add(
+        ReferenceControl.objects.create(name="ref", folder=Folder.get_root_folder())
+    )
+    pk = audit.pk if route == "compliance-assessments" else ra.pk
+    url = f"/api/{route}/{pk}/suggestions/applied-controls/"
+
+    _lock(ComplianceAssessment, audit.pk, True)
+    assert authenticated_client.post(url).status_code == 403
+    assert ra.applied_controls.count() == 1
+    assert authenticated_client.post(f"{url}?dry_run=true").status_code == 200
+
+    _lock(ComplianceAssessment, audit.pk, False)
+    assert authenticated_client.post(url).status_code == 200
+    assert ra.applied_controls.count() == 2
+
+
+@pytest.mark.django_db
+def test_locked_risk_assessment_is_not_synced_from_ebios_rm(
+    authenticated_client, scenario
+):
+    risk_assessment = scenario.risk_assessment
+    study = EbiosRMStudy.objects.create(
+        name="study", risk_matrix=risk_assessment.risk_matrix
+    )
+    FearedEvent.objects.create(name="event", ebios_rm_study=study, is_selected=True)
+    RiskAssessment.objects.filter(pk=risk_assessment.pk).update(ebios_rm_study=study)
+    url = f"/api/risk-assessments/{risk_assessment.pk}/sync_from_ebios_rm/"
+
+    _lock(RiskAssessment, risk_assessment.pk, True)
+    assert authenticated_client.post(url).status_code == 403
+    assert risk_assessment.risk_scenarios.count() == 1
+
+    _lock(RiskAssessment, risk_assessment.pk, False)
+    assert authenticated_client.post(url).status_code == 200
+    assert risk_assessment.risk_scenarios.count() == 2
