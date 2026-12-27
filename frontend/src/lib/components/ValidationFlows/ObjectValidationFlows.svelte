@@ -7,6 +7,8 @@
 	import { getModalStore, type ModalStore } from '#lib/components/Modals/stores.js';
 	import ValidationFlowsSection from './ValidationFlowsSection.svelte';
 
+	const user = page.data.user;
+
 	/** Request-validation button and the flows of one object, for pages not built on DetailView. */
 	interface Props {
 		form: any;

@@ -22,7 +22,7 @@
 	import RiskScenarioItem from '#lib/components/RiskMatrix/RiskScenarioItem.svelte';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { m } from '#paraglide/messages.js';
-	import { canPerformActionOnObject } from '#lib/utils/access-control.js';
+	import { canPerformActionOnObject, hasPermissionAnywhere } from '#lib/utils/access-control.js';
 	import { formatDate } from '#lib/utils/datetime.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import {
@@ -70,6 +70,27 @@
 		model: model.name,
 		object: risk_assessment
 	});
+	// Power-ups, gated like their backend endpoints. Sync to actions needs change on this
+	// assessment (canEditObject); the duplicate form picks its own folder, hence "anywhere".
+	const canDuplicate = hasPermissionAnywhere(user, 'add_riskassessment');
+	/** If the user can't view any applied control, the action plan and its exports are useless (as they will be empty). */
+	const canViewAppliedControls = hasPermissionAnywhere(user, 'view_appliedcontrol');
+	// The study is created in this assessment's folder.
+	const canConvertToQuantitative = canPerformActionOnObject({
+		user,
+		action: 'add',
+		model: 'quantitativeriskstudy',
+		object: risk_assessment
+	});
+	const canRequestValidation = $derived(
+		!risk_assessment?.is_locked &&
+			!!page.data?.featureflags?.validation_flows &&
+			hasPermissionAnywhere(user, 'add_validationflow')
+	);
+	const canSyncToActions = $derived(!risk_assessment?.is_locked && canEditObject);
+	const showPowerUps = $derived(
+		canDuplicate || canSyncToActions || canConvertToQuantitative || canRequestValidation
+	);
 	function modalCreateForm(): void {
 		const modalComponent: ModalComponent = {
 			ref: CreateModal,
@@ -277,7 +298,12 @@
 					}
 				]
 			}
-		];
+		].filter((group) => {
+			if (group.titleKey === 'actionPlan' && !canViewAppliedControls) {
+				return false;
+			}
+			return true;
+		});
 	}
 
 	function modalExport(): void {
@@ -419,25 +445,30 @@
 					>
 						<i class="fa-solid fa-download mr-2 text-sky-500"></i>{m.exportButton()}
 					</button>
-					<Anchor
-						label={m.actionPlan()}
-						href={withParams(`/risk-assessments/${risk_assessment.id}/action-plan`, selectionQuery)}
-						class="btn btn-quiet relative"
-						data-testid="action-plan-button"
-						><i class="fa-solid fa-heart-pulse mr-2 text-red-500"></i>{m.actionPlan()}
-						{#if scoped && selection}
-							<!-- Corner badge: the side panel's half-width cells have no room inline. -->
-							<span
-								class="absolute -top-2 -right-1.5 badge preset-filled-primary-500 px-1.5 py-0.5 text-[10px] leading-none tabular-nums shadow-sm"
-								title={m.scenarioSelectionCount({
-									count: selection.count,
-									total: selection.total
-								})}
-								><i class="fa-solid fa-filter text-[9px] mr-1" aria-hidden="true"
-								></i>{selection.count}</span
-							>
-						{/if}</Anchor
-					>
+					{#if canViewAppliedControls}
+						<Anchor
+							label={m.actionPlan()}
+							href={withParams(
+								`/risk-assessments/${risk_assessment.id}/action-plan`,
+								selectionQuery
+							)}
+							class="btn btn-quiet relative"
+							data-testid="action-plan-button"
+							><i class="fa-solid fa-heart-pulse mr-2 text-red-500"></i>{m.actionPlan()}
+							{#if scoped && selection}
+								<!-- Corner badge: the side panel's half-width cells have no room inline. -->
+								<span
+									class="absolute -top-2 -right-1.5 badge preset-filled-primary-500 px-1.5 py-0.5 text-[10px] leading-none tabular-nums shadow-sm"
+									title={m.scenarioSelectionCount({
+										count: selection.count,
+										total: selection.total
+									})}
+									><i class="fa-solid fa-filter text-[9px] mr-1" aria-hidden="true"
+									></i>{selection.count}</span
+								>
+							{/if}</Anchor
+						>
+					{/if}
 					<Anchor
 						label={m.analytics()}
 						href="/risk-assessments/{risk_assessment.id}/analytics"
@@ -456,62 +487,68 @@
 						folderId={risk_assessment.folder?.id ?? user.root_folder_id}
 					/>
 				</div>
-				<div class="pt-3 mt-1 border-t border-surface-200-800 space-y-1.5">
-					<span
-						class="text-xs font-semibold text-surface-400-600 uppercase tracking-widest select-none"
-						>{m.powerUps()}</span
-					>
-				</div>
-				<div class="grid grid-cols-2 gap-2">
-					<button
-						class="action-tile"
-						onclick={(_) => modalDuplicateForm()}
-						data-testid="duplicate-button"
-					>
-						<i class="fa-solid fa-copy text-fuchsia-500"></i>
-						{m.duplicate()}</button
-					>
-					{#if !risk_assessment?.is_locked}
-						<button
-							class="action-tile"
-							onclick={async () => {
-								await modalConfirmSyncToActions(risk_assessment.id, '?/syncToActions');
-							}}
+				{#if showPowerUps}
+					<div class="pt-3 mt-1 border-t border-surface-200-800 space-y-1.5">
+						<span
+							class="text-xs font-semibold text-surface-400-600 uppercase tracking-widest select-none"
+							>{m.powerUps()}</span
 						>
-							<span>
-								{#if syncingToActionsIsLoading}
-									<Progress value={null}>
-										<Progress.Circle class="[--size:--spacing(6)] -ml-2">
-											<Progress.CircleTrack />
-											<Progress.CircleRange class="stroke-current" />
-										</Progress.Circle>
-									</Progress>
-								{:else}
-									<i class="fa-solid fa-arrows-rotate text-cyan-500"></i>
-								{/if}
-							</span>
-							{m.syncToAppliedControls()}
-						</button>
-					{/if}
-					<Anchor
-						href="/risk-assessments/{risk_assessment.id}/convert-to-quantitative"
-						label={m.convertToQuantitative()}
-						class="action-tile"
-					>
-						<i class="fa-solid fa-calculator text-yellow-600"></i>
-						{m.convertToQuantitative()}
-					</Anchor>
-					{#if !risk_assessment?.is_locked && page.data?.featureflags?.validation_flows}
-						<button
-							class="action-tile"
-							onclick={() => modalRequestValidation()}
-							data-testid="request-validation-button"
-						>
-							<i class="fa-solid fa-check-circle text-amber-500"></i>
-							{m.requestValidation()}
-						</button>
-					{/if}
-				</div>
+					</div>
+					<div class="grid grid-cols-2 gap-2">
+						{#if canDuplicate}
+							<button
+								class="action-tile"
+								onclick={(_) => modalDuplicateForm()}
+								data-testid="duplicate-button"
+							>
+								<i class="fa-solid fa-copy text-fuchsia-500"></i>
+								{m.duplicate()}</button
+							>
+						{/if}
+						{#if canSyncToActions}
+							<button
+								class="action-tile"
+								onclick={async () => {
+									await modalConfirmSyncToActions(risk_assessment.id, '?/syncToActions');
+								}}
+							>
+								<span>
+									{#if syncingToActionsIsLoading}
+										<Progress value={null}>
+											<Progress.Circle class="[--size:--spacing(6)] -ml-2">
+												<Progress.CircleTrack />
+												<Progress.CircleRange class="stroke-current" />
+											</Progress.Circle>
+										</Progress>
+									{:else}
+										<i class="fa-solid fa-arrows-rotate text-cyan-500"></i>
+									{/if}
+								</span>
+								{m.syncToAppliedControls()}
+							</button>
+						{/if}
+						{#if canConvertToQuantitative}
+							<Anchor
+								href="/risk-assessments/{risk_assessment.id}/convert-to-quantitative"
+								label={m.convertToQuantitative()}
+								class="action-tile"
+							>
+								<i class="fa-solid fa-calculator text-yellow-600"></i>
+								{m.convertToQuantitative()}
+							</Anchor>
+						{/if}
+						{#if canRequestValidation}
+							<button
+								class="action-tile"
+								onclick={() => modalRequestValidation()}
+								data-testid="request-validation-button"
+							>
+								<i class="fa-solid fa-check-circle text-amber-500"></i>
+								{m.requestValidation()}
+							</button>
+						{/if}
+					</div>
+				{/if}
 			</div>
 		</div>
 	</div>

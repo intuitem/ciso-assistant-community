@@ -9,6 +9,7 @@
 		description: string;
 		testId?: string;
 		action: () => void;
+		[key: string]: unknown;
 	}
 
 	interface Props {

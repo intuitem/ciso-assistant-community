@@ -28,6 +28,7 @@
 	import CommentsPanel from '#lib/components/CommentsPanel/CommentsPanel.svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
 	import { countMasked } from '#lib/utils/related-visibility.js';
+	import { hasPermissionAnywhere } from '#lib/utils/access-control.js';
 
 	interface Props {
 		data: PageData;
@@ -114,15 +115,24 @@
 		showAnswers
 	} = getFieldVisibility(complianceAssessment, viewerRole);
 
-	const canShowAppliedControls = showAppliedControls && !page.data.user.is_third_party;
+	const canShowAppliedControls =
+		showAppliedControls &&
+		!page.data.user.is_third_party &&
+		hasPermissionAnywhere(page.data.user, 'view_appliedcontrol');
+	const canShowTaskTemplates =
+		showTaskTemplates && hasPermissionAnywhere(page.data.user, 'view_tasktemplate');
+	const canShowEvidences = showEvidences && hasPermissionAnywhere(page.data.user, 'view_evidence');
 	const showFindings = $derived(
-		!!page.data?.featureflags?.findings_from_requirements && !page.data.user.is_third_party
+		!!page.data?.featureflags?.findings_from_requirements &&
+			!page.data.user.is_third_party &&
+			hasPermissionAnywhere(page.data.user, 'view_finding')
 	);
+	const canShowComments = showComments && hasPermissionAnywhere(page.data.user, 'view_comment');
 
 	function pickDefaultTab(): string {
 		if (canShowAppliedControls) return 'applied_controls';
-		if (showTaskTemplates) return 'task_templates';
-		if (showEvidences) return 'evidence';
+		if (canShowTaskTemplates) return 'task_templates';
+		if (canShowEvidences) return 'evidence';
 		if (showFindings) return 'findings';
 		return 'applied_controls';
 	}
@@ -130,7 +140,7 @@
 </script>
 
 <div class="card space-y-2 p-4 bg-surface-50-950 shadow-sm">
-	<div class="flex flex-row space-x-2 items-center">
+	<div class="flex flex-row gap-y-2 space-x-2 items-center flex-wrap w-full">
 		<code>{data.requirement.urn}</code>
 		{#if showStatus}
 			<span
@@ -172,7 +182,7 @@
 			<div class="ml-3">
 				<b class="mr-2">{m.implementationGroups()} :</b>
 				{#each data.requirement.implementation_groups as ig}
-					<span class="badge bg-blue-100 mr-2">
+					<span class="badge bg-surface-300-700 mr-2">
 						{ig}
 					</span>
 				{/each}
@@ -237,18 +247,20 @@
 				</div>
 			{/if}
 		{/if}
-		<div class="ml-auto shrink-0 self-center flex flex-col gap-2">
-			<ObjectValidationFlows
-				form={data.validationFlowForm}
-				model={data.validationFlowModel}
-				flows={data.validationFlows ?? []}
-			/>
-			<AuditTrailButton
-				model="requirement-assessments"
-				objectId={data.requirementAssessment.id}
-				folderId={data.requirementAssessment.folder?.id ?? page.data.user.root_folder_id}
-			/>
-		</div>
+		{#if hasPermissionAnywhere(page.data?.user, 'add_validationflow')}
+			<div class="ml-auto shrink-0 self-center flex flex-col gap-2">
+				<ObjectValidationFlows
+					form={data.validationFlowForm}
+					model={data.validationFlowModel}
+					flows={data.validationFlows ?? []}
+				/>
+				<AuditTrailButton
+					model="requirement-assessments"
+					objectId={data.requirementAssessment.id}
+					folderId={data.requirementAssessment.folder?.id ?? page.data.user.root_folder_id}
+				/>
+			</div>
+		{/if}
 	</div>
 	{#if data.requirement.description}
 		<div class="font-light text-lg card p-4 preset-tonal-primary">
@@ -349,7 +361,7 @@
 			{/if}
 		</div>
 	{/if}
-	{#if canShowAppliedControls || showTaskTemplates || showEvidences || showFindings}
+	{#if canShowAppliedControls || canShowTaskTemplates || canShowEvidences || showFindings}
 		<div>
 			<Tabs
 				value={group}
@@ -361,10 +373,10 @@
 					{#if canShowAppliedControls}
 						<Tabs.Trigger value="applied_controls">{m.appliedControls()}</Tabs.Trigger>
 					{/if}
-					{#if showTaskTemplates}
+					{#if canShowTaskTemplates}
 						<Tabs.Trigger value="task_templates">{m.taskTemplates()}</Tabs.Trigger>
 					{/if}
-					{#if showEvidences}
+					{#if canShowEvidences}
 						<Tabs.Trigger value="evidence">{m.evidences()}</Tabs.Trigger>
 					{/if}
 					{#if showFindings}
@@ -390,7 +402,7 @@
 						</div>
 					</Tabs.Content>
 				{/if}
-				{#if showTaskTemplates}
+				{#if canShowTaskTemplates}
 					<Tabs.Content value="task_templates">
 						<div class="flex items-center mb-2 px-2 text-xs space-x-2">
 							<i class="fa-solid fa-info-circle"></i>
@@ -408,7 +420,7 @@
 						</div>
 					</Tabs.Content>
 				{/if}
-				{#if showEvidences}
+				{#if canShowEvidences}
 					<Tabs.Content value="evidence">
 						<div class="flex items-center mb-2 px-2 text-xs space-x-2">
 							<i class="fa-solid fa-info-circle"></i>
@@ -468,7 +480,7 @@
 			</div>
 		</div>
 	{/if}
-	{#if page.data?.featureflags?.comments && showComments}
+	{#if page.data?.featureflags?.comments && canShowComments}
 		<CommentsPanel parentType="requirement_assessment" parentId={data.requirementAssessment.id} />
 	{/if}
 	<div class="flex flex-row justify-between space-x-4">
