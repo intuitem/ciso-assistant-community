@@ -15,6 +15,8 @@ translations:
     description: 'Sept questions oui/non qui donnent à une application son niveau de sécurité : Critique, Important
       ou Standard. Une réponse acceptée inscrit le niveau sur l''actif de l''application et démarre le parcours
       de sécurité de son projet.'
+dependencies:
+- urn:intuitem:risk:preset:security-in-projects
 objects:
   quick_forms:
   - urn: urn:intuitem:risk:quick_form:app-qualification

@@ -32,7 +32,12 @@ from pmbok.models import (
     ResponsibilityAssignment,
 )
 from iam.models import Folder, RoleAssignment
-from pmbok.security_targets import names_project, start_journey, stored_preset
+from pmbok.security_targets import (
+    may_use_preset,
+    names_project,
+    start_journey,
+    stored_preset,
+)
 from pmbok.serializers import ResponsibilityMatrixActivityReadSerializer
 
 logger = structlog.get_logger(__name__)
@@ -227,6 +232,10 @@ class ProjectViewSet(BaseModelViewSet):
                 return Response(
                     {"error": "assetTierRequired" if stored else "presetNotFound"},
                     status=status.HTTP_400_BAD_REQUEST,
+                )
+            if not may_use_preset(request.user, stored.urn):
+                return Response(
+                    {"error": "presetNotInstalled"}, status=status.HTTP_403_FORBIDDEN
                 )
             with transaction.atomic():
                 Project.objects.select_for_update().get(pk=project.pk)

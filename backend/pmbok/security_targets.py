@@ -28,7 +28,7 @@ from core.models import (
 from core.quick_form_apply import _allowed_in
 from core.quick_form_targets import Proposal, Target, register
 from core.serializers import AssetWriteSerializer
-from iam.models import RoleAssignment
+from iam.models import Folder, RoleAssignment
 from library.preset_executor import PresetExecutor
 from pmbok.models import Project
 from pmbok.serializers import ProjectWriteSerializer
@@ -76,12 +76,24 @@ def stored_preset(urn) -> StoredLibrary | None:
     return stored if stored and stored.content.get("preset") else None
 
 
-def start_journey(project, stored, user):
-    """Only once the main asset has a tier: the qualification step is over."""
-    # An installed preset is used as it is: refreshing it is up to library admins.
-    installed = Preset.objects.filter(
-        urn=stored.urn.replace(":library:", ":preset:", 1)
+def installed_preset(urn) -> Preset | None:
+    return Preset.objects.filter(
+        urn=str(urn).replace(":library:", ":preset:", 1)
     ).first()
+
+
+def may_use_preset(user, urn) -> bool:
+    """Starting from a preset that is not installed yet installs it for everyone."""
+    return installed_preset(urn) is not None or _allowed_in(
+        user, "add_loadedlibrary", Folder.get_root_folder()
+    )
+
+
+def start_journey(project, stored, user):
+    """Only once the main asset has a tier: the qualification step is over.
+    Callers check `may_use_preset` first."""
+    # An installed preset is used as it is: refreshing it is up to library admins.
+    installed = installed_preset(stored.urn)
     journey = PresetExecutor(installed or stored, user).apply(
         folder_id=str(project.folder_id),
         create_objects=False,
@@ -235,9 +247,11 @@ class AssetProjectTarget(Target):
             checks.append(("add_project", response.folder))
             folders = [response.folder]
         checks += [("add_presetjourney", folder) for folder in folders]
-        if all(_allowed_in(user, codename, folder) for codename, folder in checks):
-            return ""
-        return "projectPermissionRequired"
+        if not all(_allowed_in(user, codename, folder) for codename, folder in checks):
+            return "projectPermissionRequired"
+        if folders and not may_use_preset(user, config.get("preset")):
+            return "presetNotInstalled"
+        return ""
 
     def resolve(self, response, config, override=None) -> Proposal:
         # A projection passes the results only, with the response when there is one.

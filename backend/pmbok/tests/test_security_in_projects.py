@@ -24,11 +24,13 @@ from core.models import (
     User,
 )
 from core.quick_form_apply import on_accept_health
+from core.quick_form_targets import get_target
 from core.utils import apply_answers_dict
 from iam.models import Folder, Role, RoleAssignment, UserGroup
 from pmbok.models import Project
 
 LIBRARIES = Path(__file__).resolve().parents[2] / "library" / "libraries"
+PRESET = "urn:intuitem:risk:preset:security-in-projects"
 PAGE = "urn:intuitem:risk:qf_page:app-qualification"
 APP = f"{PAGE}:application:question"
 QUESTIONS = f"{PAGE}:questions:question"
@@ -383,7 +385,8 @@ def test_the_main_asset_is_locked_once_the_work_has_started(ctx):
     def move(asset):
         return ctx["client"].patch(url, {"main_asset": asset}, format="json")
 
-    # Only the qualification is done: still free to change.
+    # Nothing after the qualification has started: still free to change.
+    project.journeys.get().steps.filter(key="intake").update(status=Status.IN_PROGRESS)
     assert move(str(other.id)).status_code == 200
     assert move(shop).status_code == 200
     project.journeys.get().steps.filter(key="pentest").update(status=Status.IN_PROGRESS)
@@ -448,3 +451,48 @@ def test_names_and_progress_are_hidden_from_who_may_not_view_them(ctx):
     row = client.get(f"/api/pmbok/projects/{project.id}/")
     assert row.status_code == 200
     assert row.json()["security_path"] is None
+
+
+def test_loading_the_form_installs_the_preset(ctx):
+    assert Preset.objects.filter(urn=PRESET).exists()
+
+
+def test_only_library_admins_may_install_the_preset(ctx):
+    """Starting a journey must not bring a library in for who may not load one."""
+    Preset.objects.filter(urn=PRESET).delete()
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    project = Project.objects.create(
+        name="Shop v2", folder=ctx["domain"], main_asset=asset
+    )
+    assert _override(ctx, asset, "standard").status_code == 201
+    ctx["domain"].create_iam_groups = True
+    ctx["domain"].save()
+    Folder.create_default_ug_and_ra(ctx["domain"])
+    limited = User.objects.create_user(email="domain@test.local", is_published=True)
+    UserGroup.objects.get(name="BI-UG-ANA", folder=ctx["domain"]).user_set.add(limited)
+    analyst = APIClient()
+    analyst.credentials(
+        HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=limited)[1]}"
+    )
+    url = f"/api/pmbok/projects/{project.id}/qualify/"
+    body = {"quick_form": str(ctx["form"].id), "start_journey": True}
+    refused = analyst.put(url, body, "json")
+    assert (refused.status_code, refused.json()) == (
+        403,
+        {"error": "presetNotInstalled"},
+    )
+
+    response = _submitted(ctx, STANDARD, asset_name="Other", project_name="Other v2")
+    config = next(
+        e["config"] for e in ctx["form"].on_accept if e["target"] == "asset.project"
+    )
+    target = get_target("asset.project")
+    assert target.refusal(limited, response, config) == "presetNotInstalled"
+    assert not Preset.objects.filter(urn=PRESET).exists()
+
+    assert ctx["client"].put(url, body, "json").status_code == 200
+    assert Preset.objects.filter(urn=PRESET).exists()
+    # Installed now: the analyst no longer needs anyone.
+    assert target.refusal(limited, response, config) == ""
+    _accept(ctx, response)
+    assert analyst.put(url, body, "json").status_code == 200

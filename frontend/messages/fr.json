@@ -9244,6 +9244,7 @@
 	"qualificationUnderWay": "Une qualification de l'actif principal est déjà en cours.",
 	"noSecurityForm": "Aucun formulaire de qualification n'est disponible. Chargez la bibliothèque « Qualification de sécurité d'une application », ou activez son formulaire.",
 	"presetNotFound": "La bibliothèque du parcours de sécurité est introuvable",
+	"presetNotInstalled": "Le parcours de sécurité n'est pas encore installé : demandez à un administrateur de charger sa bibliothèque",
 	"presetRequired": "Choisissez le parcours à démarrer",
 	"assetTierRequired": "Qualifiez d'abord l'actif principal",
 	"assetNameMissing": "Choisissez une application ou nommez-en une nouvelle",

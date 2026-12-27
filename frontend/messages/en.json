@@ -9226,6 +9226,7 @@
 	"qualificationUnderWay": "A qualification of the main asset is already under way.",
 	"noSecurityForm": "No qualification form is available. Load the “Application security qualification” library, or enable its form.",
 	"presetNotFound": "The security journey library is missing",
+	"presetNotInstalled": "The security journey is not installed yet: ask an administrator to load its library",
 	"presetRequired": "Choose the journey to start",
 	"assetTierRequired": "Qualify the main asset first",
 	"assetNameMissing": "Pick an application or name a new one",

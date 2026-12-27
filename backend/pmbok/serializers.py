@@ -297,7 +297,7 @@ class ProjectWriteSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
         Status = PresetJourneyStep.Status
         started = (
             PresetJourneyStep.objects.filter(journey__project=self.instance)
-            .exclude(key="qualification")
+            .exclude(key__in=["intake", "qualification"])
             .exclude(status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE])
         )
         if started.exists():
