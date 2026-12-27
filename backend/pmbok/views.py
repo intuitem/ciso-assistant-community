@@ -11,6 +11,7 @@ from rest_framework.filters import SearchFilter
 
 from core.constants import CURRENCY_CHOICES
 from core.models import (
+    Answer,
     LoadedLibrary,
     PresetJourney,
     Question,
@@ -169,15 +170,23 @@ class ProjectViewSet(BaseModelViewSet):
 
     def _open_response(self, project, form, config) -> str | None:
         """The qualification of this project already under way with `form`."""
-        if project.main_asset_id is None:
-            return None
         responses = QuickFormResponse.objects.filter(
             id__in=RoleAssignment.get_viewable_object_ids(
                 self.request.user, QuickFormResponse
             ),
             quick_form=form,
-            subject_object_id=project.main_asset_id,
         ).exclude(status=QuickFormResponse.Status.CLOSED)
+        if project.main_asset_id is None:
+            # Only the answer naming the project ties a response to it.
+            answers = Answer.objects.filter(
+                response__in=responses,
+                question__urn=str(config.get("project_question")).lower(),
+            ).values_list("response_id", "value")
+            return next(
+                (str(id) for id, value in answers if str(project.pk) in (value or [])),
+                None,
+            )
+        responses = responses.filter(subject_object_id=project.main_asset_id)
         return next(
             (str(r.id) for r in responses if names_project(r, config, project)), None
         )
@@ -203,6 +212,16 @@ class ProjectViewSet(BaseModelViewSet):
         """Answer `quick_form` about this project, or with `start_journey` build the
         journey at once: its main asset already has a tier."""
         project = self.get_object()
+        start = bool(request.data.get("start_journey"))
+        permission = "add_presetjourney" if start else "add_quickformresponse"
+        if not RoleAssignment.is_access_allowed(
+            user=request.user,
+            perm=Permission.objects.get(codename=permission),
+            folder=project.folder,
+        ):
+            return Response(
+                {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
+            )
         wanted = str(request.data.get("quick_form"))
         if wanted == STARTER_URN:
             if (starter := self._starter()) and (error := starter.load()):
@@ -215,33 +234,28 @@ class ProjectViewSet(BaseModelViewSet):
         form, config = self._security_forms().get(wanted, (None, None))
         if form is None:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        start = bool(request.data.get("start_journey"))
-        permission = "add_presetjourney" if start else "add_quickformresponse"
-        if not RoleAssignment.is_access_allowed(
-            user=request.user,
-            perm=Permission.objects.get(codename=permission),
-            folder=project.folder,
-        ):
-            return Response(
-                {"error": "permissionDenied"}, status=status.HTTP_403_FORBIDDEN
-            )
         if start:
             stored = stored_preset(config.get("preset"))
-            asset = project.main_asset
-            if stored is None or asset is None or asset.security_tier is None:
-                return Response(
-                    {"error": "assetTierRequired" if stored else "presetNotFound"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            if not may_use_preset(request.user, stored.urn):
-                return Response(
-                    {"error": "presetNotInstalled"}, status=status.HTTP_403_FORBIDDEN
-                )
             with transaction.atomic():
-                Project.objects.select_for_update().get(pk=project.pk)
-                journey = PresetJourney.objects.filter(
-                    project=project
-                ).first() or start_journey(project, stored, request.user)
+                project = Project.objects.select_for_update().get(pk=project.pk)
+                journey = PresetJourney.objects.filter(project=project).first()
+                if journey is None:
+                    asset = project.main_asset
+                    if stored is None or asset is None or asset.security_tier is None:
+                        return Response(
+                            {
+                                "error": "assetTierRequired"
+                                if stored
+                                else "presetNotFound"
+                            },
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    if not may_use_preset(request.user, stored.urn):
+                        return Response(
+                            {"error": "presetNotInstalled"},
+                            status=status.HTTP_403_FORBIDDEN,
+                        )
+                    journey = start_journey(project, stored, request.user)
             return Response({"redirect": f"/journeys/{journey.id}"})
         question = Question.objects.filter(
             page__quick_form=form, urn__iexact=str(config.get("project_question"))

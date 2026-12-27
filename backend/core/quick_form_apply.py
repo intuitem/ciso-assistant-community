@@ -210,9 +210,9 @@ def serialize_plan(items: list[dict], user) -> list[dict]:
 
 
 def subject_not_created(items: list[dict]) -> str | None:
-    """Why a target that would create its subject cannot: accepting then writes nothing."""
+    """Why the target that creates the subject cannot, or did not: nothing is written."""
     for item in items:
-        if item["subject"] is None and "new_subject" not in item:
+        if item["subject"] is None and not item["proposal"].ok:
             target = get_target(item["target"])
             if target is not None and target.create_permission:
                 return item["proposal"].reason

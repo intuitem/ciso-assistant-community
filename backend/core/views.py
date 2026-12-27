@@ -26674,16 +26674,22 @@ class QuickFormResponseViewSet(BaseModelViewSet):
             # Sent back: the pages read the subject live again until resubmitted.
             response.facts_snapshot = None
             update_fields.append("facts_snapshot")
-        response.save(update_fields=update_fields)
-
         on_accept = None
-        if (
-            new_status == QuickFormResponse.Status.CLOSED
-            and response.resolution == QuickFormResponse.Resolution.ACCEPTED
-        ):
-            from core.quick_form_apply import apply_on_accept
+        with transaction.atomic():
+            response.save(update_fields=update_fields)
+            if (
+                new_status == QuickFormResponse.Status.CLOSED
+                and response.resolution == QuickFormResponse.Resolution.ACCEPTED
+            ):
+                from core.quick_form_apply import apply_on_accept
 
-            on_accept = apply_on_accept(response, request.user, overrides, planned)
+                on_accept = apply_on_accept(response, request.user, overrides, planned)
+                if reason := subject_not_created(planned):
+                    transaction.set_rollback(True)
+                    return Response(
+                        {"error": "subjectNotCreated", "reason": reason},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
 
         if is_real_submission:
             emit_quick_form_submitted(response)

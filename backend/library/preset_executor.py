@@ -206,9 +206,7 @@ class PresetExecutor:
         journey_name, journey_description = self._localized_name_description()
 
         journey = PresetJourney.objects.create(
-            name=f"{journey_name} - {project.name}"[:200]
-            if project
-            else self._suffixed(journey_name),
+            name=self._suffixed(journey_name),
             description=journey_description,
             folder=folder,
             preset=self._preset,

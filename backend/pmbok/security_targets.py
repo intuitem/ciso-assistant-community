@@ -304,7 +304,9 @@ class AssetProjectTarget(Target):
         )
         proposal.value["projects"] = [str(p.id) for p in projects]
         for project in projects:
-            if project.main_asset_id != subject.pk:
+            if project.main_asset_id not in (None, subject.pk):
+                raise ValueError("The project got another main asset meanwhile")
+            if project.main_asset_id is None:
                 project.main_asset = subject
                 project.save(update_fields=["main_asset", "updated_at"])
             if subject.security_tier_id and not project.journeys.exists():

@@ -205,7 +205,16 @@ class TestAssetConsumer:
     @pytest.mark.parametrize("flag", ["is_internet_facing", "is_crown_jewel"])
     @pytest.mark.parametrize(
         "cell,expected",
-        [(False, False), (True, True), ("no", False), ("", None), (None, None)],
+        [
+            (False, False),
+            (True, True),
+            (1, True),
+            ("oui", True),
+            ("no", False),
+            ("", None),
+            (None, None),
+            ("maybe", None),
+        ],
     )
     def test_a_blank_flag_cell_is_not_a_no(self, base_context, flag, cell, expected):
         record = {"name": "X", flag: cell}

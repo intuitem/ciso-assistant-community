@@ -185,6 +185,7 @@ export const FIELD_KEYS = new Set([
 	'priority',
 	'processing',
 	'progress',
+	'project',
 	'projects',
 	'provider',
 	'provider_entity',

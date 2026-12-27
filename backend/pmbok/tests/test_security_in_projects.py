@@ -201,6 +201,16 @@ def test_a_taken_name_blocks_the_accept(ctx):
     assert Asset.objects.filter(name__iexact="shop").count() == 1
 
 
+def test_an_asset_that_cannot_be_created_leaves_the_response_open(ctx):
+    response = _submitted(ctx, STANDARD, asset_name="x" * 201, project_name="Shop v2")
+    refused = _accept(ctx, response)
+    assert refused.status_code == 400
+    assert refused.json()["error"] == "subjectNotCreated"
+    response.refresh_from_db()
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+    assert not Project.objects.filter(name="Shop v2").exists()
+
+
 def test_project_lead_qualifies_from_the_project(ctx):
     asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
     project = Project.objects.create(
@@ -422,6 +432,9 @@ def test_an_open_form_belongs_to_the_project_it_names(ctx):
 
     assert open_response(first) == response_id
     assert open_response(second) is None
+    Project.objects.update(main_asset=None)
+    assert open_response(first) == response_id
+    assert open_response(second) is None
 
 
 def test_names_and_progress_are_hidden_from_who_may_not_view_them(ctx):
@@ -443,7 +456,7 @@ def test_names_and_progress_are_hidden_from_who_may_not_view_them(ctx):
     assert shown["new"] == "…"
     dashboard = client.get(f"/api/journeys/{journey.id}/dashboard/")
     assert dashboard.status_code == 200
-    assert "Secret" not in str(dashboard.json()["journey"]["project"])
+    assert "Secret" not in str(dashboard.json()["journey"])
 
     RoleAssignment.objects.filter(role__name="limited").first().role.permissions.set(
         Permission.objects.filter(codename__in=["view_folder", "view_project"])
@@ -494,5 +507,7 @@ def test_only_library_admins_may_install_the_preset(ctx):
     assert Preset.objects.filter(urn=PRESET).exists()
     # Installed now: the analyst no longer needs anyone.
     assert target.refusal(limited, response, config) == ""
-    _accept(ctx, response)
+    fresh = Project.objects.create(name="v3", folder=ctx["domain"], main_asset=asset)
+    url = f"/api/pmbok/projects/{fresh.id}/qualify/"
     assert analyst.put(url, body, "json").status_code == 200
+    assert fresh.journeys.exists()
