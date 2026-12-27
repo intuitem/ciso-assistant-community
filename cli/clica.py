@@ -300,7 +300,9 @@ def upload_data_wizard_file(
 
     rprint(f"{response.status_code} {response.reason} {response.url}")
     rprint(pretty_body)
-    if body and response.status_code >= 400:
+    # A server error does not always come back as JSON: a proxy page or an
+    # empty body would otherwise leave the import looking like it worked.
+    if response.status_code >= 400:
         sys.exit(1)
 
 
