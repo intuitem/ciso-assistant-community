@@ -11,6 +11,8 @@ from core.models import (
     Framework,
     HistoricalMetric,
     Perimeter,
+    Question,
+    QuestionChoice,
     RequirementAssessment,
     RequirementNode,
     StoredLibrary,
@@ -596,6 +598,21 @@ class TestComplianceAssessmentMapFrom:
             self._load_mapping(source_fw, mid_fw, [("A", "M", "equal")])
             self._load_mapping(mid_fw, target_fw, [("M", t, "equal") for t in targets])
 
+    def _create_from(self, client, source, framework, groups):
+        resp = client.post(
+            "/api/compliance-assessments/",
+            {
+                "name": "mapped",
+                "folder": str(Folder.get_root_folder().id),
+                "framework": str(framework.id),
+                "baseline": str(source.id),
+                "selected_implementation_groups": groups,
+            },
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        return ComplianceAssessment.objects.get(id=resp.json()["id"])
+
     # --- same-framework merge strategy -------------------------------------
     def test_full_copy_into_empty_target(self, authenticated_client):
         """Same framework, empty target: source values are copied verbatim,
@@ -896,20 +913,48 @@ class TestComplianceAssessmentMapFrom:
         assert resp.status_code == status.HTTP_200_OK, resp.content
         assert self._ra(target, "X").result == R.COMPLIANT
 
-        resp = authenticated_client.post(
-            "/api/compliance-assessments/",
-            {
-                "name": "mapped",
-                "folder": str(Folder.get_root_folder().id),
-                "framework": str(tgt_fw.id),
-                "baseline": str(source.id),
-                "selected_implementation_groups": ["G1"],
-            },
-            format="json",
-        )
-        assert resp.status_code == status.HTTP_201_CREATED, resp.content
-        created = ComplianceAssessment.objects.get(id=resp.json()["id"])
+        created = self._create_from(authenticated_client, source, tgt_fw, ["G1"])
         assert self._ra(created, "X").result == R.COMPLIANT
+
+    def test_cross_framework_counts_the_groups_set_by_answers(
+        self, authenticated_client
+    ):
+        """Only an answer can select G1. A new audit has no answers, so G1 is
+        dropped, the default G2 is set, and the path to G2 wins."""
+        src_fw = _make_framework()
+        tgt_fw = _make_framework()
+        tgt_fw.implementation_groups_definition = [
+            {"ref_id": "G1", "name": "G1"},
+            {"ref_id": "G2", "name": "G2", "default_selected": True},
+        ]
+        tgt_fw.save()
+        _make_requirement(src_fw, "A")
+        x = _make_requirement(tgt_fw, "X", implementation_groups=["G1"])
+        _make_requirement(tgt_fw, "Y", implementation_groups=["G2"])
+        question = Question.objects.create(
+            requirement_node=x,
+            urn=f"{x.urn}:question",
+            ref_id="Q",
+            type=Question.Type.UNIQUE_CHOICE,
+            folder=Folder.get_root_folder(),
+        )
+        QuestionChoice.objects.create(
+            question=question,
+            urn=f"{x.urn}:choice",
+            ref_id="C",
+            select_implementation_groups=["G1"],
+            folder=Folder.get_root_folder(),
+        )
+        self._load_paths(src_fw, tgt_fw, [("X",), ("Y",)])
+
+        source = self._audit(src_fw)
+        sa = self._ra(source, "A")
+        sa.result = R.COMPLIANT
+        sa.save()
+
+        created = self._create_from(authenticated_client, source, tgt_fw, ["G1"])
+        assert created.selected_implementation_groups == ["G2"]
+        assert self._ra(created, "Y").result == R.COMPLIANT
 
     def test_cross_framework_no_mapping_path_rejected(self, authenticated_client):
         src_fw = _make_framework()

@@ -193,9 +193,6 @@ def compute_map_from_merge(target_audit, source_audit):
     same_framework = source_audit.framework_id == target_audit.framework_id
     target_range = (target_audit.min_score, target_audit.max_score)
 
-    target_data = engine.load_audit_fields(target_audit)
-    target_ras = target_data.get("requirement_assessments", {})
-
     if same_framework:
         mapped_results = rescaled_to_target(audit_from_results, target_audit)
     else:
@@ -206,11 +203,14 @@ def compute_map_from_merge(target_audit, source_audit):
             dest_urn,
             max_depth,
             target_range=target_range,
-            target_urns=set(target_ras),
+            target_urns=engine.assessed_urns(target_audit),
         )
 
     if not mapped_results or not mapped_results.get("requirement_assessments"):
         return None, None, None, None
+
+    target_data = engine.load_audit_fields(target_audit)
+    target_ras = target_data.get("requirement_assessments", {})
 
     # Only merge fields visible on both audits: the source must expose
     # the data and the target must accept it.

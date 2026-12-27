@@ -863,6 +863,16 @@ class MappingEngine:
                 best_reach = reach
         return inferences, best_path
 
+    @staticmethod
+    def assessed_urns(audit: ComplianceAssessment) -> set[str]:
+        """The requirements that the audit assesses, within its selected groups."""
+        return {
+            ra.requirement.urn
+            for ra in audit.get_requirement_assessments(
+                include_non_assessable=False, lightweight=True
+            )
+        }
+
     def _assessable_urns(self, framework_urn: str) -> set[str]:
         return set(
             RequirementNode.objects.filter(

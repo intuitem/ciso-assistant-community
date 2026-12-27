@@ -17168,18 +17168,19 @@ class ComplianceAssessmentViewSet(
                 dest_urn = serializer.validated_data["framework"].urn
                 max_depth = get_mapping_max_depth()
 
+                if instance.framework.is_dynamic():
+                    # The path is chosen for the groups the audit ends up with.
+                    from core.utils import update_selected_implementation_groups
+
+                    update_selected_implementation_groups(instance)
+
                 best_results, _ = engine.best_mapping_inferences(
                     audit_from_results,
                     source_urn,
                     dest_urn,
                     max_depth,
                     target_range=(instance.min_score, instance.max_score),
-                    target_urns={
-                        ra.requirement.urn
-                        for ra in instance.get_requirement_assessments(
-                            include_non_assessable=False, lightweight=True
-                        )
-                    },
+                    target_urns=engine.assessed_urns(instance),
                 )
                 # Empty when no mapping path exists between the two
                 # frameworks, which is a legitimate outcome: the audit is
