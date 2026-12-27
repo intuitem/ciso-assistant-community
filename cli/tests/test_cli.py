@@ -323,7 +323,7 @@ def test_export_domain_leaves_a_file_it_did_not_create_alone(tmp_path):
 def test_export_domain_keeps_the_permissions_the_archive_had(tmp_path):
     target = tmp_path / "domain.zip"
     target.write_bytes(b"old export")
-    target.chmod(0o600)
+    target.chmod(0o640)
     body = b"PK\x03\x04archive"
 
     with (
@@ -348,4 +348,36 @@ def test_export_domain_keeps_the_permissions_the_archive_had(tmp_path):
 
     assert result.exit_code == 0, result.output
     assert target.read_bytes() == body
-    assert target.stat().st_mode & 0o777 == 0o600
+    assert target.stat().st_mode & 0o777 == 0o640
+
+
+def test_export_domain_writes_through_a_symlinked_output(tmp_path):
+    real = tmp_path / "real.zip"
+    real.write_bytes(b"old export")
+    target = tmp_path / "domain.zip"
+    target.symlink_to(real)
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert target.is_symlink()
+    assert real.read_bytes() == body

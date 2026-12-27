@@ -1334,13 +1334,15 @@ def export_domain(folder, output):
     headers = {"Authorization": f"Token {TOKEN}"}
     url = f"{API_URL}/folders/{folder_id}/export/"
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
+    # Write where a symlinked --output points, as the direct write used to.
+    target_path = Path(os.path.realpath(out_path))
     # Download to a file this run owns, and only move it onto the target once the
     # whole archive is here: a dropped connection used to leave a truncated zip at
     # the real filename, which the next import then failed on. mkstemp creates the
     # file exclusively, so a leftover file of ours, or a symlink, is never reused.
     try:
         partial_fd, partial_name = tempfile.mkstemp(
-            dir=out_path.parent, prefix=f"{out_path.name}.", suffix=".part"
+            dir=target_path.parent, prefix=f"{target_path.name}.", suffix=".part"
         )
     except OSError as exc:
         rprint(
@@ -1399,10 +1401,15 @@ def export_domain(folder, output):
             )
             sys.exit(1)
 
-        if out_path.exists():
+        if target_path.exists():
             # Keep the permissions the archive already had instead of mkstemp's 0600.
-            os.chmod(partial_path, out_path.stat().st_mode & 0o777)
-        partial_path.replace(out_path)
+            os.chmod(partial_path, target_path.stat().st_mode & 0o777)
+        else:
+            # Match what open(..., "wb") used to create for a fresh archive.
+            umask = os.umask(0)
+            os.umask(umask)
+            os.chmod(partial_path, 0o666 & ~umask)
+        partial_path.replace(target_path)
     finally:
         partial_path.unlink(missing_ok=True)
 
