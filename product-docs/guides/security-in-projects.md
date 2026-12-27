@@ -40,6 +40,10 @@ If the application already has a tier, click **Start the security steps** instea
 
 The answers add up to 16 points at most: Important starts at 5, Critical at 10. Sensitive data makes the application at least Important, whatever the total.
 
+{% hint style="info" %}
+These steps only know the three tiers above. If you add your own tier in **Terminologies**, its projects only get the steps marked for all three. To give it more, use your own preset and list the tier's name under `tiers` in each step that applies to it (see [below](#optional-use-your-own-form)).
+{% endhint %}
+
 ## Work through the steps
 
 The **Security** tab shows the steps and their progress. Click **Open** to work on them: create or link the audit, risk assessment or findings of a step, which also starts it, then mark it as done. For a step with nothing to create or link, such as a go-live one, click **Start** first.

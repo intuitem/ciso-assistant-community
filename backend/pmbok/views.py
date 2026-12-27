@@ -275,6 +275,11 @@ class ProjectViewSet(BaseModelViewSet):
                         )
                     journey = start_journey(project, stored, request.user)
             return Response({"redirect": f"/journeys/{journey.id}"})
+        if project.main_asset_id is None and project.security_work_started():
+            # Its asset was deleted: no answer could be accepted for another one.
+            return Response(
+                {"error": "mainAssetLocked"}, status=status.HTTP_400_BAD_REQUEST
+            )
         question = Question.objects.filter(
             page__quick_form=form, urn__iexact=str(config.get("project_question"))
         ).first()

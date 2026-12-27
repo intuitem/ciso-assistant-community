@@ -9236,7 +9236,7 @@
 	"assetNameTaken": "An asset with this name already exists in this domain: pick it from the list",
 	"projectNameTaken": "A project with this name already exists in this domain: choose another name",
 	"projectHasOtherAsset": "This project already has another main asset",
-	"mainAssetLocked": "The security steps have already started for this asset: the main asset can no longer change",
+	"mainAssetLocked": "The security steps have already started: the main asset can no longer change. For another asset, create a new project",
 	"projectPermissionRequired": "You need the right to edit the project and start its journey",
 	"noProject": "No project given, so no journey starts",
 	"subjectNotCreated": "The application could not be created"

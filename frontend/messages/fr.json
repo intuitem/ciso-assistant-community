@@ -9254,7 +9254,7 @@
 	"assetNameTaken": "Un actif porte déjà ce nom dans ce domaine : choisissez-le dans la liste",
 	"projectNameTaken": "Un projet porte déjà ce nom dans ce domaine : choisissez un autre nom",
 	"projectHasOtherAsset": "Ce projet a déjà un autre actif principal",
-	"mainAssetLocked": "Les étapes de sécurité ont déjà commencé pour cet actif : l'actif principal ne peut plus changer",
+	"mainAssetLocked": "Les étapes de sécurité ont déjà commencé : l'actif principal ne peut plus changer. Pour un autre actif, créez un nouveau projet",
 	"projectPermissionRequired": "Vous devez pouvoir modifier le projet et démarrer son parcours",
 	"noProject": "Aucun projet indiqué : aucun parcours ne démarre",
 	"subjectNotCreated": "L'application n'a pas pu être créée"

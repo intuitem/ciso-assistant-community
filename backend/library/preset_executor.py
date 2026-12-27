@@ -13,6 +13,14 @@ _URL_REF_RE = re.compile(r"\{\{ref:([A-Za-z0-9_]+)\}\}")
 # not a scaffolded item, so it has no author-supplied ref to track it by.
 _DEFAULT_PERIMETER_REF = "__default_perimeter__"
 
+# Reserved object_refs key for the project a journey was built for: deleting that
+# project empties `journey.project`, but the journey is still upgraded as its own.
+_PROJECT_REF = "__project__"
+
+
+def _built_for_project(journey) -> bool:
+    return bool(journey.project_id) or _PROJECT_REF in (journey.object_refs or {})
+
 
 def _tier_fields(step_def: dict) -> dict:
     return {
@@ -202,6 +210,8 @@ class PresetExecutor:
             object_refs[_DEFAULT_PERIMETER_REF] = str(perimeter.id)
         else:
             object_refs = {}
+        if project:
+            object_refs[_PROJECT_REF] = str(project.id)
 
         journey_name, journey_description = self._localized_name_description()
 
@@ -243,10 +253,10 @@ class PresetExecutor:
         """
         self._sequence = journey.sequence
         self._load_dependencies()
-        if journey.project_id:
+        if _built_for_project(journey):
             # Built without scaffolded objects or feature flags: upgraded the same way.
             self._sync_steps(journey, journey.object_refs or {})
-            if journey.project.main_asset:
+            if journey.project and journey.project.main_asset:
                 replan(journey.project.main_asset)
             journey.applied_version = self._preset.version
             journey.save()
@@ -362,7 +372,7 @@ class PresetExecutor:
         orphaned_keys = set(existing_steps.keys()) - new_keys
         if orphaned_keys:
             orphaned = journey.steps.filter(key__in=orphaned_keys)
-            if journey.project_id:
+            if _built_for_project(journey):
                 orphaned = orphaned.filter(
                     status__in=[
                         PresetJourneyStep.Status.NOT_STARTED,

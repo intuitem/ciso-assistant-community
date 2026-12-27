@@ -13,6 +13,7 @@ from core.apps import startup
 from core.models import (
     Asset,
     AssetTierChange,
+    Perimeter,
     Preset,
     PresetJourney,
     PresetJourneyStep,
@@ -28,6 +29,7 @@ from core.models import (
 from core.quick_form_apply import on_accept_health, plan
 from core.quick_form_targets import get_target
 from core.utils import _is_question_visible, apply_answers_dict
+from global_settings.models import GlobalSettings
 from iam.models import Folder, Role, RoleAssignment, UserGroup
 from pmbok.models import Project
 
@@ -571,6 +573,65 @@ def test_the_main_asset_is_locked_once_the_work_has_started(ctx):
     _pick_project(response, project)
     refused = _accept(ctx, response)
     assert (refused.status_code, refused.json()["error"]) == (400, "mainAssetLocked")
+
+
+def test_no_form_is_opened_once_the_asset_of_the_started_work_is_deleted(ctx):
+    _accept(ctx, _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2"))
+    project = Project.objects.get(name="Shop v2")
+    url = f"/api/pmbok/projects/{project.id}/qualify/"
+
+    def qualify():
+        return ctx["client"].put(
+            url, {"quick_form": str(ctx["form"].id)}, format="json"
+        )
+
+    # Work started, asset still there: it can be assessed again.
+    pentest = project.journeys.get().steps.filter(key="pentest")
+    pentest.update(status=Status.IN_PROGRESS)
+    assert qualify().status_code == 200
+    QuickFormResponse.objects.exclude(status="closed").delete()
+
+    Asset.objects.get(name="Shop").delete()
+    refused = qualify()
+    assert (refused.status_code, refused.json()["error"]) == (400, "mainAssetLocked")
+    assert not QuickFormResponse.objects.exclude(status="closed").exists()
+
+    # Nothing started: another asset may take over.
+    pentest.update(status=Status.NOT_STARTED)
+    assert qualify().status_code == 200
+
+
+def test_upgrading_a_journey_whose_project_is_deleted_keeps_the_feature_flags(ctx):
+    _accept(ctx, _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2"))
+    project = Project.objects.get(name="Shop v2")
+    journey = project.journeys.get()
+    journey.steps.filter(key="pentest").update(status=Status.DONE)
+    project.delete()
+    preset = journey.preset
+    preset.version += 1
+    preset.steps = [
+        step for step in preset.steps if step["key"] not in ("pentest", "code_scans")
+    ]
+    preset.save()
+    flags = GlobalSettings.objects.get(name="feature-flags")
+    before = dict(flags.value)
+    assert before["compliance"] is True
+
+    upgraded = ctx["client"].post(f"/api/journeys/{journey.id}/upgrade/")
+    assert upgraded.status_code == 200, upgraded.content
+    flags.refresh_from_db()
+    journey.refresh_from_db()
+    assert flags.value == before
+    assert journey.project is None
+    assert journey.applied_version == preset.version
+    # The work done stays, and nothing is scaffolded in the domain.
+    statuses = _statuses(journey)
+    assert statuses["pentest"] == Status.DONE
+    assert "code_scans" not in statuses
+    assert not Perimeter.objects.filter(folder=ctx["domain"]).exists()
+    assert (
+        ctx["client"].get(f"/api/journeys/{journey.id}/dashboard/").status_code == 200
+    )
 
 
 def _pick_project(response, project):
