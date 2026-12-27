@@ -6470,7 +6470,7 @@ class AppliedControlFilterSet(GenericFilterSet):
         label="Asset assessments",
     )
     business_impact_analyses = df.ModelMultipleChoiceFilter(
-        field_name="assetassessment__bia",
+        method="filter_business_impact_analyses",
         queryset=BusinessImpactAnalysis.objects.all(),
         label="Business impact analyses",
     )
@@ -6553,6 +6553,15 @@ class AppliedControlFilterSet(GenericFilterSet):
             riskscenario__in=value
         ).values("appliedcontrol_id")
         return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
+
+    def filter_business_impact_analyses(self, queryset, name, value):
+        if not value:
+            return queryset
+        # An assessment has a folder of its own: it can be hidden in a visible analysis.
+        assessments = request_viewable_choices(AssetAssessment)(self.request)
+        return queryset.filter(
+            assetassessment__in=assessments.filter(bia__in=value)
+        ).distinct()
 
     def filter_risk_assessments(self, queryset, name, value):
         if value:

@@ -255,6 +255,22 @@ def test_filters_reject_objects_the_user_cannot_view(hidden_link, param):
     assert set(hidden.json()) == set(unknown.json()) == {param}
 
 
+def test_business_impact_analysis_leaves_out_hidden_assessments(hidden_link):
+    reader_client, seen, unseen = hidden_link
+    visible = AssetAssessment.objects.get(id=seen["asset_assessments"])
+    hidden = AssetAssessment.objects.get(id=unseen["asset_assessments"])
+    hidden.bia = visible.bia
+    hidden.save()
+    linked = _control(visible.folder, "control of the hidden assessment")
+    hidden.associated_controls.add(linked)
+
+    query = f"business_impact_analyses={visible.bia_id}"
+    assert _names(reader_client, query) == {"shared control"}
+
+    visible.associated_controls.add(linked)
+    assert _names(reader_client, query) == {"shared control", linked.name}
+
+
 def test_unused_filters_do_not_scope_their_choices(hidden_link, monkeypatch):
     """Working out what a user can view costs queries: a list request pays for
     it only for the scoped filters it uses."""
