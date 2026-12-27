@@ -3,7 +3,7 @@ locale: cs
 ref_id: ZOKB-409-LIB-FULL
 name: Vyhláška 409/2025
 description: Knihovna obsahující otázky k posouzení souladu s Vyhláškou 409/2025 Sb.
-version: 2
+version: 3
 publication_date: 2026-10-04
 provider: NUKIB
 packager: Zdenek Pergl
@@ -83,11 +83,10 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p3
         description:
-          "Minimálně jednou ročně se musí sejít vedení a vyhodnotit, zda
-          zavedená opatření fungují, zda máme dostatek zdrojů a zda reagujeme na nové
-          hrozby. Nejedná se o IT poradu, ale o formální manažerský přezkum. Co doložit
-          při kontrole: Zpráva o přezkoumání ISMS vrcholovým vedením, Zápis z porady
-          vedení s prokazatelným schválením zprávy."
+          "Rozsah řízení KB musí zahrnovat všechna aktiva související s poskytováním
+          regulované služby. Co doložit při kontrole: Stanovení rozsahu ISMS
+          (dokumentace vymezení aktiv), evidence primárních a podpůrných aktiv a
+          jejich vazeb."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p3-q3
         name:
           Je prováděno pravidelné vyhodnocování a přezkoumávání ISMS a je ISMS na
@@ -224,8 +223,8 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p4
         description:
-          "Vrcholové vedení zajistí zastupitelnost bezpečnostních rolí (především
-          manažera KB a architekta KB). Co doložit při kontrole: Matice zastupitelnosti,
+          "Vrcholové vedení zajistí zastupitelnost manažera KB a architekta KB. Co
+          doložit při kontrole: Matice zastupitelnosti,
           formální jmenování zástupců vedením."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p4-q7
         name:
@@ -302,10 +301,12 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5
         description:
-          "Výkonem role může být pověřena osoba s praxí řízení KB alespoň
-          3 roky, nebo 1 rok při VŠ studiu. Role nesmí být pověřena provozem IT. Co
-          doložit při kontrole: Životopis/praxe, jmenovací dekret a organizační schéma
-          (důkaz oddělení od IT)."
+          "Výkonem role může být pověřena vyškolená osoba s praxí s řízením KB nebo s
+          řízením bezpečnosti informací po dobu alespoň 3 let. Manažer KB nesmí být
+          pověřen výkonem rolí odpovědných za provoz technických aktiv regulované
+          služby. Co doložit při kontrole: Životopis/praxe, jmenovací dekret a
+          organizační schéma (důkaz oddělení od provozu technických aktiv regulované
+          služby)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p5-q2
         name: Je určen architekt KB? Splňuje požadavky Vyhlášky 409/2025 Sb.?
         depth: 2
@@ -362,8 +363,8 @@ objects:
           dokumentů."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p6-q2
         name:
-          Je určena osoba odpovědna za pravidelný přezkum a aktualizaci bezpečnostní
-          politiky a bezpečnostní dokumentace .
+          Je určena osoba odpovědná za pravidelný přezkum a aktualizaci bezpečnostní
+          politiky a bezpečnostní dokumentace?
         depth: 2
         ref_id: ZOKB-P6-Q2
         assessable: true
@@ -398,7 +399,7 @@ objects:
           \ na úroveň aktiv v souladu s přílohou č. 3 k této vyhlášce."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p7-q1
         name:
-          e vytvořena politika řízení aktiv v souladu s Přílohou č. 1 vyhlášky 409/2025
+          Je vytvořena politika řízení aktiv v souladu s Přílohou č. 1 vyhlášky 409/2025
           Sb.? (metodika identifikace a hodnocení aktiv, pravidla ochrany, manipulace,
           likvidace)
         depth: 2
@@ -625,7 +626,8 @@ objects:
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p9
         description:
           "Smlouvy s významnými dodavateli musí obsahovat relevantní ustanovení
-          dle přílohy č. 6 a musí se pravidelně přezkoumávat. Co doložit při kontrole:
+          dle přílohy č. 5 a jejich plnění se musí pravidelně přezkoumávat. Co doložit
+          při kontrole:
           Vzorové znění bezpečnostní doložky ve smlouvě (SLA), zápisy z ročního přezkumu
           smluvního plnění."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p9-q5
@@ -764,7 +766,7 @@ objects:
           využívání aktiv (Acceptable Use Policy - AUP), podepsaná uživateli."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p10-q5
         name:
-          Účastní se osoby zastávající bezpečností role odborných školení v souladu
+          Účastní se osoby zastávající bezpečnostní role odborných školení v souladu
           s plánem rozvoje bezpečnostního povědomí?
         depth: 2
         ref_id: ZOKB-P10-Q5
@@ -922,7 +924,7 @@ objects:
 
           c) dostupnost bezpečnostních aktualizací po dobu jeho životního cyklu."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p12-q1
-        name: Je vytvořena politika akvizice vývoje a údržby?
+        name: Je vytvořena politika akvizice, vývoje a údržby?
         depth: 2
         ref_id: ZOKB-P12-Q1
         assessable: true
@@ -1000,13 +1002,13 @@ objects:
           při kontrole: Směrnice řízení identit a přístupů (IAM Policy), logy ze systémů
           identity managementu."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13-q2
-        name: Je přístup řízen na základě skupin a rolí?
+        name: Je přístup řízen na základě skupin nebo rolí?
         depth: 2
         ref_id: ZOKB-P13-Q2
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13
         description:
-          "Přístup k aktivům je řízen na základě skupin a rolí uživatelů.
+          "Přístup k aktivům je řízen na základě skupin nebo rolí uživatelů.
           Co doložit při kontrole: Role-Based Access Control (RBAC) matice, struktura
           Active Directory či IdM systému s vymezenými rolemi."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13-q3
@@ -1053,8 +1055,10 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13
         description:
-          "Deaktivace účtů a bezodkladné odebrání oprávnění musí proběhnout
-          při ukončení smluvního vztahu nebo změně pozice. Co doložit při kontrole:
+          "Při změně pozice nebo zařazení se přístupová práva a oprávnění bezodkladně
+          odeberou nebo změní. Při ukončení nebo změně smluvního vztahu, na základě
+          kterého došlo ke zřízení přístupu k aktivům, se navíc deaktivují účty. Co
+          doložit při kontrole:
           Důkazní vzorek: Porovnání data ukončení pracovního poměru z HR s logem o deaktivaci
           účtu v IT."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p13-q7
@@ -1202,8 +1206,8 @@ objects:
           stanovený Incident Response tým."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14-q2
         name:
-          Je zajištěno, aby interní i externí zaměstnanci oznamovali nestandartní
-          chování zařízeních a systémů?
+          Je zajištěno, aby interní i externí zaměstnanci oznamovali nestandardní
+          chování na zařízeních a v systémech?
         depth: 2
         ref_id: ZOKB-P14-Q2
         assessable: true
@@ -1215,7 +1219,7 @@ objects:
           (např. e-mail security@, helpdesk portál)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14-q3
         name:
-          Jsou incidenty posuzovány a kategorizovány dle požadavku Vyhlášky 409/2025
+          Jsou události posuzovány a klasifikovány dle požadavku Vyhlášky 409/2025
           Sb.?
         depth: 2
         ref_id: ZOKB-P14-Q3
@@ -1242,16 +1246,15 @@ objects:
           na základě incidentu."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14-q5
         name:
-          Jsou incidenty řádně hlášeny dle požadavku Vyhlášky 409/2025 Sb.? (NÚKIB,
-          CZ.NIC)
+          Jsou incidenty řádně hlášeny dle požadavku Vyhlášky 409/2025 Sb.? (NÚKIB)
         depth: 2
         ref_id: ZOKB-P14-Q5
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14
         description:
-          "Zajistí se okamžité hlášení relevantních kybernetických incidentů
-          národnímu CSIRT orgánu. Co doložit při kontrole: Komunikace s dohledovými
-          orgány (NÚKIB), protokoly o odeslání povinného hlášení incidentu."
+          "Zajistí se hlášení relevantních kybernetických bezpečnostních incidentů
+          NÚKIB podle § 15 zákona č. 264/2025 Sb. Co doložit při kontrole: Komunikace
+          s NÚKIB, protokoly o odeslání povinného hlášení incidentu."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14-q6
         name:
           Jsou vedeny záznamy o kybernetických bezpečnostních incidentech a jejich
@@ -1262,7 +1265,8 @@ objects:
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p14
         description:
           "Povinná osoba prošetří, určí a zdokumentuje kořenové příčiny (Root
-          Cause) incidentů a vytvoří závěrečnou zprávu. Co doložit při kontrole: Centrální
+          Cause) incidentů a u incidentů s významným dopadem vytvoří závěrečnou zprávu.
+          Co doložit při kontrole: Centrální
           registr bezpečnostních incidentů obsahující Root Cause Analysis pro každý
           incident s významným dopadem."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p15
@@ -1562,7 +1566,7 @@ objects:
           průkazu."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p17-q11
         name:
-          Jsou zařízení přiměřeně zabezpečena při krátkodobému opuštění pracoviště?
+          Jsou zařízení přiměřeně zabezpečena při krátkodobém opuštění pracoviště?
           (např. zamykání počítače, kanceláře, fyzických dokumentů)
         depth: 2
         ref_id: ZOKB-P17-Q11
@@ -1684,7 +1688,7 @@ objects:
           segmenty)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p18-q3
         name:
-          Je řízena komunikace uvnitř i vně perimetru sítě? (např.. firewall a jeho
+          Je řízena komunikace uvnitř i vně perimetru sítě? (např. firewall a jeho
           pravidla, IDS, obrana proti DDOS,...)
         depth: 2
         ref_id: ZOKB-P18-Q3
@@ -1810,14 +1814,17 @@ objects:
           Konfigurace Active Directory (AD), Identity Management (IdM), logy o lock-out
           účtu (Brute Force ochrana)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q2
-        name: Je zavedena dvoufaktorová autentizace uživatelů, administrátorů a aplikací?
+        name: Je pro ověření identity uživatelů, administrátorů a technických aktiv
+          zavedena vícefaktorová autentizace nebo kontinuální autentizace podle § 19
+          odst. 2 písm. a)?
         depth: 2
         ref_id: ZOKB-P19-Q2
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19
         description:
-          "Uživatelé, a obzvláště administrátoři, se ověřují nástrojem založeným
-          na vícefaktorové autentizaci (MFA / 2FA). Co doložit při kontrole: Screenshot
+          "Využívá se vícefaktorová autentizace s alespoň dvěma různými typy faktorů nebo
+          aktuálně odolná kontinuální autentizace založená na modelu nulové důvěry. Co
+          doložit při kontrole: Nastavení kontinuální autentizace nebo screenshot
           nastavení vynucení MFA (např. aplikátory autentizátoru / HW tokeny) pro vybrané/všechny
           účty."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q3
@@ -1848,14 +1855,17 @@ objects:
           při kontrole: Analýza protokolů v síti (zakázání clear text protokolů jako
           Telnet/HTTP pro login), algoritmy hashování AD."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19-q5
-        name: Je vynucena bezodkladná změna u prvotních, výchozích a obnovovacích hesel?
+        name: Je vynucena bezodkladná změna výchozích hesel a zneplatnění hesel pro
+          obnovu přístupu?
         depth: 2
         ref_id: ZOKB-P19-Q5
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p19
         description:
-          "Nástroj vynucuje zneplatnění hesel vygenerovaných pro obnovu do
-          24h a vynutí okamžitou změnu hesla při prvním přihlášení. Co doložit při kontrole:
+          "Heslo nebo identifikátor pro vytvoření nebo obnovení přístupu se bezodkladně
+          zneplatní po prvním použití nebo uplynutí nejvýše 24 hodin od vytvoření. Změna
+          výchozího hesla uživatelů a administrátorů se vynutí bezodkladně po prvním
+          přihlášení. Co doložit při kontrole:
           Důkazní ukázka testovacího založení uživatele s aktivní vlajkou 'Vyžadovat
           změnu hesla při prvním přihlášení'."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20
@@ -1877,10 +1887,10 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20
         description:
-          "K minimalizaci rizika kompromitace nesmí správci číst poštu či
-          běžně pracovat pod účtem s admin právy. Co doložit při kontrole: Oddělené
-          personální admin účty ('a-jmeno'), architektura Jump serverů pro vstup k
-          aktivům."
+          "Organizace řídí přístup dodavatelů k jednotlivým aktivům a při vzdáleném
+          přístupu povoluje pouze komunikaci nezbytnou pro řádné zajištění regulované
+          služby. Co doložit při kontrole: Přístupová oprávnění dodavatelů, pravidla
+          pro vzdálený přístup."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20-q2
         name:
           Je zavedeno oddělení administrátorských oprávnění pro správu systému od
@@ -1890,9 +1900,9 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20
         description:
-          "Povinná osoba řídí oprávnění pro čtení/zápis informací pomocí
-          centralizovaných nástrojů a skupinových oprávnění. Co doložit při kontrole:
-          Role a skupiny (Group policy) v AD, reporty mapování členství uživatelů."
+          "Uživatelské a administrátorské účty jedné osoby jsou odděleny. Co doložit
+          při kontrole: Oddělené personální admin účty ('a-jmeno'), architektura Jump
+          serverů pro vstup k aktivům."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20-q3
         name:
           Je zavedeno centralizované řízení přístupových oprávnění? (např. ACL,
@@ -1902,8 +1912,9 @@ objects:
         assessable: true
         parent_urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p20
         description:
-          Je zavedeno centralizované řízení přístupových oprávnění? (např.
-          ACL, nastavení skupin v AD)
+          "Povinná osoba řídí oprávnění pro čtení/zápis informací pomocí
+          centralizovaných nástrojů a skupinových oprávnění. Co doložit při kontrole:
+          Role a skupiny (Group policy) v AD, reporty mapování členství uživatelů."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p21
         name: § 21 - Detekce kybernetických bezpečnostních událostí
         depth: 1
@@ -2076,8 +2087,8 @@ objects:
           měsíců."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p22-q3
         name:
-          Je prováděna synchronizace jednotného času technických aktiv nejméně jednou
-          za 24 hodin? (NTP server)
+          Je prováděna nepřetržitá synchronizace jednotného času technických aktiv?
+          (NTP server)
         depth: 2
         ref_id: ZOKB-P22-Q3
         assessable: true
@@ -2144,7 +2155,7 @@ objects:
         description:
           "Organizace sbírá informace o událostech a uchovává záznamy k analýze.
           Co doložit při kontrole: Funkční řešení Log Management Systém a prokazatelné
-          napojení primárních aktiv (operační systémy, firewally, sítě)."
+          napojení technických aktiv (operační systémy, firewally, sítě)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p23-q2
         name: Je využíván SIEM?
         depth: 2
@@ -2157,7 +2168,7 @@ objects:
           kontrole: Funkční systém SIEM a ukázka spuštěných korelačních pravidel/alertů."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p23-q3
         name:
-          Jsou nástroje pro sběr a vyhodnocování KBI dostatečně ošetřeny personálními
+          Jsou nástroje pro sběr a vyhodnocování KBU dostatečně ošetřeny personálními
           kapacitami a aktivně se s nimi a jejich výstupy pracuje?
         depth: 2
         ref_id: ZOKB-P23-Q3
@@ -2264,7 +2275,7 @@ objects:
           pro používání kryptografie (Cryptography Policy)."
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p25-q2
         name:
-          Jsou požívány aktuálně odolné kryptografické algoritmy i s ohledem na
+          Jsou používány aktuálně odolné kryptografické algoritmy i s ohledem na
           doporučení NÚKIB? Je prosazováno bezpečné nakládání s kryptografickými prostředky?
         depth: 2
         ref_id: ZOKB-P25-Q2
@@ -2412,7 +2423,7 @@ objects:
       - urn: urn:intuitem:risk:req_node:zokb-409-full:zokb-p27-q1
         name:
           Jsou bezpečnostní pravidla a opatření aplikována i na průmyslová a specifická
-          zařízení pokud je v organizaci máte? (např. SCADA)
+          zařízení, pokud je v organizaci máte? (např. SCADA)
         depth: 2
         ref_id: ZOKB-P27-Q1
         assessable: true
