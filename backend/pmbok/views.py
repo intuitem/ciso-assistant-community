@@ -15,6 +15,7 @@ from core.models import (
     PresetJourney,
     Question,
     QuickForm,
+    QuickFormResponse,
     StoredLibrary,
 )
 from core.object_references import ReferenceError_
@@ -31,7 +32,7 @@ from pmbok.models import (
     ResponsibilityAssignment,
 )
 from iam.models import Folder, RoleAssignment
-from pmbok.security_targets import start_journey, stored_preset
+from pmbok.security_targets import names_project, start_journey, stored_preset
 from pmbok.serializers import ResponsibilityMatrixActivityReadSerializer
 
 logger = structlog.get_logger(__name__)
@@ -161,12 +162,31 @@ class ProjectViewSet(BaseModelViewSet):
             return None
         return stored
 
+    def _open_response(self, project, form, config) -> str | None:
+        """The qualification of this project already under way with `form`."""
+        if project.main_asset_id is None:
+            return None
+        responses = QuickFormResponse.objects.filter(
+            id__in=RoleAssignment.get_viewable_object_ids(
+                self.request.user, QuickFormResponse
+            ),
+            quick_form=form,
+            subject_object_id=project.main_asset_id,
+        ).exclude(status=QuickFormResponse.Status.CLOSED)
+        return next(
+            (str(r.id) for r in responses if names_project(r, config, project)), None
+        )
+
     @action(detail=True, url_path="security-forms", name="Forms that qualify it")
     def security_forms(self, request, pk):
-        self.get_object()
+        project = self.get_object()
         forms = [
-            {"id": key, "name": form.get_name_translated}
-            for key, (form, _) in self._security_forms().items()
+            {
+                "id": key,
+                "name": form.get_name_translated,
+                "open_response": self._open_response(project, form, config),
+            }
+            for key, (form, config) in self._security_forms().items()
         ]
         if not forms and (starter := self._starter()):
             forms = [{"id": STARTER_URN, "name": starter.get_name_translated}]

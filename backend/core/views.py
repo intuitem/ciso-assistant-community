@@ -14937,7 +14937,9 @@ class JourneyViewSet(BaseModelViewSet):
             context={"request": request},
         ).data
         stats = self._compute_stats(journey)
-        journey_data = PresetJourneyReadSerializer(journey).data
+        journey_data = self._mask_related_objects(
+            PresetJourneyReadSerializer(journey, context={"request": request})
+        )
         return Response(
             {
                 "journey": journey_data,
@@ -14958,7 +14960,11 @@ class JourneyViewSet(BaseModelViewSet):
         journey.save(update_fields=["name"])
         from core.serializers import PresetJourneyReadSerializer
 
-        return Response(PresetJourneyReadSerializer(journey).data)
+        return Response(
+            self._mask_related_objects(
+                PresetJourneyReadSerializer(journey, context={"request": request})
+            )
+        )
 
     @action(detail=True, methods=["post"])
     def upgrade(self, request, pk=None):
@@ -15005,7 +15011,11 @@ class JourneyViewSet(BaseModelViewSet):
         executor.upgrade_journey(journey, apply_feature_flags=apply_feature_flags)
         from core.serializers import PresetJourneyReadSerializer
 
-        return Response(PresetJourneyReadSerializer(journey).data)
+        return Response(
+            self._mask_related_objects(
+                PresetJourneyReadSerializer(journey, context={"request": request})
+            )
+        )
 
     def _compute_stats(self, journey):
         folder = journey.folder
@@ -25343,6 +25353,13 @@ def quick_form_response_content(response, user=None):
     )
     attachments = attachments_for(response.answers.all())
     references = _reference_labels(response, user)
+
+    def _shown(application, value, text):
+        if not subject_readable:
+            return None
+        target = get_target(application.target)
+        return target.display(value, text, user) if target else text
+
     return Response(
         {
             "id": str(response.id),
@@ -25382,6 +25399,7 @@ def quick_form_response_content(response, user=None):
                 ready=evaluation["context"]["response"]["scored_complete"],
                 score=evaluation["score"],
                 response=response,
+                user=user,
             )
             if response.quick_form.on_accept
             and (response.publication is None or response.publication.show_projection)
@@ -25394,8 +25412,8 @@ def quick_form_response_content(response, user=None):
                     "target": a.target,
                     "label": getattr(get_target(a.target), "label", a.target),
                     # Values and note only for a caller who may view the subject.
-                    "previous": a.previous_display if subject_readable else None,
-                    "new": a.new_display if subject_readable else None,
+                    "previous": _shown(a, a.previous_value, a.previous_display),
+                    "new": _shown(a, a.new_value, a.new_display),
                     "overridden": a.overridden,
                     "note": a.note if subject_readable else None,
                     "link": target.link(a, user)
@@ -26694,4 +26712,4 @@ class QuickFormResponseViewSet(BaseModelViewSet):
         from core.quick_form_apply import plan, serialize_plan
 
         response = self.get_object()
-        return Response(serialize_plan(plan(response, request.user)))
+        return Response(serialize_plan(plan(response, request.user), request.user))

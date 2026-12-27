@@ -82,29 +82,20 @@ export const load: PageServerLoad = async (event) => {
 		].map((field) => [field, rawObject[field]])
 	);
 
-	const mainAsset = detail.data?.main_asset?.id;
-	const [formsRes, journeys, responses] = await Promise.all([
+	const [formsRes, journeys] = await Promise.all([
 		event.fetch(`${BASE_API_URL}/pmbok/projects/${event.params.id}/security-forms/`),
 		fetchAllPages(event.fetch, `${BASE_API_URL}/journeys/?project=${event.params.id}`).catch(
 			() => []
-		),
-		mainAsset
-			? fetchAllPages(
-					event.fetch,
-					`${BASE_API_URL}/quick-form-responses/?subject_object_id=${mainAsset}`
-				).catch(() => [])
-			: []
+		)
 	]);
-	const securityForms: { id: string; name: string }[] = formsRes.ok ? await formsRes.json() : [];
-	const openQualification = responses.find(
-		(r) => r.status !== 'closed' && securityForms.some((f) => f.id === r.quick_form?.id)
-	);
+	const securityForms: { id: string; name: string; open_response?: string | null }[] = formsRes.ok
+		? await formsRes.json()
+		: [];
 
 	return {
 		...detail,
 		securityForms,
-		openQualification,
-		// Newest first: the current one.
+		openQualification: securityForms.find((f) => f.open_response),
 		securityJourney: journeys[0],
 		linkedIds,
 		priorityOptions,

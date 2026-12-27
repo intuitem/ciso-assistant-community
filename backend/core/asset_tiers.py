@@ -21,7 +21,7 @@ def replan(asset: Asset) -> None:
             else Status.NOT_APPLICABLE
         )
         if step.status != status:
-            PresetJourneyStep.objects.filter(pk=step.pk).update(
+            PresetJourneyStep.objects.filter(pk=step.pk, status=step.status).update(
                 status=status, updated_at=timezone.now()
             )
 
@@ -38,7 +38,11 @@ def set_asset_tier(
     response=None,
 ) -> AssetTierChange:
     """The only way an asset's security tier changes."""
-    previous_id = asset.security_tier_id
+    previous_id = (
+        Asset.objects.select_for_update()
+        .values_list("security_tier_id", flat=True)
+        .get(pk=asset.pk)
+    )
     asset.security_tier = tier
     asset.save(update_fields=["security_tier", "updated_at"])
     change = AssetTierChange.objects.create(

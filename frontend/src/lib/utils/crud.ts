@@ -4112,6 +4112,7 @@ export const URL_MODEL_MAP: ModelMap = {
 		verboseName: 'Project',
 		verboseNamePlural: 'Projects',
 		endpointUrl: 'pmbok/projects',
+		unsortableColumns: ['security_path'],
 		detailViewFields: [
 			{ field: 'id' },
 			{ field: 'folder' },

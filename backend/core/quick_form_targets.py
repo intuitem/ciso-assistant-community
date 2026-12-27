@@ -75,6 +75,10 @@ class Target:
         """Why this user may not write what the target reaches beyond its subject."""
         return ""
 
+    def display(self, value, text: str, user) -> str:
+        """`text`, the display of `value`, without what `user` may not view."""
+        return text
+
     def link(self, application, user) -> str | None:
         """Where the applied result lives, when that is not the subject itself."""
         return None

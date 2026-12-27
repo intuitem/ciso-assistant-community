@@ -3,7 +3,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from core.asset_tiers import replan
-from core.models import PresetJourneyStep, Terminology
+from core.models import PresetJourney, PresetJourneyStep, Terminology
 from core.serializers import BaseModelSerializer
 from core.serializer_fields import FieldsRelatedField, PathField
 from custom_fields.serializers import CustomFieldsSerializerMixin
@@ -204,10 +204,15 @@ class ProjectReadSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
     )
     security_path = serializers.SerializerMethodField()
 
+    def _viewable_journeys(self) -> set:
+        if "viewable_journeys" not in self.context:
+            self.context["viewable_journeys"] = set(self._viewable_ids(PresetJourney))
+        return self.context["viewable_journeys"]
+
     def get_security_path(self, obj) -> dict | None:
         """Progress of the project's current journey."""
         journeys = obj.journeys.all()
-        if not journeys:
+        if not journeys or journeys[0].pk not in self._viewable_journeys():
             return None
         Status = PresetJourneyStep.Status
         statuses = [s.status for s in journeys[0].steps.all()]
@@ -283,6 +288,21 @@ class ProjectWriteSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
                 {"eta": "ETA cannot be earlier than start date."}
             )
         return super().validate(data)
+
+    def validate_main_asset(self, value):
+        """Work done for an application must not pass for work on another one."""
+        current = getattr(self.instance, "main_asset_id", None)
+        if current is None or current == getattr(value, "pk", None):
+            return value
+        Status = PresetJourneyStep.Status
+        started = (
+            PresetJourneyStep.objects.filter(journey__project=self.instance)
+            .exclude(key="qualification")
+            .exclude(status__in=[Status.NOT_STARTED, Status.NOT_APPLICABLE])
+        )
+        if started.exists():
+            raise serializers.ValidationError("mainAssetLocked")
+        return value
 
     def validate_parent_project(self, value):
         if value is None:

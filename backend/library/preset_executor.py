@@ -179,8 +179,10 @@ class PresetExecutor:
         create_objects: bool = True,
         apply_feature_flags: bool = True,
         project: Project | None = None,
+        load_dependencies: bool = True,
     ) -> PresetJourney:
-        self._load_dependencies()
+        if load_dependencies:
+            self._load_dependencies()
         if apply_feature_flags:
             self._apply_feature_flags()
         if folder_id:

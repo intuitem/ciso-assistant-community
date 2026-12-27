@@ -20,6 +20,7 @@ from core.models import (
     Actor,
     Answer,
     Asset,
+    Preset,
     PresetJourneyStep,
     StoredLibrary,
     Terminology,
@@ -54,6 +55,14 @@ def _picked_project(response, config) -> Project | None:
     return Project.objects.filter(pk__in=ids).first() if ids else None
 
 
+def names_project(response, config, project) -> bool:
+    """Whether `response` is about `project`, or names no project at all."""
+    ids = _answer(response, config.get("project_question"))
+    if ids:
+        return str(project.pk) in ids
+    return not _text(response, config.get("project_name_question"))
+
+
 def _requester(response) -> Actor | None:
     return response.respondents.filter(user__isnull=False).first()
 
@@ -69,11 +78,16 @@ def stored_preset(urn) -> StoredLibrary | None:
 
 def start_journey(project, stored, user):
     """Only once the main asset has a tier: the qualification step is over."""
-    journey = PresetExecutor(stored, user).apply(
+    # An installed preset is used as it is: refreshing it is up to library admins.
+    installed = Preset.objects.filter(
+        urn=stored.urn.replace(":library:", ":preset:", 1)
+    ).first()
+    journey = PresetExecutor(installed or stored, user).apply(
         folder_id=str(project.folder_id),
         create_objects=False,
         apply_feature_flags=False,
         project=project,
+        load_dependencies=installed is None,
     )
     journey.steps.filter(key="qualification").update(
         status=PresetJourneyStep.Status.DONE,
@@ -270,7 +284,7 @@ class AssetProjectTarget(Target):
         subject.refresh_from_db()
         ids = proposal.value.get("projects")
         projects = (
-            list(Project.objects.filter(pk__in=ids))
+            list(Project.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
             if ids
             else [self._create_project(proposal.value["name"], subject, response)]
         )
@@ -281,6 +295,16 @@ class AssetProjectTarget(Target):
                 project.save(update_fields=["main_asset", "updated_at"])
             if subject.security_tier_id and not project.journeys.exists():
                 start_journey(project, stored_preset(proposal.value["preset"]), user)
+
+    def display(self, value, text, user) -> str:
+        ids = value.get("projects") if isinstance(value, dict) else value
+        projects = Project.objects.filter(pk__in=ids or []).order_by("name")
+        readable = projects.filter(
+            pk__in=RoleAssignment.get_viewable_object_ids(user, Project)
+        )
+        if readable.count() == projects.count():
+            return text
+        return ", ".join(p.name for p in readable) or "…"
 
     def link(self, application, user) -> str | None:
         ids = (application.new_value or {}).get("projects") or []

@@ -40,7 +40,9 @@ The answers add up to 16 points at most: Important starts at 5, Critical at 10. 
 
 ## Work through the steps
 
-The **Security** tab shows the steps and their progress. Click **Open** to work on them: create or link the audit, risk assessment or findings of a step, which also starts it, then mark it as done.
+The **Security** tab shows the steps and their progress. Click **Open** to work on them: create or link the audit, risk assessment or findings of a step, which also starts it, then mark it as done. For a step with nothing to create or link, such as a go-live one, click **Start** first.
+
+Once a step after the qualification is started, the project's **Main asset** can no longer change, so finished work always belongs to the right application.
 
 {% hint style="warning" %}
 The go-live steps record a decision, they do not enforce it: anyone who can edit the journey can mark them as done.

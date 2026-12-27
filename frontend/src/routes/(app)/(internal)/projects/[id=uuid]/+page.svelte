@@ -138,7 +138,7 @@
 				const err = await res.json().catch(() => ({}));
 				const pick = err?.detail ?? err?.non_field_errors ?? Object.values(err ?? {})[0];
 				const text = Array.isArray(pick) ? pick[0] : pick;
-				errorMessage = String(text || `HTTP ${res.status}`);
+				errorMessage = safeTranslate(String(text || `HTTP ${res.status}`));
 				return false;
 			}
 			await refreshAll();
@@ -1708,8 +1708,8 @@
 				<div class="card preset-tonal-primary p-4 mb-6 flex flex-wrap items-center gap-3 text-sm">
 					<span>{m.qualificationUnderWay()}</span>
 					<Anchor
-						href="/quick-form-responses/{data.openQualification.id}"
-						label={data.openQualification.quick_form.name}
+						href="/quick-form-responses/{data.openQualification.open_response}"
+						label={data.openQualification.name}
 						class="btn btn-sm preset-filled-primary-500"
 						data-testid="project-security-open-response">{m.open()}</Anchor
 					>

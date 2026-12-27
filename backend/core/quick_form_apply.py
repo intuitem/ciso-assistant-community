@@ -171,9 +171,10 @@ def _resolve(target, response, entry, overrides, user) -> Proposal:
         return Proposal.refuse("targetError")
 
 
-def serialize_plan(items: list[dict]) -> list[dict]:
+def serialize_plan(items: list[dict], user) -> list[dict]:
     rows = []
     for item in items:
+        target = get_target(item["target"])
         proposal = item["proposal"]
         # Name and current value only for a caller who may view the subject.
         readable = item.get("readable", False)
@@ -192,8 +193,10 @@ def serialize_plan(items: list[dict]) -> list[dict]:
                 ),
                 "ok": proposal.ok,
                 "reason": proposal.reason,
-                "current": current[1] if current else None,
-                "proposed": proposal.display if proposal.ok else None,
+                "current": target.display(*current, user) if current else None,
+                "proposed": target.display(proposal.value, proposal.display, user)
+                if proposal.ok
+                else None,
                 "overridden": proposal.overridden,
                 **({"extra": proposal.extra} if proposal.extra else {}),
                 **(
@@ -276,7 +279,7 @@ def apply_on_accept(
             item["subject"] = created[target.subject_model] = subject
         item["applied"] = True
 
-    rows = serialize_plan(items)
+    rows = serialize_plan(items, user)
     for row, item in zip(rows, items):
         row["applied"] = item["applied"]
     return rows
@@ -384,6 +387,7 @@ def project(
     ready: bool = True,
     score: float | None = None,
     response=None,
+    user=None,
 ) -> list[dict]:
     """What each target would propose from these results. No subject and no
     permission involved: it reads the answers' results, never the object.
@@ -428,7 +432,9 @@ def project(
                 "label": target.label,
                 "ok": proposal.ok,
                 "reason": proposal.reason,
-                "proposed": proposal.display if proposal.ok else None,
+                "proposed": target.display(proposal.value, proposal.display, user)
+                if proposal.ok
+                else None,
                 "value": (proposal.value or {}).get("value")
                 if isinstance(proposal.value, dict)
                 else None,

@@ -4,6 +4,7 @@ asset's tier, and the project of that asset gets its journey."""
 from pathlib import Path
 
 import pytest
+from django.contrib.auth.models import Permission
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
@@ -11,6 +12,7 @@ from core.apps import startup
 from core.models import (
     Asset,
     AssetTierChange,
+    Preset,
     PresetJourney,
     PresetJourneyStep,
     Question,
@@ -23,7 +25,7 @@ from core.models import (
 )
 from core.quick_form_apply import on_accept_health
 from core.utils import apply_answers_dict
-from iam.models import Folder, UserGroup
+from iam.models import Folder, Role, RoleAssignment, UserGroup
 from pmbok.models import Project
 
 LIBRARIES = Path(__file__).resolve().parents[2] / "library" / "libraries"
@@ -353,3 +355,96 @@ def test_step_deliverables(ctx):
     removed = ctx["client"].put(url, {**body, "linked": False}, format="json")
     assert removed.json()["deliverables"] == []
     assert Asset.objects.filter(pk=asset.pk).exists()
+
+
+def _client_with(folder, *codenames):
+    """A client whose only role, on `folder`, grants `codenames`."""
+    user = User.objects.create_user(email="limited@test.local", is_published=True)
+    role = Role.objects.create(name="limited")
+    role.permissions.set(Permission.objects.filter(codename__in=codenames))
+    assignment = RoleAssignment.objects.create(
+        user=user, role=role, folder=Folder.get_root_folder(), is_recursive=True
+    )
+    assignment.perimeter_folders.add(folder)
+    client = APIClient()
+    client.credentials(
+        HTTP_AUTHORIZATION=f"Token {AuthToken.objects.create(user=user)[1]}"
+    )
+    return client
+
+
+def test_the_main_asset_is_locked_once_the_work_has_started(ctx):
+    _accept(ctx, _submitted(ctx, CRITICAL, asset_name="Shop", project_name="Shop v2"))
+    project = Project.objects.get(name="Shop v2")
+    other = Asset.objects.create(name="Other", folder=ctx["domain"])
+    url = f"/api/pmbok/projects/{project.id}/"
+    shop = str(project.main_asset_id)
+
+    def move(asset):
+        return ctx["client"].patch(url, {"main_asset": asset}, format="json")
+
+    # Only the qualification is done: still free to change.
+    assert move(str(other.id)).status_code == 200
+    assert move(shop).status_code == 200
+    project.journeys.get().steps.filter(key="pentest").update(status=Status.IN_PROGRESS)
+    for asset in (str(other.id), None):
+        refused = move(asset)
+        assert refused.status_code == 400
+        assert refused.json() == {"main_asset": ["mainAssetLocked"]}
+    assert move(shop).status_code == 200
+
+
+def test_starting_the_steps_leaves_the_installed_preset_alone(ctx):
+    _accept(ctx, _submitted(ctx, STANDARD, asset_name="A", project_name="A"))
+    Preset.objects.filter(journeys__project__name="A").update(name="Ours")
+    _accept(ctx, _submitted(ctx, STANDARD, asset_name="B", project_name="B"))
+    assert PresetJourney.objects.get(project__name="B").preset.name == "Ours"
+
+
+def test_an_open_form_belongs_to_the_project_it_names(ctx):
+    asset = Asset.objects.create(name="Shop", folder=ctx["domain"])
+    first, second = (
+        Project.objects.create(name=name, folder=ctx["domain"], main_asset=asset)
+        for name in ("First", "Second")
+    )
+    body = {"quick_form": str(ctx["form"].id)}
+    started = ctx["client"].put(
+        f"/api/pmbok/projects/{first.id}/qualify/", body, "json"
+    )
+    response_id = started.json()["redirect"].split("/")[-1]
+
+    def open_response(project):
+        url = f"/api/pmbok/projects/{project.id}/security-forms/"
+        return ctx["client"].get(url).json()[0]["open_response"]
+
+    assert open_response(first) == response_id
+    assert open_response(second) is None
+
+
+def test_names_and_progress_are_hidden_from_who_may_not_view_them(ctx):
+    response = _submitted(ctx, STANDARD, asset_name="Shop", project_name="Secret")
+    _accept(ctx, response)
+    project = Project.objects.get(name="Secret")
+    journey = project.journeys.get()
+    client = _client_with(
+        ctx["domain"],
+        "view_folder",
+        "view_asset",
+        "view_quickform",
+        "view_quickformresponse",
+        "view_presetjourney",
+        "view_presetjourneystep",
+    )
+    content = client.get(f"/api/quick-form-responses/{response.id}/content/").json()
+    (shown,) = [a for a in content["applications"] if a["target"] == "asset.project"]
+    assert shown["new"] == "…"
+    dashboard = client.get(f"/api/journeys/{journey.id}/dashboard/")
+    assert dashboard.status_code == 200
+    assert "Secret" not in str(dashboard.json()["journey"]["project"])
+
+    RoleAssignment.objects.filter(role__name="limited").first().role.permissions.set(
+        Permission.objects.filter(codename__in=["view_folder", "view_project"])
+    )
+    row = client.get(f"/api/pmbok/projects/{project.id}/")
+    assert row.status_code == 200
+    assert row.json()["security_path"] is None
