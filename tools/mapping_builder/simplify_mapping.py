@@ -57,10 +57,22 @@ def simplify_mapping(
     if favor_equals:
         original_count = len(df)
         # ref_id is optional and can repeat within a framework, so identify
-        # the source item by its URN. Older mapping files only have source_ref_id.
-        key = "source_urn" if "source_urn" in df.columns else "source_ref_id"
+        # the source item by its URN. A row without one (an older mapping file,
+        # or a blank value) falls back to its source_ref_id. A row with neither
+        # cannot be tied to a source item and is kept as it is.
+        ref_id = df["source_ref_id"]
+        urn = df.get("source_urn", pd.Series(index=df.index, dtype=object))
+        has_urn = urn.notna()
+        key = urn.where(has_urn, ref_id)
+        known = key.notna()
+
         is_equal = df["relationship"] == "equal"
-        has_equal = is_equal.groupby(df[key], dropna=False).transform("any")
+        has_equal = (
+            is_equal[known]
+            .groupby([has_urn[known], key[known]])
+            .transform("any")
+            .reindex(df.index, fill_value=False)
+        )
 
         df = df[is_equal | ~has_equal].reset_index(drop=True)
         filtered_count = original_count - len(df)
