@@ -4376,7 +4376,7 @@
 	"unknownReferenceModel": "This question points at a type of object the platform cannot resolve.",
 	"referenceMustBeListOfIds": "Object references must be a list of identifiers.",
 	"onlyOneObjectAllowed": "This question accepts a single object.",
-	"unreachableObjectReference": "That object is not available from this request's domain.",
+	"unreachableObjectReference": "That object does not exist, or you do not have access to it.",
 	"quickFormAwaitingRequester": "Waiting for the requester to resubmit",
 	"onlyRequesterCanSubmit": "Only the requester can submit this request.",
 	"openFile": "Open in a new tab",

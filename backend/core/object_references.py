@@ -43,14 +43,18 @@ def config_for(question):
     return key, entry, bool(config.get("multiple"))
 
 
-def _queryset(entry, folder, user=None):
-    """Bounded by the folder chain and by what the caller may already view."""
+def _queryset(question, entry, folder, user=None):
+    """What the caller may view, wherever it lives, plus `folder`'s own objects.
+    `folder` and its parents only without a caller, or when the picks join the
+    subject (`config.subject_field`)."""
     from iam.models import RoleAssignment
 
     model = apps.get_model(entry["model"])
     path = entry.get("folder", "folder")
-    ancestors = [folder] + list(folder.get_parent_folders())
-    qs = model.objects.filter(**{f"{path}__in": ancestors})
+    qs = model.objects.all()
+    if user is None or question.config.get("subject_field"):
+        ancestors = [folder] + list(folder.get_parent_folders())
+        qs = qs.filter(**{f"{path}__in": ancestors})
     if path != "folder":
         qs = qs.select_related(path)
     if user is None:
@@ -63,7 +67,7 @@ def options_for(question, folder, search="", limit=50, user=None, subject=None):
     """`config.subject_field` names the subject's relation holding objects of this
     model (a processing's `associated_controls`): those come first, flagged."""
     key, entry, _multiple = config_for(question)
-    qs = _queryset(entry, folder, user)
+    qs = _queryset(question, entry, folder, user)
     label_field = entry["label"]
     if search:
         qs = qs.filter(**{f"{label_field}__icontains": search})
@@ -119,7 +123,7 @@ def validate_ids(question, folder, ids, user=None):
         return []
     found = set(
         str(pk)
-        for pk in _queryset(entry, folder, user)
+        for pk in _queryset(question, entry, folder, user)
         .filter(id__in=ids)
         .values_list("id", flat=True)
     )
@@ -136,7 +140,10 @@ def labels_for(question, folder, ids, user=None):
     if not ids:
         return []
     _key, entry, _multiple = config_for(question)
-    by_id = {str(o.id): o for o in _queryset(entry, folder, user).filter(id__in=ids)}
+    by_id = {
+        str(o.id): o
+        for o in _queryset(question, entry, folder, user).filter(id__in=ids)
+    }
     return [
         _row(by_id[i], entry) if i in by_id else {"id": i, "label": i, "folder": None}
         for i in ids

@@ -4314,7 +4314,7 @@
 	"unknownReferenceModel": "Cette question pointe vers un type d'objet que la plateforme ne sait pas résoudre.",
 	"referenceMustBeListOfIds": "Les références doivent être une liste d'identifiants.",
 	"onlyOneObjectAllowed": "Cette question n'accepte qu'un seul objet.",
-	"unreachableObjectReference": "Cet objet n'est pas accessible depuis le domaine de cette demande.",
+	"unreachableObjectReference": "Cet objet n'existe pas ou vous n'y avez pas accès.",
 	"quickFormAwaitingRequester": "En attente d'un nouvel envoi par le demandeur",
 	"onlyRequesterCanSubmit": "Seul le demandeur peut soumettre cette demande.",
 	"openFile": "Ouvrir dans un nouvel onglet",

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.models import ContentType
 from knox.models import AuthToken
 from rest_framework.test import APIClient
 
@@ -250,6 +251,40 @@ def test_a_taken_project_name_blocks_until_the_reviewer_renames_it(ctx):
     assert asset.main_projects.get().name == "Shop v3"
 
 
+def test_a_reviewer_without_rights_on_the_asset_cannot_accept(ctx):
+    other = Folder.objects.create(
+        name="it",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+    )
+    asset = Asset.objects.create(name="Shop", folder=other)
+    response = _submitted(ctx, STANDARD)
+    QuickFormResponse.objects.filter(pk=response.pk).update(
+        subject_content_type=ContentType.objects.get_for_model(Asset),
+        subject_object_id=asset.pk,
+    )
+    reviewer = _client_with(
+        ctx["domain"],
+        "view_folder",
+        "view_quickformresponse",
+        "change_quickformresponse",
+        "approve_quickformresponse",
+        "change_asset",
+    )
+    refused = _accept({"client": reviewer}, response)
+    assert refused.status_code == 400, refused.content
+    assert refused.json()["error"] == "subjectPermissionRequired"
+    response.refresh_from_db()
+    assert response.status == QuickFormResponse.Status.SUBMITTED
+
+    rejected = reviewer.post(
+        f"/api/quick-form-responses/{response.id}/set-status/",
+        {"status": "closed", "resolution": "rejected"},
+        format="json",
+    )
+    assert rejected.status_code == 200, rejected.content
+
+
 def test_an_asset_that_cannot_be_created_leaves_the_response_open(ctx):
     response = _submitted(ctx, STANDARD, asset_name="x" * 201, project_name="Shop v2")
     refused = _accept(ctx, response)
@@ -258,6 +293,46 @@ def test_an_asset_that_cannot_be_created_leaves_the_response_open(ctx):
     response.refresh_from_db()
     assert response.status == QuickFormResponse.Status.SUBMITTED
     assert not Project.objects.filter(name="Shop v2").exists()
+
+
+def test_the_asset_may_live_in_another_domain(ctx):
+    other = Folder.objects.create(
+        name="it",
+        content_type=Folder.ContentType.DOMAIN,
+        parent_folder=Folder.get_root_folder(),
+    )
+    asset = Asset.objects.create(name="Shop", folder=other)
+    project = Project.objects.create(
+        name="Shop v2", folder=ctx["domain"], main_asset=asset
+    )
+    started = ctx["client"].put(
+        f"/api/pmbok/projects/{project.id}/qualify/",
+        {"quick_form": str(ctx["form"].id)},
+        "json",
+    )
+    assert started.status_code == 200, started.content
+    response = QuickFormResponse.objects.get(
+        pk=started.json()["redirect"].split("/")[-1]
+    )
+    assert response.subject == asset
+
+    questions = {
+        q.urn: q for q in Question.objects.filter(page__quick_form=ctx["form"])
+    }
+    answers = {f"{QUESTIONS}:{key}": f"{QUESTIONS}:{key}:choice:yes" for key in KEYS}
+    apply_answers_dict("response", response, questions, answers, user=ctx["user"])
+    response.refresh_from_db()
+    response.recompute()
+    lead = User.objects.create_user(email="lead@test.local")
+    response.respondents.set([lead.actor])
+    QuickFormResponse.objects.filter(pk=response.pk).update(
+        status=QuickFormResponse.Status.SUBMITTED, submitted_by=lead
+    )
+    accepted = _accept(ctx, response)
+    assert accepted.status_code == 200, accepted.content
+    asset.refresh_from_db()
+    assert asset.security_tier.name == "critical"
+    assert project.journeys.exists()
 
 
 def test_project_lead_qualifies_from_the_project(ctx):

@@ -115,6 +115,7 @@ class AssetSecurityTierTarget(EntityTierTarget):
     permission = "change_asset"
     create_permission = "add_asset"
     label = "securityTier"
+    blocking_reasons = frozenset({"subjectPermissionRequired"})
 
     def tiers(self):
         return Terminology.objects.filter(
@@ -179,6 +180,7 @@ class AssetInternetFacingTarget(Target):
     subject_model = "core.Asset"
     permission = "change_asset"
     label = "isInternetFacing"
+    blocking_reasons = frozenset({"subjectPermissionRequired"})
 
     def validate_config(self, config, quick_form) -> list[str]:
         return [] if isinstance(config.get("choice"), str) else ["choiceRequired"]

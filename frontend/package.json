@@ -30,6 +30,8 @@
 		"@eslint/js": "^10.0.1",
 		"@fortawesome/fontawesome-free": "^7.3.1",
 		"@inlang/paraglide-js": "^3.5.1",
+		"@inlang/plugin-m-function-matcher": "^2.4.6",
+		"@inlang/plugin-message-format": "^4.6.4",
 		"@playwright/test": "^1.66.0",
 		"@skeletonlabs/skeleton": "^5.0.7",
 		"@skeletonlabs/skeleton-svelte": "^5.0.7",
