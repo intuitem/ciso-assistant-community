@@ -1659,10 +1659,10 @@ objects:
       strength_of_relationship: 6
     - source_requirement_urn: urn:intuitem:risk:req_node:soc2-2017-rev-2022:cc6.7.1
       target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.12
-      relationship: equal
+      relationship: superset
       rationale: semantic
-      annotation: Both apply data leakage prevention to systems and channels that
-        handle information.
+      annotation: Data leakage prevention is contained; SOC 2 also restricts who can
+        authorize and execute transmission, movement and removal.
       strength_of_relationship: 8
     - source_requirement_urn: urn:intuitem:risk:req_node:soc2-2017-rev-2022:cc6.7.1
       target_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
@@ -4846,10 +4846,10 @@ objects:
       strength_of_relationship: 6
     - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.8.12
       target_requirement_urn: urn:intuitem:risk:req_node:soc2-2017-rev-2022:cc6.7.1
-      relationship: equal
+      relationship: subset
       rationale: semantic
-      annotation: Both apply data leakage prevention to systems and channels that
-        handle information.
+      annotation: Data leakage prevention is contained; SOC 2 also restricts who can
+        authorize and execute transmission, movement and removal.
       strength_of_relationship: 8
     - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2022:a.5.14
       target_requirement_urn: urn:intuitem:risk:req_node:soc2-2017-rev-2022:cc6.7.1
