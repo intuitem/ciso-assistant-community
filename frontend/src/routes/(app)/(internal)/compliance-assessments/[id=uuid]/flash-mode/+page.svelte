@@ -32,9 +32,6 @@
 			object: complianceAssessment
 		})
 	);
-	let isReadOnly = $derived(
-		complianceAssessment.is_locked || complianceAssessment.status === 'in_review' || !canEdit
-	);
 
 	// Field visibility for auditor role
 	const fieldVis = $derived(getFieldVisibility(complianceAssessment, 'auditor'));
@@ -97,6 +94,12 @@
 	let currentNavItem = $derived(navItems[currentIndex]);
 	let currentRequirementAssessment = $derived(
 		currentNavItem?.type === 'assessment' ? currentNavItem.data : null
+	);
+	let isReadOnly = $derived(
+		complianceAssessment.is_locked ||
+			complianceAssessment.status === 'in_review' ||
+			!canEdit ||
+			data.submittedIds.includes(currentRequirementAssessment?.id)
 	);
 	let currentSplashNode = $derived(currentNavItem?.type === 'splash' ? currentNavItem.data : null);
 
