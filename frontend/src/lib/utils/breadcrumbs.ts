@@ -24,10 +24,12 @@ const homeCrumb: Breadcrumb = {
 	icon: 'fa-regular fa-compass'
 };
 
+/** Path of a crumb, spelled like the one of the page: list pages link to `entities/graph/`. */
 export function hrefPathname(href: string | undefined): string | undefined {
 	if (!href) return undefined;
 	const queryIdx = href.indexOf('?');
-	return queryIdx === -1 ? href : href.slice(0, queryIdx);
+	const path = queryIdx === -1 ? href : href.slice(0, queryIdx);
+	return `/${path.replace(/^\/|\/$/g, '')}`;
 }
 
 /** Label of the last crumb, when it stands for the current page and not for the one left behind. */
@@ -39,7 +41,7 @@ export function currentCrumbLabel(
 	return hrefPathname(last?.href) === currentPath ? last?.label : undefined;
 }
 
-const ID_SEGMENT = new RegExp(`^(${UUID_REGEX}|\\d+)$`);
+const ID_SEGMENT = new RegExp(`^(${UUID_REGEX}|\\d+)$`, 'i');
 
 /** Title for a page that brings none: the last segment of its path that is not an id. */
 export function titleFromPath(pathname: string): string | undefined {

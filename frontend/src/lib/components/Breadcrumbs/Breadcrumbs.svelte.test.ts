@@ -50,4 +50,5 @@ it('does not take over the title of the page left behind', () => {
 
 it('keeps the label of the link that led to the page', () => {
 	expect(titleAt('/experimental', 'Try it out', '/experimental')).toBe('Try it out');
+	expect(titleAt('/entities/graph', 'Inspect', 'entities/graph/')).toBe('Inspect');
 });
