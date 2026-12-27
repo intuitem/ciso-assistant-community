@@ -107,6 +107,7 @@
 	"iamGroupsCleanUnusedFailed": "Les groupes inutilisés n'ont pas pu être supprimés.",
 	"defaultRoleMustContainOnlyViewPermissions": "Un rôle par défaut ne peut contenir que des permissions de lecture.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ce rôle est utilisé comme rôle par défaut et ne peut contenir que des permissions de lecture.",
+	"roleNameReserved": "Les noms commençant par « BI- » sont réservés aux objets intégrés. Veuillez en choisir un autre.",
 	"addPerimeter": "Ajouter un périmètre",
 	"addUser": "Ajouter un utilisateur",
 	"addPolicy": "Ajouter une politique",

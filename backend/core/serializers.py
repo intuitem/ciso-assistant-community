@@ -4031,6 +4031,17 @@ class RoleWriteSerializer(BaseModelSerializer):
         model = Role
         fields = "__all__"
 
+    def validate_name(self, name):
+        # "BI-" marks what is builtin. A role's group on a domain is named after
+        # the role: named as a builtin group, it would be taken for that group
+        # wherever one is looked up by name. A role that already carries such a
+        # name can still be edited.
+        if name.startswith("BI-") and (
+            self.instance is None or self.instance.name != name
+        ):
+            raise serializers.ValidationError("roleNameReserved")
+        return name
+
     def validate_permissions(self, permissions):
         # A role already in use as some folder's default role must stay view-only;
         # otherwise editing the role would silently hand write capability to every

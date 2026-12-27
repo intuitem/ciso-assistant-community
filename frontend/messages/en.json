@@ -68,6 +68,7 @@
 	"iamGroupsCleanUnusedFailed": "The unused groups could not be removed.",
 	"defaultRoleMustContainOnlyViewPermissions": "A default role may only contain view permissions.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "This role is used as a default role and may only contain view permissions.",
+	"roleNameReserved": "Names starting with \"BI-\" are reserved for built-in objects. Please choose another one.",
 	"addPerimeter": "Add perimeter",
 	"CatalogDescription": "The catalog is the place where you import repositories, threats, matrices and other predefined objects",
 	"securityAdvisoriesDescription": "Security advisories are notifications regarding vulnerabilities",
