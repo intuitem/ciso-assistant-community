@@ -344,6 +344,33 @@ class TestNameTakenByAnotherGroup:
         )
         assert _group(domain, "BI-RL-ANA") == group
 
+    def test_first_use_leaves_an_existing_assignment_as_it_was_set(
+        self, authenticated_client
+    ):
+        """Asking for a group is not a right to change what it gives."""
+        domain, other = _domain("on demand"), _domain("other")
+        group = _group(domain, "BI-RL-ANA")
+        assignment = group.roleassignment_set.get()
+        RoleAssignment.objects.filter(pk=assignment.pk).update(is_recursive=False)
+        assignment.perimeter_folders.set([other])
+
+        response = _post_role(authenticated_client, domain, _role("BI-RL-ANA"))
+        assert response.status_code < 300, response.content
+        assignment.refresh_from_db()
+        assert not assignment.is_recursive
+        assert list(assignment.perimeter_folders.all()) == [other]
+
+    def test_forced_creation_puts_back_what_generation_gives(self, app_config):
+        domain = _domain("forced", forced=True)
+        assignment = _group(domain, "BI-RL-ANA").roleassignment_set.get()
+        RoleAssignment.objects.filter(pk=assignment.pk).update(is_recursive=False)
+        assignment.perimeter_folders.clear()
+
+        Folder.create_default_ug_and_ra(domain)
+        assignment.refresh_from_db()
+        assert assignment.is_recursive
+        assert list(assignment.perimeter_folders.all()) == [domain]
+
     def test_forced_creation_skips_the_taken_name_only(self, app_config):
         domain = Folder.objects.create(
             name="forced",

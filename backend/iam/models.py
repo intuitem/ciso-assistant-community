@@ -902,7 +902,8 @@ class Folder(NameDescriptionMixin):
         A group found under the name is the role's only if generation made it:
         builtin, and with no assignment or one for this role. Any other group
         raises IamGroupNameTaken: giving it the role would give the role to
-        whoever is in it.
+        whoever is in it. Its assignment is created if it has none, and never
+        changed if it has one.
         """
         if folder.content_type != Folder.ContentType.DOMAIN:
             raise ValueError("IAM groups are created in domains only")
@@ -921,14 +922,16 @@ class Folder(NameDescriptionMixin):
                     raise Folder.IamGroupNameTaken(
                         f"{folder.name}: another group is named {name}"
                     )
-            assignment, _ = RoleAssignment.objects.get_or_create(
+            assignment, created = RoleAssignment.objects.get_or_create(
                 user_group=group,
                 role=role,
                 folder=Folder.get_root_folder(),
                 defaults={"builtin": role.builtin, "is_recursive": True},
             )
-            Folder._ensure_recursive_assignment(assignment)
-            assignment.perimeter_folders.add(folder)
+            # An assignment that exists is left as it was set: asking for the
+            # group is not a right to change what it gives.
+            if created:
+                assignment.perimeter_folders.add(folder)
         return group
 
     @staticmethod
@@ -944,7 +947,13 @@ class Folder(NameDescriptionMixin):
         with transaction.atomic():
             for role in Folder.iam_group_roles():
                 try:
-                    Folder.get_or_create_iam_group(folder, role)
+                    group = Folder.get_or_create_iam_group(folder, role)
+                    # Forcing the groups also puts back what generation gives.
+                    for assignment in group.roleassignment_set.filter(
+                        role=role, folder=Folder.get_root_folder()
+                    ):
+                        Folder._ensure_recursive_assignment(assignment)
+                        assignment.perimeter_folders.add(folder)
                 except Folder.IamGroupNameTaken:
                     # The other roles still get their group.
                     logger.warning(
