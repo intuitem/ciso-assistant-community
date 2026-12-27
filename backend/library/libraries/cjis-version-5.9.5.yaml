@@ -1,3 +1,5 @@
+convert_library_version: 'v2 ; Compat Mode: [1] {[< v2] Use legacy URN fallback logic
+  (for requirements without ref_id)}'
 urn: urn:intuitem:risk:library:cjis-policy-5.9
 locale: en
 ref_id: CJIS-POLICY-5.9.5
@@ -8,13 +10,13 @@ description: The Criminal Justice Information Services (CJIS) Security Policy is
   policy aims to provide appropriate controls to protect the full lifecycle of CJI,
   ensuring that it is securely handled, stored, and transmitted.
 copyright: US CJIS
-version: 1
+version: 2
 publication_date: 2024-07-31
 provider: US CJIS
 packager: intuitem
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:cjis-policy-5.9
+  frameworks:
+  - urn: urn:intuitem:risk:framework:cjis-policy-5.9
     ref_id: CJIS-POLICY-5.9.5
     name: Criminal Justice Information Services (CJIS) Security Policy 5.9.5
     description: The Criminal Justice Information Services (CJIS) Security Policy
@@ -28,7 +30,7 @@ objects:
       description: ([Priority 1]) will be the set of sanctionable requirements.
     - ref_id: P2
       name: Priority 2
-      description: ' All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
+      description: 'All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
         fall
 
         into a zero-cycle status. The zero-cycle begins October 1, 2024 and ends
@@ -36,7 +38,7 @@ objects:
         September 30, 2027.'
     - ref_id: P3
       name: Priority 3
-      description: ' All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
+      description: 'All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
         fall
 
         into a zero-cycle status. The zero-cycle begins October 1, 2024 and ends
@@ -44,7 +46,7 @@ objects:
         September 30, 2027.'
     - ref_id: P4
       name: Priority 4
-      description: ' All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
+      description: 'All [Priority 2], [Priority 3], and [Priority 4] modernized requirements
         fall
 
         into a zero-cycle status. The zero-cycle begins October 1, 2024 and ends
@@ -1687,7 +1689,8 @@ objects:
       ref_id: AT-2
       name: LITERACY TRAINING AND AWARENESS
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-a
       assessable: true
       depth: 4
@@ -1696,7 +1699,8 @@ objects:
       description: 'Provide security and privacy literacy training to system users
         (including managers, senior executives, and contractors):'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-a-1
       assessable: true
       depth: 5
@@ -1705,7 +1709,8 @@ objects:
       description: As part of initial training for new users prior to accessing CJI
         and annually thereafter; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-a-2
       assessable: true
       depth: 5
@@ -1714,7 +1719,8 @@ objects:
       description: When required by system changes or within 30 days of any security
         event for individuals involved in the event;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b
       assessable: true
       depth: 4
@@ -1723,7 +1729,8 @@ objects:
       description: 'Employ one or more of the following techniques to increase the
         security and privacy awareness of system users:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b-1
       assessable: true
       depth: 5
@@ -1731,7 +1738,8 @@ objects:
       ref_id: AT-2-b-1
       description: Displaying posters
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b-2
       assessable: true
       depth: 5
@@ -1739,7 +1747,8 @@ objects:
       ref_id: AT-2-b-2
       description: Offering supplies inscribed with security and privacy reminders
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b-3
       assessable: true
       depth: 5
@@ -1747,7 +1756,8 @@ objects:
       ref_id: AT-2-b-3
       description: Displaying logon screen messages
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b-4
       assessable: true
       depth: 5
@@ -1755,7 +1765,8 @@ objects:
       ref_id: AT-2-b-4
       description: Generating email advisories or notices from organizational officials
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-b-5
       assessable: true
       depth: 5
@@ -1763,7 +1774,8 @@ objects:
       ref_id: AT-2-b-5
       description: Conducting awareness events
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-c
       assessable: true
       depth: 4
@@ -1773,7 +1785,8 @@ objects:
         changes in the information system operating environment, when security incidents
         occur, or when changes are made in the CJIS Security Policy; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2-d
       assessable: true
       depth: 4
@@ -1782,7 +1795,8 @@ objects:
       description: Incorporate lessons learned from internal or external security
         incidents or breaches into literacy training and awareness techniques.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node216
       assessable: true
       depth: 4
@@ -1815,7 +1829,8 @@ objects:
         Related Controls: AC-3, AC-17, AC-22, AT-3, AT-4, CP-3, IA-4, IR-2, IR-7,
         PL-4, PS-7, SA-8.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2(2)
       assessable: false
       depth: 4
@@ -1823,7 +1838,8 @@ objects:
       ref_id: AT-2(2)
       name: LITERACY TRAINING AND AWARENESS | INSIDER THREAT
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node218
       assessable: true
       depth: 5
@@ -1831,7 +1847,8 @@ objects:
       description: Provide literacy training on recognizing and reporting potential
         indicators of insider threat.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node219
       assessable: true
       depth: 5
@@ -1849,7 +1866,8 @@ objects:
         training for managers may be focused on changes in the behavior of team members,
         while training for employees may be focused on more general observations.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-2(3)
       assessable: false
       depth: 4
@@ -1857,7 +1875,8 @@ objects:
       ref_id: AT-2(3)
       name: LITERACY TRAINING AND AWARENESS | SOCIAL ENGINEERING AND MINING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node221
       assessable: true
       depth: 5
@@ -1865,7 +1884,8 @@ objects:
       description: Provide literacy training on recognizing and reporting potential
         and actual instances of social engineering and social mining.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node222
       assessable: true
       depth: 5
@@ -1881,7 +1901,8 @@ objects:
         of social engineering and data mining through organizational channels based
         on established policies and procedures.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3
       assessable: false
       depth: 3
@@ -1889,7 +1910,8 @@ objects:
       ref_id: AT-3
       name: ROLE-BASED TRAINING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-a
       assessable: true
       depth: 4
@@ -1898,7 +1920,8 @@ objects:
       description: 'Provide role-based security and privacy training to personnel
         with the following roles and responsibilities:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node225
       assessable: true
       depth: 4
@@ -1906,7 +1929,8 @@ objects:
       description: "\u2022 All individuals with unescorted access to a physically\
         \ secure location;"
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node226
       assessable: true
       depth: 4
@@ -1914,7 +1938,8 @@ objects:
       description: "\u2022 General User: A user, but not a process, who is authorized\
         \ to use an information system;"
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node227
       assessable: true
       depth: 4
@@ -1923,7 +1948,8 @@ objects:
         \ trusted) to perform security-\nrelevant functions that general users are\
         \ not authorized to perform;"
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node228
       assessable: true
       depth: 4
@@ -1933,7 +1959,8 @@ objects:
         \ and availability of CJI and the implementation of technology in a manner\
         \ compliant with the CJISSECPOL."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-a-1
       assessable: true
       depth: 5
@@ -1942,7 +1969,8 @@ objects:
       description: Before authorizing access to the system, information, or performing
         assigned duties, and annually thereafter; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-a-2
       assessable: true
       depth: 5
@@ -1950,7 +1978,8 @@ objects:
       ref_id: AT-3-a-2
       description: When required by system changes.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-b
       assessable: true
       depth: 4
@@ -1961,7 +1990,8 @@ objects:
         environment; security incidents; or when changes are made to the CJIS Security
         Policy;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-c
       assessable: true
       depth: 4
@@ -1970,7 +2000,8 @@ objects:
       description: Incorporate lessons learned from internal or external security
         incidents or breaches into role-based training;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d
       assessable: true
       depth: 4
@@ -1979,7 +2010,8 @@ objects:
       description: 'Incorporate the minimum following topics into the appropriate
         role-based training content:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1
       assessable: true
       depth: 5
@@ -1987,7 +2019,8 @@ objects:
       ref_id: AT-3-d-1
       description: All individuals with unescorted access to a physically secure location
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-a
       assessable: true
       depth: 6
@@ -1997,7 +2030,8 @@ objects:
         (CHRI), NCIC Restricted Files Information, and NCIC Non-Restricted Files Information
         Penalties
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-b
       assessable: true
       depth: 6
@@ -2005,7 +2039,8 @@ objects:
       ref_id: AT-3-d-1-b
       description: Reporting Security Events
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-c
       assessable: true
       depth: 6
@@ -2013,7 +2048,8 @@ objects:
       ref_id: AT-3-d-1-c
       description: Incident Response Training
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-d
       assessable: true
       depth: 6
@@ -2021,7 +2057,8 @@ objects:
       ref_id: AT-3-d-1-d
       description: System Use Notification
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-e
       assessable: true
       depth: 6
@@ -2029,7 +2066,8 @@ objects:
       ref_id: AT-3-d-1-e
       description: Physical Access Authorizations
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-f
       assessable: true
       depth: 6
@@ -2037,7 +2075,8 @@ objects:
       ref_id: AT-3-d-1-f
       description: Physical Access Control
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-g
       assessable: true
       depth: 6
@@ -2045,7 +2084,8 @@ objects:
       ref_id: AT-3-d-1-g
       description: Monitoring Physical Access
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-h
       assessable: true
       depth: 6
@@ -2053,7 +2093,8 @@ objects:
       ref_id: AT-3-d-1-h
       description: Visitor Control
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-1-i
       assessable: true
       depth: 6
@@ -2061,7 +2102,8 @@ objects:
       ref_id: AT-3-d-1-i
       description: Personnel Sanctions
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2
       assessable: true
       depth: 5
@@ -2072,7 +2114,8 @@ objects:
 
         In addition to AT-3 (d) (1) above, include the following topics:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-a
       assessable: true
       depth: 6
@@ -2080,7 +2123,8 @@ objects:
       ref_id: AT-3-d-2-a
       description: Criminal Justice Information
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-b
       assessable: true
       depth: 6
@@ -2089,7 +2133,8 @@ objects:
       description: Proper Access, Use, and Dissemination of NCIC Non-Restricted Files
         Information
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-c
       assessable: true
       depth: 6
@@ -2097,7 +2142,8 @@ objects:
       ref_id: AT-3-d-2-c
       description: Personally Identifiable Information
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-d
       assessable: true
       depth: 6
@@ -2105,7 +2151,8 @@ objects:
       ref_id: AT-3-d-2-d
       description: Information Handling
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-e
       assessable: true
       depth: 6
@@ -2113,7 +2160,8 @@ objects:
       ref_id: AT-3-d-2-e
       description: Media Storage
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-f
       assessable: true
       depth: 6
@@ -2121,7 +2169,8 @@ objects:
       ref_id: AT-3-d-2-f
       description: Media Access
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-g
       assessable: true
       depth: 6
@@ -2129,7 +2178,8 @@ objects:
       ref_id: AT-3-d-2-g
       description: Audit Monitoring, Analysis, and Reporting
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-h
       assessable: true
       depth: 6
@@ -2137,7 +2187,8 @@ objects:
       ref_id: AT-3-d-2-h
       description: Access Enforcement
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-i
       assessable: true
       depth: 6
@@ -2145,7 +2196,8 @@ objects:
       ref_id: AT-3-d-2-i
       description: Least Privilege
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-j
       assessable: true
       depth: 6
@@ -2153,7 +2205,8 @@ objects:
       ref_id: AT-3-d-2-j
       description: System Access Control
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-k
       assessable: true
       depth: 6
@@ -2161,7 +2214,8 @@ objects:
       ref_id: AT-3-d-2-k
       description: Access Control Criteria
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-l
       assessable: true
       depth: 6
@@ -2169,7 +2223,8 @@ objects:
       ref_id: AT-3-d-2-l
       description: System Use Notification
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-m
       assessable: true
       depth: 6
@@ -2177,7 +2232,8 @@ objects:
       ref_id: AT-3-d-2-m
       description: Session Lock
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-n
       assessable: true
       depth: 6
@@ -2185,7 +2241,8 @@ objects:
       ref_id: AT-3-d-2-n
       description: Personally Owned Information Systems
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-o
       assessable: true
       depth: 6
@@ -2193,7 +2250,8 @@ objects:
       ref_id: AT-3-d-2-o
       description: Password
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-p
       assessable: true
       depth: 6
@@ -2201,7 +2259,8 @@ objects:
       ref_id: AT-3-d-2-p
       description: Access Control for Display Medium
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-q
       assessable: true
       depth: 6
@@ -2209,7 +2268,8 @@ objects:
       ref_id: AT-3-d-2-q
       description: Encryption
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-r
       assessable: true
       depth: 6
@@ -2217,7 +2277,8 @@ objects:
       ref_id: AT-3-d-2-r
       description: Malicious Code Protection
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-s
       assessable: true
       depth: 6
@@ -2225,7 +2286,8 @@ objects:
       ref_id: AT-3-d-2-s
       description: Spam and Spyware Protection
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-t
       assessable: true
       depth: 6
@@ -2233,7 +2295,8 @@ objects:
       ref_id: AT-3-d-2-t
       description: Cellular Devices
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-u
       assessable: true
       depth: 6
@@ -2241,7 +2304,8 @@ objects:
       ref_id: AT-3-d-2-u
       description: Mobile Device Management
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-v
       assessable: true
       depth: 6
@@ -2249,7 +2313,8 @@ objects:
       ref_id: AT-3-d-2-v
       description: Wireless Device Risk Mitigations
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-w
       assessable: true
       depth: 6
@@ -2257,7 +2322,8 @@ objects:
       ref_id: AT-3-d-2-w
       description: Wireless Device Malicious Code Protection
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-x
       assessable: true
       depth: 6
@@ -2265,7 +2331,8 @@ objects:
       ref_id: AT-3-d-2-x
       description: Literacy Training and Awareness/Social Engineering and Mining
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-y
       assessable: true
       depth: 6
@@ -2273,7 +2340,8 @@ objects:
       ref_id: AT-3-d-2-y
       description: Identification and Authentication (Organizational Users)
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-2-z
       assessable: true
       depth: 6
@@ -2281,7 +2349,8 @@ objects:
       ref_id: AT-3-d-2-z
       description: Media Protection
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3
       assessable: true
       depth: 5
@@ -2292,7 +2361,8 @@ objects:
         to perform. In addition to AT-3 (d) (1) and (2) above, include the following
         topics:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3-a
       assessable: true
       depth: 6
@@ -2300,7 +2370,8 @@ objects:
       ref_id: AT-3-d-3-a
       description: Access Control
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3-b
       assessable: true
       depth: 6
@@ -2308,7 +2379,8 @@ objects:
       ref_id: AT-3-d-3-b
       description: System and Communications Protection and Information Integrity
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3-c
       assessable: true
       depth: 6
@@ -2316,7 +2388,8 @@ objects:
       ref_id: AT-3-d-3-c
       description: Patch Management
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3-d
       assessable: true
       depth: 6
@@ -2324,7 +2397,8 @@ objects:
       ref_id: AT-3-d-3-d
       description: "Data backup and storage\u2014centralized or decentralized approach"
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-3-e
       assessable: true
       depth: 6
@@ -2332,7 +2406,8 @@ objects:
       ref_id: AT-3-d-3-e
       description: Most recent changes to the CJIS Security Policy
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4
       assessable: true
       depth: 5
@@ -2344,7 +2419,8 @@ objects:
         CJISSECPOL. In addition to AT-3 (d) (1), (2), and (3) above, include the following
         topics:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4-a
       assessable: true
       depth: 6
@@ -2352,7 +2428,8 @@ objects:
       ref_id: AT-3-d-4-a
       description: Local Agency Security Officer Role
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4-b
       assessable: true
       depth: 6
@@ -2360,7 +2437,8 @@ objects:
       ref_id: AT-3-d-4-b
       description: Authorized Recipient Security Officer Role2
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4-c
       assessable: true
       depth: 6
@@ -2369,7 +2447,8 @@ objects:
       description: Additional state/local/tribal/territorial or federal agency roles
         and responsibilities
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4-d
       assessable: true
       depth: 6
@@ -2377,7 +2456,8 @@ objects:
       ref_id: AT-3-d-4-d
       description: Summary of audit findings from previous state audits of local agencies
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3-d-4-e
       assessable: true
       depth: 6
@@ -2385,7 +2465,8 @@ objects:
       ref_id: AT-3-d-4-e
       description: Findings from the last FBI CJIS Division audit
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node283
       assessable: true
       depth: 4
@@ -2425,7 +2506,8 @@ objects:
         \ Controls: AC-3, AC-17, AC-22, AT-2, AT-4, CP-3, IR-2, IR-4, IR-7, PL-4,\
         \ PS-7, PS-9,\nSA-3, SA-8, SA-11, SR-5, SR-6, SR-11."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-3(5)
       assessable: false
       depth: 4
@@ -2469,7 +2551,8 @@ objects:
       ref_id: AT-4
       name: TRAINING RECORDS
       implementation_groups:
-      - P4;Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-4-a
       assessable: true
       depth: 4
@@ -2481,7 +2564,8 @@ objects:
       annotation: You can find 5 use cases for Security Awareness Training in the
         official document on pages 26-27.
       implementation_groups:
-      - P4;Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:at-4-b
       assessable: true
       depth: 4
@@ -2491,7 +2575,8 @@ objects:
       annotation: You can find 5 use cases for Security Awareness Training in the
         official document on pages 26-27.
       implementation_groups:
-      - P4;Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node290
       assessable: true
       depth: 4
@@ -2506,7 +2591,8 @@ objects:
       annotation: You can find 5 use cases for Security Awareness Training in the
         official document on pages 26-27.
       implementation_groups:
-      - P4;Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.3
       assessable: false
       depth: 2
@@ -2520,7 +2606,8 @@ objects:
       ref_id: IR-1
       name: POLICY AND PROCEDURES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-a
       assessable: true
       depth: 4
@@ -2531,7 +2618,8 @@ objects:
         the ability, right, or privilege to view, modify, or make use of unencrypted
         CJI:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-a-1
       assessable: true
       depth: 5
@@ -2539,7 +2627,8 @@ objects:
       ref_id: IR-1-a-1
       description: 'Agency-level incident response policy that:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-a-1-a
       assessable: true
       depth: 6
@@ -2548,7 +2637,8 @@ objects:
       description: Addresses purpose, scope, roles, responsibilities, management commitment,
         coordination among organizational entities, and compliance; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-a-1-b
       assessable: true
       depth: 6
@@ -2557,7 +2647,8 @@ objects:
       description: Is consistent with applicable laws, executive orders, directives,
         regulations, policies, standards, and guidelines; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-a-2
       assessable: true
       depth: 5
@@ -2566,7 +2657,8 @@ objects:
       description: Procedures to facilitate the implementation of the incident response
         policy and the associated incident response controls;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-b
       assessable: true
       depth: 4
@@ -2576,7 +2668,8 @@ objects:
         the development, documentation, and dissemination of the incident response
         policy and procedures; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-c
       assessable: true
       depth: 4
@@ -2584,7 +2677,8 @@ objects:
       ref_id: IR-1-c
       description: 'Review and update the current incident response:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-c-1
       assessable: true
       depth: 5
@@ -2594,7 +2688,8 @@ objects:
         unauthorized access to CJI or systems used to process, store, or transmit
         CJI; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-1-c-2
       assessable: true
       depth: 5
@@ -2604,7 +2699,8 @@ objects:
         unauthorized access to CJI or systems used to process, store, or transmit
         CJI.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node302
       assessable: true
       depth: 4
@@ -2632,7 +2728,8 @@ objects:
 
         Related Controls: PS-8, SI-12.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2
       assessable: false
       depth: 3
@@ -2640,7 +2737,8 @@ objects:
       ref_id: IR-2
       name: INCIDENT RESPONSE TRAINING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2-a
       assessable: true
       depth: 4
@@ -2649,7 +2747,8 @@ objects:
       description: 'Provide incident response training to system users consistent
         with assigned roles and responsibilities:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2-a-1
       assessable: true
       depth: 5
@@ -2658,7 +2757,8 @@ objects:
       description: Prior to assuming an incident response role or responsibility or
         acquiring system access;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2-a-2
       assessable: true
       depth: 5
@@ -2666,7 +2766,8 @@ objects:
       ref_id: IR-2-a-2
       description: When required by system changes; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2-a-3
       assessable: true
       depth: 5
@@ -2674,7 +2775,8 @@ objects:
       ref_id: IR-2-a-3
       description: Annually thereafter; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2-b
       assessable: true
       depth: 4
@@ -2684,7 +2786,8 @@ objects:
         following any security incidents involving unauthorized access to CJI or systems
         used to process, store, or transmit CJI.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node309
       assessable: true
       depth: 4
@@ -2709,7 +2812,8 @@ objects:
 
         Related Controls: AT-2, AT-3, AT-4, CP-3, IR-3, IR-4, IR-8.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-2(3)
       assessable: false
       depth: 4
@@ -2808,7 +2912,8 @@ objects:
       ref_id: IR-4
       name: INCIDENT HANDLING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-4-a
       assessable: true
       depth: 4
@@ -2818,7 +2923,8 @@ objects:
         consistent with the incident response plan and includes preparation, detection
         and analysis, containment, eradication, and recovery;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-4-b
       assessable: true
       depth: 4
@@ -2827,7 +2933,8 @@ objects:
       description: Coordinate incident handling activities with contingency planning
         activities;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-4-c
       assessable: true
       depth: 4
@@ -2837,7 +2944,8 @@ objects:
         into incident response procedures, training, and testing, and implement the
         resulting changes accordingly; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-4-d
       assessable: true
       depth: 4
@@ -2846,7 +2954,8 @@ objects:
       description: Ensure the rigor, intensity, scope, and results of incident handling
         activities are comparable and predictable across the organization.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node324
       assessable: true
       depth: 4
@@ -2876,7 +2985,8 @@ objects:
 
         PE-6, PL-2, SA-8, SC-5, SC-7, SI-3, SI-4, SI-7.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-4(1)
       assessable: false
       depth: 4
@@ -2884,7 +2994,8 @@ objects:
       ref_id: IR-4(1)
       name: INCIDENT HANDLING | AUTOMATED INCIDENT HANDLING PROCESSES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node326
       assessable: true
       depth: 5
@@ -2893,7 +3004,8 @@ objects:
         (e.g., online incident management systems and tools that support the collection
         of live response data, full network packet capture, and forensic analysis.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node327
       assessable: true
       depth: 5
@@ -2904,7 +3016,8 @@ objects:
         analysis. Incident handling could be inherited from an upstream agency or
         could be part of a state-level process.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-5
       assessable: false
       depth: 3
@@ -2912,14 +3025,16 @@ objects:
       ref_id: IR-5
       name: INCIDENT MONITORING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node329
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-5
       description: Track and document incidents.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node330
       assessable: true
       depth: 4
@@ -2936,7 +3051,8 @@ objects:
         Related Controls: AU-6, AU-7, IR-4, IR-6, IR-8, PE-6, SC-5, SC-7, SI-3, SI-4,
         SI-7.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-6
       assessable: false
       depth: 3
@@ -2984,14 +3100,16 @@ objects:
       ref_id: IR-6(1)
       name: INCIDENT REPORTING | AUTOMATED REPORTING
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node336
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-6(1)
       description: Report incidents using automated mechanisms.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node337
       assessable: true
       depth: 5
@@ -3002,7 +3120,8 @@ objects:
 
         Related Controls: IR-7.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-6(3)
       assessable: false
       depth: 4
@@ -3045,7 +3164,8 @@ objects:
       ref_id: IR-7
       name: INCIDENT RESPONSE ASSISTANCE
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node342
       assessable: true
       depth: 4
@@ -3054,7 +3174,8 @@ objects:
         organizational incident response capability, that offers advice and assistance
         to users of the system for the handling and reporting of incidents.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node343
       assessable: true
       depth: 4
@@ -3066,7 +3187,8 @@ objects:
 
         Related Controls: AT-2, AT-3, IR-4, IR-6, IR-8, SA-9.'
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-7(1)
       assessable: false
       depth: 4
@@ -3110,7 +3232,8 @@ objects:
       ref_id: IR-8
       name: INCIDENT RESPONSE PLAN
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a
       assessable: true
       depth: 4
@@ -3118,7 +3241,8 @@ objects:
       ref_id: IR-8-a
       description: 'Develop an incident response plan that:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-1
       assessable: true
       depth: 5
@@ -3127,7 +3251,8 @@ objects:
       description: Provides the organization with a roadmap for implementing its incident
         response capability;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-2
       assessable: true
       depth: 5
@@ -3136,7 +3261,8 @@ objects:
       description: Describes the structure and organization of the incident response
         capability;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-3
       assessable: true
       depth: 5
@@ -3145,7 +3271,8 @@ objects:
       description: Provides a high-level approach for how the incident response capability
         fits into the overall organization;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-4
       assessable: true
       depth: 5
@@ -3154,7 +3281,8 @@ objects:
       description: Meets the unique requirements of the organization, which relate
         to mission, size, structure, and functions;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-5
       assessable: true
       depth: 5
@@ -3162,7 +3290,8 @@ objects:
       ref_id: IR-8-a-5
       description: Defines reportable incidents;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-6
       assessable: true
       depth: 5
@@ -3171,7 +3300,8 @@ objects:
       description: Provides metrics for measuring the incident response capability
         within the organization;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-7
       assessable: true
       depth: 5
@@ -3180,7 +3310,8 @@ objects:
       description: Defines the resources and management support needed to effectively
         maintain and mature an incident response capability;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-8
       assessable: true
       depth: 5
@@ -3188,7 +3319,8 @@ objects:
       ref_id: IR-8-a-8
       description: Addresses the sharing of incident information;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-9
       assessable: true
       depth: 5
@@ -3197,7 +3329,8 @@ objects:
       description: "Is reviewed and approved by the organization\u2019s/agency\u2019\
         s executive leadership annually; and"
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-a-10
       assessable: true
       depth: 5
@@ -3206,7 +3339,8 @@ objects:
       description: Explicitly designates responsibility for incident response to organizational
         personnel with incident reporting responsibilities and CSO or CJIS WAN Official.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-b
       assessable: true
       depth: 4
@@ -3215,7 +3349,8 @@ objects:
       description: Distribute copies of the incident response plan to organizational
         personnel with incident handling responsibilities;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-c
       assessable: true
       depth: 4
@@ -3225,7 +3360,8 @@ objects:
         changes or problems encountered during plan implementation, execution, or
         testing;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-d
       assessable: true
       depth: 4
@@ -3234,7 +3370,8 @@ objects:
       description: Communicate incident response plan changes to organizational personnel
         with incident handling responsibilities; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8-e
       assessable: true
       depth: 4
@@ -3243,7 +3380,8 @@ objects:
       description: Protect the incident response plan from unauthorized disclosure
         and modification.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node363
       assessable: true
       depth: 4
@@ -3261,7 +3399,8 @@ objects:
         Related Controls: AC-2, CP-2, CP-4, IR-4, IR-7, PE-6, PL-2, SA-15, SI-12,
         SR-8.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ir-8(1)
       assessable: false
       depth: 4
@@ -3338,7 +3477,8 @@ objects:
       ref_id: AU-1
       name: POLICY AND PROCEDURES
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-a
       assessable: true
       depth: 4
@@ -3347,7 +3487,8 @@ objects:
       description: 'Develop, document, and disseminate to organizational personnel
         with audit and accountability responsibilities:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-a-1
       assessable: true
       depth: 5
@@ -3355,7 +3496,8 @@ objects:
       ref_id: AU-1-a-1
       description: 'Agency and system-level audit and accountability policy that:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-a-1-a
       assessable: true
       depth: 6
@@ -3364,7 +3506,8 @@ objects:
       description: Addresses purpose, scope, roles, responsibilities, management commitment,
         coordination among organizational entities, and compliance; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-a-1-b
       assessable: true
       depth: 6
@@ -3373,7 +3516,8 @@ objects:
       description: Is consistent with applicable laws, executive orders, directives,
         regulations, policies, standards, and guidelines; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-a-2
       assessable: true
       depth: 5
@@ -3382,7 +3526,8 @@ objects:
       description: Procedures to facilitate the implementation of the audit and accountability
         policy and the associated audit and accountability controls;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-b
       assessable: true
       depth: 4
@@ -3392,7 +3537,8 @@ objects:
         to manage the development, documentation, and dissemination of the audit and
         accountability policy and procedures; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-c
       assessable: true
       depth: 4
@@ -3400,7 +3546,8 @@ objects:
       ref_id: AU-1-c
       description: 'Review and update the current audit and accountability:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-c-1
       assessable: true
       depth: 5
@@ -3410,7 +3557,8 @@ objects:
         unauthorized access to CJI or systems used to process, store, or transmit
         CJI; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-1-c-2
       assessable: true
       depth: 5
@@ -3420,7 +3568,8 @@ objects:
         unauthorized access to CJI or systems used to process, store, or transmit
         CJI.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node381
       assessable: true
       depth: 4
@@ -3448,7 +3597,8 @@ objects:
 
         Related Controls: PS-8, SI-12.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-2
       assessable: false
       depth: 3
@@ -3695,7 +3845,8 @@ objects:
       ref_id: AU-3
       name: CONTENT OF AUDIT RECORDS
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node407
       assessable: true
       depth: 4
@@ -3703,7 +3854,8 @@ objects:
       description: 'Ensure that audit records contain information that establishes
         the following:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-a
       assessable: true
       depth: 4
@@ -3711,7 +3863,8 @@ objects:
       ref_id: AU-3-a
       description: What type of event occurred;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-b
       assessable: true
       depth: 4
@@ -3719,7 +3872,8 @@ objects:
       ref_id: AU-3-b
       description: When the event occurred;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-c
       assessable: true
       depth: 4
@@ -3727,7 +3881,8 @@ objects:
       ref_id: AU-3-c
       description: Where the event occurred;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-d
       assessable: true
       depth: 4
@@ -3735,7 +3890,8 @@ objects:
       ref_id: AU-3-d
       description: Source of the event;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-e
       assessable: true
       depth: 4
@@ -3743,7 +3899,8 @@ objects:
       ref_id: AU-3-e
       description: Outcome of the event; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3-f
       assessable: true
       depth: 4
@@ -3752,7 +3909,8 @@ objects:
       description: Identity of any individuals, subjects, or objects/entities associated
         with the event.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node414
       assessable: true
       depth: 4
@@ -3770,7 +3928,8 @@ objects:
         \ if the trail records inputs or is based on patterns or time of usage. \n\
         Related Controls: AU-2, AU-8, AU-12, MA-4, SA-8, SI-7, SI-11."
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)
       assessable: false
       depth: 4
@@ -3778,14 +3937,16 @@ objects:
       ref_id: AU-3(1)
       name: CONTENT OF AUDIT RECORDS | ADDITIONAL AUDIT INFORMATION
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node416
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)
       description: 'Generate audit records containing the following additional information:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-a
       assessable: true
       depth: 5
@@ -3793,7 +3954,8 @@ objects:
       ref_id: AU-3(1)-a
       description: Session, connection, transaction, and activity duration;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-b
       assessable: true
       depth: 5
@@ -3801,7 +3963,8 @@ objects:
       ref_id: AU-3(1)-b
       description: Source and destination addresses;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-c
       assessable: true
       depth: 5
@@ -3809,7 +3972,8 @@ objects:
       ref_id: AU-3(1)-c
       description: Object or filename involved; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-d
       assessable: true
       depth: 5
@@ -3818,7 +3982,8 @@ objects:
       description: Number of bytes received and bytes sent (for client-server transactions)
         in the audit records for audit events identified by type, location, or subject.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-e
       assessable: true
       depth: 5
@@ -3826,7 +3991,8 @@ objects:
       ref_id: AU-3(1)-e
       description: 'The III portion of the log shall clearly identify:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-e-1
       assessable: true
       depth: 6
@@ -3834,7 +4000,8 @@ objects:
       ref_id: AU-3(1)-e-1
       description: The operator
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-e-2
       assessable: true
       depth: 6
@@ -3842,7 +4009,8 @@ objects:
       ref_id: AU-3(1)-e-2
       description: The authorized receiving agency
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-e-3
       assessable: true
       depth: 6
@@ -3850,7 +4018,8 @@ objects:
       ref_id: AU-3(1)-e-3
       description: The requestor
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(1)-e-4
       assessable: true
       depth: 6
@@ -3858,7 +4027,8 @@ objects:
       ref_id: AU-3(1)-e-4
       description: The secondary recipient
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node426
       assessable: true
       depth: 5
@@ -3876,7 +4046,8 @@ objects:
 
         Related Controls: None.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-3(3)
       assessable: false
       depth: 4
@@ -3943,7 +4114,8 @@ objects:
       ref_id: AU-5
       name: RESPONSE TO AUDIT LOGGING PROCESS FAILURES
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-5-a
       assessable: true
       depth: 4
@@ -3953,7 +4125,8 @@ objects:
         and system/network administrators within one (1) hour in the event of an audit
         logging process failure; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-5-b
       assessable: true
       depth: 4
@@ -3962,7 +4135,8 @@ objects:
       description: 'Take the following additional actions: restart all audit logging
         processes and verify system(s) are logging properly.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node436
       assessable: true
       depth: 4
@@ -3982,7 +4156,8 @@ objects:
         \ all three. \nRelated Controls: AU-2, AU-4, AU-7, AU-9, AU-11, AU-12, SI-4,\
         \ SI-12."
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-6
       assessable: false
       depth: 3
@@ -3990,7 +4165,8 @@ objects:
       ref_id: AU-6
       name: AUDIT RECORD REVIEW, ANALYSIS, AND REPORTING
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-6-a
       assessable: true
       depth: 4
@@ -4000,7 +4176,8 @@ objects:
         of inappropriate or unusual activity and the potential impact of the inappropriate
         or unusual activity;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-6-b
       assessable: true
       depth: 4
@@ -4010,7 +4187,8 @@ objects:
         analysis, and reporting responsibilities and organizational personnel with
         information security and privacy responsibilities; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-6-c
       assessable: true
       depth: 4
@@ -4020,7 +4198,8 @@ objects:
         within the system when there is a change in risk based on law enforcement
         information, intelligence information, or other credible sources of information.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node441
       assessable: true
       depth: 4
@@ -4048,7 +4227,8 @@ objects:
 
         SC-7, SI-3, SI-4, SI-7.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-6(1)
       assessable: false
       depth: 4
@@ -4196,7 +4376,8 @@ objects:
       ref_id: AU-8
       name: TIME STAMPS
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-8-a
       assessable: true
       depth: 4
@@ -4204,7 +4385,8 @@ objects:
       ref_id: AU-8-a
       description: Use internal system clocks to generate time stamps for audit records;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-8-b
       assessable: true
       depth: 4
@@ -4215,7 +4397,8 @@ objects:
         have a fixed local time offset from Coordinated Universal Time, or that include
         the local time offset as part of the time stamp.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node459
       assessable: true
       depth: 4
@@ -4233,7 +4416,8 @@ objects:
 
         Related Controls: AU-3, AU-12.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-9
       assessable: false
       depth: 3
@@ -4241,7 +4425,8 @@ objects:
       ref_id: AU-9
       name: PROTECTION OF AUDIT INFORMATION
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-9-a
       assessable: true
       depth: 4
@@ -4250,7 +4435,8 @@ objects:
       description: Protect audit information and audit logging tools from unauthorized
         access, modification, and deletion; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-9-b
       assessable: true
       depth: 4
@@ -4261,7 +4447,8 @@ objects:
         and system/network administrators upon detection of unauthorized access, modification,
         or deletion of audit information.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node463
       assessable: true
       depth: 4
@@ -4280,7 +4467,8 @@ objects:
 
         4.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-9(4)
       assessable: false
       depth: 4
@@ -4320,7 +4508,8 @@ objects:
       ref_id: AU-11
       name: AUDIT RECORD RETENTION
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node468
       assessable: true
       depth: 4
@@ -4331,7 +4520,8 @@ objects:
         of incidents and to meet regulatory and organizational information retention
         requirements.
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node469
       assessable: true
       depth: 4
@@ -4345,7 +4535,8 @@ objects:
         for each type of action.Related Controls: AU-2, AU-4, AU-5, AU-6, AU-9, MP-6,
         RA-5, SI-12.'
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:au-12
       assessable: false
       depth: 3
@@ -4535,7 +4726,8 @@ objects:
       ref_id: AC-2
       name: ACCOUNT MANAGEMENT
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-a
       assessable: true
       depth: 4
@@ -4544,7 +4736,8 @@ objects:
       description: Define and document the types of accounts allowed and specifically
         prohibited for use within the system;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-b
       assessable: true
       depth: 4
@@ -4552,7 +4745,8 @@ objects:
       ref_id: AC-2-b
       description: Assign account managers;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-c
       assessable: true
       depth: 4
@@ -4560,7 +4754,8 @@ objects:
       ref_id: AC-2-c
       description: Require conditions for group and role membership;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-d
       assessable: true
       depth: 4
@@ -4568,7 +4763,8 @@ objects:
       ref_id: AC-2-d
       description: 'Specify:'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-d-1
       assessable: true
       depth: 5
@@ -4576,7 +4772,8 @@ objects:
       ref_id: AC-2-d-1
       description: Authorized users of the system;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-d-2
       assessable: true
       depth: 5
@@ -4584,7 +4781,8 @@ objects:
       ref_id: AC-2-d-2
       description: Group and role membership; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-d-3
       assessable: true
       depth: 5
@@ -4593,7 +4791,8 @@ objects:
       description: Access authorizations (i.e., privileges) and attributes listed
         for each account;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node495
       assessable: true
       depth: 5
@@ -4613,7 +4812,8 @@ objects:
         Assurance Level / Federation Assurance Level / Identity Assurance Level /
         Intelligence Analyst Indicator'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-e
       assessable: true
       depth: 4
@@ -4622,7 +4822,8 @@ objects:
       description: Require approvals by organizational personnel with account management
         responsibilities for requests to create accounts;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-f
       assessable: true
       depth: 4
@@ -4631,7 +4832,8 @@ objects:
       description: Create, enable, modify, disable, and remove accounts in accordance
         with agency policy;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-g
       assessable: true
       depth: 4
@@ -4639,7 +4841,8 @@ objects:
       ref_id: AC-2-g
       description: Monitor the use of accounts;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-h
       assessable: true
       depth: 4
@@ -4647,7 +4850,8 @@ objects:
       ref_id: AC-2-h
       description: 'Notify account managers and system/network administrators within:'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-h-1
       assessable: true
       depth: 5
@@ -4655,7 +4859,8 @@ objects:
       ref_id: AC-2-h-1
       description: One day when accounts are no longer required;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-h-2
       assessable: true
       depth: 5
@@ -4663,7 +4868,8 @@ objects:
       ref_id: AC-2-h-2
       description: One day when users are terminated or transferred; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-h-3
       assessable: true
       depth: 5
@@ -4671,7 +4877,8 @@ objects:
       ref_id: AC-2-h-3
       description: One day when system usage or need-to-know changes for an individual;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-i
       assessable: true
       depth: 4
@@ -4679,7 +4886,8 @@ objects:
       ref_id: AC-2-i
       description: 'Authorize access to the system based on:'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-i-1
       assessable: true
       depth: 5
@@ -4687,7 +4895,8 @@ objects:
       ref_id: AC-2-i-1
       description: A valid access authorization;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-i-2
       assessable: true
       depth: 5
@@ -4695,7 +4904,8 @@ objects:
       ref_id: AC-2-i-2
       description: Intended system usage; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-i-3
       assessable: true
       depth: 5
@@ -4703,7 +4913,8 @@ objects:
       ref_id: AC-2-i-3
       description: Attributes as listed in AC-2(d)(3);
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-j
       assessable: true
       depth: 4
@@ -4712,7 +4923,8 @@ objects:
       description: Review accounts for compliance with account management requirements
         at least annually;
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-k
       assessable: true
       depth: 4
@@ -4722,7 +4934,8 @@ objects:
         account authenticators (if deployed) when individuals are removed from the
         group; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2-l
       assessable: true
       depth: 4
@@ -4731,7 +4944,8 @@ objects:
       description: Align account management processes with personnel termination and
         transfer processes.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node510
       assessable: true
       depth: 4
@@ -4760,7 +4974,8 @@ objects:
         consider system related requirements and mission/business requirements. Failure
         to consider these factors could affect system availability.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node511
       assessable: true
       depth: 4
@@ -4787,7 +5002,8 @@ objects:
 
         IA-5, IA-8, MA-3, MA-5, PE-2, PL-4, PS-2, PS-4, PS-5, SC-7, SC-12, SC-13.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2(1)
       assessable: false
       depth: 4
@@ -4913,7 +5129,8 @@ objects:
       ref_id: AC-2(4)
       name: ACCOUNT MANAGEMENT | AUTOMATED AUDIT ACTIONS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node526
       assessable: true
       depth: 5
@@ -4921,7 +5138,8 @@ objects:
       description: Automatically audit account creation, modification, enabling, disabling,
         and removal actions.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node527
       assessable: true
       depth: 5
@@ -4931,7 +5149,8 @@ objects:
 
         Related Controls: AU-2, AU-6.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-2(5)
       assessable: false
       depth: 4
@@ -4998,7 +5217,8 @@ objects:
       ref_id: AC-3
       name: ACCESS ENFORCEMENT
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node535
       assessable: true
       depth: 4
@@ -5006,7 +5226,8 @@ objects:
       description: Enforce approved authorizations for logical access to information
         and system resources in accordance with applicable access control policies.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node536
       assessable: true
       depth: 4
@@ -5030,7 +5251,8 @@ objects:
 
         PS-3, SC-2, SC-4, SC-12, SC-13, SC-28, SI-4, SI-8.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-3(14)
       assessable: false
       depth: 4
@@ -5038,7 +5260,8 @@ objects:
       ref_id: AC-3(14)
       name: ACCESS ENFORCEMENT | INDIVIDUAL ACCESS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node538
       assessable: true
       depth: 5
@@ -5046,7 +5269,8 @@ objects:
       description: Provide automated or manual processes to enable individuals to
         have access to elements of their personally identifiable information.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node539
       assessable: true
       depth: 5
@@ -5067,7 +5291,8 @@ objects:
 
         Related Controls: IA-8.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-4
       assessable: false
       depth: 3
@@ -5075,7 +5300,8 @@ objects:
       ref_id: AC-4
       name: INFORMATION FLOW ENFORCEMENT
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node541
       assessable: true
       depth: 4
@@ -5087,7 +5313,8 @@ objects:
         to the public network that are not from the agency-controlled or internal
         boundary protection devices (e.g., proxies, gateways, firewalls, or routers).
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node542
       assessable: true
       depth: 4
@@ -5133,7 +5360,8 @@ objects:
         Related Controls: AC-3, AC-6, AC-17, AC-19, AC-21, CA-3, CA-9, CM-7, SC-4,
         SC-7.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-5
       assessable: false
       depth: 3
@@ -5141,7 +5369,8 @@ objects:
       ref_id: AC-5
       name: SEPARATION OF DUTIES
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-5-a
       assessable: true
       depth: 4
@@ -5151,7 +5380,8 @@ objects:
         operations, or information systems, as necessary, to mitigate risk to CJI;
         and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-5-b
       assessable: true
       depth: 4
@@ -5159,7 +5389,8 @@ objects:
       ref_id: AC-5-b
       description: Define system access authorizations to support separation of duties.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node546
       assessable: true
       depth: 4
@@ -5181,7 +5412,8 @@ objects:
 
         3, MA-5, PS-2, SA-8.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6
       assessable: false
       depth: 3
@@ -5189,7 +5421,8 @@ objects:
       ref_id: AC-6
       name: LEAST PRIVILEGE
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node548
       assessable: true
       depth: 4
@@ -5198,7 +5431,8 @@ objects:
         accesses for users (or processes acting on behalf of users) that are necessary
         to accomplish assigned organizational tasks.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node549
       assessable: true
       depth: 4
@@ -5214,7 +5448,8 @@ objects:
 
         Related Controls: AC-2, AC-3, AC-5, CM-5, CM-11, PL-2, SA-8, SA-15.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(1)
       assessable: false
       depth: 4
@@ -5222,7 +5457,8 @@ objects:
       ref_id: AC-6(1)
       name: LEAST PRIVILEGE | AUTHORIZE ACCESS TO SECURITY FUNCTIONS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node551
       assessable: true
       depth: 5
@@ -5232,7 +5468,8 @@ objects:
         to system control, monitoring, or administration functions (e.g., system administrators,
         information security personnel, maintainers, system programmers, etc.) to:'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(1)-a
       assessable: true
       depth: 5
@@ -5242,7 +5479,8 @@ objects:
         permissions, privileges), set events to be audited, set intrusion detection
         parameters, and other security functions; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(1)-b
       assessable: true
       depth: 5
@@ -5250,7 +5488,8 @@ objects:
       ref_id: AC-6(1)-b
       description: Security-relevant information in hardware, software, and firmware.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node554
       assessable: true
       depth: 5
@@ -5266,7 +5505,8 @@ objects:
 
         Related Controls: AC-17, AC-18, AC-19, AU-9, PE-2.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(2)
       assessable: false
       depth: 4
@@ -5274,7 +5514,8 @@ objects:
       ref_id: AC-6(2)
       name: LEAST PRIVILEGE | NON-PRIVILEGED ACCESS FOR NONSECURITY FUNCTIONS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node556
       assessable: true
       depth: 5
@@ -5283,7 +5524,8 @@ objects:
         privileged security functions or security-relevant information (e.g., audit
         logs), use non-privileged accounts or roles, when accessing non-security functions.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node557
       assessable: true
       depth: 5
@@ -5299,7 +5541,8 @@ objects:
 
         Related Controls: AC-17, AC-18, AC-19, PL-4.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(5)
       assessable: false
       depth: 4
@@ -5307,14 +5550,16 @@ objects:
       ref_id: AC-6(5)
       name: LEAST PRIVILEGE | PRIVILEGED ACCOUNTS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node559
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(5)
       description: Restrict privileged accounts on the system to privileged users.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node560
       assessable: true
       depth: 5
@@ -5331,7 +5576,8 @@ objects:
 
         Related Controls: IA-2, MA-3, MA-4.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(7)
       assessable: false
       depth: 4
@@ -5339,7 +5585,8 @@ objects:
       ref_id: AC-6(7)
       name: LEAST PRIVILEGE | REVIEW OF USER PRIVILEGES
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(7)-a
       assessable: true
       depth: 5
@@ -5348,7 +5595,8 @@ objects:
       description: Review annually the privileges assigned to non-privileged and privileged
         users to validate the need for such privileges; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(7)-b
       assessable: true
       depth: 5
@@ -5357,7 +5605,8 @@ objects:
       description: Reassign or remove privileges, if necessary, to correctly reflect
         organizational mission and business needs.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node564
       assessable: true
       depth: 5
@@ -5371,7 +5620,8 @@ objects:
 
         Related Controls: CA-7.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(9)
       assessable: false
       depth: 4
@@ -5379,14 +5629,16 @@ objects:
       ref_id: AC-6(9)
       name: LEAST PRIVILEGE | LOG USE OF PRIVILEGED FUNCTIONS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node566
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(9)
       description: Log the execution of privileged functions.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node567
       assessable: true
       depth: 5
@@ -5401,7 +5653,8 @@ objects:
 
         Related Controls: AU-2, AU-3, AU-12.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(10)
       assessable: false
       depth: 4
@@ -5410,14 +5663,16 @@ objects:
       name: LEAST PRIVILEGE | PROHIBIT NON-PRIVILEGED USERS FROM EXECUTING PRIVILEGED
         FUNCTIONS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node569
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-6(10)
       description: Prevent non-privileged users from executing privileged functions.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node570
       assessable: true
       depth: 5
@@ -5433,7 +5688,8 @@ objects:
 
         Related Controls: None.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-7
       assessable: false
       depth: 3
@@ -5441,7 +5697,8 @@ objects:
       ref_id: AC-7
       name: UNSUCCESSFUL LOGON ATTEMPTS
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-7-a
       assessable: true
       depth: 4
@@ -5450,7 +5707,8 @@ objects:
       description: Enforce a limit of five (5) consecutive invalid logon attempts
         by a user during a 15-minute time period; and
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-7-b
       assessable: true
       depth: 4
@@ -5459,7 +5717,8 @@ objects:
       description: Automatically lock the account or node until released by an administrator
         when the maximum number of unsuccessful attempts is exceeded.
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node574
       assessable: true
       depth: 4
@@ -5494,7 +5753,8 @@ objects:
 
         Related Controls: AC-2, AU-2, AU-6, IA-5.'
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8
       assessable: false
       depth: 3
@@ -5502,7 +5762,8 @@ objects:
       ref_id: AC-8
       name: SYSTEM USE NOTIFICATION
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-a
       assessable: true
       depth: 4
@@ -5513,7 +5774,8 @@ objects:
         with applicable laws, executive orders, directives, regulations, policies,
         standards, and guidelines and state that:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-a-1
       assessable: true
       depth: 5
@@ -5521,7 +5783,8 @@ objects:
       ref_id: AC-8-a-1
       description: Users are accessing a restricted information system;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-a-2
       assessable: true
       depth: 5
@@ -5529,7 +5792,8 @@ objects:
       ref_id: AC-8-a-2
       description: System usage may be monitored, recorded, and subject to audit;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-a-3
       assessable: true
       depth: 5
@@ -5538,7 +5802,8 @@ objects:
       description: Unauthorized use of the system is prohibited and subject to criminal
         and civil penalties; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-a-4
       assessable: true
       depth: 5
@@ -5546,7 +5811,8 @@ objects:
       ref_id: AC-8-a-4
       description: Use of the system indicates consent to monitoring and recording;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-b
       assessable: true
       depth: 4
@@ -5556,7 +5822,8 @@ objects:
         acknowledge the usage conditions and take explicit actions to log on to or
         further access the system; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-c
       assessable: true
       depth: 4
@@ -5564,7 +5831,8 @@ objects:
       ref_id: AC-8-c
       description: 'For publicly accessible systems:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-c-1
       assessable: true
       depth: 5
@@ -5574,7 +5842,8 @@ objects:
         executive orders, directives, regulations, policies, standards, and guidelines,
         before granting further access to the publicly accessible system;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-c-2
       assessable: true
       depth: 5
@@ -5584,7 +5853,8 @@ objects:
         that are consistent with privacy accommodations for such systems that generally
         prohibit those activities; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-8-c-3
       assessable: true
       depth: 5
@@ -5592,7 +5862,8 @@ objects:
       ref_id: AC-8-c-3
       description: Include a description of the authorized uses of the system.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node586
       assessable: true
       depth: 4
@@ -5612,7 +5883,8 @@ objects:
 
         Related Controls: AC-14, PL-4, SI-4.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-11
       assessable: false
       depth: 3
@@ -5620,7 +5892,8 @@ objects:
       ref_id: AC-11
       name: DEVICE LOCK
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-11-a
       assessable: true
       depth: 4
@@ -5637,7 +5910,8 @@ objects:
         or ROT) used within physically secure location facilities that remain staffed
         when in operation, are exempt from this requirement.'
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-11-b
       assessable: true
       depth: 4
@@ -5646,7 +5920,8 @@ objects:
       description: Retain the device lock until the user reestablishes access using
         established identification and authentication procedures.
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node590
       assessable: true
       depth: 4
@@ -5664,7 +5939,8 @@ objects:
 
         Related Controls: AC-2, AC-7, IA-11, PL-4.'
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-11(1)
       assessable: false
       depth: 4
@@ -5672,7 +5948,8 @@ objects:
       ref_id: AC-11(1)
       name: DEVICE LOCK | PATTERN-HIDING DISPLAYS
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node592
       assessable: true
       depth: 5
@@ -5680,7 +5957,8 @@ objects:
       description: Conceal, via the device lock, information previously visible on
         the display with a publicly viewable image.
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node593
       assessable: true
       depth: 5
@@ -5692,7 +5970,8 @@ objects:
 
         Related Controls: None.'
       implementation_groups:
-      - P4; Existing
+      - P4
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-12
       assessable: false
       depth: 3
@@ -5787,7 +6066,8 @@ objects:
       ref_id: AC-17
       name: REMOTE ACCESS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17-a
       assessable: true
       depth: 4
@@ -5797,7 +6077,8 @@ objects:
         requirements, and implementation guidance for each type of remote access allowed;
         and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17-b
       assessable: true
       depth: 4
@@ -5806,7 +6087,8 @@ objects:
       description: Authorize each type of remote access to the system prior to allowing
         such connections.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node604
       assessable: true
       depth: 4
@@ -5837,7 +6119,8 @@ objects:
 
         MA-4, PE- 17, PL-2, PL-4, SC-10, SC-12, SC-13, SI-4.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(1)
       assessable: false
       depth: 4
@@ -5845,7 +6128,8 @@ objects:
       ref_id: AC-17(1)
       name: REMOTE ACCESS | MONITORING AND CONTROL
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node606
       assessable: true
       depth: 5
@@ -5853,7 +6137,8 @@ objects:
       description: Employ automated mechanisms to monitor and control remote access
         methods.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node607
       assessable: true
       depth: 5
@@ -5867,7 +6152,8 @@ objects:
 
         Related Controls: AU-2, AU-6, AU-12.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(2)
       assessable: false
       depth: 4
@@ -5875,7 +6161,8 @@ objects:
       ref_id: AC-17(2)
       name: REMOTE ACCESS | PROTECTION OF CONFIDENTIALITY AND INTEGRITY USING ENCRYPTION
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node609
       assessable: true
       depth: 5
@@ -5883,7 +6170,8 @@ objects:
       description: Implement cryptographic mechanisms to protect the confidentiality
         and integrity of remote access sessions.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node610
       assessable: true
       depth: 5
@@ -5896,7 +6184,8 @@ objects:
 
         Related Controls: SC-8, SC-12, SC-13.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(3)
       assessable: false
       depth: 4
@@ -5904,7 +6193,8 @@ objects:
       ref_id: AC-17(3)
       name: REMOTE ACCESS | MANAGED ACCESS CONTROL POINTS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node612
       assessable: true
       depth: 5
@@ -5912,7 +6202,8 @@ objects:
       description: Route remote accesses through authorized and managed network access
         control points.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node613
       assessable: true
       depth: 5
@@ -5922,7 +6213,8 @@ objects:
         \ the number of access control points for remote access reduces attack surfaces.\
         \ \nRelated Controls: SC-7."
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(4)
       assessable: false
       depth: 4
@@ -5930,7 +6222,8 @@ objects:
       ref_id: AC-17(4)
       name: REMOTE ACCESS | PRIVILEGED COMMANDS AND ACCESS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(4)-a
       assessable: true
       depth: 5
@@ -5940,7 +6233,8 @@ objects:
         information via remote access only in a format that provides assessable evidence
         and for the following needs: compelling operational needs; and'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-17(4)-b
       assessable: true
       depth: 5
@@ -5949,7 +6243,8 @@ objects:
       description: Document the rationale for remote access in the security plan for
         the system.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node617
       assessable: true
       depth: 5
@@ -5962,7 +6257,8 @@ objects:
 
         Related Controls: AC-6, SC-12, SC-13.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-18
       assessable: false
       depth: 3
@@ -5970,7 +6266,8 @@ objects:
       ref_id: AC-18
       name: WIRELESS ACCESS
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-18-a
       assessable: true
       depth: 4
@@ -5979,7 +6276,8 @@ objects:
       description: Establish configuration requirements, connection requirements,
         and implementation guidance for each type of wireless access; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-18-b
       assessable: true
       depth: 4
@@ -5988,7 +6286,8 @@ objects:
       description: Authorize each type of wireless access to the system prior to allowing
         such connections.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node621
       assessable: true
       depth: 4
@@ -6001,7 +6300,8 @@ objects:
         Related Controls: AC-2, AC-3, AC-17, AC-19, CA-9, CM-7, IA-2, IA-3, IA-8,
         PL-4, SI-4.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-18(1)
       assessable: false
       depth: 4
@@ -6009,7 +6309,8 @@ objects:
       ref_id: AC-18(1)
       name: WIRELESS ACCESS | AUTHENTICATION AND ENCRYPTION
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node623
       assessable: true
       depth: 5
@@ -6017,7 +6318,8 @@ objects:
       description: Protect wireless access to the system using authentication of authorized
         users and agency- controlled devices, and encryption.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node624
       assessable: true
       depth: 5
@@ -6030,7 +6332,8 @@ objects:
 
         Related Controls: SC-8, SC-12, SC-13.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-18(3)
       assessable: false
       depth: 4
@@ -6038,7 +6341,8 @@ objects:
       ref_id: AC-18(3)
       name: WIRELESS ACCESS | DISABLE WIRELESS NETWORKING
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node626
       assessable: true
       depth: 5
@@ -6046,7 +6350,8 @@ objects:
       description: Disable, when not intended for use, wireless networking capabilities
         embedded within system components prior to issuance and deployment.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node627
       assessable: true
       depth: 5
@@ -6059,7 +6364,8 @@ objects:
 
         Related Controls: None.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-19
       assessable: false
       depth: 3
@@ -6067,7 +6373,8 @@ objects:
       ref_id: AC-19
       name: ACCESS CONTROL FOR MOBILE DEVICES
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-19-a
       assessable: true
       depth: 4
@@ -6077,7 +6384,8 @@ objects:
         and implementation guidance for organization-controlled mobile devices, to
         include when such devices are outside of controlled areas; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-19-b
       assessable: true
       depth: 4
@@ -6085,7 +6393,8 @@ objects:
       ref_id: AC-19-b
       description: Authorize the connection of mobile devices to organizational systems.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node631
       assessable: true
       depth: 4
@@ -6128,7 +6437,8 @@ objects:
 
         IA-3, MP-2, MP-4, MP-5, MP-7, PL-4, SC-7, SI-3, SI-4.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-19(5)
       assessable: false
       depth: 4
@@ -6136,7 +6446,8 @@ objects:
       ref_id: AC-19(5)
       name: ACCESS CONTROL FOR MOBILE DEVICES | FULL DEVICE OR CONTAINER-BASED ENCRYPTION
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node633
       assessable: true
       depth: 5
@@ -6145,7 +6456,8 @@ objects:
         integrity of information on full-and limited-feature operating system mobile
         devices authorized to process, store, or transmit CJI.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node634
       assessable: true
       depth: 5
@@ -6156,7 +6468,8 @@ objects:
 
         Related Controls: SC-12, SC-13, SC-28.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20
       assessable: false
       depth: 3
@@ -6164,7 +6477,8 @@ objects:
       ref_id: AC-20
       name: USE OF EXTERNAL SYSTEMS
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20-a
       assessable: true
       depth: 4
@@ -6175,7 +6489,8 @@ objects:
         owning, operating, and/or maintaining external systems, allowing authorized
         individuals to:'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20-a-1
       assessable: true
       depth: 5
@@ -6183,7 +6498,8 @@ objects:
       ref_id: AC-20-a-1
       description: Access the system from external systems; and
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20-a-2
       assessable: true
       depth: 5
@@ -6192,7 +6508,8 @@ objects:
       description: Process, store, or transmit organization-controlled information
         using external systems; or
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20-b
       assessable: true
       depth: 4
@@ -6202,7 +6519,8 @@ objects:
         mobile devices (i.e., bring your own device [BYOD]) and publicly accessible
         systems for accessing, processing, storing, or transmitting CJI.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node640
       assessable: true
       depth: 4
@@ -6253,7 +6571,8 @@ objects:
 
         Related Controls: AC-2, AC-3, AC-17, AC-19, CA-3, PL-2, PL-4, SA-9, SC-7.'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-20(1)
       assessable: false
       depth: 4
@@ -6340,7 +6659,8 @@ objects:
       ref_id: AC-21
       name: INFORMATION SHARING
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-21-a
       assessable: true
       depth: 4
@@ -6351,7 +6671,8 @@ objects:
         \ restrictions for as defined in an executed information exchange agreement;\
         \ and"
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-21-b
       assessable: true
       depth: 4
@@ -6361,7 +6682,8 @@ objects:
         processes as defined in information exchange agreements to assist users in
         making information sharing and collaboration decisions.
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node652
       assessable: true
       depth: 4
@@ -6382,7 +6704,8 @@ objects:
 
         Related Controls: AC-3, AC-4, RA-3, SC-15.'
       implementation_groups:
-      - P3; Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ac-22
       assessable: false
       depth: 3
@@ -6650,7 +6973,8 @@ objects:
       ref_id: IA-2
       name: IDENTIFICATION AND AUTHENTICATION (ORGANIZATIONAL USERS)
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node677
       assessable: true
       depth: 4
@@ -6658,7 +6982,8 @@ objects:
       description: Uniquely identify and authenticate organizational users and associate
         that unique identification with processes acting on behalf of those users.
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node678
       assessable: true
       depth: 4
@@ -6695,7 +7020,8 @@ objects:
         Related Controls: AC-2, AC-3, AC-4, AC-14, AC-17, AC-18, AU-1, AU-6, IA-4,
         IA-5, IA-8, MA-4, MA-5, PE-2, PL-4, SA-4, SA-8'
       implementation_groups:
-      - P1; Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-2(1)
       assessable: false
       depth: 4
@@ -6887,14 +7213,16 @@ objects:
       ref_id: IA-4
       name: IDENTIFIER MANAGEMENT
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node695
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4
       description: 'Manage system identifiers by:'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4-a
       assessable: true
       depth: 4
@@ -6904,7 +7232,8 @@ objects:
         management responsibilities to assign an individual, group, role, service,
         or device identifier;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4-b
       assessable: true
       depth: 4
@@ -6913,7 +7242,8 @@ objects:
       description: Selecting an identifier that identifies an individual, group, role,
         service, or device;
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4-c
       assessable: true
       depth: 4
@@ -6922,7 +7252,8 @@ objects:
       description: Assigning the identifier to the intended individual, group, role,
         service, or device; and
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4-d
       assessable: true
       depth: 4
@@ -6930,7 +7261,8 @@ objects:
       ref_id: IA-4-d
       description: Preventing reuse of identifiers for one (1) year.
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node700
       assessable: true
       depth: 4
@@ -6950,7 +7282,8 @@ objects:
         Related Controls: AC-5, IA-2, IA-3, IA-5, IA-8, IA-12, MA-4, PE-2, PE-3, PE-4,
         PL-4, PS-3, PS4, PS-5.'
       implementation_groups:
-      - P2; Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-4(4)
       assessable: false
       depth: 4
@@ -10119,7 +10452,8 @@ objects:
       ref_id: IA-5(2)
       name: AUTHENTICATOR MANAGEMENT | PUBLIC KEY BASED AUTHENTICATION
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-a
       assessable: true
       depth: 5
@@ -10127,7 +10461,8 @@ objects:
       ref_id: IA-5(2)-a
       description: 'For public key-based authentication:'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-a-1
       assessable: true
       depth: 6
@@ -10135,7 +10470,8 @@ objects:
       ref_id: IA-5(2)-a-1
       description: Enforce authorized access to the corresponding private key; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-a-2
       assessable: true
       depth: 6
@@ -10144,7 +10480,8 @@ objects:
       description: Map the authenticated identity to the account of the individual
         or group; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-b
       assessable: true
       depth: 5
@@ -10152,7 +10489,8 @@ objects:
       ref_id: IA-5(2)-b
       description: 'When public key infrastructure (PKI) is used:'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-b-1
       assessable: true
       depth: 6
@@ -10162,7 +10500,8 @@ objects:
         path to an accepted trust anchor, including checking certificate status information;
         and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(2)-b-2
       assessable: true
       depth: 6
@@ -10171,7 +10510,8 @@ objects:
       description: Implement a local cache of revocation data to support path discovery
         and validation.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node937
       assessable: true
       depth: 5
@@ -10194,7 +10534,8 @@ objects:
         \ authorized (users with revoked certificates). \nRelated Controls: IA-3,\
         \ SC-17."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-5(6)
       assessable: false
       depth: 4
@@ -10202,7 +10543,8 @@ objects:
       ref_id: IA-5(6)
       name: AUTHENTICATOR MANAGEMENT | PROTECTION OF AUTHENTICATORS
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node939
       assessable: true
       depth: 5
@@ -10210,7 +10552,8 @@ objects:
       description: Protect authenticators commensurate with the security category
         of the information to which use of the authenticator permits access.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node940
       assessable: true
       depth: 5
@@ -10222,7 +10565,8 @@ objects:
         \ categories of information are determined as part of the security categorization\
         \ process. \nRelated Controls: RA-2."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-6
       assessable: false
       depth: 3
@@ -10230,7 +10574,8 @@ objects:
       ref_id: IA-6
       name: AUTHENTICATION FEEDBACK
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node942
       assessable: true
       depth: 4
@@ -10239,7 +10584,8 @@ objects:
         process to protect the information from possible exploitation and use by unauthorized
         individuals.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node943
       assessable: true
       depth: 4
@@ -10256,7 +10602,8 @@ objects:
         \ type passwords into input devices or displaying feedback for a very limited\
         \ time before obscuring it. \nRelated Controls: AC-3."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:ia-7
       assessable: false
       depth: 3
@@ -11956,9 +12303,10 @@ objects:
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.7
       ref_id: CM-2
-      name: ' BASELINE CONFIGURATION'
+      name: BASELINE CONFIGURATION
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-a
       assessable: true
       depth: 4
@@ -11967,7 +12315,8 @@ objects:
       description: Develop, document, and maintain under configuration control, a
         current baseline configuration of the system;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-b
       assessable: true
       depth: 4
@@ -11977,7 +12326,8 @@ objects:
         drawing depicting the interconnectivity of the agency network to criminal
         justice information systems and services; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-c
       assessable: true
       depth: 4
@@ -11986,7 +12336,8 @@ objects:
       description: 'Review and update the baseline configuration and topological drawing
         of the system:'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-c-1
       assessable: true
       depth: 5
@@ -11994,7 +12345,8 @@ objects:
       ref_id: CM-2-c-1
       description: At least annually;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-c-2
       assessable: true
       depth: 5
@@ -12003,7 +12355,8 @@ objects:
       description: When required due to security-relevant changes to the system and/or
         security incidents occur; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2-c-3
       assessable: true
       depth: 5
@@ -12011,7 +12364,8 @@ objects:
       ref_id: CM-2-c-3
       description: When system components are installed or upgraded.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1068
       assessable: true
       depth: 4
@@ -12033,7 +12387,8 @@ objects:
 
         MA-2, PL-8, SA-8, SA-10, SA-15, SC-18.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2(2)
       assessable: false
       depth: 4
@@ -12105,7 +12460,8 @@ objects:
       name: BASELINE CONFIGURATION | CONFIGURE SYSTEMS AND COMPONENTS FOR HIGH-RISK
         AREAS
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2(7)-a
       assessable: true
       depth: 5
@@ -12115,7 +12471,8 @@ objects:
         configurations to individuals traveling to locations that the organization
         deems to be of significant risk; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-2(7)-b
       assessable: true
       depth: 5
@@ -12126,7 +12483,8 @@ objects:
         tampering, purge and reimage disk drives and/or devices as required, and ensure
         all security controls are in place and functional.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1078
       assessable: true
       depth: 5
@@ -12148,7 +12506,8 @@ objects:
 
         Related Controls: MP-4, MP-5.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-3
       assessable: false
       depth: 3
@@ -12389,7 +12748,8 @@ objects:
       ref_id: CM-5
       name: ACCESS RESTRICTIONS FOR CHANGE
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1101
       assessable: true
       depth: 4
@@ -12397,7 +12757,8 @@ objects:
       description: Define, document, approve, and enforce physical and logical access
         restrictions associated with changes to the system.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1102
       assessable: true
       depth: 4
@@ -12413,7 +12774,8 @@ objects:
         \ and change windows (i.e., changes occur only during specified times).\n\
         Related Controls: AC-3, AC-5, AC-6, CM-9, PE-3, SC-28, SI-2, SI-10."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-6
       assessable: false
       depth: 3
@@ -12514,7 +12876,8 @@ objects:
       ref_id: CM-7
       name: LEAST FUNCTIONALITY
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1110
       assessable: true
       depth: 4
@@ -12522,7 +12885,8 @@ objects:
       description: Configure the system to provide only essential capabilities to
         meet operational requirements; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1111
       assessable: true
       depth: 4
@@ -12530,7 +12894,8 @@ objects:
       description: Prohibit or restrict the use of specified functions, ports, protocols,
         software, and/or services which are not required.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1112
       assessable: true
       depth: 4
@@ -12556,7 +12921,8 @@ objects:
 
         SA-15, SC- 2, SC-7, SI-4.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-7(1)
       assessable: false
       depth: 4
@@ -12564,7 +12930,8 @@ objects:
       ref_id: CM-7(1)
       name: LEAST FUNCTIONALITY | PERIODIC REVIEW
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1114
       assessable: true
       depth: 5
@@ -12573,7 +12940,8 @@ objects:
         occur to identify unnecessary and/or nonsecure functions, ports, protocols,
         software, and services; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1115
       assessable: true
       depth: 5
@@ -12581,7 +12949,8 @@ objects:
       description: Disable or remove functions, ports, protocols, software, and/or
         services within the system deemed to be unnecessary and/or unsecure.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1116
       assessable: true
       depth: 5
@@ -12600,7 +12969,8 @@ objects:
 
         Related Controls: AC-18.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-7(2)
       assessable: false
       depth: 4
@@ -12977,7 +13347,7 @@ objects:
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.7
       ref_id: CM-10
-      name: ' SOFTWARE USAGE RESTRICTIONS'
+      name: SOFTWARE USAGE RESTRICTIONS
       implementation_groups:
       - P3
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-10-a
@@ -13076,7 +13446,7 @@ objects:
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.7
       ref_id: CM-12
-      name: ' INFORMATION LOCATION'
+      name: INFORMATION LOCATION
       implementation_groups:
       - P2
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:cm-12-a
@@ -13169,7 +13539,8 @@ objects:
       ref_id: MP-1
       name: POLICY AND PROCEDURES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-a
       assessable: true
       depth: 4
@@ -13177,7 +13548,8 @@ objects:
       ref_id: MP-1-a
       description: 'Develop, document, and disseminate to authorized individuals:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-a-1
       assessable: true
       depth: 5
@@ -13185,7 +13557,8 @@ objects:
       ref_id: MP-1-a-1
       description: 'Agency-level media protection policy that:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-a-1-a
       assessable: true
       depth: 6
@@ -13194,7 +13567,8 @@ objects:
       description: Addresses purpose, scope, roles, responsibilities, management commitment,
         coordination among agency entities, and compliance; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-a-1-b
       assessable: true
       depth: 6
@@ -13203,7 +13577,8 @@ objects:
       description: Is consistent with applicable laws, executive orders, directives,
         regulations, policies, standards, and guidelines; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-a-2
       assessable: true
       depth: 5
@@ -13212,7 +13587,8 @@ objects:
       description: Procedures to facilitate the implementation of the media protection
         policy and the associated media protection controls;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-b
       assessable: true
       depth: 4
@@ -13222,7 +13598,8 @@ objects:
         the development, documentation, and dissemination of the media protection
         policy and procedures; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-c
       assessable: true
       depth: 4
@@ -13230,7 +13607,8 @@ objects:
       ref_id: MP-1-c
       description: 'Review and update the current media protection:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-c-1
       assessable: true
       depth: 5
@@ -13239,7 +13617,8 @@ objects:
       description: Policy at least annually and following any security incidents involving
         digital and/or nondigital media; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-1-c-2
       assessable: true
       depth: 5
@@ -13248,7 +13627,8 @@ objects:
       description: Procedures at least annually and following any security incidents
         involving digital and/or non-digital media.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1178
       assessable: true
       depth: 4
@@ -13276,7 +13656,8 @@ objects:
 
         Related Controls: PS-8, SI-12.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-2
       assessable: false
       depth: 3
@@ -13284,7 +13665,8 @@ objects:
       ref_id: MP-2
       name: MEDIA ACCESS
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1180
       assessable: true
       depth: 4
@@ -13292,7 +13674,8 @@ objects:
       description: Restrict access to digital and non-digital media to authorized
         individuals.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1181
       assessable: true
       depth: 4
@@ -13310,7 +13693,8 @@ objects:
         Related Controls: AC-19, AU-9, CP-2, CP-9, CP-10, MA-5, MP-4, MP-6, PE-2,
         PE-3, SC-12, SC-13, SI-12.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-3
       assessable: false
       depth: 3
@@ -13427,7 +13811,8 @@ objects:
       ref_id: MP-4
       name: MEDIA STORAGE
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-4-a
       assessable: true
       depth: 4
@@ -13437,7 +13822,8 @@ objects:
         within physically secure locations or controlled areas and encrypt CJI on
         digital media when physical and personnel restrictions are not feasible; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-4-b
       assessable: true
       depth: 4
@@ -13446,7 +13832,8 @@ objects:
       description: Protect system media types defined in MP-4a until the media are
         destroyed or sanitized using approved equipment, techniques, and procedures.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1195
       assessable: true
       depth: 4
@@ -13473,7 +13860,8 @@ objects:
 
         SC-28, SI-12.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-5
       assessable: false
       depth: 3
@@ -13481,7 +13869,8 @@ objects:
       ref_id: MP-5
       name: MEDIA TRANSPORT
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-5-a
       assessable: true
       depth: 4
@@ -13494,7 +13883,8 @@ objects:
         would be protected in electronic form.Restrict the activities associated with
         transport of electronic and physical media to authorized personnel;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-5-b
       assessable: true
       depth: 4
@@ -13503,7 +13893,8 @@ objects:
       description: Maintain accountability for system media during transport outside
         of the physically secure location or controlled areas;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-5-c
       assessable: true
       depth: 4
@@ -13512,7 +13903,8 @@ objects:
       description: Document activities associated with the transport of system media;
         and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-5-d
       assessable: true
       depth: 4
@@ -13521,7 +13913,8 @@ objects:
       description: Restrict the activities associated with the transport of system
         media to authorized personnel.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1201
       assessable: true
       depth: 4
@@ -13550,7 +13943,8 @@ objects:
         Related Controls: AC-7, AC-19, CP-2, CP-9, MP-3, MP-4, PE-16, PL-2, SC-12,
         SC-13, SC-28.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-6
       assessable: false
       depth: 3
@@ -13558,7 +13952,8 @@ objects:
       ref_id: MP-6
       name: MEDIA SANITIZATION
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-6-a
       assessable: true
       depth: 4
@@ -13572,7 +13967,8 @@ objects:
         no longer needed for investigative or security purposes, whichever is later.Physical
         media will be destroyed by crosscut shredding or incineration; and
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-6-b
       assessable: true
       depth: 4
@@ -13581,7 +13977,8 @@ objects:
       description: Employ sanitization mechanisms with the strength and integrity
         commensurate with the security category or classification of the information.
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1205
       assessable: true
       depth: 4
@@ -13611,7 +14008,8 @@ objects:
         \ policies control the sanitization process for controlled unclassified information.\n\
         Related Controls: AC-3, AC-7, AU-11, MA-2, MA-3, MA-4, MA-5, SI-12, SR-11."
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-7
       assessable: false
       depth: 3
@@ -13619,7 +14017,8 @@ objects:
       ref_id: MP-7
       name: MEDIA USE
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-7-a
       assessable: true
       depth: 4
@@ -13632,7 +14031,8 @@ objects:
       annotation: You can find the media management policies for a local police department
         in Figure 12 of the official document on pages 162
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-7-b
       assessable: true
       depth: 4
@@ -13644,7 +14044,8 @@ objects:
       annotation: You can find the media management policies for a local police department
         in Figure 12 of the official document on pages 162
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:mp-7-c
       assessable: true
       depth: 4
@@ -13656,7 +14057,8 @@ objects:
       annotation: You can find the media management policies for a local police department
         in Figure 12 of the official document on pages 162
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1210
       assessable: true
       depth: 4
@@ -13687,7 +14089,8 @@ objects:
       annotation: You can find the media management policies for a local police department
         in Figure 12 of the official document on pages 162
       implementation_groups:
-      - P2;existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.9
       assessable: false
       depth: 2
@@ -13724,9 +14127,8 @@ objects:
       depth: 6
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-1-a-1
       ref_id: PE-1-a-1-a
-      description: "Addresses purpose, scope, roles, responsibilities, management\
-        \ commitment, coordination among organizational entities, and compliance;\
-        \ and \n"
+      description: Addresses purpose, scope, roles, responsibilities, management commitment,
+        coordination among organizational entities, and compliance; and
       implementation_groups:
       - P2
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-1-a-1-b
@@ -13821,7 +14223,8 @@ objects:
       ref_id: PE-2
       name: PHYSICAL ACCESS AUTHORIZATIONS
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-2-a
       assessable: true
       depth: 4
@@ -13830,7 +14233,8 @@ objects:
       description: Develop, approve, and maintain a list of individuals with authorized
         access to the facility where the system resides;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-2-b
       assessable: true
       depth: 4
@@ -13838,7 +14242,8 @@ objects:
       ref_id: PE-2-b
       description: Issue authorization credentials for facility access;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-2-c
       assessable: true
       depth: 4
@@ -13847,7 +14252,8 @@ objects:
       description: Review the access list detailing authorized facility access by
         individuals annually and when personnel changes occur; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-2-d
       assessable: true
       depth: 4
@@ -13856,7 +14262,8 @@ objects:
       description: Remove individuals from the facility access list when access is
         no longer required.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1228
       assessable: true
       depth: 4
@@ -13872,7 +14279,8 @@ objects:
         \ AT-3, AU-9, IA-4, MA-5, MP-2, PE-3, PE-4, PE-5, PE-8, PS-3, PS-4, PS-5,\
         \ PS-6."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3
       assessable: false
       depth: 3
@@ -13880,7 +14288,8 @@ objects:
       ref_id: PE-3
       name: PHYSICAL ACCESS CONTROL
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-a
       assessable: true
       depth: 4
@@ -13888,7 +14297,8 @@ objects:
       ref_id: PE-3-a
       description: 'Enforce physical access authorizations by:'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-a-1
       assessable: true
       depth: 5
@@ -13897,7 +14307,8 @@ objects:
       description: Verifying individual access authorizations before granting access
         to the facility; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-a-2
       assessable: true
       depth: 5
@@ -13906,7 +14317,8 @@ objects:
       description: Controlling ingress and egress to the facility using agency-implemented
         procedures and controls;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-b
       assessable: true
       depth: 4
@@ -13915,7 +14327,8 @@ objects:
       description: Maintain physical access audit logs for the physically secure location
         and agency-defined sensitive areas;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-c
       assessable: true
       depth: 4
@@ -13925,7 +14338,8 @@ objects:
         accessible by implementing physical access devices including, but not limited
         to keys, locks, combinations, biometric readers, placards, and/or card readers;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-d
       assessable: true
       depth: 4
@@ -13934,7 +14348,8 @@ objects:
       description: Escort visitors and control visitor activity in all physically
         secure locations;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-e
       assessable: true
       depth: 4
@@ -13942,7 +14357,8 @@ objects:
       ref_id: PE-3-e
       description: Secure keys, combinations, and other physical access devices;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-f
       assessable: true
       depth: 4
@@ -13950,7 +14366,8 @@ objects:
       ref_id: PE-3-f
       description: Inventory all agency-issued physical access devices annually; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-g
       assessable: true
       depth: 4
@@ -13960,7 +14377,8 @@ objects:
         compromised, or when individuals possessing the keys or combinations are transferred
         or terminated.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-3-h
       assessable: true
       depth: 4
@@ -13969,7 +14387,8 @@ objects:
       description: If the above conditions cannot be met refer to the requirements
         listed in PE-17.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1240
       assessable: true
       depth: 4
@@ -13993,7 +14412,8 @@ objects:
         \ IA-3, IA-8, MA-5, MP-2, MP-4, PE-2, PE4, PE-5, PE-8, PS-2, PS-3, PS-6, PS-7,\
         \ RA-3, SC-28, SI-4, SR-3."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-4
       assessable: false
       depth: 3
@@ -14001,7 +14421,8 @@ objects:
       ref_id: PE-4
       name: ACCESS CONTROL FOR TRANSMISSION
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1242
       assessable: true
       depth: 4
@@ -14010,7 +14431,8 @@ objects:
         transmission lines and devices within organizational facilities using agency-implemented
         procedures and controls.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1243
       assessable: true
       depth: 4
@@ -14024,7 +14446,8 @@ objects:
         \ or cable trays, and wiretapping sensors. \nRelated Controls: AT-3, IA-4,\
         \ MP-2, MP-4, PE-2, PE-3, PE-5, PE-9, SC-7, SC-8."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-5
       assessable: false
       depth: 3
@@ -14032,7 +14455,8 @@ objects:
       ref_id: PE-5
       name: ACCESS CONTROL FOR OUTPUT DEVICES
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1245
       assessable: true
       depth: 4
@@ -14041,7 +14465,8 @@ objects:
         audio devices, facsimile machines, and copiers to prevent unauthorized individuals
         from obtaining the output.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1246
       assessable: true
       depth: 4
@@ -14056,7 +14481,8 @@ objects:
 
         Related Controls: PE-2, PE-3, PE-4.'
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-6
       assessable: false
       depth: 3
@@ -14064,7 +14490,8 @@ objects:
       ref_id: PE-6
       name: MONITORING PHYSICAL ACCESS
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-6-a
       assessable: true
       depth: 4
@@ -14073,7 +14500,8 @@ objects:
       description: Monitor physical access to the facility where the system resides
         to detect and respond to physical security incidents;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-6-b
       assessable: true
       depth: 4
@@ -14083,7 +14511,8 @@ objects:
         physical, environmental, or security-related incidents involving CJI or systems
         used to process, store, or transmit CJI; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-6-c
       assessable: true
       depth: 4
@@ -14092,7 +14521,8 @@ objects:
       description: Coordinate results of reviews and investigations with the organizational
         incident response capability.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1251
       assessable: true
       depth: 4
@@ -14124,7 +14554,8 @@ objects:
         \ of time, and out-of-sequence accesses. \nRelated Controls: AU-2, AU-6, AU-9,\
         \ AU-12, CA-7, CP-10, IR-4, IR-8."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-6(1)
       assessable: false
       depth: 4
@@ -14132,7 +14563,8 @@ objects:
       ref_id: PE-6(1)
       name: MONITORING PHYSICAL ACCESS | INTRUSION ALARMS AND SURVEILLANCE EQUIPMENT
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1253
       assessable: true
       depth: 5
@@ -14140,7 +14572,8 @@ objects:
       description: Monitor physical access to the facility where the system resides
         using physical intrusion alarms and surveillance equipment.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1254
       assessable: true
       depth: 5
@@ -14155,7 +14588,8 @@ objects:
         \ video cameras installed at strategic locations throughout the facility.\
         \ \nRelated Controls: None"
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-8
       assessable: false
       depth: 3
@@ -14534,7 +14968,8 @@ objects:
       ref_id: PE-16
       name: DELIVERY AND REMOVAL
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-16-a
       assessable: true
       depth: 4
@@ -14543,7 +14978,8 @@ objects:
       description: Authorize and control information system-related components entering
         and exiting the facility; and
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-16-b
       assessable: true
       depth: 4
@@ -14551,7 +14987,8 @@ objects:
       ref_id: PE-16-b
       description: Maintain records of the system components.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1293
       assessable: true
       depth: 4
@@ -14561,7 +14998,8 @@ objects:
         \ the areas from the system and media libraries. \nRelated Controls: CM-3,\
         \ CM-8, MA-2, MA-3, MP-5, SR-2, SR-3, SR-6."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17
       assessable: false
       depth: 3
@@ -14569,7 +15007,8 @@ objects:
       ref_id: PE-17
       name: ALTERNATE WORK SITE
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-a
       assessable: true
       depth: 4
@@ -14578,7 +15017,8 @@ objects:
       description: Determine and document all alternate facilities or locations allowed
         for use by employees;
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-b
       assessable: true
       depth: 4
@@ -14586,7 +15026,8 @@ objects:
       ref_id: PE-17-b
       description: 'Employ the following controls at alternate work sites:'
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-b-1
       assessable: true
       depth: 5
@@ -14595,7 +15036,8 @@ objects:
       description: Limit access to the area during CJI processing times to only those
         personnel authorized by the agency to access or view CJI.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-b-2
       assessable: true
       depth: 5
@@ -14603,7 +15045,8 @@ objects:
       ref_id: PE-17-b-2
       description: Lock the area, room, or storage container when unattended.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-b-3
       assessable: true
       depth: 5
@@ -14612,7 +15055,8 @@ objects:
       description: Position information system devices and documents containing CJI
         in such a way as to prevent unauthorized individuals from access and view.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-b-4
       assessable: true
       depth: 5
@@ -14621,7 +15065,8 @@ objects:
       description: Follow the encryption requirements found in SC-13 and SC-28 for
         electronic storage (i.e., data at-rest) of CJI.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-c
       assessable: true
       depth: 4
@@ -14629,7 +15074,8 @@ objects:
       ref_id: PE-17-c
       description: Assess the effectiveness of controls at alternate work sites; and
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:pe-17-d
       assessable: true
       depth: 4
@@ -14638,7 +15084,8 @@ objects:
       description: Provide a means for employees to communicate with information security
         and privacy personnel in case of incidents.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1303
       assessable: true
       depth: 4
@@ -14654,7 +15101,8 @@ objects:
         \ planning activities of organizations. \nRelated Controls: AC-17, AC-18,\
         \ CP-7."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.10
       assessable: false
       depth: 2
@@ -14789,7 +15237,8 @@ objects:
       ref_id: SC-2
       name: SEPARATION OF SYSTEM AND USER FUNCTIONALITY
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1317
       assessable: true
       depth: 4
@@ -14797,7 +15246,8 @@ objects:
       description: Separate user functionality, including user interface services,
         from system management functionality.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1318
       assessable: true
       depth: 4
@@ -14819,7 +15269,8 @@ objects:
 
         Related Controls: AC-6, SA-4, SA-8, SC-7, SC-22, SC-39.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-4
       assessable: false
       depth: 3
@@ -14827,7 +15278,8 @@ objects:
       ref_id: SC-4
       name: INFORMATION IN SHARED SYSTEM RESOURCES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1320
       assessable: true
       depth: 4
@@ -14835,7 +15287,8 @@ objects:
       description: Prevent unauthorized and unintended information transfer via shared
         system resources.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1321
       assessable: true
       depth: 4
@@ -14857,7 +15310,8 @@ objects:
 
         Related Controls: AC-3, AC-4, SA-8'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-5
       assessable: false
       depth: 3
@@ -14912,7 +15366,8 @@ objects:
       ref_id: SC-7
       name: BOUNDARY PROTECTION
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-7-a
       assessable: true
       depth: 4
@@ -14921,7 +15376,8 @@ objects:
       description: Monitor and control communications at the external managed interfaces
         to the system and at key internal managed interfaces within the system;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-7-b
       assessable: true
       depth: 4
@@ -14931,7 +15387,8 @@ objects:
         that are physically or logically separated from internal organizational networks;
         and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-7-c
       assessable: true
       depth: 4
@@ -14941,7 +15398,8 @@ objects:
         consisting of boundary protection devices arranged in accordance with an organizational
         security and privacy architecture.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1330
       assessable: true
       depth: 4
@@ -14968,7 +15426,8 @@ objects:
         Related Controls: AC-4, AC-17, AC-18, AC-19, AC-20, CA-3, CM-2, CM-4, CM-7,
         CM-10, CP8, CP-10, IR-4, MA-4, PE-3, PL-8, SA-8, SC-5.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-7(3)
       assessable: false
       depth: 4
@@ -15174,7 +15633,8 @@ objects:
       ref_id: SC-7(8)
       name: BOUNDARY PROTECTION | ROUTE TRAFFIC TO AUTHENTICATED PROXY SERVERS
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1351
       assessable: true
       depth: 5
@@ -15184,7 +15644,8 @@ objects:
         security responsibilities, to all untrusted networks through authenticated
         proxy servers at managed interfaces.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1352
       assessable: true
       depth: 5
@@ -15205,7 +15666,8 @@ objects:
         \ networks (VPNs) and create the potential for \u201Cman-in-the-middle\u201D\
         \ attacks (depending on the implementation).\nRelated Controls: AC-3."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-7(24)
       assessable: false
       depth: 4
@@ -15274,14 +15736,16 @@ objects:
       ref_id: SC-8
       name: TRANSMISSION CONFIDENTIALITY AND INTEGRITY
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1361
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-8
       description: Protect the confidentiality and integrity of transmitted information.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1362
       assessable: true
       depth: 4
@@ -15290,7 +15754,8 @@ objects:
         same manner as CJI and shall not be used for any advertising or other commercial
         purposes by any cloud service provider or other associated entity.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1363
       assessable: true
       depth: 4
@@ -15325,7 +15790,8 @@ objects:
         \ metrics, and diagnostic/syslog data. \nRelated Controls: AC-17, AC-18, IA-3,\
         \ IA-8, MA-4, PE-4, SA-4, SA-8, SC-7, SC-20, SC-23, SC28."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-8(1)
       assessable: false
       depth: 4
@@ -15333,7 +15799,8 @@ objects:
       ref_id: SC-8(1)
       name: TRANSMISSION CONFIDENTIALITY AND INTEGRITY | CRYPTOGRAPHIC PROTECTION
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1365
       assessable: true
       depth: 5
@@ -15341,7 +15808,8 @@ objects:
       description: Implement cryptographic mechanisms to prevent unauthorized disclosure
         and detect unauthorized changes or access to CJI during transmission.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1366
       assessable: true
       depth: 5
@@ -15355,7 +15823,8 @@ objects:
 
         Related Controls: SC-12, SC-13.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-10
       assessable: false
       depth: 3
@@ -15402,7 +15871,8 @@ objects:
       ref_id: SC-12
       name: CRYPTOGRAPHIC KEY ESTABLISHMENT AND MANAGEMENT
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1371
       assessable: true
       depth: 4
@@ -15412,7 +15882,8 @@ objects:
         encryption key generation, distribution, storage, access, and destruction
         is controlled by the agency.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1372
       assessable: true
       depth: 4
@@ -15432,7 +15903,8 @@ objects:
         Related Controls: AC-17, AU-9, CM-3, IA-3, IA-7, SA-4, SA-8, SA-9, SC-8, SC-12,
         SC-13, SC17, SC-20, SI-3, SI-7.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-13
       assessable: false
       depth: 3
@@ -15440,7 +15912,8 @@ objects:
       ref_id: SC-13
       name: CRYPTOGRAPHIC PROTECTION
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-13-a
       assessable: true
       depth: 4
@@ -15449,7 +15922,8 @@ objects:
       description: Determine the use of encryption for CJI in-transit when outside
         a physically secure location; and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-13-b
       assessable: true
       depth: 4
@@ -15466,7 +15940,8 @@ objects:
         certification is complete.FIPS 1402 certificates will not be acceptable after
         September 21, 2026.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1376
       assessable: true
       depth: 4
@@ -15489,7 +15964,8 @@ objects:
         IA-3, IA-5, IA-7, MA-4, MP-2, MP-4, MP-5, SA-4, SA-8, SA-9, SC-8, SC-12, SC-20,
         SC-23, SC-28, SI-3, SI-7.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-15
       assessable: false
       depth: 3
@@ -15535,7 +16011,8 @@ objects:
       ref_id: SC-17
       name: PUBLIC KEY INFRASTRUCTURE CERTIFICATES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-17-a
       assessable: true
       depth: 4
@@ -15545,7 +16022,8 @@ objects:
         authority or obtain public key certificates from an approved service provider;
         and
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-17-b
       assessable: true
       depth: 4
@@ -15554,7 +16032,8 @@ objects:
       description: Include only approved trust anchors in trust stores or certificate
         stores managed by the organization.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1384
       assessable: true
       depth: 4
@@ -15570,7 +16049,8 @@ objects:
 
         Related Controls: IA-5, SC-12.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-18
       assessable: false
       depth: 3
@@ -15773,7 +16253,8 @@ objects:
       ref_id: SC-28
       name: PROTECTION OF INFORMATION AT REST
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1403
       assessable: true
       depth: 4
@@ -15797,7 +16278,8 @@ objects:
         \ made for humanitarian and criminal investigatory purposes in particular\
         \ circumstances)."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1404
       assessable: true
       depth: 4
@@ -15828,7 +16310,8 @@ objects:
         \ data. \nRelated Controls: AC-3, AC-4, AC-6, AC-19, CA-7, CM-3, CM-5, CM-6,\
         \ CP-9, MP-4, MP-5, PE-3, SC-8, SC-12, SC-13, SI-3, SI-7, SI-16."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-28(1)
       assessable: false
       depth: 4
@@ -15836,7 +16319,8 @@ objects:
       ref_id: SC-28(1)
       name: PROTECTION OF INFORMATION AT REST | CRYPTOGRAPHIC PROTECTION
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1406
       assessable: true
       depth: 5
@@ -15845,7 +16329,8 @@ objects:
         and modification of the following information at rest on information systems
         and digital media outside physically secure locations:CJI.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1407
       assessable: true
       depth: 5
@@ -15859,7 +16344,8 @@ objects:
 
         Related Controls: AC-19, SC-12, SC-13.'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:sc-39
       assessable: false
       depth: 3
@@ -15867,7 +16353,8 @@ objects:
       ref_id: SC-39
       name: PROCESS ISOLATION
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1409
       assessable: true
       depth: 4
@@ -15877,7 +16364,8 @@ objects:
       annotation: You can find the system and communications protection and information
         integrity use cases in Figure 13 of the official document on pages 166-167
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1410
       assessable: true
       depth: 4
@@ -15899,7 +16387,8 @@ objects:
       annotation: You can find the system and communications protection and information
         integrity use cases in Figure 13 of the official document on pages 166-167
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:5.11
       assessable: false
       depth: 2
@@ -17265,7 +17754,8 @@ objects:
       ref_id: SI-2
       name: FLAW REMEDIATION
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-a
       assessable: true
       depth: 4
@@ -17273,7 +17763,8 @@ objects:
       ref_id: SI-2-a
       description: Identify, report, and correct system flaws;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-b
       assessable: true
       depth: 4
@@ -17282,7 +17773,8 @@ objects:
       description: Test software and firmware updates related to flaw remediation
         for effectiveness and potential side effects before installation;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-c
       assessable: true
       depth: 4
@@ -17291,35 +17783,40 @@ objects:
       description: Install security-relevant software and firmware updates within
         the number of days listed after the release of the updates;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1588
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-c
       description: "\u2022\tCritical \u2013 15 days"
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1589
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-c
       description: "\u2022\tHigh \u2013 30 days"
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1590
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-c
       description: "\u2022\tMedium \u2013 60 days"
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1591
       assessable: true
       depth: 5
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-c
       description: "\u2022\tLow \u2013 90 days; and"
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2-d
       assessable: true
       depth: 4
@@ -17328,7 +17825,8 @@ objects:
       description: Incorporate flaw remediation into the organizational configuration
         management process.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1593
       assessable: true
       depth: 4
@@ -17359,7 +17857,8 @@ objects:
         \ CM-4, CM-5, CM-6, CM-8, MA-2, RA-5, SA-8, SA-10, SA-11, SI-3, SI- 5, SI-7,\
         \ SI-11."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-2(2)
       assessable: false
       depth: 4
@@ -17393,7 +17892,8 @@ objects:
       ref_id: SI-3
       name: MALICIOUS CODE PROTECTION
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-a
       assessable: true
       depth: 4
@@ -17402,7 +17902,8 @@ objects:
       description: Implement signature-based malicious code protection mechanisms
         at system entry and exit points to detect and eradicate malicious code;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-b
       assessable: true
       depth: 4
@@ -17412,7 +17913,8 @@ objects:
         releases are available in accordance with organizational configuration management
         policy and procedures;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-c
       assessable: true
       depth: 4
@@ -17420,7 +17922,8 @@ objects:
       ref_id: SI-3-c
       description: 'Configure malicious code protection mechanisms to:'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-c-1
       assessable: true
       depth: 5
@@ -17431,7 +17934,8 @@ objects:
         on all servers and endpoint devices as the files are downloaded, opened, or
         executed in accordance with organizational policy; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-c-2
       assessable: true
       depth: 5
@@ -17442,7 +17946,8 @@ objects:
         to system/network administrators and/or organizational personnel with information
         security responsibilities in response to malicious code detection; and
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-3-d
       assessable: true
       depth: 4
@@ -17452,7 +17957,8 @@ objects:
         and eradication and the resulting potential impact on the availability of
         the system.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1604
       assessable: true
       depth: 4
@@ -17491,7 +17997,8 @@ objects:
         \ execute files. \nRelated Controls:AC-4, AC-19, CM-3, CM-8, IR-4, MA-3, MA-4,\
         \ RA-5, SC-7, SC-23, SC- 28, SI-2, SI-4, SI-7, SI-8."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-4
       assessable: false
       depth: 3
@@ -17693,7 +18200,8 @@ objects:
       ref_id: SI-4(2)
       name: SYSTEM MONITORING | AUTOMATED TOOLS AND MECHANISMS FOR REALTIME ANALYSIS
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1625
       assessable: true
       depth: 5
@@ -17701,7 +18209,8 @@ objects:
       description: Employ automated tools and mechanisms to support near real-time
         analysis of events.
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1626
       assessable: true
       depth: 5
@@ -17717,7 +18226,8 @@ objects:
         \ these risks in their privacy impact assessment and make determinations that\
         \ are in alignment with their privacy program plan. \nRelated Controls:None."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-4(4)
       assessable: false
       depth: 4
@@ -17725,7 +18235,8 @@ objects:
       ref_id: SI-4(4)
       name: SYSTEM MONITORING | INBOUND AND OUTBOUND COMMUNICATIONS TRAFFIC
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-4(4)-a
       assessable: true
       depth: 5
@@ -17734,7 +18245,8 @@ objects:
       description: Determine criteria for unusual or unauthorized activities or conditions
         for inbound and outbound communications traffic;
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-4(4)-b
       assessable: true
       depth: 5
@@ -17746,7 +18258,8 @@ objects:
         organizational systems or propagating among system components, signaling to
         external systems, and the unauthorized exporting of information.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1630
       assessable: true
       depth: 5
@@ -17760,7 +18273,8 @@ objects:
         \ of legitimate code or credentials is used to identify potentially compromised\
         \ systems or system components. \nRelated Controls:None."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-4(5)
       assessable: false
       depth: 4
@@ -17768,7 +18282,8 @@ objects:
       ref_id: SI-4(5)
       name: SYSTEM MONITORING | SYSTEM-GENERATED ALERTS
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1632
       assessable: true
       depth: 5
@@ -17778,7 +18293,8 @@ objects:
         compromise occur: inappropriate or unusual activities with security or privacy
         implications.'
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1633
       assessable: true
       depth: 5
@@ -17797,7 +18313,8 @@ objects:
         \ reports and reports on potential insider threats. \nRelated Controls:AU-4,\
         \ AU-5, PE-6."
       implementation_groups:
-      - P1;Existing
+      - P1
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-5
       assessable: false
       depth: 3
@@ -17805,7 +18322,8 @@ objects:
       ref_id: SI-5
       name: SECURITY ALERTS, ADVISORIES, AND DIRECTIVES
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-5-a
       assessable: true
       depth: 4
@@ -17816,7 +18334,8 @@ objects:
         Center [MS-ISAC], U.S. Computer Emergency Readiness Team [USCERT], hardware/software
         providers, federal/state advisories, etc.) on an ongoing basis;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-5-b
       assessable: true
       depth: 4
@@ -17825,7 +18344,8 @@ objects:
       description: Generate internal security alerts, advisories, and directives as
         deemed necessary;
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-5-c
       assessable: true
       depth: 4
@@ -17834,7 +18354,8 @@ objects:
       description: 'Disseminate security alerts, advisories, and directives to: organizational
         personnel implementing, operating, maintaining, and using the system; and'
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-5-d
       assessable: true
       depth: 4
@@ -17843,7 +18364,8 @@ objects:
       description: Implement security directives in accordance with established time
         frames, or notify the issuing organization of the degree of noncompliance.
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1639
       assessable: true
       depth: 4
@@ -17860,7 +18382,8 @@ objects:
         \ external mission or business partners, external service providers, and other\
         \ peer or supporting organizations. \nRelated Controls:RA-5, SI-2."
       implementation_groups:
-      - P2;Existing
+      - P2
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-7
       assessable: false
       depth: 3
@@ -17974,7 +18497,8 @@ objects:
       ref_id: SI-8
       name: SPAM PROTECTION
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-8-a
       assessable: true
       depth: 4
@@ -17983,7 +18507,8 @@ objects:
       description: Employ spam protection mechanisms at system entry and exit points
         to detect and act on unsolicited messages; and
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-8-b
       assessable: true
       depth: 4
@@ -17992,7 +18517,8 @@ objects:
       description: Update spam protection mechanisms when new releases are available
         in accordance with organizational configuration management policy and procedures.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1653
       assessable: true
       depth: 4
@@ -18004,7 +18530,8 @@ objects:
         \ mechanisms include signature definitions. \nRelated Controls:SC-5, SC-7,\
         \ SI-3, SI-4."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-8(2)
       assessable: false
       depth: 4
@@ -18123,16 +18650,18 @@ objects:
       ref_id: SI-12
       name: INFORMATION MANAGEMENT AND RETENTION
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1665
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-12
-      description: 'Manage and retain information within the system and information
+      description: Manage and retain information within the system and information
         output from the system in accordance with applicable laws, executive orders,
-        directives, regulations, policies, standards, guidelines and operational requirements. '
+        directives, regulations, policies, standards, guidelines and operational requirements.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1666
       assessable: true
       depth: 4
@@ -18153,7 +18682,8 @@ objects:
         \ AU-11, CA-2, CA-3, CA-5, CA-6, CA-7, CA-9, CM- 5, CM-9, CP-2, IR-8, MP-2,\
         \ MP-3, MP-4, MP-6, PL-2, PL-4, PS-2, PS-6, RA-2, RA-3, SA-5, SA-8, SR-2."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-12(1)
       assessable: false
       depth: 4
@@ -18162,7 +18692,8 @@ objects:
       name: INFORMATION MANAGEMENT AND RETENTION | LIMIT PERSONALLY IDENTIFIABLE INFORMATION
         ELEMENTS
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1668
       assessable: true
       depth: 5
@@ -18171,7 +18702,8 @@ objects:
         information life cycle to the minimum PII necessary to achieve the purpose
         for which it is collected (see Section 4.3).
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1669
       assessable: true
       depth: 5
@@ -18185,7 +18717,8 @@ objects:
         \ provide useful inputs to determining which elements of personally identifiable\
         \ information may create risk. \nRelated Controls:None."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-12(2)
       assessable: false
       depth: 4
@@ -18225,7 +18758,8 @@ objects:
       ref_id: SI-12(3)
       name: INFORMATION MANAGEMENT AND RETENTION | INFORMATION DISPOSAL
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1674
       assessable: true
       depth: 5
@@ -18233,7 +18767,8 @@ objects:
       description: Use the following techniques to dispose of, destroy, or erase information
         following the retention period:as defined in MP-6.
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:node1675
       assessable: true
       depth: 5
@@ -18244,7 +18779,8 @@ objects:
         \ archived records, including system logs that may contain personally identifiable\
         \ information. \nRelated Controls:MP-6."
       implementation_groups:
-      - P3;Existing
+      - P3
+      - Existing
     - urn: urn:intuitem:risk:req_node:cjis-policy-5.9:si-16
       assessable: false
       depth: 3
