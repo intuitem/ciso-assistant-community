@@ -198,22 +198,13 @@ def simulate_portfolio_annual_losses(
             }
         )
 
-    # Initialize loss arrays
     for scenario_dist in scenario_distributions:
-        results[scenario_dist["name"]] = np.zeros(n_simulations)
-
-    # Run simulation with independent random draws for each scenario
-    for i in range(n_simulations):
-        for scenario_dist in scenario_distributions:
-            # Independent frequency draw for each scenario
-            frequency_draw = rng.random()
-
-            # Stage 1: Frequency - does event occur this year?
-            if frequency_draw < scenario_dist["probability"]:
-                # Stage 2: Severity - what's the loss magnitude?
-                loss = rng.lognormal(scenario_dist["mu"], scenario_dist["sigma"])
-                results[scenario_dist["name"]][i] = loss
-            # else: loss remains 0 (initialized above)
+        events_occur = rng.random(n_simulations) < scenario_dist["probability"]
+        losses = np.zeros(n_simulations)
+        losses[events_occur] = rng.lognormal(
+            scenario_dist["mu"], scenario_dist["sigma"], np.sum(events_occur)
+        )
+        results[scenario_dist["name"]] = losses
 
     # Calculate portfolio total
     portfolio_losses = np.zeros(n_simulations)
@@ -330,14 +321,13 @@ def run_combined_simulation(
         loss_threshold: Optional loss threshold for probability calculations
 
     Returns:
-        Dictionary with scenario results and combined portfolio metrics.
+        Dictionary with the combined portfolio results under 'Portfolio_Total'.
     """
     if not scenarios_params:
         return {}
 
     # Convert to list format for simulation
     scenario_list = []
-    scenario_names = list(scenarios_params.keys())
 
     for name, params in scenarios_params.items():
         scenario_list.append(
@@ -359,35 +349,20 @@ def run_combined_simulation(
             scenario_list, n_simulations, random_seed
         )
 
-    # Process results for each scenario + portfolio
-    results = {}
+    losses = loss_results["Portfolio_Total"]
+    loss_values, exceedance_probs = create_loss_exceedance_curve(losses)
 
-    for name, losses in loss_results.items():
-        # Create LEC
-        loss_values, exceedance_probs = create_loss_exceedance_curve(losses)
+    # Downsample for visualization
+    downsample_factor = max(1, len(loss_values) // 1000)
 
-        # Calculate metrics
-        if name == "Portfolio_Total":
-            metrics = calculate_risk_insights(losses, loss_threshold=loss_threshold)
-        else:
-            original_probability = scenarios_params[name]["probability"]
-            metrics = calculate_risk_insights(
-                losses, original_probability, loss_threshold
-            )
-
-        # Downsample for visualization
-        downsample_factor = max(1, len(loss_values) // 1000)
-        downsampled_losses = loss_values[::downsample_factor]
-        downsampled_probs = exceedance_probs[::downsample_factor]
-
-        results[name] = {
-            "loss": downsampled_losses.tolist(),
-            "probability": downsampled_probs.tolist(),
-            "metrics": metrics,
+    return {
+        "Portfolio_Total": {
+            "loss": loss_values[::downsample_factor].tolist(),
+            "probability": exceedance_probs[::downsample_factor].tolist(),
+            "metrics": calculate_risk_insights(losses, loss_threshold=loss_threshold),
             "raw_losses": losses,  # Keep for further analysis if needed
         }
-
-    return results
+    }
 
 
 def get_lognormal_params_from_points(point1: Dict, point2: Dict) -> Tuple[float, float]:
