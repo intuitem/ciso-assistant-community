@@ -224,7 +224,7 @@ def test_export_domain_writes_the_archive_only_after_it_arrives(tmp_path):
 
     assert result.exit_code == 0, result.output
     assert target.read_bytes() == body
-    assert not target.with_name("domain.zip.part").exists()
+    assert not list(tmp_path.glob("*.part"))
 
 
 def test_export_domain_saves_nothing_when_the_download_breaks(tmp_path):
@@ -257,7 +257,7 @@ def test_export_domain_saves_nothing_when_the_download_breaks(tmp_path):
     assert result.exit_code == 1
     assert "did not finish" in result.output
     assert not target.exists()
-    assert not target.with_name("domain.zip.part").exists()
+    assert not list(tmp_path.glob("*.part"))
 
 
 def test_export_domain_rejects_a_body_shorter_than_it_was_told(tmp_path):
@@ -286,4 +286,66 @@ def test_export_domain_rejects_a_body_shorter_than_it_was_told(tmp_path):
     assert result.exit_code == 1
     assert "Nothing was saved" in result.output
     assert not target.exists()
-    assert not target.with_name("domain.zip.part").exists()
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_export_domain_leaves_a_file_it_did_not_create_alone(tmp_path):
+    target = tmp_path / "domain.zip"
+    foreign = tmp_path / "domain.zip.part"
+    foreign.write_bytes(b"someone else's download")
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert target.read_bytes() == body
+    assert foreign.read_bytes() == b"someone else's download"
+
+
+def test_export_domain_keeps_the_permissions_the_archive_had(tmp_path):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+    target.chmod(0o600)
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert target.read_bytes() == body
+    assert target.stat().st_mode & 0o777 == 0o600
