@@ -8865,9 +8865,19 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 ).values("object_id")
             )
         change_perm = Permission.objects.get(codename="change_securityexception")
+        authorities = [flow.requester]
+        if flow.origin == ValidationFlow.Origin.WORKFLOW:
+            from automation.workflows.approvals import flow_identity
+
+            # A run never changes, through an approval, what it could not change itself.
+            authorities.append(flow_identity(flow))
         for exception in exceptions:
-            if not flow.requester or not RoleAssignment.is_access_allowed(
-                flow.requester, change_perm, exception.folder
+            if not all(
+                user
+                and RoleAssignment.is_access_allowed(
+                    user, change_perm, exception.folder
+                )
+                for user in authorities
             ):
                 continue
             exception.status = to_status
@@ -9044,6 +9054,8 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             rows = rows.filter(decision=StageApprover.Decision.PENDING)
             if not rows.exists() or stage.approvers.filter(decided_by=user).exists():
                 raise PermissionDenied({"error": "validationAlreadyDecided"})
+            if flow.is_overdue:
+                raise PermissionDenied({"error": "validationDeadlinePassed"})
             if new_status == ValidationFlow.Status.ACCEPTED and (
                 reason := flow.approval_blocked_reason(
                     user, stage, flow.hidden_item_ids([flow], self._viewable_ids)

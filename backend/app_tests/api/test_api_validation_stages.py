@@ -315,6 +315,27 @@ def test_only_deadlines_set_after_the_upgrade_expire(people, domain):
     assert old.expires_at_deadline
 
 
+def test_overdue_request_is_not_answered(people, domain):
+    yesterday = date.today() - timedelta(days=1)
+    due, old, today = (
+        create(people, domain, ("any", people["ann"]), validation_deadline=deadline)
+        for deadline in (yesterday, yesterday, date.today())
+    )
+    ValidationFlow.objects.filter(pk=old.pk).update(expires_at_deadline=False)
+    shown = api(people["ann"]).get(f"{URL}{due.id}/").json()
+    assert shown["approval_blocked_reason"] == "validationDeadlinePassed"
+    for status in ("accepted", "rejected", "change_requested"):
+        res = act(people["ann"], due, status)
+        assert (res.status_code, res.json()) == (
+            403,
+            {"error": "validationDeadlinePassed"},
+        )
+    # Overdue since before the upgrade, or due today: still open.
+    for flow in (old, today):
+        assert act(people["ann"], flow, "accepted").status_code == 200
+    assert act(people["requester"], due, "dropped").status_code == 200
+
+
 def test_migration_gives_existing_flows_one_stage(people, domain):
     flows = {}
     for status in ValidationFlow.Status.values:

@@ -30,7 +30,12 @@ from .actions import (
     json_loads_or_none,
     render,
 )
-from .models import WorkflowInstanceLog, WorkflowNode, WorkflowToken
+from .models import (
+    WorkflowInstance,
+    WorkflowInstanceLog,
+    WorkflowNode,
+    WorkflowToken,
+)
 
 ACTION_TYPE = "request_approval"
 DECIDE_PERMISSIONS = ("view_validationflow", "change_validationflow")
@@ -90,15 +95,30 @@ def _dicts(value) -> list[dict]:
     return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
 
+def requester_of(instance):
+    """Who is behind the run: whoever started it, or whose change or form did."""
+    if instance.initiated_by:
+        return instance.initiated_by
+    # Only events carry a payload the server wrote: a webhook could name anyone.
+    if instance.trigger != WorkflowInstance.Trigger.INTERNAL_EVENT:
+        return None
+    if email := instance.payload.get("actor_email"):
+        return User.objects.filter(email=email).first()
+    if pk := instance.payload.get("submitted_by"):
+        return User.objects.filter(pk=pk).first()
+    return None
+
+
 class _Approvers:
     """Turns the step's approvers into users and teams who can really decide."""
 
-    def __init__(self, instance, folder, links):
+    def __init__(self, instance, folder, links, requester):
         from global_settings.utils import general_setting_is_enabled
 
         self.instance = instance
         self.folder = folder
         self.links = links
+        self.requester = requester
         self.context = _render_context(instance)
         self.reuse = general_setting_is_enabled("allow_same_validation_approver")
         self.self_approval = general_setting_is_enabled("allow_self_validation")
@@ -106,7 +126,7 @@ class _Approvers:
     def _can_decide(self, user) -> bool:
         from . import authz
 
-        if user.pk == self.instance.initiated_by_id and not self.self_approval:
+        if user == self.requester and not self.self_approval:
             return False
         return all(
             authz.can(user, codename, self.folder) for codename in DECIDE_PERMISSIONS
@@ -290,13 +310,19 @@ class ApprovalRequest(DeferredTask):
                     item["type"],
                 )
             )
-        stages = _Approvers(instance, folder, links).stages(config["stages"])
+        if config.get("lock_on_accept"):
+            for name in ValidationFlow.LOCKED_ON_ACCEPT:
+                for row in links.get(name, []):
+                    _authorize_creation_folder(
+                        type(row), row.folder, instance, verb="change"
+                    )
+        requester = requester_of(instance)
+        stages = _Approvers(instance, folder, links, requester).stages(config["stages"])
 
         flow = ValidationFlow.objects.create(
             folder=folder,
             request_notes=message,
-            # The person who started the run, if any: nobody asks for a scheduled one.
-            requester=instance.initiated_by,
+            requester=requester,
             validation_deadline=timezone.localdate() + timedelta(days=int(days))
             if days
             else None,
@@ -310,7 +336,7 @@ class ApprovalRequest(DeferredTask):
         FlowEvent.objects.create(
             validation_flow=flow,
             event_type=flow.status,
-            event_actor=instance.initiated_by,
+            event_actor=requester,
             event_notes=message or None,
             stage=flow.current_stage,
             folder=folder,
@@ -367,6 +393,13 @@ def outcome(flow) -> dict:
             for stage in flow.stages.all()
         ],
     }
+
+
+def flow_identity(flow):
+    """Who the run behind a request acts as. None once the run is gone."""
+    from .engine import run_identity
+
+    return run_identity(flow.workflow_token.instance) if flow.workflow_token else None
 
 
 def resume_clock(instance) -> None:

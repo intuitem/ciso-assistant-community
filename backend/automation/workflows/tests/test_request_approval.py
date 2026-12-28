@@ -32,6 +32,7 @@ from core.models import (
     ComplianceAssessment,
     Framework,
     Perimeter,
+    SecurityException,
     Team,
     ValidationFlow,
 )
@@ -112,13 +113,19 @@ def update_status(control, value="active"):
     )
 
 
-def build(domain, config, after=None, publish=True, timeout=0):
+def build(domain, config, after=None, publish=True, timeout=0, event_key=None):
     """trigger -> Ask -> one step per exit, named after it."""
     workflow = Workflow.objects.create(
         name=f"W {uuid.uuid4()}", folder=domain, timeout_seconds=timeout
     )
     version = WorkflowVersion.objects.create(workflow=workflow)
-    trigger = node("trigger", trigger_config={"type": "manual"})
+    trigger = node(
+        "trigger",
+        ref="start",
+        trigger_config={"type": "internal_event", "event_key": event_key}
+        if event_key
+        else {"type": "manual"},
+    )
     ask = node(
         "action", label="Ask", action_config={"type": "request_approval", **config}
     )
@@ -135,6 +142,7 @@ def build(domain, config, after=None, publish=True, timeout=0):
     if publish:
         assert validate_graph(version) == []
         version.publish(publisher_user())
+        workflow.triggers.update(enabled=True)
     return version
 
 
@@ -220,6 +228,22 @@ def test_deadline_takes_the_expired_exit(people, domain, commit):
     ValidationFlow.objects.filter(pk=flow.pk).update(
         validation_deadline=date.today() - timedelta(days=1)
     )
+    with commit():
+        expire_validation_flows.call_local()
+    instance.refresh_from_db()
+    assert (instance.status, ran(instance)) == ("completed", ["expired"])
+
+
+@pytest.mark.parametrize("status", ["accepted", "rejected", "change_requested"])
+def test_nobody_answers_after_the_deadline(people, domain, commit, status):
+    """The nightly expiry has not run yet: the request is still open."""
+    version = build(domain, {"stages": [user_stage(people["ann"])], "deadline_days": 1})
+    instance, flow = start(version, commit)
+    ValidationFlow.objects.filter(pk=flow.pk).update(
+        validation_deadline=date.today() - timedelta(days=1)
+    )
+    res = decide(people["ann"], flow, status, commit)
+    assert (res.status_code, res.json()) == (403, {"error": "validationDeadlinePassed"})
     with commit():
         expire_validation_flows.call_local()
     instance.refresh_from_db()
@@ -501,6 +525,52 @@ def test_person_who_started_the_run_cannot_approve_it(people, domain, commit):
     assert decide(people["ann"], flow, "accepted", commit).status_code == 200
 
 
+def test_person_whose_change_started_the_run_cannot_approve_it(
+    people, domain, control, commit
+):
+    team = Team.objects.create(name="Committee", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    build(
+        domain,
+        {"stages": [{"mode": "any", "approvers": [{"team": str(team.pk)}]}]},
+        event_key="appliedcontrol.updated",
+    )
+    client = APIClient()
+    client.force_authenticate(people["ann"])
+    with commit():
+        res = client.patch(
+            f"/api/applied-controls/{control.pk}/", {"status": "active"}, format="json"
+        )
+    assert res.status_code == 200, res.json()
+    flow = ValidationFlow.objects.get()
+    assert flow.requester == people["ann"]
+    assert flow.workflow_token.instance.initiated_by is None
+
+    res = decide(people["ann"], flow, "accepted", commit)
+    assert (res.status_code, res.json()) == (
+        403,
+        {"error": "validationSelfApprovalNotAllowed"},
+    )
+    assert decide(people["bob"], flow, "accepted", commit).status_code == 200
+
+
+@pytest.mark.parametrize("key", ["actor_email", "submitted_by"])
+def test_event_author_is_never_the_only_approver(people, domain, commit, key):
+    ann = people["ann"]
+    payload = {key: ann.email if key == "actor_email" else str(ann.pk)}
+    version = build(domain, {"stages": [user_stage(ann)]})
+    event = {"trigger": "internal_event", "payload": payload}
+    instance, flow = start(version, commit, **event)
+    assert instance.status == "failed" and flow is None
+    # A webhook's sender writes its payload: it names nobody.
+    _instance, flow = start(version, commit, trigger="webhook", payload=payload)
+    assert flow.requester is None
+    setting(allow_self_validation=True)
+    _instance, flow = start(version, commit, **event)
+    assert flow.requester == ann
+    assert decide(ann, flow, "accepted", commit).status_code == 200
+
+
 # ---------- approvers from the run ----------
 
 
@@ -750,6 +820,73 @@ def test_accepted_objects_are_locked_only_on_request(people, domain, commit, opt
     assert decide(people["ann"], flow, "accepted", commit).status_code == 200
     audit.refresh_from_db()
     assert audit.is_locked is opted_in
+
+
+@pytest.mark.parametrize("opted_in", [False, True])
+def test_run_locks_only_what_it_may_change(people, domain, commit, opted_in):
+    audit = ComplianceAssessment.objects.create(
+        name="Audit",
+        framework=Framework.objects.create(name="F", folder=Folder.get_root_folder()),
+        perimeter=Perimeter.objects.create(name="P", folder=domain),
+        folder=domain,
+    )
+    runner = User.objects.create_user("runner@approvals.test")
+    grant(
+        runner,
+        Folder.get_root_folder(),
+        [
+            "view_user",
+            "add_validationflow",
+            "view_complianceassessment",
+            "view_compliance_assessment_full",
+        ],
+    )
+    version = build(
+        domain,
+        {
+            "stages": [user_stage(people["ann"])],
+            "objects": [{"type": "compliance_assessments", "id": str(audit.pk)}],
+            "lock_on_accept": opted_in,
+        },
+    )
+    version.run_as = runner
+    version.save(update_fields=["run_as"])
+    instance, flow = start(version, commit)
+    assert (instance.status, flow is None) == (
+        ("failed", True) if opted_in else ("active", False)
+    )
+    refused = instance.logs.filter(message__contains="may not update")
+    assert refused.exists() is opted_in
+
+
+@pytest.mark.parametrize("may_change", [False, True])
+def test_approval_changes_only_exceptions_the_run_may_change(
+    people, domain, commit, may_change
+):
+    exception = SecurityException.objects.create(
+        name="Legacy VPN", folder=domain, status="in_review"
+    )
+    runner = User.objects.create_user("runner@approvals.test")
+    grant(
+        runner,
+        Folder.get_root_folder(),
+        ["view_user", "add_validationflow", "view_securityexception"]
+        + (["change_securityexception"] if may_change else []),
+    )
+    version = build(
+        domain,
+        {
+            "stages": [user_stage(people["ann"])],
+            "objects": [{"type": "security_exceptions", "id": str(exception.pk)}],
+        },
+    )
+    version.run_as = runner
+    version.save(update_fields=["run_as"])
+    # The person who started it may change the exception; the run may not.
+    _instance, flow = start(version, commit, initiated_by=people["cat"])
+    assert decide(people["ann"], flow, "accepted", commit).status_code == 200
+    exception.refresh_from_db()
+    assert exception.status == ("approved" if may_change else "in_review")
 
 
 # ---------- authoring ----------

@@ -526,7 +526,7 @@ Asks people for a decision and holds the run until they answer. In the palette, 
 | Also ask someone named by the run | Adds an approver read from the run, for example `{{nodes.<ref>.object.owner}}`. **If the value is empty, ask** is required: that user or team is asked when nobody is named, when the person named cannot decide or view the objects, or when an earlier stage already needs them |
 | Objects to approve *expr* | A type and an id per object. Approvers must be able to view them to approve |
 | Days to answer | Covers the whole request, all stages included. Empty means no deadline |
-| Lock the approved assessments | Off by default. Locks the linked assessments once approved, as a manual validation does |
+| Lock the approved assessments | Off by default. Locks the linked assessments once approved, as a manual validation does. The run identity needs the right to edit them, or the step fails before asking anyone |
 
 The step has four outputs. Connect the ones you need: an output left unconnected ends its path.
 
@@ -543,7 +543,7 @@ Permission: add validation flows.
 
 Approvers decide, the run acts. They need access to the objects to approve, but not the right to edit them: a manager with read access to an audit can approve it. The steps that follow make their changes with the run identity, which needs the rights, as for any other step.
 
-The person who started the run cannot approve it, unless **Allow self-validation** is on in the [general settings](../../configuration/settings/general.md). If the request is dropped or deleted before an answer, the step fails.
+The person who started the run cannot approve it, nor can the person whose change or form submission triggered it, unless **Allow self-validation** is on in the [general settings](../../configuration/settings/general.md). If the request is dropped or deleted before an answer, the step fails.
 
 ### Stages or separate steps
 

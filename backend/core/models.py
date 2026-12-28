@@ -14681,6 +14681,15 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             and self.origin == self.Origin.MANUAL
         )
 
+    @property
+    def is_overdue(self) -> bool:
+        """Past its deadline, even if the nightly expiry has not closed it yet."""
+        return bool(
+            self.expires_at_deadline
+            and self.validation_deadline
+            and self.validation_deadline < date.today()
+        )
+
     def close_unanswered(self, status) -> None:
         """Close an open flow nobody decided: expired, or withdrawn by its run."""
         from notifications.models import Notification
@@ -14727,6 +14736,8 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     def approval_blocked_reason(self, user, stage, hidden_ids: set) -> str | None:
         """Why `user`, an approver of `stage`, cannot approve. Rejecting and asking for
         changes stay possible."""
+        if self.is_overdue:
+            return "validationDeadlinePassed"
         if reason := self._barred_reason(user, stage, hidden_ids):
             return reason
         if self._needed_later(user, stage):
