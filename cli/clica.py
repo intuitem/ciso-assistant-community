@@ -1411,9 +1411,12 @@ def export_domain(folder, output):
             sys.exit(1)
 
         try:
+            owner = None
             if target_path.exists():
                 # Keep the permissions the archive already had instead of mkstemp's 0600.
-                mode = target_path.stat().st_mode & 0o777
+                existing = target_path.stat()
+                mode = existing.st_mode & 0o777
+                owner = (existing.st_uid, existing.st_gid)
             else:
                 # Match what open(..., "wb") used to create for a fresh archive.
                 umask = os.umask(0)
@@ -1424,6 +1427,19 @@ def export_domain(folder, output):
             except OSError:
                 # Some mounts do not support chmod; the archive is still good.
                 pass
+            if owner is not None and hasattr(os, "chown"):
+                try:
+                    os.chown(partial_path, *owner)
+                except OSError:
+                    # Only root can hand a file to another owner. The archive is
+                    # still good, but replacing the inode moves the dump into the
+                    # invoking user's group, so say it instead of doing it silently.
+                    rprint(
+                        f"[yellow]Warning: {out_path} was owned by "
+                        f"uid {owner[0]}, gid {owner[1]}; the new archive belongs to "
+                        f"the invoking user. Its mode is unchanged.[/yellow]",
+                        file=sys.stderr,
+                    )
             partial_path.replace(target_path)
         except OSError as exc:
             rprint(

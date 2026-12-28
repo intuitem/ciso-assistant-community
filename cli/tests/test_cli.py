@@ -351,6 +351,73 @@ def test_export_domain_keeps_the_permissions_the_archive_had(tmp_path):
     assert target.stat().st_mode & 0o777 == 0o640
 
 
+def test_export_domain_keeps_the_owner_of_the_archive_it_replaces(tmp_path):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+    before = target.stat()
+    body = b"PK\x03\x04archive"
+    calls = []
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+        patch(
+            "clica.os.chown",
+            side_effect=lambda path, uid, gid: calls.append((str(path), uid, gid)),
+        ),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert len(calls) == 1
+    assert calls[0][1:] == (before.st_uid, before.st_gid)
+
+
+def test_export_domain_warns_when_it_cannot_keep_the_owner(tmp_path):
+    target = tmp_path / "domain.zip"
+    target.write_bytes(b"old export")
+    body = b"PK\x03\x04archive"
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.requests.get",
+            return_value=_StreamingResponse([body], declared_size=len(body)),
+        ),
+        patch("clica.os.chown", side_effect=PermissionError("Operation not permitted")),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            [
+                "export-domain",
+                "--folder",
+                "11111111-1111-1111-1111-111111111111",
+                "--output",
+                str(target),
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert "belongs to the invoking user" in result.output
+    assert target.read_bytes() == body
+
+
 def test_export_domain_writes_through_a_symlinked_output(tmp_path):
     real = tmp_path / "real.zip"
     real.write_bytes(b"old export")
