@@ -27,6 +27,7 @@ import ProcessingScreenDpia from '#lib/components/ContextMenu/processings/Screen
 import ProcessingChangeDpiaRequired from '#lib/components/ContextMenu/processings/ChangeDpiaRequired.svelte';
 import ChangeChoiceField from '#lib/components/ContextMenu/ChangeChoiceField.svelte';
 import ToggleBooleanField from '#lib/components/ContextMenu/ToggleBooleanField.svelte';
+import FolderToggleIamGroups from '#lib/components/ContextMenu/folders/ToggleIamGroups.svelte';
 import ToggleRecoveryFlags from '#lib/components/ContextMenu/asset-assessments/ToggleRecoveryFlags.svelte';
 import MetricInstanceEditValue from '#lib/components/ContextMenu/metric-instances/EditValue.svelte';
 
@@ -2490,9 +2491,13 @@ export const listViewFields = {
 		body: ['name', 'description', 'team_email', 'user_groups']
 	},
 	'user-groups': {
-		head: ['name'],
-		body: ['name'],
-		meta: ['id', 'builtin']
+		head: ['domain', 'name', 'users', 'teams', 'idpGroups'],
+		body: ['folder', 'name', 'user_count', 'team_count', 'idp_group_count'],
+		meta: ['id', 'builtin'],
+		// The role is part of the name, which the search box matches.
+		filters: {
+			folder: DOMAIN_FILTER
+		}
 	},
 	'idp-groups': {
 		head: ['name', 'userGroups'],
@@ -4340,6 +4345,7 @@ export const contextMenuActions = {
 		{ component: ReplaceWith, props: {} }
 	],
 	evidences: [{ component: EvidenceChangeStatus, props: {} }],
+	folders: [{ component: FolderToggleIamGroups, props: {} }],
 	workflows: [{ component: WorkflowToggleActive, props: {} }],
 	'task-nodes': [{ component: TaskNodeChangeStatus, props: {} }],
 	'feared-events': [{ component: SelectObject, props: {} }],
