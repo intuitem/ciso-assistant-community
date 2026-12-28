@@ -9,6 +9,7 @@ from datetime import datetime
 
 import pytest
 from django.apps import apps
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
@@ -379,8 +380,9 @@ class TestBackupRestoreValidators:
 
 
 @pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("leftover", [None, b"another file"])
 def test_attachment_survives_a_database_restore_after_a_full_restore(
-    settings, tmp_path
+    settings, tmp_path, leftover
 ):
     settings.MEDIA_ROOT = tmp_path
     content = b"the report"
@@ -428,6 +430,10 @@ def test_attachment_survives_a_database_restore_after_a_full_restore(
         assert revision.attachment.name == stored_name
         with revision.attachment.open("rb") as stored:
             assert stored.read() == content
+
+    if leftover:
+        # The target host already holds other bytes at the recorded path.
+        default_storage.save(stored_name, ContentFile(leftover))
 
     header = json.dumps(
         {

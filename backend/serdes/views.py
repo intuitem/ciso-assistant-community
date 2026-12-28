@@ -52,6 +52,14 @@ def _reload_current_backup(current_backup: str) -> None:
     )
 
 
+def _stored_file_matches(name: str, digest: str) -> bool:
+    """A restored row can point at a path that holds another file's bytes."""
+    if not default_storage.exists(name):
+        return False
+    with default_storage.open(name, "rb") as stored:
+        return hashlib.file_digest(stored, "sha256").hexdigest() == digest
+
+
 class ExportBackupView(APIView):
     def get(self, request, *args, **kwargs):
         if not request.user.has_backup_permission:
@@ -510,7 +518,9 @@ class FullRestoreView(APIView):
                             revision.attachment
                             and revision.attachment_hash
                             and revision.attachment_hash == actual_hash
-                            and default_storage.exists(revision.attachment.name)
+                            and _stored_file_matches(
+                                revision.attachment.name, actual_hash
+                            )
                         ):
                             stats["skipped"] += 1
                             logger.debug(
@@ -962,12 +972,12 @@ class BatchUploadAttachmentsView(APIView):
                         )
                         continue
 
-                    # Check if attachment already exists with same hash & verify the file actually exists in storage
+                    # Check if attachment already exists with same hash & verify the stored file has it too
                     if (
                         revision.attachment
                         and revision.attachment_hash
                         and revision.attachment_hash == actual_hash
-                        and default_storage.exists(revision.attachment.name)
+                        and _stored_file_matches(revision.attachment.name, actual_hash)
                     ):
                         stats["skipped"] += 1
                         logger.debug(
