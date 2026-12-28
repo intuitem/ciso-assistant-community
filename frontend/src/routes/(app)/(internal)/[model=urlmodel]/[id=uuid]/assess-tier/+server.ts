@@ -3,6 +3,7 @@ import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 const TIER_TARGETS: Record<string, string> = {
+	assets: 'asset.security_tier',
 	entities: 'entity.tier',
 	solutions: 'solution.tier'
 };
