@@ -3,9 +3,11 @@ from datetime import datetime
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+import shutil
 import tempfile
 import hashlib
 import struct
+import zipfile
 from urllib.parse import urljoin
 import click
 import requests
@@ -13,6 +15,7 @@ import os
 from dotenv import load_dotenv
 import json
 from rich import print as rprint
+from rich.markup import escape
 from typing import Optional, Dict
 import uuid
 
@@ -299,8 +302,10 @@ def upload_data_wizard_file(
         pretty_body = response.text
 
     rprint(f"{response.status_code} {response.reason} {response.url}")
-    rprint(pretty_body)
-    if body and response.status_code >= 400:
+    rprint(escape(pretty_body))
+    # A server error does not always come back as JSON: a proxy page or an
+    # empty body would otherwise leave the import looking like it worked.
+    if response.status_code >= 400:
         sys.exit(1)
 
 
@@ -331,7 +336,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, category, "
             "status (to_do/in_progress/on_hold/active/deprecated), csf_function, "
-            "priority, effort (XS/S/M/L/XL), control_impact (1-5), "
+            "priority, effort (XS/S/M/L/XL), control_impact (1-5), progress (0-100), "
             "start_date, eta, expiry_date, link, observation, reference_control "
             "(ref_id), filtering_labels, owner (semicolon-separated emails/team names), "
             "domain\n"
@@ -553,7 +558,7 @@ DATA_WIZARD_COMMANDS = [
             "\nRequired columns: name\n\n"
             "Optional columns: ref_id, description, "
             "status (to_do/in_progress/on_hold/active/deprecated), "
-            "csf_function, priority, effort (XS/S/M/L/XL), "
+            "csf_function, priority, effort (XS/S/M/L/XL), progress (0-100), "
             "eta, expiry_date, link, filtering_labels, domain\n"
             "\nConflict detection: by name + folder"
         ),
@@ -1337,25 +1342,42 @@ def export_domain(folder, output):
     url = f"{API_URL}/folders/{folder_id}/export/"
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
 
-    with requests.get(
-        url,
-        headers=headers,
-        verify=VERIFY_CERTIFICATE,
-        stream=True,
-        timeout=(10, 3600),
-    ) as res:
-        if res.status_code != 200:
-            rprint(
-                f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
-                file=sys.stderr,
-            )
-            rprint(res.text, file=sys.stderr)
-            sys.exit(1)
+    try:
+        with (
+            tempfile.TemporaryFile() as tmp,
+            requests.get(
+                url,
+                headers=headers,
+                verify=VERIFY_CERTIFICATE,
+                stream=True,
+                timeout=(10, 3600),
+            ) as res,
+        ):
+            if res.status_code != 200:
+                rprint(
+                    f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
+                    file=sys.stderr,
+                )
+                rprint(escape(res.text), file=sys.stderr)
+                sys.exit(1)
 
-        with open(out_path, "wb") as f:
             for chunk in res.iter_content(chunk_size=1024 * 1024):
-                f.write(chunk)
-    rprint(f"[green]✓ Domain exported to {out_path}[/green]")
+                tmp.write(chunk)
+            if not zipfile.is_zipfile(tmp):
+                rprint(
+                    "[bold red]Export failed: the server did not send a complete zip archive.[/bold red]",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            tmp.seek(0)
+            with open(out_path, "wb") as f:
+                shutil.copyfileobj(tmp, f)
+    except (requests.RequestException, OSError) as exc:
+        rprint(
+            f"[bold red]Export failed: {escape(str(exc))}[/bold red]", file=sys.stderr
+        )
+        sys.exit(1)
+    rprint(f"[green]✓ Domain exported to {escape(str(out_path))}[/green]")
 
 
 @cli.command(name="import-domain")

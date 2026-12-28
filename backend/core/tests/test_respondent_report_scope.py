@@ -826,7 +826,7 @@ def test_mapping_inference_follows_the_result_and_score_settings(setup, old_form
             assert response.status_code == 200
             body = response.content.decode()
             assert ("Source 1" in body) is (result is shown), url
-            assert ("4242" in body) is (result is shown and score is shown), url
+            assert ('"score":4242' in body) is (result is shown and score is shown), url
 
     auditor = APIClient()
     auditor.force_authenticate(
@@ -836,10 +836,10 @@ def test_mapping_inference_follows_the_result_and_score_settings(setup, old_form
     audit.field_visibility = {"result": everyone_hidden, "score": everyone_hidden}
     audit.save()
     for url in urls[:3]:
-        assert "4242" in auditor.get(url).content.decode(), url
+        assert '"score":4242' in auditor.get(url).content.decode(), url
     audit.field_visibility = {"score": everyone_hidden}
     audit.save()
-    assert "4242" in auditor.get(urls[3]).content.decode()
+    assert '"score":4242' in auditor.get(urls[3]).content.decode()
 
 
 @pytest.mark.django_db

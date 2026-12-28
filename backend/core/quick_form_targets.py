@@ -35,6 +35,14 @@ class Target:
     permission: str = ""
     #: i18n key of the target's name.
     label: str = ""
+    #: Refusals that mean nothing to write by design: they do not hold back
+    #: applying the other targets on submit.
+    idle_reasons: frozenset[str] = frozenset()
+    #: Refusals the reviewer has to settle first: nothing can be accepted.
+    blocking_reasons: frozenset[str] = frozenset()
+    #: Permission needed in the response's domain to create a missing subject;
+    #: empty when the target cannot create one.
+    create_permission: str = ""
 
     def validate_config(self, config: dict, quick_form) -> list[str]:
         """Errors that make the config unusable with this form."""
@@ -63,6 +71,29 @@ class Target:
         raise NotImplementedError
 
     def apply(self, subject, proposal: Proposal, *, response, user) -> None:
+        raise NotImplementedError
+
+    def affects(self, subject, user) -> str:
+        """Names of other objects that follow this write, "…" for the ones
+        `user` may not view."""
+        return ""
+
+    def refusal(self, user, response, config: dict) -> str:
+        """Why this user may not write what the target reaches beyond its subject."""
+        return ""
+
+    def display(self, value, text: str, user) -> str:
+        """`text`, the display of `value`, without what `user` may not view."""
+        return text
+
+    def link(self, application, user) -> str | None:
+        """Where the applied result lives, when that is not the subject itself."""
+        return None
+
+    def new_subject(self, response, config: dict) -> Proposal:
+        return Proposal.refuse("noSubject")
+
+    def create_subject(self, fields: dict, response, user):
         raise NotImplementedError
 
 
