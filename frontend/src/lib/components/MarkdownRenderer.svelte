@@ -95,7 +95,7 @@
 
 <style>
 	/* A list item around the text, or text-left on a parent, would keep it on the left. */
-	.prose :global([dir]) {
+	.prose:not(.text-center) :global([dir]) {
 		text-align: start;
 	}
 
