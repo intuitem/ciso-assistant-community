@@ -25,7 +25,7 @@
 		width = 'w-full',
 		height = 'h-96',
 		classesContainer = '',
-		colorRange = ['#ebedf0', '#c6e48b', '#7bc96f', '#239a3b', '#196127'],
+		colorRange = ['#ebedf0', '#D0BFDF', '#8A74BC', '#51378D', '#271D44'],
 		onDateClick
 	}: Props = $props();
 
@@ -43,6 +43,11 @@
 				echarts,
 				el,
 				() => {
+					const dark = document.documentElement.classList.contains('dark');
+					// The busiest days stand out most: darkest on light, brightest on dark.
+					const [none, ...steps] = colorRange;
+					if (dark) steps.reverse();
+
 					const now = new Date();
 					const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
@@ -81,11 +86,11 @@
 							left: 'center',
 							top: title ? 50 : 20,
 							pieces: [
-								{ min: 0, max: 0, color: colorRange[0] },
-								{ min: 1, max: 2, color: colorRange[1] },
-								{ min: 3, max: 5, color: colorRange[2] },
-								{ min: 6, max: 8, color: colorRange[3] },
-								{ min: 9, color: colorRange[4] }
+								{ min: 0, max: 0, color: none },
+								{ min: 1, max: 2, color: steps[0] },
+								{ min: 3, max: 5, color: steps[1] },
+								{ min: 6, max: 8, color: steps[2] },
+								{ gte: 9, color: steps[3] }
 							],
 							show: false
 						},
@@ -98,9 +103,7 @@
 							range: year,
 							itemStyle: {
 								borderWidth: 0.5,
-								borderColor: document.documentElement.classList.contains('dark')
-									? '#1e293b'
-									: '#fff'
+								borderColor: dark ? '#1e293b' : '#fff'
 							},
 							yearLabel: { show: false },
 							monthLabel: {

@@ -21,6 +21,7 @@ describe('CalendarHeatmap', () => {
 	afterEach(() => {
 		vi.useRealTimers();
 		vi.unstubAllEnvs();
+		document.documentElement.classList.remove('dark');
 	});
 
 	it.each([[[]], [undefined]])('draws no activity when there is none: %j', async (data) => {
@@ -32,10 +33,17 @@ describe('CalendarHeatmap', () => {
 		expect(option.series[0].data).toEqual([['2026-12-22', 3]]);
 	});
 
-	it('gives the busiest days the last colour, without an upper bound', async () => {
-		const { visualMap } = await drawnOption();
-		expect(visualMap.pieces.at(-1)).toEqual({ min: 9, color: '#196127' });
-	});
+	it.each([
+		['light', '#271D44'],
+		['dark', '#D0BFDF']
+	])(
+		'makes the busiest days stand out in %s mode, without an upper bound',
+		async (theme, color) => {
+			document.documentElement.classList.toggle('dark', theme === 'dark');
+			const { visualMap } = await drawnOption();
+			expect(visualMap.pieces.at(-1)).toEqual({ gte: 9, color });
+		}
+	);
 
 	it.each([
 		['Europe/Paris', '2026-06-09T22:30:00Z'],
