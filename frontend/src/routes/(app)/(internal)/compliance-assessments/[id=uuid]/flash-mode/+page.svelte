@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { complianceResultTailwindColorMap } from '#lib/utils/constants.js';
 	import RadioGroup from '#lib/components/Forms/RadioGroup.svelte';
 	import Question from '#lib/components/Forms/Question.svelte';
@@ -258,18 +259,16 @@
 	let hasQuestions = $derived(currentQuestions != null && Object.keys(currentQuestions).length > 0);
 	let currentHasComputedResult = $derived(hasComputedResult(currentQuestions));
 
+	let resultSaves: Promise<unknown> = Promise.resolve();
+
 	function updateResult(newResult: string | null) {
 		currentRequirementAssessment.result = newResult;
 		result = newResult;
-		const form = document.getElementById('flashModeForm');
-		const formData = {
-			id: currentRequirementAssessment.id,
-			result: newResult
-		};
-		fetch(form!.action, {
-			method: 'POST',
-			body: JSON.stringify(formData)
-		});
+		const { action } = document.getElementById('flashModeForm') as HTMLFormElement;
+		const body = JSON.stringify({ id: currentRequirementAssessment.id, result: newResult });
+		resultSaves = resultSaves
+			.then(() => fetch(action, { method: 'POST', body }))
+			.catch((err) => console.error('flash-mode updateResult failed', err));
 	}
 
 	// Navigation state
@@ -292,23 +291,34 @@
 		jumpToItem(targetIndex);
 	}
 
+	async function focusCheckedResult() {
+		await tick();
+		document.querySelector<HTMLInputElement>('#flashModeForm input:checked')?.focus();
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
+		if (event.metaKey || event.ctrlKey || event.altKey) return;
 		const key = event.key.toLowerCase();
 		const target = event.target as HTMLElement | null;
 		const tag = target?.tagName?.toLowerCase();
 		const isEditable = target?.isContentEditable;
+		// Letters mean nothing to a radio button.
+		const isRadio = (target as HTMLInputElement | null)?.type === 'radio';
 		if (
 			(tag === 'input' || tag === 'textarea' || tag === 'select' || isEditable) &&
-			target?.id !== 'jumpInput'
+			target?.id !== 'jumpInput' &&
+			!isRadio
 		) {
 			return;
 		}
 		if (key === 'n' || key === 'l') {
 			event.preventDefault();
 			nextItem();
+			if (isRadio) focusCheckedResult();
 		} else if (key === 'p' || key === 'h') {
 			event.preventDefault();
 			previousItem();
+			if (isRadio) focusCheckedResult();
 		} else if (event.key === 'g') {
 			showNavigation = !showNavigation;
 			if (showNavigation) {
@@ -501,6 +511,7 @@
 									colorMap={complianceResultTailwindColorMap}
 									disabled={isReadOnly}
 									field="result"
+									ariaLabel={m.result()}
 									onChange={(newValue) => {
 										const newResult = result === newValue ? 'not_assessed' : newValue;
 										updateResult(newResult);

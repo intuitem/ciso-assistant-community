@@ -157,7 +157,7 @@ export const load: PageServerLoad = async ({ locals, fetch, url }) => {
 				.then((data) => data.results)
 				.catch((error) => {
 					console.error('Failed to fetch governance calendar data:', error);
-					return [];
+					return null;
 				})
 		: Promise.resolve([]);
 
