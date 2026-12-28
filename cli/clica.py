@@ -1155,7 +1155,10 @@ def restore_full(src_dir, verify_hashes):
 
     # Prepare attachments data if available
     attachments_data = None
-    if attachments_dir.exists() and manifest_file.exists():
+    database_only = False
+    missing_files = 0
+    hash_mismatches = 0
+    if manifest_file.exists():
         rprint("[dim]Loading manifest and preparing attachments...[/dim]")
 
         # Load manifest
@@ -1168,8 +1171,12 @@ def restore_full(src_dir, verify_hashes):
 
         # Scan attachments directory and match with manifest
 
+        if not attachments_dir.exists():
+            missing_files = len(manifest)
+
         to_upload = []
-        for manifest_id, entry in manifest.items():
+        entries = manifest.items() if attachments_dir.exists() else []
+        for manifest_id, entry in entries:
             evidence_id = entry["evidence_id"]
             version = entry["version"]
             filename = entry["filename"]
@@ -1178,6 +1185,7 @@ def restore_full(src_dir, verify_hashes):
             file_path = attachments_dir / f"{evidence_id}_v{version}_{filename}"
 
             if not file_path.exists():
+                missing_files += 1
                 continue
 
             # Verify hash if requested
@@ -1189,6 +1197,7 @@ def restore_full(src_dir, verify_hashes):
                 actual_hash = hash_obj.hexdigest()
 
                 if actual_hash != expected_hash:
+                    hash_mismatches += 1
                     rprint(
                         f"[yellow]Warning: Hash mismatch for {filename}, skipping[/yellow]"
                     )
@@ -1240,6 +1249,18 @@ def restore_full(src_dir, verify_hashes):
             rprint(
                 f"[dim]Prepared {len(to_upload)} attachments for upload ({total_size_mb:.1f} MB)[/dim]"
             )
+
+        if missing_files or hash_mismatches:
+            rprint(
+                f"[bold yellow]Warning: {missing_files} attachment(s) are missing from the backup "
+                f"directory and {hash_mismatches} failed hash verification, so they will not be restored[/bold yellow]"
+            )
+    else:
+        database_only = True
+        rprint(
+            f"[bold yellow]Warning: {manifest_file.name} is missing, so only the database will be "
+            "restored and no attachments will be touched[/bold yellow]"
+        )
 
     # Send SINGLE request with both database and attachments
     url = f"{API_URL}/serdes/full-restore/"
@@ -1305,12 +1326,29 @@ def restore_full(src_dir, verify_hashes):
                 f"[yellow]Warning: {result['attachment_errors_count']} errors encountered[/yellow]"
             )
 
-    if result.get("status") == "partial_success":
+    partial = result.get("status") == "partial_success"
+    if partial:
         rprint("[bold yellow]Restore completed with warnings[/bold yellow]")
+    elif database_only or missing_files or hash_mismatches:
+        rprint("[bold green]Database restored successfully[/bold green]")
     else:
         rprint("[bold green]Full restore completed successfully![/bold green]")
 
     rprint("[dim]Note: You will need to regenerate your Personal Access Token[/dim]")
+
+    if partial or missing_files or hash_mismatches:
+        reasons = []
+        if missing_files:
+            reasons.append(f"{missing_files} attachment(s) missing from the backup directory")
+        if hash_mismatches:
+            reasons.append(f"{hash_mismatches} failed hash verification")
+        if partial:
+            reasons.append("the server skipped some attachments")
+        rprint(
+            f"[bold red]Restore incomplete: {', '.join(reasons)}[/bold red]",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 @cli.command(name="export-domain")
