@@ -84,7 +84,7 @@
 				>
 					<i class="fa-solid fa-magnifying-glass"></i>
 					<span class="hidden sm:inline">{m.searchEllipsis()}</span>
-					<Kbd keys={['mod', 'K']} class="hidden sm:inline-flex" />
+					<Kbd keys={['mod', 'K']} class="max-sm:hidden" />
 				</button>
 			{/if}
 			<a

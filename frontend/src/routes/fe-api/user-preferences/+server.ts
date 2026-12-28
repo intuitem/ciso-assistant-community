@@ -30,7 +30,7 @@ export const PATCH: RequestHandler = async ({ fetch, request, cookies }) => {
 
 	const lang = req.ok ? toLocale(JSON.parse(newPreferences || '{}')?.lang) : undefined;
 	if (lang) {
-		cookies.set('LOCALE', lang, { httpOnly: false, sameSite: 'lax', path: '/', secure: true });
+		cookies.set('CISO_LOCALE', lang, { httpOnly: false, sameSite: 'lax', path: '/', secure: true });
 	}
 
 	return new Response(responseData, {

@@ -23,12 +23,14 @@ function setCookie(
 	cookie_value: string,
 	secure: boolean = true,
 	samesite_lax: boolean = true,
-	path: string = '/'
+	path: string = '/',
+	max_age?: number
 ) {
 	let cookie_info = [`${cookie_name}=${cookie_value}`];
 	if (secure) cookie_info.push('Secure');
 	if (samesite_lax) cookie_info.push('SameSite=Lax');
 	cookie_info.push(`path=${path}`);
+	if (max_age !== undefined) cookie_info.push(`max-age=${max_age}`);
 
 	document.cookie = cookie_info.join('; ');
 }
@@ -37,4 +39,8 @@ function deleteCookie(cookie_name: string) {
 	document.cookie = cookie_name + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
 }
 
-export { setCookie, getCookie, deleteCookie };
+function setPendingCookie(cookie_name: string, cookie_value: string) {
+	setCookie(cookie_name, cookie_value, true, true, '/', 600);
+}
+
+export { setCookie, setPendingCookie, getCookie, deleteCookie };

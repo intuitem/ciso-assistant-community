@@ -9,7 +9,7 @@ description: >
   workflow, which is offered on a request whose answers said no compensating control is
   in place.
 copyright: © intuitem
-version: 3
+version: 4
 publication_date: 2026-09-12
 provider: intuitem
 packager: intuitem
@@ -40,6 +40,8 @@ objects:
       translations:
         de:
           label: Keine kompensierende Maßnahme
+        hu:
+          label: Nincs kompenzáló kontroll
     - ref_id: high_risk
       label: High residual risk
       expression: >-
@@ -48,6 +50,8 @@ objects:
       translations:
         de:
           label: Hohes Restrisiko
+        hu:
+          label: Magas maradványkockázat
     pages:
     - urn: urn:intuitem:risk:qf_page:derogation-request:request
       ref_id: request
@@ -64,6 +68,9 @@ objects:
             de:
               text: Was kann nicht eingehalten werden? Bitte in einer Zeile beschreiben.
               annotation: z. B. „TLS 1.2 auf dem veralteten Abrechnungs-Gateway“
+            hu:
+              text: 'Egy sorban: mi nem teljesíthető?'
+              annotation: pl. „TLS 1.2 a régi számlázási átjárón”
         urn:intuitem:risk:qf_page:derogation-request:request:question:control:
           type: text
           text: Which control or requirement is this about?
@@ -74,6 +81,9 @@ objects:
             de:
               text: Um welche Maßnahme oder Anforderung geht es?
               annotation: Geben Sie die Referenz an, falls vorhanden; andernfalls beschreiben Sie sie.
+            hu:
+              text: Melyik kontrollról vagy követelményről van szó?
+              annotation: Adja meg az azonosítóját, ha van; ha nincs, írja le.
         urn:intuitem:risk:qf_page:derogation-request:request:question:scope:
           type: text
           text: Which systems, services or assets are affected?
@@ -81,6 +91,8 @@ objects:
           translations:
             de:
               text: Welche Systeme, Dienste oder Assets sind betroffen?
+            hu:
+              text: Mely rendszereket, szolgáltatásokat vagy eszközöket érinti?
         urn:intuitem:risk:qf_page:derogation-request:request:question:justification:
           type: text
           text: Why can the requirement not be met as written?
@@ -93,11 +105,20 @@ objects:
               text: Warum kann die Anforderung nicht wie vorgegeben eingehalten werden?
               annotation: Der geschäftliche oder technische Grund. „Es ist teuer“ ist ein Grund; geben
                 Sie die Kosten und den Zeitraum an.
+            hu:
+              text: Miért nem teljesíthető a követelmény az előírt módon?
+              annotation: Az üzleti vagy technikai indok. A „túl drága” is indok, de adja meg, mennyibe
+                kerül, és meddig.
       translations:
         de:
           name: Benötigte Ausnahme
           description: |
             Beschreiben Sie die beantragte Ausnahme. Eine prüfende Person, die Ihr System nicht kennt, sollte sie allein anhand dieser Seite verstehen können.
+        hu:
+          name: Mire van szüksége
+          description: |
+            Írja le, milyen mentességet kér. Pusztán ebből az oldalból meg kell tudnia érteni
+            egy olyan felülvizsgálónak is, aki még soha nem látta az Ön rendszerét.
     - urn: urn:intuitem:risk:qf_page:derogation-request:risk
       ref_id: risk
       name: Risk and duration
@@ -114,18 +135,24 @@ objects:
             translations:
               de:
                 value: Niedrig – begrenzte Folgen, keine Daten gefährdet
+              hu:
+                value: Alacsony – behatárolt, nincs veszélyben adat
           - urn: urn:intuitem:risk:qf_page:derogation-request:risk:question:severity:choice:medium
             value: Medium — limited data or availability impact
             add_score: 30
             translations:
               de:
                 value: Mittel – begrenzte Auswirkungen auf Daten oder Verfügbarkeit
+              hu:
+                value: Közepes – korlátozott hatás az adatokra vagy a rendelkezésre állásra
           - urn: urn:intuitem:risk:qf_page:derogation-request:risk:question:severity:choice:high
             value: High — regulated data or a core service
             add_score: 60
             translations:
               de:
                 value: Hoch – regulierte Daten oder ein zentraler Dienst betroffen
+              hu:
+                value: Magas – szabályozott adatokat vagy kulcsfontosságú szolgáltatást érint
           - urn: urn:intuitem:risk:qf_page:derogation-request:risk:question:severity:choice:critical
             value: Critical — safety, solvency or mass data loss
             add_score: 100
@@ -133,9 +160,13 @@ objects:
               de:
                 value: Kritisch – Gefährdung der Sicherheit von Personen, der Zahlungsfähigkeit oder umfangreicher
                   Datenverlust
+              hu:
+                value: Kritikus – emberek biztonsága, fizetőképesség vagy tömeges adatvesztés
           translations:
             de:
               text: Wie schwerwiegend wären die Folgen, wenn diese Schwäche ausgenutzt wird?
+            hu:
+              text: Mennyire súlyos, ha ezt kihasználják?
         urn:intuitem:risk:qf_page:derogation-request:risk:question:expires_on:
           type: date
           text: Target date for returning to compliance
@@ -147,11 +178,18 @@ objects:
               text: Zieltermin für die erneute Einhaltung
               annotation: Eine Ausnahme ist befristet. Beantragen Sie nur den Zeitraum, der zur Behebung
                 benötigt wird.
+            hu:
+              text: A megfelelés helyreállításának céldátuma
+              annotation: Az eltérés ideiglenes. Csak a javításhoz szükséges időpontig kérje, ne tovább.
       translations:
         de:
           name: Risiko und Dauer
           description: |
             Was die Organisation akzeptiert und für wie lange.
+        hu:
+          name: Kockázat és időtartam
+          description: |
+            Mit fogad el a szervezet, és mennyi időre.
     - urn: urn:intuitem:risk:qf_page:derogation-request:mitigation
       ref_id: mitigation
       name: What you are doing instead
@@ -167,6 +205,8 @@ objects:
           translations:
             de:
               text: Ist bereits eine kompensierende Maßnahme umgesetzt?
+            hu:
+              text: Van már bevezetett kompenzáló kontroll?
         urn:intuitem:risk:qf_page:derogation-request:mitigation:question:compensating_control:
           type: text
           text: Which control compensates for this?
@@ -177,6 +217,8 @@ objects:
           translations:
             de:
               text: Welche Maßnahme gleicht die Abweichung aus?
+            hu:
+              text: Melyik kontroll kompenzálja ezt?
         urn:intuitem:risk:qf_page:derogation-request:mitigation:question:compensating_plan:
           type: text
           text: What will you put in place, and by when?
@@ -187,6 +229,8 @@ objects:
           translations:
             de:
               text: Was werden Sie bis wann umsetzen?
+            hu:
+              text: Mit vezet be, és mikorra?
         urn:intuitem:risk:qf_page:derogation-request:mitigation:question:evidence:
           type: file
           text: Supporting document
@@ -199,16 +243,29 @@ objects:
               text: Belegendes Dokument
               annotation: Architekturbeschreibung, Stellungnahme des Anbieters, Risikoanalyse – alles,
                 was den Antrag stützt.
+            hu:
+              text: Alátámasztó dokumentum
+              annotation: Architektúraleírás, beszállítói nyilatkozat, kockázatelemzés – bármi, ami alátámasztja
+                a kérelmet.
       translations:
         de:
           name: Kompensierende Maßnahmen
           description: |
             Eine Ausnahme ohne kompensierende Maßnahme ist letztlich eine Risikoakzeptanz mit zusätzlichen Schritten. Falls noch nichts umgesetzt ist, geben Sie das an – die prüfende Person kann die Maßnahme für Sie anlegen.
+        hu:
+          name: Mit tesz helyette
+          description: |
+            A kompenzáció nélküli eltérés valójában csak körülményesebb kockázatelfogadás.
+            Ha még semmi nincs bevezetve, jelezze – a felülvizsgáló létrehozhatja Ön helyett a kontrollt.
     translations:
       de:
         name: Ausnahmeantrag
         description: |-
           Entspricht dem Datensatz einer Sicherheitsausnahme, sodass ein angenommener Antrag alle dafür erforderlichen Angaben enthält.
+      hu:
+        name: Eltérési kérelem
+        description: |
+          A biztonsági kivétel adatait követi, így az elfogadott kérelem mindent tartalmaz, amire a kivételhez szükség van.
 translations:
   de:
     name: Ausnahmeantrag
@@ -216,3 +273,7 @@ translations:
       Beantragen Sie eine befristete Ausnahme von einer Maßnahme oder Richtlinie und liefern Sie der prüfenden Person die nötige Entscheidungsgrundlage: Was kann nicht eingehalten werden, warum, für wie lange und was wird stattdessen getan? Verwenden Sie dazu den Workflow „Derogation — attach a compensating control“. Dieser wird für Anträge angeboten, deren Antworten angeben, dass noch keine kompensierende Maßnahme umgesetzt ist.
 
       Hinweis zur Übersetzung: KI-gestützte Übersetzung der englischen Fassung, ohne unabhängige menschliche Prüfung. Im Zweifel gilt die englische Fassung.
+  hu:
+    name: Eltérési kérelem
+    description: |
+      Kérjen ideiglenes mentességet egy kontroll vagy szabályzat alól, és adja meg a felülvizsgálónak, amire a döntéshez szüksége van: mi nem teljesíthető, miért, mennyi ideig, és mi történik helyette. Használja a „Derogation — attach a compensating control” munkafolyamattal együtt, amelyet a rendszer azoknál a kérelmeknél kínál fel, amelyek válaszai szerint nincs bevezetett kompenzáló kontroll.

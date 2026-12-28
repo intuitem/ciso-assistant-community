@@ -28,6 +28,7 @@ export const load = (async ({ fetch, params, locals }) => {
 		id: assignmentResult.id,
 		status: assignmentResult.status,
 		events: assignmentResult.events ?? [],
+		lastSubmission: assignmentResult.last_submission ?? null,
 		actor: assignmentResult.actor ?? []
 	};
 
@@ -193,6 +194,10 @@ export const load = (async ({ fetch, params, locals }) => {
 }) satisfies PageServerLoad;
 
 export const actions: Actions = {
+	assignmentStatus: async ({ fetch, params }) => {
+		const res = await fetch(`${BASE_API_URL}/requirement-assignments/${params.id}/`);
+		return { status: res.ok ? (await res.json()).status : null };
+	},
 	updateRequirementAssessment: async (event) => {
 		const data = await event.request.json();
 		const value: { id: string; result: string } = data;

@@ -21,9 +21,9 @@ Below, **Needs attention** lists only the items with something to act on, groupe
 | Group | Items |
 |---|---|
 | **Act now** | **NIS2 deadlines missed** (significant incidents past a NIS2 reporting deadline), **Open incidents** (not closed or dismissed yet), **Vulnerabilities past SLA** (not resolved by their SLA due date), **Right requests due** (due within 7 days or already late), **Missed ETA** (applied controls still not active after their ETA), **Pending P1** (highest priority, not yet active) |
-| **Overdue** | **Lapsed risk acceptances** (accepted, but past their expiry date), **Lapsed security exceptions** (still approved past their expiration date), **Overdue tasks** (an occurrence past due, not yet completed), **Overdue audits**, **Overdue risk assessments** and **Overdue third-party assessments** (past their due date, not done yet), **Open findings** (not yet mitigated, resolved or closed), **Expired evidences** (past their validity date) |
+| **Overdue** | **Lapsed risk acceptances** (accepted, but past their expiry date), **Lapsed security exceptions** (still approved past their expiration date), **Overdue tasks** (an occurrence past due, not yet completed), **Overdue audits**, **Overdue risk assessments** and **Overdue third-party assessments** (past their due date, not done yet), **Expired evidences** (past their validity date) |
 | **Coming up** | **Evidences expiring soon** (validity ends within 30 days), **Contracts ending soon** (active, ending within 30 days) |
-| **Housekeeping** | **Evidences to review** (a new version is waiting for review), **Controls without a status**, **Degraded controls** (were active, no longer performing as intended) |
+| **Housekeeping** | **Evidences to review** (a new version is waiting for review), **Controls without a status**, **Degraded controls** (were active, no longer performing as intended), **Open findings** (not yet mitigated, resolved or closed) |
 
 A few things to keep in mind when reading it:
 

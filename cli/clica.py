@@ -535,7 +535,9 @@ DATA_WIZARD_COMMANDS = [
             "XLSX export) are also supported: a 'Processing' sheet plus "
             "optional 'Purposes', 'Personal data', 'Data subjects', "
             "'Data recipients', 'Contractors' and 'Transfers' sheets "
-            "recreate the processing with its sub-objects.\n"
+            "recreate the processing with its sub-objects, and "
+            "'Controllers' and 'Security measures' sheets link existing "
+            "entities and applied controls by name.\n"
             "\nConflict detection: by name + folder"
         ),
         "requires_folder": True,

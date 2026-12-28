@@ -127,6 +127,13 @@ export function readLinkType(search: SearchParamsLike): LinkType {
 		: DEFAULT_LINK_TYPE;
 }
 
+/** What a risk action plan is computed from: the scenario selection and the link type. */
+export function actionPlanParams(search: SearchParamsLike): URLSearchParams {
+	const params = selectionParams(search);
+	params.set(LINK_TYPE_PARAM, readLinkType(search));
+	return params;
+}
+
 /** `path` with `params` appended; nothing appended when `params` is empty. */
 export function withParams(path: string, params: URLSearchParams | string): string {
 	const query = params.toString();

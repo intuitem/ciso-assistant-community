@@ -3,13 +3,16 @@ locale: en
 ref_id: preset-iso27001-full
 name: "ISO 27001:2022 \u2014 Full Implementation"
 description: "Comprehensive ISO 27001 ISMS implementation following the Plan\u2013Do\u2013Check\u2013Act cycle. Creates a compliance assessment with suggested controls, organisational context, a risk assessment, metric definitions for KPIs, and periodic task templates for ongoing management."
-version: 4
+version: 5
 provider: intuitem
 packager: intuitem
 translations:
   fr:
     name: "ISO 27001:2022 \u2014 Mise en \u0153uvre compl\u00e8te"
     description: "Mise en \u0153uvre compl\u00e8te du SMSI ISO 27001 suivant le cycle Plan\u2013Do\u2013Check\u2013Act. Cr\u00e9e une \u00e9valuation de conformit\u00e9 avec contr\u00f4les sugg\u00e9r\u00e9s, le contexte organisationnel, une analyse de risques, des d\u00e9finitions de m\u00e9triques pour les KPI et des mod\u00e8les de t\u00e2ches p\u00e9riodiques."
+  hu:
+    name: "ISO 27001:2022 – teljes bevezetés"
+    description: "Az ISO 27001 szerinti információbiztonsági irányítási rendszer (IBIR) teljes körű bevezetése a PDCA-ciklus (tervezés–végrehajtás–ellenőrzés–beavatkozás) mentén. Létrehoz egy auditot a javasolt kontrollokkal, a szervezet környezetének elemeit, egy kockázatértékelést, a KPI-khoz szükséges metrikadefiníciókat, valamint időszakos feladatsablonokat a folyamatos irányításhoz."
 
 dependencies:
   - urn:intuitem:risk:library:iso27001-2022
@@ -52,6 +55,9 @@ objects:
           fr:
             name: "Exigences r\u00e9glementaires et contractuelles"
             description: "Lois, r\u00e9glementations et obligations contractuelles applicables imposant des exigences de s\u00e9curit\u00e9 de l\u2019information \u00e0 l\u2019organisation (ex. RGPD, NIS2, r\u00e9glementations sectorielles)."
+          hu:
+            name: "Jogszabályi és szerződéses követelmények"
+            description: "Az alkalmazandó jogszabályok, előírások és szerződéses kötelezettségek, amelyek információbiztonsági követelményeket támasztanak a szervezettel szemben (pl. GDPR, NIS2, ágazati előírások)."
 
       - type: organisation_issue
         name: "Cyber threat landscape"
@@ -63,6 +69,9 @@ objects:
           fr:
             name: "Paysage des cybermenaces"
             description: "Environnement de menaces externes incluant les ran\u00e7ongiciels, l\u2019hame\u00e7onnage, les attaques de la cha\u00eene d\u2019approvisionnement et les menaces \u00e9mergentes pertinentes pour le secteur et la g\u00e9ographie de l\u2019organisation."
+          hu:
+            name: "Kiberfenyegetési környezet"
+            description: "A külső fenyegetési környezet, ideértve a zsarolóvírusokat, az adathalászatot, az ellátási láncot érintő támadásokat és a szervezet ágazata és földrajzi elhelyezkedése szempontjából releváns új fenyegetéseket."
 
       - type: organisation_issue
         name: "Current security maturity"
@@ -74,6 +83,9 @@ objects:
           fr:
             name: "Maturit\u00e9 s\u00e9curit\u00e9 actuelle"
             description: "\u00c9valuation interne des pratiques de s\u00e9curit\u00e9 existantes, des lacunes et des capacit\u00e9s de l\u2019organisation qui influencent le p\u00e9rim\u00e8tre et les priorit\u00e9s du SMSI."
+          hu:
+            name: "Jelenlegi biztonsági érettség"
+            description: "A szervezet meglévő biztonsági gyakorlatának, hiányosságainak és képességeinek belső értékelése, amelyek befolyásolják az IBIR hatókörét és prioritásait."
 
       # --- Organisation objectives (clause 6.2 - Information security objectives) ---
       - type: organisation_objective
@@ -85,6 +97,9 @@ objects:
           fr:
             name: "Obtenir la certification ISO 27001"
             description: "Obtenir la certification ISO/IEC 27001:2022 par des audits d\u2019\u00e9tape 1 et d\u2019\u00e9tape 2 r\u00e9ussis aupr\u00e8s d\u2019un organisme de certification accr\u00e9dit\u00e9."
+          hu:
+            name: "ISO 27001 szerinti tanúsítás megszerzése"
+            description: "Az ISO/IEC 27001:2022 szerinti tanúsítás megszerzése egy akkreditált tanúsító szervezet által végzett audit sikeres 1. és 2. szakaszával."
 
       - type: organisation_objective
         name: "Maintain acceptable risk levels"
@@ -94,6 +109,9 @@ objects:
           fr:
             name: "Maintenir des niveaux de risque acceptables"
             description: "S\u2019assurer que tous les risques de s\u00e9curit\u00e9 de l\u2019information identifi\u00e9s sont trait\u00e9s dans les limites de l\u2019app\u00e9tence au risque de l\u2019organisation, avec un risque r\u00e9siduel formellement accept\u00e9 par la direction."
+          hu:
+            name: "Elfogadható kockázati szintek fenntartása"
+            description: "Annak biztosítása, hogy minden azonosított információbiztonsági kockázatot a szervezet kockázatvállalási hajlandóságának megfelelő szintre csökkentsenek, és a maradványkockázatot a vezetés formálisan elfogadja."
 
       - type: organisation_objective
         name: "Foster a security-aware culture"
@@ -103,6 +121,9 @@ objects:
           fr:
             name: "Favoriser une culture de sensibilisation \u00e0 la s\u00e9curit\u00e9"
             description: "\u00c9tablir et maintenir un programme de sensibilisation \u00e0 la s\u00e9curit\u00e9 pour que tout le personnel comprenne ses responsabilit\u00e9s SMSI et puisse reconna\u00eetre les menaces courantes."
+          hu:
+            name: "Biztonságtudatos kultúra kialakítása"
+            description: "Biztonságtudatossági program kialakítása és fenntartása, hogy minden munkatárs ismerje az IBIR-rel kapcsolatos felelősségét, és felismerje a gyakori fenyegetéseket."
 
       # --- Risk assessment ---
       - type: risk_assessment
@@ -112,6 +133,8 @@ objects:
         translations:
           fr:
             name: "Analyse de risques s\u00e9curit\u00e9 de l\u2019information"
+          hu:
+            name: "Információbiztonsági kockázatértékelés"
 
       # --- Compliance assessment with suggested controls ---
       - type: compliance_assessment
@@ -122,6 +145,8 @@ objects:
         translations:
           fr:
             name: "\u00c9valuation de conformit\u00e9 ISO 27001:2022"
+          hu:
+            name: "ISO 27001:2022 megfelelőségi audit"
 
       # --- Periodic task templates ---
       - type: task_template
@@ -138,6 +163,9 @@ objects:
           fr:
             name: "Audit interne du SMSI"
             description: "R\u00e9aliser un audit interne complet du SMSI pour v\u00e9rifier la conformit\u00e9 aux exigences ISO 27001 et aux politiques propres de l\u2019organisation (clause 9.2)."
+          hu:
+            name: "Az IBIR belső auditja"
+            description: "Végezze el az IBIR teljes körű belső auditját annak ellenőrzésére, hogy az megfelel-e az ISO 27001 követelményeinek és a szervezet saját szabályzatainak (9.2. pont)."
 
       - type: task_template
         name: "Management review"
@@ -153,6 +181,9 @@ objects:
           fr:
             name: "Revue de direction"
             description: "Tenir une r\u00e9union de revue de direction pour \u00e9valuer les performances du SMSI, l\u2019efficacit\u00e9 du traitement des risques et les opportunit\u00e9s d\u2019am\u00e9lioration (clause 9.3)."
+          hu:
+            name: "Vezetőségi átvizsgálás"
+            description: "Tartson vezetőségi átvizsgáló értekezletet az IBIR teljesítményének, a kockázatkezelés eredményességének és a fejlesztési lehetőségeknek az értékelésére (9.3. pont)."
 
       - type: task_template
         name: "Access rights review"
@@ -168,6 +199,9 @@ objects:
           fr:
             name: "Revue des droits d\u2019acc\u00e8s"
             description: "Passer en revue les droits d\u2019acc\u00e8s des utilisateurs sur tous les syst\u00e8mes critiques pour garantir le moindre privil\u00e8ge et la r\u00e9vocation en temps utile des acc\u00e8s inutiles (Annexe A 5.18)."
+          hu:
+            name: "Hozzáférési jogosultságok felülvizsgálata"
+            description: "Vizsgálja felül a felhasználói hozzáférési jogosultságokat minden kritikus rendszerben, hogy érvényesüljön a legkisebb jogosultság elve, és a szükségtelen hozzáférések visszavonása időben megtörténjen (A melléklet 5.18. pont)."
 
       - type: task_template
         name: "Risk assessment review"
@@ -183,6 +217,9 @@ objects:
           fr:
             name: "Revue de l\u2019analyse de risques"
             description: "Revoir et mettre \u00e0 jour l\u2019analyse de risques s\u00e9curit\u00e9 de l\u2019information pour tenir compte des \u00e9volutions des menaces, vuln\u00e9rabilit\u00e9s, actifs et contexte m\u00e9tier (clause 8.2)."
+          hu:
+            name: "A kockázatértékelés felülvizsgálata"
+            description: "Vizsgálja felül és frissítse az információbiztonsági kockázatértékelést, hogy az tükrözze a fenyegetések, a sérülékenységek, az eszközök és az üzleti környezet változásait (8.2. pont)."
 
       - type: task_template
         name: "Security awareness training"
@@ -198,6 +235,9 @@ objects:
           fr:
             name: "Formation de sensibilisation \u00e0 la s\u00e9curit\u00e9"
             description: "Dispenser une formation de sensibilisation \u00e0 la s\u00e9curit\u00e9 de l\u2019information \u00e0 tout le personnel, couvrant les menaces actuelles, les politiques et les comportements attendus (Annexe A 6.3)."
+          hu:
+            name: "Biztonságtudatossági képzés"
+            description: "Tartson információbiztonsági tudatossági képzést minden munkatársnak az aktuális fenyegetésekről, a szabályzatokról és az elvárt magatartásról (A melléklet 6.3. pont)."
 
       - type: task_template
         name: "Business continuity testing"
@@ -213,6 +253,9 @@ objects:
           fr:
             name: "Test de continuit\u00e9 d\u2019activit\u00e9"
             description: "Tester les plans de continuit\u00e9 d\u2019activit\u00e9 et de reprise apr\u00e8s sinistre pour v\u00e9rifier qu\u2019ils r\u00e9pondent aux objectifs de reprise et traitent les risques actuels (Annexe A 5.30)."
+          hu:
+            name: "Az üzletmenet-folytonosság tesztelése"
+            description: "Tesztelje az üzletmenet-folytonossági és katasztrófa-helyreállítási terveket annak ellenőrzésére, hogy teljesítik-e a helyreállítási célokat, és kezelik-e az aktuális kockázatokat (A melléklet 5.30. pont)."
 
       # --- Findings assessments ---
       - type: findings_assessment
@@ -223,6 +266,8 @@ objects:
         translations:
           fr:
             name: "Audit de certification \u2014 \u00c9tape 1"
+          hu:
+            name: "Tanúsítási audit – 1. szakasz"
 
       - type: findings_assessment
         name: "Certification audit \u2014 Stage 2"
@@ -232,6 +277,8 @@ objects:
         translations:
           fr:
             name: "Audit de certification \u2014 \u00c9tape 2"
+          hu:
+            name: "Tanúsítási audit – 2. szakasz"
 
       - type: findings_assessment
         name: "Penetration Test Findings"
@@ -240,6 +287,8 @@ objects:
         translations:
           fr:
             name: "R\u00e9sultats des tests d\u2019intrusion"
+          hu:
+            name: "Behatolásteszt megállapításai"
 
       # --- Metric instances (clause 9.1 - KPIs) ---
       - type: metric_instance
@@ -253,6 +302,9 @@ objects:
           fr:
             name: "Score de conformit\u00e9"
             description: "Score de conformit\u00e9 global par rapport aux exigences ISO 27001 et aux contr\u00f4les de l\u2019Annexe A."
+          hu:
+            name: "Megfelelőségi pontszám"
+            description: "Az ISO 27001 követelményeinek és az A melléklet kontrolljainak való megfelelés összesített pontszáma."
       - type: metric_instance
         name: "Security Program Maturity"
         description: "Qualitative assessment of the ISMS maturity level across governance, processes, and technology."
@@ -263,6 +315,9 @@ objects:
           fr:
             name: "Maturit\u00e9 du programme de s\u00e9curit\u00e9"
             description: "\u00c9valuation qualitative du niveau de maturit\u00e9 du SMSI en termes de gouvernance, processus et technologie."
+          hu:
+            name: "Biztonsági program érettsége"
+            description: "Az IBIR érettségi szintjének kvalitatív értékelése az irányítás, a folyamatok és a technológia terén."
       - type: metric_instance
         name: "Open Critical/High Vulnerabilities"
         description: "Number of unresolved critical or high-severity vulnerabilities across systems in scope."
@@ -274,6 +329,9 @@ objects:
           fr:
             name: "Vuln\u00e9rabilit\u00e9s critiques/hautes ouvertes"
             description: "Nombre de vuln\u00e9rabilit\u00e9s non r\u00e9solues de s\u00e9v\u00e9rit\u00e9 critique ou haute sur les syst\u00e8mes du p\u00e9rim\u00e8tre."
+          hu:
+            name: "Nyitott kritikus/magas súlyosságú sérülékenységek"
+            description: "A hatókörbe tartozó rendszerekben található kritikus vagy magas súlyosságú, megoldatlan sérülékenységek száma."
       - type: metric_instance
         name: "Vulnerability Remediation Time"
         description: "Average number of days to remediate critical and high vulnerabilities from detection to closure."
@@ -285,6 +343,9 @@ objects:
           fr:
             name: "D\u00e9lai de rem\u00e9diation des vuln\u00e9rabilit\u00e9s"
             description: "Nombre moyen de jours pour rem\u00e9dier les vuln\u00e9rabilit\u00e9s critiques et hautes, de la d\u00e9tection \u00e0 la cl\u00f4ture."
+          hu:
+            name: "Sérülékenységjavítási idő"
+            description: "A kritikus és magas súlyosságú sérülékenységek javításához szükséges napok átlagos száma az észleléstől a lezárásig."
       - type: metric_instance
         name: "Security Incidents Count"
         description: "Total number of confirmed security incidents over the measurement period."
@@ -296,6 +357,9 @@ objects:
           fr:
             name: "Nombre d\u2019incidents de s\u00e9curit\u00e9"
             description: "Nombre total d\u2019incidents de s\u00e9curit\u00e9 confirm\u00e9s sur la p\u00e9riode de mesure."
+          hu:
+            name: "Biztonsági incidensek száma"
+            description: "A megerősített biztonsági incidensek teljes száma a mérési időszakban."
       - type: metric_instance
         name: "MFA Adoption Rate"
         description: "Percentage of user accounts with multi-factor authentication enabled (Annex A 8.5)."
@@ -307,6 +371,9 @@ objects:
           fr:
             name: "Taux d\u2019adoption du MFA"
             description: "Pourcentage de comptes utilisateurs avec authentification multi-facteurs activ\u00e9e (Annexe A 8.5)."
+          hu:
+            name: "MFA-használati arány"
+            description: "Azon felhasználói fiókok százalékos aránya, amelyeknél be van kapcsolva a többfaktoros hitelesítés (A melléklet 8.5. pont)."
       - type: metric_instance
         name: "Security Training Completion"
         description: "Percentage of personnel who completed the mandatory security awareness training (Annex A 6.3)."
@@ -318,6 +385,9 @@ objects:
           fr:
             name: "Taux de compl\u00e9tion de la formation s\u00e9curit\u00e9"
             description: "Pourcentage du personnel ayant suivi la formation obligatoire de sensibilisation \u00e0 la s\u00e9curit\u00e9 (Annexe A 6.3)."
+          hu:
+            name: "Biztonsági képzés teljesítési aránya"
+            description: "Azon munkatársak százalékos aránya, akik elvégezték a kötelező biztonságtudatossági képzést (A melléklet 6.3. pont)."
       - type: metric_instance
         name: "Phishing Click Rate"
         description: "Percentage of users who clicked on a simulated phishing link during the latest campaign."
@@ -329,6 +399,9 @@ objects:
           fr:
             name: "Taux de clic sur phishing"
             description: "Pourcentage d\u2019utilisateurs ayant cliqu\u00e9 sur un lien de phishing simul\u00e9 lors de la derni\u00e8re campagne."
+          hu:
+            name: "Adathalász-kattintási arány"
+            description: "Azon felhasználók százalékos aránya, akik a legutóbbi kampány során rákattintottak egy szimulált adathalász hivatkozásra."
 
     journey:
       steps:
@@ -341,6 +414,9 @@ objects:
             fr:
               title: "\u00c9tablir le contexte organisationnel"
               description: "Documentez les facteurs internes et externes affectant votre SMSI \u2014 menaces, environnement r\u00e9glementaire, strat\u00e9gie m\u00e9tier et capacit\u00e9s existantes (clause 4.1)."
+            hu:
+              title: "A szervezet környezetének meghatározása"
+              description: "Dokumentálja az IBIR-t befolyásoló belső és külső tényezőket – fenyegetések, szabályozási környezet, üzleti stratégia és meglévő képességek (4.1. pont)."
 
         - key: interested_parties
           title: "Identify interested parties and their requirements"
@@ -350,6 +426,9 @@ objects:
             fr:
               title: "Identifier les parties int\u00e9ress\u00e9es et leurs exigences"
               description: "Recensez les parties prenantes pertinentes pour votre SMSI (clients, r\u00e9gulateurs, partenaires, employ\u00e9s) et documentez leurs exigences en mati\u00e8re de s\u00e9curit\u00e9 de l\u2019information (clause 4.2). Utilisez les entit\u00e9s pour mod\u00e9liser chaque partie int\u00e9ress\u00e9e."
+            hu:
+              title: "Az érdekelt felek és követelményeik azonosítása"
+              description: "Sorolja fel az IBIR szempontjából releváns érdekelt feleket (ügyfelek, hatóságok, partnerek, munkavállalók), és dokumentálja információbiztonsági követelményeiket (4.2. pont). Minden érdekelt felet szervezetként rögzítsen."
 
         - key: scope
           title: "Determine ISMS scope"
@@ -359,6 +438,9 @@ objects:
             fr:
               title: "D\u00e9terminer le domaine d\u2019application du SMSI"
               description: "D\u00e9finissez les limites et l\u2019applicabilit\u00e9 du SMSI \u2014 quels sites, syst\u00e8mes, processus et informations sont couverts (clause 4.3)."
+            hu:
+              title: "Az IBIR hatókörének meghatározása"
+              description: "Határozza meg az IBIR határait és alkalmazhatóságát – mely telephelyekre, rendszerekre, folyamatokra és információkra terjed ki (4.3. pont)."
 
         - key: objectives
           title: "Define information security objectives"
@@ -368,6 +450,9 @@ objects:
             fr:
               title: "D\u00e9finir les objectifs de s\u00e9curit\u00e9 de l\u2019information"
               description: "D\u00e9finissez les objectifs pr\u00e9liminaires du SMSI align\u00e9s avec votre strat\u00e9gie m\u00e9tier et votre app\u00e9tence au risque (clause 6.2)."
+            hu:
+              title: "Az információbiztonsági célkitűzések meghatározása"
+              description: "Határozza meg az IBIR előzetes célkitűzéseit az üzleti stratégiával és a kockázatvállalási hajlandósággal összhangban (6.2. pont)."
 
         - key: assets
           title: "Identify key processes and assets"
@@ -377,6 +462,9 @@ objects:
             fr:
               title: "Identifier les processus cl\u00e9s et les actifs"
               description: "Inventoriez les actifs primaires (informations, processus m\u00e9tier) et les actifs supports (mat\u00e9riel, logiciel, r\u00e9seaux, personnel) dans le p\u00e9rim\u00e8tre du SMSI."
+            hu:
+              title: "A kulcsfontosságú folyamatok és eszközök azonosítása"
+              description: "Vegye nyilvántartásba az IBIR hatókörébe tartozó elsődleges eszközöket (információk, üzleti folyamatok) és támogató eszközöket (hardver, szoftver, hálózatok, személyi állomány)."
 
         - key: roles
           title: "Define roles and responsibilities"
@@ -386,6 +474,9 @@ objects:
             fr:
               title: "D\u00e9finir les r\u00f4les et responsabilit\u00e9s"
               description: "Attribuez les r\u00f4les SMSI\u00a0: responsable s\u00e9curit\u00e9, propri\u00e9taires de risques, propri\u00e9taires d\u2019actifs. Cr\u00e9ez des \u00e9quipes pour refl\u00e9ter votre organisation et documentez l\u2019engagement de la direction (clause 5.3)."
+            hu:
+              title: "Szerepkörök és felelősségek meghatározása"
+              description: "Ossza ki az IBIR szerepköreit: információbiztonsági vezető, kockázatgazdák, az eszközök felelősei. Hozzon létre a szervezetét tükröző csapatokat, és gondoskodjon arról, hogy a felső vezetés elkötelezettsége dokumentálva legyen (5.3. pont)."
 
         - key: maturity_baseline
           title: "Measure current cyber maturity"
@@ -396,6 +487,9 @@ objects:
             fr:
               title: "Mesurer le niveau de maturit\u00e9 cyber actuel"
               description: "R\u00e9alisez une premi\u00e8re auto-\u00e9valuation des exigences ISO 27001 pour \u00e9tablir votre niveau de maturit\u00e9 actuel et identifier les principaux \u00e9carts \u00e0 combler (clause 6.1)."
+            hu:
+              title: "A jelenlegi kiberérettség felmérése"
+              description: "Végezzen kezdeti önértékelést az ISO 27001 követelményei alapján, hogy rögzítse jelenlegi érettségi szintjét, és azonosítsa a fő pótolandó hiányosságokat (6.1. pont)."
 
         - key: action_plan
           title: "Establish ISMS action plan"
@@ -405,6 +499,9 @@ objects:
             fr:
               title: "\u00c9tablir le plan d\u2019action du SMSI"
               description: "\u00c0 partir du bilan de maturit\u00e9, d\u00e9finissez le plan de mise en \u0153uvre du SMSI\u00a0: priorit\u00e9s, besoins en ressources (RH, budget), jalons et calendrier."
+            hu:
+              title: "Az IBIR cselekvési tervének kidolgozása"
+              description: "Az érettségi kiindulópont alapján határozza meg az IBIR bevezetési tervét: prioritások, erőforrásigény (humán erőforrás, költségvetés), mérföldkövek és ütemterv."
 
         # ═══════════════ DO ═══════════════
         - key: risk_assessment
@@ -416,6 +513,9 @@ objects:
             fr:
               title: "Mener l\u2019analyse de risque"
               description: "D\u00e9finissez les crit\u00e8res d\u2019appr\u00e9ciation des risques, choisissez une m\u00e9thode d\u2019analyse, cr\u00e9ez les sc\u00e9narios de risque en combinant menaces et actifs, et \u00e9valuez la vraisemblance et l\u2019impact (clauses 6.1.1\u20136.1.2)."
+            hu:
+              title: "Kockázatértékelés elvégzése"
+              description: "Határozza meg a kockázati kritériumokat, válasszon elemzési módszert, hozzon létre kockázati forgatókönyveket a fenyegetések és az eszközök összekapcsolásával, és értékelje a valószínűséget és a hatást (6.1.1–6.1.2. pont)."
 
         - key: soa
           title: "Annex A self-assessment"
@@ -426,6 +526,9 @@ objects:
             fr:
               title: "Auto-\u00e9valuation Annexe A"
               description: "Parcourez chaque contr\u00f4le de l\u2019Annexe A et \u00e9valuez son applicabilit\u00e9. Pour chaque contr\u00f4le, documentez s\u2019il est inclus ou exclu et fournissez une justification (clause 6.1.3 d)."
+            hu:
+              title: "Az A melléklet önértékelése"
+              description: "Haladjon végig az A melléklet minden kontrollján, és értékelje az alkalmazhatóságát. Minden kontrollnál dokumentálja, hogy alkalmazza-e vagy kizárja, és adjon indoklást (6.1.3. pont d) alpont)."
 
         - key: soa_review
           title: "Review Statement of Applicability"
@@ -440,6 +543,9 @@ objects:
             fr:
               title: "Revue de la D\u00e9claration d\u2019Applicabilit\u00e9"
               description: "G\u00e9n\u00e9rez et examinez le rapport de D\u00e9claration d\u2019Applicabilit\u00e9 (DdA), pr\u00e9-configur\u00e9 avec l\u2019\u00e9valuation de conformit\u00e9 ISO 27001, l\u2019analyse de risques principale et le groupe d\u2019impl\u00e9mentation \u00ab\u00a0SoA\u00a0\u00bb."
+            hu:
+              title: "Az alkalmazhatósági nyilatkozat áttekintése"
+              description: "Készítse el és tekintse át az alkalmazhatósági nyilatkozat (SoA) jelentését, amelynek hatóköre előre az ISO 27001 megfelelőségi auditra és a fő kockázatértékelésre van beállítva, a „SoA” megvalósítási csoporttal."
 
         - key: risk_treatment
           title: "Plan risk treatment"
@@ -449,6 +555,9 @@ objects:
             fr:
               title: "Planifier le traitement des risques"
               description: "Examinez les contr\u00f4les auto-cr\u00e9\u00e9s de l\u2019Annexe A ISO 27001, assignez des responsables et d\u00e9finissez les plans de mise en \u0153uvre pour chaque contr\u00f4le applicable (clause 8.3)."
+            hu:
+              title: "A kockázatkezelés megtervezése"
+              description: "Tekintse át az ISO 27001 A mellékletéből automatikusan létrehozott kontrollokat, jelölje ki a felelősöket, és határozzon meg megvalósítási tervet minden alkalmazandó kontrollhoz (8.3. pont)."
 
         - key: policies
           title: "Write and approve policies"
@@ -458,6 +567,9 @@ objects:
             fr:
               title: "R\u00e9diger et approuver les politiques"
               description: "R\u00e9digez vos politiques de s\u00e9curit\u00e9 de l\u2019information (ex. utilisation acceptable, contr\u00f4le d\u2019acc\u00e8s, gestion des incidents), d\u00e9finissez l\u2019\u00e9tat cible du SMSI et soumettez-les \u00e0 l\u2019approbation de la direction (clauses 5.2, 7.5.1, Annexe A 5.1)."
+            hu:
+              title: "Szabályzatok megírása és jóváhagyása"
+              description: "Készítse el az információbiztonsági szabályzatok tervezetét (pl. elfogadható használat, hozzáférés-felügyelet, incidenskezelés), határozza meg az IBIR célállapotát, és terjessze a szabályzatokat a vezetés elé jóváhagyásra (5.2. és 7.5.1. pont, A melléklet 5.1. pont)."
 
         - key: evidences
           title: "Collect evidence"
@@ -467,6 +579,9 @@ objects:
             fr:
               title: "Collecter les preuves"
               description: "Rassemblez et organisez les preuves d\u00e9montrant la mise en \u0153uvre de votre SMSI \u2014 documents, captures d\u2019\u00e9cran, journaux et enregistrements n\u00e9cessaires pour l\u2019audit (clause 7.5)."
+            hu:
+              title: "Bizonyítékok gyűjtése"
+              description: "Gyűjtse össze és rendszerezze az IBIR bevezetését igazoló bizonyítékokat – az audithoz szükséges dokumentumokat, képernyőképeket, naplókat és feljegyzéseket (7.5. pont)."
 
         # ═══════════════ CHECK ═══════════════
         - key: kpis
@@ -477,6 +592,9 @@ objects:
             fr:
               title: "D\u00e9finir et suivre les KPI"
               description: "Configurez des instances de m\u00e9triques pour suivre l\u2019efficacit\u00e9 du SMSI\u00a0: score de conformit\u00e9, d\u00e9lai de rem\u00e9diation des vuln\u00e9rabilit\u00e9s, nombre d\u2019incidents et autres KPI pertinents (clause 9.1)."
+            hu:
+              title: "KPI-k meghatározása és nyomon követése"
+              description: "Hozzon létre metrikapéldányokat az IBIR eredményességének nyomon követésére: megfelelőségi pontszám, sérülékenységjavítási idő, incidensek száma és más releváns KPI-k (9.1. pont)."
 
         - key: findings
           title: "Track audit and pentest findings"
@@ -487,6 +605,9 @@ objects:
             fr:
               title: "Suivre les r\u00e9sultats d\u2019audits et de tests"
               description: "Importez ou cr\u00e9ez des r\u00e9sultats de tests d\u2019intrusion, de scans de vuln\u00e9rabilit\u00e9s et d\u2019audits. Attribuez des responsables, d\u00e9finissez des priorit\u00e9s et suivez la rem\u00e9diation."
+            hu:
+              title: "Audit- és behatolásteszt-megállapítások nyomon követése"
+              description: "Importáljon vagy hozzon létre megállapításokat behatolástesztekből, sérülékenységszkennelésekből és auditokból. Jelölje ki a felelősöket, állítsa be a prioritásokat, és kövesse nyomon a javítás előrehaladását."
 
         # ═══════════════ ACT ═══════════════
         - key: nonconformities
@@ -498,6 +619,9 @@ objects:
             fr:
               title: "Traiter les non-conformit\u00e9s et actions correctives"
               description: "Examinez votre \u00e9valuation de conformit\u00e9 pour identifier les non-conformit\u00e9s, documentez les causes racines et mettez en \u0153uvre des actions correctives pour combler les \u00e9carts (clause 10.1)."
+            hu:
+              title: "Nemmegfelelőségek és korrekciós intézkedések kezelése"
+              description: "Tekintse át a megfelelőségi auditot a nemmegfelelőségek azonosításához, dokumentálja a kiváltó okokat, és hajtson végre korrekciós intézkedéseket a hiányosságok megszüntetésére (10.1. pont)."
 
         - key: ongoing_tasks
           title: "Configure recurring ISMS tasks"
@@ -507,6 +631,9 @@ objects:
             fr:
               title: "Configurer les t\u00e2ches r\u00e9currentes du SMSI"
               description: "Examinez les mod\u00e8les de t\u00e2ches p\u00e9riodiques (audits internes, revues de direction, revues d\u2019acc\u00e8s, sensibilisation) et ajustez les plannings selon votre organisation."
+            hu:
+              title: "Az IBIR ismétlődő feladatainak beállítása"
+              description: "Tekintse át az időszakos feladatsablonokat (belső auditok, vezetőségi átvizsgálások, hozzáférés-felülvizsgálatok, tudatossági képzések), és igazítsa az ütemezésüket a szervezetéhez."
 
         - key: auditor_preread
           title: "Anticipate the auditor"
@@ -516,6 +643,9 @@ objects:
             fr:
               title: "Anticiper l\u2019auditeur"
               description: "Voyez, exigence par exigence, ce que demandera l\u2019auditeur de certification et les enregistrements que vous pouvez d\u00e9j\u00e0 montrer. Rattachez vos preuves aux demandes, comblez les manques, puis pr\u00e9parez chaque s\u00e9ance d\u2019audit une exigence apr\u00e8s l\u2019autre."
+            hu:
+              title: "Felkészülés az auditor kérdéseire"
+              description: "Követelményenként nézze meg, mit fog kérdezni a tanúsító auditor, és mely feljegyzéseket tudja már bemutatni. Párosítsa a bizonyítékait a kérésekkel, pótolja a hiányosságokat, majd készítse elő az egyes auditüléseket követelményről követelményre."
 
         - key: audit_export
           title: "Prepare the export for your lead auditor"
@@ -526,6 +656,9 @@ objects:
             fr:
               title: "Pr\u00e9parer l\u2019export pour votre auditeur principal"
               description: "G\u00e9n\u00e9rez et examinez l\u2019export de l\u2019\u00e9valuation de conformit\u00e9 \u00e0 partager avec l\u2019auditeur principal de votre organisme de certification avant l\u2019audit d\u2019\u00e9tape 1 ou d\u2019\u00e9tape 2."
+            hu:
+              title: "Az export előkészítése a vezető auditor számára"
+              description: "Készítse el és tekintse át a megfelelőségi audit exportját, amelyet az 1. vagy a 2. szakasz auditja előtt megoszt a tanúsító szervezet vezető auditorával."
 
         - key: stage1_findings
           title: "Record the Stage 1 findings"
@@ -536,6 +669,9 @@ objects:
             fr:
               title: "Consigner les constats de l\u2019\u00e9tape 1"
               description: "Apr\u00e8s l\u2019\u00e9tape 1, consignez chaque constat de l\u2019organisme de certification et reliez-le \u00e0 son exigence. L\u2019anticipation de l\u2019auditeur les signale alors, pour montrer ce qui a \u00e9t\u00e9 fait sur chacun avant l\u2019\u00e9tape 2."
+            hu:
+              title: "Az 1. szakasz megállapításainak rögzítése"
+              description: "Az 1. szakasz után rögzítse a tanúsító szervezet minden megállapítását, és kapcsolja a hozzá tartozó követelményhez. Az auditfelkészítő ezután megjelöli őket, így a 2. szakasz előtt be tudja mutatni, mi történt mindegyikkel."
 
         # ═══════════════ STAGE 2 ═══════════════
         - key: stage1_followup
@@ -546,6 +682,9 @@ objects:
             fr:
               title: "Traiter les constats de l\u2019\u00e9tape 1"
               description: "Pour chaque constat de l\u2019\u00e9tape 1, menez l\u2019action, joignez-en la preuve et notez ce qui a chang\u00e9. L\u2019auditeur les v\u00e9rifie en premier \u00e0 l\u2019\u00e9tape 2 ; l\u2019anticipation de l\u2019auditeur signale ceux qui restent ouverts."
+            hu:
+              title: "Az 1. szakasz megállapításainak lezárása"
+              description: "Az 1. szakasz minden megállapításánál hajtsa végre az intézkedést, csatolja a bizonyítékát, és rögzítse, mi változott. Az auditor a 2. szakaszban először ezeket ellenőrzi; az auditfelkészítő megjelöli a még nyitottakat."
 
         - key: stage2_plan
           title: "Plan Stage 2 with the certification body"
@@ -555,6 +694,9 @@ objects:
             fr:
               title: "Planifier l\u2019\u00e9tape 2 avec l\u2019organisme de certification"
               description: "Renseignez l\u2019\u00e9tape, les dates d\u2019audit, l\u2019organisme et les auditeurs, planifiez chaque s\u00e9ance d\u2019apr\u00e8s le plan de l\u2019organisme, et d\u00e9signez qui r\u00e9pond pour chaque r\u00f4le interrog\u00e9."
+            hu:
+              title: "A 2. szakasz megtervezése a tanúsító szervezettel"
+              description: "Rögzítse a szakaszt, az audit időpontjait, a tanúsító szervezetet és az auditorokat, ütemezze az egyes auditüléseket a tanúsító szervezet terve alapján, és nevezze meg, ki válaszol az egyes interjúszerepkörökben."
 
         - key: stage2_sessions
           title: "Prepare session by session"
@@ -566,6 +708,9 @@ objects:
             fr:
               title: "Pr\u00e9parer s\u00e9ance par s\u00e9ance"
               description: "Parcourez chaque s\u00e9ance d\u2019audit une exigence apr\u00e8s l\u2019autre : rattachez les preuves, comblez les manques, \u00e9cartez ce qui ne s\u2019applique pas et relisez les questions que posera l\u2019auditeur."
+            hu:
+              title: "Felkészülés ülésről ülésre"
+              description: "Dolgozza végig az auditüléseket követelményről követelményre: párosítsa a bizonyítékokat, pótolja a hiányosságokat, tegye félre, ami nem alkalmazandó, és olvassa el, milyen kérdéseket fog feltenni az auditor."
 
         - key: stage2_findings
           title: "Record the Stage 2 findings and the corrective action plan"
@@ -576,6 +721,9 @@ objects:
             fr:
               title: "Consigner les constats de l\u2019\u00e9tape 2 et le plan d\u2019actions correctives"
               description: "Consignez chaque constat du rapport d\u2019\u00e9tape 2, reliez-le \u00e0 son exigence et planifiez l\u2019action corrective. Envoyez le plan \u00e0 l\u2019organisme dans le d\u00e9lai qu\u2019il fixe, en g\u00e9n\u00e9ral plus court pour les non-conformit\u00e9s majeures."
+            hu:
+              title: "A 2. szakasz megállapításainak és a korrekciós intézkedési tervnek a rögzítése"
+              description: "Rögzítse a 2. szakasz jelentésének minden megállapítását, kapcsolja a hozzá tartozó követelményhez, és tervezze meg a korrekciós intézkedést. A tervet a tanúsító szervezet által megszabott határidőn belül küldje meg neki; súlyos nemmegfelelőségeknél ez a határidő általában rövidebb."
 
         - key: certification
           title: "Obtain the certificate and plan the surveillance audit"
@@ -586,3 +734,6 @@ objects:
             fr:
               title: "Obtenir le certificat et planifier l\u2019audit de surveillance"
               description: "Une fois les actions correctives accept\u00e9es par l\u2019organisme, passez cet objectif \u00e0 Atteint, rangez le certificat avec vos preuves, puis planifiez le premier audit de surveillance, en g\u00e9n\u00e9ral dans les douze mois."
+            hu:
+              title: "A tanúsítvány megszerzése és a felügyeleti audit megtervezése"
+              description: "Miután a tanúsító szervezet elfogadta a korrekciós intézkedéseket, állítsa ezt a célkitűzést „Elérve” állapotra, helyezze el a tanúsítványt a bizonyítékai között, majd tervezze meg az első felügyeleti auditot, általában tizenkét hónapon belül."

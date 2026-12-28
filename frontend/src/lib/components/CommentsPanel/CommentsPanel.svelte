@@ -498,7 +498,9 @@
 		border-radius: 0.25rem;
 		font-size: 0.6875rem;
 		color: var(--color-surface-500);
-		transition: all 0.15s ease;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease;
 		cursor: pointer;
 		border: none;
 		background: none;
@@ -524,7 +526,10 @@
 		border-radius: 0.75rem;
 		border: 1px solid var(--color-surface-200);
 		background: var(--color-surface-100);
-		transition: all 0.2s ease;
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 
 	:global(.dark) .composer-box {

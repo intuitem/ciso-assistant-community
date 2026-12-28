@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CISO Assistant · System architecture</title>
+  <!-- Source of documentation/system-architecture.png. Edit here, then re-export the PNG. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: #0f172b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1232px; width: 100%; min-width: 0; }
+    .eyebrow {
+      font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #45556c;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1232px; display: block; }
+    @media print {
+      .diagram-container { overflow: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · CISO Assistant</p>
+    <h1>System architecture</h1>
+    <div class="diagram-container">
+    <svg viewBox="0 0 1232 860" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-architecture-title system-architecture-desc">
+      <title id="system-architecture-title">CISO Assistant system architecture</title>
+      <desc id="system-architecture-desc">Browsers, AI apps and integrations reach the Django backend through a reverse proxy, via the SvelteKit frontend, the MCP gateway or the REST API (CLI, n8n, Power BI, dispatcher); the backend uses a database, attachment storage, an optional memcached, a mailer, and an optional AI stack of embeddings, Qdrant and an LLM server.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#45556c"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f46e5"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2158d4"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f8fafc"/>
+<rect x="664" y="24" width="520" height="104" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="676" y="28" width="130" height="12" rx="2" fill="#f8fafc"/>
+<text x="741" y="37" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">AI STACK · OPTIONAL</text>
+<rect x="664" y="168" width="224" height="448" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="676" y="172" width="88" height="12" rx="2" fill="#f8fafc"/>
+<text x="720" y="181" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">BACKEND CORE</text>
+<rect x="24" y="648" width="824" height="112" rx="8" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.10)" stroke-width="0.8"/>
+<rect x="36" y="652" width="184" height="12" rx="2" fill="#f8fafc"/>
+<text x="128" y="661" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">INTEGRATION LAYER · OPTIONAL</text>
+<path d="M 184,320 H 256" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 184,480 H 256" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 384,320 H 448" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 384,400 H 684" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 384,480 H 448" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 608,320 H 684" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 608,480 H 684" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 320,648 V 508" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 696,716 H 632" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 868,312 H 976" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 868,376 H 976" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 868,440 H 976" fill="none" stroke="#45556c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 868,504 H 976" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 732,200 V 112" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 776,200 V 148 Q 776,140 784,140 H 916 Q 924,140 924,132 V 112" fill="none" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 820,200 V 164 Q 820,156 828,156 H 1084 Q 1092,156 1092,148 V 112" fill="none" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="200" y="302" width="40" height="12" rx="2" fill="#f8fafc"/>
+<text x="220" y="311" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+<rect x="206" y="462" width="28" height="12" rx="2" fill="#f8fafc"/>
+<text x="220" y="471" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">MCP</text>
+<rect x="408" y="302" width="16" height="12" rx="2" fill="#f8fafc"/>
+<text x="416" y="311" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">/</text>
+<rect x="400" y="382" width="32" height="12" rx="2" fill="#f8fafc"/>
+<text x="416" y="391" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">/API</text>
+<rect x="400" y="462" width="32" height="12" rx="2" fill="#f8fafc"/>
+<text x="416" y="471" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">/MCP</text>
+<rect x="618" y="302" width="56" height="12" rx="2" fill="#f8fafc"/>
+<text x="646" y="311" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">REST API</text>
+<rect x="614" y="462" width="64" height="12" rx="2" fill="#f8fafc"/>
+<text x="646" y="471" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">MCP TOKEN</text>
+<rect x="330" y="572" width="68" height="12" rx="2" fill="#f8fafc"/>
+<text x="364" y="581" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">REST · PAT</text>
+<rect x="642" y="698" width="44" height="12" rx="2" fill="#f8fafc"/>
+<text x="664" y="707" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">EVENTS</text>
+<rect x="908" y="294" width="28" height="12" rx="2" fill="#f8fafc"/>
+<text x="922" y="303" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">SQL</text>
+<rect x="902" y="358" width="40" height="12" rx="2" fill="#f8fafc"/>
+<text x="922" y="367" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">FILES</text>
+<rect x="884" y="422" width="76" height="12" rx="2" fill="#f8fafc"/>
+<text x="922" y="431" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">UNIX SOCKET</text>
+<rect x="906" y="486" width="32" height="12" rx="2" fill="#f8fafc"/>
+<text x="922" y="495" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">SMTP</text>
+<rect x="688" y="140" width="40" height="12" rx="2" fill="#f8fafc"/>
+<text x="708" y="149" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">EMBED</text>
+<rect x="828" y="122" width="44" height="12" rx="2" fill="#f8fafc"/>
+<text x="850" y="131" fill="#45556c" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">SEARCH</text>
+<rect x="950" y="138" width="44" height="12" rx="2" fill="#f8fafc"/>
+<text x="972" y="147" fill="#2158d4" font-size="8" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">PROMPT</text>
+<rect x="24" y="292" width="160" height="56" rx="6" fill="#f8fafc"/>
+<rect x="24" y="292" width="160" height="56" rx="6" fill="rgba(69,85,108,0.10)" stroke="#62748e" stroke-width="1"/>
+<rect x="32" y="300" width="32" height="12" rx="2" fill="transparent" stroke="rgba(98,116,142,0.40)" stroke-width="0.8"/>
+<text x="48" y="309" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+<text x="104" y="326" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Browser</text>
+<text x="104" y="340" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">end users</text>
+<rect x="24" y="452" width="160" height="56" rx="6" fill="#f8fafc"/>
+<rect x="24" y="452" width="160" height="56" rx="6" fill="rgba(69,85,108,0.10)" stroke="#62748e" stroke-width="1"/>
+<rect x="32" y="460" width="27" height="12" rx="2" fill="transparent" stroke="rgba(98,116,142,0.40)" stroke-width="0.8"/>
+<text x="45.5" y="469" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">BOT</text>
+<text x="104" y="486" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">AI apps</text>
+<text x="104" y="500" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Claude · ChatGPT · Copilot</text>
+<rect x="256" y="292" width="128" height="216" rx="6" fill="#f8fafc"/>
+<rect x="256" y="292" width="128" height="216" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="264" y="300" width="32" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="280" y="309" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+<text x="320" y="406" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Reverse proxy</text>
+<text x="320" y="420" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Caddy · Traefik</text>
+<rect x="448" y="292" width="160" height="56" rx="6" fill="#f8fafc"/>
+<rect x="448" y="292" width="160" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="456" y="300" width="22" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="467" y="309" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+<text x="528" y="326" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Frontend</text>
+<text x="528" y="340" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">SvelteKit</text>
+<rect x="448" y="452" width="160" height="56" rx="6" fill="#f8fafc"/>
+<rect x="448" y="452" width="160" height="56" rx="6" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/>
+<rect x="456" y="460" width="27" height="12" rx="2" fill="transparent" stroke="rgba(79,70,229,0.50)" stroke-width="0.8"/>
+<text x="469.5" y="469" fill="#4f46e5" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">MCP</text>
+<text x="528" y="486" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">MCP gateway</text>
+<text x="528" y="500" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">ca_mcp sidecar</text>
+<rect x="684" y="200" width="184" height="56" rx="6" fill="#f8fafc"/>
+<rect x="684" y="200" width="184" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="692" y="208" width="22" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="703" y="217" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+<text x="776" y="234" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Chat engine</text>
+<text x="776" y="248" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">router · RAG · tools</text>
+<rect x="684" y="288" width="184" height="224" rx="6" fill="#f8fafc"/>
+<rect x="684" y="288" width="184" height="224" rx="6" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/>
+<rect x="692" y="296" width="27" height="12" rx="2" fill="transparent" stroke="rgba(79,70,229,0.50)" stroke-width="0.8"/>
+<text x="705.5" y="305" fill="#4f46e5" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="776" y="406" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Backend</text>
+<text x="776" y="420" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Django · Gunicorn</text>
+<rect x="684" y="536" width="184" height="56" rx="6" fill="#f8fafc"/>
+<rect x="684" y="536" width="184" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="692" y="544" width="32" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="708" y="553" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">JOBS</text>
+<text x="776" y="570" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Huey worker</text>
+<text x="776" y="584" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">tasks · indexing</text>
+<rect x="976" y="288" width="176" height="48" rx="6" fill="#f8fafc"/>
+<rect x="976" y="288" width="176" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="984" y="296" width="22" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="995" y="305" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+<text x="1064" y="318" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Primary DB</text>
+<text x="1064" y="332" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">PostgreSQL · SQLite</text>
+<rect x="976" y="352" width="176" height="48" rx="6" fill="#f8fafc"/>
+<rect x="976" y="352" width="176" height="48" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="984" y="360" width="47" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="1007.5" y="369" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">STORAGE</text>
+<text x="1064" y="382" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Attachments</text>
+<text x="1064" y="396" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">block · S3 · Azure Blob</text>
+<rect x="976" y="416" width="176" height="48" rx="6" fill="#f8fafc"/>
+<rect x="976" y="416" width="176" height="48" rx="6" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="984" y="424" width="37" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="1002.5" y="433" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CACHE</text>
+<text x="1064" y="446" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Memcached</text>
+<text x="1064" y="460" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">shared cache</text>
+<rect x="976" y="480" width="176" height="48" rx="6" fill="#f8fafc"/>
+<rect x="976" y="480" width="176" height="48" rx="6" fill="rgba(15,23,43,0.03)" stroke="rgba(15,23,43,0.30)" stroke-width="1"/>
+<rect x="984" y="488" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="997.5" y="497" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="1064" y="510" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Mailer</text>
+<text x="1064" y="524" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">SMTP server</text>
+<rect x="684" y="56" width="144" height="56" rx="6" fill="#f8fafc"/>
+<rect x="684" y="56" width="144" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="692" y="64" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="705.5" y="73" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EMB</text>
+<text x="756" y="90" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Embeddings</text>
+<text x="756" y="104" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">ONNX · Ollama</text>
+<rect x="852" y="56" width="144" height="56" rx="6" fill="#f8fafc"/>
+<rect x="852" y="56" width="144" height="56" rx="6" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/>
+<rect x="860" y="64" width="27" height="12" rx="2" fill="transparent" stroke="rgba(69,85,108,0.50)" stroke-width="0.8"/>
+<text x="873.5" y="73" fill="#45556c" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">VEC</text>
+<text x="924" y="90" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Qdrant</text>
+<text x="924" y="104" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">vector index</text>
+<rect x="1020" y="56" width="144" height="56" rx="6" fill="#f8fafc"/>
+<rect x="1020" y="56" width="144" height="56" rx="6" fill="rgba(15,23,43,0.03)" stroke="rgba(15,23,43,0.30)" stroke-width="1"/>
+<rect x="1028" y="64" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="1041.5" y="73" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">LLM</text>
+<text x="1092" y="90" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">LLM server</text>
+<text x="1092" y="104" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">Ollama · OpenAI API</text>
+<rect x="48" y="688" width="128" height="56" rx="6" fill="#f8fafc"/>
+<rect x="48" y="688" width="128" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="56" y="696" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="69.5" y="705" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+<text x="112" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">CLI</text>
+<text x="112" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">clica</text>
+<rect x="200" y="688" width="128" height="56" rx="6" fill="#f8fafc"/>
+<rect x="200" y="688" width="128" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="208" y="696" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="221.5" y="705" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">N8N</text>
+<text x="264" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">n8n node</text>
+<text x="264" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">workflows</text>
+<rect x="352" y="688" width="128" height="56" rx="6" fill="#f8fafc"/>
+<rect x="352" y="688" width="128" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="360" y="696" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="373.5" y="705" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">PBI</text>
+<text x="416" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Power BI</text>
+<text x="416" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">custom connector</text>
+<rect x="504" y="688" width="128" height="56" rx="6" fill="#f8fafc"/>
+<rect x="504" y="688" width="128" height="56" rx="6" fill="#ffffff" stroke="#0f172b" stroke-width="1"/>
+<rect x="512" y="696" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.40)" stroke-width="0.8"/>
+<text x="525.5" y="705" fill="#0f172b" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">BUS</text>
+<text x="568" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Dispatcher</text>
+<text x="568" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">notifications</text>
+<rect x="696" y="688" width="128" height="56" rx="6" fill="#f8fafc"/>
+<rect x="696" y="688" width="128" height="56" rx="6" fill="rgba(15,23,43,0.03)" stroke="rgba(15,23,43,0.30)" stroke-width="1"/>
+<rect x="704" y="696" width="27" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="717.5" y="705" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+<text x="760" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Kafka</text>
+<text x="760" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">message bus</text>
+<rect x="976" y="688" width="176" height="56" rx="6" fill="#f8fafc"/>
+<rect x="976" y="688" width="176" height="56" rx="6" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="984" y="696" width="47" height="12" rx="2" fill="transparent" stroke="rgba(15,23,43,0.22)" stroke-width="0.8"/>
+<text x="1007.5" y="705" fill="#62748e" font-size="7" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.08em">OFFLINE</text>
+<text x="1064" y="722" fill="#0f172b" font-size="12" font-weight="600" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Offline toolbox</text>
+<text x="1064" y="736" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle">library · mapping</text>
+<rect x="24" y="808" width="16" height="12" rx="2" fill="rgba(79,70,229,0.08)" stroke="#4f46e5" stroke-width="1"/><text x="48" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Highlighted</text>
+<rect x="142" y="808" width="16" height="12" rx="2" fill="#ffffff" stroke="#0f172b" stroke-width="1"/><text x="166" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Service</text>
+<rect x="236" y="808" width="16" height="12" rx="2" fill="rgba(15,23,43,0.05)" stroke="#45556c" stroke-width="1"/><text x="260" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Data store</text>
+<rect x="348" y="808" width="16" height="12" rx="2" fill="rgba(15,23,43,0.03)" stroke="rgba(15,23,43,0.30)" stroke-width="1"/><text x="372" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">External</text>
+<rect x="448" y="808" width="16" height="12" rx="2" fill="rgba(69,85,108,0.10)" stroke="#62748e" stroke-width="1"/><text x="472" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Client</text>
+<rect x="536" y="808" width="16" height="12" rx="2" fill="rgba(15,23,43,0.02)" stroke="rgba(15,23,43,0.20)" stroke-width="1" stroke-dasharray="4,3"/><text x="560" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Optional</text>
+<line x1="636" y1="814" x2="660" y2="814" stroke="#2158d4" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="668" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">HTTP / API</text>
+<line x1="756" y1="814" x2="780" y2="814" stroke="#45556c" stroke-width="1.2" marker-end="url(#arrow)"/><text x="788" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Internal</text>
+<line x1="864" y1="814" x2="888" y2="814" stroke="#45556c" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="896" y="817" fill="#45556c" font-size="9" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace">Optional link</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

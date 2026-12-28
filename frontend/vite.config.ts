@@ -11,7 +11,7 @@ export default defineConfig({
 			project: './project.inlang',
 			outdir: './src/paraglide',
 			outputStructure: 'locale-modules',
-			cookieName: 'LOCALE',
+			cookieName: 'CISO_LOCALE',
 			strategy: ['custom-userPreference', 'cookie', 'custom-fallback', 'baseLocale']
 		}),
 		tailwindcss(),
@@ -31,6 +31,10 @@ export default defineConfig({
 				rolldownOptions: { output: { minify: { compress: true, mangle: false } } }
 			}
 		}
+	},
+	build: {
+		// unzipper (via exceljs) lazily requires this optional dep only for S3 sources, which we never use.
+		rolldownOptions: { external: ['@aws-sdk/client-s3'] }
 	},
 	optimizeDeps: {
 		// @svelte-put/qr exports ./svg/QR.svelte under the "svelte" condition only.

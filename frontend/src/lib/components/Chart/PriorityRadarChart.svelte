@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
 
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
@@ -111,17 +112,17 @@
 							formatter: function (params) {
 								if (params.value[0] >= 100) {
 									return (
-										params.value[3] +
+										escapeHtml(params.value[3]) +
 										'<br/>Links: <br/><i>ETA not set or beyond 100 days</i><br/>' +
-										params.value[4]
+										escapeHtml(params.value[4])
 									);
 								}
 								return (
-									params.value[3] +
+									escapeHtml(params.value[3]) +
 									'<br/>Links: <br/>ETA in: ' +
 									params.value[0] +
 									' days<br/>' +
-									params.value[4]
+									escapeHtml(params.value[4])
 								);
 							}
 						},

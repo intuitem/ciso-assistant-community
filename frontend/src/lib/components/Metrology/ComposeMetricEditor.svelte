@@ -48,7 +48,7 @@
 	import SegmentedControl from '#lib/components/Forms/SegmentedControl.svelte';
 	import { directionOf, higherIsBetterFor, type Direction } from '#lib/utils/metrics.js';
 	import { onMount, tick, untrack } from 'svelte';
-	import { flip } from 'svelte/animate';
+	import { flip } from '#lib/components/utils/transitions.js';
 	import { m } from '#paraglide/messages.js';
 	import CelInput from '#lib/components/Cel/CelInput.svelte';
 	import FormulaSparkline from './FormulaSparkline.svelte';

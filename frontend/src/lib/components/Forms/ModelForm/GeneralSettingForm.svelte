@@ -789,6 +789,7 @@
 						{ label: 'Taiwan Dollar (NT$)', value: 'NT$' },
 						{ label: 'Thai Baht (฿)', value: '฿' },
 						{ label: 'Malaysian Ringgit (MYR)', value: 'MYR' },
+						{ label: 'Ukrainian Hryvnia (₴)', value: '₴' },
 						{ label: 'CFP Franc (XPF)', value: 'XPF' }
 					]}
 					label={m.currency()}
@@ -901,6 +902,12 @@
 					field="enforce_mfa"
 					label={m.enforceMfa()}
 					helpText={m.enforceMfaHelpText()}
+				/>
+				<Checkbox
+					{form}
+					field="default_can_use_pat"
+					label={m.defaultCanUsePat()}
+					helpText={m.defaultCanUsePatHelpText()}
 				/>
 			</div>
 		</Accordion.ItemContent>

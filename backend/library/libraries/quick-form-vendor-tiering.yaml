@@ -5,7 +5,7 @@ name: Vendor tiering
 description: |
   A short starter form to tier a vendor by its inherent risk: three questions on business and operations impact, three on data, privacy and security. Start it from a vendor with "Assess tier"; an accepted response writes the tier onto the vendor.
 copyright: © intuitem
-version: 3
+version: 4
 publication_date: 2026-10-04
 provider: intuitem
 packager: intuitem
@@ -67,6 +67,8 @@ objects:
           label: Impatto aziendale
         de:
           label: Geschäftliche Auswirkungen
+        hu:
+          label: Üzleti hatás
     - ref_id: data
       label: Data exposure
       kind: number
@@ -78,6 +80,8 @@ objects:
           label: Esposizione dei dati
         de:
           label: Datenexposition
+        hu:
+          label: Adatkitettség
     - ref_id: inherent
       label: Inherent risk
       kind: number
@@ -89,6 +93,8 @@ objects:
           label: Rischio intrinseco
         de:
           label: Inhärentes Risiko
+        hu:
+          label: Inherens kockázat
     - ref_id: regulated_function
       label: Regulated critical function
       color: '#dc2626'
@@ -100,6 +106,8 @@ objects:
           label: Funzione critica soggetta a normativa
         de:
           label: Regulierte kritische Funktion
+        hu:
+          label: Szabályozott kritikus funkció
     - ref_id: single_point_of_failure
       label: Single point of failure
       color: '#dc2626'
@@ -112,6 +120,8 @@ objects:
           label: Punto singolo di guasto
         de:
           label: Single Point of Failure
+        hu:
+          label: Egyetlen hibapont
     - ref_id: special_data
       label: Special-category data
       color: '#ea580c'
@@ -123,6 +133,8 @@ objects:
           label: Dati personali appartenenti a categorie particolari
         de:
           label: Besondere Datenkategorien
+        hu:
+          label: Különleges kategóriájú adatok
     - ref_id: privileged_access
       label: Privileged access
       color: '#ea580c'
@@ -134,6 +146,8 @@ objects:
           label: Accesso privilegiato
         de:
           label: Privilegierter Zugriff
+        hu:
+          label: Kiemelt jogosultságú hozzáférés
     - ref_id: regulated_unsure
       label: Regulated function to confirm
       color: '#ca8a04'
@@ -145,6 +159,8 @@ objects:
           label: Funzione soggetta a normativa da confermare
         de:
           label: Regulierte Funktion zu bestätigen
+        hu:
+          label: Megerősítendő szabályozott funkció
     pages:
     - urn: urn:intuitem:risk:qf_page:vendor-tiering:context
       ref_id: context
@@ -162,6 +178,8 @@ objects:
               text: Fornitore
             de:
               text: Anbieter
+            hu:
+              text: Beszállító
         urn:intuitem:risk:qf_page:vendor-tiering:context:question:service:
           type: text
           text: What service does the vendor provide?
@@ -172,6 +190,8 @@ objects:
               text: Quale servizio fornisce questo fornitore?
             de:
               text: Welche Leistung erbringt der Anbieter?
+            hu:
+              text: Milyen szolgáltatást nyújt a beszállító?
         urn:intuitem:risk:qf_page:vendor-tiering:context:question:service_type:
           type: unique_choice
           text: Type of service
@@ -185,6 +205,8 @@ objects:
                 value: Servizio SaaS o cloud
               de:
                 value: SaaS oder Cloud-Dienst
+              hu:
+                value: SaaS vagy felhőszolgáltatás
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:service_type:choice:managed
             value: Managed service or outsourcing
             translations:
@@ -194,6 +216,8 @@ objects:
                 value: Servizio gestito o outsourcing
               de:
                 value: Managed Service oder Outsourcing
+              hu:
+                value: Menedzselt szolgáltatás vagy kiszervezés
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:service_type:choice:on_premise
             value: Software or hardware installed on site
             translations:
@@ -203,6 +227,8 @@ objects:
                 value: Software o hardware installato in sede
               de:
                 value: Vor Ort installierte Software oder Hardware
+              hu:
+                value: Helyben telepített szoftver vagy hardver
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:service_type:choice:professional
             value: Professional services
             translations:
@@ -212,6 +238,8 @@ objects:
                 value: Servizi professionali
               de:
                 value: Fachliche Dienstleistungen
+              hu:
+                value: Szakmai szolgáltatások
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:service_type:choice:goods
             value: Goods or facilities
             translations:
@@ -221,6 +249,8 @@ objects:
                 value: Fornitura di beni o strutture
               de:
                 value: Sachgüter oder Räumlichkeiten
+              hu:
+                value: Áruk vagy létesítmények
           translations:
             fr:
               text: Type de service
@@ -228,6 +258,8 @@ objects:
               text: Tipologia di servizio
             de:
               text: Art der Leistung
+            hu:
+              text: A szolgáltatás típusa
         urn:intuitem:risk:qf_page:vendor-tiering:context:question:regulated:
           type: unique_choice
           text: Does the service support a regulated critical function, such as a DORA critical or important
@@ -242,6 +274,8 @@ objects:
                 value: Sì
               de:
                 value: Ja
+              hu:
+                value: Igen
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:regulated:choice:no
             value: 'No'
             translations:
@@ -251,6 +285,8 @@ objects:
                 value: 'No'
               de:
                 value: Nein
+              hu:
+                value: Nem
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:context:question:regulated:choice:unsure
             value: Unsure
             translations:
@@ -260,6 +296,8 @@ objects:
                 value: Non so
               de:
                 value: Unklar
+              hu:
+                value: Nem tudom
           translations:
             fr:
               text: Le service soutient-il une fonction critique réglementée, comme une fonction critique
@@ -270,6 +308,9 @@ objects:
             de:
               text: Unterstützt die Leistung eine regulierte kritische Funktion, etwa eine kritische oder
                 wichtige Funktion nach DORA oder einen wesentlichen Dienst nach NIS2?
+            hu:
+              text: Támogat-e a szolgáltatás szabályozott kritikus funkciót, például a DORA szerinti kritikus
+                vagy fontos funkciót vagy a NIS2 szerinti alapvető szolgáltatást?
       translations:
         fr:
           name: Contexte
@@ -277,6 +318,8 @@ objects:
           name: Contesto
         de:
           name: Kontext
+        hu:
+          name: Környezet
     - urn: urn:intuitem:risk:qf_page:vendor-tiering:business
       ref_id: business
       name: Business and operations impact
@@ -296,6 +339,8 @@ objects:
                 value: Trascurabile
               de:
                 value: Vernachlässigbar
+              hu:
+                value: Elhanyagolható
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b1:choice:workaround
             value: An inconvenience, a workaround exists
             add_score: 2
@@ -306,6 +351,8 @@ objects:
                 value: Un disagio, esiste una soluzione alternativa
               de:
                 value: Unannehmlichkeiten, eine Ausweichlösung ist vorhanden
+              hu:
+                value: Kellemetlenség, van kerülőmegoldás
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b1:choice:disruption
             value: Significant disruption to a business process
             add_score: 3
@@ -316,6 +363,8 @@ objects:
                 value: Interruzione significativa di un processo aziendale
               de:
                 value: Erhebliche Störung eines Geschäftsprozesses
+              hu:
+                value: Egy üzleti folyamat jelentős fennakadása
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b1:choice:stops
             value: A critical or customer-facing process stops
             add_score: 4
@@ -326,6 +375,8 @@ objects:
                 value: Si interrompe un processo critico o rivolto ai clienti
               de:
                 value: Ein kritischer Prozess oder ein Prozess mit direktem Kundenkontakt kommt zum Stillstand
+              hu:
+                value: Egy kritikus vagy ügyfelekkel érintkező folyamat leáll
           translations:
             fr:
               text: Si le service s'arrêtait, quel en serait l'impact ?
@@ -333,6 +384,8 @@ objects:
               text: Se il servizio si interrompesse, quale sarebbe l’impatto?
             de:
               text: Welche Auswirkungen hätte ein Ausfall der Leistung?
+            hu:
+              text: Mi lenne a hatása, ha a szolgáltatás leállna?
         urn:intuitem:risk:qf_page:vendor-tiering:business:question:b2:
           type: unique_choice
           text: How long could you operate without it?
@@ -347,6 +400,8 @@ objects:
                 value: Oltre un mese
               de:
                 value: Mehr als einen Monat
+              hu:
+                value: Több mint egy hónap
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b2:choice:weeks
             value: One week to one month
             add_score: 2
@@ -357,6 +412,8 @@ objects:
                 value: Da una settimana a un mese
               de:
                 value: Eine Woche bis einen Monat
+              hu:
+                value: Egy héttől egy hónapig
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b2:choice:days
             value: One day to one week
             add_score: 3
@@ -367,6 +424,8 @@ objects:
                 value: Da un giorno a una settimana
               de:
                 value: Einen Tag bis eine Woche
+              hu:
+                value: Egy naptól egy hétig
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b2:choice:hours
             value: Less than a day
             add_score: 4
@@ -377,6 +436,8 @@ objects:
                 value: Meno di un giorno
               de:
                 value: Weniger als einen Tag
+              hu:
+                value: Kevesebb mint egy nap
           translations:
             fr:
               text: Combien de temps pourriez-vous fonctionner sans lui ?
@@ -384,6 +445,8 @@ objects:
               text: Per quanto tempo potresti operare senza questo servizio?
             de:
               text: Wie lange könnten Sie ohne diese Leistung weiterarbeiten?
+            hu:
+              text: Mennyi ideig tudna a szervezete működni nélküle?
         urn:intuitem:risk:qf_page:vendor-tiering:business:question:b3:
           type: unique_choice
           text: How hard would it be to replace the vendor?
@@ -398,6 +461,8 @@ objects:
                 value: Molte alternative disponibili, la sostituzione richiede pochi giorni
               de:
                 value: Viele Alternativen, ein Wechsel dauert Tage
+              hu:
+                value: Sok alternatíva, a váltás napokig tart
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b3:choice:weeks
             value: A switch takes weeks
             add_score: 2
@@ -408,6 +473,8 @@ objects:
                 value: La sostituzione richiede alcune settimane
               de:
                 value: Ein Wechsel dauert Wochen
+              hu:
+                value: A váltás hetekig tart
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b3:choice:months
             value: A switch takes months
             add_score: 3
@@ -418,6 +485,8 @@ objects:
                 value: La sostituzione richiede alcuni mesi
               de:
                 value: Ein Wechsel dauert Monate
+              hu:
+                value: A váltás hónapokig tart
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:business:question:b3:choice:sole
             value: Sole source, or more than six months to switch
             add_score: 4
@@ -428,6 +497,8 @@ objects:
                 value: Fornitore unico, oppure oltre sei mesi per sostituirlo
               de:
                 value: Keine alternative Bezugsquelle oder mehr als sechs Monate für einen Wechsel
+              hu:
+                value: Nincs alternatíva, vagy a váltás több mint hat hónapig tart
           translations:
             fr:
               text: Quelle serait la difficulté de remplacer ce fournisseur ?
@@ -435,6 +506,8 @@ objects:
               text: Quanto sarebbe difficile sostituire il fornitore?
             de:
               text: Wie schwierig wäre es, den Anbieter zu ersetzen?
+            hu:
+              text: Mennyire lenne nehéz lecserélni a beszállítót?
       translations:
         fr:
           name: Impact métier et opérationnel
@@ -442,6 +515,8 @@ objects:
           name: Impatto aziendale e operativo
         de:
           name: Geschäftliche und betriebliche Auswirkungen
+        hu:
+          name: Üzleti és működési hatás
     - urn: urn:intuitem:risk:qf_page:vendor-tiering:data
       ref_id: data
       name: Data, privacy and security
@@ -461,6 +536,8 @@ objects:
                 value: Nessun dato oppure solo dati pubblici
               de:
                 value: Keine oder nur öffentliche Daten
+              hu:
+                value: Nincs, vagy csak nyilvános adatok
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d1:choice:internal
             value: Internal data
             add_score: 2
@@ -471,6 +548,8 @@ objects:
                 value: Dati interni
               de:
                 value: Interne Daten
+              hu:
+                value: Belső adatok
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d1:choice:confidential
             value: Confidential or personal data
             add_score: 3
@@ -481,6 +560,8 @@ objects:
                 value: Dati riservati o personali
               de:
                 value: Vertrauliche oder personenbezogene Daten
+              hu:
+                value: Bizalmas vagy személyes adatok
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d1:choice:special
             value: Special-category personal data, payment or health data, credentials or secrets
             add_score: 4
@@ -494,6 +575,9 @@ objects:
               de:
                 value: Besondere Kategorien personenbezogener Daten, Zahlungs- oder Gesundheitsdaten, Zugangsdaten
                   oder Geheimnisse
+              hu:
+                value: Különleges kategóriájú személyes adatok, fizetési vagy egészségügyi adatok, hitelesítő
+                  adatok vagy titkok
           translations:
             fr:
               text: Quelles sont les données les plus sensibles auxquelles le fournisseur accède, qu'il
@@ -503,6 +587,9 @@ objects:
             de:
               text: Welche Daten sind am sensibelsten unter denen, auf die der Anbieter zugreift oder
                 die er speichert oder verarbeitet?
+            hu:
+              text: Melyek a legérzékenyebb adatok, amelyekhez a beszállító hozzáfér, vagy amelyeket tárol
+                vagy kezel?
         urn:intuitem:risk:qf_page:vendor-tiering:data:question:d2:
           type: unique_choice
           text: How many people's personal data does the vendor handle?
@@ -517,6 +604,8 @@ objects:
                 value: Nessuna
               de:
                 value: Keine
+              hu:
+                value: Nincs
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d2:choice:small
             value: Fewer than 1,000
             add_score: 2
@@ -527,6 +616,8 @@ objects:
                 value: Meno di 1.000
               de:
                 value: Weniger als 1.000
+              hu:
+                value: Kevesebb mint 1000
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d2:choice:medium
             value: 1,000 to 100,000
             add_score: 3
@@ -537,6 +628,8 @@ objects:
                 value: Da 1.000 a 100.000
               de:
                 value: 1.000 bis 100.000
+              hu:
+                value: 1000 és 100 000 között
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d2:choice:large
             value: More than 100,000
             add_score: 4
@@ -547,6 +640,8 @@ objects:
                 value: Oltre 100.000
               de:
                 value: Mehr als 100.000
+              hu:
+                value: Több mint 100 000
           translations:
             fr:
               text: Combien de personnes sont concernées par les données personnelles que traite le fournisseur
@@ -555,6 +650,8 @@ objects:
               text: Di quante persone il fornitore tratta i dati personali?
             de:
               text: Von wie vielen Personen verarbeitet der Anbieter personenbezogene Daten?
+            hu:
+              text: Hány ember személyes adatait kezeli a beszállító?
         urn:intuitem:risk:qf_page:vendor-tiering:data:question:d3:
           type: unique_choice
           text: What access does the vendor have to your systems or network?
@@ -569,6 +666,8 @@ objects:
                 value: Nessuno
               de:
                 value: Keine
+              hu:
+                value: Nincs
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d3:choice:portal
             value: User accounts on the vendor's own platform
             add_score: 2
@@ -579,6 +678,8 @@ objects:
                 value: Account utente sulla piattaforma del fornitore
               de:
                 value: Benutzerkonten auf der eigenen Plattform des Anbieters
+              hu:
+                value: Felhasználói fiókok a beszállító saját platformján
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d3:choice:integration
             value: An integration (API) or remote access
             add_score: 3
@@ -589,6 +690,8 @@ objects:
                 value: Un’integrazione (API) o un accesso remoto
               de:
                 value: Eine Integration (API) oder Fernzugriff
+              hu:
+                value: Integráció (API) vagy távoli hozzáférés
           - urn: urn:intuitem:risk:qf_page:vendor-tiering:data:question:d3:choice:privileged
             value: Privileged or administrator access, or a presence on your network
             add_score: 4
@@ -599,6 +702,8 @@ objects:
                 value: Accesso privilegiato o amministrativo oppure presenza sulla tua rete
               de:
                 value: Privilegierter Zugriff, Administratorzugriff oder Präsenz in Ihrem Netzwerk
+              hu:
+                value: Kiemelt jogosultságú vagy rendszergazdai hozzáférés, vagy jelenlét az Ön hálózatán
           translations:
             fr:
               text: De quel accès le fournisseur dispose-t-il à vos systèmes ou à votre réseau ?
@@ -606,6 +711,8 @@ objects:
               text: Che livello di accesso alla tua infrastruttura ha il fornitore?
             de:
               text: Welchen Zugriff hat der Anbieter auf Ihre Systeme oder Ihr Netzwerk?
+            hu:
+              text: Milyen hozzáférése van a beszállítónak az Ön rendszereihez vagy hálózatához?
       translations:
         fr:
           name: Données, vie privée et sécurité
@@ -613,6 +720,8 @@ objects:
           name: Dati, privacy e sicurezza
         de:
           name: Daten, Datenschutz und Sicherheit
+        hu:
+          name: Adatok, adatvédelem és biztonság
     translations:
       fr:
         name: Criticité des fournisseurs
@@ -666,6 +775,23 @@ objects:
           4-4-2 oder 3-3-4 erreicht, 2,6 mit 3-3-2. Die Stufen werden über ihre Schlüssel referenziert,
           sodass umbenannte oder neu geordnete Skalen weiterhin funktionieren. Bei einer Skala ohne
           diese Schlüssel werden die Antworten zur Prüfung weitergeleitet.'
+      hu:
+        name: Beszállítói szintezés
+        description: |-
+          Ez az űrlap a beszállítót inherens kockázata alapján sorolja kritikussági szintbe, még a biztonsági helyzetének bármilyen felülvizsgálata előtt.
+
+          Minden pontozott válasz értéke 1 (alacsony) és 4 (kritikus) között van. Az üzleti hatás és az adatkitettség a hozzájuk tartozó három-három válasz átlaga, az inherens kockázat pedig a kettő közül a magasabb: egy kritikus folyamatot működtető beszállító akkor is számít, ha nem tárol adatot, és fordítva.
+
+          Egyes válaszok vagy válaszkombinációk közvetlenül megemelik a szintet: szabályozott kritikus funkció; olyan beszállító, amelynek kiesése egy kritikus vagy ügyfelekkel érintkező folyamatot leállít, és amely vagy az egyedüli beszállító, vagy a cseréje több mint hat hónapig tart; különleges kategóriájú személyes adatok, fizetési vagy egészségügyi adatok, hitelesítő adatok vagy titkok; illetve kiemelt jogosultságú hozzáférés az Ön rendszereihez.
+        annotation: 'Az elfogadott válasz az alapértelmezett skálán állítja be a beszállító kritikussági
+          szintjét az inherens kockázat alapján: legalább 3,3 esetén Kritikus, legalább 2,6 esetén Jelentős,
+          legalább 2,0 esetén Standard, alatta Alacsony hatású. Szabályozott kritikus funkció vagy egyetlen
+          hibapont esetén a szint legalább Kritikus; különleges kategóriájú személyes adatok, fizetési
+          vagy egészségügyi adatok, hitelesítő adatok vagy titkok, illetve kiemelt jogosultságú hozzáférés
+          esetén legalább Jelentős. A szint ezek közül a legmagasabb. Minden dimenzió három válasz átlaga,
+          ezért egyharmados lépésekben változik: a 3,3 értéket a 4-4-2 vagy a 3-3-4, a 2,6 értéket a 3-3-2
+          adja. A szinteket a kulcsuk azonosítja, így egy átnevezett vagy átrendezett skála is működik;
+          az ezeket a kulcsokat nem tartalmazó skála a válaszokat felülvizsgálatra küldi.'
 translations:
   fr:
     name: Criticité des fournisseurs
@@ -684,3 +810,7 @@ translations:
       Ein kurzes Einstiegsformular zur Einstufung eines Anbieters nach seinem inhärenten Risiko: drei Fragen zu geschäftlichen und betrieblichen Auswirkungen sowie drei zu Daten, Datenschutz und Sicherheit. Starten Sie es bei einem Anbieter über „Stufe bewerten“; eine angenommene Antwort überträgt die Stufe auf den Anbieter.
 
       Hinweis zur Übersetzung: KI-gestützte Übersetzung der englischen Fassung, ohne unabhängige menschliche Prüfung. Im Zweifel gilt die englische Fassung.
+  hu:
+    name: Beszállítói szintezés
+    description: |
+      Rövid kiinduló űrlap, amely egy beszállítót inherens kockázata alapján kritikussági szintbe sorol: három kérdés az üzleti és működési hatásról, három az adatokról, az adatvédelemről és a biztonságról. Egy beszállító oldaláról indítsa a „Szint értékelése” gombbal; az elfogadott válasz a beszállítóhoz rendeli a kritikussági szintet.

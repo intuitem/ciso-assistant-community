@@ -6,7 +6,7 @@ description: 'A team posts a report reference to this workflow''s URL and the fi
   location you trust and filed as evidence. The download is checked against the same rules as an upload:
   public host only, no redirects, size cap and extension allowlist.'
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-08-28
 provider: intuitem
 packager: intuitem
@@ -17,6 +17,10 @@ translations:
       Ein Team übermittelt eine Berichtsreferenz an die URL dieses Workflows. Die Datei wird vom festgelegten vertrauenswürdigen Speicherort abgerufen und als Nachweis abgelegt. Für den Download gelten dieselben Prüfungen wie beim Upload: nur öffentliche Hosts, keine Weiterleitungen, Größenbegrenzung und eine Positivliste zulässiger Dateiendungen.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Külső jelentés – letöltés és iktatás bizonyítékként
+    description: |-
+      Egy csapat POST-tal elküld egy jelentéshivatkozást a munkafolyamat URL-jére, a munkafolyamat pedig letölti a fájlt az Ön által megbízhatónak tekintett helyről, és bizonyítékként iktatja. A letöltésre ugyanazok a szabályok vonatkoznak, mint a feltöltésre: csak nyilvános kiszolgálóról, átirányítás nélkül, méretkorláttal és a kiterjesztések engedélyezőlistája szerint.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-operations-external-report-intake:workflow:external-report-intake
