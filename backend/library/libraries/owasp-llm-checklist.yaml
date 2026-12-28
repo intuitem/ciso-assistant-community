@@ -3,11 +3,11 @@ locale: en
 ref_id: owasp-llm-checklist
 name: LLM AI Cybersecurity & Governance Checklist
 description: This checklist is intended to help technology and business leaders quickly
-  understand the risks and bene ts of using LLM, allowing them to focus on developing
+  understand the risks and benefits of using LLM, allowing them to focus on developing
   a comprehensive list of critical areas and tasks needed to defend and protect the
   organization as they develop a Large Language Model strategy.
 copyright: OWASP - Creative Commons Attribution-ShareAlike 4.0
-version: 1
+version: 2
 provider: OWASP
 packager: intuitem
 objects:
@@ -16,7 +16,7 @@ objects:
     ref_id: owasp-llm-checklist
     name: LLM AI Cybersecurity & Governance Checklist
     description: This checklist is intended to help technology and business leaders
-      quickly understand the risks and bene ts of using LLM, allowing them to focus
+      quickly understand the risks and benefits of using LLM, allowing them to focus
       on developing a comprehensive list of critical areas and tasks needed to defend
       and protect the organization as they develop a Large Language Model strategy.
     requirement_nodes:
@@ -366,8 +366,8 @@ objects:
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:owasp-llm-checklist:7
       ref_id: '7.7'
-      description: Review any contracts with indemni fication provisions. Indemni
-        fication clauses try to put the responsibility for an event that leads to
+      description: Review any contracts with indemnification provisions.
+        Indemnification clauses try to put the responsibility for an event that leads to
         liability on the person who was more at fault for it or who had the best chance
         of stopping it. Establish guardrails to determine whether the provider of
         the AI or its user caused the event, giving rise to liability.
@@ -429,13 +429,13 @@ objects:
       ref_id: '8'
       name: Regulatory
       description: "The EU AI Act is anticipated to be the first comprehensive AI\
-        \ law but will apply in  2025 at the earliest. The EU\u2019s General Data\
-        \ Protection Regulation (GDPR) does not speci cally address AI but includes\
+        \ law but will apply in 2025 at the earliest. The EU\u2019s General Data\
+        \ Protection Regulation (GDPR) does not specifically address AI but includes\
         \ rules for data collection, data security, fairness and transparency, accuracy\
         \ and reliability, and accountability, which can impact GenAI use. In the\
         \ United States, AI regulation is included within broader consumer privacy\
         \ laws. Ten US states have passed laws or have laws that will go into effect\
-        \ by the end of  2023. Canada has so far only published a Voluntary Code of\
+        \ by the end of 2023. Canada has so far only published a Voluntary Code of\
         \ Conduct on the Responsible Development and Management of Advanced Generative\
         \ AI Systems, however, the Artificial Intelligence and Data Act (AIDA) will\
         \ have stronger requirements. Federal organizations such as the US Equal Employment\
@@ -623,7 +623,7 @@ objects:
       assessable: false
       depth: 1
       ref_id: '10'
-      name: Testing, Evaluation, Veri fication, and Validation (TEVV)
+      name: Testing, Evaluation, Verification, and Validation (TEVV)
       description: NIST AI Framework recommends a continuous TEVV process throughout
         the AI lifecycle which includes the AI system operators, domain experts, AI
         designers, users, product developers, evaluators, and auditors. TEVV includes
@@ -695,7 +695,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:owasp-llm-checklist:11
       ref_id: '11.4'
       description: 'Performance metrics : Information about the model''s performance
-        on various metrics, such as accuracy, precision, recall, and F /one.pnum score.
+        on various metrics, such as accuracy, precision, recall, and F1 score.
         It may also include information about how the model performs on different
         subsets of the data.'
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:11.5
@@ -762,7 +762,7 @@ objects:
         and AI governing bodies including the Biden administration. Red-teaming alone
         is not a comprehensive solution to validate all real-world harms associated
         with AI systems and should be included with other forms of testing, evaluation,
-        veri fication, and validation such as algorithmic impact assessments and external
+        verification, and validation such as algorithmic impact assessments and external
         audits.
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:13.1
       assessable: true
