@@ -249,6 +249,21 @@
 		</Dropdown>
 	{/key}
 {/if}
+<Checkbox
+	{form}
+	field="is_internet_facing"
+	label={m.isInternetFacing()}
+	cacheLock={cacheLocks['is_internet_facing']}
+	bind:cachedValue={formDataCache['is_internet_facing']}
+/>
+<Checkbox
+	{form}
+	field="is_crown_jewel"
+	label={m.isCrownJewel()}
+	helpText={m.isCrownJewelHelpText()}
+	cacheLock={cacheLocks['is_crown_jewel']}
+	bind:cachedValue={formDataCache['is_crown_jewel']}
+/>
 {#if data.type === 'PR' && doraEnabled}
 	<Dropdown
 		open={false}

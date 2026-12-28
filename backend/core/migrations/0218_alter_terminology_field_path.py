@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0215_requirementassignment_last_sent_at"),
+        ("core", "0217_security_in_projects"),
     ]
 
     operations = [
@@ -30,6 +30,7 @@ class Migration(migrations.Migration):
                     ("personal_data.category", "personalDataCategory"),
                     ("entity_score.provider", "entityScoreProvider"),
                     ("asset.lifecycle_stage", "assetLifecycleStage"),
+                    ("asset.security_tier", "assetSecurityTier"),
                     ("document.type", "documentType"),
                 ],
                 max_length=100,

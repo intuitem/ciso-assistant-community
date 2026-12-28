@@ -97,6 +97,7 @@ export const load = (async ({ fetch, params }) => {
 		measureModel,
 		evidenceModel,
 		viewerRole: tableMode.viewer_role ?? 'auditor',
+		submittedIds: tableMode.submitted_ids ?? [],
 		title: m.tableMode()
 	};
 }) satisfies PageServerLoad;

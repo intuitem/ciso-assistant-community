@@ -13,6 +13,7 @@ export const TERMINOLOGY_FIELDS = {
 	'personal_data.category': 'personalDataCategory',
 	'entity_score.provider': 'entityScoreProvider',
 	'asset.lifecycle_stage': 'assetLifecycleStage',
+	'asset.security_tier': 'assetSecurityTier',
 	'document.type': 'documentType'
 } as const;
 
