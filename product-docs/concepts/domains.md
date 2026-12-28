@@ -42,6 +42,8 @@ Turn the flag off when you want sub-domains that are just structure — for exam
 
 The flag is **not a one-way choice**. You can flip it on a domain at any time — turning it on later provisions the per-role user groups, turning it off later removes them. So a domain you initially created as a pure folder can later become a real IAM scope (or vice versa) without recreating it or moving its content.
 
+Turning it off is refused while one of the domain's groups is in use: it has a member, is assigned to a team, is given by an IdP group, is the audience of a portal or a quick form, or is listed as an SSO default group. To switch it off at once on every domain whose groups are all unused, use **Clean unused groups** on the user groups page (see [User groups](../configuration/organization/user-groups.md#cleaning-unused-groups)).
+
 ## Restructuring the tree
 
 The hierarchy is **not frozen at creation**. Editing a domain lets you change its **Parent domain** (PRO), which moves the whole sub-tree — the domain itself and every domain beneath it — under the new parent. Use this to:

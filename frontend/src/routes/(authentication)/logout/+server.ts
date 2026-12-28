@@ -99,6 +99,7 @@ export const POST = async ({ fetch, cookies, locals }) => {
 	cookies.delete('token', { path: '/' });
 	cookies.delete('allauth_session_token', { path: '/' });
 	cookies.delete('sessionid', { path: '/' });
+	cookies.delete('ciso-theme-pending', { path: '/' });
 
 	logger.info('User logged out', { user_id: (await locals.getUser())?.id });
 

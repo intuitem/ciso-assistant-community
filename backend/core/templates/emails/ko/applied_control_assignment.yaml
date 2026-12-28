@@ -1,0 +1,17 @@
+subject: "CISO Assistant: '${control_name}'에 배정되었습니다"
+body: |
+  안녕하세요,
+
+  다음 통제에 배정되었습니다:
+
+  - 이름: ${control_name}
+  - 설명: ${control_description}
+  - 참조 ID: ${control_ref_id}
+  - 상태: ${control_status}
+  - 우선순위: ${control_priority}
+  - 완료 예정일: ${control_eta}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 이 통제를 확인하고 관리하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

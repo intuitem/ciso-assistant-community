@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Hitri obrazec '${response_name}' je bil ponovno odprt"
+body: |
+  Pozdravljeni,
+
+  Naslednji odgovor na hitri obrazec vam je bil vrnjen v popravek:
+
+  - Odgovor: ${response_name}
+  - Obrazec: ${quick_form_name}
+  - Opomba pregledovalca: ${observation}
+
+  Prijavite se v CISO Assistant in posodobite svoje odgovore: [Odpri obrazec](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Hvala.

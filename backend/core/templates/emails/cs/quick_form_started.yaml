@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Rychlý formulář '${response_name}' čeká na váš vstup"
+body: |
+  Dobrý den,
+
+  Byli jste vybráni jako respondent následujícího rychlého formuláře:
+
+  - Odpověď: ${response_name}
+  - Formulář: ${quick_form_name}
+  - Termín: ${due_date}
+
+  Přihlaste se prosím do CISO Assistant a formulář vyplňte: [Otevřít formulář](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Děkujeme.

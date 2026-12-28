@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tenggat permintaan validasi dalam ${days} hari"
+body: |
+  Halo,
+
+  Ini adalah pengingat bahwa ${validation_count} permintaan validasi berikut mendekati tenggat waktunya dalam ${days} hari:
+
+  ${validation_list}
+
+  Silakan tinjau dan ambil tindakan sebelum tenggat waktu: [Buka CISO Assistant](${ciso_assistant_url})
+
+  Terima kasih.

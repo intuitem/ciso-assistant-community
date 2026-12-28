@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${deadline_count} scadenza/e di notifica regolamentare"
+body: |
+  Salve,
+
+  Le seguenti scadenze di notifica regolamentare richiedono la tua attenzione:
+
+  ${deadline_list}
+
+  Una volta inviata una notifica all'autorità, registrane la data sull'incidente o sulla violazione dei dati: [Apri CISO Assistant](${ciso_assistant_url})
+
+  Grazie.

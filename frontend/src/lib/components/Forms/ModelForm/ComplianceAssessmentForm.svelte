@@ -10,6 +10,7 @@
 	import Dropdown from '#lib/components/Dropdown/Dropdown.svelte';
 	import { page } from '$app/state';
 	import FrameworkResultSnippet from '#lib/components/Snippets/AutocompleteSelect/FrameworkResultSnippet.svelte';
+	import UsedMappingSets from '#lib/components/Mapping/UsedMappingSets.svelte';
 	import VisibilityEditor from '#lib/components/ComplianceAssessment/VisibilityEditor.svelte';
 	import ScoreScalePicker from '#lib/components/ComplianceAssessment/ScoreScalePicker.svelte';
 	import {
@@ -19,7 +20,7 @@
 		type ScaleOption,
 		type ScoreScaleValue
 	} from '#lib/utils/score-scales.js';
-	import { untrack } from 'svelte';
+	import { untrack, type ComponentProps } from 'svelte';
 
 	interface Props {
 		form: SuperForm<any>;
@@ -47,6 +48,11 @@
 	const formData = form.form;
 
 	let suggestions = $state(false);
+
+	// The target framework picked for a mapped audit, with the mapping sets it is reached through.
+	let mappedFramework = $state<
+		{ used_mapping_sets?: ComponentProps<typeof UsedMappingSets>['mappingSets'] }[]
+	>([]);
 
 	let implementationGroupsChoices = $state<{ label: string; value: string }[]>([]);
 
@@ -436,6 +442,7 @@
 		optionsLabelField="str"
 		optionsValueField="id"
 		bind:cachedValue={formDataCache['framework']}
+		bind:cachedOptions={mappedFramework}
 		label={m.targetFramework()}
 		onChange={async (e) => handleFrameworkChange(e)}
 		mount={async (e) => handleFrameworkChange(e)}
@@ -448,6 +455,7 @@
 			<FrameworkResultSnippet {option} />
 		{/snippet}
 	</AutocompleteSelect>
+	<UsedMappingSets mappingSets={mappedFramework[0]?.used_mapping_sets} />
 {:else}
 	<AutocompleteSelect
 		{form}

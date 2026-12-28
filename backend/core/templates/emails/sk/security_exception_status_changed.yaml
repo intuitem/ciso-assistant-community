@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Bezpečnostná výnimka '${exception_name}' má nový stav: ${new_status}"
+body: |
+  Dobrý deň,
+
+  Stav nasledujúcej bezpečnostnej výnimky sa zmenil:
+
+  - Názov: ${exception_name}
+  - Referenčné ID: ${exception_ref_id}
+  - Nový stav: ${new_status}
+  - Aktualizoval(a): ${actor_name}
+  - Doména: ${folder_name}
+
+  Pozorovanie:
+
+  ${exception_observation}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si túto bezpečnostnú výnimku: [Zobraziť túto bezpečnostnú výnimku](${exception_url})
+
+  Ďakujeme.

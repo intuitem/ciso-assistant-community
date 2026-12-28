@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Du har tilldelats '${exception_name}'"
+body: |
+  Hej,
+
+  Du har tilldelats följande säkerhetsundantag:
+
+  - Namn: ${exception_name}
+  - Referens-ID: ${exception_ref_id}
+  - Allvarlighetsgrad: ${exception_severity}
+  - Status: ${exception_status}
+  - Utgångsdatum: ${expiration_date}
+  - Domän: ${folder_name}
+
+  Beskrivning:
+
+  ${exception_description}
+
+  Observation:
+
+  ${exception_observation}
+
+  Logga in på din CISO Assistant-portal för att visa och hantera detta säkerhetsundantag: [Visa detta säkerhetsundantag](${exception_url})
+
+  Tack.

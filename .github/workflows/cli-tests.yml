@@ -46,7 +46,7 @@ jobs:
         run: uv run pytest tests/test_pagination_client.py -q
       - name: Run CLI tests
         working-directory: ${{env.working-directory}}
-        run: uv run pytest tests/test_cli.py -q
+        run: uv run pytest tests/test_cli.py tests/test_cli_backup_verify.py tests/test_cli_restore_report.py -q
       - name: Run MCP tools tests
         working-directory: ${{env.working-directory}}
         run: uv run pytest tests/mcp -q

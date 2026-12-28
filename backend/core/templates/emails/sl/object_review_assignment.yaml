@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Dodani ste kot pregledovalec: ${object_type} '${object_name}'"
+body: |
+  Pozdravljeni,
+
+  Dodani ste bili kot pregledovalec naslednjega elementa:
+
+  - Vrsta: ${object_type}
+  - Ime: ${object_name}
+  - Domena: ${folder_name}
+
+  Prijavite se v svoj portal CISO Assistant za pregled: [Pregled elementa](${object_url})
+
+  Hvala.

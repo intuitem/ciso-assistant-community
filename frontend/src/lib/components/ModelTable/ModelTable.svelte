@@ -467,7 +467,8 @@
 		'qualifications',
 		'relationship',
 		'nature',
-		'lifecycle_stage'
+		'lifecycle_stage',
+		'security_tier'
 	]);
 	const getRelatedFieldHref = (
 		fieldName: string,

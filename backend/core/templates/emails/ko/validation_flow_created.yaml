@@ -1,0 +1,14 @@
+subject: "CISO Assistant: 승인이 필요한 새 검증 요청"
+body: |
+  안녕하세요,
+
+  승인을 위해 새 검증 요청이 배정되었습니다:
+
+  - 참조: ${validation_ref_id}
+  - 요청자: ${requester_name}
+  - 검증 마감일: ${validation_deadline}
+  - 도메인: ${folder_name}
+
+  이 검증 요청을 검토하고 조치해 주세요: [검증 흐름 보기](${validation_url})
+
+  감사합니다.

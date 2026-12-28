@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Byl vám přidělen dotazník"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Vaše univerzální platforma pro správu GRC**
+
+  Dobrý den,
+
+  Byl vám přidělen dotazník. Pro pokračování klikněte níže:
+
+  [Přejít na dotazník](${questionnaire_url})
+
+  Pokud máte s odkazem potíže, zkopírujte a vložte následující adresu URL do svého prohlížeče:
+  ${questionnaire_url}
+
+  S pozdravem
+  tým CISO Assistant

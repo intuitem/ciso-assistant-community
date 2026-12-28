@@ -203,6 +203,10 @@
 							<div class="text-xs text-surface-600-400 mt-1">
 								{m.currentAle()} - {m.residualAle()}
 							</div>
+							<div class="text-xs text-surface-600-400 mt-1">
+								{data.combinedAle.scenarios_with_both_ale} / {data.combinedAle.total_scenarios}
+								{m.scenarios()}
+							</div>
 						</div>
 					</div>
 
