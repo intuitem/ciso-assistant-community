@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Documento '${document_name}' (versão ${version_number}): ${decision}"
+body: |
+  Olá,
+
+  Uma revisão que você escreveu tem um novo status:
+
+  - Documento: ${document_name}
+  - Versão: ${version_number}
+  - Status: ${decision}
+  - Por: ${actor_name}
+  - Comentários do revisor: ${reviewer_comments}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizá-la: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

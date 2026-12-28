@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du har tilldelats '${task_name}'"
+body: |
+  Hej,
+
+  Du har tilldelats följande uppgift:
+
+  - Namn: ${task_name}
+  - Beskrivning: ${task_description}
+  - Referens-ID: ${task_ref_id}
+  - Uppgiftsdatum: ${task_date}
+  - Återkommande: ${is_recurrent}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att visa och hantera denna uppgift: [Gå till CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Tack.

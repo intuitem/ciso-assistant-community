@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining} gün içinde süresi dolacak kanıtlar"
+body: |
+  Merhaba,
+
+  ${days_remaining} gün içinde süresi dolacak ${evidence_count} kanıtınız var:
+
+  ${evidence_list}
+
+  Bu kanıtları incelemek ve güncellemek için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

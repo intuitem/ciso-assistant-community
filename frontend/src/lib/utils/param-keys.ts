@@ -153,6 +153,7 @@ export const FIELD_KEYS = new Set([
 	'locale',
 	'locales',
 	'logic_operator',
+	'main_asset',
 	'matrix',
 	'metric_definition',
 	'metric_instance',
@@ -184,6 +185,7 @@ export const FIELD_KEYS = new Set([
 	'priority',
 	'processing',
 	'progress',
+	'project',
 	'projects',
 	'provider',
 	'provider_entity',
@@ -231,6 +233,7 @@ export const FIELD_KEYS = new Set([
 	'score',
 	'secret_preview',
 	'security_objectives',
+	'security_path',
 	'severity',
 	'simulation_parameters_display',
 	'size',
@@ -285,7 +288,10 @@ export const FIELD_KEYS = new Set([
 	'version',
 	'version_number',
 	'widget_count',
-	'within_tolerance'
+	'within_tolerance',
+	'idp_group_count',
+	'team_count',
+	'user_count'
 ]);
 
 // Every listViewFields[*].filters key, matched by [filter=filters]
@@ -351,8 +357,10 @@ export const FILTER_KEYS = new Set([
 	'is_active',
 	'is_assigned',
 	'is_business_function',
+	'is_crown_jewel',
 	'is_custom',
 	'is_enabled',
+	'is_internet_facing',
 	'is_loaded',
 	'is_read',
 	'is_recurrent',
@@ -373,6 +381,7 @@ export const FILTER_KEYS = new Set([
 	'linked_models',
 	'linked_risk_scenarios',
 	'locale',
+	'main_asset__security_tier',
 	'metric_definition',
 	'metric_instance',
 	'nature',
@@ -411,6 +420,7 @@ export const FILTER_KEYS = new Set([
 	'risk_stage',
 	'role',
 	'security_advisories',
+	'security_tier',
 	'severity',
 	'shared',
 	'solutions',

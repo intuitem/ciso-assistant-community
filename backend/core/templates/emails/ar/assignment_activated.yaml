@@ -1,0 +1,13 @@
+subject: "CISO Assistant: بدأت مهمتك على '${assessment_name}'"
+body: |
+  مرحبًا،
+
+  بدأت مهمتك على التدقيق التالي وأصبحت جاهزة لمشاركتك:
+
+  - التدقيق: ${assessment_name}
+  - الإطار: ${framework_name}
+  - تاريخ الاستحقاق: ${due_date}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لبدء تقييمك: [الانتقال إلى CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  شكرًا لك.

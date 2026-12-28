@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Teile on määratud küsimustik"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Teie kõik-ühes GRC haldusplatvorm**
+
+  Tere!
+
+  Teile on määratud küsimustik. Jätkamiseks klõpsake allolevat linki:
+
+  [Ava küsimustik](${questionnaire_url})
+
+  Kui link ei tööta, kopeerige järgmine URL ja kleepige see oma brauserisse:
+  ${questionnaire_url}
+
+  Lugupidamisega
+  CISO Assistanti meeskond

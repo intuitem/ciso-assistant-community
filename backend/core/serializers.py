@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from django.conf import settings
 from core import mailer
+from core.asset_tiers import set_asset_tier
 from core.models import *
 from doc_management.models import DocumentContainer
 from core.serializer_fields import (
@@ -1215,6 +1216,8 @@ class AssetWriteSerializer(
     class Meta:
         model = Asset
         exclude = ["business_value"]
+        # Set through `core.asset_tiers.set_asset_tier` only.
+        read_only_fields = ["security_tier"]
 
     def get_fields(self):
         fields = super().get_fields()
@@ -1332,6 +1335,42 @@ class AssetWriteSerializer(
         return instance
 
 
+class AssetTierChangeReadSerializer(BaseModelSerializer):
+    asset = FieldsRelatedField()
+    tier = FieldsRelatedField(["id", "name", "hexcolor"])
+    previous_tier = FieldsRelatedField(["id", "name", "hexcolor"])
+    changed_by = FieldsRelatedField(["id", "email"])
+    folder = FieldsRelatedField(source="asset.folder")
+    response = FieldsRelatedField(["id", "ref_id"])
+
+    class Meta:
+        model = AssetTierChange
+        exclude = []
+
+
+class AssetTierChangeWriteSerializer(BaseModelSerializer):
+    """A tier set by hand, skipping the questions: the reason is required."""
+
+    tier = serializers.PrimaryKeyRelatedField(
+        queryset=Terminology.objects.filter(
+            field_path=Terminology.FieldPath.ASSET_SECURITY_TIER, is_visible=True
+        )
+    )
+    note = serializers.CharField()
+
+    class Meta:
+        model = AssetTierChange
+        fields = ["id", "asset", "tier", "note"]
+
+    def create(self, validated_data):
+        self._check_object_perm(validated_data, "add")
+        return set_asset_tier(
+            source=AssetTierChange.Source.MANUAL,
+            user=self.context["request"].user,
+            **validated_data,
+        )
+
+
 class AssetReadSerializer(AssetWriteSerializer):
     path = PathField(read_only=True)
     folder = FieldsRelatedField()
@@ -1344,6 +1383,7 @@ class AssetReadSerializer(AssetWriteSerializer):
     personal_data = FieldsRelatedField(many=True)
     asset_class = FieldsRelatedField(["id", "name"])
     lifecycle_stage = FieldsRelatedField(["id", "name"])
+    security_tier = FieldsRelatedField(["id", "name", "hexcolor"])
     overridden_children_capabilities = FieldsRelatedField(["id", "name"], many=True)
     solutions = FieldsRelatedField(many=True)
     applied_controls = FieldsRelatedField(many=True)
@@ -1448,6 +1488,7 @@ class AssetListSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
     folder = FieldsRelatedField()
     asset_class = FieldsRelatedField(["id", "name"])
     lifecycle_stage = FieldsRelatedField(["id", "name"])
+    security_tier = FieldsRelatedField(["id", "name", "hexcolor"])
     owner = FieldsRelatedField(many=True)
     filtering_labels = FieldsRelatedField(["id", "folder"], many=True)
     parent_assets = FieldsRelatedField(many=True)
@@ -1465,9 +1506,12 @@ class AssetListSerializer(CustomFieldsSerializerMixin, BaseModelSerializer):
             "type",
             "is_primary",
             "is_business_function",
+            "is_internet_facing",
+            "is_crown_jewel",
             "folder",
             "asset_class",
             "lifecycle_stage",
+            "security_tier",
             "owner",
             "filtering_labels",
             "parent_assets",
@@ -1559,6 +1603,7 @@ class AssetImportExportSerializer(BaseModelSerializer):
         return obj.asset_class.full_path if obj.asset_class else None
 
     lifecycle_stage = serializers.SlugRelatedField(slug_field="name", read_only=True)
+    security_tier = serializers.SlugRelatedField(slug_field="name", read_only=True)
 
     class Meta:
         model = Asset
@@ -1573,6 +1618,8 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "recovery_capabilities",
             "business_value",
             "is_business_function",
+            "is_internet_facing",
+            "is_crown_jewel",
             "observation",
             "ref_id",
             "dora_licenced_activity",
@@ -1582,6 +1629,7 @@ class AssetImportExportSerializer(BaseModelSerializer):
             "parent_assets",
             "asset_class",
             "lifecycle_stage",
+            "security_tier",
             "folder",
             "created_at",
             "updated_at",
@@ -3753,10 +3801,24 @@ class UserGroupReadSerializer(BaseModelSerializer):
     path = PathField(source="get_folder_full_path", read_only=True)
     name = serializers.CharField(source="__str__")
     folder = FieldsRelatedField()
+    # Counted by UserGroupViewSet among what the requester may see. Null where
+    # the group was not read through it.
+    user_count = serializers.SerializerMethodField()
+    team_count = serializers.SerializerMethodField()
+    idp_group_count = serializers.SerializerMethodField()
 
     class Meta:
         model = UserGroup
         fields = "__all__"
+
+    def get_user_count(self, obj) -> int | None:
+        return getattr(obj, "user_count", None)
+
+    def get_team_count(self, obj) -> int | None:
+        return getattr(obj, "team_count", None)
+
+    def get_idp_group_count(self, obj) -> int | None:
+        return getattr(obj, "idp_group_count", None)
 
 
 class UserGroupAutocompleteSerializer(build_autocomplete_serializer(UserGroup)):
@@ -3907,20 +3969,22 @@ class FolderWriteSerializer(BaseModelSerializer):
                 return updated_instance
 
             auto_groups = UserGroup.objects.filter(folder=instance, builtin=True)
-            auto_groups_exist = auto_groups.exists()
-            if auto_groups_exist and (
-                User.objects.filter(user_groups__in=auto_groups).exists()
-                or auto_groups.filter(idp_groups__isnull=False).exists()
-                or auto_groups.filter(teams__isnull=False).exists()
-            ):
-                raise serializers.ValidationError(
-                    {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
-                )
             with transaction.atomic():
+                # The tree first, as the cleanup and a domain deletion take it
+                # (saving the domain below takes it too): one order rules out a
+                # deadlock. Then the groups, locked before they are tested: see
+                # UserGroup.lock_before_removal.
+                Folder._lock_folder_tree()
+                UserGroup.lock_before_removal(auto_groups)
+                # In use: someone is in one, or a portal, a quick form or the SSO
+                # settings are configured with one.
+                if auto_groups.filter(UserGroup.uses()).exists():
+                    raise serializers.ValidationError(
+                        {"create_iam_groups": "cannotDisableIamGroupsAssignedUsers"}
+                    )
                 updated_instance = super().update(instance, validated_data)
-                if auto_groups_exist:
-                    RoleAssignment.objects.filter(user_group__in=auto_groups).delete()
-                    auto_groups.delete()
+                RoleAssignment.objects.filter(user_group__in=auto_groups).delete()
+                auto_groups.delete()
             return updated_instance
 
         return super().update(instance, validated_data)
@@ -4027,6 +4091,17 @@ class RoleWriteSerializer(BaseModelSerializer):
     class Meta:
         model = Role
         fields = "__all__"
+
+    def validate_name(self, name):
+        # "BI-" marks what is builtin. A role's group on a domain is named after
+        # the role: named as a builtin group, it would be taken for that group
+        # wherever one is looked up by name. A role that already carries such a
+        # name can still be edited.
+        if name.startswith("BI-") and (
+            self.instance is None or self.instance.name != name
+        ):
+            raise serializers.ValidationError("roleNameReserved")
+        return name
 
     def validate_permissions(self, permissions):
         # A role already in use as some folder's default role must stay view-only;
@@ -6579,6 +6654,7 @@ class AnswerWriteSerializer(BaseModelSerializer):
                         folder,
                         value or [],
                         user=getattr(request, "user", None),
+                        subject=getattr(owner, "subject", None),
                     )
                 except ReferenceError_ as e:
                     # The code, not the exception text: the response is translatable and
@@ -7336,7 +7412,9 @@ class ProducedFromMixin(serializers.Serializer):
         return [
             link.describe(link.source_object)
             for link in ProducedObjectLink.produced_by(obj)
+            # A journey step points at its deliverables, it did not create them.
             if link.source_object is not None
+            and not isinstance(link.source_object, PresetJourneyStep)
         ]
 
 
@@ -7690,10 +7768,28 @@ class PresetWriteSerializer(BaseModelSerializer):
 
 
 class PresetJourneyStepReadSerializer(BaseModelSerializer):
+    deliverables = serializers.SerializerMethodField()
+
+    def get_deliverables(self, obj) -> list[dict]:
+        """Objects linked to the step, the ones the caller may view."""
+        request = self.context.get("request")
+        if request is None:
+            return []
+        links = [(link, link.target_object) for link in obj.produced_links.all()]
+        return [
+            link.describe(produced)
+            for link, produced in links
+            if produced is not None
+            and RoleAssignment.is_object_readable(
+                request.user, type(produced), produced.pk
+            )
+        ]
+
     title = serializers.CharField(source="get_title_translated")
     description = serializers.CharField(
         source="get_description_translated", allow_blank=True
     )
+    phase = serializers.CharField(source="get_phase_translated", allow_blank=True)
 
     class Meta:
         model = PresetJourneyStep
@@ -7704,6 +7800,12 @@ class PresetJourneyStepWriteSerializer(BaseModelSerializer):
     class Meta:
         model = PresetJourneyStep
         fields = ["status", "notes", "target_ref"]
+
+    def validate_status(self, value):
+        # Only the asset's tier makes a step not applicable.
+        if value == PresetJourneyStep.Status.NOT_APPLICABLE != self.instance.status:
+            raise serializers.ValidationError("Set by the asset's security tier.")
+        return value
 
     def update(self, instance, validated_data):
         if "status" in validated_data:
@@ -7743,6 +7845,7 @@ class PresetJourneyReadSerializer(BaseModelSerializer):
     folder = FieldsRelatedField()
     preset = FieldsRelatedField(["id", "name", "urn", "version"])
     applied_by = FieldsRelatedField(["id", "email"])
+    project = FieldsRelatedField()
     latest_version = serializers.SerializerMethodField()
 
     class Meta:

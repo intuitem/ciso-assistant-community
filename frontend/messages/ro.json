@@ -69,7 +69,7 @@
 	"iamGroups": "Grupuri IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Grupurile IAM sunt folosite pentru a atribui roluri utilizatorilor",
 	"globalFolderMustKeepIamGroupsEnabled": "Dosarul global trebuie să păstreze grupurile IAM activate.",
-	"cannotDisableIamGroupsAssignedUsers": "Nu se pot dezactiva grupurile IAM cât timp sunt atribuite utilizatorilor.",
+	"cannotDisableIamGroupsAssignedUsers": "Nu se pot dezactiva grupurile IAM cât timp unul dintre ele este utilizat.",
 	"addPerimeter": "Adaugă întindere",
 	"addUser": "Adaugă utilizator",
 	"addPolicy": "Adaugă politică",
@@ -841,7 +841,7 @@
 	"dependency": "Dependenţă",
 	"trust": "Încredere",
 	"solutions": "Soluții",
-	"solution": "Soluţie",
+	"solution": "Soluție",
 	"addSolution": "Adăugați soluție",
 	"providerEntity": "Entitate furnizor",
 	"addProduct": "Adăugați produsul",
@@ -2377,5 +2377,9 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include subdomeniile"
+	"domainDetailIncludeSubdomains": "Include subdomeniile",
+	"accepted": "Acceptat",
+	"approved": "Aprobat",
+	"change_requested": "Modificare solicitată",
+	"validated": "Validat"
 }

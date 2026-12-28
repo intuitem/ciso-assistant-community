@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Przypisano Ci kwestionariusz"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Twoja kompleksowa platforma do zarządzania GRC**
+
+  Dzień dobry,
+
+  Przypisano Ci kwestionariusz. Kliknij poniżej, aby kontynuować:
+
+  [Przejdź do kwestionariusza](${questionnaire_url})
+
+  Jeśli masz problem z linkiem, skopiuj i wklej poniższy adres URL do przeglądarki:
+  ${questionnaire_url}
+
+  Z poważaniem,
+  Zespół CISO Assistant

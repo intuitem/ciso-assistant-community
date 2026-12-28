@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${request_count} anmodning(er) fra registrerede forfalder om ${days_remaining} dag(e)"
+body: |
+  Hej,
+
+  Følgende anmodninger fra registrerede forfalder om ${days_remaining} dag(e):
+
+  ${request_list}
+
+  GDPR art. 12, stk. 3, kræver et svar inden for én måned efter modtagelsen. [Åbn CISO Assistant](${ciso_assistant_url})
+
+  Tak.

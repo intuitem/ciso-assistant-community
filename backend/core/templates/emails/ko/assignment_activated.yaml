@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}'에 대한 담당 업무가 시작되었습니다"
+body: |
+  안녕하세요,
+
+  다음 감사에 대한 담당 업무가 시작되었으며 입력을 기다리고 있습니다:
+
+  - 감사: ${assessment_name}
+  - 프레임워크: ${framework_name}
+  - 마감일: ${due_date}
+
+  CISO Assistant 포털에 로그인하여 평가를 시작하세요: [CISO Assistant로 이동](${ciso_assistant_url}/auditee-dashboard)
+
+  감사합니다.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Du er blevet tildelt '${task_name}'"
+body: |
+  Hej,
+
+  Du er blevet tildelt følgende opgave:
+
+  - Navn: ${task_name}
+  - Beskrivelse: ${task_description}
+  - Reference-ID: ${task_ref_id}
+  - Opgavedato: ${task_date}
+  - Tilbagevendende: ${is_recurrent}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at se og administrere denne opgave: [Gå til CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Tak.

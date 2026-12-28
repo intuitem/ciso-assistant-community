@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Jums priskirta: ${object_type} '${object_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirtas šis elementas:
+
+  - Tipas: ${object_type}
+  - Pavadinimas: ${object_name}
+  - Domenas: ${folder_name}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad jį peržiūrėtumėte: [Peržiūrėti šį elementą](${object_url})
+
+  Ačiū.

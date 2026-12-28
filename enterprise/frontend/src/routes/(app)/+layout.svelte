@@ -184,6 +184,27 @@
 			refreshAll();
 		}
 	});
+
+	// The tree is loaded without the focus: a focused domain that is not in it
+	// was deleted, or is no longer one this user can reach. The server does not
+	// apply such a focus, so the page must not show it either.
+	function treeHolds(tree: { uuid: string | null; children?: unknown[] }, id: string) {
+		const pending = [tree];
+		while (pending.length > 0) {
+			const node = pending.pop()!;
+			if (node.uuid === id) return true;
+			pending.push(...((node.children ?? []) as (typeof tree)[]));
+		}
+		return false;
+	}
+
+	$effect(() => {
+		const focused = $focusMode.id || getCookie('focus_folder_id');
+		if (browser && focused && data?.orgTree && !treeHolds(data.orgTree, focused)) {
+			clearFocusMode();
+			refreshAll();
+		}
+	});
 </script>
 
 <svelte:head>

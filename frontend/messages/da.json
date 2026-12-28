@@ -66,7 +66,7 @@
 	"info": "Information",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM-grupper bruges til at tildele roller til brugere",
 	"globalFolderMustKeepIamGroupsEnabled": "Den globale mappe skal beholde IAM-grupper aktiveret.",
-	"cannotDisableIamGroupsAssignedUsers": "IAM-grupper kan ikke deaktiveres, mens de er tildelt brugere.",
+	"cannotDisableIamGroupsAssignedUsers": "IAM-grupper kan ikke deaktiveres, mens en af dem er i brug.",
 	"addPerimeter": "Tilføj afgrænsning",
 	"addUser": "Tilføj bruger",
 	"addPolicy": "Tilføj politik",
@@ -2616,5 +2616,8 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} af {total} domæner matcher",
-	"domainDetailIncludeSubdomains": "Medtag underdomæner"
+	"domainDetailIncludeSubdomains": "Medtag underdomæner",
+	"accepted": "Accepteret",
+	"change_requested": "Ændring anmodet",
+	"validated": "Valideret"
 }
