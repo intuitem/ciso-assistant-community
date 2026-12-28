@@ -43,7 +43,8 @@
 				echarts,
 				el,
 				() => {
-					const today = new Date().toISOString().split('T')[0];
+					const now = new Date();
+					const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 					// Localized short month/day names for the calendar axis labels.
 					const locale = getLocale();
@@ -84,7 +85,7 @@
 								{ min: 1, max: 2, color: colorRange[1] },
 								{ min: 3, max: 5, color: colorRange[2] },
 								{ min: 6, max: 8, color: colorRange[3] },
-								{ min: 9, max: 10, color: colorRange[4] }
+								{ min: 9, color: colorRange[4] }
 							],
 							show: false
 						},

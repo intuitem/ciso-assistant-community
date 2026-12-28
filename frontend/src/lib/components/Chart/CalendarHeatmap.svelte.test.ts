@@ -1,5 +1,5 @@
 import { render, waitFor } from '@testing-library/svelte';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CalendarHeatmap from './CalendarHeatmap.svelte';
 
 // The generated translations are tens of MB, and the chart needs a real canvas.
@@ -9,21 +9,41 @@ vi.mock('echarts', () => ({}));
 const mount = vi.hoisted(() => vi.fn());
 vi.mock('#lib/utils/echartsTheme.js', () => ({ mountThemeAwareChart: mount }));
 
-async function drawnData(data?: Array<[string, number]>) {
+async function drawnOption(data?: Array<[string, number]>) {
 	render(CalendarHeatmap, { props: { name: 'test', year: 2026, data } });
 	await waitFor(() => expect(mount).toHaveBeenCalled());
 	const getOption = mount.mock.calls[0][2];
-	return getOption().series[0].data;
+	return getOption();
 }
 
 describe('CalendarHeatmap', () => {
 	beforeEach(() => mount.mockReset());
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllEnvs();
+	});
 
 	it.each([[[]], [undefined]])('draws no activity when there is none: %j', async (data) => {
-		expect(await drawnData(data)).toEqual([]);
+		expect((await drawnOption(data)).series[0].data).toEqual([]);
 	});
 
 	it('draws the activity it is given', async () => {
-		expect(await drawnData([['2026-12-22', 3]])).toEqual([['2026-12-22', 3]]);
+		const option = await drawnOption([['2026-12-22', 3]]);
+		expect(option.series[0].data).toEqual([['2026-12-22', 3]]);
+	});
+
+	it('gives the busiest days the last colour, without an upper bound', async () => {
+		const { visualMap } = await drawnOption();
+		expect(visualMap.pieces.at(-1)).toEqual({ min: 9, color: '#196127' });
+	});
+
+	it.each([
+		['Europe/Paris', '2026-06-09T22:30:00Z'],
+		['America/New_York', '2026-06-11T02:00:00Z']
+	])('marks the local day as today in %s', async (timezone, now) => {
+		vi.stubEnv('TZ', timezone);
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+		const option = await drawnOption();
+		expect(option.series[1].data).toEqual([['2026-06-10', 0]]);
 	});
 });
