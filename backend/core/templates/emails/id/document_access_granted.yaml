@@ -1,0 +1,11 @@
+subject: "${portal_name}: akses Anda ke dokumen"
+body: |
+  Halo,
+
+  Berikut dokumen yang Anda minta di ${portal_name}:
+
+  ${document_links}
+
+  Tautan ini bersifat pribadi dan berlaku hingga ${expiry_date}.
+
+  Jika Anda tidak membuat permintaan ini, Anda dapat mengabaikan email ini.

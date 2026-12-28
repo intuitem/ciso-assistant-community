@@ -1,0 +1,11 @@
+subject: "CISO Assistant: tilgangsforespørsler venter på «${portal_name}»"
+body: |
+  Hei,
+
+  En besøkende på tillitssenteret «${portal_name}» har bedt om et dokument som krever din godkjenning.
+
+  Logg inn på CISO Assistant for å godkjenne eller avslå forespørselen: [Åpne tilgangsforespørslene](${ciso_assistant_url}/portal-editor/requests)
+
+  Du får maksimalt én e-post per dag for dette tillitssenteret.
+
+  Takk.

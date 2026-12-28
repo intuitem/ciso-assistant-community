@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Sarcină trimisă pentru '${assessment_name}'"
+body: |
+  Bună ziua,
+
+  O sarcină a fost trimisă spre revizuire pentru următorul audit:
+
+  - Audit: ${assessment_name}
+  - Trimisă de: ${actor_names}
+  - Cerințe evaluate: ${requirement_count}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a revizui această trimitere: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

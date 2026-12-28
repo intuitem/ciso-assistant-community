@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Gözden geçiren olarak eklendiniz: ${object_type} '${object_name}'"
+body: |
+  Merhaba,
+
+  Aşağıdaki öğeye gözden geçiren olarak eklendiniz:
+
+  - Tür: ${object_type}
+  - Ad: ${object_name}
+  - Alan: ${folder_name}
+
+  İncelemek için CISO Assistant portalınızda oturum açın: [Bu öğeyi incele](${object_url})
+
+  Teşekkür ederiz.

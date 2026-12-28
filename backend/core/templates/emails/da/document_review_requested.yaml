@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokumentet '${document_name}' afventer din gennemgang"
+body: |
+  Hej,
+
+  ${actor_name} har indsendt en revision af følgende dokument til din gennemgang:
+
+  - Dokument: ${document_name}
+  - Version: ${version_number}
+  - Oversigt over ændringer: ${change_summary}
+  - Domæne: ${folder_name}
+
+  Log ind på din CISO Assistant-portal for at godkende den eller anmode om ændringer: [Gå til CISO Assistant](${ciso_assistant_url})
+
+  Tak.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Teid on määratud riskistsenaariumile '${scenario_name}'"
+body: |
+  Tere!
+
+  Teid on määratud järgmisele riskistsenaariumile:
+
+  - Nimi: ${scenario_name}
+  - Kirjeldus: ${scenario_description}
+  - Viite ID: ${scenario_ref_id}
+  - Riskihindamine: ${risk_assessment_name}
+  - Käsitlus: ${scenario_treatment}
+  - Domeen: ${folder_name}
+
+  Selle riskistsenaariumi vaatamiseks ja haldamiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

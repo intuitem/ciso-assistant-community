@@ -1,0 +1,14 @@
+subject: "CISO Assistant: المستند '${document_name}' بانتظار مراجعتك"
+body: |
+  مرحبًا،
+
+  قدّم ${actor_name} نسخة منقّحة من المستند التالي لمراجعتك:
+
+  - المستند: ${document_name}
+  - الإصدار: ${version_number}
+  - ملخّص التغييرات: ${change_summary}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant للموافقة عليها أو طلب تعديلات: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

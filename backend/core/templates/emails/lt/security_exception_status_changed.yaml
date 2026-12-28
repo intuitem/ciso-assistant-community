@@ -1,0 +1,19 @@
+subject: "CISO Assistant: Saugumo išimties '${exception_name}' nauja būsena: ${new_status}"
+body: |
+  Sveiki,
+
+  Pasikeitė šios saugumo išimties būsena:
+
+  - Pavadinimas: ${exception_name}
+  - Nuorodos ID: ${exception_ref_id}
+  - Nauja būsena: ${new_status}
+  - Atnaujino: ${actor_name}
+  - Domenas: ${folder_name}
+
+  Pastaba:
+
+  ${exception_observation}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte šią saugumo išimtį: [Peržiūrėti šią saugumo išimtį](${exception_url})
+
+  Ačiū.

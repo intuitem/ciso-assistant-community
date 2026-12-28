@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Przypisano Cię do '${task_name}'"
+body: |
+  Dzień dobry,
+
+  Przypisano Cię do następującego zadania:
+
+  - Nazwa: ${task_name}
+  - Opis: ${task_description}
+  - ID referencyjne: ${task_ref_id}
+  - Data zadania: ${task_date}
+  - Cykliczne: ${is_recurrent}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby wyświetlić to zadanie i nim zarządzać: [Przejdź do CISO Assistant](${ciso_assistant_url}/task-templates/${task_id})
+
+  Dziękujemy.

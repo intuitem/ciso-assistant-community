@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokument '${document_name}' ootab teie ülevaatust"
+body: |
+  Tere!
+
+  ${actor_name} esitas järgmise dokumendi redaktsiooni teie ülevaatamiseks:
+
+  - Dokument: ${document_name}
+  - Versioon: ${version_number}
+  - Muudatuste kokkuvõte: ${change_summary}
+  - Domeen: ${folder_name}
+
+  Selle kinnitamiseks või muudatuste taotlemiseks logige sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

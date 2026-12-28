@@ -1,0 +1,16 @@
+subject: "CISO Assistant：您已被分配到“${assessment_name}”"
+body: |
+  您好，
+
+  您已被指定为以下审计的作者：
+
+  - 名称：${assessment_name}
+  - 描述：${assessment_description}
+  - 框架：${framework_name}
+  - 状态：${assessment_status}
+  - 截止日期：${assessment_due_date}
+  - 域：${folder_name}
+
+  请登录您的 CISO Assistant 门户查看并管理此审计：[前往 CISO Assistant](${ciso_assistant_url})
+
+  谢谢。

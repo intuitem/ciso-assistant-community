@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Uus valideerimistaotlus ootab teie kinnitust"
+body: |
+  Tere!
+
+  Teile on kinnitamiseks määratud uus valideerimistaotlus:
+
+  - Viide: ${validation_ref_id}
+  - Taotleja: ${requester_name}
+  - Valideerimise tähtaeg: ${validation_deadline}
+  - Domeen: ${folder_name}
+
+  Vaadake see valideerimistaotlus palun üle ja tegutsege: [Vaata valideerimisvoogu](${validation_url})
+
+  Täname!
