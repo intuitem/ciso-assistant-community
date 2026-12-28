@@ -899,6 +899,7 @@ def backup_full(dest_dir, batch_size, resume):
 
     manifest_file = dest_path / "backup-manifest.jsonl"
     attachments_dir = dest_path / "attachments" / "evidence-revisions"
+    quarantine_dir = dest_path / "attachments" / "quarantine"
     attachments_dir.mkdir(parents=True, exist_ok=True)
 
     # Step 1: Backup database
@@ -1103,8 +1104,14 @@ def backup_full(dest_dir, batch_size, resume):
                     elif hashlib.sha256(file_bytes).hexdigest() != file_hash:
                         corrupt_files += 1
                         rejected_ids.add(header["id"])
+                        quarantine_dir.mkdir(exist_ok=True)
+                        quarantine_path = (
+                            quarantine_dir / f"{evidence_id}_v{version}_{filename}"
+                        )
+                        with open(quarantine_path, "wb") as f:
+                            f.write(file_bytes)
                         rprint(
-                            f"[bold yellow]Warning: {filename} does not match its recorded hash, not saved[/bold yellow]"
+                            f"[bold yellow]Warning: {filename} does not match its recorded hash, saved to {quarantine_path}[/bold yellow]"
                         )
                         continue
 

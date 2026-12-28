@@ -189,6 +189,7 @@ uv run clica.py backup-full --dest-dir ./db --batch-size 200 --resume
 - `backup.json.gz`: Compressed database backup
 - `backup-manifest.jsonl`: JSON Lines manifest tracking all downloaded files with hashes
 - `attachments/evidence-revisions/`: Directory containing all attachment files with naming pattern `{evidence_id}_v{version}_{filename}`
+- `attachments/quarantine/`: Attachments whose content does not match the hash recorded on the server. They are kept for manual review, left out of the manifest and never restored; the command exits with code 1
 
 **How it works:**
 

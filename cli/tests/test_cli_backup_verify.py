@@ -56,7 +56,9 @@ def test_backup_full_reports_success_when_every_attachment_matches():
             assert f.read() == body
         with open(os.path.join(dest, "backup-manifest.jsonl")) as f:
             assert json.loads(f.readline())["id"] == "rev-1"
-def test_backup_full_refuses_an_attachment_that_does_not_match_its_hash():
+
+
+def test_backup_full_quarantines_an_attachment_that_does_not_match_its_hash():
     body = b"evidence bytes"
     metadata = _metadata(
         [("rev-1", "ev-1", 1, "report.pdf", hashlib.sha256(body).hexdigest())]
@@ -95,8 +97,15 @@ def test_backup_full_refuses_an_attachment_that_does_not_match_its_hash():
                 dest, "attachments", "evidence-revisions", "ev-1_v1_report.pdf"
             )
         )
+        quarantined = os.path.join(
+            dest, "attachments", "quarantine", "ev-1_v1_report.pdf"
+        )
+        with open(quarantined, "rb") as f:
+            assert f.read() == b"tampered bytes"
         manifest = os.path.join(dest, "backup-manifest.jsonl")
         assert not os.path.exists(manifest) or os.path.getsize(manifest) == 0
+
+
 def test_backup_full_reports_attachments_the_server_did_not_send():
     body = b"evidence bytes"
     digest = hashlib.sha256(body).hexdigest()
@@ -131,6 +140,8 @@ def test_backup_full_reports_attachments_the_server_did_not_send():
         )
         assert "Backup incomplete: 1 missing" in result.output.replace("\n", " ")
         assert "Full backup completed successfully" not in result.output
+
+
 def test_backup_full_drops_a_stale_manifest_entry_for_a_rejected_download():
     body = b"evidence bytes"
     digest = hashlib.sha256(body).hexdigest()
@@ -174,6 +185,8 @@ def test_backup_full_drops_a_stale_manifest_entry_for_a_rejected_download():
 
         assert result.exit_code == 1
         assert os.path.getsize(manifest) == 0
+
+
 def test_backup_full_keeps_an_attachment_the_server_never_hashed():
     body = b"evidence bytes"
     metadata = _metadata([("rev-1", "ev-1", 1, "legacy.pdf", None)])
@@ -212,6 +225,8 @@ def test_backup_full_keeps_an_attachment_the_server_never_hashed():
         )
         with open(saved, "rb") as f:
             assert f.read() == body
+
+
 def test_backup_full_survives_a_stream_that_breaks_mid_batch():
     body = b"evidence bytes"
     digest = hashlib.sha256(body).hexdigest()
@@ -258,11 +273,13 @@ def test_backup_full_survives_a_stream_that_breaks_mid_batch():
         with open(os.path.join(dest, "backup-manifest.jsonl")) as f:
             assert [json.loads(line)["id"] for line in f] == ["rev-1"]
 
+
 def response(payload):
     mocked_response = MagicMock()
     mocked_response.status_code = 200
     mocked_response.json.return_value = payload
     return mocked_response
+
 
 def _block(revision_id, evidence_id, version, filename, body, recorded_hash=None):
     header = {
@@ -276,6 +293,7 @@ def _block(revision_id, evidence_id, version, filename, body, recorded_hash=None
     header_bytes = json.dumps(header).encode("utf-8")
     return struct.pack(">I", len(header_bytes) + len(body)) + header_bytes + body
 
+
 def _stream(blocks):
     mocked_response = MagicMock()
     mocked_response.status_code = 200
@@ -283,11 +301,13 @@ def _stream(blocks):
     mocked_response.iter_content.return_value = iter([b"".join(blocks)])
     return mocked_response
 
+
 def _dump():
     mocked_response = MagicMock()
     mocked_response.status_code = 200
     mocked_response.content = b"backup-gzip-bytes"
     return mocked_response
+
 
 def _metadata(entries):
     return {
