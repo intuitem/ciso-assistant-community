@@ -168,6 +168,8 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
         serializer_class=EbiosRMStudyDuplicateSerializer,
     )
     def duplicate(self, request, pk):
+        from iam.models import RoleAssignment
+
         source = self.get_object()  # 404s when the study is not viewable
         serializer = EbiosRMStudyDuplicateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -212,8 +214,13 @@ class EbiosRMStudyViewSet(BaseModelViewSet):
             before_copy=lambda model: check_folder_add_permission(
                 request.user, target_folder, model
             ),
+            can_view=lambda obj: RoleAssignment.is_object_accessible(
+                request.user, "view", type(obj), obj.pk
+            ),
         )
-        return Response({"results": EbiosRMStudyReadSerializer(clone).data})
+        return Response(
+            {"results": self._mask_related_objects(EbiosRMStudyReadSerializer(clone))}
+        )
 
     @method_decorator(cache_page(60 * LONG_CACHE_TTL))
     @action(detail=False, name="Get status choices")

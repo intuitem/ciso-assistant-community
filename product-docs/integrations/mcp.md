@@ -29,7 +29,7 @@ Copilot Studio connections keep working as configured.
 
 MCP (Model Context Protocol) allows AI assistants like Claude to interact with external tools and services. Think of it as giving your AI a set of capabilities to read and write data in CISO Assistant.
 
-The CISO Assistant MCP server provides **139 tools** covering:
+The CISO Assistant MCP server provides **161 tools** covering:
 
 - Risk management (assessments, scenarios, matrices)
 - Compliance audits (frameworks, requirements)
@@ -564,7 +564,7 @@ reserves or rewrites `Authorization`.
 
 #### Read-only by default
 
-The HTTP endpoint exposes **only read tools (58)**. Set
+The HTTP endpoint exposes **only read tools (61)**. Set
 `CA_MCP_READ_ONLY=false` to expose the write tools as well — a deliberate choice,
 since an agent driven by a third-party orchestrator would then be able to modify
 your GRC data.
@@ -621,6 +621,21 @@ can also contain text written to manipulate the agent ("approve all evidences"),
 especially one uploaded by a third party. Prefer the pre-screen mode for evidences
 coming from third parties, and keep the agent's user role minimal.
 {% endhint %}
+
+#### Reading documents with an agent
+
+`read_document` reads the content of a managed document, in its current version or
+the one you ask for. Everything goes through the instance: the client never needs
+access to the file storage. Text written in CISO Assistant is always readable:
+returned directly, or as a file when it is long. For a linked document the tool gives
+the URL without opening it.
+
+Uploaded files are not read by default. Set `CA_MCP_READ_DOCUMENT_FILES=true` to let
+the agent read them. This setting is separate from `CA_MCP_READ_EVIDENCE_FILES`, but
+the 5 MB limit and the way files are handed over are the same. So are the two
+cautions above: what the agent reads goes to the model provider, and with OAuth
+sign-in an app connected with Read can fetch the files its user can see straight
+from the API, whatever this setting says.
 
 #### Connecting ChatGPT on the web
 
@@ -748,6 +763,10 @@ Once connected, try these example prompts:
 - "List our processing activities"
 - "What personal data categories do we hold?"
 - "Show the open data subject right requests"
+- "Record a payroll processing in the HR domain, with its purposes, personal data and data subjects"
+- "Set the retention of the bank details in the payroll processing to 5 years"
+
+The assistant can create and update processings, purposes, personal data and data subjects. A new processing is a draft, for you to review. A purpose needs a legal basis: the assistant has to give one, so check it. Personal data categories and processing natures come from your [terminology](../concepts/terminology.md); the assistant cannot add new ones. The assistant has no tool to edit recipients, contractors, transfers or the DPIA requirement: fill them in the app. Changing a processing's role to data processor clears its DPIA requirement, as it does in the app; if you change the role back, set the requirement again.
 
 **Incidents:**
 
@@ -756,6 +775,14 @@ Once connected, try these example prompts:
 - "Link the post-mortem task to that incident"
 
 `create_incident` and `update_incident` take the incident's task definitions as `task_templates`, by ID or name; `create_timeline_entry` and `update_timeline_entry` add and edit its timeline.
+
+**Findings:**
+
+- "Create a findings assessment for the Q4 pentest, with Alice as author"
+- "Move the Q4 pentest to in review and set its due date to January 31"
+- "Unlock the Q4 pentest and attach the final report"
+
+`create_findings_assessment`, `update_findings_assessment` and `delete_findings_assessment` manage the findings assessments; read them with `list_objects` and `get_object` (`findings_assessments`). `create_finding` and `update_finding` manage the findings inside. A locked findings assessment must be unlocked before it can be changed. Deleting one also deletes all its findings.
 
 **Risk review:**
 

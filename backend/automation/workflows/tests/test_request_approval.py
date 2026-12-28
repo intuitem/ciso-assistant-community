@@ -275,7 +275,7 @@ def test_api_cannot_bind_a_flow_to_a_run(people, domain, commit):
         "/api/validation-flows/",
         {
             "folder": str(domain.pk),
-            "approver": str(people["cat"].pk),
+            "approver": str(people["ann"].pk),
             "workflow_token": str(token.pk),
             "origin": "workflow",
             "lock_on_accept": False,

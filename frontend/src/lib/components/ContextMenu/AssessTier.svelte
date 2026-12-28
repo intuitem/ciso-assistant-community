@@ -9,7 +9,7 @@
 
 	interface Props {
 		row: { meta?: { id: string; builtin?: boolean } } | undefined;
-		URLModel: 'entities' | 'solutions';
+		URLModel: 'entities' | 'solutions' | 'assets';
 	}
 
 	let { row, URLModel }: Props = $props();

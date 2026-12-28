@@ -23,3 +23,7 @@ export function canUseTile(item: Tile, access: TileAccess): boolean {
 	if (!name) return true;
 	return access.has(`${item.kind === 'create' ? 'add' : 'view'}_${name}`);
 }
+
+/** Permission the backend checks on the chosen domain when a tile is launched. */
+export const launchPermission = (kind: string): string =>
+	kind === 'quickForm' ? 'add_quickformresponse' : 'add_complianceassessment';

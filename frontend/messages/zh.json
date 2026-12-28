@@ -665,7 +665,7 @@
 	"thisIsCisoAssistant": "这是CISO Assistant。",
 	"yourStreamlined": "您的简化",
 	"oneStopShop": "一站式平台",
-	"forComplianceRiskManagement": "用于合规和风险管理。",
+	"forCybersecurityProgramManagement": "用于网络安全计划管理。",
 	"complianceRiskManagement": "合规与风险管理",
 	"complianceRiskManagementDescription": "管理风险、合规和组织安全。",
 	"setPassword": "设置密码",
@@ -1788,6 +1788,8 @@
 	"forceSSOLogin": "强制SSO登录",
 	"forceSSOLoginHelpText": "要求所有用户使用SSO并重置所有保存的密码。启用排除强制SSO的用户将保留密码备用访问权限。",
 	"forceSSOLoginHelpText2": "启用此选项前，请确保您的SSO正常工作或有备用账户。",
+	"ssoAutoLogin": "自动重定向到身份提供方",
+	"ssoAutoLoginHelpText": "未登录打开应用时，将直接跳转到身份提供方。登录表单仍可通过 /login 访问。",
 	"enableSpInitiatedSlo": "启用由服务提供方发起的单点登出",
 	"enableSpInitiatedSloHelpText": "登出时同时结束身份提供方的会话。",
 	"lastOccurrenceStatus": "上次执行状态",
@@ -2713,6 +2715,7 @@
 	"businessImpactAnalysisDescription": "业务影响分析和连续性规划",
 	"incidentsDescription": "安全事件及其管理",
 	"taskTemplatesDescription": "组织控制措施的一次性或周期性任务",
+	"controlPlanDescription": "按时间段汇总的周期性任务完成情况视图",
 	"policiesDescription": "组织政策和程序",
 	"organisationIssuesDescription": "ISO 27001问题管理",
 	"frameworksDescription": "安全和合规框架",
@@ -2791,6 +2794,21 @@
 	"granularity": "粒度",
 	"monthly": "月度",
 	"weekly": "每周",
+	"quarterly": "季度",
+	"semiannual": "半年度",
+	"controlPlanRolling": "滚动",
+	"controlPlanThisYear": "今年",
+	"controlPlanLastYear": "去年",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "当前期间",
+	"controlPlanOutstanding": "需处理",
+	"controlPlanNothingOutstanding": "暂无需处理事项",
+	"controlPlanGroupBy": "分组依据",
+	"controlPlanNoGrouping": "不分组",
+	"controlPlanColumns": "列",
+	"controlPlanResizeColumn": "拖动以调整{column}列的宽度，双击以重置",
+	"controlPlanIncludeSubdomains": "包含子域",
 	"aggregatedStatus": "状态",
 	"allStatuses": "所有状态",
 	"allActors": "所有参与者",
@@ -3652,6 +3670,7 @@
 	"errorDisablingMFA": "无法为该用户禁用 MFA",
 	"userHasNoMFAEnabled": "此用户未启用 MFA",
 	"requirementWeight": "权重",
+	"sortBy": "排序依据",
 	"scim": "SCIM",
 	"scimDescription": "配置 SCIM 2.0 预配。将您的身份提供商指向下面的端点，并使用此处生成的持有者令牌进行身份验证。",
 	"scimEndpointUrl": "SCIM 端点 URL",
@@ -3774,6 +3793,7 @@
 	"percentage": "百分比 (%)",
 	"approvedBy": "批准人",
 	"overdue": "已逾期",
+	"compactView": "紧凑视图",
 	"customField": "自定义字段",
 	"fieldType": "字段类型",
 	"model": "模型",
@@ -3894,6 +3914,7 @@
 	"triggerDisabled": "已禁用",
 	"insertReference": "插入引用",
 	"datasetNameInvalid": "以字母或 _ 开头，并避免使用 previous、metrics、now 和 today",
+	"previewPeriod": "期间",
 	"tidyUp": "整理",
 	"rank": "排名",
 	"objectClassification": "对象分类",
@@ -4011,5 +4032,30 @@
 	"commitmentChangedMeanwhile": "此承诺在此期间已发生变化：请重新加载以查看其当前状态",
 	"actionPlanProgress": "行动计划进度",
 	"actionPlanProgressHint": "此行动计划中控制措施的平均进度。",
-	"addEbiosRMStudy": "添加EBIOS RM研究"
+	"addEbiosRMStudy": "添加EBIOS RM研究",
+	"domainTreeListView": "列表",
+	"domainTreeTreeView": "树",
+	"domainTreeObjects": "对象",
+	"domainTreeObjectsBelow": "下级 +{count}",
+	"domainTreeNoAccess": "您无权访问此域。显示它是为了标明其下级域的位置。",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} 个下级域"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} 个域"
+			}
+		}
+	],
+	"domainTreeMatchCount": "{total} 个域中有 {count} 个匹配",
+	"domainDetailIncludeSubdomains": "包含子域"
 }

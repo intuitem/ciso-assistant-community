@@ -14,7 +14,7 @@ from core.models import (
 )
 from iam.models import Folder
 
-BEFORE = ("core", "0213_terminology_hexcolor_order")
+BEFORE = ("core", "0217_security_in_projects")
 
 
 @pytest.fixture

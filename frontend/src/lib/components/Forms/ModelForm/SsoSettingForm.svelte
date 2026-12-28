@@ -84,6 +84,13 @@
 	<span class="text-orange-500 italic text-sm"
 		><i class="fa-solid fa-circle-exclamation mr-1"></i>{m.forceSSOLoginHelpText2()}</span
 	>
+	<Checkbox
+		{form}
+		field="auto_login"
+		label={m.ssoAutoLogin()}
+		helpText={m.ssoAutoLoginHelpText()}
+		disabled={!data.is_enabled}
+	/>
 	{#if page.data?.featureFlagSettings?.jit_provisioning}
 		<Checkbox
 			{form}

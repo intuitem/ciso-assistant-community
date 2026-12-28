@@ -3,10 +3,25 @@ import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 const CONTENT_TYPES: Record<string, string> = {
+	pdf: 'application/pdf',
 	xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 	csv: 'text/csv; charset=utf-8',
 	md: 'text/markdown; charset=utf-8'
 };
+
+const PASSED_THROUGH = [
+	'include_controls',
+	'include_metadata',
+	'include_descriptions',
+	// public extract, typed in SoaExtractModal
+	'extract',
+	'organization',
+	'standard',
+	'scope',
+	'version',
+	'certificate',
+	'contact'
+];
 
 export const GET: RequestHandler = async ({ fetch, url }) => {
 	const complianceAssessmentId = url.searchParams.get('compliance_assessment');
@@ -20,10 +35,12 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 	const params = new URLSearchParams({ export: format });
 	const riskAssessments = url.searchParams.get('risk_assessments');
 	const implementationGroups = url.searchParams.get('implementation_groups');
-	const includeControls = url.searchParams.get('include_controls');
 	if (riskAssessments) params.set('risk_assessment_ids', riskAssessments);
 	if (implementationGroups) params.set('implementation_groups', implementationGroups);
-	if (includeControls) params.set('include_controls', includeControls);
+	for (const key of PASSED_THROUGH) {
+		const value = url.searchParams.get(key);
+		if (value) params.set(key, value);
+	}
 
 	const res = await fetch(
 		`${BASE_API_URL}/compliance-assessments/${complianceAssessmentId}/soa/?${params}`

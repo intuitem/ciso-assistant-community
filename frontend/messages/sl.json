@@ -846,7 +846,7 @@
 	"thisIsCisoAssistant": "To je pomočnik CISO Assistant.",
 	"yourStreamlined": "Vaša poenostavljena",
 	"oneStopShop": "vse-na-enem-mestu rešitev",
-	"forComplianceRiskManagement": "za upravljanje skladnosti in tveganj.",
+	"forCybersecurityProgramManagement": "za upravljanje programa kibernetske varnosti.",
 	"complianceRiskManagement": "upravljanje skladnosti in tveganj",
 	"complianceRiskManagementDescription": "Upravljajte tveganja, skladnost in varnost organizacije.",
 	"complianceDescription": "Izvajajte revizije, kampanje in analitiko, povezano z revizijami.",
@@ -2539,6 +2539,8 @@
 	"forceSSOLogin": "Zahtevaj prijavo prek SSO",
 	"forceSSOLoginHelpText": "Zahtevaj SSO za vse uporabnike in ponastavi vsa shranjena gesla. Uporabniki z omogočeno možnostjo 'Izključi iz prisilnega SSO' bodo obdržali zasilni dostop z geslom.",
 	"forceSSOLoginHelpText2": "Preden omogočite to možnost, se prepričajte, da vaš SSO deluje ali da imate rezervni račun.",
+	"ssoAutoLogin": "Samodejno preusmeri na ponudnika identitete",
+	"ssoAutoLoginHelpText": "Kdor odpre aplikacijo brez prijave, je preusmerjen neposredno k ponudniku identitete. Prijavni obrazec ostane na voljo na /login.",
 	"enableSpInitiatedSlo": "Omogoči enotno odjavo na pobudo ponudnika storitev (SP-initiated SLO)",
 	"enableSpInitiatedSloHelpText": "Ob odjavi zapri tudi sejo pri ponudniku identitete.",
 	"lastOccurrenceStatus": "Status zadnje pojavitve",
@@ -3167,8 +3169,6 @@
 	"group": "Skupina",
 	"descriptionMarkdown": "Opis (Markdown)",
 	"groupTitle": "Naslov skupine",
-	"newGroup": "Nova skupina",
-	"newItem": "Nov element",
 	"moveItemUp": "Premakni element gor",
 	"moveItemDown": "Premakni element dol",
 	"moveGroupUp": "Premakni skupino gor",
@@ -4367,6 +4367,21 @@
 	"granularity": "Granularnost",
 	"monthly": "Mesečno",
 	"weekly": "Tedensko",
+	"quarterly": "Četrtletno",
+	"semiannual": "Polletno",
+	"controlPlanRolling": "Drseče",
+	"controlPlanThisYear": "Letos",
+	"controlPlanLastYear": "Lansko leto",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Trenutno obdobje",
+	"controlPlanOutstanding": "Za obdelavo",
+	"controlPlanNothingOutstanding": "Nič za obdelavo",
+	"controlPlanGroupBy": "Združi po",
+	"controlPlanNoGrouping": "Brez združevanja",
+	"controlPlanColumns": "Stolpci",
+	"controlPlanResizeColumn": "Povlecite za spremembo širine stolpca {column}, dvakrat kliknite za ponastavitev",
+	"controlPlanIncludeSubdomains": "Vključi poddomene",
 	"aggregatedStatus": "Status",
 	"allStatuses": "Vsi statusi",
 	"allActors": "Vsi akterji",
@@ -4548,7 +4563,6 @@
 	"activateAssignment": "Začni",
 	"activateAll": "Začni vse",
 	"submitForReview": "Pošlji v pregled",
-	"submitForReviewConfirm": "Ali ste prepričani, da želite poslati svoje odgovore v pregled? Do konca pregleda (oz. dokler vam ocenjevalec ne vrne zadolžitve) jih ne boste mogli več urejati.",
 	"closeAssignment": "Zapri",
 	"reopenAssignment": "Ponovno odpri",
 	"reopenAssignmentForEditing": "Ponovno odpri za urejanje",
@@ -5604,6 +5618,7 @@
 	"triggerDisabled": "Onemogočeno",
 	"insertReference": "Vstavi sklic",
 	"datasetNameInvalid": "Začnite s črko ali _ in se izogibajte besedam previous, metrics, now in today",
+	"previewPeriod": "Obdobje",
 	"tidyUp": "Uredi postavitev",
 	"ttpCatalog": "Katalog TTP",
 	"ttpCatalogs": "Katalogi TTP",
@@ -5741,5 +5756,47 @@
 	"briefingOfAssessedRequirements": "od {total} ocenjenih zahtev",
 	"briefingPartialCount": "{count} delno",
 	"onlyTheReviewerCanDoThis": "Ta korak lahko izvede samo pregledovalec",
-	"commitmentChangedMeanwhile": "Ta zaveza se je medtem spremenila: znova naložite stran, da vidite njeno trenutno stanje"
+	"commitmentChangedMeanwhile": "Ta zaveza se je medtem spremenila: znova naložite stran, da vidite njeno trenutno stanje",
+	"domainTreeListView": "Seznam",
+	"domainTreeTreeView": "Drevo",
+	"domainTreeObjects": "Objekti",
+	"domainTreeObjectsBelow": "+{count} spodaj",
+	"domainTreeNoAccess": "Do te domene nimate dostopa. Prikazana je zaradi umestitve domen pod njo.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena spodaj",
+				"countPlural=two": "{count} domeni spodaj",
+				"countPlural=few": "{count} domene spodaj",
+				"countPlural=other": "{count} domen spodaj"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domena",
+				"countPlural=two": "{count} domeni",
+				"countPlural=few": "{count} domene",
+				"countPlural=other": "{count} domen"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Ujema se {count} od {total} domen",
+				"countPlural=two": "Ujemata se {count} od {total} domen",
+				"countPlural=few": "Ujemajo se {count} od {total} domen",
+				"countPlural=other": "Ujema se {count} od {total} domen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Vključi poddomene"
 }

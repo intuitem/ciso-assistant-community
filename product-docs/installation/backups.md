@@ -53,6 +53,10 @@ By default, the chart uses SQLite without persistence: the database lives in the
 
 **Extra > Backup & restore > Export database** downloads the database as a `.bak` file, which can be restored on an instance running the same version. It does not include attachments, the audit log or API tokens.
 
+**Import backup**, on the same page, loads a `.bak` file and replaces the whole database.
+
+Exporting needs the `backup` permission, and importing needs the `restore` permission, both on the Global domain. The Administrator role has both. A custom role with `backup` only can export but not import.
+
 ## SaaS
 
 Backups and disaster recovery are handled by intuitem.

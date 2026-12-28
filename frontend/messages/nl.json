@@ -495,7 +495,7 @@
 	"thisIsCisoAssistant": "Dit is CISO Assistant.",
 	"yourStreamlined": "Je gestroomlijnde",
 	"oneStopShop": "one-stop-shop",
-	"forComplianceRiskManagement": "voor naleving en risicomanagement.",
+	"forCybersecurityProgramManagement": "voor het beheer van uw cyberbeveiligingsprogramma.",
 	"setPassword": "Wachtwoord instellen",
 	"logIntoYourAccount": "Log in op je account",
 	"youNeedToLogIn": "Je moet inloggen om toegang te krijgen tot alle functies",
@@ -1017,6 +1017,8 @@
 	"forceSSOLogin": "SSO-login afdwingen",
 	"forceSSOLoginHelpText": "SSO vereisen voor alle gebruikers en opgeslagen wachtwoorden resetten. Gebruikers met 'Uitsluiten van geforceerde SSO' ingeschakeld behouden toegang via wachtwoord als back-up.",
 	"forceSSOLoginHelpText2": "Zorg ervoor dat uw SSO functioneel is of dat u een back-upaccount heeft voordat u deze optie inschakelt.",
+	"ssoAutoLogin": "Automatisch doorsturen naar de identity provider",
+	"ssoAutoLoginHelpText": "Wie de applicatie opent zonder ingelogd te zijn, wordt direct naar de identity provider gestuurd. Het inlogformulier blijft beschikbaar via /login.",
 	"enableSpInitiatedSlo": "Door de service provider geïnitieerde single logout inschakelen",
 	"enableSpInitiatedSloHelpText": "Bij het afmelden ook de sessie bij de identity provider sluiten.",
 	"youCanSetPasswordHere": "Je kunt hier je wachtwoord instellen.",
@@ -4722,9 +4724,7 @@
 	"networkErrorWithMessage": "Netwerkfout: {message}",
 	"newAssignment": "Nieuwe opdracht",
 	"newDocumentSubtitle": "Schrijf het, upload een bestand of link naar een externe bron.",
-	"newGroup": "Nieuwe groep",
 	"newInternalPortal": "Nieuw intern portaal",
-	"newItem": "Nieuw item",
 	"newManualRun": "Nieuwe handmatige uitvoering",
 	"newManualRunHelp": "Stel de waargenomen resultaten voor dit object in; het opslaan ervan registreert ze als één nieuwe uitvoering.",
 	"newMatrix": "Nieuwe matrix",
@@ -5240,7 +5240,6 @@
 	"submitForApproval": "Indienen ter goedkeuring",
 	"submitForApprovalHelpText": "Verzend de acceptatie direct naar de goedkeurder in plaats van deze als concept op te slaan.",
 	"submitForReview": "Indienen voor beoordeling",
-	"submitForReviewConfirm": "Weet u zeker dat u uw antwoorden ter beoordeling wilt indienen? U kunt ze pas bewerken nadat de beoordelaar ze heeft teruggestuurd.",
 	"submittedReport": "Dit rapport is ingediend en vergrendeld.",
 	"submittingEntity": "Rapporterende entiteit",
 	"subsequentOrAssociatedArrangement": "Vervolg- of gerelateerde overeenkomst",
@@ -5836,6 +5835,20 @@
 	"publishWorkflow": "Publiceren",
 	"publishedVersion": "Gepubliceerd",
 	"quarterly": "Per kwartaal",
+	"semiannual": "Halfjaarlijks",
+	"controlPlanRolling": "Voortschrijdend",
+	"controlPlanThisYear": "Dit jaar",
+	"controlPlanLastYear": "Vorig jaar",
+	"controlPlanQuarterLabel": "Q{number}",
+	"controlPlanSemesterLabel": "H{number}",
+	"controlPlanCurrentPeriod": "Huidige periode",
+	"controlPlanOutstanding": "Te doen",
+	"controlPlanNothingOutstanding": "Niets te doen",
+	"controlPlanGroupBy": "Groeperen op",
+	"controlPlanNoGrouping": "Geen groepering",
+	"controlPlanColumns": "Kolommen",
+	"controlPlanResizeColumn": "Slepen om de breedte van de kolom {column} te wijzigen, dubbelklikken om deze te resetten",
+	"controlPlanIncludeSubdomains": "Subdomeinen opnemen",
 	"rawJsonFilters": "Filters (JSON)",
 	"readFilters": "Filters",
 	"readMode": "Modus",
@@ -6052,6 +6065,7 @@
 	"assignmentStatus": "Toewijzingsstatus",
 	"relationsGraph": "Relatiegraaf",
 	"datasetNameInvalid": "Begin met een letter of _ en vermijd previous, metrics, now en today",
+	"previewPeriod": "Periode",
 	"lastAssessment": "Laatste beoordeling",
 	"lastAssessmentDate": "Datum van laatste beoordeling",
 	"quickForm": "Snelformulier",
@@ -6268,5 +6282,46 @@
 	"briefingOfAssessedRequirements": "van {total} beoordeelde eisen",
 	"briefingPartialCount": "{count} gedeeltelijk",
 	"onlyTheReviewerCanDoThis": "Alleen de beoordelaar kan deze stap uitvoeren",
-	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien"
+	"commitmentChangedMeanwhile": "Deze toezegging is intussen gewijzigd: laad de pagina opnieuw om de huidige stand te zien",
+	"notificationTitleDocumentAccessRequested": "Toegangsaanvragen voor vertrouwenscentrum '{portal_name}' wachten op uw goedkeuring",
+	"templateDocumentAccessRequestedName": "Documenttoegang aangevraagd",
+	"templateDocumentAccessRequestedDescription": "Verzonden aan de personen die toegang kunnen goedkeuren wanneer een bezoeker van het vertrouwenscentrum een document aanvraagt",
+	"templateDocumentAccessGrantedName": "Documenttoegang verleend",
+	"templateDocumentAccessGrantedDescription": "Verzonden aan een bezoeker van het vertrouwenscentrum met persoonlijke links naar documenten",
+	"domainTreeListView": "Lijst",
+	"domainTreeTreeView": "Boom",
+	"domainTreeObjects": "Objecten",
+	"domainTreeObjectsBelow": "+{count} daaronder",
+	"domainTreeNoAccess": "Je hebt geen toegang tot dit domein. Het wordt getoond om de onderliggende domeinen te plaatsen.",
+	"domainTreeFoldersBelow": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} onderliggend domein",
+				"countPlural=other": "{count} onderliggende domeinen"
+			}
+		}
+	],
+	"domainTreeFolderCount": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} domein",
+				"countPlural=other": "{count} domeinen"
+			}
+		}
+	],
+	"domainTreeMatchCount": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} van {total} domeinen komt overeen",
+				"countPlural=other": "{count} van {total} domeinen komen overeen"
+			}
+		}
+	],
+	"domainDetailIncludeSubdomains": "Subdomeinen opnemen"
 }

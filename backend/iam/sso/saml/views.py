@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import HttpRequest, HttpResponseRedirect, HttpResponse
 from django.http.response import Http404
 from django.urls import reverse
@@ -267,7 +268,6 @@ class FinishACSView(SAMLViewMixin, View):
                     group_names = [g for xs in group_values for g in xs]
                     sync_user_idp_groups(user, group_names)
             token = generate_token(user)
-            # Read before pre_social_login, which may move the link to the user.
             linked_user_id = (
                 SocialAccount.objects.filter(
                     provider=login.account.provider, uid=login.account.uid
@@ -286,11 +286,11 @@ class FinishACSView(SAMLViewMixin, View):
             pre_social_login(request, login)
             if request.user.is_authenticated:
                 get_account_adapter(request).logout(request)
-            login._accept_login(request)  # complete_social_login not working
-            if login.account.pk is None:
-                # allauth only links the account when it matches an email through
-                # its own attribute mapping, which the settings form can store as
-                # one comma-joined name. The user is resolved above: link it.
+            if login.user == user:
+                login._accept_login(request)  # complete_social_login not working
+            if login.account.user_id != user.pk:
+                # allauth looks users up by its own attribute mapping, which can
+                # find nobody or someone else. The user is resolved above: link it.
                 login.connect(request, user)
             record_authentication(request, login)
             stash_saml_slo_state(request, auth, user)
@@ -385,16 +385,22 @@ class GenerateSAMLKeyView(SAMLViewMixin, APIView):
 
         cert_pem = cert.public_bytes(serialization.Encoding.PEM)
 
-        provider = self.get_provider(organization_slug)
-        # Retrieves the 'advanced' dictionary, or creates it if it doesn't exist
-        advanced_settings = provider.app.settings.get("advanced", {})
-        advanced_settings["private_key"] = private_key_pem.decode("utf-8")
-        advanced_settings["x509cert"] = cert_pem.decode("utf-8")
+        # 404 unless the provider exists.
+        self.get_provider(organization_slug)
 
-        # Re-injects the dict into the application configuration
-        sso_settings = GlobalSettings.objects.get(name=GlobalSettings.Names.SSO)
-        sso_settings.value["settings"]["advanced"] = advanced_settings
-        sso_settings.save()
+        # Locked like the settings update (SSOSettingsWriteSerializer.update): both
+        # save the whole value, so neither may slip between the other's read and
+        # save.
+        with transaction.atomic():
+            sso_settings = GlobalSettings.objects.select_for_update().get(
+                name=GlobalSettings.Names.SSO
+            )
+            advanced_settings = sso_settings.value["settings"].setdefault(
+                "advanced", {}
+            )
+            advanced_settings["private_key"] = private_key_pem.decode("utf-8")
+            advanced_settings["x509cert"] = cert_pem.decode("utf-8")
+            sso_settings.save()
 
         return Response(
             {

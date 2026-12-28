@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { fly, fade, scale } from 'svelte/transition';
+	import { fly, fade, scale } from '#lib/components/utils/transitions.js';
 	import { tick } from 'svelte';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';

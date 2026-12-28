@@ -9,9 +9,17 @@
 		depth?: number;
 		index?: number;
 		includeControls?: boolean;
+		includeDescriptions?: boolean;
 	}
 
-	let { nodeId, node, depth = 0, index = 0, includeControls = true }: Props = $props();
+	let {
+		nodeId,
+		node,
+		depth = 0,
+		index = 0,
+		includeControls = true,
+		includeDescriptions = true
+	}: Props = $props();
 
 	let expanded: boolean = $state(true);
 
@@ -67,8 +75,7 @@
 {#if isAssessable}
 	<!-- Leaf row -->
 	<tr
-		class="border-b border-surface-200-800 transition-colors print:break-inside-avoid
-			{index % 2 ? 'soa-odd' : ''}
+		class="border-b border-surface-200-800 transition-colors
 			{isNotApplicable
 			? 'bg-surface-50-950 text-surface-500'
 			: index % 2 === 0
@@ -96,7 +103,7 @@
 			{:else}
 				<div class="font-medium">{node.name || ''}</div>
 			{/if}
-			{#if node.description}
+			{#if node.description && (includeDescriptions || !node.name)}
 				<div class="text-xs mt-0.5 {isNotApplicable ? 'text-surface-400' : 'text-surface-600-400'}">
 					{node.description}
 				</div>
@@ -125,7 +132,7 @@
 				: 'text-surface-600-400'}"
 		>
 			{#if isNotApplicable && !node.observation}
-				<span class="inline-flex items-center gap-1 text-xs text-amber-600 print:text-amber-800">
+				<span class="inline-flex items-center gap-1 text-xs text-amber-600">
 					<i class="fas fa-exclamation-triangle text-[10px]"></i>
 					{m.observationMissing()}
 				</span>
@@ -162,11 +169,18 @@
 	</tr>
 	<!-- An assessable requirement can still carry sub-requirements -->
 	{#each children as [childId, childNode], i}
-		<svelte:self nodeId={childId} node={childNode} depth={depth + 1} index={i} {includeControls} />
+		<svelte:self
+			nodeId={childId}
+			node={childNode}
+			depth={depth + 1}
+			index={i}
+			{includeControls}
+			{includeDescriptions}
+		/>
 	{/each}
 {:else if hasChildren}
 	<!-- Section header -->
-	<tr class="{sectionStyles} print:break-inside-avoid print:break-after-avoid">
+	<tr class={sectionStyles}>
 		<td colspan={includeControls ? 5 : 4} class="px-3 py-2">
 			<button
 				onclick={() => (expanded = !expanded)}
@@ -174,7 +188,7 @@
 				style="padding-left: {depth * 1}rem"
 			>
 				<i
-					class="fas fa-chevron-right text-xs transition-transform duration-200 print:hidden text-surface-500
+					class="fas fa-chevron-right text-xs transition-transform duration-200 text-surface-500
 						{expanded ? 'rotate-90' : ''}"
 				></i>
 				<span class={sectionTextSize}>
@@ -194,6 +208,7 @@
 				depth={depth + 1}
 				index={i}
 				{includeControls}
+				{includeDescriptions}
 			/>
 		{/each}
 	{/if}

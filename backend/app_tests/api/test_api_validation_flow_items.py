@@ -41,7 +41,13 @@ def setup(db):
     client.force_authenticate(analyst)
     admin = APIClient()
     admin.force_authenticate(User.objects.create_superuser("flow-admin@tests.com"))
-    return {"own": own, "other": other, "client": client, "admin": admin}
+    return {
+        "own": own,
+        "other": other,
+        "analyst": analyst,
+        "client": client,
+        "admin": admin,
+    }
 
 
 @pytest.mark.django_db
@@ -80,7 +86,9 @@ def test_round_trip_of_old_and_new_types(setup):
 def test_objects_out_of_sight_are_masked_kept_and_not_linkable(setup):
     hidden = Evidence.objects.create(name="Secret", folder=setup["other"])
     mine = Evidence.objects.create(name="Mine", folder=setup["own"])
-    flow = ValidationFlow.objects.create(folder=setup["own"])
+    flow = ValidationFlow.objects.create(
+        folder=setup["own"], requester=setup["analyst"]
+    )
     flow.set_items("evidences", [hidden])
     client = setup["client"]
 

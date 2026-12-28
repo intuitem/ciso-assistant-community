@@ -19,7 +19,7 @@ from core.models import (
 from core.tasks import expire_validation_flows
 from core.utils import RoleCodename
 from global_settings.models import GlobalSettings
-from iam.models import Folder, Role, RoleAssignment, User
+from iam.models import Folder, Role, RoleAssignment, User, UserGroup
 from notifications.models import Notification
 
 pytestmark = pytest.mark.django_db
@@ -202,15 +202,37 @@ def test_stages_lock_once_someone_decided(people, domain):
     flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
     stages = [{"approvers": [{"user": str(people["cat"].id)}]}]
     url = f"{URL}{flow.id}/"
-    # Nobody decides and picks the deciders in one request.
+    # An approver never picks the deciders.
     own = [{"approvers": [{"user": str(people["ann"].id)}]}]
-    assert act(people["ann"], flow, "accepted", stages=own).status_code == 400
+    assert act(people["ann"], flow, "accepted", stages=own).status_code == 403
     act(people["ann"], flow, "accepted")
     client = api(people["requester"])
     assert client.patch(url, {"stages": stages}, format="json").status_code == 400
     res = client.patch(url, {"approver": str(people["cat"].id)}, format="json")
     assert res.status_code == 400
     assert flow.stages.count() == 2
+
+
+def test_only_requester_and_admins_change_the_stages(people, domain):
+    flow = create(people, domain, ("any", people["ann"]), ("any", people["bob"]))
+    url = f"{URL}{flow.id}/"
+
+    def swap(user, name):
+        body = {"stages": [{"approvers": [{"user": str(people[name].id)}]}]}
+        return api(user).patch(url, body, format="json")
+
+    # Neither the current approver nor a bystander removes the second signature.
+    for name in ("ann", "cat"):
+        assert swap(people[name], "cat").status_code == 403
+    assert flow.stages.count() == 2
+    # The requester does not name themselves either.
+    assert swap(people["requester"], "requester").status_code == 400
+    assert swap(people["requester"], "cat").status_code == 200
+    admin = User.objects.create_user("admin@stages.test")
+    UserGroup.objects.get(name="BI-UG-ADM").user_set.add(admin)
+    assert swap(admin, "bob").status_code == 200
+    assert act(people["bob"], flow, "accepted").status_code == 200
+    assert swap(admin, "cat").status_code == 403
 
 
 def test_content_locks_once_someone_decided(people, domain):
@@ -221,10 +243,10 @@ def test_content_locks_once_someone_decided(people, domain):
     swap = {"applied_controls": [str(other.pk)], "request_notes": "New"}
 
     def edit(**data):
-        return api(people["cat"]).patch(f"{URL}{flow.id}/", data, format="json")
+        return api(people["requester"]).patch(f"{URL}{flow.id}/", data, format="json")
 
     # Swapping the object while approving it counts too.
-    assert act(people["ann"], flow, "accepted", **swap).status_code == 400
+    assert act(people["ann"], flow, "accepted", **swap).status_code == 403
     assert act(people["ann"], flow, "accepted").status_code == 200
     assert edit(**swap).status_code == 400
     assert act(people["bob"], flow, "change_requested").status_code == 200
@@ -232,7 +254,7 @@ def test_content_locks_once_someone_decided(people, domain):
     assert act(people["requester"], flow, "submitted").status_code == 200
     for name in ("ann", "bob"):
         assert act(people[name], flow, "accepted").status_code == 200
-    assert edit(applied_controls=[str(control.pk)]).status_code == 400
+    assert edit(applied_controls=[str(control.pk)]).status_code == 403
     assert list(flow.get_items("applied_controls")) == [other]
 
 
@@ -296,7 +318,7 @@ def test_migration_gives_existing_flows_one_stage(people, domain):
         )
         flows[status] = flow
     ValidationStage.objects.all().delete()
-    importlib.import_module("core.migrations.0215_validation_stages").create_stages(
+    importlib.import_module("core.migrations.0219_validation_stages").create_stages(
         apps, None
     )
     for status, flow in flows.items():
