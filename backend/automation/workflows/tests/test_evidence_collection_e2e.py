@@ -206,7 +206,8 @@ def collection_workflow(domain, metric, base_url, task_node=""):
     return version
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
+@pytest.mark.usefixtures("autocommit_hooks")
 class TestWeeklyEvidenceCollection:
     def test_the_private_tool_is_refused_without_the_egress_setting(self, scene, tool):
         """The first thing anyone pointing a workflow at an internal tool hits:

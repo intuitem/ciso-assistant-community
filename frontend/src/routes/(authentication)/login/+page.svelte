@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
-	import Logo from '#lib/components/Logo/Logo.svelte';
-	import Greetings from './Greetings.svelte';
+	import BrandPanel from './BrandPanel.svelte';
 	import FormCard from './FormCard.svelte';
 	import { m } from '#paraglide/messages.js';
+	import ThemeToggle from '#lib/components/ThemeToggle/ThemeToggle.svelte';
+	import LanguageSelector from '#lib/components/LanguageSelector/LanguageSelector.svelte';
 
 	interface Props {
 		data: PageData;
@@ -17,20 +18,17 @@
 	<title>CISO Assistant | {m.login()}</title>
 </svelte:head>
 
-<main class="lg:relative h-screen bg-surface-200-800">
-	<div class="lg:absolute top-5 lg:left-5 flex justify-center">
-		<div class="flex justify-center flex-row max-w-48 space-x-4 pb-3">
-			<Logo />
+<main
+	class="flex min-h-screen flex-col bg-surface-200-800 lg:flex-row lg:bg-white lg:dark:bg-surface-950"
+>
+	<BrandPanel />
+	<div class="relative flex flex-1 items-center justify-center p-6 py-20 lg:p-12">
+		<div class="absolute top-6 right-6 flex items-center gap-4">
+			<ThemeToggle syncToBackend={false} />
+			<LanguageSelector />
 		</div>
-	</div>
-	<div
-		class="lg:absolute lg:top-1/2 lg:left-1/2 w-full transform lg:-translate-x-1/2 lg:-translate-y-1/2"
-	>
-		<div class="flex flex-col lg:flex-row w-full lg:pr-8 space-y-4 lg:space-y-0 lg:space-x-4">
-			<Greetings />
-			<div class="flex justify-center lg:pr-5 items-center w-full lg:w-2/5">
-				<FormCard {data} {form} />
-			</div>
+		<div class="w-full max-w-md">
+			<FormCard {data} {form} />
 		</div>
 	</div>
 </main>

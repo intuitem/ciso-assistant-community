@@ -10,6 +10,8 @@ Full guide: [n8n node in the CISO Assistant documentation](https://intuitem.gitb
 
 On self-hosted n8n: **Settings → Community Nodes → Install**, then enter `@intuitem/n8n-nodes-ciso-assistant`.
 
+Run n8n 1.121.1 or later. Older versions are exposed to [CVE-2025-68613](https://github.com/n8n-io/n8n/security/advisories/GHSA-v98v-ff95-f3cp), a remote code execution flaw in n8n that is actively exploited (CISA KEV), and n8n stores your CISO Assistant token.
+
 n8n Cloud only offers community nodes that n8n has verified, from the nodes panel. This one isn't verified yet.
 
 For queue mode or manual installs, see the [n8n community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/).

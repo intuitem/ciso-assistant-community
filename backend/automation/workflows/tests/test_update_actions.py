@@ -8,6 +8,7 @@ import pytest
 from django.utils import timezone
 
 from core.models import (
+    Actor,
     AppliedControl,
     ComplianceAssessment,
     Evidence,
@@ -19,8 +20,10 @@ from core.models import (
     SecurityException,
     TaskNode,
     TaskTemplate,
+    Terminology,
 )
-from iam.models import Folder
+from iam.models import Folder, User
+from tprm.models import Entity, EntityAssessment, Solution
 from automation.workflows.actions import (
     UPDATABLE_MODELS,
     required_permissions,
@@ -36,6 +39,7 @@ from automation.workflows.models import (
 )
 from automation.workflows.validation import validate_graph
 from automation.workflows.tests.helpers import publisher_user
+from automation.workflows.tests.test_run_authz import grant
 
 
 def node(type_, **kwargs):
@@ -183,6 +187,125 @@ class TestSimpleFieldWrites:
         start_instance(version, payload={"object_id": str(control.id)})
         control.refresh_from_db()
         assert control.status == "active"
+
+
+@pytest.mark.django_db
+class TestEntityAssessmentSchedule:
+    def make_assessment(self, domain, **kwargs):
+        entity = Entity.objects.create(
+            name=f"Vendor {uuid.uuid4().hex[:6]}", folder=domain
+        )
+        return EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain, **kwargs
+        )
+
+    def make_audit(self, domain, due_date, eta):
+        framework = Framework.objects.create(
+            name="FW", urn=f"urn:test:{uuid.uuid4()}", folder=Folder.get_root_folder()
+        )
+        perimeter = Perimeter.objects.create(name="P", folder=domain)
+        return ComplianceAssessment.objects.create(
+            name="Questionnaire",
+            framework=framework,
+            perimeter=perimeter,
+            folder=domain,
+            due_date=due_date,
+            eta=eta,
+        )
+
+    def test_moving_the_assessment_moves_the_questionnaire(self):
+        domain = make_domain("Entity schedule")
+        old_due = timezone.localdate()
+        old_eta = old_due - timedelta(days=5)
+        audit = self.make_audit(domain, old_due, old_eta)
+        assessment = self.make_assessment(
+            domain, compliance_assessment=audit, due_date=old_due, eta=old_eta
+        )
+        new_due = (old_due + timedelta(days=60)).isoformat()
+        new_eta = (old_due + timedelta(days=30)).isoformat()
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"due_date": new_due, "eta": new_eta},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        audit.refresh_from_db()
+        assert assessment.due_date.isoformat() == new_due
+        assert assessment.eta.isoformat() == new_eta
+        assert audit.due_date.isoformat() == new_due
+        assert audit.eta.isoformat() == new_eta
+
+    def test_reviewers_reach_the_questionnaire(self):
+        domain = make_domain("Entity reviewers")
+        today = timezone.localdate()
+        audit = self.make_audit(domain, today, today)
+        assessment = self.make_assessment(domain, compliance_assessment=audit)
+        reviewer = Actor.objects.get(user=publisher_user())
+        for operation, expected in (("add", [reviewer]), ("remove", [])):
+            version = update_flow(
+                domain,
+                {
+                    "model": "entity_assessment",
+                    "id": str(assessment.id),
+                    "m2m": {"reviewers": {"op": operation, "values": str(reviewer.id)}},
+                },
+            )
+            instance = start_instance(version)
+            assert instance.status == WorkflowInstance.Status.COMPLETED
+            assert list(assessment.reviewers.all()) == expected
+            assert list(audit.reviewers.all()) == expected
+
+    def test_other_writes_leave_the_questionnaire_dates_alone(self):
+        domain = make_domain("Entity note")
+        today = timezone.localdate()
+        assessment_due = today + timedelta(days=10)
+        assessment_eta = today + timedelta(days=5)
+        audit_due = today + timedelta(days=20)
+        audit_eta = today + timedelta(days=15)
+        audit = self.make_audit(domain, audit_due, audit_eta)
+        assessment = self.make_assessment(
+            domain,
+            compliance_assessment=audit,
+            due_date=assessment_due,
+            eta=assessment_eta,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"observation": "waiting on vendor"},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        audit.refresh_from_db()
+        assert assessment.observation == "waiting on vendor"
+        assert audit.due_date == audit_due
+        assert audit.eta == audit_eta
+
+    def test_assessment_without_audit_still_takes_the_date(self):
+        domain = make_domain("Entity alone")
+        assessment = self.make_assessment(domain)
+        new_due = (timezone.localdate() + timedelta(days=45)).isoformat()
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"due_date": new_due},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assessment.refresh_from_db()
+        assert assessment.due_date.isoformat() == new_due
 
 
 @pytest.mark.django_db
@@ -523,6 +646,211 @@ class TestRelationWrites:
         )
         assert start_instance(version).status == WorkflowInstance.Status.FAILED
         assert assessment.applied_controls.count() == 0
+
+    def test_entity_relationship_can_be_written(self):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        relationship = Terminology.objects.create(
+            name="Supplier",
+            folder=domain,
+            field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+            is_visible=True,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {"relationship": {"op": "add", "values": str(relationship.id)}},
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert list(entity.relationship.all()) == [relationship]
+
+    def test_assessment_solutions_and_reviewers_can_be_written(self):
+        domain = make_domain("Assessment relations")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        solution = Solution.objects.create(name="Support", provider_entity=entity)
+        reviewer = Actor.objects.get(user=publisher_user())
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "m2m": {
+                    "solutions": {"op": "add", "values": str(solution.id)},
+                    "reviewers": {"op": "add", "values": str(reviewer.id)},
+                },
+            },
+        )
+        instance = start_instance(version)
+        assert instance.status == WorkflowInstance.Status.COMPLETED
+        assert list(assessment.solutions.all()) == [solution]
+        assert list(assessment.reviewers.all()) == [reviewer]
+
+    @pytest.mark.parametrize(
+        "field_path, is_visible",
+        [
+            (Terminology.FieldPath.ENTITY_SCORE_PROVIDER, True),
+            (Terminology.FieldPath.ENTITY_RELATIONSHIP, False),
+        ],
+    )
+    def test_relationship_only_takes_what_the_field_accepts(
+        self, field_path, is_visible
+    ):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        term = Terminology.objects.create(
+            name="Not offered",
+            folder=domain,
+            field_path=field_path,
+            is_visible=is_visible,
+        )
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {"relationship": {"op": "add", "values": str(term.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert entity.relationship.count() == 0
+
+    def test_a_hidden_relationship_can_be_removed(self):
+        domain = make_domain("Entity relationship")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        term = Terminology.objects.create(
+            name="Retired",
+            folder=domain,
+            field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+            is_visible=False,
+        )
+        entity.relationship.add(term)
+        version = update_flow(
+            domain,
+            {
+                "model": "entity",
+                "id": str(entity.id),
+                "m2m": {"relationship": {"op": "remove", "values": str(term.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.COMPLETED
+        assert entity.relationship.count() == 0
+
+    @pytest.mark.parametrize("operation", ["add", "remove", "set"])
+    def test_a_solution_is_scoped_by_its_provider(self, operation):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        own = Solution.objects.create(name="Own", provider_entity=entity)
+        foreign = Solution.objects.create(
+            name="Foreign",
+            provider_entity=Entity.objects.create(
+                name="Other", folder=make_domain("Elsewhere")
+            ),
+        )
+        # `set` names an allowed solution but would detach the foreign one.
+        linked = [] if operation == "add" else [foreign]
+        assessment.solutions.set(linked)
+        target = own if operation == "set" else foreign
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "m2m": {"solutions": {"op": operation, "values": str(target.id)}},
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assert list(assessment.solutions.all()) == linked
+
+    @pytest.mark.parametrize("can_view", [True, False])
+    @pytest.mark.parametrize("relation", ["solutions", "reviewers", "relationship"])
+    def test_a_new_link_must_be_viewable_by_the_run_identity(self, relation, can_view):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        if relation == "relationship":
+            model, obj, view = "entity", entity, "view_terminology"
+            target = Terminology.objects.create(
+                name="Partner",
+                folder=domain,
+                field_path=Terminology.FieldPath.ENTITY_RELATIONSHIP,
+                is_visible=True,
+            )
+        elif relation == "reviewers":
+            model, obj, view = "entity_assessment", assessment, "view_user"
+            target = Actor.objects.get(
+                user=User.objects.create_user(email="reviewer@tests.local")
+            )
+            User.objects.filter(pk=target.user_id).update(folder=domain)
+        else:
+            model, obj, view = "entity_assessment", assessment, "view_solution"
+            target = Solution.objects.create(name="Support", provider_entity=entity)
+        user = User.objects.create_user(email="limited@tests.local")
+        codenames = [f"{verb}_{obj._meta.model_name}" for verb in ("view", "change")]
+        grant(user, domain, codenames + [view] * can_view)
+
+        def run(operation):
+            version = update_flow(
+                domain,
+                {
+                    "model": model,
+                    "id": str(obj.id),
+                    "m2m": {relation: {"op": operation, "values": str(target.id)}},
+                },
+            )
+            version.run_as = user
+            version.save()
+            return start_instance(version).status
+
+        linked = getattr(obj, relation)
+        assert (run("add") == WorkflowInstance.Status.COMPLETED) is can_view
+        assert linked.exists() is can_view
+        # As in the API, only new links are checked.
+        linked.set([target])
+        assert run("set") == WorkflowInstance.Status.COMPLETED
+        assert run("remove") == WorkflowInstance.Status.COMPLETED
+        assert not linked.exists()
+
+    def test_a_refused_relation_undoes_the_whole_update(self):
+        domain = make_domain("Here")
+        entity = Entity.objects.create(name="Acme", folder=domain)
+        assessment = EntityAssessment.objects.create(
+            name="Vendor assessment", entity=entity, folder=domain
+        )
+        foreign = Solution.objects.create(
+            name="Foreign",
+            provider_entity=Entity.objects.create(
+                name="Other", folder=make_domain("Elsewhere")
+            ),
+        )
+        reviewer = Actor.objects.get(user=publisher_user())
+        version = update_flow(
+            domain,
+            {
+                "model": "entity_assessment",
+                "id": str(assessment.id),
+                "fields": {"observation": "written"},
+                "m2m": {
+                    "reviewers": {"op": "add", "values": str(reviewer.id)},
+                    "solutions": {"op": "add", "values": str(foreign.id)},
+                },
+            },
+        )
+        assert start_instance(version).status == WorkflowInstance.Status.FAILED
+        assessment.refresh_from_db()
+        assert not assessment.observation
+        assert not assessment.reviewers.exists()
 
 
 @pytest.mark.django_db

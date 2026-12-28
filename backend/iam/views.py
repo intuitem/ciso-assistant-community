@@ -10,10 +10,11 @@ from django.db import transaction
 from django.db.models import Q, Exists, OuterRef
 from django.db.models.deletion import ProtectedError
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from knox import crypto
 from knox.auth import get_token_model, knox_settings
 from knox.models import AuthToken
@@ -140,7 +141,12 @@ class PersonalAccessTokenViewSet(views.APIView):
         return Response(data)
 
     def post(self, request, format=None):
-        if request.user.is_third_party:
+        # A service account signs in with its client credentials or a federated
+        # identity only: a personal access token would outlive a secret rotation.
+        if (
+            request.user.is_third_party
+            or ServiceAccount.objects.filter(user=request.user).exists()
+        ):
             return Response(
                 {"error": "Forbidden"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -167,8 +173,19 @@ class PersonalAccessTokenViewSet(views.APIView):
                     {"error": "errorMaxPatAmountExceeded"},
                     status=status.HTTP_403_FORBIDDEN,
                 )
-        instance, token = self.create_token(timedelta(days=int(expiry_days)))
-        pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
+        with transaction.atomic():
+            # the row lock orders this against a disable, whose revocation then sees the new token
+            if (
+                not User.objects.select_for_update()
+                .filter(pk=request.user.pk, can_use_pat=True)
+                .exists()
+            ):
+                return Response(
+                    {"error": "errorPatNotAllowed"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            instance, token = self.create_token(timedelta(days=int(expiry_days)))
+            pat = PersonalAccessToken.objects.create(auth_token=instance, name=name)
         return self.get_post_response(request, token, pat.name, pat.auth_token)
 
     def get(self, request, *args, **kwargs):
@@ -276,6 +293,7 @@ class CurrentUserView(views.APIView):
             "is_local": request.user.is_local,
             "is_sso": request.user.is_sso,
             "can_connect_apps": request.user.can_connect_apps,
+            "can_use_pat": request.user.can_use_pat,
             "accessible_domains": [str(f) for f in accessible_domains],
             "permission_sets": permission_sets,
             "domain_permissions": domain_permissions,
@@ -324,7 +342,11 @@ class PasswordResetView(views.APIView):
 
     @method_decorator(ensure_csrf_cookie)
     def post(self, request):
-        email = request.data["email"]  # type: ignore
+        email = request.data.get("email")
+        if not isinstance(email, str) or not email:
+            return Response(
+                {"error": "email is required"}, status=status.HTTP_400_BAD_REQUEST
+            )
         associated_user = User.objects.filter(email__iexact=email).first()
         if mailer.mailing_enabled():
             if associated_user is not None and associated_user.is_local:
@@ -343,7 +365,7 @@ class PasswordResetView(views.APIView):
                     logger.error(
                         "Failed to send password reset email",
                         recipient=email,
-                        error=str(e),
+                        error=e,
                     )
             else:
                 # Provide detailed logging about why password reset was not sent
@@ -435,6 +457,31 @@ class ResetPasswordConfirmView(views.APIView):
             data={"error": "The link is invalid or has expired."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+
+@csrf_exempt
+def headless_password_reset_not_served(request, client, action):
+    """
+    Stands in for allauth's headless password reset, which knows nothing of the
+    rules PasswordResetView and ResetPasswordConfirmView apply: local users only,
+    mail sent through core.mailer, login tokens revoked.
+    """
+    return JsonResponse(
+        {
+            "error": "Not served here. Start a new reset by sending your email to /api/iam/password-reset/."
+        },
+        status=status.HTTP_404_NOT_FOUND,
+    )
+
+
+@csrf_exempt
+def headless_account_not_served(request, client):
+    """
+    Stands in for allauth's headless password change and email/phone management:
+    the product changes passwords at /api/iam/change-password/, which revokes
+    login tokens, and does not let users manage their own addresses.
+    """
+    return JsonResponse({"error": "Not served here."}, status=status.HTTP_404_NOT_FOUND)
 
 
 def _revoke_login_tokens(user, keep_digest=None):

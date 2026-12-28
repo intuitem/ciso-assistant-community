@@ -13,7 +13,7 @@ description: 'Reads three numbers from Microsoft Entra ID every Monday and recor
   assignments are counted as Entra lists them: a role given through a group counts once, and roles
   that are only eligible through Privileged Identity Management are not included.'
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-10-07
 provider: intuitem
 packager: intuitem
@@ -24,6 +24,10 @@ translations:
       Liest jeden Montag drei Werte aus Microsoft Entra ID und erfasst sie jeweils als Kennzahlenmessung, sodass die Absicherung der Identitäten im Verlauf sichtbar wird: Benutzer ohne MFA-Registrierung, Zuweisungen der Rolle Global Administrator und Gastkonten. Nach dem Import: drei numerische Kennzahlen anlegen und ihre IDs in metric_no_mfa, metric_global_admins und metric_guests eintragen. tenant_id und client_id aus einer Entra-App-Registrierung festlegen und deren Client-Geheimnis als Secret entra_client_secret hinterlegen. Die App benötigt die Microsoft-Graph-Anwendungsberechtigungen AuditLog.Read.All, User.Read.All und RoleManagement.Read.Directory mit Administratoreinwilligung. Der MFA-Registrierungsbericht erfordert eine Entra-ID-P1- oder -P2-Lizenz und berücksichtigt keine deaktivierten Benutzer. Rollenzuweisungen werden so gezählt, wie Entra sie auflistet: Eine über eine Gruppe zugewiesene Rolle zählt einmal. Rollen, für die über Privileged Identity Management lediglich eine Aktivierungsberechtigung besteht, werden nicht erfasst.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: Microsoft Entra ID – identitáshigiéniai metrikák
+    description: |-
+      Minden hétfőn kiolvas három számot a Microsoft Entra ID-ból, és mindegyiket metrikamintaként rögzíti, így az identitáshigiénia képernyőkép helyett trendet mutat: az MFA-ra nem regisztrált felhasználók, a globális rendszergazdai (Global Administrator) szerepkör-hozzárendelések és a vendégfiókok számát. Importálás után: hozzon létre három (numerikus) metrikapéldányt, és azonosítóikat adja meg a metric_no_mfa, a metric_global_admins és a metric_guests változóban; állítsa be a tenant_id és a client_id változót egy Entra-alkalmazásregisztráció (app registration) adataival; a titkos ügyfélkulcsát (client secret) adja meg entra_client_secret titokként. Az alkalmazásnak rendszergazdai jóváhagyással (admin consent) meg kell kapnia a Microsoft Graph AuditLog.Read.All, User.Read.All és RoleManagement.Read.Directory alkalmazásengedélyét (application permission). Az MFA-regisztrációs jelentés Entra ID P1 vagy P2 licencet igényel, és a letiltott felhasználókat nem tartalmazza. A szerepkör-hozzárendeléseket úgy számolja, ahogy az Entra listázza őket: a csoporton keresztül adott szerepkör egynek számít, a Privileged Identity Management révén csak jogosultként (eligible) hozzárendelt szerepkörök pedig nem számítanak bele.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-operations-entra-identity-metrics:workflow:entra-identity-metrics

@@ -2,7 +2,7 @@
 	import { m } from '#paraglide/messages.js';
 	import { enhance } from '$app/forms';
 	import { setContext, tick, untrack } from 'svelte';
-	import { slide } from 'svelte/transition';
+	import { slide } from '#lib/components/utils/transitions.js';
 	import {
 		SvelteFlow,
 		useSvelteFlow,

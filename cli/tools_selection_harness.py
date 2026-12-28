@@ -31,6 +31,7 @@ PROMPTS = [
     ),
     ("List the domains", {"get_folders"}),
     ("Show me the vulnerabilities", {"get_vulnerabilities"}),
+    ("List the security advisories (CVEs) we track", {"get_security_advisories"}),
     ("What incidents have been reported?", {"get_incidents"}),
     ("List the third-party entities", {"get_entities"}),
     ("Show the security exceptions", {"get_security_exceptions"}),
@@ -47,6 +48,7 @@ PROMPTS = [
     ("Liste les scénarios de risque", {"get_risk_scenarios"}),
     ("Quels sont nos actifs ?", {"get_assets"}),
     ("Montre-moi les vulnérabilités", {"get_vulnerabilities"}),
+    ("Liste les avis de sécurité (CVE) suivis", {"get_security_advisories"}),
     ("Liste les entités tierces", {"get_entities"}),
 ]
 

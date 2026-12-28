@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import SideBarFooter from './SideBarFooter.svelte';
 	import SideBarHeader from './SideBarHeader.svelte';
 	import SideBarNavigation from './SideBarNavigation.svelte';
@@ -324,13 +325,41 @@
 	});
 
 	let classesSidebarOpen = $derived((open: boolean) => (open ? '' : '-ml-56 pointer-events-none'));
+
+	let asideEl: HTMLElement | undefined = $state();
+
+	function closeDrawer(restoreFocus = true) {
+		if (!open || window.innerWidth >= 768) return;
+		open = false;
+		const active = document.activeElement;
+		if (restoreFocus && (active === document.body || asideEl?.contains(active))) {
+			document.getElementById('sidebar-menu-btn')?.focus({ preventScroll: true });
+		}
+	}
+
+	// Auto-close the mobile drawer after navigation, without grabbing focus on the first page load
+	afterNavigate(({ type }) => closeDrawer(type !== 'enter'));
 </script>
 
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape') closeDrawer();
+	}}
+/>
+
 <div data-testid="sidebar" class="sidebar">
+	<!-- Backdrop for mobile overlay -->
+	{#if open}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div class="fixed inset-0 bg-black/50 z-[60] md:hidden" onclick={() => closeDrawer()}></div>
+	{/if}
+	<!-- No translate while visible: it would trap the footer's fixed dismissal layer inside the aside -->
 	<aside
-		class="flex w-64 shadow transition-all duration-300 fixed h-screen overflow-visible top-0 left-0 z-20 {classesSidebarOpen(
-			open
-		)}"
+		bind:this={asideEl}
+		inert={!open}
+		class="flex w-64 shadow fixed h-screen overflow-visible top-0 left-0 z-[70] md:z-20
+			transition-transform duration-300 md:transition-all md:duration-300
+			{open ? '' : 'max-md:-translate-x-full'} {classesSidebarOpen(open)}"
 	>
 		<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-surface-50-950 py-4 px-3">
 			<SideBarHeader />

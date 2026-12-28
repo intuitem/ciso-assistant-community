@@ -143,7 +143,11 @@ export const loadDetail = async ({ event, model, id }) => {
 		]);
 		// The (app) layout redirect runs concurrently with this load, so it cannot be
 		// relied on to have happened before the folder-permission filter reads `user`.
-		if (!user) throw redirect(302, `/login?next=${event.url.pathname}`);
+		if (!user)
+			throw redirect(
+				302,
+				`/login?next=${encodeURIComponent(event.url.pathname + event.url.search)}`
+			);
 		await Promise.all(
 			model.reverseForeignKeyFields
 				// Flag from the reverse FK when it declares one, else from the model.
@@ -175,15 +179,10 @@ export const loadDetail = async ({ event, model, id }) => {
 					const tableFieldsRef = listViewFields[e.urlModel];
 					// A table offering the column picker needs the optional columns in its head:
 					// that head is the universe the picker chooses from.
-					const tableFields = e.columnSelector
-						? {
-								head: [...tableFieldsRef.head, ...(tableFieldsRef.optionalFields?.head ?? [])],
-								body: [...tableFieldsRef.body, ...(tableFieldsRef.optionalFields?.body ?? [])]
-							}
-						: {
-								head: [...tableFieldsRef.head],
-								body: [...tableFieldsRef.body]
-							};
+					const tableFields = {
+						head: [...tableFieldsRef.head, ...(tableFieldsRef.optionalFields?.head ?? [])],
+						body: [...tableFieldsRef.body, ...(tableFieldsRef.optionalFields?.body ?? [])]
+					};
 					const index = tableFields.body.indexOf(e.field);
 					if (index > -1) {
 						tableFields.head.splice(index, 1);
