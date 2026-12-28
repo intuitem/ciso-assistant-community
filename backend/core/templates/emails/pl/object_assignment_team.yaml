@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Przypisano do zespołu ${team_name}: ${object_type} '${object_name}'"
+body: |
+  Dzień dobry,
+
+  Twój zespół został przypisany do następującego elementu:
+
+  - Typ: ${object_type}
+  - Nazwa: ${object_name}
+  - Domena: ${folder_name}
+  - Przypisany zespół: ${team_name}
+
+  Zaloguj się do portalu CISO Assistant, aby go wyświetlić: [Zobacz ten element](${object_url})
+
+  Dziękujemy.

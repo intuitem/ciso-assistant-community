@@ -1318,7 +1318,7 @@
 	"activityOne": "Βήμα 1",
 	"activityTwo": "Βήμα 2",
 	"activityThree": "Βήμα 3",
-	"ebiosRmStudy": "Μελέτη Ebios RM",
+	"ebiosRmStudy": "Μελέτη Ebios RM",
 	"qualifications": "Κατηγορίες επιπτώσεων",
 	"impacts": "Επιπτώσεις",
 	"ebiosRmStudies": "Μελέτες Ebios RM",
@@ -2927,5 +2927,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων"
+	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων",
+	"accepted": "Αποδεκτό",
+	"change_requested": "Ζητήθηκε αλλαγή",
+	"validated": "Επικυρωμένο"
 }

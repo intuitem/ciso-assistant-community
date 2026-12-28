@@ -3,6 +3,8 @@
 import io
 
 import pytest
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from core.models import Evidence, EvidenceRevision
 from iam.models import Folder, Role, RoleAssignment, User, UserGroup
@@ -84,8 +86,6 @@ def _restore(user, revision, file_bytes):
 @pytest.mark.django_db
 @pytest.mark.parametrize("same_bytes", [True, False])
 def test_restoring_other_bytes_voids_the_decision(admin_user, same_bytes):
-    from django.core.files.uploadedfile import SimpleUploadedFile
-
     evidence = Evidence.objects.create(
         name="ERX Restore", folder=Folder.get_root_folder()
     )
@@ -96,7 +96,8 @@ def test_restoring_other_bytes_voids_the_decision(admin_user, same_bytes):
     revision.record_review(admin_user, "approved", "")
     revision.refresh_from_db()
     # Lose the stored file so the restore cannot skip on a hash match.
-    revision.attachment.storage.delete(revision.attachment.name)
+    stored_name = revision.attachment.name
+    revision.attachment.storage.delete(stored_name)
 
     response = _restore(
         admin_user, revision, b"reviewed bytes" if same_bytes else b"other bytes"
@@ -106,9 +107,34 @@ def test_restoring_other_bytes_voids_the_decision(admin_user, same_bytes):
 
     revision.refresh_from_db()
     evidence.refresh_from_db()
+    assert revision.attachment.name == stored_name
     if same_bytes:
         assert revision.review_status == EvidenceRevision.ReviewStatus.APPROVED
         assert evidence.status == Evidence.Status.APPROVED
     else:
         assert revision.review_status == EvidenceRevision.ReviewStatus.PENDING
         assert evidence.status == Evidence.Status.IN_REVIEW
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "stored, outcome", [(b"good", "skipped"), (b"bad", "restored")]
+)
+def test_restore_skips_only_when_the_stored_bytes_match(admin_user, stored, outcome):
+    evidence = Evidence.objects.create(
+        name="ERX Stored bytes", folder=Folder.get_root_folder()
+    )
+    revision = EvidenceRevision.objects.create(
+        evidence=evidence, attachment=SimpleUploadedFile("report.txt", b"good")
+    )
+    storage, name = revision.attachment.storage, revision.attachment.name
+    storage.delete(name)
+    storage.save(name, ContentFile(stored))
+
+    response = _restore(admin_user, revision, b"good")
+
+    assert response.json()[outcome] == 1, response.json()
+    revision.refresh_from_db()
+    with revision.attachment.open("rb") as restored:
+        assert restored.read() == b"good"
+    storage.delete(revision.attachment.name)

@@ -6,7 +6,7 @@ from typing import Any
 
 from rest_framework.exceptions import ValidationError
 
-from core.models import LoadedLibrary, Preset
+from core.models import LoadedLibrary, Preset, PresetJourneyStep
 
 
 REF_RE = re.compile(r"^[A-Za-z0-9_]+$")
@@ -420,6 +420,21 @@ def _validate_steps(steps: list, scaffold_refs: set[str], strict: bool = True) -
                     {f"steps[{i}].target_params": "Must be an object."}
                 )
             normalized["target_params"] = target_params
+
+        kind = _coerce_str(step.get("kind"), f"steps[{i}].kind")
+        if kind and kind not in PresetJourneyStep.Kind.values:
+            raise ValidationError({f"steps[{i}].kind": "Unknown kind."})
+        phase = _coerce_str(step.get("phase"), f"steps[{i}].phase", trim=True)
+        if len(phase) > 50:
+            raise ValidationError({f"steps[{i}].phase": "At most 50 characters."})
+        tiers = step.get("tiers")
+        if tiers is not None and (
+            not isinstance(tiers, list) or not all(isinstance(t, str) for t in tiers)
+        ):
+            raise ValidationError({f"steps[{i}].tiers": "Must be a list of strings."})
+        for field, value in (("kind", kind), ("phase", phase), ("tiers", tiers)):
+            if value:
+                normalized[field] = value
 
         translations = step.get("translations")
         if translations is not None:

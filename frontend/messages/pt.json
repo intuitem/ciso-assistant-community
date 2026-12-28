@@ -4190,7 +4190,7 @@
 	"unknownReferenceModel": "Esta pergunta aponta para um tipo de objeto que a plataforma não consegue resolver.",
 	"referenceMustBeListOfIds": "As referências a objetos devem ser uma lista de identificadores.",
 	"onlyOneObjectAllowed": "Esta pergunta aceita um único objeto.",
-	"unreachableObjectReference": "Esse objeto não está disponível a partir do domínio desta solicitação.",
+	"unreachableObjectReference": "Esse objeto não existe ou você não tem acesso a ele.",
 	"quickFormAwaitingRequester": "Aguardando o solicitante reenviar",
 	"onlyRequesterCanSubmit": "Somente o solicitante pode enviar esta solicitação.",
 	"openFile": "Abrir em nova aba",

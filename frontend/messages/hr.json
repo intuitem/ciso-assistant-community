@@ -2510,7 +2510,7 @@
 	"changeValidationFlow": "Promijeni tok validacije",
 	"changeVulnerability": "Promijeni ranjivost",
 	"changeWebhookendpoint": "Promijeni webhook endpoint",
-	"change_requested": "Zatraži izmjenu",
+	"change_requested": "Zatražena izmjena",
 	"changesRequestNotes": "Bilješke zahtjeva izmjena",
 	"changesRequested": "Izmjene uspješno zatražene",
 	"chartType": "Vrsta grafa",
@@ -4389,5 +4389,6 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Uključi poddomene"
+	"domainDetailIncludeSubdomains": "Uključi poddomene",
+	"validated": "Validirano"
 }

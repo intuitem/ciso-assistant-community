@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Designado para você: ${object_type} '${object_name}'"
+body: |
+  Olá,
+
+  Você foi designado para o seguinte item:
+
+  - Tipo: ${object_type}
+  - Nome: ${object_name}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizá-lo: [Ver este item](${object_url})
+
+  Obrigado.

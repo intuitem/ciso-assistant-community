@@ -6006,7 +6006,7 @@
 	"unknownReferenceModel": "Tato otázka ukazuje na typ objektu, který platforma nedokáže přeložit.",
 	"referenceMustBeListOfIds": "Odkazy na objekty musí být seznam identifikátorů (ID).",
 	"onlyOneObjectAllowed": "Tato otázka umožňuje výběr pouze jediného objektu.",
-	"unreachableObjectReference": "Tento objekt není v oblasti této žádosti dostupný.",
+	"unreachableObjectReference": "Tento objekt neexistuje nebo k němu nemáte přístup.",
 	"quickFormAwaitingRequester": "Čeká se na opětovné předložení žadatelem",
 	"onlyRequesterCanSubmit": "Tuto žádost může podat pouze žadatel.",
 	"openFile": "Otevřít na nové kartě",

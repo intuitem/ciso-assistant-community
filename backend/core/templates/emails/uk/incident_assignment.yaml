@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Вас призначено на «${incident_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на такий інцидент:
+
+  - Назва: ${incident_name}
+  - Референсний ідентифікатор: ${incident_ref_id}
+  - Серйозність: ${incident_severity}
+  - Статус: ${incident_status}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей інцидент та керувати ним: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

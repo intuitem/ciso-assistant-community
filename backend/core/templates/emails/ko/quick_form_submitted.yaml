@@ -1,0 +1,12 @@
+subject: "CISO Assistant: 퀵 폼 '${response_name}'이(가) 제출되었습니다"
+body: |
+  안녕하세요,
+
+  검토 대상인 퀵 폼 응답이 제출되었습니다:
+
+  - 응답: ${response_name}
+  - 폼: ${quick_form_name}
+
+  CISO Assistant에 로그인하여 검토하세요: [응답 열기](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  감사합니다.

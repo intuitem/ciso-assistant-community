@@ -6484,7 +6484,7 @@
 	"unknownReferenceModel": "Diese Frage weist auf einen Objekttyp hin, den die Plattform nicht auflösen kann.",
 	"referenceMustBeListOfIds": "Objektverweise müssen eine Liste von Bezeichnern sein.",
 	"onlyOneObjectAllowed": "Diese Frage akzeptiert ein einzelnes Objekt.",
-	"unreachableObjectReference": "Dieses Objekt ist im Bereich dieses Antrags nicht verfügbar.",
+	"unreachableObjectReference": "Dieses Objekt existiert nicht oder Sie haben keinen Zugriff darauf.",
 	"quickFormAwaitingRequester": "Wartet auf erneute Einreichung durch den Antragsteller",
 	"onlyRequesterCanSubmit": "Nur der Antragsteller kann diesen Antrag einreichen.",
 	"openFile": "In einem neuen Tab öffnen",

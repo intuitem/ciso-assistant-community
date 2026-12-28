@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}' için görev gönderildi"
+body: |
+  Merhaba,
+
+  Aşağıdaki denetimde bir görev incelenmek üzere gönderildi:
+
+  - Denetim: ${assessment_name}
+  - Gönderen: ${actor_names}
+  - Değerlendirilen gereksinimler: ${requirement_count}
+
+  Gönderimi incelemek için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

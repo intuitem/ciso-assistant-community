@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Εξαιρέσεις ασφαλείας λήγουν σε ${days_remaining} ημ."
+body: |
+  Γεια σας,
+
+  Αριθμός εξαιρέσεων ασφαλείας που λήγουν σε ${days_remaining} ημ.: ${exception_count}
+
+  ${exception_list}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να εξετάσετε και να ενημερώσετε αυτές τις εξαιρέσεις ασφαλείας: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.

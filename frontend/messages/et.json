@@ -409,7 +409,7 @@
 	"submitted": "Esitatud",
 	"rejected": "Tagasi lükatud",
 	"revoked": "Tühistatud",
-	"change_requested": "Muudatus taotletud",
+	"change_requested": "Muudatused taotletud",
 	"locale": "Lokaat",
 	"defaultLocale": "Vaikimisi lokaal",
 	"defaultLanguage": "Vaikekeel",
@@ -5041,5 +5041,6 @@
 		}
 	],
 	"domainTreeMatchCount": "{total} valdkonnast vastab {count}",
-	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid"
+	"domainDetailIncludeSubdomains": "Kaasa alamdomeenid",
+	"validated": "Valideeritud"
 }

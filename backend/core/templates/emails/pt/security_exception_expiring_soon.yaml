@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Exceção de segurança expirando em ${days_remaining} dia(s)"
+body: |
+  Olá,
+
+  Você tem ${exception_count} exceção(ões) de segurança expirando em ${days_remaining} dia(s):
+
+  ${exception_list}
+
+  Faça login no seu portal CISO Assistant para revisar e atualizar estas exceções de segurança: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

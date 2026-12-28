@@ -841,7 +841,7 @@
 	"dependency": "Dependenţă",
 	"trust": "Încredere",
 	"solutions": "Soluții",
-	"solution": "Soluţie",
+	"solution": "Soluție",
 	"addSolution": "Adăugați soluție",
 	"providerEntity": "Entitate furnizor",
 	"addProduct": "Adăugați produsul",
@@ -2377,5 +2377,9 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Include subdomeniile"
+	"domainDetailIncludeSubdomains": "Include subdomeniile",
+	"accepted": "Acceptat",
+	"approved": "Aprobat",
+	"change_requested": "Modificare solicitată",
+	"validated": "Validat"
 }
