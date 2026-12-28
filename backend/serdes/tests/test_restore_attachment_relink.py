@@ -1,5 +1,8 @@
 """A restored database dump keeps the attachment paths the source host had."""
 
+import hashlib
+from unittest.mock import patch
+
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -50,3 +53,47 @@ class TestRelinkRestoredAttachments:
 
         revision.refresh_from_db()
         assert revision.attachment.name == "nowhere.txt"
+
+    def test_uses_the_original_filename_restore_full_writes(self):
+        evidence = _evidence("Renamed evidence")
+        revision = EvidenceRevision.objects.create(evidence=evidence, version=1)
+        # Storage suffixed the stored name; the upload was called report.txt.
+        EvidenceRevision.objects.filter(id=revision.id).update(
+            attachment="report_AbC1234.txt", original_filename="report.txt"
+        )
+        restored_path = f"evidence-revisions/{evidence.id}/v1/report.txt"
+        default_storage.save(restored_path, ContentFile(b"the report"))
+
+        assert relink_restored_attachments() == 1
+
+        revision.refresh_from_db()
+        assert revision.attachment.name == restored_path
+        default_storage.delete(restored_path)
+
+    def test_leaves_a_file_whose_digest_is_not_the_recorded_one(self):
+        evidence = _evidence("Stale bytes evidence")
+        revision = EvidenceRevision.objects.create(evidence=evidence, version=1)
+        EvidenceRevision.objects.filter(id=revision.id).update(
+            attachment="relink-report.txt",
+            attachment_hash=hashlib.sha256(b"newer bytes").hexdigest(),
+        )
+        restored_path = f"evidence-revisions/{evidence.id}/v1/relink-report.txt"
+        default_storage.save(restored_path, ContentFile(b"older bytes"))
+
+        assert relink_restored_attachments() == 0
+
+        revision.refresh_from_db()
+        assert revision.attachment.name == "relink-report.txt"
+        default_storage.delete(restored_path)
+
+    def test_a_failing_storage_lookup_does_not_escape(self):
+        evidence = _evidence("Unreadable storage evidence")
+        revision = EvidenceRevision.objects.create(evidence=evidence, version=1)
+        EvidenceRevision.objects.filter(id=revision.id).update(
+            attachment="relink-report.txt"
+        )
+
+        with patch.object(
+            default_storage, "exists", side_effect=OSError("storage is down")
+        ):
+            assert relink_restored_attachments() == 0

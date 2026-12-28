@@ -61,22 +61,53 @@ def relink_restored_attachments() -> int:
     files under `evidence-revisions/<evidence>/v<version>/<name>`, so every row
     loaded from such a dump points at a path that does not exist here and every
     file looks missing even though it is on disk. Relink those rows to the file
-    that matches their evidence, version and filename.
+    that matches their evidence, version, name and recorded digest.
     """
     relinked = 0
     still_missing = 0
     rows = (
         EvidenceRevision.objects.exclude(attachment="")
-        .values_list("id", "evidence_id", "version", "attachment")
+        .values_list(
+            "id",
+            "evidence_id",
+            "version",
+            "attachment",
+            "original_filename",
+            "attachment_hash",
+        )
         .iterator()
     )
-    for revision_id, evidence_id, version, name in rows:
-        if default_storage.exists(name):
-            continue
-        candidate = (
-            f"evidence-revisions/{evidence_id}/v{version}/{os.path.basename(name)}"
-        )
-        if not default_storage.exists(candidate):
+    for (
+        revision_id,
+        evidence_id,
+        version,
+        name,
+        original_filename,
+        attachment_hash,
+    ) in rows:
+        try:
+            if default_storage.exists(name):
+                continue
+            # restore-full writes filename(), which prefers the name the upload
+            # had over the one storage ended up with.
+            candidate = (
+                f"evidence-revisions/{evidence_id}/v{version}/"
+                f"{original_filename or os.path.basename(name)}"
+            )
+            if not default_storage.exists(candidate):
+                still_missing += 1
+                continue
+            if attachment_hash:
+                with default_storage.open(candidate) as handle:
+                    digest = hashlib.sha256(handle.read()).hexdigest()
+                if digest != attachment_hash:
+                    # Older bytes from an earlier restore: the dump describes
+                    # something else, so leave the row for the restore upload.
+                    still_missing += 1
+                    continue
+        except OSError:
+            # A storage lookup that fails cannot vouch for the file, and the
+            # restored database stays usable either way.
             still_missing += 1
             continue
         EvidenceRevision.objects.filter(id=revision_id).update(attachment=candidate)
@@ -253,9 +284,15 @@ class LoadBackupView(APIView):
                 )
             return Response({"error": error}, status=error_status)
 
+        try:
+            relinked = relink_restored_attachments()
+        except Exception:
+            # The database is restored; a storage problem must not turn that
+            # into a failed restore.
+            logger.error("Relinking restored attachments failed", exc_info=True)
+            relinked = 0
         return Response(
-            {"attachments_relinked": relink_restored_attachments()},
-            status=status.HTTP_200_OK,
+            {"attachments_relinked": relinked}, status=status.HTTP_200_OK
         )
 
     def post(self, request, *args, **kwargs):
