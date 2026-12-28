@@ -16146,35 +16146,33 @@ class ComplianceAssessmentViewSet(
                 )
             }
         ):
+            framework = Framework.objects.filter(urn=dest_urn).first()
+            if framework is None:
+                continue
+            assessable_urns = engine.assessable_urns(framework)
             best_results, best_path = engine.best_mapping_inferences(
                 audit_from_results,
                 audit.framework.urn,
                 dest_urn,
                 max_depth=max_depth,
+                target_urns=assessable_urns,
             )
             if best_results:
-                framework = Framework.objects.filter(urn=dest_urn).first()
-                if framework:
-                    assessable_urns = set(
-                        framework.requirement_nodes.filter(assessable=True).values_list(
-                            "urn", flat=True
-                        )
-                    )
-                    data.append(
-                        {
-                            "id": framework.id,
-                            "str": str(framework),
-                            "results": engine.summary_results(
-                                best_results, filter_urns=assessable_urns
-                            ),
-                            "assessable_requirements_count": len(assessable_urns),
-                            "used_mapping_sets": [
-                                mapping_set
-                                for mapping_set in engine.used_mapping_sets(best_path)
-                                if mapping_set["id"] in readable_libraries
-                            ],
-                        }
-                    )
+                data.append(
+                    {
+                        "id": framework.id,
+                        "str": str(framework),
+                        "results": engine.summary_results(
+                            best_results, filter_urns=assessable_urns
+                        ),
+                        "assessable_requirements_count": len(assessable_urns),
+                        "used_mapping_sets": [
+                            mapping_set
+                            for mapping_set in engine.used_mapping_sets(best_path)
+                            if mapping_set["id"] in readable_libraries
+                        ],
+                    }
+                )
         return Response(data, status=status.HTTP_200_OK)
 
     @action(detail=True, name="Get compliance assessment (audit) CSV")
@@ -17330,6 +17328,7 @@ class ComplianceAssessmentViewSet(
                     dest_urn,
                     max_depth,
                     target_range=(instance.min_score, instance.max_score),
+                    target_urns=engine.assessable_urns(instance.framework),
                 )
                 # Empty when no mapping path exists between the two
                 # frameworks, which is a legitimate outcome: the audit is
