@@ -12,7 +12,7 @@ The export takes the domain and its sub-domains, flattened into one, with everyt
 
 - **Governance and risk** — perimeters, campaigns, risk assessments and their scenarios, risk acceptances, security exceptions, EBIOS RM studies with all their workshop objects, and the risk matrices they use.
 - **Compliance** — audits with their requirement assessments and answers, the frameworks they follow, findings binders and findings.
-- **Operations** — assets, applied controls, reference controls, threats and techniques, vulnerabilities, incidents, task definitions and occurrences, evidences with their revisions.
+- **Operations** — assets, business impact analyses with their asset assessments and escalation thresholds, applied controls, reference controls, threats and techniques, vulnerabilities, incidents, task definitions and occurrences, evidences with their revisions.
 - **Third parties** — entities, solutions and their subcontractors, contracts, representatives, entity assessments with the questionnaire audits and quick form responses behind them, and the third-party workspaces those audits live in.
 - **Libraries** — the loaded libraries the objects come from.
 
