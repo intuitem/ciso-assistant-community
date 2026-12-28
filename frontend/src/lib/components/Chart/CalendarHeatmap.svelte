@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { formatDateOrDateTime } from '#lib/utils/datetime.js';
 	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
@@ -73,9 +74,8 @@
 						},
 						tooltip: {
 							formatter: function (params: any) {
-								const date = new Date(params.value[0]);
-								const value = params.value[1];
-								return `${date.toLocaleDateString(locale)}<br/>${m.activitiesCount()}: ${value}`;
+								const [date, value] = params.value;
+								return `${formatDateOrDateTime(date, locale)}<br/>${m.activitiesCount()}: ${value}`;
 							}
 						},
 						visualMap: {
@@ -124,6 +124,8 @@
 							},
 							{
 								type: 'effectScatter',
+								// lets the tooltip and clicks reach the day underneath
+								silent: true,
 								coordinateSystem: 'calendar',
 								data: year === new Date().getFullYear() ? [[today, 0]] : [],
 								symbolSize: function (val: any) {
@@ -145,25 +147,7 @@
 					onChart: (chart) =>
 						chart.on('click', function (params: any) {
 							if (params.componentType === 'series') {
-								let clickedDate: string;
-								let clickedValue: number;
-
-								if (params.seriesType === 'heatmap') {
-									// Regular heatmap cell click
-									clickedDate = params.value[0];
-									clickedValue = params.value[1];
-								} else if (params.seriesType === 'effectScatter') {
-									// Current day marker click - find the corresponding value from data
-									clickedDate = params.value[0];
-									const dataPoint = data.find(([date]) => date === clickedDate);
-									clickedValue = dataPoint ? dataPoint[1] : 0;
-								} else {
-									return;
-								}
-
-								if (onDateClick) {
-									onDateClick(clickedDate, clickedValue);
-								}
+								onDateClick?.(params.value[0], params.value[1]);
 							}
 						})
 				}

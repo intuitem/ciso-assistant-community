@@ -54,4 +54,15 @@ describe('CalendarHeatmap', () => {
 		const option = await drawnOption();
 		expect(option.series[1].data).toEqual([['2026-06-10', 0]]);
 	});
+
+	it('shows the right day in the tooltip west of UTC', async () => {
+		vi.stubEnv('TZ', 'America/New_York');
+		const { tooltip } = await drawnOption();
+		expect(tooltip.formatter({ value: ['2026-12-22', 3] })).toBe('12/22/2026<br/>count: 3');
+	});
+
+	it("does not let today's marker hide the count of the day", async () => {
+		const option = await drawnOption();
+		expect(option.series[1].silent).toBe(true);
+	});
 });
