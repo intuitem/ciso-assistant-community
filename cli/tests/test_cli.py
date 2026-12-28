@@ -176,6 +176,68 @@ class TestImportRiskAssessmentCommand:
             os.unlink(file_path)
 
 
+def test_import_assets_fails_when_the_server_error_is_not_json(tmp_path):
+    source = tmp_path / "assets.csv"
+    source.write_text("name\nServer\n")
+
+    refused = MagicMock()
+    refused.status_code = 500
+    refused.reason = "Internal Server Error"
+    refused.url = "https://example.test/api/data-wizard/load-file/"
+    refused.text = "<html><body>500 Internal Server Error [/foo]</body></html>"
+    refused.json.side_effect = ValueError("not json")
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.resolve_folder_id",
+            return_value="11111111-1111-1111-1111-111111111111",
+        ),
+        patch("clica.requests.post", return_value=refused),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            ["import-assets", "--file", str(source), "--folder", "Default"],
+        )
+
+    assert result.exit_code == 1, result.output
+    # Exit 1 on its own would also be an uncaught exception; the command is
+    # meant to report the failure and exit.
+    assert isinstance(result.exception, SystemExit)
+    assert "Internal Server Error" in result.output
+
+
+def test_import_assets_succeeds_when_the_server_accepts_the_file(tmp_path):
+    source = tmp_path / "assets.csv"
+    source.write_text("name\nServer\n")
+
+    accepted = MagicMock()
+    accepted.status_code = 200
+    accepted.reason = "OK"
+    accepted.url = "https://example.test/api/data-wizard/load-file/"
+    accepted.json.return_value = {"results": []}
+    accepted.text = '{"results": []}'
+
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch(
+            "clica.resolve_folder_id",
+            return_value="11111111-1111-1111-1111-111111111111",
+        ),
+        patch("clica.requests.post", return_value=accepted),
+    ):
+        result = CliRunner().invoke(
+            cli,
+            ["import-assets", "--file", str(source), "--folder", "Default"],
+        )
+
+    assert result.exit_code == 0, result.output
+
+
 def _zip_body():
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
