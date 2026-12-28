@@ -141,9 +141,12 @@ def own_rules(function) -> list[str]:
 
 def rules_of_its_own(cls) -> list[str]:
     """Why the list of `cls` may differ from "what the user may view, filtered
-    on the relation": every override of a list method that does more than add
-    joins, prefetches or annotations to the base queryset."""
+    on the relation": permission classes other than the base ones, and every
+    override of a list method that does more than add joins, prefetches or
+    annotations to the base queryset."""
     reasons = []
+    if set(cls.permission_classes) != set(BaseModelViewSet.permission_classes):
+        reasons.append(f"{cls.__name__} has permission classes of its own")
     for klass in cls.__mro__:
         if klass in BASE:
             continue
@@ -164,9 +167,10 @@ def rules_of_its_own(cls) -> list[str]:
 def test_counted_lists_add_no_rule_of_their_own(cls):
     """A count is taken as "objects the user may view, linked to this one". A
     list that widens that (published documents), narrows it, or drops a filter
-    (a field hidden from a respondent) would report another number, and the
-    count could reveal what the list hides: such a list is not to be counted
-    here, its tab asks it directly."""
+    (a field hidden from a respondent) would report another number, and one with
+    permission classes of its own (a feature that is off) may refuse to answer
+    at all. The count could reveal what the list hides: such a list is not to be
+    counted here, its tab asks it directly."""
     for label, _ in cls.usage_relations:
         _, related = ROUTES[apps.get_model(label)]
         assert not rules_of_its_own(related), (
@@ -182,6 +186,7 @@ def test_counted_lists_add_no_rule_of_their_own(cls):
         "core.ComplianceAssessment",
         "doc_management.DocumentContainer",
         "core.Threat",
+        "resilience.DoraIncidentReport",
     ],
 )
 def test_lists_with_rules_of_their_own_are_recognised(label):

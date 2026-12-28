@@ -1660,7 +1660,9 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
     # the tab's list would report, so only a relation to a list that adds no rule
     # of its own belongs here: the objects the user may view, filtered on that
     # field. A list that widens, narrows or drops filters (requirement
-    # assessments, audits, documents, threats) keeps answering for its own tab.
+    # assessments, audits, documents, threats), or that asks for more than the
+    # usual permissions (DORA incident reports, closed when the feature is off),
+    # keeps answering for its own tab.
     usage_relations: tuple[tuple[str, str], ...] = ()
 
     @action(detail=True, methods=["get"], url_path="usage")
@@ -3309,7 +3311,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         return Response(data)
 
@@ -3485,7 +3489,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -3514,7 +3520,9 @@ class AssetViewSet(IntegrationLinkViewSetMixin, ExportMixin, BaseModelViewSet):
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -7162,7 +7170,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -7189,7 +7199,9 @@ class AppliedControlViewSet(CommitmentActionsMixin, ExportMixin, BaseModelViewSe
         data = serializer.data
         field_models = self._get_fieldsrelated_map(serializer)
         if field_models:
-            allowed_ids = self._get_accessible_ids_map(set(field_models.values()))
+            allowed_ids = self._get_accessible_ids_map(
+                self._related_models_in(data, field_models)
+            )
             data = self._filter_related_fields(data, field_models, allowed_ids)
         if page is not None:
             return self.get_paginated_response(data)
@@ -21976,7 +21988,6 @@ class IncidentViewSet(ExportMixin, BaseModelViewSet):
     model = Incident
     usage_relations = (
         ("core.TimelineEntry", "incident"),
-        ("resilience.DoraIncidentReport", "incident"),
         ("privacy.DataBreach", "incident"),
         ("core.AppliedControl", "incidents"),
         ("core.TaskTemplate", "incidents"),

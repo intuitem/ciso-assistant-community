@@ -11,7 +11,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from rest_framework.test import APIClient
 
-from core.models import AppliedControl, Evidence
+from core.models import AppliedControl, Asset, Evidence
 from core.views import BaseModelViewSet
 from iam.models import Folder, Role, RoleAssignment, User
 
@@ -99,8 +99,35 @@ class TestOnlyWhatIsNamedIsResolved:
         setup["reader"].get(f"/api/applied-controls/{setup['control'].id}/")
         assert asked == [{"Folder"}]
 
+    @pytest.mark.parametrize("path", ["{id}/", "full/", "autocomplete/"])
+    @pytest.mark.parametrize("model", [AppliedControl, Asset])
+    def test_views_with_their_own_masking_follow_the_rule(
+        self, setup, asked, model, path
+    ):
+        """These viewsets override some of the base views and mask there."""
+        url = {AppliedControl: "applied-controls", Asset: "assets"}[model]
+        obj = model.objects.filter(folder=setup["own"]).first()
+        obj = obj or model.objects.create(name="Payroll", folder=setup["own"])
+        res = setup["reader"].get(f"/api/{url}/{path.format(id=obj.id)}")
+        assert res.status_code == 200
+        assert asked == [{"Folder"}]
+
 
 class TestMaskingIsUnchanged:
+    @pytest.mark.parametrize("path", ["{id}/", "full/"])
+    def test_an_asset_still_masks_a_parent_the_user_cannot_view(self, setup, path):
+        asset = Asset.objects.create(name="Payroll", folder=setup["own"])
+        seen = Asset.objects.create(name="Servers", folder=setup["own"])
+        hidden = Asset.objects.create(name="Elsewhere", folder=setup["other"])
+        asset.parent_assets.add(seen, hidden)
+
+        body = setup["reader"].get(f"/api/assets/{path.format(id=asset.id)}").json()
+        rows = body["results"] if "results" in body else [body]
+        row = next(r for r in rows if r["id"] == str(asset.id))
+        assert [a.get("id") for a in row["parent_assets"] if a] == [str(seen.id)]
+        assert {} in row["parent_assets"]
+        assert str(hidden.id) not in str(row)
+
     def test_a_related_object_the_user_cannot_view_is_still_masked(self, setup):
         control = setup["control"]
         seen = Evidence.objects.create(name="Export", folder=setup["own"])
