@@ -66,6 +66,7 @@
 	import { superForm, type SuperForm } from 'sveltekit-superforms';
 	import type { ActionData, PageData } from './$types';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
+	import { updateLinksAction } from '#lib/utils/requirementLinks.js';
 	import { afterNavigate, beforeNavigate, goto, refreshAll, replaceState } from '$app/navigation';
 
 	interface Props {
@@ -1076,7 +1077,9 @@
 				form: requirementAssessment.updateForm,
 				model: requirementAssessment.updatedModel,
 				object: requirementAssessment.object,
-				formAction: '?/update&id=' + requirementAssessment.id,
+				formAction: updateLinksAction(requirementAssessment.id, context),
+				// Without the domain field: it is not part of what this dialog saves.
+				customFolder: true,
 				context
 			}
 		};
@@ -1265,7 +1268,10 @@
 			return;
 		}
 		if (event.metaKey || event.ctrlKey) return;
-		if (document.activeElement?.tagName !== 'BODY') return;
+		const focused = document.activeElement;
+		// Arrow keys choose within a radio group; letters mean nothing to it.
+		const isRadio = (focused as HTMLInputElement | null)?.type === 'radio';
+		if (focused?.tagName !== 'BODY' && !(isRadio && !event.key.startsWith('Arrow'))) return;
 		if (event.key === 'ArrowRight' || event.key === 'n') {
 			event.preventDefault();
 			step(1);
@@ -2036,6 +2042,7 @@
 													key="id"
 													labelKey="label"
 													field="status"
+													ariaLabel={m.status()}
 													disabled={!canEditStatus}
 													initialValue={requirementAssessment.status ?? 'to_do'}
 													onChange={(newValue) => {
@@ -2071,6 +2078,7 @@
 														key="id"
 														labelKey="label"
 														field="result"
+														ariaLabel={m.result()}
 														colorMap={complianceResultTailwindColorMap}
 														disabled={!canEditResult}
 														initialValue={requirementAssessment.result}
@@ -2109,6 +2117,7 @@
 													key="id"
 													labelKey="label"
 													field="extended_result"
+													ariaLabel={m.extendedResult()}
 													disabled={!canEditExtendedResult}
 													initialValue={requirementAssessment.extended_result ?? null}
 													onChange={(newValue) => {
