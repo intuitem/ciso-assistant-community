@@ -6,19 +6,26 @@
 	import { getSecureRedirect } from '#lib/utils/helpers.js';
 	import { page } from '$app/state';
 	import { getModalStore } from '#lib/components/Modals/stores.js';
+	import CreateModal from '#lib/components/Modals/CreateModal.svelte';
 	import PromptConfirmModal from '#lib/components/Modals/PromptConfirmModal.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
 	import AutocompleteSelect from '#lib/components/Forms/AutocompleteSelect.svelte';
 	import { defaults, superForm } from 'sveltekit-superforms';
 	import { zod4 as zod } from 'sveltekit-superforms/adapters';
 	import { z } from 'zod';
+	import { getToastStore } from '#lib/components/Toast/stores.js';
+	import { urlModelForDjangoName } from '#lib/utils/crud.js';
+	import { safeTranslate } from '#lib/utils/i18n.js';
 
 	let { data }: { data: PageData } = $props();
 
 	const modalStore = getModalStore();
+	const toastStore = getToastStore();
 
 	// Four-state progress counts
-	const stepTotal = $derived(data.steps.length || 1);
+	const stepTotal = $derived(
+		data.steps.filter((s: any) => s.status !== 'not_applicable').length || 1
+	);
 	const stepCounts = $derived({
 		done: data.steps.filter((s: any) => s.status === 'done').length,
 		in_progress: data.steps.filter((s: any) => s.status === 'in_progress').length,
@@ -57,6 +64,13 @@
 			bg: 'bg-gray-50',
 			text: 'text-gray-400',
 			dot: 'bg-gray-200 border-gray-300'
+		},
+		not_applicable: {
+			label: () => m.notApplicable(),
+			icon: 'fa-ban',
+			bg: 'bg-gray-50',
+			text: 'text-gray-400',
+			dot: 'bg-gray-100 border-gray-200'
 		}
 	};
 
@@ -109,11 +123,14 @@
 	// --- Edit mode for step links ---
 	let editMode = $state(false);
 
+	const takesDeliverables = (step: any) =>
+		!!data.createForms[step.target_model] && step.status !== 'not_applicable';
+
 	// One picker per direct-link step. Eager for now (fetches the target
 	// collection page by page) — pass `lazy` for server-side search via
 	// /<target_model>/autocomplete if step targets grow into large collections.
 	const editableSteps: any[] = (data.steps ?? []).filter(
-		(s: any) => s.target_model && s.target_ref != null
+		(s: any) => s.target_model && (s.target_ref != null || data.createForms[s.target_model])
 	);
 	const stepLinkSchema = z.object(
 		Object.fromEntries(
@@ -159,6 +176,52 @@
 			body: JSON.stringify({ target_ref: targetRef })
 		});
 		refreshAll();
+	}
+
+	// --- Deliverables of a project's journey ---
+	let linkingStep: string | null = $state(null);
+
+	async function setDeliverable(step: any, model: string, id: string, linked: boolean) {
+		const response = await fetch(`/journeys/${page.params.id}/step/${step.id}/deliverables`, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ model, id, linked })
+		});
+		if (!response.ok) {
+			toastStore.trigger({
+				message: m.anErrorOccurred(),
+				background: 'preset-filled-error-500'
+			});
+			return;
+		}
+		linkingStep = null;
+		await refreshAll();
+	}
+
+	function onDeliverablePicked(step: any, value: unknown) {
+		const id = Array.isArray(value) ? value[0] : value;
+		if (linkingStep === step.id && id) setDeliverable(step, step.target_model, String(id), true);
+	}
+
+	function startLinking(step: any) {
+		stepLinkForm.form.update((current) => ({ ...current, [step.id]: [] }));
+		linkingStep = linkingStep === step.id ? null : step.id;
+	}
+
+	function createForStep(step: any) {
+		const { form, model } = data.createForms[step.target_model];
+		modalStore.trigger({
+			type: 'component',
+			title: safeTranslate('add-' + model.localName),
+			component: {
+				ref: CreateModal,
+				props: {
+					form,
+					model,
+					formAction: `?/createForStep&model=${encodeURIComponent(step.target_model)}&step=${step.id}`
+				}
+			}
+		});
 	}
 
 	let renaming = $state(false);
@@ -307,6 +370,16 @@
 									<span class="truncate">{data.journey.folder.str}</span>
 								</span>
 							{/if}
+							{#if data.journey.project?.id}
+								<Anchor
+									href="/projects/{data.journey.project.id}"
+									class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-100 hover:text-white mt-1 max-w-fit"
+									data-testid="journey-project"
+								>
+									<i class="fa-solid fa-clipboard-list text-[9px]"></i>
+									<span class="truncate">{data.journey.project.str}</span>
+								</Anchor>
+							{/if}
 							{#if data.journey.description}
 								<p class="text-sm text-violet-100 mt-0.5">{data.journey.description}</p>
 							{/if}
@@ -336,14 +409,16 @@
 						<i class="fa-solid {compactMode ? 'fa-expand' : 'fa-compress'} mr-1"></i>
 						{compactMode ? m.showDescriptions() : m.hideDescriptions()}
 					</button>
-					<button
-						type="button"
-						class="btn btn-sm preset-tonal-surface border border-surface-500"
-						onclick={() => (editMode = !editMode)}
-					>
-						<i class="fa-solid {editMode ? 'fa-check' : 'fa-pen'} mr-1"></i>
-						{editMode ? m.doneEditing() : m.editStepLinks()}
-					</button>
+					{#if !data.journey.project}
+						<button
+							type="button"
+							class="btn btn-sm preset-tonal-surface border border-surface-500"
+							onclick={() => (editMode = !editMode)}
+						>
+							<i class="fa-solid {editMode ? 'fa-check' : 'fa-pen'} mr-1"></i>
+							{editMode ? m.doneEditing() : m.editStepLinks()}
+						</button>
+					{/if}
 					<div class="flex-1"></div>
 					<button
 						type="button"
@@ -421,6 +496,9 @@
 					{@const style = STATUS_STYLES[step.status] || STATUS_STYLES.not_started}
 					{@const link = getStepLink(step)}
 					{@const isLast = i === data.steps.length - 1}
+					{#if step.phase && step.phase !== data.steps[i - 1]?.phase}
+						<h3 class="pb-2 text-sm font-semibold text-surface-700-300">{step.phase}</h3>
+					{/if}
 					<div class="relative flex gap-4 {isLast ? '' : 'pb-3'}" data-testid="journey-step-{i}">
 						{#if !isLast}
 							<div
@@ -486,6 +564,73 @@
 									</div>
 									{#if step.description && !compactMode}
 										<p class="text-sm text-surface-600-400 mt-1">{step.description}</p>
+									{/if}
+									{#if step.deliverables?.length}
+										<ul class="mt-2 space-y-1 text-sm" data-testid="journey-step-{i}-deliverables">
+											{#each step.deliverables as item (item.id)}
+												{@const itemModel = urlModelForDjangoName(item.model)}
+												<li class="flex items-center gap-2">
+													<i class="fa-solid fa-link text-xs text-surface-500"></i>
+													{#if itemModel}
+														<Anchor
+															href="/{itemModel}/{item.id}"
+															breadcrumbAction="push"
+															label={item.str}
+															class="anchor">{item.str}</Anchor
+														>
+														{#if data.journey.project}
+															<button
+																type="button"
+																class="text-surface-500 hover:text-error-500"
+																title={m.unlink()}
+																aria-label={m.unlink()}
+																onclick={() => setDeliverable(step, itemModel, item.id, false)}
+															>
+																<i class="fa-solid fa-xmark text-xs"></i>
+															</button>
+														{/if}
+													{:else}
+														{item.str}
+													{/if}
+												</li>
+											{/each}
+										</ul>
+									{/if}
+									{#if takesDeliverables(step)}
+										<div class="mt-2 flex flex-wrap items-center gap-2">
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal-primary"
+												data-testid="journey-step-{i}-create"
+												onclick={() => createForStep(step)}
+											>
+												<i class="fa-solid fa-plus mr-1"></i>{safeTranslate(
+													'add-' + data.createForms[step.target_model].model.localName
+												)}
+											</button>
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal"
+												aria-expanded={linkingStep === step.id}
+												data-testid="journey-step-{i}-link"
+												onclick={() => startLinking(step)}
+											>
+												<i class="fa-solid fa-link mr-1"></i>{m.selectExisting()}
+											</button>
+										</div>
+										{#if linkingStep === step.id}
+											<div class="mt-2 max-w-md">
+												<AutocompleteSelect
+													form={stepLinkForm}
+													field={step.id}
+													optionsEndpoint={step.target_model}
+													lazy
+													optionsInfoFields={{ fields: [{ field: 'folder', path: 'str' }] }}
+													nullable
+													onChange={(value) => onDeliverablePicked(step, value)}
+												/>
+											</div>
+										{/if}
 									{/if}
 									{#if editMode && step.target_ref != null && step.target_model}
 										<div
