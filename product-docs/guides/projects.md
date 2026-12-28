@@ -40,7 +40,7 @@ Kind is purely an organisational hint — it changes the icon, the colour accent
    - **Status** — initial status from your project-status terminology.
 4. **Save**.
 
-The project opens in **Overview** mode, with a card containing the header strip (kind badge, name, ref ID), four KPI tiles (status, health, priority, progress), an info row (owner, sponsor, parent project, sub-projects), and seven content tabs.
+The project opens in **Overview** mode, with a card containing the header strip (kind badge, name, ref ID), four KPI tiles (status, health, priority, progress), an info row (owner, sponsor, parent project, sub-projects), and eight content tabs.
 
 {% hint style="info" %}
 On creation, CISO Assistant auto-creates a **linked collection** named after the project. That collection is what holds the project's scope objects (assets, audits, risk studies, etc.); you'll see it referenced in the **Linked** tab. You can swap it for a different collection later.
@@ -61,6 +61,7 @@ The detail page is structured as one card with several editable sections. Each s
 | **Scope tab** _(not on Portfolios)_ | Deliverables, Assumptions, Constraints, Dependencies | ✅ |
 | **Linked tab** | Linked collection, Responsibility matrices, Labels | ✅ |
 | **People tab** | Owner, Sponsor | ✅ |
+| **Security tab** | Main asset, its security tier, and the security steps of the project. See [Security in projects](security-in-projects.md) | ✅ |
 | **Analytics tab** | KPI cards + lifecycle / progress / financials charts over time | Read-only |
 
 The **Save** / **Cancel** buttons are at the top right of each tab while editing.

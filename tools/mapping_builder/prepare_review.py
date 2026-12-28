@@ -14,23 +14,28 @@ from openpyxl.styles import Alignment
 def favor_equals_filter(df: pd.DataFrame) -> pd.DataFrame:
     """
     Filter DataFrame to favor equal relationships.
-    For each source_ref_id, keep only 'equal' relationships if they exist,
+    For each source item, keep only 'equal' relationships if they exist,
     otherwise keep all relationships for that source.
     """
-    filtered_rows = []
+    # ref_id is optional and can repeat within a framework, so identify the
+    # source item by its URN. A row without one (an older mapping file, or a
+    # blank value) falls back to its source_ref_id. A row with neither cannot
+    # be tied to a source item and is kept as it is.
+    ref_id = df["source_ref_id"]
+    urn = df.get("source_urn", pd.Series(index=df.index, dtype=object))
+    has_urn = urn.notna()
+    key = urn.where(has_urn, ref_id)
+    known = key.notna()
 
-    for source_id in df["source_ref_id"].unique():
-        source_matches = df[df["source_ref_id"] == source_id]
-        equal_matches = source_matches[source_matches["relationship"] == "equal"]
+    is_equal = df["relationship"] == "equal"
+    has_equal = (
+        is_equal[known]
+        .groupby([has_urn[known], key[known]])
+        .transform("any")
+        .reindex(df.index, fill_value=False)
+    )
 
-        if len(equal_matches) > 0:
-            # Has equal matches, keep only those
-            filtered_rows.append(equal_matches)
-        else:
-            # No equal matches, keep all matches for this source
-            filtered_rows.append(source_matches)
-
-    return pd.concat(filtered_rows, ignore_index=True)
+    return df[is_equal | ~has_equal].reset_index(drop=True)
 
 
 def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = False):
