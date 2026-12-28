@@ -85,7 +85,7 @@ def remove_document_evidence(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("core", "0217_evidence_document"),
+        ("core", "0218_evidence_document"),
     ]
 
     operations = [

@@ -626,7 +626,7 @@ class TestUpgrade:
         executor = MigrationExecutor(connection)
         before = [
             ("doc_management", "0009_published_read_permission"),
-            ("core", "0218_data_backfill_document_evidence"),
+            ("core", "0219_data_backfill_document_evidence"),
         ]
         executor.migrate(before)
         try:
