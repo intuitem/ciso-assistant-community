@@ -593,10 +593,11 @@ def build_mapping_table(
         print(f"\nResuming from existing file: {output_path}")
         # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1
         # and is written back that way.
+        ref_id_types = {"source_ref_id": str, "target_ref_id": str}
         existing_df = (
-            pd.read_csv(output_path, dtype={"source_ref_id": str, "target_ref_id": str})
+            pd.read_csv(output_path, dtype=ref_id_types)
             if output_path.endswith(".csv")
-            else pd.read_excel(output_path)
+            else pd.read_excel(output_path, dtype=ref_id_types)
         )
 
         # Filter results for current model only
