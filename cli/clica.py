@@ -3,9 +3,11 @@ from datetime import datetime
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+import shutil
 import tempfile
 import hashlib
 import struct
+import zipfile
 from urllib.parse import urljoin
 import click
 import requests
@@ -13,6 +15,7 @@ import os
 from dotenv import load_dotenv
 import json
 from rich import print as rprint
+from rich.markup import escape
 from typing import Optional, Dict
 import uuid
 
@@ -1333,127 +1336,46 @@ def export_domain(folder, output):
         sys.exit(1)
 
     folder_id = resolve_folder_id(folder, required=True)
-    headers = {
-        "Authorization": f"Token {TOKEN}",
-        # Content-Length counts the bytes on the wire, while iter_content hands
-        # back the decompressed ones, so a proxy that gzips the response would
-        # make a complete archive look short.
-        "Accept-Encoding": "identity",
-    }
+    headers = {"Authorization": f"Token {TOKEN}"}
     url = f"{API_URL}/folders/{folder_id}/export/"
     out_path = Path(output) if output else Path(f"./{folder}-domain-export.zip")
-    # Use the path as given and let the OS follow a symlink: the archive is
-    # moved onto it, so a symlinked --output ends up replaced by a regular file.
-    target_path = out_path
-    # Download to a file this run owns, and only move it onto the target once the
-    # whole archive is here: a dropped connection used to leave a truncated zip at
-    # the real filename, which the next import then failed on. mkstemp creates the
-    # file exclusively, so a leftover file of ours, or a symlink, is never reused.
-    try:
-        # A fixed, short prefix: a long output basename plus a suffix would hit
-        # the filesystem's name limit before mkstemp adds its random characters.
-        partial_fd, partial_name = tempfile.mkstemp(
-            dir=target_path.parent, prefix=".clica-export-", suffix=".part"
-        )
-    except OSError as exc:
-        rprint(
-            f"[bold red]Cannot write the export next to {out_path}: {exc}[/bold red]",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-    os.close(partial_fd)
-    partial_path = Path(partial_name)
 
     try:
-        try:
-            with requests.get(
+        with (
+            tempfile.TemporaryFile() as tmp,
+            requests.get(
                 url,
                 headers=headers,
                 verify=VERIFY_CERTIFICATE,
                 stream=True,
                 timeout=(10, 3600),
-            ) as res:
-                if res.status_code != 200:
-                    rprint(
-                        f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
-                        file=sys.stderr,
-                    )
-                    rprint(res.text, file=sys.stderr)
-                    sys.exit(1)
+            ) as res,
+        ):
+            if res.status_code != 200:
+                rprint(
+                    f"[bold red]Error exporting domain: {res.status_code} {res.reason}[/bold red]",
+                    file=sys.stderr,
+                )
+                rprint(escape(res.text), file=sys.stderr)
+                sys.exit(1)
 
-                declared_size = res.headers.get("Content-Length", "")
-                if declared_size.isdigit():
-                    expected_size = int(declared_size)
-                else:
-                    expected_size = None
-
-                with open(partial_path, "wb") as f:
-                    for chunk in res.iter_content(chunk_size=1024 * 1024):
-                        f.write(chunk)
-        except (requests.RequestException, OSError) as exc:
-            rprint(
-                f"[bold red]Export failed, the download did not finish: {exc}[/bold red]",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-
-        written_size = partial_path.stat().st_size
-        if written_size == 0:
-            rprint(
-                "[bold red]Export failed: the server sent an empty archive. Nothing was saved.[/bold red]",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        if expected_size is not None and written_size != expected_size:
-            rprint(
-                f"[bold red]Export failed: the download stopped at {written_size} of "
-                f"{expected_size} bytes. Nothing was saved.[/bold red]",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-
-        try:
-            owner = None
-            if target_path.exists():
-                # Keep the permissions the archive already had instead of mkstemp's 0600.
-                existing = target_path.stat()
-                mode = existing.st_mode & 0o777
-                owner = (existing.st_uid, existing.st_gid)
-            else:
-                # Match what open(..., "wb") used to create for a fresh archive.
-                umask = os.umask(0)
-                os.umask(umask)
-                mode = 0o666 & ~umask
-            try:
-                os.chmod(partial_path, mode)
-            except OSError:
-                # Some mounts do not support chmod; the archive is still good.
-                pass
-            if owner is not None and hasattr(os, "chown"):
-                try:
-                    os.chown(partial_path, *owner)
-                except OSError:
-                    # Only root can hand a file to another owner. The archive is
-                    # still good, but replacing the inode moves the dump into the
-                    # invoking user's group, so say it instead of doing it silently.
-                    rprint(
-                        f"[yellow]Warning: {out_path} was owned by "
-                        f"uid {owner[0]}, gid {owner[1]}; the new archive belongs to "
-                        f"the invoking user. Its mode is unchanged.[/yellow]",
-                        file=sys.stderr,
-                    )
-            partial_path.replace(target_path)
-        except OSError as exc:
-            rprint(
-                f"[bold red]Export failed, the archive could not be saved to "
-                f"{out_path}: {exc}[/bold red]",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-    finally:
-        partial_path.unlink(missing_ok=True)
-
-    rprint(f"[green]✓ Domain exported to {out_path}[/green]")
+            for chunk in res.iter_content(chunk_size=1024 * 1024):
+                tmp.write(chunk)
+            if not zipfile.is_zipfile(tmp):
+                rprint(
+                    "[bold red]Export failed: the server did not send a complete zip archive.[/bold red]",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            tmp.seek(0)
+            with open(out_path, "wb") as f:
+                shutil.copyfileobj(tmp, f)
+    except (requests.RequestException, OSError) as exc:
+        rprint(
+            f"[bold red]Export failed: {escape(str(exc))}[/bold red]", file=sys.stderr
+        )
+        sys.exit(1)
+    rprint(f"[green]✓ Domain exported to {escape(str(out_path))}[/green]")
 
 
 @cli.command(name="import-domain")
