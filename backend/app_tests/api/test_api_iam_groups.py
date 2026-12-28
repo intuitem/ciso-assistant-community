@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 
 from core.models import Team
 from core.startup import startup
+from global_settings import utils as ff_utils
 from global_settings.models import GlobalSettings
 from iam.models import (
     Folder,
@@ -223,6 +224,28 @@ class TestFlagOff:
         response = self._patch(authenticated_client, domain, False)
         assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
         assert portal.audience_groups.count() == 1
+
+    def test_it_takes_the_tree_before_the_groups(
+        self, authenticated_client, monkeypatch
+    ):
+        """The order of the cleanup and of a domain deletion: another one could
+        deadlock with them."""
+        domain = _domain("forced", forced=True)
+        taken = []
+        tree, groups = Folder._lock_folder_tree, UserGroup.lock_before_removal
+
+        def lock_tree():
+            taken.append("tree")
+            return tree()
+
+        def lock_groups(found):
+            taken.append("groups")
+            return groups(found)
+
+        monkeypatch.setattr(Folder, "_lock_folder_tree", staticmethod(lock_tree))
+        monkeypatch.setattr(UserGroup, "lock_before_removal", staticmethod(lock_groups))
+        assert self._patch(authenticated_client, domain, False).status_code == 200
+        assert taken[:2] == ["tree", "groups"]
 
     def test_turning_it_on_creates_the_groups(self, authenticated_client):
         domain = _domain("plain")
@@ -498,6 +521,23 @@ class TestDomainDeletionAndAudiences:
         assert "restricted" not in str(preview)
         assert str(portal.id) not in str(preview)
 
+    def test_a_blocker_found_twice_is_counted_once(self, app_config, monkeypatch):
+        """An object can block both through a protected reference and through
+        the view set's own blockers."""
+        from core.views import FolderViewSet
+
+        domain = _domain("leaf")
+        portal = Portal.objects.create(name="restricted", folder=_domain("sibling"))
+        portal.audience_groups.add(_group(domain, "BI-RL-AUD"))
+        manager = _client(_member(domain, "BI-RL-DMA", "manager@tests.com"))
+        monkeypatch.setattr(
+            FolderViewSet, "cascade_blockers", lambda self, instance: [portal, portal]
+        )
+        preview = manager.get(reverse("folders-cascade-info", args=[domain.id])).json()
+        # Not shown to this caller, so only counted: once.
+        assert preview["blocked"]["count"] == 1
+        assert preview["blocked"]["hidden_count"] == 1
+
     def test_a_batch_delete_is_refused_as_well(self, authenticated_client):
         domain = _domain("leaf")
         portal = Portal.objects.create(
@@ -613,9 +653,22 @@ class TestUserGroupListCounts:
         ]
         assert names == ["counted - Reader", "counted - Approver", "counted - Analyst"]
 
+    @staticmethod
+    def _set_idp_groups(monkeypatch, enabled):
+        """idp_groups is not a flag of every edition: declare it, then set it."""
+        supported = ff_utils.get_supported_feature_flags() | {"idp_groups"}
+        monkeypatch.setattr(ff_utils, "get_supported_feature_flags", lambda: supported)
+        flags, _ = GlobalSettings.objects.get_or_create(
+            name=GlobalSettings.Names.FEATURE_FLAGS
+        )
+        flags.value = {**(flags.value or {}), "idp_groups": enabled}
+        flags.save()
+        ff_utils.clear_feature_flags_cache()
+
     def test_idp_groups_are_counted_for_those_who_may_see_them(
-        self, authenticated_client
+        self, authenticated_client, monkeypatch
     ):
+        self._set_idp_groups(monkeypatch, True)
         domain = _domain("counted")
         readers = _group(domain, "BI-RL-AUD")
         for index in range(2):
@@ -638,3 +691,7 @@ class TestUserGroupListCounts:
         }
         by_count = authenticated_client.get(url + "&ordering=-idp_group_count")
         assert _names(by_count)[0] == "counted - Reader"
+
+        # Feature off: no count, so nothing to sort on either.
+        self._set_idp_groups(monkeypatch, False)
+        assert set(counts(authenticated_client).values()) == {None}

@@ -302,6 +302,7 @@ from global_settings.utils import (
     ff_is_enabled,
     general_setting_is_enabled,
     get_user_hideable_feature_flags,
+    idp_group_role_inheritance_enabled,
 )
 
 from core import commitment
@@ -2603,12 +2604,16 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         # A blocker the caller may not see is not named, but still counted:
         # the delete would be refused all the same.
         hidden_blockers = 0
+        seen_blockers = set()
         for obj in [
             *getattr(collector, "protected", ()),
             *self.cascade_blockers(instance),
         ]:
-            if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
+            key = (type(obj).__name__, str(getattr(obj, "pk", "")))
+            # Once each: an object can block through both.
+            if key in precleared_index or key in seen_blockers:
                 continue
+            seen_blockers.add(key)
             # A blocker outlives the delete, so even for a domain the caller
             # must be allowed to read it.
             if (
@@ -10692,7 +10697,8 @@ class UserGroupViewSet(BaseModelViewSet):
         requester may see: what its Users and Teams tabs and the IdP groups
         screen list. One subquery each: joined together, the three relations
         would multiply each other's rows. IdP groups are left out for a requester
-        who may view none, so that the answer is "unknown" and not zero."""
+        who may view none, and while the feature is off, so that the answer is
+        "unknown" and not zero."""
         user = self.request.user
 
         def count(related_model, member, visible):
@@ -10710,7 +10716,11 @@ class UserGroupViewSet(BaseModelViewSet):
                 Team, "team", RoleAssignment.get_viewable_object_ids(user, Team)
             ),
         }
-        if RoleAssignment.has_permission_anywhere(user, "view_idpgroup"):
+        # As the IdP groups screen: only while the feature is on.
+        if (
+            idp_group_role_inheritance_enabled()
+            and RoleAssignment.has_permission_anywhere(user, "view_idpgroup")
+        ):
             counts["idp_group_count"] = count(
                 IdPGroup,
                 "idpgroup",

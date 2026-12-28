@@ -3922,7 +3922,11 @@ class FolderWriteSerializer(BaseModelSerializer):
 
             auto_groups = UserGroup.objects.filter(folder=instance, builtin=True)
             with transaction.atomic():
-                # Locked before they are tested: see UserGroup.lock_before_removal.
+                # The tree first, as the cleanup and a domain deletion take it
+                # (saving the domain below takes it too): one order rules out a
+                # deadlock. Then the groups, locked before they are tested: see
+                # UserGroup.lock_before_removal.
+                Folder._lock_folder_tree()
                 UserGroup.lock_before_removal(auto_groups)
                 # In use: someone is in one, or a portal, a quick form or the SSO
                 # settings are configured with one.
