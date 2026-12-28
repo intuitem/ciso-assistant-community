@@ -1,7 +1,6 @@
 import gzip
 import io
 import json
-import os
 import struct
 import sys
 from datetime import datetime
@@ -51,76 +50,6 @@ def _reload_current_backup(current_backup: str) -> None:
             "knox.authtoken",
         ],
     )
-
-
-def relink_restored_attachments() -> int:
-    """Point restored revisions at the files that are on disk.
-
-    A database dump records each attachment path as the source host had it. An
-    instance that already holds the attachment tree from a restore-full keeps the
-    files under `evidence-revisions/<evidence>/v<version>/<name>`, so every row
-    loaded from such a dump points at a path that does not exist here and every
-    file looks missing even though it is on disk. Relink those rows to the file
-    that matches their evidence, version, name and recorded digest.
-    """
-    relinked = 0
-    still_missing = 0
-    rows = (
-        EvidenceRevision.objects.exclude(attachment__isnull=True)
-        .exclude(attachment="")
-        .values_list(
-            "id",
-            "evidence_id",
-            "version",
-            "attachment",
-            "original_filename",
-            "attachment_hash",
-        )
-        .iterator()
-    )
-    for (
-        revision_id,
-        evidence_id,
-        version,
-        name,
-        original_filename,
-        attachment_hash,
-    ) in rows:
-        try:
-            if default_storage.exists(name):
-                continue
-            # restore-full writes filename(), which prefers the name the upload
-            # had over the one storage ended up with.
-            candidate = (
-                f"evidence-revisions/{evidence_id}/v{version}/"
-                f"{original_filename or os.path.basename(name)}"
-            )
-            if not default_storage.exists(candidate):
-                still_missing += 1
-                continue
-            if attachment_hash:
-                with default_storage.open(candidate) as handle:
-                    digest = hashlib.sha256(handle.read()).hexdigest()
-                if digest != attachment_hash:
-                    # Older bytes from an earlier restore: the dump describes
-                    # something else, so leave the row for the restore upload.
-                    still_missing += 1
-                    continue
-        except Exception:
-            # One row that cannot be checked must not stop the pass: a storage
-            # lookup that fails, or a path the storage backend rejects, cannot
-            # vouch for the file, and the restored database stays usable.
-            still_missing += 1
-            continue
-        EvidenceRevision.objects.filter(id=revision_id).update(attachment=candidate)
-        relinked += 1
-    if relinked or still_missing:
-        logger.info(
-            "Restored evidence attachments relinked",
-            relinked=relinked,
-            still_missing=still_missing,
-        )
-    return relinked
 
 
 class ExportBackupView(APIView):
@@ -286,16 +215,7 @@ class LoadBackupView(APIView):
                 )
             return Response({"error": error}, status=error_status)
 
-        try:
-            relinked = relink_restored_attachments()
-        except Exception:
-            # The database is restored; a storage problem must not turn that
-            # into a failed restore.
-            logger.error("Relinking restored attachments failed", exc_info=True)
-            relinked = 0
-        return Response(
-            {"attachments_relinked": relinked}, status=status.HTTP_200_OK
-        )
+        return Response({}, status=status.HTTP_200_OK)
 
     def post(self, request, *args, **kwargs):
         if not request.user.has_backup_permission:
@@ -604,8 +524,10 @@ class FullRestoreView(APIView):
                         evidence_id = header.get("evidence_id", revision.evidence_id)
                         version = header.get("version", revision.version)
 
+                        # Keep the path the dump recorded, so loading that dump again still finds the file.
                         storage_path = (
-                            f"evidence-revisions/{evidence_id}/v{version}/{filename}"
+                            revision.attachment.name
+                            or f"evidence-revisions/{evidence_id}/v{version}/{filename}"
                         )
 
                         # Delete old attachment if exists
@@ -1059,8 +981,10 @@ class BatchUploadAttachmentsView(APIView):
                     evidence_id = header.get("evidence_id", revision.evidence_id)
                     version = header.get("version", revision.version)
 
+                    # Keep the path the dump recorded, so loading that dump again still finds the file.
                     storage_path = (
-                        f"evidence-revisions/{evidence_id}/v{version}/{filename}"
+                        revision.attachment.name
+                        or f"evidence-revisions/{evidence_id}/v{version}/{filename}"
                     )
 
                     # Delete old attachment if exists

@@ -96,7 +96,8 @@ def test_restoring_other_bytes_voids_the_decision(admin_user, same_bytes):
     revision.record_review(admin_user, "approved", "")
     revision.refresh_from_db()
     # Lose the stored file so the restore cannot skip on a hash match.
-    revision.attachment.storage.delete(revision.attachment.name)
+    stored_name = revision.attachment.name
+    revision.attachment.storage.delete(stored_name)
 
     response = _restore(
         admin_user, revision, b"reviewed bytes" if same_bytes else b"other bytes"
@@ -106,6 +107,7 @@ def test_restoring_other_bytes_voids_the_decision(admin_user, same_bytes):
 
     revision.refresh_from_db()
     evidence.refresh_from_db()
+    assert revision.attachment.name == stored_name
     if same_bytes:
         assert revision.review_status == EvidenceRevision.ReviewStatus.APPROVED
         assert evidence.status == Evidence.Status.APPROVED
