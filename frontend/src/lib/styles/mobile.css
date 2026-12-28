@@ -1,5 +1,5 @@
 /*
-  Dialogs on small screens, below lg (64rem) like the `compact` variant in app.css.
+  Dialogs and choice lists on small screens, below lg (64rem) like the `compact` variant in app.css.
   Wider windows and printed pages do not change.
 */
 @media screen and (width < 64rem) {
@@ -59,5 +59,12 @@
 	.modal-backdrop [data-testid='cancel-button'],
 	.modal-backdrop [data-testid='save-button'] {
 		min-height: 44px;
+	}
+
+	/* Options of a choice list (svelte-multiselect). Not a flex box: the parts of an option are
+	   text and spans that wrap as one line of text. */
+	ul.options > li {
+		min-height: 44px;
+		padding-block: 0.625rem;
 	}
 }

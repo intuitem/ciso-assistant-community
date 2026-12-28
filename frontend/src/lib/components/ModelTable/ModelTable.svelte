@@ -59,6 +59,7 @@
 	import type { CustomFieldDef } from '#lib/utils/customFields.js';
 	import { countMasked, isMaskedPlaceholder } from '#lib/utils/related-visibility.js';
 	import { m } from '#paraglide/messages.js';
+	import { isBelowLg } from '#lib/utils/viewport.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import type { SvelteEvent } from '#lib/utils/types.js';
 	import { DataHandler, type State } from '@vincjo/datatables/remote';
@@ -198,7 +199,7 @@
 		regionHead = '',
 		regionHeadCell = 'bg-surface-50-950 text-surface-700-300',
 		regionBody = 'bg-surface-50-950',
-		regionCell = 'max-w-[65ch] max-h-[8em] overflow-hidden hover:overflow-y-auto',
+		regionCell = 'max-w-[65ch] max-h-[8em] overflow-hidden hover:overflow-y-auto compact:overflow-y-auto',
 		regionFoot = '',
 		regionFootCell = '',
 		displayActions = true,
@@ -1143,6 +1144,16 @@
 	// Batch selection state
 	let selectedIds: Set<string> = $state(new Set());
 
+	// Below lg a card shows the first fields only; the rest open per card.
+	const CARD_FIELD_COUNT = 4;
+	let expandedCards: Set<string | number> = $state(new Set());
+
+	function toggleCard(cardKey: string | number) {
+		const next = new Set(expandedCards);
+		if (!next.delete(cardKey)) next.add(cardKey);
+		expandedCards = next;
+	}
+
 	const noBatchFieldEdit = $derived(disableBatchEdit ?? disableEdit);
 
 	const currentBatchActions: BatchActionConfig[] = $derived(
@@ -1206,11 +1217,34 @@
 		const sig = $rows.map((r: any) => r.meta?.id).join(',');
 		if (previousRowSignature && sig !== previousRowSignature) {
 			selectedIds = new Set();
+			expandedCards = new Set();
 		}
 		previousRowSignature = sig;
 	});
 
 	let tableWrapEl: HTMLElement | undefined = $state();
+
+	// iOS has no contextmenu event: a kebab button (below lg) opens the same row menu by
+	// replaying a contextmenu event at the button, so the existing menu handler is reused.
+	let hasContextMenu = $derived(
+		!disableView ||
+			!disableEdit ||
+			!disableDelete ||
+			(!!URLModel && Object.hasOwn(contextMenuActions, URLModel))
+	);
+	function openRowMenu(e: MouseEvent, row: any) {
+		e.stopPropagation();
+		contextMenuOpenRow = row;
+		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		e.currentTarget?.dispatchEvent(
+			new MouseEvent('contextmenu', {
+				bubbles: true,
+				cancelable: true,
+				clientX: rect.left + rect.width / 2,
+				clientY: rect.bottom
+			})
+		);
+	}
 
 	const refPrefix = (key: string, val: { ref_id?: string; str?: string }) => {
 		const name = val.str ?? '';
@@ -1240,7 +1274,9 @@
 					onPointerDownOutside={() => (openState = false)}
 					closeOnInteractOutside={false}
 				>
-					<Popover.Trigger class="btn preset-filled-primary-500 h-9 inline-flex items-center">
+					<Popover.Trigger
+						class="btn preset-filled-primary-500 h-9 inline-flex items-center compact:h-11 compact:min-w-11"
+					>
 						<i class="fa-solid fa-filter mr-2"></i>
 						{m.filters()}
 						{#if filterCount}
@@ -1249,7 +1285,7 @@
 					</Popover.Trigger>
 					<Popover.Positioner class="z-50!">
 						<Popover.Content
-							class="card p-2 bg-surface-50-950 max-w-lg shadow-lg space-y-2 border border-surface-200-800"
+							class="card p-2 bg-surface-50-950 max-w-lg shadow-lg space-y-2 border border-surface-200-800 compact:max-w-[calc(100vw-1rem)] compact:max-h-[70dvh] compact:overflow-y-auto"
 						>
 							{#if filtersMounted}
 								<SuperForm {_form} validators={zod(z.object({}))}>
@@ -1317,7 +1353,7 @@
 					onReset={resetColumns}
 				/>
 			{/if}
-			<div class="flex space-x-2 items-center">
+			<div class="flex space-x-2 items-center compact:flex-wrap compact:gap-y-2">
 				{@render optButton?.()}
 				{#if canSelectObject}
 					{@render selectButton?.()}
@@ -1341,12 +1377,17 @@
 	<!-- Own box for the sticky footer: it can rise over rows, never over the header and add button. -->
 	<div>
 		<div class="overflow-x-auto">
-			<table class="table caption-bottom {classesTable}" class:table-interactive={interactive}>
-				<thead class="table-head {regionHead}">
-					<tr>
+			<table
+				class="table caption-bottom {classesTable} compact:block"
+				class:table-interactive={interactive}
+			>
+				<thead class="table-head {regionHead} compact:block">
+					<tr
+						class="compact:flex compact:flex-nowrap compact:items-center compact:overflow-x-auto mobile-scroll-fade"
+					>
 						{#if hasBatchActions}
 							<th
-								class="{regionHeadCell} group/check w-10 text-center cursor-pointer"
+								class="{regionHeadCell} group/check w-10 text-center cursor-pointer compact:shrink-0 compact:min-h-11 compact:min-w-11"
 								title={m.selectAll()}
 								onclick={(e) => {
 									e.stopPropagation();
@@ -1370,23 +1411,24 @@
 							<Th
 								{handler}
 								orderBy={isUnsortableColumn(key) ? undefined : key}
-								class={regionHeadCell}>{safeTranslate(tableSource.head[key])}</Th
+								class="{regionHeadCell} compact:shrink-0 compact:whitespace-nowrap compact:[&>button]:min-h-11 compact:[&>button]:px-2"
+								>{safeTranslate(tableSource.head[key])}</Th
 							>
 						{/each}
 						{#if displayActions}
-							<th class="{regionHeadCell} select-none text-end"></th>
+							<th class="{regionHeadCell} select-none text-end compact:hidden"></th>
 						{/if}
 					</tr>
 					{#if thFilter}
-						<tr>
+						<tr class="compact:flex compact:flex-wrap compact:gap-2 compact:p-2">
 							{#if hasBatchActions}
-								<th></th>
+								<th class="compact:hidden"></th>
 							{/if}
 							{#each renderColumnKeys as key (key)}
 								{#if thFilterFields.includes(key)}
 									<ThFilter {handler} filterBy={key} />
 								{:else}
-									<th></th>
+									<th class="compact:hidden"></th>
 								{/if}
 							{/each}
 						</tr>
@@ -1395,20 +1437,25 @@
 				<ContextMenu.Root>
 					<ContextMenu.Trigger>
 						{#snippet child({ props })}
-							<tbody {...props} class="w-full border-b border-b-surface-100-900 {regionBody}">
+							<tbody
+								{...props}
+								class="w-full border-b border-b-surface-100-900 {regionBody} compact:block"
+							>
 								{#each $rows as row, rowIndex}
 									{@const meta = row?.meta ?? row}
+									{@const cardKey = meta?.id ?? rowIndex}
+									{@const cardExpanded = expandedCards.has(cardKey)}
 									<tr
 										onclick={(e) => onRowClick(e, rowIndex)}
 										oncontextmenu={() => (contextMenuOpenRow = row)}
-										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer {rowEmphasisClass(
-											row
-										)}"
+										class="hover:bg-surface-200-800 even:bg-surface-100-900 cursor-pointer compact:relative compact:block compact:px-3 compact:py-2 compact:border-b compact:border-surface-200-800 {hasBatchActions
+											? 'compact:pl-12'
+											: ''} {rowEmphasisClass(row)}"
 									>
 										{#if hasBatchActions}
 											{@const selectable = isRowSelectable(row)}
 											<td
-												class="group/check w-10 text-center {selectable
+												class="group/check w-10 text-center compact:absolute compact:left-0 compact:top-0 compact:flex compact:min-h-11 compact:min-w-11 compact:items-center compact:justify-center compact:p-0 {selectable
 													? 'cursor-pointer'
 													: 'cursor-not-allowed'}"
 												onclick={(e) => {
@@ -1432,11 +1479,19 @@
 												</span>
 											</td>
 										{/if}
-										{#each renderColumnKeys as key (key)}
+										{#each renderColumnKeys as key, colIdx (key)}
 											{@const value = row[key]}
 											{@const component = fieldComponentMap[key]}
-											<td>
-												<div class={regionCell}>
+											<td
+												data-label={colIdx === 0 ? undefined : safeTranslate(tableSource.head[key])}
+												class="compact:flex compact:flex-col compact:items-start compact:gap-0 compact:border-0 compact:px-0 compact:py-1 compact:data-[label]:before:shrink-0 compact:data-[label]:before:text-xs compact:data-[label]:before:text-surface-600-400 compact:data-[label]:before:content-[attr(data-label)] {colIdx ===
+												0
+													? 'compact:font-semibold'
+													: ''} {colIdx >= CARD_FIELD_COUNT && !cardExpanded
+													? 'compact:hidden'
+													: ''}"
+											>
+												<div class="{regionCell} compact:w-full compact:min-w-0">
 													{#if component && browser}
 														{@const CellComponent = component}
 														{#if CellComponent === LecChartPreview}
@@ -1695,8 +1750,30 @@
 												</div>
 											</td>
 										{/each}
+										{#if $isBelowLg && renderColumnKeys.length > CARD_FIELD_COUNT}
+											<td class="block border-0 px-0 py-0">
+												<button
+													type="button"
+													class="unstyled inline-flex min-h-11 items-center gap-2 text-sm text-primary-600-400"
+													aria-expanded={cardExpanded}
+													data-testid="card-fields-toggle"
+													onclick={(e) => {
+														e.stopPropagation();
+														toggleCard(cardKey);
+													}}
+												>
+													<i class="fa-solid {cardExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"
+													></i>
+													{cardExpanded
+														? m.fewerFields()
+														: m.moreFields({ count: renderColumnKeys.length - CARD_FIELD_COUNT })}
+												</button>
+											</td>
+										{/if}
 										{#if displayActions}
-											<td class="text-end {regionCell}">
+											<td
+												class="text-end {regionCell} compact:flex compact:items-center compact:justify-end compact:max-h-none compact:max-w-none compact:overflow-visible! compact:border-0 compact:px-0 compact:py-1"
+											>
 												{#if actions}{@render actions({
 														meta: row.meta
 													})}{:else if row.meta[identifierField]}
@@ -1743,18 +1820,32 @@
 														{/snippet}
 													</TableRowActions>
 												{/if}
+												{#if hasContextMenu}
+													<button
+														type="button"
+														class="unstyled lg:hidden print:hidden inline-flex min-h-11 min-w-11 items-center justify-center text-xl text-surface-700-300 hover:text-primary-500"
+														aria-label={m.actions()}
+														aria-haspopup="menu"
+														data-testid="tablerow-menu-button"
+														onclick={(e) => openRowMenu(e, row)}
+													>
+														<i class="fa-solid fa-ellipsis-vertical"></i>
+													</button>
+												{/if}
 											</td>
 										{/if}
 									</tr>
 								{/each}
 								{#if (loading || isFetching) && $rows.length === 0}
 									{#each Array(5) as _}
-										<tr class="even:bg-surface-100-900" data-testid="row-skeleton">
+										<tr class="even:bg-surface-100-900 compact:block" data-testid="row-skeleton">
 											{#if hasBatchActions}
-												<td class="w-10"></td>
+												<td class="w-10 compact:hidden"></td>
 											{/if}
-											{#each renderColumnKeys as key (key)}
-												<td>
+											{#each renderColumnKeys as key, colIdx (key)}
+												<td
+													class="compact:block compact:px-3 {colIdx >= 2 ? 'compact:hidden' : ''}"
+												>
 													<div class={regionCell}>
 														<div class="space-y-2 py-2 animate-pulse">
 															<div class="h-4 rounded bg-surface-200-800"></div>
@@ -1764,7 +1855,7 @@
 												</td>
 											{/each}
 											{#if displayActions}
-												<td class="text-end {regionCell}"></td>
+												<td class="text-end {regionCell} compact:hidden"></td>
 											{/if}
 										</tr>
 									{/each}
@@ -1852,7 +1943,7 @@
 		{/if}
 
 		<footer
-			class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
+			class="flex flex-wrap justify-between items-center gap-x-8 gap-y-2 p-2 sticky compact:static bottom-0 z-10 bg-surface-50-950 border-t border-surface-200-800"
 		>
 			{#if rowCount && pagination}
 				<RowCount {handler} />

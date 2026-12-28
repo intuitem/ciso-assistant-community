@@ -274,3 +274,15 @@ div.multiselect > ul.selected > li > button.remove {
 		animation-timeline: scroll(self inline);
 	}
 }
+
+/* Below lg: same cue for wide content that scrolls sideways. End edge only, so sticky first
+   columns stay opaque. */
+@supports (animation-timeline: scroll()) {
+	@media screen and (width < 64rem) {
+		.mobile-scroll-fade {
+			mask-image: linear-gradient(to right, #000 calc(100% - var(--tabs-fade-end)), transparent);
+			animation: tabs-edge-fade linear both;
+			animation-timeline: scroll(self inline);
+		}
+	}
+}

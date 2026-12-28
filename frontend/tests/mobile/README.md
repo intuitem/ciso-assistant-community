@@ -15,5 +15,6 @@ Projects: `iphone-15` (WebKit), `pixel-7`, `ipad-mini` and `desktop-1280`. These
 devices, not real ones.
 
 - `shell.mobile.ts`: navigation drawer, focus, dialogs, guided tour.
+- `tables.mobile.ts`: list cards, row menu, creation form.
 
 Filter with `--project pixel-7`.
