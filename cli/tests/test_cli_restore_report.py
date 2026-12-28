@@ -1,15 +1,14 @@
 """Tests for clica's restore_full command."""
 
+import gzip
 import hashlib
 import json
 import os
-import struct
 import sys
 import tempfile
 
-import requests
 from click.testing import CliRunner
-from unittest.mock import MagicMock, call, patch
+from unittest.mock import MagicMock, patch
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, BASE_DIR)
@@ -33,6 +32,8 @@ def test_restore_full_says_when_only_the_database_will_be_restored():
         assert "Database restored successfully" in summary
         assert "Full restore completed successfully" not in summary
         assert list(post.call_args.kwargs["files"]) == ["backup"]
+
+
 def test_restore_full_reports_attachments_missing_from_the_backup_directory():
     entry = {
         "id": "rev-1",
@@ -60,6 +61,8 @@ def test_restore_full_reports_attachments_missing_from_the_backup_directory():
             in summary
         )
         assert "Full restore completed successfully" not in summary
+
+
 def test_restore_full_uploads_an_attachment_that_matches_its_hash():
     body = b"evidence bytes"
     entry = {
@@ -85,6 +88,8 @@ def test_restore_full_uploads_an_attachment_that_matches_its_hash():
         assert "Found 1 attachments to restore" in summary
         assert "Full restore completed successfully" in summary
         assert "attachments" in post.call_args.kwargs["files"]
+
+
 def test_restore_full_counts_the_manifest_when_its_directory_is_gone():
     entry = {
         "id": "rev-1",
@@ -94,7 +99,7 @@ def test_restore_full_counts_the_manifest_when_its_directory_is_gone():
         "hash": hashlib.sha256(b"evidence bytes").hexdigest(),
     }
     with tempfile.TemporaryDirectory() as dest:
-        _restore_source(dest)
+        _restore_source(dest, revision_ids=["rev-1"])
         with open(os.path.join(dest, "backup-manifest.jsonl"), "w") as f:
             f.write(json.dumps(entry) + "\n")
         with (
@@ -111,7 +116,9 @@ def test_restore_full_counts_the_manifest_when_its_directory_is_gone():
             "Restore incomplete: 1 attachment(s) missing from the backup directory"
             in summary
         )
-def test_restore_full_fails_when_the_server_skips_attachments():
+
+
+def test_restore_full_fails_when_the_server_reports_attachment_errors():
     with tempfile.TemporaryDirectory() as dest:
         _restore_source(dest)
         with (
@@ -120,7 +127,9 @@ def test_restore_full_fails_when_the_server_skips_attachments():
             patch("clica.VERIFY_CERTIFICATE", True),
             patch(
                 "clica.requests.post",
-                return_value=_restore_response({"status": "partial_success"}),
+                return_value=_restore_response(
+                    {"status": "partial_success", "attachment_errors_count": 2}
+                ),
             ),
         ):
             result = CliRunner().invoke(restore_full, ["--src-dir", dest])
@@ -128,11 +137,90 @@ def test_restore_full_fails_when_the_server_skips_attachments():
         summary = result.output.replace("\n", " ")
         assert result.exit_code == 1
         assert "Restore completed with warnings" in summary
-        assert "Restore incomplete: the server skipped some attachments" in summary
+        assert (
+            "Restore incomplete: the server reported 2 attachment error(s)" in summary
+        )
 
-def _restore_source(dest, attachments=None):
-    with open(os.path.join(dest, "backup.json.gz"), "wb") as f:
-        f.write(b"backup-gzip-bytes")
+
+def _entry(revision_id, body=b"evidence bytes"):
+    return {
+        "id": revision_id,
+        "evidence_id": f"ev-{revision_id}",
+        "version": 1,
+        "filename": "report.pdf",
+        "hash": hashlib.sha256(body).hexdigest(),
+        "body": body,
+    }
+
+
+def _run_restore(dest):
+    with (
+        patch("clica.API_URL", "https://example.test/api"),
+        patch("clica.TOKEN", "test-token"),
+        patch("clica.VERIFY_CERTIFICATE", True),
+        patch("clica.requests.post", return_value=_restore_response()) as post,
+    ):
+        result = CliRunner().invoke(restore_full, ["--src-dir", dest])
+    return result, result.output.replace("\n", " "), post
+
+
+def test_restore_full_ignores_manifest_entries_the_dump_does_not_have():
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [_entry("kept"), _entry("deleted")], ["kept"])
+        result, summary, _ = _run_restore(dest)
+
+    assert result.exit_code == 0, result.output
+    assert "Found 1 attachments to restore" in summary
+    assert "Full restore completed successfully" in summary
+
+
+def test_restore_full_reports_attachments_the_backup_failed_to_download():
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [_entry("kept")], ["kept", "never-downloaded"])
+        result, summary, _ = _run_restore(dest)
+
+    assert result.exit_code == 1
+    assert "Restore incomplete: 1 attachment(s) missing" in summary
+
+
+def test_restore_full_fails_when_attachment_files_have_no_manifest():
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [_entry("kept")])
+        os.remove(os.path.join(dest, "backup-manifest.jsonl"))
+        result, summary, _ = _run_restore(dest)
+
+    assert result.exit_code == 1
+    assert "attachment files were found but not restored" in summary
+
+
+def test_restore_full_stops_before_uploading_an_unreadable_dump():
+    with tempfile.TemporaryDirectory() as dest:
+        _restore_source(dest, [_entry("kept")])
+        with open(os.path.join(dest, "backup.json.gz"), "wb") as f:
+            f.write(b"not gzip")
+        result, summary, post = _run_restore(dest)
+
+    assert result.exit_code == 1
+    assert "could not read backup.json.gz" in summary
+    post.assert_not_called()
+
+
+def _restore_source(dest, attachments=None, revision_ids=None):
+    if revision_ids is None:
+        revision_ids = [entry["id"] for entry in attachments or []]
+    objects = [
+        {
+            "model": "core.evidencerevision",
+            "pk": revision_id,
+            "fields": {"attachment": f"evidence-revisions/{revision_id}"},
+        }
+        for revision_id in revision_ids
+    ]
+    objects.append(
+        {"model": "core.evidencerevision", "pk": "link", "fields": {"attachment": ""}}
+    )
+    with gzip.open(os.path.join(dest, "backup.json.gz"), "wt") as f:
+        json.dump([{"meta": []}, objects], f)
     if attachments is None:
         return
     directory = os.path.join(dest, "attachments", "evidence-revisions")
@@ -147,6 +235,7 @@ def _restore_source(dest, attachments=None):
         if entry.get("body") is not None:
             with open(path, "wb") as f:
                 f.write(entry["body"])
+
 
 def _restore_response(payload=None):
     mocked_response = MagicMock()

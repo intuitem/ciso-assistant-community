@@ -1,5 +1,6 @@
 #! python3
 from datetime import datetime
+import gzip
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -1088,7 +1089,7 @@ def backup_full(dest_dir, batch_size, resume):
                             header = json.loads(block_data[:j].decode("utf-8"))
                             header_end = j
                             break
-                        except (json.JSONDecodeError, UnicodeDecodeError):
+                        except json.JSONDecodeError, UnicodeDecodeError:
                             continue
 
                     if not header:
@@ -1233,6 +1234,7 @@ def restore_full(src_dir, verify_hashes):
     # Prepare attachments data if available
     attachments_data = None
     database_only = False
+    unlisted_files = False
     missing_files = 0
     hash_mismatches = 0
     if manifest_file.exists():
@@ -1246,10 +1248,31 @@ def restore_full(src_dir, verify_hashes):
                     entry = json.loads(line)
                     manifest[entry["id"]] = entry
 
+        try:
+            with gzip.open(backup_file, "rt", encoding="utf-8") as f:
+                _, dumped_objects = json.load(f)
+        except (OSError, EOFError, ValueError) as exc:
+            rprint(
+                f"[bold red]Error: could not read {backup_file.name}: {exc}[/bold red]",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
+        # A reused backup directory can list revisions the dump no longer has,
+        # and an incomplete backup can lack some that it does have.
+        dumped_ids = {
+            obj["pk"]
+            for obj in dumped_objects
+            if obj["model"] == "core.evidencerevision"
+            and obj["fields"].get("attachment")
+        }
+        manifest = {k: v for k, v in manifest.items() if k in dumped_ids}
+        missing_files = len(dumped_ids - manifest.keys())
+
         # Scan attachments directory and match with manifest
 
         if not attachments_dir.exists():
-            missing_files = len(manifest)
+            missing_files += len(manifest)
 
         to_upload = []
         entries = manifest.items() if attachments_dir.exists() else []
@@ -1334,6 +1357,7 @@ def restore_full(src_dir, verify_hashes):
             )
     else:
         database_only = True
+        unlisted_files = attachments_dir.exists() and any(attachments_dir.iterdir())
         rprint(
             f"[bold yellow]Warning: {manifest_file.name} is missing, so only the database will be "
             "restored and no attachments will be touched[/bold yellow]"
@@ -1413,14 +1437,22 @@ def restore_full(src_dir, verify_hashes):
 
     rprint("[dim]Note: You will need to regenerate your Personal Access Token[/dim]")
 
-    if partial or missing_files or hash_mismatches:
+    if partial or missing_files or hash_mismatches or unlisted_files:
         reasons = []
+        if unlisted_files:
+            reasons.append(
+                f"attachment files were found but not restored because {manifest_file.name} is missing"
+            )
         if missing_files:
-            reasons.append(f"{missing_files} attachment(s) missing from the backup directory")
+            reasons.append(
+                f"{missing_files} attachment(s) missing from the backup directory"
+            )
         if hash_mismatches:
             reasons.append(f"{hash_mismatches} failed hash verification")
         if partial:
-            reasons.append("the server skipped some attachments")
+            reasons.append(
+                f"the server reported {result.get('attachment_errors_count', 0)} attachment error(s)"
+            )
         rprint(
             f"[bold red]Restore incomplete: {', '.join(reasons)}[/bold red]",
             file=sys.stderr,
