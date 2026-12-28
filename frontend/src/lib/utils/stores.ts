@@ -56,7 +56,7 @@ export const showAllEvents = persisted('showAllEvents', true, {
 export const lastAccordionItem = persisted('lastAccordionItem', ['']);
 
 // Whether the framework report's filter panel is unfolded, remembered per browser.
-export const frameworkReportFiltersOpen = persisted('frameworkReportFiltersOpen', true);
+export const frameworkReportFiltersOpen = persisted('frameworkReportFiltersOpen', false);
 
 const expandedNodes: string[] = [];
 
@@ -89,6 +89,15 @@ export const createModalCache = {
 };
 
 export const driverInstance = writable<Driver | null>(null);
+
+/** How the domains page shows its folders: the paginated table or the hierarchy. */
+export const domainsView: Persisted<'list' | 'tree'> = persisted('domainsView', 'list');
+
+/** Whether a domain page also lists the objects living in its sub-domains. */
+export const domainIncludeSubdomains: Persisted<boolean> = persisted(
+	'domainIncludeSubdomains',
+	false
+);
 
 export const tableHandlers = writable<Record<string, DataHandler>>({});
 // Promise-returning refetch per table endpoint: DataHandler.invalidate() itself
@@ -160,6 +169,13 @@ function createPersistedAuditFilters() {
 			update((filters) => {
 				if (!filters[id]) filters[id] = {};
 				filters[id].selectedEvidenceCoverage = coverageArray;
+				return filters;
+			});
+		},
+		setImplementationGroups(id, groupsArray) {
+			update((filters) => {
+				if (!filters[id]) filters[id] = {};
+				filters[id].selectedImplementationGroups = groupsArray;
 				return filters;
 			});
 		},

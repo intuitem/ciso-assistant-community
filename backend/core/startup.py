@@ -21,6 +21,7 @@ READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -228,6 +229,7 @@ BASELINE_READER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_documenttemplate",
     "view_published_documentcontainer",
@@ -409,6 +411,8 @@ ANALYST_PERMISSIONS_LIST = [
     "add_riskacceptance",
     "add_riskassessment",
     "add_riskscenario",
+    "add_entity",
+    "add_entityassessment",
     "add_solution",
     "add_solutionsubcontractor",
     "add_contract",
@@ -480,6 +484,8 @@ ANALYST_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "view_entityassessment",
     "view_evidence",
@@ -819,6 +825,10 @@ ANALYST_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -956,6 +966,8 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -1375,6 +1387,10 @@ DOMAIN_MANAGER_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -1661,6 +1677,8 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "view_entity",
     "view_tier",
     "view_entitytierchange",
+    "add_assettierchange",
+    "view_assettierchange",
     "view_solutiontierchange",
     "add_tier",
     "change_tier",
@@ -2019,6 +2037,10 @@ ADMINISTRATOR_PERMISSIONS_LIST = [
     "add_frameworksnapshot",
     "change_frameworksnapshot",
     "delete_frameworksnapshot",
+    # visitors' personal data: only for those who can change portals
+    "view_documentaccessrequest",
+    "change_documentaccessrequest",
+    "delete_documentaccessrequest",
     # chat
     "add_chatsession",
     "view_chatsession",
@@ -2226,7 +2248,13 @@ def normalize_third_party_workspaces():
     Here rather than in a migration: it reuses the service the API calls, so it needs
     real models, safe to read only once every migration has run. Idempotent.
     """
-    from tprm.services import normalize_entity_workspaces
+    from tprm.services import normalize_entity_workspaces, return_audits_to_workspaces
+
+    try:
+        # First, so the merge below counts the workspaces these audits return to.
+        return_audits_to_workspaces()
+    except Exception:
+        logger.error("Could not return audits to third-party workspaces", exc_info=True)
 
     try:
         rows = normalize_entity_workspaces(apply=True)
@@ -2518,6 +2546,11 @@ def startup(sender=None, **kwargs):
         Terminology.create_default_asset_lifecycle_stages()
     except Exception as e:
         logger.error("Error creating default Asset Lifecycle Stages", exc_info=True)
+
+    try:
+        Terminology.create_default_asset_security_tiers()
+    except Exception as e:
+        logger.error("Error creating default Asset Security Tiers", exc_info=True)
 
     try:
         Terminology.create_default_project_statuses()

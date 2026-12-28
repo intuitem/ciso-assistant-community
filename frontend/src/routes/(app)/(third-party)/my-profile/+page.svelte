@@ -43,6 +43,12 @@
 	}
 
 	let { data }: Props = $props();
+
+	const userGroups = $derived(
+		[...(data.currentUser?.user_groups ?? []), ...(data.currentUser?.team_user_groups ?? [])]
+			.filter((group, index, all) => all.findIndex((g) => g.id === group.id) === index)
+			.sort((a, b) => a.str.localeCompare(b.str))
+	);
 </script>
 
 <div class="flex flex-col bg-surface-50-950 card shadow-lg p-4 space-y-4">
@@ -82,7 +88,7 @@
 			<div class="flex flex-col card bg-surface-50-950 p-2 space-y-4">
 				<h2 class="text-xl mb-1 font-semibold">{m.myUserGroups()}</h2>
 				<div class="overflow-auto space-y-2">
-					{#each data.currentUser.user_groups as group}
+					{#each userGroups as group}
 						<div class="flex flex-row items-center">
 							{#if group.builtin}
 								<span class="badge preset-tonal-primary mr-2">{m.builtin()}</span>

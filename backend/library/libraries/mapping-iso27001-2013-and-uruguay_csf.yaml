@@ -1,0 +1,1028 @@
+urn: urn:intuitem:risk:library:mapping-iso27001-2013-and-uruguay_csf
+locale: es
+ref_id: mapping-iso27001-2013-and-uruguay_csf
+name: ISO/IEC 27001:2013 -> Marco de Ciberseguridad Uruguayo v5.0
+description: 'Mapeo direccional de ISO/IEC 27001:2013 hacia el Marco de Ciberseguridad de Uruguay 5.0 (Agesic)'
+copyright: community
+version: 1
+publication_date: '2026-12-21'
+provider: community
+packager: community
+dependencies:
+  - urn:intuitem:risk:library:iso27001-2013
+  - urn:intuitem:risk:library:uruguay_csf
+objects:
+  requirement_mapping_sets:
+    - urn: urn:intuitem:risk:req_mapping_set:mapping-iso27001-2013-and-uruguay_csf
+      ref_id: mapping-iso27001-2013-and-uruguay_csf
+      name: ISO 27001:2013 -> UY CSF 5.0
+      description: 'Mapeo direccional de ISO/IEC 27001:2013 hacia el Marco de Ciberseguridad de Uruguay 5.0 (Agesic)'
+      source_framework_urn: urn:intuitem:risk:framework:iso27001-2013
+      target_framework_urn: urn:intuitem:risk:framework:uruguay_csf
+      requirement_mappings:
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Contexto y propósito de la organización como base de la gestión; UY se centra en
+            la misión.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-02
+          relationship: equal
+          strength_of_relationship: 10
+          rationale: semantic
+          annotation: Identificar partes interesadas y considerar sus necesidades y requisitos de seguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:5.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-01
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Compromiso y responsabilidad de la dirección; UY agrega cultura ética.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:5.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: La cláusula incluye asegurar recursos para el SGSI.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:5.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Política de seguridad definida por la dirección; UY la enfoca en gestión de riesgos
+            y exige aplicarla.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:5.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
+          relationship: equal
+          strength_of_relationship: 10
+          rationale: semantic
+          annotation: Definir y comunicar roles, responsabilidades y autoridades de seguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-07
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Riesgos y oportunidades en la planificación; UY pide caracterizar oportunidades.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-04
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Planificar acciones frente a riesgos; UY pide una dirección estratégica de respuesta.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-06
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Proceso definido y repetible para evaluar y priorizar riesgos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-05
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: El proceso combina amenazas, vulnerabilidades e impacto para determinar el riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-04
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Análisis de impacto y probabilidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Los criterios de aceptación se relacionan con apetito y tolerancia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-06
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Selección y planificación del tratamiento; ISO agrega la Declaración de Aplicabilidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-04
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Definición de opciones de tratamiento.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:6.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Objetivos de seguridad y de gestión de riesgos establecidos y acordados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-03
+          relationship: intersect
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Provisión de recursos adecuados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-02
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Competencia para funciones con impacto en la seguridad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Capacitación del personal; ISO exige competencia demostrable.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Concientización del personal y contratistas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rm-05
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Canales de comunicación; ISO abarca todo el SGSI.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:7.5.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección y disponibilidad de la información documentada almacenada.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:8.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-05
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Ejecución de evaluaciones de riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:8.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-04
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Registro de impactos y probabilidades al evaluar.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:8.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-06
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Implementación del plan de tratamiento.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:9.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: UY deriva mejoras de auditorías, sin exigir programa de auditoría interna.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:10.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Acciones sobre hallazgos; ISO exige análisis de causa y eficacia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:10.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Mejora continua a partir de la operación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:10.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Mejora a partir de evaluaciones.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.5.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Políticas aprobadas, publicadas y aplicadas; UY las basa en contexto y prioridades.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.5.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.po-02
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Revisión y actualización de la política ante cambios; UY además exige comunicarla y aplicarla.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.6.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-02
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Asignación de responsabilidades; UY además las comunica y aplica.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.6.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Segregación de funciones dentro de la gestión de accesos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.6.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.co-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Contacto con autoridades, usado al notificar incidentes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.6.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Grupos de interés como fuente de información de amenazas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Verificación de antecedentes como práctica de RRHH.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Obligaciones de seguridad en condiciones laborales.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: La dirección exige cumplir seguridad durante el empleo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Responsabilidad directiva sobre la conducta del personal.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-01
+          relationship: superset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Concientización, educación y capacitación según función; cubre la sensibilización
+            general.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.at-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Capacitación según función, sin foco explícito en roles especializados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Proceso disciplinario como práctica de RRHH.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.7.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.rr-04
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Obligaciones al cesar o cambiar de puesto.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-01
+          relationship: superset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: El inventario de activos incluye el hardware.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-02
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Inventario de software y sistemas; servicios no siempre incluidos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-07
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Activos de información inventariados; UY agrega metadatos y tipos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-05
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Clasificación por valor y criticidad como base de priorización.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-07
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: La clasificación define tipos de datos a inventariar.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección de datos almacenados en soportes removibles.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.3.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-08
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Baja segura de soportes como etapa del ciclo de vida.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.8.3.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección de datos durante el traslado físico.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Política de acceso según necesidad y privilegio mínimo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Privilegio mínimo aplicado a redes y servicios.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Restricción del acceso lógico a la red.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+          relationship: subset
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Alta y baja de identidades de usuario.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Aprovisionamiento de accesos ligado a identidades.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Asignación formal de permisos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Control de accesos privilegiados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Gestión de credenciales secretas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Revisión periódica de permisos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Retiro o ajuste de permisos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.2.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Ajuste de identidades y credenciales ante cambios.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-03
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Uso correcto del secreto de autenticación por el usuario.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Restricción de acceso a información según política.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-03
+          relationship: subset
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Inicio de sesión seguro como mecanismo de autenticación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-01
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Gestión de contraseñas como credenciales.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Calidad de la contraseña en la autenticación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Restricción de utilidades con privilegios.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-05
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Restricción de acceso al código fuente.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.9.4.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección del código dentro del desarrollo seguro.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.10.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Uso de cifrado para datos almacenados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.10.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Uso de cifrado para datos en tránsito.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Perímetros como medida de control de acceso físico.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Controles de entrada; UY además supervisa y gradúa según riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Protección física de oficinas y salas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
+          relationship: superset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Amenazas ambientales, accidentes y ataques; cubre la protección ambiental.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Reglas de trabajo en áreas seguras.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.1.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.aa-06
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Control de acceso en zonas de carga.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Ubicación y protección de equipos ante riesgos del entorno.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Protección ante fallas de suministros de apoyo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Continuidad de suministros como resiliencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-02
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección física del cableado.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-03
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Mantenimiento del equipamiento.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.am-08
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Disposición o reutilización segura al final de vida.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.11.2.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Retiro de hardware.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Control de cambios; UY agrega excepciones e impacto en el riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Cambios controlados sobre la configuración.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-04
+          relationship: equal
+          strength_of_relationship: 10
+          rationale: semantic
+          annotation: Gestión de capacidad para asegurar disponibilidad y desempeño.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Separación de ambientes como práctica de desarrollo seguro.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-09
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Detección de código malicioso en equipos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-05
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Prevención de ejecución de software no autorizado.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-11
+          relationship: intersect
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Respaldos creados y probados según política; UY explicita su protección.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.3.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Las pruebas de respaldo apoyan verificarlos antes de restaurar.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-04
+          relationship: superset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Generación, conservación y revisión de registros; cubre generarlos y disponerlos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Registro de actividad de usuarios.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-09
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Registro de eventos de sistemas para monitoreo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección de registros almacenados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-04
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Integridad de los registros usados en supervisión.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-04
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Registros de administradores y operadores.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.4.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Supervisión de actividad privilegiada.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.5.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-05
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Control de instalación en sistemas productivos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.6.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Identificar y evaluar vulnerabilidades; ISO además exige actuar.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.6.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Parcheo y actualización según riesgo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.6.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-08
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Recepción de avisos de vulnerabilidades.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.12.6.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-05
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Restricción de instalación; UY también impide la ejecución.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Gestión y control de redes contra acceso no autorizado.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: El control de redes incluye observarlas; UY exige detectar eventos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Mecanismos de seguridad de los servicios de red.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Requisitos de seguridad en acuerdos de servicios de red.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-01
+          relationship: subset
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Segmentación como medida de protección de redes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Protección de la información en transferencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Acuerdos que regulan la transferencia segura.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.13.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Protección de mensajería electrónica.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Requisitos de seguridad en sistemas nuevos o modificados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Protección de datos en servicios sobre redes públicas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-02
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Protección de transacciones en tránsito.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Reglas de desarrollo seguro; UY pide integrarlas en todo el ciclo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Control formal de cambios.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Cambios controlados dentro del ciclo de desarrollo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-07
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Revisión del impacto de cambios de plataforma.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Principios de ingeniería segura.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Entorno de desarrollo seguro.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Desarrollo seguro cuando se terceriza.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Supervisión del desarrollo tercerizado.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.8
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Pruebas de seguridad en el ciclo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.14.2.9
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ps-06
+          relationship: subset
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Criterios de aceptación de sistemas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Política y requisitos de riesgo con proveedores; UY pide un programa completo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
+          relationship: equal
+          strength_of_relationship: 10
+          rationale: semantic
+          annotation: Requisitos de seguridad acordados en contratos con proveedores.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Los acuerdos fijan responsabilidades.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-05
+          relationship: subset
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Requisitos para la cadena de suministro TIC en acuerdos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Riesgo de la cadena TIC dentro del programa.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Seguimiento y revisión de proveedores.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.cm-06
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Monitoreo de servicios de terceros.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-09
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Revisión o auditoría de prácticas del proveedor en el tiempo.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.15.2.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.sc-07
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Reevaluación del riesgo ante cambios del servicio.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-01
+          relationship: intersect
+          strength_of_relationship: 7
+          rationale: semantic
+          annotation: Responsabilidades y procedimientos de respuesta.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Establecer planes de respuesta.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Reportes de eventos que luego se validan.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-06
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Canalizar información de eventos al personal adecuado.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-08
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Recepción de debilidades reportadas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-08
+          relationship: superset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Evaluar eventos y decidir si son incidentes; cubre la declaración.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-02
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Validación y clasificación de reportes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:de.ae-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Análisis de eventos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-03
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: La clasificación sustenta la priorización.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.ma-01
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Respuesta según procedimientos documentados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi-01
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: La respuesta incluye contener.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.mi-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: La respuesta incluye eliminar la causa.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-03
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Aprendizaje operativo a partir de incidentes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Las lecciones mejoran los planes de respuesta.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.6
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Análisis de incidentes para evitar su recurrencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:10.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Análisis de causa de la no conformidad; UY lo aplica a incidentes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-07
+          relationship: intersect
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Recolección y preservación de evidencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.16.1.7
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rs.an-06
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Integridad y procedencia de la investigación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Planificación de la continuidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Planes y procedimientos de continuidad establecidos.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-03
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Mecanismos para operar en situaciones adversas.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.2
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:rc.rp-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Preparación para ejecutar la recuperación.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-04
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Revisión y mejora de planes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-02
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Pruebas de continuidad que generan mejoras.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-03
+          relationship: subset
+          strength_of_relationship: 8
+          rationale: semantic
+          annotation: Redundancia como mecanismo de resiliencia.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.17.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ir-04
+          relationship: intersect
+          strength_of_relationship: 3
+          rationale: semantic
+          annotation: Disponibilidad de recursos suficientes.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.1.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
+          relationship: subset
+          strength_of_relationship: 9
+          rationale: semantic
+          annotation: Identificar requisitos legales, regulatorios y contractuales; UY además exige gestionarlos,
+            incluidas las obligaciones de privacidad.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.1.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:pr.ds-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Protección de registros almacenados.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.1.4
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
+          relationship: intersect
+          strength_of_relationship: 6
+          rationale: semantic
+          annotation: Cumplimiento de privacidad y datos personales.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.1.5
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:gv.oc-03
+          relationship: subset
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Requisitos legales sobre criptografía.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.2.1
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-01
+          relationship: intersect
+          strength_of_relationship: 5
+          rationale: semantic
+          annotation: Revisión independiente como fuente de mejoras.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.im-02
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: Comprobaciones técnicas como fuente de mejoras.
+        - source_requirement_urn: urn:intuitem:risk:req_node:iso27001-2013:a.18.2.3
+          target_requirement_urn: urn:intuitem:risk:req_node:uruguay_csf:id.ra-01
+          relationship: intersect
+          strength_of_relationship: 4
+          rationale: semantic
+          annotation: La revisión técnica detecta vulnerabilidades.

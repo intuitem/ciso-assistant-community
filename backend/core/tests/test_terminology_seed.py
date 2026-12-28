@@ -9,9 +9,9 @@ migration = importlib.import_module("core.migrations.0213_terminology_hexcolor_o
 
 
 def test_model_and_migration_colors_match():
-    assert {str(k): v for k, v in Terminology.DEFAULT_HEXCOLORS.items()} == (
-        migration.SEED_HEXCOLORS
-    )
+    colors = {str(k): v for k, v in Terminology.DEFAULT_HEXCOLORS.items()}
+    # Fields added since are seeded at startup.
+    assert migration.SEED_HEXCOLORS.items() <= colors.items()
 
 
 @pytest.mark.django_db

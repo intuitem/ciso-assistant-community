@@ -1,0 +1,17 @@
+subject: "CISO Assistant：已为您分配一份问卷"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **您的一体化 GRC 管理平台**
+
+  您好，
+
+  您已被分配一份问卷。请点击下方链接继续：
+
+  [前往问卷](${questionnaire_url})
+
+  如果链接无法使用，请将以下网址复制并粘贴到浏览器中：
+  ${questionnaire_url}
+
+  此致
+  CISO Assistant 团队

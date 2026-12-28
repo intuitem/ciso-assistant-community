@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Призначено команді ${team_name}: ${object_type} «${object_name}»"
+body: |
+  Вітаємо,
+
+  Вашу команду призначено на такий елемент:
+
+  - Тип: ${object_type}
+  - Назва: ${object_name}
+  - Домен: ${folder_name}
+  - Призначена команда: ${team_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути його: [Переглянути елемент](${object_url})
+
+  Дякуємо.

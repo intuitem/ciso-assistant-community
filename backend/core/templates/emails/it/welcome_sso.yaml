@@ -1,0 +1,21 @@
+subject: "Benvenuto in CISO Assistant!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## Benvenuto in CISO Assistant!
+
+  **La tua piattaforma di gestione GRC tutto-in-uno**
+
+  Ti è stato concesso l'accesso a CISO Assistant. Per iniziare, connettiti utilizzando il link qui sotto e accedi tramite SSO:
+
+  [Connettiti a CISO Assistant](${ciso_assistant_url})
+
+  Se hai problemi con il link, copia e incolla il seguente URL nel tuo browser:
+  ${ciso_assistant_url}
+
+  Se tu, o la tua organizzazione, non avete fatto questa richiesta, puoi semplicemente ignorare questa email.
+
+  Scopri di più su CISO Assistant [qui](https://intuitem.com/).
+
+  Cordiali saluti,
+  Il team di CISO Assistant

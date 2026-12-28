@@ -253,10 +253,11 @@ test('third-party representative can fill their assigned audit', async ({
 		// Card view shows one requirement at a time — fill a few to verify functionality
 		// Requirement 1: click Yes
 		await clickAndPause(page.getByRole('button', { name: 'Yes' }).first());
+		await expect(page.getByTestId('save-status')).toContainText(/\d{2}:\d{2}/);
 
 		// Navigate to next requirements and set results (fill 5 more)
 		const nextButton = page.getByRole('button', { name: m.next() });
-		for (let i = 0; i < 5 && !(await nextButton.isDisabled()); i++) {
+		for (let i = 0; i < 5 && (await nextButton.isVisible()); i++) {
 			await nextButton.click();
 			await page.waitForTimeout(500);
 			await clickAndPause(page.getByRole('button', { name: 'No' }).first());
@@ -271,8 +272,6 @@ test('third-party representative can fill their assigned audit', async ({
 			await page.waitForTimeout(300);
 		}
 
-		// Open the evidence accordion section (collapsed by default)
-		await page.getByTestId('evidence-accordion-trigger').click();
 		await page.getByTestId('create-evidence-button').click();
 		await page.getByTestId('form-input-name').click();
 		await page.getByTestId('form-input-name').fill('tp-evidence');
@@ -325,8 +324,13 @@ test('third-party representative can fill their assigned audit', async ({
 
 	await test.step('third party respondent can export their questionnaire once submitted', async () => {
 		await expect(page.getByTestId('respondent-export-button')).toHaveCount(0);
+		// After the reload above, the task link can be followed as a full page load. The
+		// button is server-rendered: wait for hydration, or the click opens no dialog.
+		await page.locator('body[data-hydrated="true"]').waitFor();
 		await page.getByTestId('submit-for-review-button').click();
+		await expect(page.getByTestId('review-view')).toBeVisible();
 		await page.getByTestId('submit-assignment-confirm').click();
+		await expect(page.getByTestId('receipt')).toBeVisible();
 		await expect(page.getByTestId('respondent-export-button')).toBeVisible();
 
 		const downloadPromise = page.waitForEvent('download');
@@ -335,6 +339,13 @@ test('third-party representative can fill their assigned audit', async ({
 
 		expect(download.suggestedFilename()).toMatch(/^audit-attestation-.+\.pdf$/);
 		expect(await download.failure()).toBeNull();
+
+		const archivePromise = page.waitForEvent('download');
+		await page.getByTestId('submission-archive-button').click();
+		const archive = await archivePromise;
+
+		expect(archive.suggestedFilename()).toMatch(/_submission\.zip$/);
+		expect(await archive.failure()).toBeNull();
 	});
 });
 

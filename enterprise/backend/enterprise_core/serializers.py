@@ -1,12 +1,15 @@
 from django.conf import settings
+from django.db import transaction
 from global_settings.models import GlobalSettings
 from rest_framework import serializers
 from core.serializers import (
     BaseModelSerializer,
     FolderWriteSerializer as CommunityFolderWriteSerializer,
+    TeamWriteSerializer as CommunityTeamWriteSerializer,
     UserWriteSerializer as CommunityUserWriteSerializer,
 )
 from core.serializer_fields import FieldsRelatedField
+from portals.models import DocumentAccessRequest
 from iam.models import RoleAssignment, ServiceAccount, User, Role, Folder
 from iam.serializers import (
     ServiceAccountWriteSerializer as CommunityServiceAccountWriteSerializer,
@@ -61,6 +64,20 @@ class FolderWriteSerializer(CommunityFolderWriteSerializer):
         return parent_folder
 
 
+def within_seats(write, field: str, refusal: str):
+    seats = settings.LICENSE_SEATS
+    if not seat_limit_reachable(seats):
+        return write()
+    with transaction.atomic():
+        editors_before = get_editors().count()
+        written = write()
+        editors_after = get_editors().count()
+        if editors_after > editors_before and editors_after > seats:
+            logger.error(refusal, written=written, seats=seats)
+            raise serializers.ValidationError({field: "errorLicenseSeatsExceeded"})
+    return written
+
+
 class EditorPermissionMixin:
     @staticmethod
     def check_editor_permissions(instance, groups):
@@ -108,11 +125,40 @@ class UserWriteSerializer(CommunityUserWriteSerializer, EditorPermissionMixin):
 
     def update(self, instance: User, validated_data):
         self._update_user_groups(instance, validated_data)
-        return super().update(instance, validated_data)
+        update = super().update
+        if validated_data.get("is_active") and not instance.is_active:
+            return within_seats(
+                lambda: update(instance, validated_data),
+                "is_active",
+                "License seats exceeded, cannot reactivate a user holding editor rights",
+            )
+        return update(instance, validated_data)
 
     def partial_update(self, instance, validated_data):
         self._update_user_groups(instance, validated_data)
         return super().partial_update(instance, validated_data)
+
+
+class TeamWriteSerializer(CommunityTeamWriteSerializer):
+    def create(self, validated_data):
+        create = super().create
+        return self._within_seats(lambda: create(validated_data))
+
+    def update(self, instance, validated_data):
+        update = super().update
+        return self._within_seats(lambda: update(instance, validated_data))
+
+    def assign_user_group(self, group):
+        assign = super().assign_user_group
+        return self._within_seats(lambda: assign(group))
+
+    @staticmethod
+    def _within_seats(write):
+        return within_seats(
+            write,
+            "user_groups",
+            "License seats exceeded, cannot give editor rights through a team's user groups",
+        )
 
 
 class ClientSettingsWriteSerializer(BaseModelSerializer):
@@ -362,3 +408,36 @@ class ServiceAccountWriteSerializer(CommunityServiceAccountWriteSerializer):
                     {"error": "errorServiceAccountSeatsExceeded"}
                 )
         return attrs
+
+
+class DocumentAccessRequestReadSerializer(BaseModelSerializer):
+    folder = FieldsRelatedField()
+    decided_by = FieldsRelatedField()
+
+    class Meta:
+        model = DocumentAccessRequest
+        exclude = ["token_hash"]
+
+
+class DocumentAccessRequestWriteSerializer(BaseModelSerializer):
+    """Requests only change through the approve, reject and revoke actions."""
+
+    class Meta:
+        model = DocumentAccessRequest
+        fields = ["id"]
+
+
+class AccessSubmissionSerializer(serializers.Serializer):
+    """What an anonymous visitor sends to ask for documents."""
+
+    name = serializers.CharField(max_length=200)
+    company = serializers.CharField(max_length=200)
+    email = serializers.EmailField(max_length=254)
+    documents = serializers.ListField(
+        child=serializers.CharField(max_length=64), min_length=1, max_length=100
+    )
+    terms_version = serializers.CharField(max_length=64)
+    language = serializers.CharField(max_length=10, default="en")
+
+    def validate_email(self, value):
+        return value.lower()

@@ -112,6 +112,23 @@ class TestPublishedOnlyReader:
         assert rev.json()["content"] == "Charter in force"
         assert "reviewer_comments" not in rev.json()
 
+    def test_search_finds_a_document_named_by_its_container(self, setup):
+        client, doc = setup["employee"], setup["charter"]
+        doc.container.name = "Container title"
+        doc.container.save()
+        ManagedDocument.objects.filter(pk=doc.pk).update(name="")
+        found = client.get("/api/managed-documents/?search=Container title")
+        assert _ids(found) == {str(doc.id)}
+        assert found.json()["results"][0]["display_name"] == "Container title"
+
+    def test_revisions_can_be_listed_without_their_content(self, setup):
+        client, doc = setup["employee"], setup["charter"]
+        revisions = client.get(
+            f"/api/document-revisions/?document={doc.id}"
+            "&fields=id,version_number,status"
+        )
+        assert set(revisions.json()["results"][0]) == {"id", "version_number", "status"}
+
     def test_drafts_history_and_diffs_are_out_of_reach(self, setup):
         client, doc = setup["employee"], setup["charter"]
         draft = doc.revisions.get(status=DocumentRevision.Status.DRAFT)

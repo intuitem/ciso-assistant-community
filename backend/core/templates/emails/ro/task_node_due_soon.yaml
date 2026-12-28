@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Sarcină cu termen în ${days_remaining} zi/zile"
+body: |
+  Bună ziua,
+
+  Aveți ${task_count} sarcină/sarcini cu termen în ${days_remaining} zi/zile:
+
+  ${task_list}
+
+  Vă rugăm să vă conectați la portalul CISO Assistant pentru a analiza și finaliza aceste sarcini: [Accesați CISO Assistant](${ciso_assistant_url})
+
+  Vă mulțumim.

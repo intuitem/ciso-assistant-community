@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Вас призначено на «${control_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено на такий захід контролю:
+
+  - Назва: ${control_name}
+  - Опис: ${control_description}
+  - Референсний ідентифікатор: ${control_ref_id}
+  - Статус: ${control_status}
+  - Пріоритет: ${control_priority}
+  - Орієнтовна дата завершення: ${control_eta}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей захід контролю та керувати ним: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.

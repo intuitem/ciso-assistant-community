@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Broj zadataka kojima je istekao rok: ${task_count}"
+body: |
+  Pozdrav,
+
+  Sljedećim zadacima je istekao rok i još su na čekanju:
+
+  ${task_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste dovršili ili ažurirali ove zadatke: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

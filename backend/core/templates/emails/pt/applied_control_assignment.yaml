@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Você foi designado para '${control_name}'"
+body: |
+  Olá,
+
+  Você foi designado para o seguinte Controle:
+
+  - Nome: ${control_name}
+  - Descrição: ${control_description}
+  - ID de referência: ${control_ref_id}
+  - Status: ${control_status}
+  - Prioridade: ${control_priority}
+  - ETA: ${control_eta}
+  - Domínio: ${folder_name}
+
+  Acesse seu portal CISO Assistant para visualizar e gerenciar este controle: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

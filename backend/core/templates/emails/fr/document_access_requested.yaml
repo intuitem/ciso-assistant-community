@@ -1,0 +1,11 @@
+subject: "CISO Assistant : des demandes d'accès attendent sur '${portal_name}'"
+body: |
+  Bonjour,
+
+  Un visiteur du centre de confiance '${portal_name}' a demandé un document soumis à votre approbation.
+
+  Connectez-vous à CISO Assistant pour approuver ou rejeter la demande : [Ouvrir les demandes d'accès](${ciso_assistant_url}/portal-editor/requests)
+
+  Vous recevez au plus un e-mail par jour pour ce centre de confiance.
+
+  Merci.

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Nouvelle attribution à l'équipe ${team_name} : ${object_type} '${object_name}'"
+body: |
+  Bonjour,
+
+  L'élément suivant a été attribué à votre équipe :
+
+  - Type : ${object_type}
+  - Nom : ${object_name}
+  - Domaine : ${folder_name}
+  - Équipe attribuée : ${team_name}
+
+  Connectez-vous à votre portail CISO Assistant pour le consulter : [Consulter cet élément](${object_url})
+
+  Merci.

@@ -296,6 +296,48 @@ class TestQuickFormImport:
         form.refresh_from_db()
         assert form.always_review is True
 
+    def test_enabled_is_instance_owned_and_switched_by_action(self, app_config):
+        form = _load(LIBRARY_V1)
+        assert form.enabled is True
+
+        _user, client = _admin_client()
+        url = f"/api/quick-forms/{form.id}/enabled/"
+        assert client.post(url, {"enabled": "no"}, format="json").status_code == 400
+        assert client.post(url, {"enabled": False}, format="json").json() == {
+            "enabled": False
+        }
+        form.refresh_from_db()
+        assert form.enabled is False
+
+        # Updating the library keeps the instance's choice.
+        _load(LIBRARY_V1.replace("version: 1", "version: 2"))
+        form.refresh_from_db()
+        assert form.enabled is False
+
+    def test_enabled_needs_only_the_change_right(self, app_config):
+        form = _load(LIBRARY_V1)
+        user = User.objects.create_user(
+            email="qf-enabler@test.local", is_published=True
+        )
+        role = Role.objects.create(name="QuickFormEnabler", folder=form.folder)
+        role.permissions.set(
+            Permission.objects.filter(
+                codename__in=["view_quickform", "change_quickform"]
+            )
+        )
+        group = UserGroup.objects.create(name="QuickFormEnablers", folder=form.folder)
+        group.user_set.add(user)
+        assignment = RoleAssignment.objects.create(
+            user_group=group, role=role, folder=form.folder, is_recursive=True
+        )
+        assignment.perimeter_folders.add(form.folder)
+        client = APIClient()
+        client.force_authenticate(user=user)
+        url = f"/api/quick-forms/{form.id}/enabled/"
+        assert client.post(url, {"enabled": False}, format="json").status_code == 200
+        form.refresh_from_db()
+        assert form.enabled is False
+
     def test_answered_questions_and_choices_cannot_be_deleted(self, app_config):
         _user, client = _admin_client()
         form = _load(LIBRARY_V1)
@@ -1570,6 +1612,92 @@ def test_respondent_may_start_a_request_but_sees_only_their_own(app_config):
     assert client.post(f"{base}submit/", {}, format="json").status_code == 200
 
 
+@pytest.mark.django_db
+def test_a_disabled_form_starts_no_new_response(app_config):
+    """Direct creation, clone, inline portal tile and the shared start helper;
+    existing work goes on."""
+    from rest_framework.exceptions import ValidationError
+
+    from core.views import start_quick_form_response
+    from global_settings.models import GlobalSettings
+    from portals.models import Portal
+
+    GlobalSettings.objects.update_or_create(
+        name=GlobalSettings.Names.FEATURE_FLAGS,
+        defaults={"value": {"custom_portals": True, "quick_forms": True}},
+    )
+    form = _load(LIBRARY_V1)
+    user, client = _admin_client()
+    folder = Folder.objects.create(
+        name="qf-disabled", parent_folder=Folder.get_root_folder()
+    )
+    portal = Portal.objects.create(
+        name="p",
+        folder=folder,
+        status=Portal.Status.PUBLISHED,
+        content={
+            "sections": [
+                {
+                    "items": [
+                        {
+                            "id": "tile",
+                            "kind": "quickForm",
+                            "title": "Ask",
+                            "target": {
+                                "quick_form": str(form.id),
+                                "folder": str(folder.id),
+                            },
+                        }
+                    ]
+                }
+            ]
+        },
+    )
+
+    def launch():
+        return client.post(
+            f"/api/portals/{portal.id}/launch-quick-form/",
+            {"item": "tile"},
+            format="json",
+        )
+
+    def create():
+        return client.post(
+            "/api/quick-form-responses/",
+            {"name": "direct", "quick_form": str(form.id), "folder": str(folder.id)},
+            format="json",
+        )
+
+    assert launch().status_code == 200
+    draft = QuickFormResponse.objects.get(folder=folder)
+    clone_url = f"/api/my-requests/{draft.id}/clone/"
+
+    QuickForm.objects.filter(pk=form.pk).update(enabled=False)
+    form.refresh_from_db()
+    # The draft already open is handed back, not refused.
+    assert launch().json()["resumed"] is True
+    res = client.patch(
+        f"/api/quick-form-responses/{draft.id}/", {"name": "renamed"}, format="json"
+    )
+    assert res.status_code == 200, res.json()
+    assert client.post(clone_url).json() == {"error": "quickFormDisabled"}
+    assert create().json() == {"error": "quickFormDisabled"}
+    helper = {"quick_form": form, "folder": folder}
+    assert start_quick_form_response(user, **helper) == (draft, True)
+    draft.respondents.clear()
+    with pytest.raises(ValidationError):
+        start_quick_form_response(user, **helper)
+    res = launch()
+    assert res.status_code == 400
+    assert res.json() == {"error": "quickFormDisabled"}
+    assert QuickFormResponse.objects.filter(folder=folder).count() == 1
+
+    QuickForm.objects.filter(pk=form.pk).update(enabled=True)
+    draft.respondents.add(Actor.objects.get(user=user, entity__isnull=True))
+    assert client.post(clone_url).status_code == 201
+    assert create().status_code == 201
+
+
 WEIGHTED_SUM_LIBRARY = """
 urn: urn:test:risk:library:qf-weighted-sum
 locale: en
@@ -2276,3 +2404,40 @@ class TestRemovedQuestions:
 
         assert res.status_code == 400, res.json()
         assert not fresh.answers.filter(question__urn=Q_HEADCOUNT).exists()
+
+
+@pytest.mark.django_db
+def test_report_exports_an_escaped_docx_and_is_logged(app_config):
+    import io
+    import zipfile
+
+    from auditlog.models import LogEntry
+
+    from iam.signals import EXPORT_ACTION
+
+    _admin, client = _admin_client()
+    form = _load(LIBRARY_V1)
+    # Jinja and OOXML payloads in user text must come out as literal text.
+    evil = '{{ 7*7 }}</w:t></w:r><w:fldSimple w:instr="DDEAUTO cmd"/>'
+    response = QuickFormResponse.objects.create(
+        name=evil, quick_form=form, folder=Folder.get_root_folder()
+    )
+
+    res = client.get(f"/api/quick-form-responses/{response.id}/report/")
+    assert res.status_code == 200
+    assert res["Content-Disposition"].startswith("attachment;")
+    xml = zipfile.ZipFile(io.BytesIO(res.content)).read("word/document.xml").decode()
+    assert "{{ 7*7 }}&lt;/w:t&gt;" in xml
+    assert "<w:fldSimple" not in xml
+
+    entry = LogEntry.objects.get(action=EXPORT_ACTION)
+    assert entry.object_pk == str(response.id)
+
+    folder = Folder.objects.create(
+        name="qf-elsewhere", parent_folder=Folder.get_root_folder()
+    )
+    _outsider, outsider = _role_client("qf-outsider@test.local", "BI-RL-ANA", folder)
+    assert (
+        outsider.get(f"/api/quick-form-responses/{response.id}/report/").status_code
+        == 404
+    )

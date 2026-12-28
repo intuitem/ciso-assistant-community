@@ -98,6 +98,7 @@
 	const authorizedExtensions = ['.bak'];
 	const user = page.data.user;
 	const canBackup: boolean = isAccessAllowed(user, 'backup', user.root_folder_id);
+	const canRestore: boolean = isAccessAllowed(user, 'restore', user.root_folder_id);
 </script>
 
 {#if canBackup}
@@ -124,49 +125,51 @@
 			</div>
 		</div>
 
-		<div class="card col-span-full lg:col-span-1 bg-surface-50-950 shadow-sm py-4 px-6 space-y-2">
-			<h4 class="h4 font-semibold">{m.importBackup()} <i class="fa-solid fa-upload"></i></h4>
-			<div class=" py-4">
-				{m.importBackupDescription()}
-			</div>
-			<form
-				enctype="multipart/form-data"
-				method="post"
-				use:enhance={() => {
-					return async ({ update }) => {
-						await update();
-						isUploading = false;
-					};
-				}}
-				bind:this={form}
-			>
-				<div class="flex flex-col sm:flex-row sm:items-end gap-3">
-					<div class="flex-1">
-						<input
-							id="file"
-							type="file"
-							name="file"
-							class="input"
-							accept={authorizedExtensions.join(',')}
-							required
-							bind:value={file}
-						/>
-					</div>
-					<button
-						class="btn preset-filled-secondary-500 {uploadButtonStyles}"
-						type="button"
-						disabled={isUploading}
-						onclick={modalConfirm}
-					>
-						{#if isUploading}
-							<i class="fa-solid fa-spinner fa-spin"></i>
-							{m.uploading ? m.uploading() : 'Uploading...'}
-						{:else}
-							{m.upload()}
-						{/if}
-					</button>
+		{#if canRestore}
+			<div class="card col-span-full lg:col-span-1 bg-surface-50-950 shadow-sm py-4 px-6 space-y-2">
+				<h4 class="h4 font-semibold">{m.importBackup()} <i class="fa-solid fa-upload"></i></h4>
+				<div class=" py-4">
+					{m.importBackupDescription()}
 				</div>
-			</form>
-		</div>
+				<form
+					enctype="multipart/form-data"
+					method="post"
+					use:enhance={() => {
+						return async ({ update }) => {
+							await update();
+							isUploading = false;
+						};
+					}}
+					bind:this={form}
+				>
+					<div class="flex flex-col sm:flex-row sm:items-end gap-3">
+						<div class="flex-1">
+							<input
+								id="file"
+								type="file"
+								name="file"
+								class="input"
+								accept={authorizedExtensions.join(',')}
+								required
+								bind:value={file}
+							/>
+						</div>
+						<button
+							class="btn preset-filled-secondary-500 {uploadButtonStyles}"
+							type="button"
+							disabled={isUploading}
+							onclick={modalConfirm}
+						>
+							{#if isUploading}
+								<i class="fa-solid fa-spinner fa-spin"></i>
+								{m.uploading ? m.uploading() : 'Uploading...'}
+							{:else}
+								{m.upload()}
+							{/if}
+						</button>
+					</div>
+				</form>
+			</div>
+		{/if}
 	</div>
 {/if}

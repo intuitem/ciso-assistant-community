@@ -18,7 +18,7 @@ copyright: "Except where specifically noted, all material on this site is \xA9 C
   \ link). You are free to copy, distribute, and adapt the work, as long as you attribute\
   \ the work and abide by any other licence terms. For the avoidance of doubt, this\
   \ means this licence applies only to material as set out in the NZISM."
-version: 2
+version: 3
 publication_date: 2025-05-02
 provider: New Zealand Government Communications Security Bureau
 packager: DEFEND
@@ -47,6 +47,18 @@ objects:
       description: null
     - ref_id: All Classifications - SHOULD NOT
       name: All Classifications - SHOULD NOT
+      description: null
+    - ref_id: Unclassified/In-Confidence - MUST
+      name: Unclassified/In-Confidence - MUST
+      description: null
+    - ref_id: Unclassified/In-Confidence - MUST NOT
+      name: Unclassified/In-Confidence - MUST NOT
+      description: null
+    - ref_id: Unclassified/In-Confidence - SHOULD
+      name: Unclassified/In-Confidence - SHOULD
+      description: null
+    - ref_id: Unclassified/In-Confidence - SHOULD NOT
+      name: Unclassified/In-Confidence - SHOULD NOT
       description: null
     - ref_id: Restricted/Sensitive - MUST
       name: Restricted/Sensitive - MUST

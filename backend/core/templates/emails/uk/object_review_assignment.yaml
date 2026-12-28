@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Вас додано рецензентом: ${object_type} «${object_name}»"
+body: |
+  Вітаємо,
+
+  Вас додано рецензентом такого елемента:
+
+  - Тип: ${object_type}
+  - Назва: ${object_name}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб розглянути його: [Розглянути елемент](${object_url})
+
+  Дякуємо.

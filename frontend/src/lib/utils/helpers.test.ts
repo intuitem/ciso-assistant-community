@@ -1,6 +1,7 @@
 import { describe, it, test, expect } from 'vitest';
 
 import {
+	isQuestionVisible,
 	normalizeSearchString,
 	getSearchTarget,
 	roundScore,
@@ -23,6 +24,26 @@ describe('getFieldVisibility documentation score', () => {
 			field_visibility: { documentation_score: { auditor: 'edit', respondent: 'read' } }
 		};
 		expect(getFieldVisibility(shown, 'respondent').showDocumentationScore).toBe(true);
+	});
+});
+
+describe('isQuestionVisible on an unanswered question', () => {
+	const question = { depends_on: { question: 'asset', condition: 'unanswered' } };
+
+	it.each([undefined, null, '', []])('shows it for %j', (asset) => {
+		expect(isQuestionVisible(question, { asset })).toBe(true);
+	});
+	it('hides it once answered', () => {
+		expect(isQuestionVisible(question, { asset: ['some-id'] })).toBe(false);
+	});
+	it('shows a prefilled question only when it holds an answer', () => {
+		const project = { depends_on: { question: 'project', condition: 'answered' } };
+		const name = { depends_on: { question: 'project', condition: 'unanswered' } };
+		const questions = { project, name };
+		expect(isQuestionVisible(project, {}, questions)).toBe(false);
+		expect(isQuestionVisible(name, {}, questions)).toBe(true);
+		expect(isQuestionVisible(project, { project: ['some-id'] }, questions)).toBe(true);
+		expect(isQuestionVisible(name, { project: ['some-id'] }, questions)).toBe(false);
 	});
 });
 
@@ -51,6 +72,19 @@ describe('getSearchTarget', () => {
 		];
 		const term = normalizeSearchString('доступу');
 		const matches = options.filter((opt) => getSearchTarget(opt as any).includes(term));
+		expect(matches.map((o) => o.value)).toEqual([1]);
+	});
+
+	it('matches "name label" against the option filtering labels', () => {
+		const options = [
+			{ label: 'wifi', value: 1, searchLabels: ['rouge'] },
+			{ label: 'wifi', value: 2, searchLabels: ['bleu'] }
+		];
+		const terms = normalizeSearchString('wifi rouge').split(' ');
+		const matches = options.filter((opt) => {
+			const target = getSearchTarget(opt as any);
+			return terms.every((t) => target.includes(t));
+		});
 		expect(matches.map((o) => o.value)).toEqual([1]);
 	});
 });

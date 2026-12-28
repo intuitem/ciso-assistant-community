@@ -29,6 +29,7 @@ EXCLUDED = {
     "chat.QuestionnaireQuestion": RUNTIME,
     "chat.QuestionnaireRun": RUNTIME,
     "core.AssetCapability": STARTUP,
+    "core.AssetTierChange": RUNTIME,
     "core.Comment": NEEDS_USERS,
     "core.ValidationFlow": NEEDS_USERS,
     "pmbok.ResponsibilityRole": STARTUP,

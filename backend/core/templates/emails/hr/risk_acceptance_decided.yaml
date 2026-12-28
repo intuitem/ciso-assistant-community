@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Prihvaćanje rizika '${acceptance_name}': ${decision}"
+body: |
+  Pozdrav,
+
+  Prihvaćanje rizika koje obuhvaća rizične scenarije u vašem vlasništvu ima novo stanje:
+
+  - Naziv: ${acceptance_name}
+  - Stanje: ${decision}
+  - Odluku donio/la: ${actor_name}
+  - Obrazloženje: ${justification}
+  - Rizični scenariji: ${risk_scenarios}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste ga pregledali: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

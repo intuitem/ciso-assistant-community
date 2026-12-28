@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Dokument '${document_name}' čeká na vaši kontrolu"
+body: |
+  Dobrý den,
+
+  Uživatel ${actor_name} odeslal ke kontrole revizi následujícího dokumentu:
+
+  - Dokument: ${document_name}
+  - Verze: ${version_number}
+  - Shrnutí změn: ${change_summary}
+  - Doména: ${folder_name}
+
+  Přihlaste se do svého portálu CISO Assistant, kde ji můžete schválit nebo požádat o změny: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Vaša naloga pri '${assessment_name}' je ponovno odprta za urejanje"
+body: |
+  Pozdravljeni,
+
+  Vaša naloga pri naslednji reviziji je bila začasno ustavljena:
+
+  - Revizija: ${assessment_name}
+  ${reviewer_observation}
+
+  Za več informacij se obrnite na pristojno ekipo.
+
+  Hvala.

@@ -20,6 +20,7 @@ logger = structlog.get_logger(__name__)
 
 TEMPLATE_DIR = Path(__file__).resolve().parent / "typst"
 VENDORED_PACKAGES = TEMPLATE_DIR / "packages"
+FONT_DIR = TEMPLATE_DIR / "fonts"
 DEFAULT_LOCALE = "en"
 
 # Render time grows faster than linearly with label length (1 MB took minutes).
@@ -110,6 +111,7 @@ def render_pdf(
             pdf_standards=pdf_standards or [],
             package_path=str(packages),
             package_cache_path=str(packages),
+            font_paths=[str(FONT_DIR)],
         )
 
 
