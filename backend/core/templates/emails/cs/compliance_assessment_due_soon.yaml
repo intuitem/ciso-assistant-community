@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Audit s termínem za ${days_remaining} d."
+body: |
+  Dobrý den,
+
+  Počet auditů s termínem za ${days_remaining} d.: ${assessment_count}
+
+  ${assessment_list}
+
+  Přihlaste se prosím do svého portálu CISO Assistant, zkontrolujte tyto audity a dokončete je: [Přejít do CISO Assistant](${ciso_assistant_url})
+
+  Děkujeme.

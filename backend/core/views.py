@@ -256,7 +256,11 @@ from ebios_rm.models import (
 
 from tprm.models import Entity, Representative, SolutionSubcontractor
 from privacy.models import Processing, DataBreach
-from resilience.models import AssetAssessment, DoraIncidentReport
+from resilience.models import (
+    AssetAssessment,
+    BusinessImpactAnalysis,
+    DoraIncidentReport,
+)
 
 from .models import *
 from .serializers import *
@@ -6519,6 +6523,16 @@ class AppliedControlFilterSet(GenericFilterSet):
         queryset=RiskScenario.objects.all(),
         label="Linked risk scenarios",
     )
+    asset_assessments = df.ModelMultipleChoiceFilter(
+        field_name="assetassessment",
+        queryset=AssetAssessment.objects.all(),
+        label="Asset assessments",
+    )
+    business_impact_analyses = df.ModelMultipleChoiceFilter(
+        method="filter_business_impact_analyses",
+        queryset=BusinessImpactAnalysis.objects.all(),
+        label="Business impact analyses",
+    )
     # These filters only take objects the requester can view. Working that out
     # costs queries, so only the filters present in the request are scoped.
     VIEWABLE_CHOICES = {
@@ -6528,6 +6542,8 @@ class AppliedControlFilterSet(GenericFilterSet):
         "risk_scenarios": RiskScenario,
         "risk_scenarios_e": RiskScenario,
         "linked_risk_scenarios": RiskScenario,
+        "asset_assessments": AssetAssessment,
+        "business_impact_analyses": BusinessImpactAnalysis,
     }
     status = df.MultipleChoiceFilter(
         choices=AppliedControl.Status.choices, lookup_expr="icontains"
@@ -6596,6 +6612,15 @@ class AppliedControlFilterSet(GenericFilterSet):
             riskscenario__in=value
         ).values("appliedcontrol_id")
         return queryset.filter(Q(id__in=additional) | Q(id__in=existing))
+
+    def filter_business_impact_analyses(self, queryset, name, value):
+        if not value:
+            return queryset
+        # An assessment has a folder of its own: it can be hidden in a visible analysis.
+        assessments = request_viewable_choices(AssetAssessment)(self.request)
+        return queryset.filter(
+            assetassessment__in=assessments.filter(bia__in=value)
+        ).distinct()
 
     def filter_risk_assessments(self, queryset, name, value):
         if value:
@@ -16157,35 +16182,33 @@ class ComplianceAssessmentViewSet(
                 )
             }
         ):
+            framework = Framework.objects.filter(urn=dest_urn).first()
+            if framework is None:
+                continue
+            assessable_urns = engine.assessable_urns(framework)
             best_results, best_path = engine.best_mapping_inferences(
                 audit_from_results,
                 audit.framework.urn,
                 dest_urn,
                 max_depth=max_depth,
+                target_urns=assessable_urns,
             )
             if best_results:
-                framework = Framework.objects.filter(urn=dest_urn).first()
-                if framework:
-                    assessable_urns = set(
-                        framework.requirement_nodes.filter(assessable=True).values_list(
-                            "urn", flat=True
-                        )
-                    )
-                    data.append(
-                        {
-                            "id": framework.id,
-                            "str": str(framework),
-                            "results": engine.summary_results(
-                                best_results, filter_urns=assessable_urns
-                            ),
-                            "assessable_requirements_count": len(assessable_urns),
-                            "used_mapping_sets": [
-                                mapping_set
-                                for mapping_set in engine.used_mapping_sets(best_path)
-                                if mapping_set["id"] in readable_libraries
-                            ],
-                        }
-                    )
+                data.append(
+                    {
+                        "id": framework.id,
+                        "str": str(framework),
+                        "results": engine.summary_results(
+                            best_results, filter_urns=assessable_urns
+                        ),
+                        "assessable_requirements_count": len(assessable_urns),
+                        "used_mapping_sets": [
+                            mapping_set
+                            for mapping_set in engine.used_mapping_sets(best_path)
+                            if mapping_set["id"] in readable_libraries
+                        ],
+                    }
+                )
         return Response(data, status=status.HTTP_200_OK)
 
     @action(detail=True, name="Get compliance assessment (audit) CSV")
@@ -17341,6 +17364,7 @@ class ComplianceAssessmentViewSet(
                     dest_urn,
                     max_depth,
                     target_range=(instance.min_score, instance.max_score),
+                    target_urns=engine.assessable_urns(instance.framework),
                 )
                 # Empty when no mapping path exists between the two
                 # frameworks, which is a legitimate outcome: the audit is

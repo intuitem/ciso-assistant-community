@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Din opgave i '${assessment_name}' er genåbnet til redigering"
+body: |
+  Hej,
+
+  Din opgave i følgende audit er sat på pause:
+
+  - Audit: ${assessment_name}
+  ${reviewer_observation}
+
+  Kontakt venligst det relevante team for yderligere oplysninger.
+
+  Tak.

@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Evidência expirada há ${expired_since} dia(s)"
+body: |
+  Olá,
+
+  Você tem ${evidence_count} evidência(s) expirada(s) há ${expired_since} dia(s):
+
+  ${evidence_list}
+
+  Faça login no seu portal CISO Assistant para revisar e atualizar estas evidências: [Ir para o CISO Assistant](${ciso_assistant_url})
+
+  Obrigado.

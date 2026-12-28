@@ -1,0 +1,16 @@
+subject: "CISO Assistant: قبول المخاطر '${acceptance_name}': ${decision}"
+body: |
+  مرحبًا،
+
+  حصل قبول مخاطر يغطّي سيناريوهات مخاطر تملكها على حالة جديدة:
+
+  - الاسم: ${acceptance_name}
+  - الحالة: ${decision}
+  - اتخذ القرار: ${actor_name}
+  - المبرّر: ${justification}
+  - سيناريوهات المخاطر: ${risk_scenarios}
+  - النطاق: ${folder_name}
+
+  سجّل الدخول إلى بوابة CISO Assistant لعرضه: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

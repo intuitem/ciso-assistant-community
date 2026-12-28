@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Dodijeljeno vama: ${object_type} '${object_name}'"
+body: |
+  Pozdrav,
+
+  Dodijeljena vam je sljedeća stavka:
+
+  - Vrsta: ${object_type}
+  - Naziv: ${object_name}
+  - Domena: ${folder_name}
+
+  Prijavite se na svoj CISO Assistant portal kako biste je pregledali: [Pogledaj ovu stavku](${object_url})
+
+  Hvala.
