@@ -4480,7 +4480,7 @@
 	"unknownReferenceModel": "Це питання вказує на тип об'єкта, який платформа не може визначити.",
 	"referenceMustBeListOfIds": "Посилання на об'єкти мають бути списком ідентифікаторів.",
 	"onlyOneObjectAllowed": "Це питання приймає лише один об'єкт.",
-	"unreachableObjectReference": "Цей об'єкт недоступний із домену цього запиту.",
+	"unreachableObjectReference": "Цей об'єкт не існує або у вас немає до нього доступу.",
 	"quickFormAwaitingRequester": "Очікується повторне подання від запитувача",
 	"onlyRequesterCanSubmit": "Лише запитувач може подати цей запит.",
 	"openFile": "Відкрити в новій вкладці",

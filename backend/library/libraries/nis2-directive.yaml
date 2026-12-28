@@ -6,7 +6,7 @@ description: Requirements from article 21 of directive 2022/2555 of the european
   and of the council of 14 December 2022 on measures for a high common level of cybersecurity
   across the Union.
 copyright: European law
-version: 4
+version: 5
 publication_date: 2024-02-11
 provider: EU
 packager: intuitem
@@ -41,6 +41,11 @@ translations:
       magas szintű kiberbiztonságot biztosító intézkedésekről, valamint a 910/2014/EU
       rendelet és az (EU) 2018/1972 irányelv módosításáról és az (EU) 2016/1148 irányelv
       hatályon kívül helyezéséről (NIS 2 irányelv).'
+  cs:
+    name: Požadavky směrnice NIS 2
+    description: Požadavky článku 21 směrnice Evropského parlamentu a Rady (EU)
+      2022/2555 ze dne 14. prosince 2022 o opatřeních k zajištění vysoké společné
+      úrovně kybernetické bezpečnosti v Unii.
 dependencies:
 - urn:intuitem:risk:library:doc-pol
 - urn:intuitem:risk:library:mitre-attack
@@ -84,6 +89,11 @@ objects:
           magas szintű kiberbiztonságot biztosító intézkedésekről, valamint a 910/2014/EU
           rendelet és az (EU) 2018/1972 irányelv módosításáról és az (EU) 2016/1148
           irányelv hatályon kívül helyezéséről (NIS 2 irányelv).'
+      cs:
+        name: Požadavky směrnice NIS 2
+        description: Požadavky článku 21 směrnice Evropského parlamentu a Rady (EU)
+          2022/2555 ze dne 14. prosince 2022 o opatřeních k zajištění vysoké
+          společné úrovně kybernetické bezpečnosti v Unii.
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:nis2-directive:node2
       assessable: false
@@ -104,6 +114,9 @@ objects:
         hu:
           name: 21. cikk
           description: A kiberbiztonsági kockázatkezelési intézkedések
+        cs:
+          name: Článek 21
+          description: Opatření k řízení kybernetických bezpečnostních rizik
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.1
       assessable: true
       depth: 2
@@ -154,6 +167,14 @@ objects:
             rendszerek biztonságát fenyegetik, és megelőzzék vagy minimalizálják az
             incidenseknek a szolgáltatásaik igénybe vevőire és más szolgáltatásokra
             gyakorolt hatásait.
+        cs:
+          name: null
+          description: Členské státy zajistí, aby základní a důležité subjekty
+            přijaly vhodná a přiměřená technická, provozní a organizační opatření k
+            řízení bezpečnostních rizik, jimž čelí sítě a informační systémy, jež
+            tyto subjekty používají pro svůj provoz nebo poskytování svých služeb, a
+            k předcházení incidentům nebo minimalizaci jejich dopadů na příjemce
+            jejich služeb a na další služby.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.1.sp2
       assessable: true
       depth: 3
@@ -209,6 +230,15 @@ objects:
             kell venni a szervezet kockázatoknak való kitettségének mértékét, a szervezet
             méretét és az incidensek előfordulásának valószínűségét, valamint azok
             súlyosságát, beleértve társadalmi és gazdasági hatásukat is.
+        cs:
+          name: null
+          description: S ohledem na nejnovější technický vývoj a případně na
+            příslušné evropské a mezinárodní normy a na náklady na provádění musí
+            opatření uvedená v prvním pododstavci zajišťovat úroveň bezpečnosti sítí
+            a informačních systémů odpovídající existující míře rizika. Při
+            posuzování přiměřenosti těchto opatření je třeba náležitě zohlednit míru
+            vystavení subjektu rizikům, jeho velikost a pravděpodobnost výskytu
+            incidentů, jejich závažnost a společenský a ekonomický dopad.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2
       assessable: true
       depth: 2
@@ -244,6 +274,12 @@ objects:
             kiterjedő megközelítésen kell alapulniuk, amelynek célja a hálózati és
             információs rendszerek, valamint e rendszerek fizikai környezetének védelme
             az incidensekkel szemben, és legalább a következőket kell magukban foglalniuk:'
+        cs:
+          name: null
+          description: 'Opatření uvedená v odstavci 1 jsou založena na přístupu
+            zohledňujícím všechny druhy rizik, jehož cílem je chránit sítě a
+            informační systémy a fyzické prostředí těchto systémů před incidenty, a
+            zahrnují alespoň:'
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.a
       assessable: true
       depth: 3
@@ -267,6 +303,10 @@ objects:
           name: null
           description: kockázatelemzési és az informatikai rendszerek biztonságára
             vonatkozó szabályzatok;
+        cs:
+          name: null
+          description: politiku analýzy rizik a politiku bezpečnosti informačních
+            systémů;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.b
       assessable: true
       depth: 3
@@ -286,6 +326,9 @@ objects:
         hu:
           name: null
           description: incidenskezelés;
+        cs:
+          name: null
+          description: řešení incidentů;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.c
       assessable: true
       depth: 3
@@ -311,6 +354,10 @@ objects:
           name: null
           description: üzletmenet-folytonosság, például tartalékrendszerek kezelése,
             valamint katasztrófa utáni helyreállítás és válságkezelés;
+        cs:
+          name: null
+          description: řízení kontinuity provozu, jako je například správa
+            zálohování a obnova provozu po havárii, a krizové řízení;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.d
       assessable: true
       depth: 3
@@ -341,6 +388,11 @@ objects:
           description: az ellátási lánc biztonsága, ideértve az egyes szervezetek
             és közvetlen beszállítóik vagy szolgáltatóik közötti kapcsolatok biztonságával
             kapcsolatos szempontokat;
+        cs:
+          name: null
+          description: bezpečnost dodavatelského řetězce včetně bezpečnostních
+            aspektů týkajících se vztahů mezi každým subjektem a jeho přímými
+            dodavateli nebo poskytovateli služeb;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.e
       assessable: true
       depth: 3
@@ -369,6 +421,10 @@ objects:
           description: biztonság a hálózati és információs rendszerek beszerzésében,
             fejlesztésében és karbantartásában, beleértve a sérülékenységek kezelését
             és közzétételét;
+        cs:
+          name: null
+          description: zabezpečení pořizování, vývoje a údržby sítí a informačních
+            systémů, včetně zveřejňování zranitelností a jejich řešení;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.f
       assessable: true
       depth: 3
@@ -394,6 +450,10 @@ objects:
           name: null
           description: szabályzatok és eljárások a kiberbiztonsági kockázatkezelési
             intézkedések hatékonyságának értékelésére;
+        cs:
+          name: null
+          description: politiky a postupy za účelem posouzení účinnosti opatření k
+            řízení kybernetických bezpečnostních rizik;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.g
       assessable: true
       depth: 3
@@ -416,6 +476,10 @@ objects:
         hu:
           name: null
           description: alapvető kiberhigiéniai gyakorlatok és kiberbiztonsági képzés;
+        cs:
+          name: null
+          description: základní postupy kybernetické hygieny a školení v oblasti
+            kybernetické bezpečnosti;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.h
       assessable: true
       depth: 3
@@ -440,6 +504,10 @@ objects:
           name: null
           description: a kriptográfia és adott esetben a titkosítás használatára vonatkozó
             szabályzatok és eljárások;
+        cs:
+          name: null
+          description: politiky a postupy týkající se používání kryptografie a
+            případně šifrování;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.i
       assessable: true
       depth: 3
@@ -463,6 +531,10 @@ objects:
           name: null
           description: humánerőforrás-biztonság, hozzáférés-ellenőrzési szabályzatok
             és eszközgazdálkodás;
+        cs:
+          name: null
+          description: bezpečnost lidských zdrojů, postupy kontroly přístupu a
+            správa aktiv;
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.2.j
       assessable: true
       depth: 3
@@ -497,6 +569,12 @@ objects:
             megoldások, biztonságos hang-, video- és szöveges kommunikáció, valamint
             biztonságos vészhelyzeti kommunikációs rendszerek használata a szervezeten
             belül.
+        cs:
+          name: null
+          description: v příslušných případech používání vícefaktorových
+            autentizačních řešení nebo trvalých autentizačních řešení, zabezpečené
+            hlasové, obrazové a textové komunikace a zabezpečených systémů nouzové
+            komunikace v rámci subjektu.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.3
       assessable: false
       depth: 2
@@ -567,6 +645,18 @@ objects:
             – kötelesek legyenek figyelembe venni a 22. cikk (1) bekezdésének megfelelően
             a kritikus ellátási láncok vonatkozásában elvégzett összehangolt biztonsági
             kockázatértékelések eredményeit.
+        cs:
+          name: null
+          description: Členské státy zajistí, aby při zvažování vhodných opatření
+            uvedených v odst. 2 písm. d) tohoto článku subjekty zohlednily
+            zranitelnosti specifické pro každého přímého dodavatele a poskytovatele
+            služeb a celkovou kvalitu produktů a postupů v oblasti kybernetické
+            bezpečnosti svých dodavatelů a poskytovatelů služeb, včetně jejich
+            postupů bezpečného vývoje. Členské státy rovněž zajistí, aby při
+            zvažování vhodných opatření podle uvedeného písmene subjekty měly
+            povinnost zohlednit výsledky koordinovaného posouzení bezpečnostních
+            rizik kritických dodavatelských řetězců, které bylo provedeno v souladu
+            s čl. 22 odst. 1.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.4
       assessable: false
       depth: 2
@@ -601,6 +691,11 @@ objects:
             hogy nem felel meg a (2) bekezdésben előírt intézkedéseknek, indokolatlan
             késedelem nélkül meghozza az összes szükséges, megfelelő és arányos korrekciós
             intézkedést.
+        cs:
+          name: null
+          description: Členské státy zajistí, aby v případě, že subjekt zjistí, že
+            neodpovídá požadavkům stanoveným v odstavci 2, přijal bez zbytečného
+            odkladu všechna nezbytná, vhodná a přiměřená nápravná opatření.
     - urn: urn:intuitem:risk:req_node:nis2-directive:21.5
       assessable: false
       depth: 2
@@ -737,3 +832,33 @@ objects:
 
             Ezeket a végrehajtási jogi aktusokat a 39. cikk (2) bekezdésében említett
             vizsgálóbizottsági eljárás keretében kell elfogadni.'
+        cs:
+          name: null
+          description: >-
+            Do 17. října 2024 přijme Komise prováděcí akty, kterými stanoví
+            technické a metodické požadavky opatření uvedených v odstavci 2, pokud
+            jde o provozovatele DNS, registry domén nejvyšší úrovně, poskytovatele
+            služeb cloud computingu, poskytovatele služeb datových center,
+            poskytovatele sítí pro doručování obsahu, poskytovatele řízených
+            služeb, poskytovatele řízených bezpečnostních služeb, poskytovatele
+            on-line tržišť, internetových vyhledávačů a služeb platforem
+            sociálních sítí a poskytovatele služeb vytvářejících důvěru.
+
+
+            Komise může přijmout prováděcí akty, kterými stanoví technické,
+            metodické a případně odvětvové požadavky, pokud jde o opatření uvedená
+            v odstavci 2, přičemž tyto požadavky se týkají jiných základních a
+            důležitých subjektů než těch, které jsou uvedeny v prvním pododstavci
+            tohoto odstavce.
+
+
+            Při přípravě prováděcích aktů uvedených v prvním a druhém pododstavci
+            tohoto odstavce se Komise pokud možno řídí evropskými a mezinárodními
+            normami, jakož i příslušnými technickými specifikacemi. Komise si v
+            souladu s čl. 14 odst. 4 písm. e) poskytuje se skupinou pro spolupráci
+            a agenturou ENISA vzájemné poradenství a spolupracuje s nimi, pokud
+            jde o návrhy prováděcích aktů.
+
+
+            Tyto prováděcí akty se přijímají přezkumným postupem podle čl. 39
+            odst. 2.
