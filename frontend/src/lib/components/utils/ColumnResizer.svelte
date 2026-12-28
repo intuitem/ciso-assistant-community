@@ -2,6 +2,7 @@
 	import {
 		COLUMN_WIDTH,
 		beginColumnResize,
+		clampColumnWidth,
 		resetColumnWidth,
 		setColumnWidth,
 		type ColumnWidthState
@@ -139,7 +140,7 @@
 	aria-label={title}
 	aria-valuemin={COLUMN_WIDTH.min}
 	aria-valuemax={COLUMN_WIDTH.max}
-	aria-valuenow={Math.min(shownWidth, COLUMN_WIDTH.max)}
+	aria-valuenow={clampColumnWidth(shownWidth)}
 	tabindex="0"
 	data-testid="column-resizer-{column}"
 	{title}

@@ -343,18 +343,14 @@
 
 	function setVisibleColumns(visible: string[]) {
 		if (!stateKey) return;
-		if (sameAsDefault(visible)) {
-			resetColumns();
-			return;
-		}
-		$tableColumnStates = { ...$tableColumnStates, [stateKey]: visible };
+		const next = { ...$tableColumnStates };
+		if (sameAsDefault(visible)) delete next[stateKey];
+		else next[stateKey] = visible;
+		$tableColumnStates = next;
 	}
 
 	function resetColumns() {
-		if (!stateKey) return;
-		const next = { ...$tableColumnStates };
-		delete next[stateKey];
-		$tableColumnStates = next;
+		setVisibleColumns(defaultColumns);
 		// Their widths go with them.
 		onColumnWidths(undefined, true);
 	}

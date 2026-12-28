@@ -508,7 +508,7 @@ describe('AdvancedLookup column widths', () => {
 		expect(lookup.table().style.width).toBe('');
 		expect(lookup.handle('name').getAttribute('role')).toBe('separator');
 		// A focusable separator without a value is an accessibility violation.
-		expect(lookup.handle('name').getAttribute('aria-valuenow')).toBe('0');
+		expect(lookup.handle('name').getAttribute('aria-valuenow')).toBe('40');
 	});
 
 	it('widens the dragged column, leaves the others, and saves once the drag ends', async () => {
