@@ -7,17 +7,19 @@
 ```mermaid
 erDiagram
 
-    USER }o--o{ RISK_SCENARIO : owns
-    USER }o--o{ APPLIED_CONTROL : owns
-    USER }o--o{ ASSET : owns
-    USER }o--o{ SECURITY_EXCEPTION : owns
+    ACTOR }o--o{ RISK_SCENARIO : owns
+    ACTOR }o--o{ APPLIED_CONTROL : owns
+    ACTOR }o--o{ ASSET : owns
+    ACTOR }o--o{ SECURITY_EXCEPTION : owns
     USER |o--o{ SECURITY_EXCEPTION : approves
+    ACTOR |o--o| USER : is
 
-    USER_GROUP      ||--o{ USER      : contains
+    USER_GROUP      }o--o{ USER      : contains
     ROLE            }o--|{ PERMISSION: contains
     ROLE_ASSIGNMENT }o--o| USER_GROUP: contains
     ROLE_ASSIGNMENT }o--o| USER      : contains
     ROLE_ASSIGNMENT }o--|| FOLDER    : contains
+    ROLE_ASSIGNMENT }o--o{ FOLDER    : applies_to
     ROLE_ASSIGNMENT }o--|| ROLE      : contains
 
     USER {
@@ -30,17 +32,20 @@ erDiagram
     }
 
     SSO_SETTINGS {
-        boolean enabled
-        string  name
+        boolean is_enabled
+        boolean force_sso
         string  provider
         string  provider_id
+        string  provider_name
         string  client_id
-        string  oidc_secret
-        string  oidc_key
-        json    saml_settings
+        string  secret
+        string  key
+        json    settings
     }
 
 ```
+
+Objects are owned by actors, not directly by users: an actor stands for a user, a team or an entity (see [Actors and teams](#actors-and-teams)).
 
 ### Folder organization
 
@@ -49,16 +54,15 @@ erDiagram
 
     ROOT_FOLDER           ||--o{ DOMAIN                      : contains
     DOMAIN                ||--o{ PERIMETER                   : contains
-    DOMAIN                ||--o{ PROJECT_OBJECT              : contains
-    DOMAIN                ||--o{ RISK_ASSESSMENT_REVIEW      : contains
-    DOMAIN                ||--o{ COMPLIANCE_ASSESSMENT_REVIEW: contains
+    DOMAIN                ||--o{ PROJECT                     : contains
+    DOMAIN                ||--o{ ENCLAVE                     : contains
     DOMAIN                ||--o{ FINDINGS_ASSESSMENT         : contains
     DOMAIN                ||--o{ FINDING                     : contains
     ROOT_FOLDER           ||--o{ FRAMEWORK                   : contains
     ROOT_FOLDER           ||--o{ STORED_LIBRARY              : contains
     ROOT_FOLDER           ||--o{ LOADED_LIBRARY              : contains
     ROOT_FOLDER           ||--o{ USER                        : contains
-    ROOT_FOLDER           ||--o{ USER_GROUP                  : contains
+    ROOT_FOLDER_OR_DOMAIN ||--o{ USER_GROUP                  : contains
     ROOT_FOLDER           ||--o{ ROLE                        : contains
     ROOT_FOLDER           ||--o{ ROLE_ASSIGNMENT             : contains
     ROOT_FOLDER           ||--o{ FILTERING_LABEL             : contains
@@ -78,7 +82,6 @@ erDiagram
         string ref_id
         string name
         string description
-        int version
     }
 
 ```
@@ -93,27 +96,31 @@ erDiagram
     LOADED_LIBRARY      ||--o{ FRAMEWORK                : contains
     LOADED_LIBRARY      ||--o{ RISK_MATRIX              : contains
     LOADED_LIBRARY      ||--o{ REQUIREMENT_MAPPING_SET : contains
-    LOADED_LIBRARY2     }o--o{ LOADED_LIBRARY           : depends_on
+    LOADED_LIBRARY      }o--o{ LOADED_LIBRARY           : depends_on
 
 ```
 
-* [ ] Project management model
+### Project management model
 
 ```mermaid
 erDiagram
 
-    PROJECT_OBJECT               |o--o{ COMPLIANCE_ASSESSMENT : contains
-    PROJECT_OBJECT               |o--o{ RISK_ASSESSMENT       : contains
-    PROJECT_OBJECT               |o--o{ PROJECT_OBJECT        : contains
-    USER                         |o--o{ PROJECT_OBJECT        : manages
+    PROJECT            |o--o{ PROJECT         : contains
+    ACTOR              |o--o{ PROJECT         : owns
+    ACTOR              |o--o{ PROJECT         : sponsors
+    GENERIC_COLLECTION |o--o{ PROJECT         : is_linked_to
+    GENERIC_COLLECTION ||--o{ COLLECTION_ITEM : contains
 
-    PROJECT_OBJECT {
-        string ref_id
-        string name
-        string description
-        string ref_id
-        string status
-        string category
+    PROJECT {
+        string      ref_id
+        string      name
+        string      description
+        string      kind
+        terminology status
+        terminology health
+        int         priority
+        date        start_date
+        date        end_date
     }
 ```
 
@@ -122,15 +129,22 @@ erDiagram
 ```mermaid
 erDiagram
 
-    COMPLIANCE_ASSESSMENT_REVIEW }o--|| COMPLIANCE_ASSESSMENT : reviews
+    VALIDATION_FLOW              }o--o{ COMPLIANCE_ASSESSMENT : validates
+    VALIDATION_FLOW              }o--o{ RISK_ASSESSMENT       : validates
     REQUIREMENT_NODE             }o--o{ REFERENCE_CONTROL     : leverages
     COMPLIANCE_ASSESSMENT        }o--|| FRAMEWORK             : is_based_on
     COMPLIANCE_ASSESSMENT        ||--o{ REQUIREMENT_ASSESSMENT: contains
     COMPLIANCE_ASSESSMENT        }o--o{ ASSET                 : relates_to
     COMPLIANCE_ASSESSMENT        }o--o{ EVIDENCE              : contains
     APPLIED_CONTROL              }o--o{ EVIDENCE              : is_proved_by
+    EVIDENCE                     ||--o{ EVIDENCE_REVISION     : has
     FRAMEWORK                    ||--o{ REQUIREMENT_NODE      : contains
+    REQUIREMENT_NODE             ||--o{ QUESTION              : asks
+    QUESTION                     ||--o{ QUESTION_CHOICE       : proposes
     REQUIREMENT_ASSESSMENT       }o--|| REQUIREMENT_NODE      : implements
+    REQUIREMENT_ASSESSMENT       ||--o{ ANSWER                : contains
+    ANSWER                       }o--|| QUESTION              : answers
+    ANSWER                       }o--o{ QUESTION_CHOICE       : selects
     REQUIREMENT_ASSESSMENT       }o--o{ APPLIED_CONTROL       : is_answered_by
     REQUIREMENT_ASSESSMENT       }o--o{ EVIDENCE              : is_proved_by
     APPLIED_CONTROL              }o--o| REFERENCE_CONTROL     : implements
@@ -138,20 +152,20 @@ erDiagram
     RISK_ASSESSMENT              }o--|| RISK_MATRIX           : applies
     RISK_ASSESSMENT              ||--o{ RISK_SCENARIO         : contains
     RISK_SCENARIO                }o--o{ APPLIED_CONTROL       : is_mitigated_by
+    RISK_SCENARIO                }o--o{ APPLIED_CONTROL       : is_already_covered_by
     RISK_SCENARIO                }o--o{ THREAT                : derives_from
     RISK_SCENARIO                }o--o{ ASSET                 : threatens
     RISK_SCENARIO                }o--o{ QUALIFICATION         : bears
     RISK_ACCEPTANCE              }o--o{ RISK_SCENARIO         : covers
-    RISK_ASSESSMENT_REVIEW       }o--|| RISK_ASSESSMENT       : reviews
+    USER                         |o--o{ RISK_ACCEPTANCE       : approves
     RISK_SCENARIO                }o--o{ VULNERABILITY         : exploits
     VULNERABILITY                }o--o{ APPLIED_CONTROL       : is_fixed_by
-    USER                         }o--o{ RISK_SCENARIO         : owns
-    USER                         }o--o{ APPLIED_CONTROL       : owns
-    USER                         }o--o{ ASSET                 : owns
-    USER                         }o--o{ INCIDENT              : owns
-    ASSET                        ||--o{ SECURITY_OBJECTIVE    : has
+    VULNERABILITY                }o--o{ SECURITY_ADVISORY     : references
+    ACTOR                        }o--o{ RISK_SCENARIO         : owns
+    ACTOR                        }o--o{ APPLIED_CONTROL       : owns
+    ACTOR                        }o--o{ ASSET                 : owns
+    ACTOR                        }o--o{ INCIDENT              : owns
     ASSET                        }o--o{ ASSET                 : has_parent
-    SECURITY_OBJECTIVE           }o--|| QUALIFICATION         : implements
     PERIMETER                    |o--o{ COMPLIANCE_ASSESSMENT : contains
     PERIMETER                    |o--o{ RISK_ASSESSMENT       : contains
     SECURITY_EXCEPTION           }o--o{ VULNERABILITY         : concerns
@@ -159,19 +173,17 @@ erDiagram
     SECURITY_EXCEPTION           }o--o{ ASSET                 : concerns
     SECURITY_EXCEPTION           }o--o{ RISK_SCENARIO         : concerns
     SECURITY_EXCEPTION           }o--o{ APPLIED_CONTROL       : concerns
-    APPLIED_CONTROL              }o--o{ SECURITY_EXCEPTION    : mitigates
-    FINDINGS_ASSESSMENT          ||--o{ FINDING               : contains
+    FINDINGS_ASSESSMENT          |o--o{ FINDING               : contains
     PERIMETER                    |o--o{ FINDINGS_ASSESSMENT   : contains
-    USER                         }o--o{ FINDINGS_ASSESSMENT   : owns
+    ACTOR                        }o--o{ FINDINGS_ASSESSMENT   : authors
     FINDING                      }o--o{ VULNERABILITY         : relates
     FINDING                      }o--o{ REFERENCE_CONTROL     : is_mitigated_by
     FINDING                      }o--o{ APPLIED_CONTROL       : is_mitigated_by
-    USER                         }o--o{ FINDING               : owns
+    ACTOR                        }o--o{ FINDING               : owns
     INCIDENT                     ||--o{ TIMELINE_ENTRY        : contains
     INCIDENT                     }o--o{ ASSET                 : impacts
-    INCIDENT                     }o--o{ THREATS               : relates
-    INCIDENT                     }o--|| QUALIFICATION         : impacts
-
+    INCIDENT                     }o--o{ THREAT                : relates
+    INCIDENT                     }o--o{ QUALIFICATION         : impacts
 
     FRAMEWORK {
         string  urn
@@ -187,6 +199,11 @@ erDiagram
         int     min_score
         int     max_score
         json    scores_definition
+        string  result_aggregation
+        boolean score_scale_locked
+        string  score_calculation_method
+        boolean anchor_na_to_target
+        float   target_score
     }
 
     COMPLIANCE_ASSESSMENT {
@@ -195,18 +212,21 @@ erDiagram
         string      description
 
         string      version
-        float       score
         date        eta
         date        due_date
         string      status
-        actor[]     author
-        actor[]     reviewer
+        actor[]     authors
+        actor[]     reviewers
         string      observation
+        boolean     is_locked
 
         string[]    selected_implementation_groups
+        string      score_scale_preset
         int         min_score
         int         max_score
         json        scores_definition
+        string      score_calculation_method
+        float       target_score
     }
 
     RISK_ASSESSMENT {
@@ -218,16 +238,18 @@ erDiagram
         date        eta
         date        due_date
         string      status
-        actor[]     author
-        actor[]     reviewer
+        actor[]     authors
+        actor[]     reviewers
         string      observation
+        boolean     is_locked
+        int         risk_tolerance
     }
 
     PERIMETER {
         string ref_id
         string name
         string description
-        string status
+        string lc_status
     }
 
     THREAT {
@@ -255,7 +277,7 @@ erDiagram
         int     order_id
         json    implementation_groups
         boolean assessable
-        json    questions
+        string  typical_evidence
         int     weight
         string  importance
     }
@@ -275,19 +297,23 @@ erDiagram
     }
 
     APPLIED_CONTROL {
-        string  ref_id
+        string   ref_id
         string   name
         string   description
 
         string   category
         string   csf_function
         string   status
+        int      priority
+        date     start_date
         date     eta
-        date     expiration
-        url      link
+        date     expiry_date
+        string   link
         string   effort
-        float    cost
-        int      progress
+        int      control_impact
+        json     cost
+        int      progress_field
+        string   observation
     }
 
     VULNERABILITY {
@@ -296,7 +322,6 @@ erDiagram
         string  description
         string  status
         int     severity
-        json    references
     }
 
     SECURITY_EXCEPTION {
@@ -305,7 +330,7 @@ erDiagram
         string  description
         string  status
         int     severity
-        date    expiration
+        date    expiration_date
     }
 
 
@@ -315,20 +340,54 @@ erDiagram
         date   eta
         date   due_date
         int    score
+        int    documentation_score
+        bool   is_scored
+        bool   is_score_overridden
         string result
-        string mapping_inference
+        string extended_result
+        json   mapping_inference
         bool   selected
-        string review_conclusion
-        string review_observation
-        json   answers
+        string review_state
+        string respondent_alignment
+    }
+
+    QUESTION {
+        string urn
+        string ref_id
+        string text
+        string type
+        json   depends_on
+        int    order
+        int    weight
+    }
+
+    QUESTION_CHOICE {
+        string urn
+        string ref_id
+        string value
+        int    add_score
+        string compute_result
+        json   select_implementation_groups
+    }
+
+    ANSWER {
+        json value
     }
 
     EVIDENCE {
+        string    ref_id
         string    name
         string    description
+        string    status
+        date      expiry_date
+    }
 
+    EVIDENCE_REVISION {
+        int       version
         FileField attachment
         url       link
+        string    observation
+        string    review_status
     }
 
     RISK_MATRIX {
@@ -345,6 +404,7 @@ erDiagram
     }
 
     ASSET {
+        string ref_id
         string name
         string description
         string business_value
@@ -353,62 +413,55 @@ erDiagram
         json   security_objectives
         json   disaster_recovery_objectives
                %% contains rto, rpo, mtd, ...
+        json   security_capabilities
+        json   recovery_capabilities
     }
 
     RISK_SCENARIO {
+        string ref_id
         string name
         string description
 
         string treatment
         string existing_controls
-        int    current_probability
+        int    inherent_proba
+        int    inherent_impact
+        int    inherent_level
+        int    current_proba
         int    current_impact
-        json   current_risk_vector
-        int    target_probability
-        int    target_impact
-        json   target_risk_vector
-        string strength_of_knowledge
+        int    current_level
+        int    residual_proba
+        int    residual_impact
+        int    residual_level
+        int    strength_of_knowledge
         string justification
-        string threat_actor
+        date   target_treatment_date
     }
 
     RISK_ACCEPTANCE {
+        string ref_id
         string name
         string description
 
         string state
         string justification
-        string approver
-        date   expiration
+        date   expiry_date
     }
 
-    COMPLIANCE_ASSESSMENT_REVIEW {
-        string name
-        string description
-
-        string state
-        string reviewer
-    }
-
-    RISK_ASSESSMENT_REVIEW {
-        string name
-        string description
-
-        string state
-        string reviewer
+    VALIDATION_FLOW {
+        string ref_id
+        string status
+        string request_notes
+        date   validation_deadline
     }
 
     QUALIFICATION {
-        string ref_id
         string name
         string description
         json   translations
         int    order
-        bool   is_objective
-    }
-
-    SECURITY_OBJECTIVE {
-        int value
+        bool   builtin
+        bool   is_visible
     }
 
     FINDINGS_ASSESSMENT  {
@@ -420,8 +473,8 @@ erDiagram
         date        eta
         date        due_date
         string      status
-        actor[]     author
-        actor[]     reviewer
+        actor[]     authors
+        actor[]     reviewers
         string      observation
 
         string      category
@@ -457,27 +510,34 @@ erDiagram
 
 ```mermaid
 erDiagram
-    REQUIREMENT_MAPPING_SET   }o--|| SOURCE_FRAMEWORK : contains
-    REQUIREMENT_MAPPING_SET   }o--|| TARGET_FRAMEWORK : contains
+    REQUIREMENT_MAPPING_SET   }o--|| FRAMEWORK           : source_framework
+    REQUIREMENT_MAPPING_SET   }o--|| FRAMEWORK           : target_framework
+    REQUIREMENT_MAPPING_SET   ||--o{ REQUIREMENT_MAPPING : contains
+    REQUIREMENT_MAPPING       }o--|| REQUIREMENT_NODE    : source_requirement
+    REQUIREMENT_MAPPING       }o--|| REQUIREMENT_NODE    : target_requirement
 
     REQUIREMENT_MAPPING_SET {
         string  urn
-        string  locale
         string  ref_id
         string  name
         string  description
         string  annotation
         string  provider
         json    translations
+    }
 
-        json    mapping_rules
+    REQUIREMENT_MAPPING {
+        string  relationship
+        string  rationale
+        int     strength_of_relationship
+        string  annotation
     }
 
 ```
 
 ### Filtering labels
 
-All objects can be linked to user-defined filtering labels. Labels are simple strings with no blank, regex r"\w{0:36}".
+Most user-defined objects can be linked to user-defined filtering labels. Labels are simple strings with no blank, matching the regex `^[\w-]{1,36}$`.
 
 Labels are attached to the root folder. They can be read by everyone, added by any contributor, and modified or deleted only by global administrators.
 
@@ -492,14 +552,14 @@ erDiagram
 
 In all views and analytics, a filter on label shall be displayed.
 
-Note: For now, filtering labels are attached to the following objects: vulnerabilities, assets, findings, threats, reference controls, applied controls.
+Note: filtering labels are attached to the models that use `FilteringLabelMixin` (about forty of them), among which assets, applied controls, evidences, vulnerabilities, findings, threats, reference controls, incidents, task templates, and the compliance, risk and findings assessments.
 
 ## Global fields
 
 All models have the following fields:
 
 - created_at: the date when the object has been created.
-- modified_at: the date when the object has been lastly modified.
+- updated_at: the date when the object has been last modified.
 
 ## Project management, perimeters and domains
 
@@ -511,7 +571,8 @@ Note: the IAM model is based on folders. A folder has a type among:
 
 - ROOT: the root folder, which is also called "global domain".
 - DOMAIN: a user-defined domain.
-- ENCLAVE: a invisible folder used to confine the actions of a third party.
+- ENCLAVE: an invisible folder used to confine the actions of a third party.
+- PERSONAL: a folder created for a single user, under a parent folder chosen in the global settings.
 
 ### Perimeters
 
@@ -521,23 +582,27 @@ The perimeter has the following fields:
 - ref_id
 - name
 - description
-- status: --/Design/Development/Production/End of life/Dropped
+- lc_status (life-cycle status): --/Design/Development/Production/End of life/Dropped
+- default_assignee: the actors who answer for the perimeter by default (used by campaigns)
 
-An assessment can only be attached to a perimeter that is in the same domain as the assessment.
+The domain of an assessment follows its perimeter: when the perimeter of an assessment is changed, the assessment moves to the domain of the perimeter, and an assessment created without a domain, or in the global domain, lands in the domain of its perimeter. An assessment created with another domain than the one of its perimeter is not refused.
 
-Note: perimeters were previously named "projects", but this was misleading.
+### Projects
 
-### Project objects
+Projects are defined by the entity using CISO Assistant, in the `pmbok` application. Projects are organized hierarchically, each project can have a parent (`parent_project`), but loops are not allowed.
 
-Project objects are defined by the entity using CISO Assistant. Assessments can be attached to a project object, though this is optional. Project objects are organized hierarchically, each project object can have a parent, but loops are not allowed.
+Projects have the following fields:
 
-Projects objects have the following fields:
-
-- ref_id (ex internal reference)
+- ref_id (internal reference)
 - Name
 - Description
-- Status: --/Draft/Initiated/Planning/In Progress/On Hold/Cancelled/Closing/Closed/
-- Category: --/Portfolio/Program/Project/Initiative/Activity
+- Kind: Portfolio/Program/Project
+- Status: a terminology (`project.status`), preloaded with Draft/Initiated/Planning/In Progress/On Hold/Closing/Closed/Cancelled
+- Health: a terminology (`project.health`), preloaded with Green/Amber/Red
+- Owner and sponsor (actors)
+- Priority, dates (start_date, end_date, eta, closed_at), progress, budget, and free-text charter fields (purpose, objectives, deliverables, ...)
+
+Assessments are not attached to a project by a foreign key. A project can be linked to a generic collection (`linked_collection`), and a generic collection gathers items of several types: compliance assessments, risk assessments, quantitative risk studies, EBIOS RM studies, entity assessments, findings assessments, business impact analyses, evidences, documents, security exceptions, policies and applied controls.
 
 Here is an example of a project management structure:
 
@@ -547,14 +612,14 @@ flowchart TB
 PF1[portfolio 1] --> PF1A[portfolio 1A]
 PF1[portfolio 1] --> PF1B[portfolio 1B]
 PF1[portfolio 1] --> PJ4[Project 4]
-PF2[portfolio 2] --> IN2[Intiative 2]
+PF2[portfolio 2] --> PJ8[Project 8]
 PF2[portfolio 2] --> PJ6[Project 6]
 PF1A --> PG1[Program 1]
 PF1A --> PG2[Program 2]
 PF1B --> PJ1[Project 1]
 PG1 --> PJ2[Project 2]
 PG2 --> PJ3[Project 3]
-PG2 --> IN1[Initiative 1]
+PG2 --> PJ9[Project 9]
 PJ4 --> PJ5[Project 5]
 PJ7[Project 7]
 ```
@@ -563,27 +628,32 @@ PJ7[Project 7]
 
 Qualifications are qualities/objectives that can be used to qualify risk scenarios or to set security objectives to primary assets. Some of them are hardcoded, but in the PRO version the administrator can define additional values and rename existing ones.
 
+Qualifications are not a dedicated model: they are `Terminology` rows whose `field_path` is `qualifications`. A terminology has a name, a description, a translations JSON, an order, a color (`hexcolor`), a `builtin` flag and an `is_visible` flag. In the diagrams of this document, QUALIFICATION stands for such a row.
+
 The following values are preloaded:
 
-| abbreviation | q_order | so_order | name            | description | translations | urn                                             |
-| ------------ | ------- | -------- | --------------- | ----------- | ------------ | ----------------------------------------------- |
-| C            | 1       | 1        | confidentiality |             | ...          | urn:intuitem:risk:qualification:confidentiality |
-| I            | 2       | 2        | integrity       |             | ...          | urn:intuitem:risk:qualification:integrity       |
-| A            | 3       | 3        | availability    |             | ...          | urn:intuitem:risk:qualification:availability    |
-| P            | 4       | 4        | proof           |             | ...          | urn:intuitem:risk:qualification:proof           |
-| Aut          | 5       | 5        | authenticity    |             | ...          | urn:intuitem:risk:qualification:authenticity    |
-| Priv         | 6       | 6        | privacy         |             | ...          | urn:intuitem:risk:qualification:privacy         |
-| Safe         | 7       | 7        | safety          |             | ...          | urn:intuitem:risk:qualification:safety          |
-| Rep          | 8       |          | reputation      |             | ...          | urn:intuitem:risk:qualification:safety          |
-| Ope          | 9       |          | operational     |             | ...          | urn:intuitem:risk:qualification:operational     |
-| Leg          | 10      |          | legal           |             | ...          | urn:intuitem:risk:qualification:legal           |
-| Fin          | 11      |          | financial       |             | ...          | urn:intuitem:risk:qualification:financial       |
+| name                                 | usable as security objective |
+| ------------------------------------ | ---------------------------- |
+| confidentiality                      | yes                          |
+| integrity                            | yes                          |
+| availability                         | yes                          |
+| proof                                | yes                          |
+| authenticity                         | yes                          |
+| privacy                              | yes                          |
+| safety                               | yes                          |
+| reputation                           |                              |
+| operational                          |                              |
+| legal                                |                              |
+| financial                            |                              |
+| governance                           |                              |
+| missions_and_organizational_services |                              |
+| human                                |                              |
+| material                             |                              |
+| environmental                        |                              |
+| image                                |                              |
+| trust                                |                              |
 
-Qualifications that have so_order defined can be used to set security objectives to primary assets.
-
-The role of urn is to enable updates with a library, and to facilitate export/import between instances (not in MVP).
-
-Note: the order can be changed in a translation. This makes easy to transform CIAP (English) in DICP (French) (not in MVP).
+The qualifications that can be used to set security objectives to primary assets are fixed in code (`Asset.DEFAULT_SECURITY_OBJECTIVES`).
 
 ## Assets, security and disaster recovery objectives
 
@@ -596,20 +666,21 @@ The following disaster recovery objectives (measured in seconds) can be defined 
 | Abbreviation | Name                       | Description |
 | ------------ | -------------------------- | ----------- |
 | RTO          | Recovery Time Objective    | ...         |
-| RPO          | Recovery Point Objetive    | ...         |
+| RPO          | Recovery Point Objective   | ...         |
 | MTD          | Maximum Tolerable Downtime | ...         |
 
 Assets have security objectives. Security objectives are specific goals or requirements that an organization, system, or process aims to achieve in order to ensure its security and protect its primary assets. They are a subset of qualifications.
 
-Security objectives are measured using a specifc scale. For now, the following scales are defined:
+Security objectives are measured using a specific scale. The following scales are defined:
 
 - 0-3: coded as 0-3
+- 1-3: coded as 0-2
 - 1-4: coded as 0-3
 - 0-4: coded as 0-4
 - 1-5: coded as 0-4
 - FIPS-199: coded as 0-3
 
-There is a correspondance between the 0-3, 1-4, 0,4, 1-5 and FIPS-199 scales (called "discrete scales"):
+There is a correspondence between the 0-3, 1-3, 1-4, 0-4, 1-5 and FIPS-199 scales (called "discrete scales"):
 
 | scale    | internal value | scale value |
 | -------- | -------------- | ----------- |
@@ -618,6 +689,11 @@ There is a correspondance between the 0-3, 1-4, 0,4, 1-5 and FIPS-199 scales (ca
 | 0-3      | 2              | 2           |
 | 0-3      | 3              | 3           |
 | 0-3      | 4              | 3           |
+| 1-3      | 0              | 1           |
+| 1-3      | 1              | 2           |
+| 1-3      | 2              | 3           |
+| 1-3      | 3              | 3           |
+| 1-3      | 4              | 3           |
 | 1-4      | 0              | 1           |
 | 1-4      | 1              | 2           |
 | 1-4      | 2              | 3           |
@@ -639,14 +715,16 @@ There is a correspondance between the 0-3, 1-4, 0,4, 1-5 and FIPS-199 scales (ca
 | 1-5      | 3              | 4           |
 | 1-5      | 4              | 5           |
 
-THe scale to use is a global parameter. It has no impact on the encoding in the database, which always uses the internal value.
+The scale to use is a global parameter (`security_objective_scale` in the general settings, `1-4` by default). It has no impact on the encoding in the database, which always uses the internal value.
+
+Assets also have security capabilities and recovery capabilities (json fields `security_capabilities` and `recovery_capabilities`), and a list of overridden children capabilities (`overridden_children_capabilities`).
 
 ## Frameworks
 
-The fundamental object of CISO Assistant for compliance is the framework. It corresponds to a given standard, e.g. ISO27001:2013. It mainly contains requirements nodes. A requirement node can be assessable or not (e.g. title or informational elements are not assessable). Assessable requirement nodes can be simply called "requirements".
-The structure (tree) of requirements is defined by the requirement node objects. The _parent_urn_ of a requirement node can either be the URN of another requirement node or null for top-level objects. This allows to simply define the structure of a framework. An assessable requirement node can be the child of another assessable requirement node, which is very convenient for frameworks that have lists of conditions attached to a requirement.
+The fundamental object of CISO Assistant for compliance is the framework. It corresponds to a given standard, e.g. ISO27001:2013. It mainly contains requirement nodes. A requirement node can be assessable or not (e.g. title or informational elements are not assessable). Assessable requirement nodes can be simply called "requirements".
+The structure (tree) of requirements is defined by the requirement node objects. The _parent_urn_ of a requirement node can either be the URN of another requirement node or null for top-level objects. This makes it simple to define the structure of a framework. An assessable requirement node can be the child of another assessable requirement node, which is very convenient for frameworks that have lists of conditions attached to a requirement.
 
-The implementation_groups field contains a comma-separated list of implementation groups where the requirement node is found, when this is relevant (e.g. for CMMC or CIS). Implementation groups are identified by their ref_id string. Implementation groups are independent, a requirement can be member of any implementation group. Implementation groups are defined in the implementation_groups_definition json field (None by default), that contains a list of objects containing the following fields (example for CMMC):
+The implementation_groups field contains a list (JSON) of the implementation groups where the requirement node is found, when this is relevant (e.g. for CMMC or CIS). Implementation groups are identified by their ref_id string. Implementation groups are independent, a requirement can be a member of any implementation group. Implementation groups are defined in the implementation_groups_definition json field (None by default), that contains a list of objects containing the following fields (example for CMMC):
 
 ```json
 {
@@ -663,9 +741,9 @@ A requirement node can have a positive integer weight, that is used for score we
 
 A requirement node has an "importance" field that can take the following values: mandatory/recommended/nice to have/undefined. The default value is "undefined".
 
-Combining importance=mandatory with result=non-compliant/partially conpliant can be used to generate a list of attention points in an audit.
+Combining importance=mandatory with result=non-compliant/partially compliant can be used to generate a list of attention points in an audit.
 
-The order_id variable allows to sort the requirements nodes, it starts at 0 and is incremented automatically in a given group at import.
+The order_id variable allows sorting the requirement nodes, it starts at 0 and is incremented automatically in a given group at import.
 
 ```yaml
 {
@@ -687,7 +765,7 @@ The order_id variable allows to sort the requirements nodes, it starts at 0 and 
 }
 ```
 
-A framework always has a numerical score scale from min_score to max_score. If not explicit, the default values are 0 and 100 (percentage). It is also possible to have a scores_definition json, that contains a list of score levels objects. Each score level is an object containing the following fields (example from TISAX):
+A framework always has a numerical score scale from min_score to max_score. If not explicit, the default values are 0 and 100 (percentage). It is also possible to have a scores_definition json, that contains a list of score level objects. Each score level is an object containing the following fields (example from TISAX):
 
 ```json
 {
@@ -697,37 +775,29 @@ A framework always has a numerical score scale from min_score to max_score. If n
 }
 ```
 
-When present, the scores_definition allows to customize the score display as a drop-down list.
+When present, the scores_definition allows customizing the score display as a drop-down list.
 
 Note: the score scale for a framework can be overridden when creating a compliance assessment.
 
 ## Threats
 
-Threats are referential objects used to clarify the aim of a requirement node or a applied control. They are informative, assessments can be realised without using them.
+Threats are referential objects used to clarify the aim of a requirement node or an applied control. They are informative, assessments can be realised without using them.
 
 ## Vulnerabilities
 
-Vulnerabilities are used to clarify a risk scenario and to follow remediations, e.g. after a pentest. They are informative, risk assessments can be realised without using them. Reference to CVE, CISA KEV or any other catalog can be done in the references field, but this is not mandatory. Therefore, custom vulnerabilities can also be defined, e.g. to point a weakness in an internal process.
+Vulnerabilities are used to clarify a risk scenario and to follow remediations, e.g. after a pentest. They are informative, risk assessments can be realised without using them. Reference to CVE, CISA KEV or any other catalog is done by linking the vulnerability to security advisories and CWEs (models `SecurityAdvisory` and `CWE` of the `sec_intel` application), but this is not mandatory. Therefore, custom vulnerabilities can also be defined, e.g. to point out a weakness in an internal process.
 
 Vulnerabilities have a status among the following values: --/potential/exploitable/mitigated/fixed/not_exploitable/unaffected.
 
-The format of the references field is list of the following objects (* for mandatory):
+A security advisory has a source (CVE/EUVD/GHSA/other), aliases, a publication date, CVSS and EPSS scores, a list of references and an `is_actively_exploited` flag.
 
-- string ref_id (*)
-- url reference_link
-- boolean is_cve
-- boolean is_kev
-- ...
-
-The UX shall facilitate the proper edition of references.
-
-Vulnerabilities also have a ref_id (defaults to empty string), a name, a description, and a severity within values --/low/medium/high/critical (coded as an integer from -1 to 3).
+Vulnerabilities also have a ref_id (defaults to empty string), a name, a description, and a severity within values --/info/low/medium/high/critical (coded as an integer from -1 to 4).
 
 ## Reference controls
 
-Reference controls are templates for Applied controls. They facilitate the creation of a applied control, and help to have consistent Applied controls. They are not mandatory to create a applied control, but recommended.
+Reference controls are templates for Applied controls. They facilitate the creation of an applied control, and help to have consistent Applied controls. They are not mandatory to create an applied control, but recommended.
 
-Reference controls have a category within the following possibilities: --/Policy/Process/Technical/Physical.
+Reference controls have a category within the following possibilities: --/Policy/Process/Technical/Physical/Procedure.
 
 Reference controls have a csf_function within the following possibilities: --/Govern/Identify/Protect/Detect/Respond/Recover.
 
@@ -735,21 +805,24 @@ Reference controls have a csf_function within the following possibilities: --/Go
 
 Applied controls are fundamental objects for compliance and remediation. They can derive from a reference control, which provides better consistency, or be independent.
 
-A applied control has the following specific fields:
+An applied control has the following specific fields:
 
 - a category (same as reference controls)
 - a csf_function (same as reference controls)
-- a status (--/planned/active/inactive)
+- a status (--/to do/in progress/on hold/active/degraded/deprecated)
+- a priority (--/1 to 4)
+- a start date
 - an Estimated Time of Arrival date
-- a validity date (expiration field)
-- an effort (--/S/M/L/XL)
-- a cost (--/float value)
+- a validity date (expiry_date field)
+- an effort (--/XS/S/M/L/XL)
+- an impact (control_impact field, --/1 to 5)
+- a cost (JSON: a currency, an amortization period, and build and run costs, each made of a fixed cost and a number of people-days)
 - a url link
-- a progress (between 0 and 100)
+- a progress (progress_field, between 0 and 100, set to 100 when the status is active)
 
-When a applied control derives from a reference control, the same category and csf_function are proposed, but this can be changed.
+When an applied control derives from a reference control, the same category and csf_function are proposed, but this can be changed.
 
-Costs are measured in a global currency/multiple that is defined in global settings.
+A cost without currency takes the global currency that is defined in global settings.
 
 ## Compliance and risk assessments
 
@@ -766,12 +839,9 @@ Both types of assessments have common fields:
 - an observation
 - an is_locked boolean
 
-An assessment review can be asked. When at least one reviewer is defined, the _done_ status can only be set if a representant of each reviewer has reviewed and validated the assessment.
+Reviewers are notified when they are assigned to an assessment.
 
-When the assessment status goes from _in progress_ to _in review_, each defined reviewer is notified of the review request.
-A review is deprecated if the assessment is changed. A warning shall be displayed to avoid doing that by error.
-
-The state of a review can be: created/submitted/validated/changes requested/deprecated
+Reviews are handled by validation flows. A validation flow (`ValidationFlow`) is requested by a user from an approver, with request notes and an optional deadline. It can cover several objects at once: compliance assessments, risk assessments, findings assessments, entity assessments, EBIOS RM studies, quantitative risk studies, business impact analyses, evidences, security exceptions, policies and others. Its status is one of submitted/accepted/rejected/revoked/expired/dropped/change requested, and each step is recorded as a `FlowEvent`.
 
 ### Compliance assessments
 
@@ -783,9 +853,9 @@ Here are the specific fields for requirement assessments:
 - score: --/`<integer value from min_score to max_score>`.
 - a status: (todo/in progress/in review/done) that facilitates reporting.
 
-The compliance assessment score is a read-only field which is calculated when at least one requirement assessment is scored. We calculate the average of scored requirement assessments (ignoring requirement assessments with an undefined score or with status not-applicable).
+The compliance assessment score is not stored: it is calculated when at least one requirement assessment is scored. With the default calculation method, we calculate the average of scored requirement assessments (ignoring requirement assessments with an undefined score or with result not-applicable). See `score_calculation_method` and `anchor_na_to_target` below.
 
-Requirement assessments can have attached evidences. An evidence contains a name, a description, an attached file, a url link.
+Requirement assessments can have attached evidences. An evidence contains a name, a description, a status and an expiry date. Its attached file or url link is carried by its revisions (`EvidenceRevision`), which are versioned.
 
 The auditor is free to use the result field (qualitative assessment), the score field (quantitative assessment), or both of them.
 
@@ -793,18 +863,17 @@ Compliance assessments have a selected_implementation_groups field that contains
 
 For the sake of performance, when a change is done on the selected implementation groups, the "selected" field of corresponding requirement assessments is updated. When changing the selection, no data shall be lost, so auditors can easily test the effect of various selections.
 
-Note: the selection is persistent, and used in particular for reporting and analytics. The UX could provide dynamic capacity to show or hide implementation groups independently of the selection (e.g. a button "show unselected requirements").
+Note: the selection is persistent, and used in particular for reporting and analytics.
 
-If the framework used by the compliance assessment has default_selected implementation groups, then the corresponding IGs are selected initialy.
+If the framework used by the compliance assessment has default_selected implementation groups, then the corresponding IGs are selected initially.
 
-Compliance assessments have a score scale (min_score, max_score, score definition) that is inherited from the corresponding framework. But it is possible during the creation of the assessment to specify another score scale. The following hardcoded score scales are proposed as an alternative:
+Compliance assessments have a score scale (min_score, max_score, score definition) that is inherited from the corresponding framework. Unless the framework locks its scale (see below), another score scale can be specified for the assessment, through a preset (`score_scale_preset`) or with its own range and score definition. The presets are:
 
-- percentage (0-100%, no score definition)
-- CMMI (1-5, Initial/Managed/Defined/Quantitatively Managed/Optimizing)
-- 0-5 (0-5, no score definition)
-- 0-10 (0-10, no score definition)
-
-Note: for now, the score scale is not selectable, it is defined by the framework.
+- 0-100
+- 0-5
+- 1-5
+- 1-4
+- 0-3
 
 A framework whose standard defines the scale sets `score_scale_locked`: its audits keep the framework scale (the framework is scale-bound, like a framework that computes scores from its questions). A framework can also set `score_calculation_method` (`average` by default, `sum` or `average_of_averages`), the method proposed for its new audits, and `anchor_na_to_target` and `target_score` (also proposed for its new audits). Each entry of `implementation_groups_definition` can set its own `target_score`: an audit gets the highest target of its selected groups, a group without one counting as the framework's.
 
@@ -812,7 +881,11 @@ Exports specific to a framework, such as a publisher's official self-assessment 
 
 ### Question and answer format
 
-The format for questions and answers json fields will evolve over time. The initial format is the following:
+Questions are stored as `Question` rows attached to a requirement node, with their `QuestionChoice` rows. Answers are stored as `Answer` rows attached to a requirement assessment, pointing to the question and, for choice questions, to the selected choices.
+
+A question has a type among text/number/boolean/unique_choice/multiple_choice/date/file/object_reference.
+
+In a library, the questions of a requirement node are declared in the following format, and the API exposes questions and answers in the same shape:
 
 - questions:
 
@@ -924,19 +997,21 @@ The format for questions and answers json fields will evolve over time. The init
 }
 ```
 
-The schema variable follows JSON Schema standard (WIP).
-
 ### Automation based on questions
 
-Questions can have additional fieds for automation.
+Questions can have additional fields for automation.
 
 #### Score computing
 
 - add_score: `<integer-value>`
 
-The score is calculated based on this choice. The integer value can be positive or negative. All values selected within a requirement assessment are summed, and the sum is clipped by the scale.
+The score is calculated based on this choice. The integer value can be positive or negative.
 
-The score cannot be changed manually as long as one choice with add_score is selected.
+Each question has a weight (1 by default). The score of a requirement assessment is the weighted mean of the selected add_score values. When the score calculation method of the audit is `sum`, it is the weighted sum instead, projected on the range that the same questions reach without weights. An `aggregation` key (`sum` or `mean`) in the scores definition of the audit takes precedence. The result is clipped by the scale.
+
+The score is only set once every visible question is answered. Free-text questions are ignored.
+
+The computed score can be replaced manually: `is_score_overridden` then keeps the manual score, while the result still follows the answers.
 
 #### Result computing
 
@@ -950,7 +1025,7 @@ Each choice can declare the compliance contribution it carries. Accepted values 
 - `"not_applicable"` — **neutral**: the choice is dropped from the aggregation. The requirement is marked `not_applicable` only when every contributing choice resolves to `not_applicable`. To force a whole requirement to `not_applicable` based on one scoping question (e.g. _"Do you process personal data? -> No"_), use `depends_on` so the dependent questions are hidden when the scoping answer is picked.
 - `null` or omitted — the choice is **neutral** and does not contribute to the result
 
-Legacy boolean literals are still accepted for backward compatibility with older library YAMLs: `true` is treated as `"compliant"`, `false` as `"non_compliant"`.
+Boolean literals are also accepted: `true` is treated as `"compliant"`, `false` as `"non_compliant"`.
 
 When compute_result is defined on one or more selected choices across the answered visible questions of a requirement, the overall result is aggregated as follows:
 
@@ -960,7 +1035,9 @@ When compute_result is defined on one or more selected choices across the answer
 4. Otherwise, if the pool contains only `"non_compliant"` entries, the result is `"non_compliant"`.
 5. Otherwise (pool contains only `"compliant"` entries), the result is `"compliant"`.
 
-If no visible question has been answered, or no answered choice contributes a compute_result, the requirement remains `"not_assessed"`.
+A result is only computed once every visible question is answered (free-text questions are ignored): until then, the requirement remains `"not_assessed"`, as it does when no answered choice contributes a compute_result. When no question is visible, the requirement is `"not_applicable"`. A requirement whose choices carry no compute_result keeps the result that was set manually.
+
+The rules above are the default aggregation (`result_aggregation` = `per_answer` on the framework). With `result_aggregation` = `tiered_all`, each question states a tier, read from the results its choices can set: `compliant`, otherwise `partially_compliant`, otherwise a blocking statement when its choices can only set `non_compliant`. A tier is earned when every question stating it is answered with the result of that tier, and the highest earned tier gives the result. A blocking statement answered `non_compliant` gives `non_compliant` outright, and so does a set of answers that earns no tier. When the questions are only blocking statements and none is answered `non_compliant`, the result is `compliant`. As in the default aggregation, `not_applicable` answers are neutral.
 
 #### IG piloted selection
 
@@ -968,51 +1045,58 @@ If no visible question has been answered, or no answered choice contributes a co
 
 This choice provokes the selection of the indicated IG to the selected_implementation_groups of the compliance assessment.
 
-If there is at least one select_implementation_groups field, then the selection of IGs is deemded to be in piloted mode:
+If there is at least one select_implementation_groups field in the framework, then the selection of IGs is deemed to be in piloted mode:
 
-- The user cannot select IGs
-- The list of selected IGs is computed as the union of the initial implementation_groups with the IGs that are selected via the select_implementation_groups choices. This is done at each saving of a requirement assessment.
+- The IGs that at least one choice can select are piloted: their selection is computed from the answers, and a manual selection of these IGs is overwritten.
+- The user can still select the other IGs.
+- The list of selected IGs is computed as the union of the default_selected IGs, the IGs that are selected via the select_implementation_groups choices of the answered visible questions, and the other IGs selected by the user. This is done at each saving of an answer, and when the compliance assessment is updated.
 
 ### Requirement Mapping set
 
-Requirement mapping sets are referential objects that describe relations between requirements from a source framework to a target framework. The definition of requirement mapping sets is based on NIST OLIR program (see [https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8278r1.ipd.pdf](https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8278r1.ipd.pdf)).
+Requirement mapping sets are referential objects that describe relations between requirements from a source framework to a target framework. The definition of requirement mapping sets is based on the NIST OLIR program (see [https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8278r1.ipd.pdf](https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8278r1.ipd.pdf)).
 
-A requirement mapping set contains a unique specific attribute in json format called mapping_rules.
+A requirement mapping set points to its source framework and to its target framework, and contains requirement mappings (`RequirementMapping` rows).
 
-A mapping_rules is a list of elements containing:
+A requirement mapping contains:
 
-- a source requirement URN
-- a target requirement URN
+- a source requirement (link to a requirement node)
+- a target requirement (link to a requirement node)
 - a rationale giving the explanation for why a Source Document Element and a Target Document Element are related. This will be syntactic, semantic, or functional.
-- a relationship that provides the type of logical relationship that the OLIR Developer asserts the Source Document Element has compared to the Target Document Element. The Developer conducting the assertion should focus on the perceived intent of each of the Elements. This will be one of the following: subset of, intersects with, equal to, superset of, or not related to.
-- a strength of relationship, optionally providing the extent to which a Source Document Element and a Target Document Element are similar. It is typically between 0 (no relation) to 10 (equal).
+- a relationship that provides the type of logical relationship that the OLIR Developer asserts the Source Document Element has compared to the Target Document Element. The Developer conducting the assertion should focus on the perceived intent of each of the Elements. This will be one of the following: subset, intersect, equal, superset, or not_related.
+- a strength of relationship, optionally providing the extent to which a Source Document Element and a Target Document Element are similar. It is typically between 0 (no relation) and 10 (equal).
+- an annotation
 
-Requirement mapping rules are used to automatically generate a draft compliance assessment for a target framework, given existing source assessments.
+Requirement mappings are used to automatically generate a draft compliance assessment for a target framework, given existing source assessments.
+
+The inference reads what each mapping proves about its target requirement, from its relationship and from the result of its source (see [Infer mapped compliance from what each link proves](decisions/mapping-inference-proven-facts.md)):
+
+| Relationship      | Source compliant | Source partially compliant | Source non-compliant |
+| ----------------- | ---------------- | -------------------------- | -------------------- |
+| equal, superset   | all met          | some met, some unmet       | all unmet            |
+| subset, intersect | some met         | some met, some unmet       | some unmet           |
 
 The following inference rules are used:
 
-- there is an order relation in results: compliant > non-compliant minor > non-compliant major
-- N/A or -- in source makes the mapping not usable.
-- when several mappings exist for a target requirement, the strongest inference result is used to determine the compliance result.
+- a not assessed source proves nothing, nor does a not applicable source on a subset or intersect mapping. A not applicable source on an equal or superset mapping makes the target not applicable.
+- when the facts gathered on a target requirement are consistent, they give its result: all met gives compliant, otherwise a met part gives partially compliant, otherwise an unmet part gives non-compliant.
+- when they contradict each other (all met with an unmet part, or all unmet with a met part), the target takes the most restrictive of the results its mappings give alone, in the order non-compliant, partially compliant, not assessed, compliant, not applicable.
 - all requirement mappings are described in the mapping_inference field.
-- a superset or equal mapping pushes the source result to the target result.
-- an subset mapping pushes a partial compliance result to the target result
 
 ### Risk assessments and risk matrices
 
 A risk assessment is based on scenarios, covered by Applied controls. Gathering the risk scenarios constitutes the "risk identification" phase.
 
-The risk matrix cannot be changed once the risk assessment is created.
+The risk matrix of a risk assessment can be changed after its creation. The probabilities and impacts of its scenarios that are outside the scale of the new matrix are then brought back into it, and the result shall be reviewed.
 
-A risk assessment has an _risk_assessment_method_ field that can take the following values: 0 (risk matrix)/1 (Open FAIR). This cannot be changed once the risk assessment is created. Similarly, the risk matrix cannot be changed once the risk assessment is created.
+Quantitative analysis is done with separate objects (see [Quantitative Risk Analysis](#quantitative-risk-analysis)).
 
-To analyse the risk, each scenario contains Existing Controls, current probability and impact, proposed controls, residual probability and impact. To facilitate using an assistant to estimate probability and impact, or for advanced methods like openfair, the json fields _current_risk_vector_ and _residual_risk_vector_ are aimed at keeping the data used to calculate to the estimation.
+To analyse the risk, each scenario contains Existing Controls (a text and a list of applied controls), proposed controls, and a probability, an impact and the resulting risk level at three stages: inherent, current and residual (fields _inherent_proba_, _inherent_impact_, _inherent_level_, and the same with the _current__ and _residual__ prefixes).
 
-A risk scenario contains a treatment option with the values --/open/mitigate/accept/avoid/transfer
+A risk scenario contains a treatment option with the values open/mitigate/accept/avoid/transfer/cancelled
 
 A risk scenario also contains a "strength of knowledge", within the values --/0 (Low)/1 (Medium)/2 (High). This can be used to represent a third dimension of risk, as recommended by the Society for Risk Analysis. The field "justification" can be used to expose the knowledge.
 
-A risk scenario also contains qualifications.
+A risk scenario also contains qualifications. It can have owners (actors), a risk origin (a terminology), antecedent scenarios and a target treatment date.
 
 The risk evaluation is automatically done based on the selected risk matrix.
 
@@ -1020,92 +1104,91 @@ The risk evaluation is automatically done based on the selected risk matrix.
 
 Risk matrices are referential objects that are imported from a library.
 
-The definition JSON field has the following format:
+The definition JSON field (`json_definition`) has the following format. It can also contain the keys `strength_of_knowledge` and `ebios_rm`.
 
 ```json
 {
-  "type": "risk_matrix",
-  "fields": {
-    "probability": [
-      { "abbreviation": "L", "name": "Low", "description": "Unfrequent event" },
-      {
-        "abbreviation": "M",
-        "name": "Medium",
-        "description": "Occasional event"
-      },
-      { "abbreviation": "H", "name": "High", "description": "Frequent event" }
-    ],
-    "impact": [
-      { "abbreviation": "L", "name": "Low", "description": "<100k$" },
-      {
-        "abbreviation": "M",
-        "name": "Medium",
-        "description": "between 100 to 1000k$"
-      },
-      { "abbreviation": "H", "name": "High", "description": ">1000k$" }
-    ],
-    "risk": [
-      {
-        "abbreviation": "L",
-        "name": "Low",
-        "description": "acceptable risk",
-        "hexcolor": "#00FF00"
-      },
-      {
-        "abbreviation": "M",
-        "name": "Medium",
-        "description": "risk requiring mitigation within 2 years",
-        "hexcolor": "#FFFF00"
-      },
-      {
-        "abbreviation": "H",
-        "name": "High",
-        "description": "unacceptable risk",
-        "hexcolor": "#FF0000"
-      }
-    ],
-    "grid": [
-      [1, 2, 2],
-      [0, 1, 2],
-      [0, 0, 1]
-    ]
-  }
+  "probability": [
+    { "abbreviation": "L", "name": "Low", "description": "Unfrequent event" },
+    {
+      "abbreviation": "M",
+      "name": "Medium",
+      "description": "Occasional event"
+    },
+    { "abbreviation": "H", "name": "High", "description": "Frequent event" }
+  ],
+  "impact": [
+    { "abbreviation": "L", "name": "Low", "description": "<100k$" },
+    {
+      "abbreviation": "M",
+      "name": "Medium",
+      "description": "between 100 to 1000k$"
+    },
+    { "abbreviation": "H", "name": "High", "description": ">1000k$" }
+  ],
+  "risk": [
+    {
+      "abbreviation": "L",
+      "name": "Low",
+      "description": "acceptable risk",
+      "hexcolor": "#00FF00"
+    },
+    {
+      "abbreviation": "M",
+      "name": "Medium",
+      "description": "risk requiring mitigation within 2 years",
+      "hexcolor": "#FFFF00"
+    },
+    {
+      "abbreviation": "H",
+      "name": "High",
+      "description": "unacceptable risk",
+      "hexcolor": "#FF0000"
+    }
+  ],
+  "grid": [
+    [1, 2, 2],
+    [0, 1, 2],
+    [0, 0, 1]
+  ]
 }
 ```
 
 ## Risk acceptance
 
-A risk acceptance can be asked on a list of scenarios that are part of validated risk assessments (assessment in the _done_ state with at least one reviewer). It is directed to an approver that should be the risk owner.
+A risk acceptance can be asked on a list of scenarios. It is directed to an approver that should be the risk owner. The approver must be allowed to approve risk acceptances in the domains concerned.
 
 The state of a risk acceptance can be: created/submitted/accepted/rejected/revoked
 
 The justification field can be edited only by the approver.
 
-Once a risk acceptance is active, the correponding risk assessments are frozen. They shall be cloned to make evolutions.
+When a risk acceptance is accepted, the treatment of its scenarios is set to _accept_. When it is revoked, the treatment goes back to _open_ for the scenarios that are still on _accept_ and are not covered by another accepted risk acceptance.
 
 ## Security exceptions
 
 Security exceptions are used to trace assumed non-compliances, whether for assets, requirement assessments, risk scenarios, applied controls, vulnerabilities, or even something not linked to an existing object.
 
 Security exceptions can have zero, one or several owners (actors).
-Security exceptions can have zero, or one approver.
+Security exceptions can have zero, or one approver. This field is deprecated: the approval of a security exception is requested with a validation flow.
 
-Security exceptions can be mitigated by applied controls.
+Security exceptions are linked to applied controls by a single relation, which does not tell a control concerned by the exception from a control that mitigates it.
 
 Security exceptions also have the following fields:
 
 - ref_id (defaults to empty string)
 - name
 - description
-- severity within values --/low/medium/high/critical (coded as an integer from -1 to 3)
-- status within values draft/in_review/approved/resolved/expired/deprecated
-- expiration date
+- severity within values --/info/low/medium/high/critical (coded as an integer from -1 to 4)
+- status within values draft/in_review/approved/rejected/resolved/expired/deprecated
+- expiration date (expiration_date field)
 
-Only the approver shall be able to set the status to approved.
+Any user allowed to change a security exception can set its status.
+
+A validation flow covering security exceptions carries its outcome onto them: an accepted flow approves the exceptions still in draft or in review, a rejected flow rejects them, and a revoked flow sends approved exceptions back to review.
 
 Security exceptions are located in the governance menu.
 
-The performance of the UX shall be optimized, by avoiding to preload all possible targets for the security exception.
+The performance of the UX shall be optimized, by avoiding preloading all possible targets for the security exception.
 
 ## Incidents
 
@@ -1113,10 +1196,12 @@ Significant security incidents can be traced in CISO Assistant. An incident obje
 
 - ref_id/name/description
 - qualifications
-- severity (like security exceptions)
-- status: new/in progress/solved/closed/rejected
+- severity: Critical/Major/Moderate/Minor/Low/unknown (coded as an integer from 1 to 6, Moderate by default)
+- status: new/ongoing/resolved/closed/dismissed
+- detection: internally detected/externally detected
+- dates (reported_at, occurred_at, resolved_at), a link, a resolution, a root cause, an is_bcp_activated flag and NIS2 notification fields
 
-Incidents can be linked to threats, assets, owners (actors).
+Incidents can be linked to threats, assets, vulnerabilities, entities, applied controls, task templates and owners (actors).
 
 Incidents contain a table of timeline_entry objects.
 
@@ -1125,7 +1210,7 @@ Timeline_entry objects have the following fields:
 - entry (a string to describe the entry)
 - entry_type within detection/mitigation/observation/status_changed/severity_changed
 - observation
-- timestamp (we can report an event that has occured in the past)
+- timestamp (we can report an event that has occurred in the past)
 
 status_changed and severity_changed entries are automatically generated.
 
@@ -1140,6 +1225,12 @@ Libraries can contain:
 - reference controls
 - risk matrices
 - requirement mapping sets
+- TTP catalogs, tactics and techniques
+- metric definitions
+- quick forms
+- presets
+- workflows
+- audit guides
 
 It is recommended that libraries be modular, with only one type of object, but this is not mandatory.
 
@@ -1154,7 +1245,7 @@ Libraries have an integer version that completes the URN. The highest version fo
 - a library loading is performed if and only if there is no greater or equal version already loaded, for the same urn.
 - if a breaking change is necessary, the URN should be changed.
 
-Libraries have a provider (which entity produced the original content), and a packager (which entity did the library). Objects in the library inherit their provider from the library's.
+Libraries have a provider (which entity produced the original content), and a packager (which entity made the library). Objects in the library inherit their provider from the library's.
 
 Libraries can depend on other libraries, thanks to the "dependencies" section, that contains a list of URNs. When loading a library, CISO Assistant first loads the dependent libraries. If a dependency is missing, the loading is cancelled.
 
@@ -1162,7 +1253,7 @@ When a library is loaded, this loading is stored in the database, and the corres
 
 Deleting a library is possible only if none of its objects is currently used. Removing individual elements of a library is not possible. Dependencies are not concerned by the deletion, they should be deleted individually.
 
-There is a hidden boolean flag "autoload" on stored libraries that indicates if this library should be auto-loaded at startup. The default value is false by default, except for requirement mapping sets. When unloading a library, the flag is set to false.
+There is a hidden boolean flag "autoload" on stored libraries that indicates if this library should be auto-loaded at startup. The value is false by default, except for requirement mapping sets. When unloading a library, the flag is set to false.
 
 Loaded requirement mapping sets are cached in memory. As an exception, their dependencies are not loaded automatically.
 
@@ -1175,11 +1266,11 @@ Referential objects can be downloaded from a library. They are called "global re
 - they have a non-null URN identifier _urn_ of the form: `urn:intuitem:<domain>:<object_type>:[<framework>:]<short_id>`. Client-defined URNs are also possible. The framework part is present for items that are part of a framework.
 - they are read-only in the database once imported. They can be removed only by removing the corresponding library.
 - they are attached to the root folder.
-- Everyone has the right to read them, they are "published" to all domains.
+- They can be read by the members of the root folder, through its default role (see [Default role](#default-role)).
 - The URN is unique.
 - They have a link to their library.
 
-Conversely, a referential object with a null URN is called a "local referential object" has the following characteristics:
+Conversely, a referential object with a null URN is called a "local referential object" and has the following characteristics:
 
 - it is created by a user in a given domain (not in the root folder)
 - it can be edited with proper permission.
@@ -1200,11 +1291,9 @@ It is possible to mix global and local referential objects. For example, a clien
 
 Note: links to URN occur only in libraries, links in the database shall always use the UUID of the object.
 
-The library_manager role will be defined to manage library objects.
-
 ## Referential objects translation
 
-Referential objects translations are contained inside a JSON called previously _translations_. The translation takes place directly inside the yaml at the point where the object is defined.
+The translations of a referential object are contained in its _translations_ JSON field. The translation takes place directly inside the yaml at the point where the object is defined.
 
 Example:
 
@@ -1224,7 +1313,7 @@ Example:
 }
 ```
 
-Everything in the library can be translated, from the library itself to the the last object. To specify that the library is available in a language other than the default one, _translations_ field has to be filled for the language(s) concerned.
+Everything in the library can be translated, from the library itself to the last object. To specify that the library is available in a language other than the default one, the _translations_ field has to be filled for the language(s) concerned.
 
 Example:
 
@@ -1252,13 +1341,13 @@ Example:
 
 ## Internationalization approach
 
-The general approach is to translate everything in the frontend. We use paraglide to faciliate this process.
+The general approach is to translate everything in the frontend. We use paraglide to facilitate this process.
 
 One notable exception is that referential objects are translated by the backend. The Accept-Language header in the request is used to indicate which language is used on the frontend side. The backend selects the most appropriate language to use (either the requested language, or the default language of the library).
 
-Other user-defined, non-referential objects can also be localized in the same way, by supporting the "translations" field. A dedicated mixin "CustomTranslations" will be used. The UX shall be non-intrusive, and propose localization only as an option.
+Some user-defined, non-referential objects are localized in the same way, with a "translations" field: terminologies and asset classes.
 
-Note: generated documents (pdf, excel, word) are currently translated in the backend, but this should be migrated in the frontend.
+Note: generated documents (pdf, excel, word) are translated in the backend.
 
 ## Access control model
 
@@ -1268,7 +1357,7 @@ All objects in CISO Assistant follow a simple and consistent RBAC IAM model, inc
 
 There are two dimensions: rights and perimeter.
 
-There granularity of rights is mapped on Django convention:
+The granularity of rights is mapped on the Django convention:
 
 - Add
 - View
@@ -1279,7 +1368,7 @@ There is one such right for each type of object. This is the standard Django mod
 
 Practically, the Add, Change or Delete permissions require the View permission. This is an assumption for the UI.
 
-The perimeter for access control is based on the folder concept, with all its content, including subfolders. Boolean parameters allow a finer-grain definition of the perimeter, as will be seen later.
+The perimeter for access control is based on the folder concept, with all its content, including subfolders. The is_recursive parameter of a role assignment allows a finer-grained definition of the perimeter (see below).
 
 Practically, the perimeter is either:
 
@@ -1288,49 +1377,52 @@ Practically, the perimeter is either:
 
 ### Folder organization
 
-For Access Control purpose, CISO Assistant data is organized in a tree of folders, starting from a root folder. The organization of the tree is not hardcoded, it is entirely determined by configuration. Any object in CISO Assistant is attached to a folder (including folders), either directly or indirectly through a parent object that is attached to a folder. The root folder is attached to None.
+For access control purposes, CISO Assistant data is organized in a tree of folders, starting from a root folder. The organization of the tree is not hardcoded, it is entirely determined by configuration. Any object in CISO Assistant is attached to a folder (including folders), either directly or indirectly through a parent object that is attached to a folder. The root folder is attached to None.
 
 A folder contains the following attributes:
 
 - name: the short name given to the folder
 - description: a longer description of the folder
-- contentType: an enum representing the type of content. Currently GLOBAL and DOMAIN. This parameter is aimed at adjusting the UI depending of the type of content.
-- folder: the parent folder. None for root folder.
+- content_type: an enum representing the type of content: GLOBAL, DOMAIN, ENCLAVE or PERSONAL.
+- parent_folder: the parent folder. None for root folder.
+- default_role: the role that the folder grants to its members (see [Default role](#default-role)). Can be None.
 
-Currently, the folder organization is as follows:
+The folder organization is as follows:
 
-- The root folder has contentType=GLOBAL.
-- The root folder can only contain referential objects.
-- There is only one level of subfolders, each subfolder with contentType=DOMAIN.
-- Folders are not displayed as such, they are visible only to the programmer.
+- The root folder has content_type=GLOBAL.
+- The root folder contains the library objects, IAM objects such as users and roles, and global objects such as the main entity.
+- Domains (content_type=DOMAIN) are subfolders of the root folder. Enclaves are subfolders of a domain.
+- Folders are displayed as domains: the list of domains shows the root folder and the domains. Enclaves and personal folders are not listed.
 
 ### Roles and role assignments
 
-To simplify access control, we use a RBAC model.
+To simplify access control, we use an RBAC model.
 
-| Role                | Permissions                                                                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Administrator       | full access (except approval), and specifically management of domains, users and users rights                                     |
-| referential_manager | capacity to manage referentials in the root folder                                                                                |
-| Domain manager      | full access to selected domains (except approval), in particular managing rights for these domains. Read access to global objects |
-| Analyst             | readwrite acces to selected domains. Read access to global and domain objects                                                     |
-| Reader              | read access to selected domains                                                                                                   |
-| Risk approver       | like reader, but with additional capability to approve risk acceptances                                                           |
-| Reviewer            | like reader, but with additional capability to review assessments.                                                                |
+| Role                   | Codename  | Permissions                                                                                                                       |
+| ---------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Administrator          | BI-RL-ADM | full access (except approval), and specifically management of domains, users and user rights                                      |
+| Domain manager         | BI-RL-DMA | full access to selected domains (except approval), in particular managing rights for these domains. Read access to global objects |
+| Analyst                | BI-RL-ANA | read-write access to selected domains. Read access to global and domain objects                                                   |
+| Reader                 | BI-RL-AUD | read access to selected domains                                                                                                   |
+| Approver               | BI-RL-APP | like reader, but with additional capability to approve risk acceptances                                                           |
+| Baseline reader        | BI-RL-BSL | read access to shared objects (frameworks, risk matrices, reference controls, threats...). Default role of the root folder        |
+| Third-party respondent | BI-RL-TPR | answers the questionnaire addressed to a third party and manages its evidences, inside an enclave                                 |
+| Respondent             | BI-RL-ADE | answers the requirements of an audit and manages the related evidences and applied controls                                       |
+| Technical tester       | BI-RL-TST | manages posture assessments, findings assessments and findings                                                                    |
 
-Note: a DJANGO superuser is given administrator rights automatically on startup.
+Note: a Django superuser is given administrator rights automatically on startup.
 
 Principals are either:
 
 - users
-- group of users
+- groups of users
 
-Role assignements are described as a table containing the following attributes:
+Role assignments are described as a table containing the following attributes:
 
 - user: the user that receives the role assignment (can be None)
 - user_group: the group that receives the role assignment (can be None)
 - role: the role assigned to the principal
-- folders: list of folders that form the perimeter of the assignment.
+- perimeter_folders: list of folders that form the perimeter of the assignment.
 - is_recursive: a boolean indicating if the perimeter includes the subfolders
 
 This table is the golden source of all access management in CISO Assistant, no additional information is necessary to know who has access to what.
@@ -1339,14 +1431,16 @@ This table is the golden source of all access management in CISO Assistant, no a
 
 User groups are attached to a folder (a domain). Their membership — the reverse side of the `User` ↔ `UserGroup` relation — is therefore managed on the **group**, gated by `change_usergroup` on the group's folder, rather than on the globally-scoped `User` object (which would require `change_user`, an administrator-only right). This lets a domain manager add and remove the members of the groups in their domain without being able to edit user accounts: only the membership link is affected, never a user attribute, and the roles a member gains are bounded by the group's own (domain-scoped) role assignments. See [User Group Membership Management](../user-group-membership.md).
 
-### Published global objects
+### Default role
 
-All objects have a boolean attribute is_published, that specifies if the object is visible in read-only mode in the folder and subfolders from anyone having read access to such local objects. For example, if a reference control F1 is published in the root folder, and a user has read access to reference controls in a domain, this user can use see and use F1 (but not modify it, even if given update access in the domain).
+Shared objects are made visible by the default role of a folder (`default_role`, see [Remove all `is_published` fields](decisions/is-published-field-removal.md)): the folder grants that role, non-recursively, on itself only, to its members. The members of a folder are the people that its own IAM groups, and the IAM groups of its subfolders, grant roles to. The root folder carries the baseline reader role as default role. For example, if a reference control F1 is in the root folder, a user who holds a role through an IAM group of a domain can see and use F1 (but not modify it, even if given update access in the domain).
+
+Third parties and service accounts are not members of any folder: they only get what their own role assignments name.
 
 ### Built-in objects
 
-Built-in objects are predefined in CISO Assistant. They can be viewed following the general IAM model, but they cannot be deleted nor changed. A built-in object is characterized by the "builtin=True" attribute.
-Types that can be built-in are: folders, roles, role assignments and groups.
+Built-in objects are predefined in CISO Assistant. They can be viewed following the general IAM model, but they cannot be deleted or changed. A built-in object is characterized by the "builtin=True" attribute.
+Types that can be built-in are in particular: folders, roles, role assignments and groups, but also libraries, terminologies, asset classes and the main entity.
 
 Names of built-in objects can be internationalized.
 
@@ -1364,24 +1458,21 @@ When the force_sso global flag is set, all users without keep_local_login:
 - cannot ask for a password reset,
 - cannot have their password changed by an administrator.
 
-## TPRM evolution
+## Third-party risk management (TPRM)
 
 ### Objective
 
 The goal of Third-Party Risk Management is to manage the risk incurred by a provider (vendor, partner, supplier, contractor, service provider). The point of view for the modeling is focusing on risk.
 
-### Retained approach
+### Approach
 
-The following approach has been retained:
-
-- An "entity" model is added to modelize third parties in a generic way.
-- A third party is an entity that is provider of the entity representing the client using CISO Assistant.
+- Third parties are modeled in a generic way by the "entity" model.
+- A third party is an entity that is a provider of the entity representing the client using CISO Assistant.
 - An evaluation of a third party is based on a compliance assessment, to leverage a huge amount of existing models and code.
 - This compliance assessment is done by the third party.
 - This compliance assessment is reviewed by the client, requirement by requirement.
-- An import/export functionality for compliance assessments shall be available to transmit a filled questionnaire from the third-party to the client.
-- Review features are added to compliance assessment to enable this workflow in a generic way.
-- A requirement node can include questions (which is a generic improvement, as many frameworks have questions), as a JSON form. This will correspond to a JSON answer in the corresponding requirement assessment.
+- This workflow relies on the generic review features of compliance assessments.
+- A requirement node can include questions, answered in the corresponding requirement assessment (see [Question and answer format](#question-and-answer-format)).
 
 ### Entity-relationship diagram
 
@@ -1389,25 +1480,33 @@ The following approach has been retained:
 erDiagram
 
     ASSET                 }o--o{ SOLUTION              : leverages
-    ENTITY                |o--o{ DOMAIN                : owns
-    SOLUTION              }o--|| ENTITY                : is_provided_to
+    ENTITY                }o--o{ DOMAIN                : owns
+    ENTITY                |o--o{ ENTITY                : is_parent_of
+    SOLUTION              }o--o| ENTITY                : is_provided_to
     SOLUTION              }o--|| ENTITY                : is_provided_by
     CONTRACT              }o--o{ SOLUTION              : formalizes
     CONTRACT              }o--o{ EVIDENCE              : has
-    APPLIED_CONTROL       }o--o| CONTRACT              : leverages
+    CONTRACT              }o--o| ENTITY                : has_provider
+    CONTRACT              }o--o| ENTITY                : has_beneficiary
     ENTITY_ASSESSMENT     }o--|| ENTITY                : evaluates
+    ENTITY_ASSESSMENT     }o--o{ SOLUTION              : covers
     ENTITY                ||--o{ REPRESENTATIVE        : mandates
+    REPRESENTATIVE        }o--o| USER                  : is
+    ENTITY_ASSESSMENT     }o--o{ USER                  : is_answered_by
     ENTITY_ASSESSMENT     }o--o| COMPLIANCE_ASSESSMENT : leverages
     ENTITY_ASSESSMENT     }o--o| EVIDENCE              : leverages
     COMPLIANCE_ASSESSMENT }o--|| FRAMEWORK             : uses
-    PROJECT_OBJECT        |o--o{ ENTITY_ASSESSMENT     : contains
     PERIMETER             |o--o{ ENTITY_ASSESSMENT     : contains
 
     ENTITY {
+        string  ref_id
         string  name
         string  description
-        string  missions
+        string  mission
         url     reference_link
+        json    legal_identifiers
+        string  country
+        boolean is_active
     }
 
     SOLUTION {
@@ -1415,25 +1514,29 @@ erDiagram
         string      description
         string      ref_id
         int         criticality
+        boolean     is_active
     }
 
 
     CONTRACT {
+        string ref_id
         string name
         string description
+        string status
         date   start_date
         date   end_date
     }
 
     ENTITY_ASSESSMENT {
+        string      ref_id
         string      name
         string      description
         string      version
         date        eta
         date        due_date
         string      status
-        actor[]     author
-        actor[]     reviewer
+        actor[]     authors
+        actor[]     reviewers
         string      observation
 
         string      conclusion
@@ -1458,72 +1561,74 @@ erDiagram
 ```mermaid
 erDiagram
     DOMAIN          ||--o{ ENTITY_ASSESSMENT     : contains
-    DOMAIN          ||--o{ SOLUTION              : contains
+    DOMAIN          ||--o{ CONTRACT              : contains
     DOMAIN          ||--o{ ENTITY                : contains
     DOMAIN          ||--o{ ENCLAVE               : contains
     ENCLAVE         ||--o{ COMPLIANCE_ASSESSMENT : contains
     ENCLAVE         ||--o{ EVIDENCE              : contains
 ```
 
-### New models
+Solutions and representatives have no folder of their own: they are scoped by the folder of their entity (the provider entity for a solution).
+
+### Models
 
 #### Entity
 
 An entity represents a legal entity, a corporate body, an administrative body, an association. An entity can be:
 
 - the main subject for the current CISO Assistant instance ("main entity").
-- a subisdiary of another entity.
+- a subsidiary of another entity.
 - a provider of another entity.
 - a threat actor.
 - ...
 
 An entity can own a domain. The entity that owns the global domain is the main subject for the current CISO Assistant instance.
 
-An entity can provides a solution to another entity (see solution model). TPRM is done mainly for providers of the main entity, but nothing prevents doing an entity evaluation for any entity.
+An entity can provide a solution to another entity (see solution model). TPRM is done mainly for providers of the main entity, but nothing prevents doing an entity evaluation for any entity.
 
 #### Entity assessment
 
 An entity assessment is similar to a risk assessment, but focused on the risk incurred by the provider of a solution.
 
-An entity assessment is based on a questionnaire/compliance assessment, and/or on an existing document, stored in an evidence (variable "external_questionnaire"). This allows beginning the assessment without questionnaire, adding an existing external questionnaire if available, and starting a new integrated questionnaire later.
+An entity assessment is based on a questionnaire/compliance assessment, and/or on an existing document, stored in an evidence (variable "evidence"). This allows beginning the assessment without a questionnaire, adding an existing external questionnaire if available, and starting a new integrated questionnaire later.
 
-Typically, the main entity can use the requirement group selector to tailor the questionnaire before sending it to the third-party, then a self-assessment is done by the provider, then a review is done by the main entity.
+Typically, the main entity can use the requirement group selector to tailor the questionnaire before sending it to the third party, then a self-assessment is done by the provider, then a review is done by the main entity.
 
 An entity assessment has the following specific fields:
 
 - conclusion: --|blocker|warning|ok|N/A
-- penetration: as defined by ebios RM
-- dependency: as defined by ebios RM
-- maturity: as defined by ebios RM
-- trust: as defined by ebios RM
+- penetration: as defined by EBIOS RM
+- dependency: as defined by EBIOS RM
+- maturity: as defined by EBIOS RM
+- trust: as defined by EBIOS RM
 
 #### Solution
 
-A solution represents what en entity provides to one another.
+A solution represents what an entity provides to another.
 
-The criticality of a solution is an integer representing the importance of the solution for the client of the solution in decreasing sensitivity (0: most critical). This can be determined grossly at the beginning, and revised after an entity or risk assessment. This number is used to prioritize entity assessments.
+The criticality of a solution is an integer representing the importance of the solution for the client of the solution in decreasing sensitivity (0: most critical). This can be determined roughly at the beginning, and revised after an entity or risk assessment. This number is used to prioritize entity assessments.
 
 #### Representative
 
 This represents a person that is linked to an entity (typically an employee), and that is relevant for the main entity, like a contact person for an assessment.
 
-There is no link between representatives (modeling of the ecosystem) and users of the solution (access control mechanism).
+A representative can be linked to a user account (optional variable "user"). An entity assessment lists the users who answer it (variable "representatives").
 
 ### Enclave security approach
 
 The objects manipulated by the third party (compliance assessment and evidences) are put in a dedicated folder called an "enclave". This folder is a subfolder of the domain. Enclaves are not shown in the UI, they are only used for security implementation.
 
-### Simplifications for the MVP version
+### Main entity
 
 - The main entity is automatically created and owns the global domain. The name is set to "Main", and can be changed.
 - Other entities own no domain.
 - Solutions are automatically provided to the main entity.
 
-## EBIOS-RM evolution
+## EBIOS RM
 
 ### Mapping of essential concepts
 
-| EBIOS-RM (english)    | EBIOS-RM (french)         | CISO Assistant                                            |
+| EBIOS-RM (English)    | EBIOS-RM (French)         | CISO Assistant                                            |
 | --------------------- | ------------------------- | --------------------------------------------------------- |
 | Study                 | Etude                     | Study                                                     |
 | Studied object        | Objet de l'étude         | Description of the Study                                  |
@@ -1556,12 +1661,12 @@ The type EBIOS-RM study is a sort of assessment. It contains the following speci
 - a list of risk_origin_target_objective (workshop 2)
 - a list of stakeholders (workshop 3)
 - a list of strategic scenarios/attack paths (workshop 3)
-- a list of opeating scenarios (workshop 4)
+- a list of operating scenarios (workshop 4)
 - a resulting risk assessment (workshop 5)
 
 The object feared events (workshop 1) contains the following fields:
 
-- primary asset
+- primary assets
 - ref_id
 - name
 - description
@@ -1572,20 +1677,21 @@ The object feared events (workshop 1) contains the following fields:
 
 The object risk_origin_target_objective (workshop 2) contains the following fields:
 
-- risk origin (--/state/organized crime/terrorist/activist/professional/amateur/avenger/pathological/)
+- risk origin: a terminology (`ro_to.risk_origin`), preloaded with state/organized crime/terrorist/activist/competitor/amateur/avenger/pathological/other
 - target objective (text)
+- target objective category: a terminology (`ro_to.target_objective_category`), optional
 - motivation (--/1 very low/2 low/3 significant/4 strong) (--/très peu/peu/assez/fortement motivé)
 - resources (--/1 limited/2 significant/3 important/4 unlimited) (--/limitées/significatives/importantes/illimitées)
-- pertinence (--/1 Irrelevant/2 partially relevant/3 fairly relevant/4 highly relevant) (--/peu pertinent/moyennement pertient/plutôt pertinent/très pertinent) -> calculated
+- pertinence (--/1 Irrelevant/2 partially relevant/3 fairly relevant/4 highly relevant) (--/peu pertinent/moyennement pertinent/plutôt pertinent/très pertinent) -> calculated
 - activity (--/1/2/3/4)
 - is_selected
 - justification
 
 The object ecosystem entity (workshop 3) links to a TPRM entity, and contains the following fields:
 
-- category (provider/partner/client/...)
-- third-party entity from TPRM (optional)
-- Dependence
+- category: a terminology (`entity.relationship`)
+- third-party entity from TPRM
+- Dependency
 - Penetration
 - Cyber maturity
 - trust
@@ -1594,23 +1700,26 @@ The object ecosystem entity (workshop 3) links to a TPRM entity, and contains th
 
 The object strategic attack path (workshop 3) contains the following fields:
 
-- risk_origin_target_objective
+- strategic scenario, which gives the risk_origin_target_objective
+- ref_id
+- name
 - description
 - affected stakeholders
-- intial threat level
-- Controls
-- residual threat level
 - is_selected
 - justification
 
-THe object operational scenario (workshop 4) contains the following fields:
+The initial threat level, the controls and the residual threat level are carried by the stakeholders (current and residual ratings, applied controls).
+
+The object operational scenario (workshop 4) contains the following fields:
 
 - strategic attack path
-- list of techniques/threats (typically from Mitre Att@ck)
+- list of techniques/threats (typically from MITRE ATT&CK)
 - description
 - likelihood
 - is_selected
 - justification
+
+An operational scenario can be detailed in operating modes (`OperatingMode`). An operating mode is made of kill chain steps (`KillChain`), each using an elementary action (`ElementaryAction`) that refers to a threat or to a technique. The `quotation_method` of the study (manual/express/standard/advanced) gives the way likelihood is obtained: a direct estimate, the most likely operating mode, or a rating of each elementary action.
 
 The frontend for risk study shall propose the following steps:
 
@@ -1653,22 +1762,26 @@ erDiagram
     EBIOS_RM_STUDY        ||--o{ STAKEHOLDER          : contains
     EBIOS_RM_STUDY        ||--o{ OPERATIONAL_SCENARIO : contains
     EBIOS_RM_STUDY        ||--o{ FEARED_EVENT         : contains
+    EBIOS_RM_STUDY        ||--o{ STRATEGIC_SCENARIO   : contains
     EBIOS_RM_STUDY        ||--o{ ATTACK_PATH          : contains
     EBIOS_RM_STUDY        }o--o{ ASSET                : contains
-    EBIOS_RM_STUDY        }o--o| ENTITY               : studies
+    EBIOS_RM_STUDY        }o--|| ENTITY               : studies
     EBIOS_RM_STUDY        }o--o{ COMPLIANCE_ASSESSMENT: leverages
     EBIOS_RM_STUDY        }o--|| RISK_MATRIX          : leverages
     EBIOS_RM_STUDY        |o--o{ RISK_ASSESSMENT      : generates
     STRATEGIC_SCENARIO    }o--|| RO_TO                : derives_from
+    STRATEGIC_SCENARIO    }o--o| FEARED_EVENT         : focuses_on
     ATTACK_PATH           }o--|| STRATEGIC_SCENARIO   : derives
     RO_TO                 }o--o{ FEARED_EVENT         : corresponds_to
     OPERATIONAL_SCENARIO  |o--|| ATTACK_PATH          : derives
     OPERATIONAL_SCENARIO  }o--o{ THREAT               : leverages
+    OPERATIONAL_SCENARIO  }o--o{ TECHNIQUE            : leverages
+    OPERATIONAL_SCENARIO  ||--o{ OPERATING_MODE       : is_detailed_by
+    OPERATING_MODE        ||--o{ KILL_CHAIN           : contains
+    KILL_CHAIN            }o--|| ELEMENTARY_ACTION    : uses
     ATTACK_PATH           }o--o{ STAKEHOLDER          : leverages
     STAKEHOLDER           }o--o{ APPLIED_CONTROL      : reinforces
     FEARED_EVENT          }o--o{ QUALIFICATION        : bears
-    PROJECT_OBJECT        |o--o{ EBIOS_RM_STUDY       : contains
-    PERIMETER             |o--o{ EBIOS_RM_STUDY       : contains
 
     EBIOS_RM_STUDY {
         string      ref_id
@@ -1679,9 +1792,10 @@ erDiagram
         date        eta
         date        due_date
         string      status
-        actor[]     author
-        actor[]     reviewer
+        actor[]     authors
+        actor[]     reviewers
         string      observation
+        string      quotation_method
     }
 
     FEARED_EVENT {
@@ -1694,27 +1808,29 @@ erDiagram
     }
 
     RO_TO {
-        string risk_origin
-        string target_objective
-        int    motivation
-        int    resources
-        int    activity
-        bool   is_selected
-        string justification
+        terminology risk_origin
+        string      target_objective
+        terminology target_objective_category
+        int         motivation
+        int         resources
+        int         activity
+        int         pertinence
+        bool        is_selected
+        string      justification
     }
 
     STAKEHOLDER {
-        string category
-        int    current_dependence
-        int    current_penetration
-        int    current_maturity
-        int    current_trust
-        int    residual_dependence
-        int    residual_penetration
-        int    residual_maturity
-        int    residual_trust
-        bool   is_selected
-        string justification
+        terminology category
+        int         current_dependency
+        int         current_penetration
+        int         current_maturity
+        int         current_trust
+        int         residual_dependency
+        int         residual_penetration
+        int         residual_maturity
+        int         residual_trust
+        bool        is_selected
+        string      justification
     }
 
     STRATEGIC_SCENARIO {
@@ -1743,60 +1859,57 @@ erDiagram
 ### Implementation
 
 - EBIOS-RM objects are defined within a dedicated Django "application" ebios_rm.
-- the current and residual "criticity" are calculated on stakeholders, so they are not seen as fields.
+- the current and residual "criticality" are calculated on stakeholders, so they are not seen as fields.
+- an EBIOS-RM study is not linked to a perimeter or to a project. It can be gathered with other objects in a generic collection (see [Projects](#projects)).
 
 ## Domain import/export
-
-### MVP
 
 - It is possible to export a domain, and reimport it on another instance.
 - The imported domain is created as a new child domain of the global domain.
 - The name of the domain is not exported. The name of the imported domain is selected at import. It shall be unique.
 - Subdomains are not exported, only the domain itself.
-- Objects coming from a library shall be available on the target. If not, an error message is displayed to point to the missing library.
-- Objects not coming from library are created in the target domain, even if they come from an upper domain.
+- Objects coming from a library shall be available on the target. If not, an error message is displayed to point to the missing library. The import can also be asked to load the missing libraries.
+- Objects not coming from a library are created in the target domain, even if they come from an upper domain.
 - The export is a zip file containing a json dump of concerned objects and attached evidences.
 - The import is atomic, any error provokes a rollback.
-- The export function is only available in the PRO version.
-- The version of CISO Assistant is published in the export. The version at import shall be identical.
-
-### Additional features
-
-- It shall be possible to see the list of objects that would be exported, and to select/deselect some of them while keeping consistency. This should include evidences with their size.
-- It shall be possible to visualize objects that would be imported, and to select/deselect some of them while keeping consistency.  This should include evidences with their size.
-- It shall be possible to optionally export subdomains along with the domain. The import shall be flattened if the target is not a PRO version.
+- The export function is only offered by the user interface of the PRO version. The import is offered in both versions.
+- The version of CISO Assistant and its schema version are published in the export. The import is refused when the export comes from a newer version.
 
 ## Findings assessments
 
-This new type of assessments is intended to gather and manage findings. The section is present in governance with the name "follow-up"/"Suivi".
+A findings assessment gathers and manages findings. The section is present in governance with the name "follow-up"/"Suivi".
 
 A findings assessment has the following specific fields:
 
-- category: --/pentest/audit/internal
+- category: --/pentest/threat hunting/red teaming/audit/self-identified/posture/responsible disclosure
 
 A finding ("constat") has the following fields:
 
 - ref_id/name/description
 - severity, like for vulnerabilities
-- a status among: --/draft/Identified/Confirmed/Dismissed/Assigned/In Progress/Mitigated/Resolved/Deprecated
+- a status among: --/Identified/Confirmed/Dismissed/Assigned/In Progress/Mitigated/Resolved/Closed/Deprecated
 
-A finding can have related reference controls, applied controls, vulnerabilities.
+A finding can have related reference controls, applied controls, vulnerabilities, threats and evidences. It can point to an asset, and to the requirement assessment it was raised from.
 
 ## Tasks
 
 ```mermaid
 erDiagram
 
-ROOT_FOLDER_OR_DOMAIN ||--o{ TASK_TEMPLATE         : contains
-ROOT_FOLDER_OR_DOMAIN ||--o{ TASK_NODE             : contains
-TASK_TEMPLATE         |o--o{ TASK_NODE             : generates
-USER                  }o--o{ TASK_TEMPLATE         : owns
-TASK_TEMPLATE         }o--o| TASK_TEMPLATE         : is_subtask_of
-TASK_TEMPLATE         }o--o{ ASSET                 : relates_to
-TASK_TEMPLATE         }o--o{ APPLIED_CONTROL       : relates_to
-TASK_TEMPLATE         }o--o{ COMPLIANCE_ASSESSMENT : relates_to
-TASK_TEMPLATE         }o--o{ RISK_ASSESSMENT       : relates_to
-TASK_NODE             }o--o{ EVIDENCE              : contains
+ROOT_FOLDER_OR_DOMAIN ||--o{ TASK_TEMPLATE          : contains
+ROOT_FOLDER_OR_DOMAIN ||--o{ TASK_NODE              : contains
+TASK_TEMPLATE         |o--o{ TASK_NODE              : generates
+ACTOR                 }o--o{ TASK_TEMPLATE          : is_assigned
+TASK_TEMPLATE         }o--o{ ASSET                  : relates_to
+TASK_TEMPLATE         }o--o{ APPLIED_CONTROL        : relates_to
+TASK_TEMPLATE         }o--o{ COMPLIANCE_ASSESSMENT  : relates_to
+TASK_TEMPLATE         }o--o{ REQUIREMENT_ASSESSMENT : relates_to
+TASK_TEMPLATE         }o--o{ RISK_ASSESSMENT        : relates_to
+TASK_TEMPLATE         }o--o{ FINDINGS_ASSESSMENT    : relates_to
+TASK_TEMPLATE         }o--o{ FINDING                : relates_to
+TASK_TEMPLATE         }o--o{ VULNERABILITY          : relates_to
+TASK_TEMPLATE         }o--o{ EVIDENCE               : contains
+TASK_NODE             }o--o{ EVIDENCE               : contains
 
 TASK_TEMPLATE {
     string ref_id
@@ -1804,18 +1917,21 @@ TASK_TEMPLATE {
     string description
 
     date   task_date
-    json   schedule_definition
+    bool   is_recurrent
+    json   schedule
     bool   enabled
+    url    link
 }
 
 TASK_NODE {
     date   due_date
+    date   scheduled_date
     enum   status "pending, in progress, completed, cancelled"
     string observation
 }
 ```
 
-The schedule_definition contains the following fields:
+The schedule contains the following fields:
 
 ```json
 SCHEDULE_JSONSCHEMA = {
@@ -1835,7 +1951,7 @@ SCHEDULE_JSONSCHEMA = {
         "days_of_week": {
             "type": "array",
             "items": {"type": "integer", "minimum": 1, "maximum": 7},
-            "description": "Optional. Days of the week (0=Sunday, 6=Saturday)",
+            "description": "Optional. Days of the week (Monday=1, Sunday=7)",
         },
         "weeks_of_month": {
             "type": "array",
@@ -1851,15 +1967,10 @@ SCHEDULE_JSONSCHEMA = {
             "items": {"type": "integer", "minimum": 1, "maximum": 12},
             "description": "Optional. Months of the year (1=January, 12=December)",
         },
-        "start_date": {
-            "type": ["string"],
-            "format": "date",
-            "description": "Date when recurrence begins.",
-        },
         "end_date": {
-            "type": ["string"],
+            "type": ["string", "null"],
             "format": "date",
-            "description": "Date when recurrence ends.",
+            "description": "Optional. Date when recurrence ends.",
         },
         "occurrences": {
             "type": ["integer", "null"],
@@ -1872,32 +1983,35 @@ SCHEDULE_JSONSCHEMA = {
             "default": "NO_IMPACT",
             "description": "Optional. Behavior when tasks become overdue.",
         },
+        "exceptions": {
+            "type": ["object", "null"],
+            "description": "Optional. JSON object for future exceptions handling.",
+        },
     },
-    "required": ["interval", "frequency", "start_date", "end_date"],
+    "required": ["interval", "frequency"],
     "additionalProperties": False,
 }
 ```
 
-The task_date is copied in the start_date of the schedule for recurring tasks.
+The schedule has no start_date: the task_date is the date the recurrence starts from for a recurring task.
 
 The task_date is copied in the due_date of the task_node for a non-recurring task.
 
-When enabled is set to False, the schedule is suspended (for recurring task), and generated tasks are hidden (past and future).
+When enabled is set to False, the schedule is suspended (for a recurring task): nothing more is generated, and the future task nodes that are still pending and untouched are removed.
 
-The following concepts will not be included in the MVP:
-
-- subtasks
-- exceptions
-- overdue_behavior (will be NO_IMPACT)
+The keys `overdue_behavior` and `exceptions` are accepted by the schema and have no effect.
 
 ### Implementation
 
-Future task_nodes are generated partially in advance at creation/update of a task_template and with a daily refresh done with huey. This shall take in account end_date, and the following limits:
+Task nodes are generated at creation/update of a task_template, and when a range of the calendar is displayed: every occurrence of the displayed range gets a task node.
 
-- 5 years for yearly frequency
-- 24 months for monthly frequency
-- 53 weeks for weekly frequency
-- 63 days for daily frequency
+At creation/update of a task_template, the occurrences are generated up to an end date computed as follows, never later than the end_date of the schedule:
+
+- 3 occurrences ahead of today
+- extended to one year when this is shorter, within the limit of 53 occurrences
+- capped at 2 years
+
+A task node keeps the date of its occurrence (scheduled_date). When the schedule changes, the future task nodes that are still pending and untouched (no observation, no evidence, due_date equal to scheduled_date) are generated again, and the others are kept.
 
 ## Campaigns
 
@@ -1905,42 +2019,42 @@ Future task_nodes are generated partially in advance at creation/update of a tas
 erDiagram
 
 ROOT_FOLDER_OR_DOMAIN ||--o{ CAMPAIGN             : contains
-CAMPAIGN              }o--o{ FRAMEWORK            : contains_for_internal_scope
-CAMPAIGN              }o--o{ FRAMEWORK            : contains_for_tprm_scope
-CAMPAIGN              }o--o| MATRIX               : contains
-CAMPAIGN              }o--o{ COMPLIANCE_ASSESSMENT: contains
-CAMPAIGN              }o--o{ RISK_ASSESSMENT      : contains
-CAMPAIGN              }o--o{ ENTITY_ASSESSMENT    : contains
+CAMPAIGN              }o--o{ FRAMEWORK            : contains
 CAMPAIGN              }o--o{ PERIMETER            : contains
+CAMPAIGN              }o--o{ ENTITY               : contains
+CAMPAIGN              |o--o{ COMPLIANCE_ASSESSMENT: contains
 
 CAMPAIGN {
-    string      ref_id
     string      name
     string      description
 
+    string      kind
+    date        start_date
     date        eta
     date        due_date
     string      status
-    actor[]     author
-    actor[]     reviewer
-    string      observation
+    json        selected_implementation_groups
 }
 
 ```
 
-The domain cannot be changed. All other parameters can change.
+The domain of a campaign can be changed, like its other parameters. Changing the frameworks, the perimeters or the entities after the creation generates or removes no assessment.
 
-A campaign covers 0 to several perimeters, that must be in the subtree of the campaign's domain. Perimeters can be added or removed at any time.
+A campaign has a kind: internal or third-party. Its status is one of draft/in progress/in review/done/deprecated.
 
-When a perimeter is removed from a campaign, the corresponding assessments are either deleted or detached, as decided by the user. Detached assessments cannot be reattached.
+A campaign covers 0 to several perimeters. They are not required to be in the subtree of the campaign's domain: only a perimeter located in an enclave is refused.
 
-The person in charge of each assessment is determined by metadata on the perimeter (assigned_to).
+When an internal campaign is created, a compliance assessment is generated for each (framework, perimeter) couple, in the folder of the perimeter.
 
-If a non-empty list of frameworks is set for TPRM scope, an entity assessment is generated for each (framework, perimeter) couple. Frameworks can be added or removed at any time. If a framework is removed, the corresponding entity assessments are either deleted or detached, as decided by the user. A detached assessment cannot be reattached.
+The person in charge of each assessment is determined by metadata on the perimeter (default_assignee): these actors become the authors of the compliance assessment and are assigned to it.
 
-If a non-empty list of frameworks is set for internal scope, a compliance assessment is generated for each (framework, perimeter) couple. Frameworks can be added or removed at any time. If a framework is removed, the corresponding assessments are either deleted or detached, as decided by the user. A detached assessment cannot be reattached.
+When a third-party campaign is created, an entity assessment is generated for each (framework, entity) couple, in the folder of the campaign, along with its compliance assessment in an enclave.
 
-If a matrix is set for a campaign, a risk analysis is generated for each perimeter. This can be added or removed at any time. If a matrix is removed, the corresponding risk assessments are either deleted or detached, as decided by the user. A detached risk assessment cannot be reattached.
+A generated compliance assessment is linked to its campaign (variable "campaign"). An entity assessment is linked to the campaign through its compliance assessment.
+
+The selected implementation groups of a campaign are given for each framework, and applied to the generated compliance assessments.
+
+Starting a campaign moves its draft assignments and its planned assessments to _in progress_.
 
 ## Quantitative Risk Analysis
 
@@ -1949,18 +2063,16 @@ erDiagram
 
 ROOT_FOLDER_OR_DOMAIN ||--o{ QUANT_STUDY           : contains
 QUANT_STUDY           ||--o{ QUANT_SCENARIO        : contains
-QUANT_STUDY           ||--o{ QUANT_HYPOTHESIS      : contains
-QUANT_STUDY           ||--o{ QUANT_AGGREGATION     : contains
+QUANT_SCENARIO        ||--o{ QUANT_HYPOTHESIS      : contains
 QUANT_SCENARIO        }o--o{ ASSET                 : concerns
 QUANT_SCENARIO        }o--o{ THREAT                : concerns
 QUANT_SCENARIO        }o--o{ VULNERABILITY         : concerns
 QUANT_SCENARIO        }o--o{ QUALIFICATION         : concerns
-QUANT_HYPOTHESIS      }o--|| QUANT_SCENARIO        : applies_to
+ACTOR                 }o--o{ QUANT_SCENARIO        : owns
 QUANT_HYPOTHESIS      }o--o{ APPLIED_CONTROL       : removes
 QUANT_HYPOTHESIS      }o--o{ APPLIED_CONTROL       : adds
 QUANT_HYPOTHESIS      }o--o{ APPLIED_CONTROL       : already_contains
 QUANT_HYPOTHESIS      }o--o{ FILTERING_LABEL       : contains
-QUANT_AGGREGATION     }o--o{ QUANT_HYPOTHESIS      : contains
 
 QUANT_STUDY {
     string      ref_id
@@ -1970,94 +2082,130 @@ QUANT_STUDY {
     date        eta
     date        due_date
     string      status
-    actor[]     author
-    actor[]     reviewer
+    actor[]     authors
+    actor[]     reviewers
     string      observation
+    json        risk_tolerance
+    float       loss_threshold
+    string      distribution_model
+    json        portfolio_simulation
 }
 
 QUANT_SCENARIO {
     string      ref_id
     string      name
     string      description
+    string      status
+    int         priority
+    bool        is_selected
+    string      observation
 }
 
 QUANT_HYPOTHESIS {
     string      ref_id
     string      name
     string      description
-    json        estimated_parameters
-    string      justification
+    string      risk_stage
+    json        parameters
+    string      observation
     json        simulation_data
-}
-
-QUANT_AGGREGATION {
-    string      ref_id
-    string      name
-    string      description
-    json        simulation_data
+    bool        is_simulation_fresh
+    bool        is_selected
 }
 
 ```
 
+A hypothesis belongs to a scenario, and has a risk stage among inherent/current/residual.
+
 ### Approach for basic Cybersecurity Risk Quantification
 
 1. Define a study to establish the context, selecting the relevant assets.
-2. Identify risk scenarios relevant for the context, e.g. by decomposing by asset and by qualfification (CIA).
+2. Identify risk scenarios relevant for the context, e.g. by decomposing by asset and by qualification (CIA).
 3. For each risk scenario, explore one or several hypotheses corresponding to various applied control setups (removing, highlighting, adding applied controls).
-4. For each hypothesis, provide estimation of probability and 90% confidence interval for impact.
-5. For each hypothesis, press "Simulate" button to generate a Loss Exceedence Curve (Monte Carlo).
-6. Define relavant aggregations of compatible hypotheses, and simulate them (Monte Carlo) to get the corresponding LEC.
-7. All the LEC generated for the study are available in a reporting section.
+4. For each hypothesis, provide an estimation of probability and a 90% confidence interval for impact.
+5. For each hypothesis, press the "Simulate" button to generate a Loss Exceedance Curve (Monte Carlo).
+6. All the LECs generated for the study are available in a reporting section.
 
-The json field `estimated_parameters` contains:
+The json field `parameters` contains:
 
-- the reference period as a drop-down value (hour/day/week/month/year)
-- the reference period in seconds (for calculations)
-- the probability if a real that can be entered directly as percentage, or cacluated from:
-  - a frequency in the form X per Y, with X a decimal number and Y = hour/day/week/month/year
-  - a proportion in the form X in Y, with X and Y integers
-- the impact expressed as:
-  - the reference distribution (LOGNORMAL for the moment)
-  - the LB value for the 90% CI
-  - the UB value for the 90% CI
+- probability: the probability over the reference period (one year), as a real number
+- impact, expressed as:
+  - distribution: the reference distribution (LOGNORMAL-CI90)
+  - lb: the LB value for the 90% CI
+  - ub: the UB value for the 90% CI
 
-The json field `simulation_data` contains the MC simulation parameters (or a sampling, tbd), and the LEC points.
+In the user interface, the probability is entered as a percentage.
 
-An aggregation can only be simulated if it contains compatible hypotheses. Two hypotheses are compatible if and only if the don't contain any control that is added in one and removed from the other.
+The json field `simulation_data` contains the points of the LEC (`loss` and `probability`, downsampled to about 1000 points), the risk metrics (`metrics`), the parameters used by the simulation (`parameters_used`) and its timestamp.
 
-Notes for MVP:
+The study stores a portfolio simulation (`portfolio_simulation`) that combines its scenarios, for each risk stage.
 
-- the proability is entered as a percentage
-- the reference period is hardcoded to year
-- aggregations are not implemented
-
-## Asset / Actors evolution
+## Actors and teams
 
 ```mermaid
 erDiagram
 
-ACTOR          }o--o| USER       : is
-ACTOR          }o--o| ENTITY     : is
-ACTOR          }o--o| TEAM       : is
+ACTOR          |o--o| USER       : is
+ACTOR          |o--o| ENTITY     : is
+ACTOR          |o--o| TEAM       : is
+TEAM           }o--o{ USER_GROUP : is_linked_to
 
 TEAM {
-    string      ref_id
     string      name
     string      description
+    string      team_email
     user        leader
-    user[]      deputy
-    user[]      member
+    user[]      deputies
+    user[]      members
  }
 
+```
 
-ACTOR {
-    string      actor_type
- }
+- Actors are used for ownership of objects, instead of using users directly.
+- An actor stands for exactly one user, one team or one entity. Its type (user, team or entity) is derived from this link, it is not stored. There is no actor for a user group.
+- Teams are created and updated by domain managers.
+
+## DORA support
+
+### Objective
+
+- generate ROI report following https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act/preparation-dora-application
+- generate Incident reports: https://www.bafin.de/SharedDocs/Downloads/EN/Anlage/dl_DORA_Incident_reporting_Template.html
+
+### ROI
+
+- The ROI is based on the following objects:
+  - critical functions: assets have a boolean flag `is_business_function`, and the fields `dora_licenced_activity`, `dora_criticality_assessment`, `dora_criticality_justification` and `dora_discontinuing_impact`.
+  - entities: the identifiers (LEI, EU ID...) are in the json field `legal_identifiers`. Entities also have a country, a currency, a parent entity, and the fields `dora_entity_type`, `dora_entity_hierarchy`, `dora_assets_value`, `dora_competent_authority` and `dora_provider_person_type`.
+  - contracts between entities: object `Contract` of the `tprm` application, with a provider entity, a beneficiary entity, solutions, and an optional overarching contract.
+  - solutions, which carry the DORA fields describing the ICT service (`dora_ict_service_type`, `dora_substitutability`, `dora_has_exit_plan`...).
+- The ROI is a zip file with simple content, mainly CSV files
+- Good description of the zip content here: https://www.centralbank.ie/docs/default-source/regulation/dora-templates/guide-to-submitting-dora-registers-on-the-central-bank-of-ireland-portal.pdf
+- The content of the CSV files is well described in the XLS template, which provides all the possible values for dropdown menus: https://github.com/lesleyxyz/dora-register-of-information/blob/main/unprotected_XLS%20Master%20Template%20DORA%20RoI%20dryrun.xlsx
+
+### Incident reports
+
+- The fields required by the reports are not on the incident itself: they are in a dedicated object `DoraIncidentReport` of the `resilience` application, linked to the incident.
+- A report is exported as a JSON document compliant with the DORA IR schema v1.2.1 (`resilience/schemas/dora_ir_v1.2.1.json`), and can be validated against this schema.
+- The content of the reports is described by the xlsx template: https://www.bafin.de/SharedDocs/Downloads/EN/Anlage/dl_DORA_Incident_reporting_Template.html
+
+---
+
+## Planned evolutions
+
+The sections below describe evolutions that are planned and not implemented yet. The rest of this document describes the current state.
+
+### Asset relations
+
+In the current model, an asset has a parent relation (`parent_assets`) and overridden children capabilities (`overridden_children_capabilities`), with no `inherit_objectives` or `inherit_capabilities` flag, and entities have no `entity_type`. The planned model is the following:
+
+```mermaid
+erDiagram
 
 ENTITY {
     string  name
     string  description
-    string  missions
+    string  mission
     url     reference_link
     string  entity_type
 }
@@ -2073,7 +2221,7 @@ ASSET {
     json    security_capabilities
     json    disaster_recovery_capabilities
     boolean inherit_objectives
-    boolean intherit_capabilities
+    boolean inherit_capabilities
 }
 
 ASSET_RELATION {
@@ -2088,47 +2236,17 @@ ASSET_RELATION {
 
 ```
 
-- Actors are used for ownership of objects, instead of using users directly.
-- actor_type is a string among USER | USER_GROUP | ENTITY | TEAM
 - entity_type indicates if this is a legal entity, a natural person or none of this (e.g. a division/branch of another entity).
 - relation_type can be DEPENDS_ON | HAS_ACCESS | LOCATED_IN
 - asset_type can be PRIMARY | SUPPORT | LOCATION | IDENTITY
 - if inherit_objectives is true, then the objectives are calculated from the ascendant assets, and local objectives are ignored.
 - if inherit_capabilities is true, then the capabilities are calculated from the descendant assets, and local capabilities are ignored.
-- Teams are created and updated by domain managers.
 
-### Migration
+#### Migration
 
 The new model is a superset of the current model, so it is possible to migrate properly.
-- parent relations are transformed in explicit asset relations
+
+- parent relations are transformed into explicit asset relations
 - overridden_children_capabilities are mapped to security_objectives_propagation and disaster_recovery_objectives_propagation
 - inherit_objectives = true for supporting assets, false for primary assets
-- intherit_capabilities = true for primary assets, false for supporting assets (TBC)
-
-
-## DORA support
-
-### Objective
-
-- generate ROI report following https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act/preparation-dora-application
-- generate Incident reports: https://www.bafin.de/SharedDocs/Downloads/EN/Anlage/dl_DORA_Incident_reporting_Template.html
-- Generate threat reports (not in MVP)
-
-### ROI
-
-- The ROI shall be based on the following objects:
-  - critical functions -> assets with a boolean flag "critical function"
-  - entities: add required parameters in entities:
-    - LEI (if available)
-    - EU ID (if relevant, LEI not available)
-    - ...
-  - contracts between entities (new object)
-- The ROI is a zip file with simple content, mainly CSV files
-- Good description of the zip content here: https://www.centralbank.ie/docs/default-source/regulation/dora-templates/guide-to-submitting-dora-registers-on-the-central-bank-of-ireland-portal.pdf
-- The content of the CSV files is well described in the XLS template, which provides all the possible values for dropdown menus: https://github.com/lesleyxyz/dora-register-of-information/blob/main/unprotected_XLS%20Master%20Template%20DORA%20RoI%20dryrun.xlsx
-
-### Incident reports
-
-- Reports are in XLSX
-- the format of reports is well described by the xlsx template: https://www.bafin.de/SharedDocs/Downloads/EN/Anlage/dl_DORA_Incident_reporting_Template.html
-- Missing fields shall be added in the incident data model to generate the various reports
+- inherit_capabilities = true for primary assets, false for supporting assets (TBC)

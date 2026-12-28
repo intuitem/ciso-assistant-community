@@ -43,7 +43,10 @@ const act = async (
 			? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) }
 			: {})
 	});
-	if (!res.ok) return fail(res.status, { error: await res.text() });
+	if (!res.ok) {
+		const body = await res.json().catch(() => null);
+		return fail(res.status, { error: body?.error ?? body?.detail });
+	}
 	return res.status === 204 ? { deleted: true } : await res.json();
 };
 
