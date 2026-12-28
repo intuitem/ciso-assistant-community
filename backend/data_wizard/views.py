@@ -1678,6 +1678,11 @@ class AssetRecordConsumer(RecordConsumer[list]):
             "is_business_function": is_business_function,
         }
 
+        # Absent, blank or unreadable leaves the stored value alone on update.
+        for flag in ("is_internet_facing", "is_crown_jewel"):
+            if (value := _parse_bool_cell(record.get(flag))) is not None:
+                data[flag] = value
+
         raw_labels = (
             record.get("filtering_labels")
             or record.get("labels")

@@ -659,6 +659,7 @@
 						key="value"
 						labelKey="label"
 						field="risk_matrix_labels"
+						ariaLabel={m.settingsRiskMatrixLabels()}
 					/>
 				</div>
 				<div class="flex-1">

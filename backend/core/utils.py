@@ -1262,6 +1262,16 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
             return True
         visited = visited | {q_urn}
 
+    target_answer = answers_by_urn.get(dep_ref)
+    condition = depends_on.get("condition", "any")
+    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
+    unanswered = target_answer in (None, "") or (
+        isinstance(target_answer, list) and not target_answer
+    )
+    # Whether or not the target is itself shown: a question may depend on its own answer.
+    if condition in ("answered", "unanswered"):
+        return unanswered == (condition == "unanswered")
+
     # Check parent question visibility first (recursive chain)
     if questions_by_urn:
         parent_question = questions_by_urn.get(dep_ref)
@@ -1270,12 +1280,9 @@ def _is_question_visible(question, answers_by_urn, questions_by_urn=None, visite
         ):
             return False
 
-    target_answer = answers_by_urn.get(dep_ref)
-    # Use explicit None/empty-list check to avoid hiding on falsy values like 0 or False
-    if target_answer is None or (isinstance(target_answer, list) and not target_answer):
+    if unanswered:
         return False
 
-    condition = depends_on.get("condition", "any")
     dep_answers = depends_on.get("answers", [])
 
     if condition == "any":
@@ -1361,9 +1368,15 @@ def apply_answers_dict(owner_field, owner, questions_by_urn, answers_data, user=
                 if isinstance(answer_value, list)
                 else ([answer_value] if answer_value else [])
             )
+            if owner_field == "response":
+                owner.refresh_subject_from_answers()
             try:
                 answer.value = validate_ids(
-                    question, owner.folder, [str(i) for i in ids], user=user
+                    question,
+                    owner.folder,
+                    [str(i) for i in ids],
+                    user=user,
+                    subject=getattr(owner, "subject", None),
                 )
             except ReferenceError_ as e:
                 logger.warning("Rejected object reference answer", q_urn=q_urn, error=e)
