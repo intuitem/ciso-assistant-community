@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount, untrack } from 'svelte';
@@ -84,6 +85,7 @@
 	}
 </script>
 
+<LargeScreenHint />
 <div class="flex flex-col h-[calc(100vh-9rem)]">
 	<div class="flex flex-wrap items-center gap-3 mb-3 bg-surface-50-950 shadow-sm rounded-base p-3">
 		<h4 class="font-bold text-surface-800-200">

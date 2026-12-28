@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import type { PageData } from './$types';
 	import GraphExplorer from '#lib/components/DataViz/GraphExplorer.svelte';
 	import { goto } from '#lib/utils/breadcrumbs.js';
@@ -9,6 +10,7 @@
 	let { data }: Props = $props();
 </script>
 
+<LargeScreenHint />
 <div class="bg-surface-50-950 shadow-sm flex overflow-x-auto">
 	<div class="w-full h-screen">
 		<GraphExplorer

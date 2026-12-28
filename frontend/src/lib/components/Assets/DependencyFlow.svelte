@@ -1,6 +1,7 @@
 <script lang="ts">
 	import dagre from '@dagrejs/dagre';
 	import { m } from '#paraglide/messages.js';
+	import { isCompactViewport } from '#lib/utils/echartsTheme.js';
 	import { STATUS_CLASS, closure, type DependencyGraph } from './dependency-graph';
 
 	interface Props {
@@ -47,7 +48,9 @@
 	let view = $state([0, 0, 0, 0]);
 	$effect(() => {
 		const r = svg.getBoundingClientRect();
-		const k = Math.min(1.6, Math.max(layout.width / r.width, layout.height / r.height));
+		// Below md never shrink past 1:1 so node labels stay readable; the canvas pans by drag.
+		const maxK = isCompactViewport() ? 1 : 1.6;
+		const k = Math.min(maxK, Math.max(layout.width / r.width, layout.height / r.height));
 		const ys = graph.roots.filter((id) => layout.pos[id]).map((id) => layout.pos[id].y);
 		const rootY = ys.length
 			? (Math.min(...ys) + Math.max(...ys)) / 2 + H / 2
@@ -112,13 +115,14 @@
 <div class="relative h-full">
 	<svg
 		bind:this={svg}
-		class="w-full h-full cursor-grab select-none"
+		class="w-full h-full cursor-grab select-none compact:touch-none"
 		viewBox={view.join(' ')}
 		role="img"
 		aria-label={m.dependencyFlow()}
 		{onpointerdown}
 		{onpointermove}
 		onpointerup={() => (drag = null)}
+		onpointercancel={() => (drag = null)}
 	>
 		{#each links as l (l.source + l.target)}
 			{@const a = layout.pos[l.target]}

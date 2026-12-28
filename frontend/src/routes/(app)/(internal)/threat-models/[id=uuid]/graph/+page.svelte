@@ -16,12 +16,14 @@
 </script>
 
 <div class="flex flex-col h-[calc(100vh-4rem)]">
-	<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-surface-200-800">
+	<div
+		class="flex items-center justify-between gap-3 compact:flex-wrap px-4 py-3 border-b border-surface-200-800"
+	>
 		<div>
 			<h1 class="h4">{threatModel.name}</h1>
 			<p class="text-xs text-surface-600-400">{data.matrix.catalog.name}</p>
 		</div>
-		<div class="flex items-center gap-3">
+		<div class="flex items-center gap-3 compact:flex-wrap">
 			<ViewSwitch threatModelId={threatModel.id} active="graph" />
 			<a class="btn preset-tonal-surface text-sm" href="/threat-models/{threatModel.id}">
 				{m.details()}

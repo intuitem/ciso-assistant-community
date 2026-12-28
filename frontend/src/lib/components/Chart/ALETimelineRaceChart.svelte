@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { escapeHtml } from '#lib/utils/helpers.js';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 
 	interface TreatmentControl {
 		id: string;
@@ -197,14 +197,16 @@
 		const frame = timelineData[frameIndex];
 		const maxValue = Math.max(...frame.data.map((d: any) => d.value));
 
+		const compact = isCompactViewport();
+
 		const option = {
 			backgroundColor: 'transparent',
 			title: {
 				text: frame.dateDisplay,
 				left: 'center',
-				top: 20,
+				top: compact ? 10 : 20,
 				textStyle: {
-					fontSize: 18,
+					fontSize: compact ? 14 : 18,
 					fontWeight: 'bold'
 				}
 			},
@@ -223,18 +225,20 @@
 				}
 			},
 			grid: {
-				left: 60,
-				right: 60,
-				bottom: 80,
-				top: 80,
+				left: compact ? 8 : 60,
+				right: compact ? 56 : 60,
+				bottom: compact ? 40 : 80,
+				top: compact ? 50 : 80,
 				containLabel: true
 			},
 			xAxis: {
 				type: 'value',
 				max: maxValue * 1.1,
 				axisLabel: {
-					formatter: formatCurrency
+					formatter: formatCurrency,
+					...(compact ? { fontSize: 10, hideOverlap: true } : {})
 				},
+				...(compact ? { splitNumber: 2 } : {}),
 				splitLine: {
 					show: true,
 					lineStyle: {
@@ -247,7 +251,8 @@
 				type: 'category',
 				data: frame.data.map((d: any) => d.name),
 				axisLabel: {
-					interval: 0
+					interval: 0,
+					...(compact ? { width: 80, overflow: 'truncate', fontSize: 10 } : {})
 				},
 				inverse: true // Highest values at top
 			},
@@ -273,7 +278,7 @@
 							return formatCurrency(params.value);
 						},
 						color: '#374151',
-						fontSize: 12
+						fontSize: compact ? 10 : 12
 					},
 					animationDuration: animationSpeed * 0.8,
 					animationEasing: 'cubicOut'
@@ -362,7 +367,9 @@
 	<div class="bg-surface-50-950 rounded-lg shadow-sm overflow-hidden">
 		<!-- Header with title and controls -->
 		<div class="px-6 py-4 border-b border-surface-200-800">
-			<div class="flex items-center justify-between">
+			<div
+				class="flex items-center justify-between compact:flex-col compact:items-start compact:gap-3"
+			>
 				<h3 class="text-lg font-semibold text-surface-950-50">{title}</h3>
 
 				{#if timelineData.length > 0}
@@ -399,7 +406,7 @@
 								<i class="fa-solid fa-step-backward text-sm"></i>
 							</button>
 
-							<span class="text-sm text-surface-600-400 px-2">
+							<span class="text-sm text-surface-600-400 px-2 compact:whitespace-nowrap">
 								{currentFrameIndex + 1} / {timelineData.length}
 							</span>
 

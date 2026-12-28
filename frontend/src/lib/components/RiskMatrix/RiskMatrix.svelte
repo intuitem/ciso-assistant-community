@@ -94,7 +94,7 @@
 {#snippet xAxisHeadersSnippet()}
 	{#each xAxisHeaders as xHeader, j}
 		<div
-			class="flex flex-col items-center justify-center bg-surface-200-800 min-h-20 border-dotted border-black border-2 text-center p-1 {classesCellText(
+			class="flex flex-col items-center justify-center bg-surface-200-800 min-h-20 compact:min-h-14 compact:text-xs border-dotted border-black border-2 text-center p-1 {classesCellText(
 				xHeader.hexcolor
 			)}"
 			style={xHeader.hexcolor ? `background: ${xHeader.hexcolor}` : ''}
@@ -102,7 +102,12 @@
 		>
 			<Tooltip openDelay={0} closeDelay={100}>
 				<Tooltip.Trigger>
-					<span class="font-semibold p-1 break-all" data-testid="x-header-name">{xHeader.name}</span
+					<span
+						class="font-semibold p-1 break-all compact:p-0 compact:text-[10px] compact:[overflow-wrap:anywhere] compact:[word-break:normal] {xAxisHeaders.length >
+						3
+							? 'compact:max-sm:inline-block compact:max-sm:max-h-24 compact:max-sm:rotate-180 compact:max-sm:[writing-mode:vertical-rl] compact:max-sm:[text-orientation:sideways]'
+							: ''}"
+						data-testid="x-header-name">{xHeader.name}</span
 					>
 					{#if xHeader.description}
 						<i class="fa-solid fa-circle-info cursor-help *:pointer-events-none mt-1"></i>
@@ -141,7 +146,7 @@
 {:else}
 	<div class="flex flex-row items-center">
 		<div
-			class="flex font-semibold text-xl -rotate-90 whitespace-nowrap mx-auto"
+			class="flex font-semibold text-xl compact:text-sm -rotate-90 whitespace-nowrap mx-auto"
 			data-testid="y-label"
 		>
 			{yAxisLabel}
@@ -150,7 +155,7 @@
 		<div class="flex flex-col w-full">
 			{#if flipVertical}
 				<div
-					class="flex font-semibold text-xl items-center justify-center p-2 mt-1"
+					class="flex font-semibold text-xl compact:text-sm items-center justify-center p-2 mt-1"
 					data-testid="x-label-flipped"
 				>
 					{xAxisLabel}
@@ -168,7 +173,7 @@
 				{#each finalMatrix as row, i}
 					{@const yHeader = yAxisHeaders[finalMatrix.length - 1 - i]}
 					<div
-						class="flex flex-col items-center min-h-20 justify-center bg-surface-200-800 border-dotted border-black border-2 text-center p-1 {classesCellText(
+						class="flex flex-col items-center min-h-20 compact:min-h-14 compact:text-[10px] compact:max-w-[4.5rem] compact:[overflow-wrap:anywhere] compact:p-0.5 justify-center bg-surface-200-800 border-dotted border-black border-2 text-center p-1 {classesCellText(
 							yHeader.hexcolor
 						)}"
 						style={yHeader.hexcolor ? `background: ${yHeader.hexcolor}` : ''}
@@ -176,7 +181,9 @@
 					>
 						<Tooltip openDelay={0} closeDelay={100} positioning={{ placement: 'bottom-end' }}>
 							<Tooltip.Trigger>
-								<span class="font-semibold p-1" data-testid="y-header-name">{yHeader.name}</span>
+								<span class="font-semibold p-1 compact:p-0" data-testid="y-header-name"
+									>{yHeader.name}</span
+								>
 								{#if yHeader.description}
 									<i class="fa-solid fa-circle-info cursor-help *:pointer-events-none mt-1"></i>
 								{/if}
@@ -218,7 +225,7 @@
 			</div>
 			{#if !flipVertical}
 				<div
-					class="flex font-semibold text-xl items-center justify-center p-2 mt-1"
+					class="flex font-semibold text-xl compact:text-sm items-center justify-center p-2 mt-1"
 					data-testid="x-label"
 				>
 					{xAxisLabel}

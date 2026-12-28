@@ -9320,5 +9320,6 @@
 	"noProject": "No project given, so no journey starts",
 	"subjectNotCreated": "The application could not be created",
 	"moreFields": "More fields ({count})",
-	"fewerFields": "Fewer fields"
+	"fewerFields": "Fewer fields",
+	"bestViewedOnLargerScreen": "Best viewed on a larger screen"
 }

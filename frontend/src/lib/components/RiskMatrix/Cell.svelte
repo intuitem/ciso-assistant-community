@@ -74,7 +74,7 @@
 	</Popover>
 {:else}
 	<div
-		class="flex flex-wrap flex-col items-center justify-center h-full *:pointer-events-none whitespace-normal overflow-y-scroll hide-scrollbar {classesCellText(
+		class="flex flex-wrap flex-col items-center justify-center h-full *:pointer-events-none whitespace-normal compact:max-sm:text-[9px] compact:max-sm:leading-tight overflow-y-scroll hide-scrollbar {classesCellText(
 			cell.level.hexcolor
 		)}"
 		style="background-color: {cell.level.hexcolor};"

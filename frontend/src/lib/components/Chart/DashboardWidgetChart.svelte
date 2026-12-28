@@ -5,7 +5,7 @@
 	import { formatDate } from '#lib/utils/datetime.js';
 	import { getLocale } from '#paraglide/runtime.js';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { m } from '#paraglide/messages.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	import { resolveBreakdownColor } from '#lib/utils/constants.js';
@@ -363,6 +363,12 @@
 					}
 				: baseYAxis;
 
+		// On small screens there is no room past the end of the line: put the label above it.
+		const targetLabel = {
+			formatter: `${m.target()}: ${targetValue}`,
+			...(isCompactViewport() ? { position: 'insideEndTop' } : {})
+		};
+
 		// For breakdown metrics, render as a time series, pie or donut
 		if (isBreakdownMetric) {
 			const tsData = breakdownTimeSeriesData();
@@ -371,7 +377,8 @@
 			if (widget.chart_type === 'bar' || widget.chart_type === 'area') {
 				const isArea = widget.chart_type === 'area';
 				return {
-					grid: { ...baseGrid, right: 100 },
+					// On small screens the legend is a row under the chart, not a column next to it.
+					grid: isCompactViewport() ? { ...baseGrid, bottom: 90 } : { ...baseGrid, right: 100 },
 					tooltip: {
 						trigger: 'axis',
 						axisPointer: { type: isArea ? 'line' : 'shadow' },
@@ -414,7 +421,7 @@
 						{
 							type: 'pie',
 							radius: '70%',
-							center: ['40%', '50%'],
+							center: isCompactViewport() ? ['50%', '45%'] : ['40%', '50%'],
 							avoidLabelOverlap: true,
 							itemStyle: {
 								borderRadius: 4,
@@ -462,7 +469,7 @@
 						{
 							type: 'pie',
 							radius: ['40%', '70%'],
-							center: ['40%', '50%'],
+							center: isCompactViewport() ? ['50%', '45%'] : ['40%', '50%'],
 							avoidLabelOverlap: true,
 							itemStyle: {
 								borderRadius: 4,
@@ -510,7 +517,7 @@
 										markLine: {
 											data: [{ yAxis: targetValue, name: m.target() }],
 											lineStyle: { color: 'rgb(34, 197, 94)', type: 'dashed' },
-											label: { formatter: `${m.target()}: ${targetValue}` }
+											label: targetLabel
 										}
 									}
 								: {})
@@ -545,7 +552,7 @@
 										markLine: {
 											data: [{ yAxis: targetValue, name: m.target() }],
 											lineStyle: { color: 'rgb(34, 197, 94)', type: 'dashed' },
-											label: { formatter: `${m.target()}: ${targetValue}` }
+											label: targetLabel
 										}
 									}
 								: {})
@@ -586,7 +593,7 @@
 										markLine: {
 											data: [{ yAxis: targetValue, name: m.target() }],
 											lineStyle: { color: 'rgb(34, 197, 94)', type: 'dashed' },
-											label: { formatter: `${m.target()}: ${targetValue}` }
+											label: targetLabel
 										}
 									}
 								: {})

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import AssetClassNode, { type ClassNode } from '#lib/components/AssetTree/AssetClassNode.svelte';
 	import UnclassifiedAssets from '#lib/components/AssetTree/UnclassifiedAssets.svelte';
 	import Anchor from '#lib/components/Anchor/Anchor.svelte';
@@ -19,6 +20,7 @@
 	const totalCount = $derived(data.classTree?.total_count ?? 0);
 </script>
 
+<LargeScreenHint />
 <div class="flex flex-col space-y-4">
 	<div class="flex items-center justify-between">
 		<div class="flex items-center gap-3">

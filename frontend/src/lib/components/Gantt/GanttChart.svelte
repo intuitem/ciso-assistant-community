@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { m } from '#paraglide/messages.js';
 	import { getLocale } from '#paraglide/runtime.js';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 	import { formatDate as formatDatePref, getDateFormatPreference } from '#lib/utils/datetime.js';
 
 	export interface GanttItem {
@@ -33,7 +34,7 @@
 	const ROW_HEIGHT = 32;
 	const ROW_GAP = 4;
 	const HEADER_HEIGHT = 50;
-	const LABEL_WIDTH = 280;
+	const LABEL_WIDTH = $derived($isBelowMd ? 120 : 280);
 	const MILESTONE_RADIUS = 7;
 	const BAR_HEIGHT = 20;
 	const MIN_BAR_WIDTH = 6;

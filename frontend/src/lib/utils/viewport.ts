@@ -14,6 +14,8 @@ const matches = (query: string) =>
 // In rem, like the breakpoints of Tailwind: with a larger font size in the browser, code and
 // style sheet switch at the same width.
 
+export const BELOW_MD = 'screen and (width < 48rem)';
+
 /** Below the Tailwind `md` breakpoint (768px): the sidebar is a drawer over the page and the
  *  content uses its compact layout. */
-export const isBelowMd = matches('screen and (width < 48rem)');
+export const isBelowMd = matches(BELOW_MD);

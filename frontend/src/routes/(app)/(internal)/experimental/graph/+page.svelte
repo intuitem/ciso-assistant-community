@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import { VisSingleContainer, VisGraph } from '@unovis/svelte';
 	import { GraphLayoutType, GraphNodeShape, Graph } from '@unovis/ts';
 	import type { PageData } from './$types';
@@ -71,6 +72,7 @@
 	};
 </script>
 
+<LargeScreenHint />
 <div class="bg-surface-50-950 p-4 h-full w-full">
 	<VisSingleContainer data={gdata} height={containerHeight}>
 		<VisGraph

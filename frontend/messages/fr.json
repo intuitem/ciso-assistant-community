@@ -9338,5 +9338,6 @@
 	"noProject": "Aucun projet indiqué : aucun parcours ne démarre",
 	"subjectNotCreated": "L'application n'a pas pu être créée",
 	"moreFields": "Plus de champs ({count})",
-	"fewerFields": "Moins de champs"
+	"fewerFields": "Moins de champs",
+	"bestViewedOnLargerScreen": "Affichage optimal sur un écran plus grand"
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { defaults, superForm } from 'sveltekit-superforms';
@@ -382,6 +383,7 @@
 	}
 </script>
 
+<LargeScreenHint />
 {#snippet statBlock(title: string, s: Stats | null, coverage?: number, value?: number | null)}
 	{@const v = value === undefined ? val(s) : value}
 	<div class="space-y-1">

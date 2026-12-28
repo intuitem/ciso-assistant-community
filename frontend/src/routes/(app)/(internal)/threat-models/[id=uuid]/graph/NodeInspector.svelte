@@ -15,7 +15,9 @@
 	const isOperator = $derived(data.kind === 'operator');
 </script>
 
-<aside class="w-80 shrink-0 overflow-y-auto border-l border-surface-200-800 bg-surface-50-950 p-3">
+<aside
+	class="w-80 shrink-0 compact:w-full compact:border-l-0 compact:border-t overflow-y-auto border-l border-surface-200-800 bg-surface-50-950 p-3"
+>
 	{#if !node}
 		<p class="text-xs text-surface-500 italic">{m.threatModelSelectNodeHint()}</p>
 	{:else}

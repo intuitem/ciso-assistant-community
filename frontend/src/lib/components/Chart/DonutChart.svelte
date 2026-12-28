@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { isCompactViewport, mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
 	import { safeTranslate } from '#lib/utils/i18n.js';
 	interface Props {
 		name: string;
@@ -99,7 +99,10 @@
 								name: s_label,
 								type: 'pie',
 								radius: showPercentage ? ['30%', '55%'] : ['40%', '70%'],
-								center: showLegend ? ['50%', '45%'] : ['50%', '50%'],
+								// On small screens a label at the top would lie on the title
+								center: showLegend
+									? ['50%', showPercentage && isCompactViewport() ? '52%' : '45%']
+									: ['50%', '50%'],
 								avoidLabelOverlap: true,
 								itemStyle: {
 									borderRadius: 10,

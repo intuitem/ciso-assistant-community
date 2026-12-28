@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LargeScreenHint from '#lib/components/LargeScreenHint/LargeScreenHint.svelte';
 	import type { PageData } from './$types';
 	import GraphExplorer from '#lib/components/DataViz/GraphExplorer.svelte';
 	import { m } from '#paraglide/messages.js';
@@ -11,6 +12,7 @@
 	let { data }: Props = $props();
 </script>
 
+<LargeScreenHint />
 <div class="bg-surface-50-950 shadow-sm flex flex-col overflow-x-auto">
 	<div class="flex justify-end items-center p-2 border-b border-surface-200-800">
 		{#if data.hideDomains}

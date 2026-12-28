@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { mountThemeAwareChart, isDarkTheme } from '#lib/utils/echartsTheme.js';
+	import { mountThemeAwareChart, isDarkTheme, isCompactViewport } from '#lib/utils/echartsTheme.js';
 	interface Props {
 		classesContainer?: string;
 		name?: string;
@@ -21,29 +21,8 @@
 			const el = document.getElementById(chart_id);
 			if (!el) return;
 
-			// Gauge data + colors are theme-independent, so build them once.
-			const gaugeData = [];
 			const progressEntries = Object.entries(metrics.progress);
 			const entryCount = progressEntries.length;
-			const spacingFactor = 60 / entryCount; // Adjust spacing based on number of metrics
-
-			progressEntries.forEach(([key, value], index) => {
-				const centerPosition = -30 + index * spacingFactor;
-				const titlePosition = centerPosition - 10;
-
-				gaugeData.push({
-					value: value,
-					name: safeTranslate(key),
-					title: {
-						offsetCenter: ['0%', `${titlePosition}%`]
-					},
-					detail: {
-						valueAnimation: true,
-						offsetCenter: ['0%', `${centerPosition}%`]
-					}
-				});
-			});
-
 			const baseColors = ['#B075CC', '#91CC75', '#75BDCC', '#CC7575', '#CCBB75', '#75CC91'];
 			const colors = baseColors.slice(0, entryCount);
 
@@ -51,6 +30,27 @@
 			// the theme instead of freezing the dark border into a light export.
 			dispose = mountThemeAwareChart(echarts, el, () => {
 				const isDark = isDarkTheme();
+				// Spacing depends on the viewport, so build the gauge data on every rebuild.
+				const gaugeData = [];
+				const compact = isCompactViewport();
+				const spacingFactor = (compact ? 72 : 60) / entryCount; // Adjust spacing based on number of metrics
+
+				progressEntries.forEach(([key, value], index) => {
+					const centerPosition = (compact ? -36 : -30) + index * spacingFactor;
+					const titlePosition = centerPosition - (compact ? 12 : 10);
+
+					gaugeData.push({
+						value: value,
+						name: safeTranslate(key),
+						title: {
+							offsetCenter: ['0%', `${titlePosition}%`]
+						},
+						detail: {
+							valueAnimation: true,
+							offsetCenter: ['0%', `${centerPosition}%`]
+						}
+					});
+				});
 				return {
 					color: colors,
 					series: [
@@ -78,7 +78,7 @@
 							},
 							axisLine: {
 								lineStyle: {
-									width: 66
+									width: compact ? 48 : 66
 								}
 							},
 							splitLine: {
@@ -91,14 +91,16 @@
 								show: false
 							},
 							data: gaugeData,
+							...(compact ? { title: { fontSize: 12 } } : {}),
 							detail: {
 								width: 40,
 								height: 14,
-								fontSize: 14,
+								fontSize: compact ? 12 : 14,
 								color: 'inherit',
 								borderColor: 'inherit',
 								borderRadius: 20,
 								borderWidth: 1,
+								...(compact ? { padding: [1, 10] } : {}),
 								formatter: '{value}%'
 							}
 						}
@@ -114,4 +116,8 @@
 	});
 </script>
 
-<div id={chart_id} class={classesContainer} style="width: 400px; height: 400px;"></div>
+<div
+	id={chart_id}
+	class="{classesContainer} compact:max-w-full"
+	style="width: 400px; height: 400px;"
+></div>

@@ -2,7 +2,7 @@
 	import { escapeHtml } from '#lib/utils/helpers.js';
 	import { onMount } from 'svelte';
 
-	import { mountThemeAwareChart } from '#lib/utils/echartsTheme.js';
+	import { mountThemeAwareChart, isCompactViewport } from '#lib/utils/echartsTheme.js';
 
 	interface treeType {
 		name: string;
@@ -52,6 +52,7 @@
 				echarts,
 				el,
 				() => {
+					const compact = isCompactViewport();
 					// Count visible nodes at depth 2 to determine tree size category
 					const visibleAtDepth2 = countVisibleNodes(tree as treeType, 2);
 					const isLarge = visibleAtDepth2 > 200;
@@ -89,9 +90,9 @@
 								data: [tree],
 								// Tight margins following ECharts official examples
 								top: '1%',
-								left: '7%',
+								left: compact ? '15%' : '7%',
 								bottom: '1%',
-								right: '20%',
+								right: compact ? '35%' : '20%',
 								symbolSize: 7,
 								symbol: 'roundRect',
 								// Prevents node overlap when zooming (works on tree despite only being
@@ -101,10 +102,10 @@
 									position: 'left',
 									verticalAlign: 'middle',
 									align: 'right',
-									fontSize: isLarge ? 12 : 14,
+									fontSize: compact ? 11 : isLarge ? 12 : 14,
 									overflow: 'truncate',
 									ellipsis: '...',
-									width: 160
+									width: compact ? 88 : 160
 								},
 								leaves: {
 									label: {
