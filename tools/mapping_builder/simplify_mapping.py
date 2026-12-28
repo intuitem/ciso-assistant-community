@@ -34,8 +34,8 @@ def simplify_mapping(
     """
     print(f"Reading mapping from: {input_path}")
 
-    # Read CSV
-    df = pd.read_csv(input_path)
+    # Read CSV. Requirement IDs are text: left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_path, dtype={"source_ref_id": str, "target_ref_id": str})
 
     print(f"Total mappings: {len(df)}")
 
