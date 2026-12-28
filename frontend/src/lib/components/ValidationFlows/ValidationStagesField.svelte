@@ -75,6 +75,8 @@
 	});
 
 	const hasErrors = $derived(Boolean($errors.stages));
+	// The server's reason; a problem inside a stage only says where it is.
+	const stageError = $derived(($errors.stages as { _errors?: string[] })?._errors?.[0]);
 </script>
 
 <div class="space-y-3" data-testid="validation-stages">
@@ -119,7 +121,7 @@
 		</div>
 	{/each}
 	{#if hasErrors}
-		<p class="text-error-500 text-xs font-medium">{m.validationStageRequired()}</p>
+		<p class="text-error-500 text-xs font-medium">{stageError ?? m.validationStageRequired()}</p>
 	{/if}
 	{#if withoutAccess.length}
 		<p class="text-sm text-warning-800-200" role="status">
