@@ -38,10 +38,6 @@ test.describe('drawer', () => {
 	});
 
 	test('the menu button tells whether the drawer is open', async ({ page }) => {
-		test.skip(
-			!!process.env.MOBILE_ENTERPRISE,
-			'the Enterprise header has a menu button of its own'
-		);
 		await open(page);
 		const hamburger = page.locator('#sidebar-menu-btn');
 		await expect(hamburger).toHaveAttribute('aria-expanded', 'false');

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import SideBarFooter from './SideBarFooter.svelte';
 	import SideBarHeader from './SideBarHeader.svelte';
@@ -358,6 +358,11 @@
 	afterNavigate(({ type }) => {
 		closeDrawer(type !== 'enter');
 		entered = true;
+	});
+
+	// Before the effect below: a window that becomes narrow must not open the drawer over the page
+	$effect(() => {
+		if ($isBelowMd) untrack(() => closeDrawer(entered));
 	});
 
 	// While the mobile drawer is open, the header and the page behind it are inert and do not scroll,

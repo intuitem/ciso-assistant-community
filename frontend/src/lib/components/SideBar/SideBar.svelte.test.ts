@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
 	afterNavigate: undefined as undefined | ((navigation: { type: string }) => void),
-	small: true
+	small: true,
+	resize: (_small: boolean) => {}
 }));
 
 vi.mock('$app/navigation', () => ({
@@ -26,7 +27,12 @@ vi.mock('#lib/utils/stores.js', async () => {
 });
 vi.mock('#lib/utils/viewport.js', async () => {
 	const { readable } = await import('svelte/store');
-	return { isBelowMd: readable(false, (set) => set(mocks.small)) };
+	return {
+		isBelowMd: readable(false, (set) => {
+			mocks.resize = set;
+			set(mocks.small);
+		})
+	};
 });
 vi.mock('#paraglide/messages.js', () => ({
 	m: new Proxy({}, { get: (_, key) => () => String(key) })
@@ -87,6 +93,18 @@ describe('SideBar', () => {
 		expect(main.inert).toBe(false);
 		expect(document.body.style.overflow).toBe('');
 		expect(document.activeElement).toBe(menuButton);
+	});
+
+	it('closes instead of taking over the page when the window becomes narrow', async () => {
+		const { main, aside } = await openSideBar({ small: false });
+		const input = main.appendChild(document.createElement('input'));
+		input.focus();
+		mocks.resize(true);
+		await tick();
+		await tick();
+		expect(aside.inert).toBe(true);
+		expect(main.inert).toBeFalsy();
+		expect(document.activeElement).toBe(input);
 	});
 
 	it('leaves page and focus alone in a wide window', async () => {

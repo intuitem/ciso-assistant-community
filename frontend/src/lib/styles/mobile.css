@@ -36,7 +36,7 @@
 
 	/* Footers (preset + custom modals): full-width, stacked buttons. */
 	.modal-backdrop .modal-footer {
-		flex-direction: column-reverse;
+		flex-direction: column;
 		align-items: stretch;
 		gap: 0.5rem;
 	}
