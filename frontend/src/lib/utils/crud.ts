@@ -1346,6 +1346,9 @@ export const URL_MODEL_MAP: ModelMap = {
 
 		verboseName: 'User group',
 		verboseNamePlural: 'User groups',
+		flaggedFields: {
+			idp_group_count: ['idp_groups', 'jit_provisioning']
+		},
 		foreignKeyFields: [
 			{ field: 'folder', urlModel: 'folders', urlParams: 'content_type=DO&content_type=GL' }
 		],

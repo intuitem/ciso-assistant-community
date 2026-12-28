@@ -306,6 +306,7 @@ from global_settings.utils import (
     ff_is_enabled,
     general_setting_is_enabled,
     get_user_hideable_feature_flags,
+    idp_group_role_inheritance_enabled,
 )
 
 from core import commitment
@@ -2099,11 +2100,23 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         preview reports them as deleted instead of "kept, loses a link"."""
         return []
 
+    def cascade_blockers(self, instance):
+        """Objects that forbid deleting `instance` although no PROTECT reference
+        says so. Listed here rather than in a perform_destroy override so the
+        cascade_info preview shows them as blocking and the delete is refused
+        for the same ones, as for a PROTECT reference."""
+        return []
+
     def perform_destroy(self, instance):
         # resolve for "destroy" explicitly so batch_action can call this too
         serializer_class = self.get_serializer_class(action="destroy")
         serializer = serializer_class(instance, context=self.get_serializer_context())
         with transaction.atomic():
+            if blockers := self.cascade_blockers(instance):
+                raise ProtectedError(
+                    f"Cannot delete '{instance}': other objects depend on it.",
+                    set(blockers),
+                )
             for queryset in self.cascade_preclear(instance):
                 queryset.delete()
             serializer.delete(instance)
@@ -2573,6 +2586,12 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
         affected_bucket = {"by_model": {}, "_seen": set()}
         blocked_bucket = {"by_model": {}, "_seen": set()}
 
+        def add_affected(obj):
+            # What outlives the delete is named only to who may read it, even
+            # when a whole domain goes.
+            if viewable.allows(obj):
+                add_grouped(affected_bucket, obj)
+
         # Cleared before the cascade (see cascade_preclear), so gone by the
         # time the PROTECT would be evaluated.
         precleared_index = set()
@@ -2584,11 +2603,29 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     precleared_index.add((model.__name__, str(getattr(o, "pk", ""))))
 
         # 0) PROTECT/RESTRICT references: NestedObjects.collect() swallows the
-        # ProtectedError and parks the blockers here.
-        for obj in getattr(collector, "protected", ()):
-            if is_hidden_model(type(obj)) or not is_visible(obj):
+        # ProtectedError and parks the blockers here. The view set's own
+        # blockers refuse the delete the same way.
+        # A blocker the caller may not see is not named, but still counted:
+        # the delete would be refused all the same.
+        hidden_blockers = 0
+        seen_blockers = set()
+        for obj in [
+            *getattr(collector, "protected", ()),
+            *self.cascade_blockers(instance),
+        ]:
+            key = (type(obj).__name__, str(getattr(obj, "pk", "")))
+            # Once each: an object can block through both.
+            if key in precleared_index or key in seen_blockers:
                 continue
-            if (type(obj).__name__, str(getattr(obj, "pk", ""))) in precleared_index:
+            seen_blockers.add(key)
+            # A blocker outlives the delete, so even for a domain the caller
+            # must be allowed to read it.
+            if (
+                is_hidden_model(type(obj))
+                or not is_visible(obj)
+                or not viewable.allows(obj)
+            ):
+                hidden_blockers += 1
                 continue
             add_grouped(blocked_bucket, obj)
 
@@ -2637,7 +2674,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     if (key, pk) in deleted_index:
                         add_grouped(deleted_bucket, ep)
                     else:
-                        add_grouped(affected_bucket, ep)
+                        add_affected(ep)
 
         # 2b) Incoming updates (SET_NULL/DEFAULT) from Django's plan
         updates = getattr(collector, "field_updates", {})
@@ -2662,7 +2699,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
                             # If you want only SET_NULL cases: if value is None: ...
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             # Shape B: model -> [(field, value, objs) ...]
             elif isinstance(ops, (list, tuple)) and ops and isinstance(ops[0], tuple):
                 for item in ops:
@@ -2677,7 +2714,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         model = field.model
                         pair = (model.__name__, str(getattr(o, "pk", "")) or "")
                         if pair not in deleted_index:
-                            add_grouped(affected_bucket, o)
+                            add_affected(o)
             else:
                 # Unknown shape; ignore safely
                 pass
@@ -2697,7 +2734,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                     key = rel_obj.__class__.__name__
                     pk = str(getattr(rel_obj, "pk", "")) or ""
                     if (key, pk) not in deleted_index:
-                        add_grouped(affected_bucket, rel_obj)
+                        add_affected(rel_obj)
 
             # Local M2M targets: will remain; join rows are removed.
             elif isinstance(f, ManyToManyField):
@@ -2707,7 +2744,7 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                         key = rel_obj.__class__.__name__
                         pk = str(getattr(rel_obj, "pk", "")) or ""
                         if (key, pk) not in deleted_index:
-                            add_grouped(affected_bucket, rel_obj)
+                            add_affected(rel_obj)
                 except Exception:
                     pass
 
@@ -2743,7 +2780,8 @@ class BaseModelViewSet(SparseFieldsMixin, AutocompleteMixin, viewsets.ModelViewS
                 "level": "info",
             },
             "blocked": {
-                "count": blocked_count,
+                "count": blocked_count + hidden_blockers,
+                "hidden_count": hidden_blockers,
                 "grouped_objects": blocked_groups,
                 "related_objects": flatten(blocked_groups),
                 "message": "Deletion is blocked while these objects still reference this one.",
@@ -10363,6 +10401,16 @@ class UserViewSet(BaseModelViewSet):
             | Q(folder_id__in=full_user_view_folder_ids(self.request))
         )
 
+    @classmethod
+    def listed_for(cls, request) -> models.QuerySet:
+        """The users this endpoint lists for the request, as a bare queryset: what
+        a count of users shown elsewhere must be limited to, so that it never
+        tells more than the list does."""
+        view = cls()
+        view.request = request
+        view.action = "autocomplete"
+        return view.get_queryset()
+
     def get_queryset(self):
         # Use base IAM filtering
         # but ensure current user is always included
@@ -10638,6 +10686,11 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
         path = tuple(f.name.casefold() for f in obj.get_folder_full_path())
         return path + (str(obj).casefold(),)
 
+    def domain_sort_key(self, obj):
+        """By the domain's name as the list shows it, then by group name. Not by
+        its path: a column sorts on what it displays."""
+        return (str(obj.folder).casefold(), str(obj).casefold(), str(obj.pk))
+
     def filter_queryset(self, request, queryset, view):
         # autocomplete serves the same rows to lazy pickers and must get the
         # same in-memory search and stable ordering as list.
@@ -10654,11 +10707,21 @@ class UserGroupFilter(TranslatedNameOrderingFilter):
 
         # In-memory ordering
         ordering = self._requested_ordering(request, queryset, view)
-        if (
-            len(ordering) == 1
-            and ordering[0].lstrip("-") == self.translated_ordering_field
-        ):
-            desc = ordering[0].startswith("-")
+        field = ordering[0].lstrip("-") if len(ordering) == 1 else None
+        desc = field is not None and ordering[0].startswith("-")
+        if field == "folder__name":
+            # The Domain column: `folder` as SmartOrderingFilter resolves it.
+            data.sort(key=self.domain_sort_key, reverse=desc)
+        elif field in ("user_count", "team_count", "idp_group_count"):
+            # A count the requester is not given sorts as zero.
+            data.sort(
+                key=lambda obj: (
+                    getattr(obj, field, None) or 0,
+                    self._stable_sort_key(obj),
+                ),
+                reverse=desc,
+            )
+        elif field == self.translated_ordering_field:
             data.sort(key=self._stable_sort_key, reverse=desc)
         else:
             # Default: sort by translated name (naturally groups by folder)
@@ -10673,7 +10736,7 @@ class UserGroupViewSet(BaseModelViewSet):
     """
 
     model = UserGroup
-    ordering_fields = ["name"]
+    ordering_fields = ["name", "folder", "user_count", "team_count", "idp_group_count"]
     filterset_fields = ["folder"]
     filter_backends = [
         DjangoFilterBackend,
@@ -10698,7 +10761,45 @@ class UserGroupViewSet(BaseModelViewSet):
         # request. Other actions read the path of one group at most.
         if self.action in ("list", "autocomplete"):
             queryset = queryset.prefetch_related("folder__ancestors")
+        if self.action in ("list", "retrieve"):
+            queryset = queryset.annotate(**self._member_counts())
         return queryset
+
+    def _member_counts(self) -> dict:
+        """How many users, teams and IdP groups a group has, among those the
+        requester may see: what its Users and Teams tabs and the IdP groups
+        screen list. One subquery each: joined together, the three relations
+        would multiply each other's rows. IdP groups are left out for a requester
+        who may view none, and while the feature is off, so that the answer is
+        "unknown" and not zero."""
+        user = self.request.user
+
+        def count(related_model, member, visible):
+            rows = related_model.user_groups.through.objects.filter(
+                usergroup_id=OuterRef("pk"), **{f"{member}_id__in": visible}
+            )
+            per_group = rows.order_by().values("usergroup_id")
+            return Coalesce(Subquery(per_group.annotate(n=Count("pk")).values("n")), 0)
+
+        counts = {
+            "user_count": count(
+                User, "user", UserViewSet.listed_for(self.request).values("pk")
+            ),
+            "team_count": count(
+                Team, "team", RoleAssignment.get_viewable_object_ids(user, Team)
+            ),
+        }
+        # As the IdP groups screen: only while the feature is on.
+        if (
+            idp_group_role_inheritance_enabled()
+            and RoleAssignment.has_permission_anywhere(user, "view_idpgroup")
+        ):
+            counts["idp_group_count"] = count(
+                IdPGroup,
+                "idpgroup",
+                RoleAssignment.get_viewable_object_ids(user, IdPGroup),
+            )
+        return counts
 
     # Deletion of built-in groups is blocked generically by the permission layer.
 
@@ -10949,7 +11050,6 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
     model = Folder
     filterset_class = FolderFilter
     search_fields = ["name", "ref_id"]
-
     # Columns mirror the domains import template, so an export can be re-imported.
     export_config = {
         "fields": {
@@ -11184,6 +11284,94 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         folder = serializer.save()
         Folder.create_default_ug_and_ra(folder)
 
+    def _iam_group_cleanup_domains(self, user) -> models.QuerySet:
+        """The domains whose IAM groups `user` may clean. Changing the domain is
+        required as well as deleting its groups: the cleanup switches its
+        `create_iam_groups` flag off."""
+        return Folder.objects.filter(
+            content_type=Folder.ContentType.DOMAIN,
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("change", Folder)),
+        ).filter(
+            id__in=RoleAssignment.get_allowed_folder_ids(user, ("delete", UserGroup))
+        )
+
+    @action(detail=False, methods=["get", "post"], url_path="clean-unused-iam-groups")
+    def clean_unused_iam_groups(self, request):
+        """Remove the IAM groups of the domains where none of them is in use,
+        among the domains the caller manages, and switch `create_iam_groups` off
+        there. A domain's groups go together or not at all: one of them in use
+        (see `UserGroup.uses`) keeps them all.
+
+        GET returns what a POST would do, POST does it. Both answer `groups`,
+        the number of groups removed, and `domains`, the domains that lose
+        theirs: `id`, `str`, `path` and `groups`, by path. A POST may carry
+        `folders`, the ids of the domains to clean among those: the others are
+        left as they are. 403 when the caller manages no domain.
+        """
+        managed = self._iam_group_cleanup_domains(request.user)
+        if not managed.exists():
+            raise PermissionDenied()
+
+        # Only a POST removes anything: a HEAD is routed here as a GET.
+        if request.method != "POST":
+            removed = Counter(
+                Folder.cleanable_iam_groups(managed).values_list("folder_id", flat=True)
+            )
+        else:
+            selected = request.data.get("folders")
+            if selected is not None:
+                try:
+                    selected = {UUID(str(folder_id)) for folder_id in selected}
+                except TypeError, ValueError:
+                    return Response(
+                        {"folders": "invalidParameters"},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            with transaction.atomic():
+                # The tree first, as a domain deletion takes it: one order
+                # rules out a deadlock.
+                Folder._lock_folder_tree()
+                if selected is None:
+                    removed = Counter(Folder.clean_unused_iam_groups(managed))
+                else:
+                    # In batches: a selection can hold more ids than a query
+                    # takes as parameters.
+                    removed = Counter()
+                    chosen = sorted(selected)
+                    for start in range(0, len(chosen), 500):
+                        removed.update(
+                            Folder.clean_unused_iam_groups(
+                                managed.filter(pk__in=chosen[start : start + 500])
+                            )
+                        )
+
+        # Matched here and not in a query: on a large instance the ids are more
+        # than a query takes as parameters.
+        domains = sorted(
+            (
+                {
+                    "id": str(folder.id),
+                    "str": str(folder),
+                    "path": [
+                        ancestor.name for ancestor in folder.get_folder_full_path()
+                    ],
+                    "groups": removed[folder.id],
+                }
+                for folder in managed.prefetch_related("ancestors")
+                if folder.id in removed
+            ),
+            key=lambda domain: [name.casefold() for name in domain["path"]],
+        )
+        groups = sum(removed.values())
+        if request.method == "POST":
+            logger.info(
+                "unused IAM groups cleaned",
+                groups=groups,
+                domains=[domain["id"] for domain in domains],
+                actor=request.user,
+            )
+        return Response({"groups": groups, "domains": domains})
+
     @action(detail=False, methods=["post"])
     def reorganize(self, request):
         """Apply a set of folder moves and deletions as one transaction.
@@ -11354,6 +11542,34 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
             )
         ]
 
+    def cascade_blockers(self, instance):
+        """What outlives the folder while configured with a group that goes
+        with it: a portal or a quick form whose audience names the group (without
+        it, it could be open to everyone), the SSO settings that list it as a
+        default group (a first sign-in would fail on it)."""
+        deleted_folders = set(
+            instance.get_sub_folders(include_self=True).values_list("pk", flat=True)
+        )
+        return [
+            kept
+            for kept in UserGroup.configured_with(
+                UserGroup.objects.filter(folder__in=deleted_folders)
+            )
+            if getattr(Folder.get_folder(kept), "pk", None) not in deleted_folders
+        ]
+
+    def perform_destroy(self, instance):
+        # The tree, then the groups that go with the folder, held until the
+        # commit and taken before cascade_blockers tests them.
+        with transaction.atomic():
+            Folder._lock_folder_tree()
+            UserGroup.lock_before_removal(
+                UserGroup.objects.filter(
+                    folder__in=instance.get_sub_folders(include_self=True)
+                )
+            )
+            super().perform_destroy(instance)
+
     @staticmethod
     def _folder_emptiness_blocker(folder, content_models) -> "str | None":
         """Why this folder may not be deleted, or None."""
@@ -11362,14 +11578,14 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
         for model in content_models:
             if model.objects.filter(folder=folder).exists():
                 return "notEmpty"
-        # The auto-provisioned groups go with the folder, and with them the access of
-        # whoever is in them.
-        if (
-            UserGroup.objects.filter(folder=folder)
-            .filter(Q(user__isnull=False) | Q(idp_groups__isnull=False))
-            .exists()
-        ):
-            return "hasMembers"
+        # Its groups go with the folder. People in them are no reason to keep it,
+        # but a group something is configured with is: left without its audience
+        # group, a portal or a quick form would be open to everyone, and a first
+        # SSO sign-in fails on a default group that is gone.
+        if UserGroup.objects.filter(
+            UserGroup.uses(beyond_members=True), folder=folder
+        ).exists():
+            return "groupRestrictsAccess"
         return None
 
     def _authorize_reorganisation(self, planned, planned_deletes):
@@ -11479,7 +11695,12 @@ class FolderViewSet(ExportMixin, BaseModelViewSet):
                 serializer.save()
 
             # Last, so a folder emptied by the moves above qualifies. The model scan
-            # is resolved once for the whole batch, not per folder.
+            # is resolved once for the whole batch, not per folder. The groups that
+            # go with the folders are locked before they are tested.
+            if planned_deletes:
+                UserGroup.lock_before_removal(
+                    UserGroup.objects.filter(folder__in=planned_deletes)
+                )
             blocked = []
             content_models = self._folder_content_models() if planned_deletes else []
             for folder in planned_deletes:
