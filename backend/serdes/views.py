@@ -1,6 +1,7 @@
 import gzip
 import io
 import json
+import os
 import struct
 import sys
 from datetime import datetime
@@ -50,6 +51,43 @@ def _reload_current_backup(current_backup: str) -> None:
             "knox.authtoken",
         ],
     )
+
+
+def relink_restored_attachments() -> int:
+    """Point restored revisions at the files that are on disk.
+
+    A database dump records each attachment path as the source host had it. An
+    instance that already holds the attachment tree from a restore-full keeps the
+    files under `evidence-revisions/<evidence>/v<version>/<name>`, so every row
+    loaded from such a dump points at a path that does not exist here and every
+    file looks missing even though it is on disk. Relink those rows to the file
+    that matches their evidence, version and filename.
+    """
+    relinked = 0
+    still_missing = 0
+    rows = (
+        EvidenceRevision.objects.exclude(attachment="")
+        .values_list("id", "evidence_id", "version", "attachment")
+        .iterator()
+    )
+    for revision_id, evidence_id, version, name in rows:
+        if default_storage.exists(name):
+            continue
+        candidate = (
+            f"evidence-revisions/{evidence_id}/v{version}/{os.path.basename(name)}"
+        )
+        if not default_storage.exists(candidate):
+            still_missing += 1
+            continue
+        EvidenceRevision.objects.filter(id=revision_id).update(attachment=candidate)
+        relinked += 1
+    if relinked or still_missing:
+        logger.info(
+            "Restored evidence attachments relinked",
+            relinked=relinked,
+            still_missing=still_missing,
+        )
+    return relinked
 
 
 class ExportBackupView(APIView):
@@ -215,7 +253,10 @@ class LoadBackupView(APIView):
                 )
             return Response({"error": error}, status=error_status)
 
-        return Response({}, status=status.HTTP_200_OK)
+        return Response(
+            {"attachments_relinked": relink_restored_attachments()},
+            status=status.HTTP_200_OK,
+        )
 
     def post(self, request, *args, **kwargs):
         if not request.user.has_backup_permission:
