@@ -32,6 +32,10 @@ The publish dialog lists every permission the workflow's steps require and wheth
 
 Which permission each step needs is listed in the [action reference](actions.md).
 
+### After an approval
+
+An approver of a [Request approval](actions.md#request-approval) step needs access to the objects to approve, not the right to edit them. The changes that follow are made with the run identity and limited by its rights: an approval never adds any. Anyone who can approve can therefore let through a change they could not make themselves, so choose approvers as you would for any sign-off.
+
 ## What a run can reach
 
 A workflow lives in a domain (folder). Its runs are confined to that domain's subtree:

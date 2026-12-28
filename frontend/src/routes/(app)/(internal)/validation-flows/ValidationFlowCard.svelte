@@ -9,6 +9,7 @@
 	import {
 		VALIDATION_ACTION_CLASSES,
 		VALIDATION_ACTION_ICONS,
+		activeStageId,
 		validationActionLabels,
 		validationFlowActions,
 		validationFlowErrorMessage,
@@ -37,7 +38,11 @@
 	const counterpart = $derived(
 		String(flow.requester?.id) === String(userId) ? 'approver' : 'requester'
 	);
-	const person = $derived(flow[counterpart]);
+	const person = $derived(
+		counterpart === 'approver'
+			? flow.current_approvers?.join(', ') || '--'
+			: personName(flow.requester)
+	);
 	const isOverdue = $derived(
 		Boolean(flow.validation_deadline) &&
 			['submitted', 'change_requested'].includes(flow.status) &&
@@ -48,10 +53,12 @@
 	function personName(user: any): string {
 		if (!user) return '--';
 		const name = [user.first_name, user.last_name].filter(Boolean).join(' ');
-		return name || user.email;
+		// Empty when the reader may not see that user.
+		return name || user.email || '--';
 	}
 
 	function runAction(action: ValidationFlowAction) {
+		const stage = activeStageId(flow);
 		modalStore.trigger({
 			type: 'component',
 			component: {
@@ -62,6 +69,7 @@
 						const formData = new FormData();
 						formData.append('id', flow.id);
 						formData.append('notes', eventNotes);
+						formData.append('stage', stage);
 						const response = await fetch(`?/${action}`, {
 							method: 'POST',
 							body: formData,
@@ -131,7 +139,7 @@
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-surface-600-400">
 			<span>
 				<i class="fa-solid fa-user mr-1 text-surface-400-600"></i>
-				{counterpart === 'approver' ? m.approver() : m.requester()}: {personName(person)}
+				{counterpart === 'approver' ? m.approver() : m.requester()}: {person}
 			</span>
 			<span title={formatDateOrDateTime(flow.created_at, getLocale()) ?? ''}>
 				<i class="fa-solid fa-clock mr-1 text-surface-400-600"></i>
@@ -158,6 +166,10 @@
 				type="button"
 				class="btn btn-sm {VALIDATION_ACTION_CLASSES[action]}"
 				data-testid="{action.replace('_', '-')}-button"
+				disabled={action === 'approve' && Boolean(flow.approval_blocked_reason)}
+				title={action === 'approve' && flow.approval_blocked_reason
+					? safeTranslate(flow.approval_blocked_reason)
+					: undefined}
 				onclick={() => runAction(action)}
 			>
 				<i class="fa-solid {VALIDATION_ACTION_ICONS[action]} mr-1"></i>

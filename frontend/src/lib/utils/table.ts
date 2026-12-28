@@ -2182,7 +2182,7 @@ export const listViewFields = {
 			'createdAt',
 			'requester',
 			'validationDeadline',
-			'approver',
+			'approvers',
 			'linkedModels',
 			'labels',
 			'domain'
@@ -2193,7 +2193,7 @@ export const listViewFields = {
 			'created_at',
 			'requester',
 			'validation_deadline',
-			'approver',
+			'current_approvers',
 			'linked_models',
 			'filtering_labels',
 			'folder'
