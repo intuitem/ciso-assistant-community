@@ -3,6 +3,7 @@ import { BASE_API_URL } from '#lib/utils/constants.js';
 import { getModelInfo } from '#lib/utils/crud.js';
 import { formatSelectFieldData } from '#lib/utils/load.js';
 import { safeTranslate } from '#lib/utils/i18n.js';
+import { editedLinks } from '#lib/utils/requirementLinks.js';
 import { modelSchema } from '#lib/utils/schemas.js';
 import { m } from '#paraglide/messages.js';
 import { error, fail, type Actions } from '@sveltejs/kit';
@@ -239,7 +240,7 @@ export const actions: Actions = {
 		const form = await superValidate(event.request, zod(schema));
 		if (!form.valid) return fail(400, { form });
 
-		const formData: Record<string, any> = { ...form.data };
+		const formData: Record<string, any> = editedLinks(event.url, form.data);
 		for (const key of ['status', 'result', 'extended_result', 'respondent_alignment']) {
 			if (formData[key] === '' || formData[key] === null) delete formData[key];
 		}
