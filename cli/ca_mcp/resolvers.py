@@ -720,6 +720,43 @@ def resolve_metric_instance_id(metric_name_or_id: str) -> str:
     return matches[0]["id"]
 
 
+def resolve_processing_id(processing_ref: str) -> str:
+    """Resolve a processing's UUID, exact name or exact ref_id to its UUID.
+
+    The endpoint has no `name` filter, so `search` then an exact match."""
+    if _is_uuid(processing_ref):
+        return processing_ref
+
+    ref = str(processing_ref or "").strip()
+    if not ref:
+        raise ValueError("Processing reference is empty")
+
+    results, error = fetch_all_results(
+        "/privacy/processings/", params={"search": ref}, max_items=None
+    )
+    if error:
+        raise ValueError(f"Processing '{ref}' API error: {error}")
+
+    matches = [r for r in results if ref in (r.get("name"), r.get("ref_id"))]
+    if not matches:
+        raise ValueError(f"Processing '{ref}' not found")
+    if len(matches) > 1:
+        labels = [
+            f"{r.get('name')} ({(r.get('folder') or {}).get('str')}, {r.get('id')})"
+            for r in matches[:5]
+        ]
+        raise ValueError(f"Ambiguous processing '{ref}', found: {labels}")
+    return str(matches[0]["id"])
+
+
+def resolve_privacy_record_id(record_id: str) -> str:
+    """Purposes, personal data and data subjects are named by UUID only: their
+    name is optional and often repeated from one processing to the next."""
+    if _is_uuid(record_id):
+        return record_id
+    raise ValueError(f"'{record_id}' is not an ID: use list_objects to find it")
+
+
 def resolve_policy_id(policy_name_or_id: str) -> str:
     """Resolve a policy name or UUID to its UUID (search, then exact name match)."""
     if _is_uuid(policy_name_or_id):

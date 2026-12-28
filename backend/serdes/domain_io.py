@@ -1029,6 +1029,10 @@ def process_model_relationships(
                 _fields.get("lifecycle_stage"),
                 Terminology.FieldPath.ASSET_LIFECYCLE_STAGE,
             )
+            _fields["security_tier"] = import_terminologies(
+                _fields.get("security_tier"),
+                Terminology.FieldPath.ASSET_SECURITY_TIER,
+            )
 
         case "riskassessment":
             _fields["perimeter"] = Perimeter.objects.filter(

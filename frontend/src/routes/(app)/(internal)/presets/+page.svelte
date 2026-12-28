@@ -137,8 +137,11 @@
 		risk_scenario: { label: () => m.riskScenario(), icon: 'fa-biohazard' }
 	};
 
+	const applicableSteps = (journey: any): any[] =>
+		(journey.steps || []).filter((s: any) => s.status !== 'not_applicable');
+
 	function getProgressPercent(journey: any): number {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		if (steps.length === 0) return 0;
 
 		const completed = steps.filter(
@@ -149,7 +152,7 @@
 	}
 
 	function getStepCounts(journey: any): { completed: number; total: number } {
-		const steps = journey.steps || [];
+		const steps = applicableSteps(journey);
 		const completed = steps.filter(
 			(s: any) => s.status === 'done' || s.status === 'skipped'
 		).length;
@@ -239,7 +242,11 @@
 										class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 text-[11px] font-medium text-indigo-600 mb-0.5 max-w-fit"
 									>
 										<i class="fa-solid fa-sitemap text-[9px]"></i>
-										<span class="truncate">{journey.folder.str}</span>
+										<span class="truncate"
+											>{[journey.folder.str, journey.project?.str]
+												.filter(Boolean)
+												.join(' / ')}</span
+										>
 									</span>
 								{/if}
 								{#if journey.description}

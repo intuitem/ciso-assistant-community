@@ -6496,7 +6496,7 @@
 	"unknownReferenceModel": "Táto otázka odkazuje na typ objektu, ktorý platforma nedokáže rozpoznať.",
 	"referenceMustBeListOfIds": "Referencie na objekty musia byť zoznamom identifikátorov.",
 	"onlyOneObjectAllowed": "Táto otázka umožňuje vybrať iba jeden objekt.",
-	"unreachableObjectReference": "Tento objekt nie je dostupný z organizačnej oblasti tejto žiadosti.",
+	"unreachableObjectReference": "Tento objekt neexistuje alebo k nemu nemáte prístup.",
 	"quickFormAwaitingRequester": "Čaká sa na opätovné odoslanie žiadateľom",
 	"onlyRequesterCanSubmit": "Túto žiadosť môže odoslať iba žiadateľ.",
 	"openFile": "Otvoriť na novej karte",
