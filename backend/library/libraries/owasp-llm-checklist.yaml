@@ -231,14 +231,14 @@ objects:
       ref_id: '5'
       name: Establish Business Cases
       description: Solid business cases are essential to determining the business
-        value of any proposed AI solution, balancing risk and bene fits, and evaluating
+        value of any proposed AI solution, balancing risk and benefits, and evaluating
         and testing return on investment. There are an enormous number of potential
         use cases; a few examples are provided.
       annotation: '* Enhance customer experience
 
         * Better knowledge management
 
-        * Better operational ef ficiency
+        * Better operational efficiency
 
         * Enhanced innovation
 
@@ -279,7 +279,7 @@ objects:
         regarding data classification and usage limitations. Models should only leverage
         data classified for the minimum access level of any user of the system. For
         example, update the data protection policy to emphasize not to input protected
-        or confidential data into non business-managed tools.
+        or confidential data into nonbusiness-managed tools.
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:6.4
       assessable: true
       depth: 2
@@ -306,7 +306,7 @@ objects:
       depth: 1
       ref_id: '7'
       name: Legal
-      description: Many of the legal implications of AI are unde fined and potentially
+      description: Many of the legal implications of AI are undefined and potentially
         very costly. An IT, security, and legal partnership is critical to identifying
         gaps and addressing obscure decisions.
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:7.1
@@ -530,7 +530,7 @@ objects:
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:owasp-llm-checklist:9
       ref_id: '9.2'
-      description: Data Security, verify how data is classi fied and protected based
+      description: Data Security, verify how data is classified and protected based
         on sensitivity, including personal and proprietary business data. (How are
         user permissions managed, and what safeguards are in place?)
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:9.3
@@ -560,7 +560,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:owasp-llm-checklist:9
       ref_id: '9.6'
       description: Monitoring and Response, map workflows, monitoring, and responses
-        to understand automation, logging, and auditing. Con firm audit records are
+        to understand automation, logging, and auditing. Confirm audit records are
         secure.
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:9.7
       assessable: true
@@ -660,7 +660,7 @@ objects:
         users, regulators, and ethicists equally since they establish a collaborative
         atmosphere in which AI's social implications are carefully addressed and handled.
         These cards, developed and maintained by the organizations that created the
-        models, play an important role in ensuring that AI technologies ful fill ethical
+        models, play an important role in ensuring that AI technologies fulfill ethical
         standards and legal requirements, allowing for responsible research and deployment
         in the AI ecosystem.
     - urn: urn:intuitem:risk:req_node:owasp-llm-checklist:11.1
@@ -704,7 +704,7 @@ objects:
       parent_urn: urn:intuitem:risk:req_node:owasp-llm-checklist:11
       ref_id: '11.5'
       description: 'Potential biases and limitations : Lists potential biases or limitations
-        of the model, such as imbalanced training data, over fitting, or biases in
+        of the model, such as imbalanced training data, overfitting, or biases in
         the model''s predictions. It may also include information about the model''s
         limitations, such as its ability to generalize to new data or its suitability
         for certain use cases.'
@@ -745,9 +745,9 @@ objects:
       description: Retrieval-Augmented Generation RAG has evolved as a more effective
         way of optimizing and augmenting the capabilities of large language models
         by retrieving pertinent data from up to date available knowledge sources.
-        RAG can be customized for speci fic domains, optimizing the retrieval of domain-speci
-        fic information and tailoring the generation process to the nuances of specialized
-        fields. RAG is seen as a more ef ficient and transparent method for LLM optimization,
+        RAG can be customized for specific domains, optimizing the retrieval of
+        domain-specific information and tailoring the generation process to the nuances of specialized
+        fields. RAG is seen as a more efficient and transparent method for LLM optimization,
         particularly for problems where labeled data is limited or expensive to collect.
         One of the primary advantages of RAG is its support for continuous learning
         since new information can be continually updated at the retrieval stage.
