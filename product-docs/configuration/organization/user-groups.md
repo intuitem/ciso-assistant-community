@@ -78,7 +78,7 @@ Every column sorts. The counts cover what you are allowed to see, as the group's
 
 On an instance with many domains, most domain groups may never be used. **Clean unused groups**, on the **User groups** page, removes them in one go:
 
-* it looks at each domain you manage, and removes the domain's groups only when **none** of them is in use. A domain keeps all its groups as long as one of them has a member, is assigned to a team, is given by an IdP group, is the audience of a portal or a quick form, or is listed as an SSO default group;
+* it looks at each domain you manage, and removes the domain's groups only when **none** of them is in use. A domain keeps all its groups as long as one of them has a member, is assigned to a team, is given by an IdP group, is the audience of a portal or a quick form, is named in a workflow step that manages group membership, or is listed as an SSO default group. A group that a workflow works out only when it runs is not detected;
 * on the domains it cleans, it also switches **Create IAM groups** off (see [Domains](../../concepts/domains.md)), so the groups are not created again;
 * before anything is removed, it shows the domains concerned and how many groups each one loses, and asks you to confirm.
 

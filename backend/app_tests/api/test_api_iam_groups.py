@@ -2,6 +2,7 @@
 they count as in use, and how the ones nothing uses are cleaned."""
 
 import pytest
+from auditlog.models import LogEntry
 from django.apps import apps
 from django.contrib.auth.models import Permission
 from django.urls import reverse
@@ -10,6 +11,7 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
+from automation.workflows.models import Workflow, WorkflowNode, WorkflowVersion
 from core.models import Team
 from core.startup import startup
 from global_settings import utils as ff_utils
@@ -144,6 +146,29 @@ class TestInUse:
         }
         sso.save()
         assert _cleanable(domain) == set()
+
+    @pytest.mark.parametrize("by", ["group", "folder"])
+    def test_a_workflow_step_keeps_them_all(self, app_config, by):
+        domain, empty = _domain("used", forced=True), _domain("empty", forced=True)
+        target = (
+            {"group": str(_group(domain, "BI-RL-ANA").id)}
+            if by == "group"
+            else {"folder": str(domain.id), "builtin_group": "BI-UG-ANA"}
+        )
+        version = WorkflowVersion.objects.create(
+            workflow=Workflow.objects.create(name="onboarding")
+        )
+        for config in (target, {"group": "{{group_id}}"}):
+            WorkflowNode.objects.create(
+                version=version,
+                type=WorkflowNode.Type.ACTION,
+                action_config={"type": "manage_group_membership", **config},
+            )
+        assert _cleanable(domain, empty) == {"empty"}
+
+        version.status = WorkflowVersion.Status.ARCHIVED
+        version.save()
+        assert _cleanable(domain, empty) == {"used", "empty"}
 
     def test_every_relation_to_a_group_counts_as_a_use(self, app_config):
         """The rule reads the relations from the models: none can be forgotten."""
@@ -325,6 +350,12 @@ class TestCleanUnusedGroups:
             domain.refresh_from_db()
             assert domain.create_iam_groups
         assert [d["str"] for d in _preview(authenticated_client)["domains"]] == ["kept"]
+
+    def test_switching_the_flag_off_is_in_the_audit_log(self, authenticated_client):
+        domain = _domain("forced", forced=True)
+        assert authenticated_client.post(reverse(CLEAN_URL)).status_code == 200
+        entry = LogEntry.objects.filter(object_pk=str(domain.pk)).latest("id")
+        assert entry.changes == {"create_iam_groups": ["True", "False"]}
 
     def test_an_empty_selection_cleans_nothing(self, authenticated_client):
         domain = _domain("forced", forced=True)

@@ -910,7 +910,10 @@ class Folder(NameDescriptionMixin):
                 groups = UserGroup.objects.filter(builtin=True, folder_id__in=batch)
                 RoleAssignment.objects.filter(user_group__in=groups).delete()
                 groups.delete()
-                Folder.objects.filter(pk__in=batch).update(create_iam_groups=False)
+                # Saved one by one: an update() leaves no audit log entry.
+                for folder in Folder.objects.filter(pk__in=batch):
+                    folder.create_iam_groups = False
+                    folder.save(update_fields=["create_iam_groups", "updated_at"])
         return dict(cleaned)
 
     @staticmethod
@@ -984,6 +987,30 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
         return ((sso.value or {}).get("default_user_groups") or []) if sso else []
 
     @staticmethod
+    def _workflow_targets() -> Q:
+        """The groups that workflow steps add people to or remove them from. A
+        target computed when the workflow runs cannot be known here."""
+        from automation.workflows.actions import UUID_RE
+        from automation.workflows.models import WorkflowNode, WorkflowVersion
+
+        group_ids, folders_by_name = set(), defaultdict(set)
+        for config in (
+            WorkflowNode.objects.filter(action_config__type="manage_group_membership")
+            .exclude(version__status=WorkflowVersion.Status.ARCHIVED)
+            .values_list("action_config", flat=True)
+        ):
+            group, folder = str(config.get("group") or ""), str(config.get("folder"))
+            if group:
+                if UUID_RE.match(group):
+                    group_ids.add(group)
+            elif UUID_RE.match(folder):
+                folders_by_name[config.get("builtin_group")].add(folder)
+        targets = Q(pk__in=group_ids)
+        for name, folders in folders_by_name.items():
+            targets |= Q(name=name, folder__in=folders)
+        return targets
+
+    @staticmethod
     def lock_before_removal(groups) -> list:
         """Lock `groups`, and the SSO settings that may list them, until the
         transaction ends, and return the ids locked. To call before testing
@@ -1019,11 +1046,14 @@ class UserGroup(NameDescriptionMixin, FolderMixin):
     @staticmethod
     def uses(*, beyond_members: bool = False) -> Q:
         """A condition on groups: something refers to the group.
-        `beyond_members` leaves out the people in the group and keeps what is
-        configured with it: an audience (left without its last audience group, a
-        portal or a quick form is open to everyone) and the SSO default groups
-        (a first sign-in fails on a group that no longer exists)."""
+        `beyond_members` leaves out the people in the group, and the workflows
+        that manage them, and keeps what is configured with it: an audience
+        (left without its last audience group, a portal or a quick form is open
+        to everyone) and the SSO default groups (a first sign-in fails on a
+        group that no longer exists)."""
         used = Q(pk__in=UserGroup.sso_default_ids())
+        if not beyond_members:
+            used |= UserGroup._workflow_targets()
         for relation in UserGroup._use_relations(beyond_members=beyond_members):
             used |= Q(
                 Exists(

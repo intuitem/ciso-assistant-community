@@ -69,7 +69,7 @@
 	"iamGroups": "IAM grupės",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "IAM grupės naudojamos vartotojams priskirti roles",
 	"globalFolderMustKeepIamGroupsEnabled": "Globalusis aplankas turi išlaikyti IAM grupes įjungtas.",
-	"cannotDisableIamGroupsAssignedUsers": "Negalima išjungti IAM grupių, kol jos priskirtos vartotojams.",
+	"cannotDisableIamGroupsAssignedUsers": "Negalima išjungti IAM grupių, kol bent viena iš jų naudojama.",
 	"addPerimeter": "Pridėti perimetrą",
 	"addUser": "Pridėti vartotoją",
 	"addPolicy": "Pridėti politiką",

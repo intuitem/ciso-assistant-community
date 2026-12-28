@@ -73,7 +73,7 @@
 	"iamGroups": "IAM-csoportok",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Az IAM-csoportok a felhasználók szerepköreinek kiosztására szolgálnak",
 	"globalFolderMustKeepIamGroupsEnabled": "A globális tartományban az IAM-csoportokat engedélyezve kell tartani.",
-	"cannotDisableIamGroupsAssignedUsers": "Az IAM-csoportokat nem lehet letiltani, amíg felhasználókhoz vannak rendelve.",
+	"cannotDisableIamGroupsAssignedUsers": "Az IAM-csoportokat nem lehet letiltani, amíg valamelyikük használatban van.",
 	"defaultRoleMustContainOnlyViewPermissions": "Az alapértelmezett szerepkör csak megtekintési jogosultságokat tartalmazhat.",
 	"roleUsedAsDefaultRoleMustStayViewOnly": "Ez a szerepkör alapértelmezett szerepkörként van használatban, ezért csak megtekintési jogosultságokat tartalmazhat.",
 	"addPerimeter": "Hatókör hozzáadása",
