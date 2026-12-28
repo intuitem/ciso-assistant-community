@@ -1710,7 +1710,7 @@
 			{#if nodeDomain.type === 'action' && actionConfig.type === 'request_approval'}
 				<!-- No type switch: its exits are wired, and no other action has any. -->
 				{#key selectedNode.id}
-					{#if actionConfig.stages && actionConfig.objects}
+					{#if actionConfig.stages}
 						<ApprovalConfig config={actionConfig} {onChange} />
 					{/if}
 				{/key}

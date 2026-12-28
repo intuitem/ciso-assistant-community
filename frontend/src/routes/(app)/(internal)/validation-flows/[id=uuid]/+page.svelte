@@ -303,7 +303,7 @@
 							{validation_flow.requester.last_name}
 							<span class="text-surface-600-400">({validation_flow.requester.email})</span>
 						{:else}
-							{validation_flow.requester.email}
+							{validation_flow.requester.email || '--'}
 						{/if}
 					{:else}
 						--

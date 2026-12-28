@@ -15,6 +15,12 @@
 
 	let { config = $bindable(), onChange }: Props = $props();
 
+	// Imported steps can leave these out.
+	config.objects ??= [];
+	for (const stage of config.stages)
+		for (const approver of stage.approvers ?? [])
+			if ('from' in approver) approver.fallback ??= { user: '' };
+
 	const objectLabels = validationFlowModelLabels();
 	// Pickers keep their own state, so a removed stage must not hand it to the next one.
 	let keys = $state<string[]>(config.stages.map(() => crypto.randomUUID()));

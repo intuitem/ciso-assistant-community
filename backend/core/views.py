@@ -9949,6 +9949,8 @@ class ValidationFlowViewSet(BaseModelViewSet):
     def check_approvers(self, request):
         """Which of these users and teams could not approve these objects, because they
         cannot view them all. Only says so about objects the caller can view."""
+        if not isinstance(request.data, dict):
+            raise DRFValidationError({"error": "invalidRequest"})
         uuids = serializers.ListField(child=serializers.UUIDField(), max_length=1000)
         ids = {
             kind: uuids.run_validation(request.data.get(kind) or [])

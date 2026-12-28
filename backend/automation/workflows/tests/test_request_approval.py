@@ -266,6 +266,7 @@ def test_changes_requested_in_a_run_cannot_be_resubmitted(people, domain, commit
 
 def test_api_cannot_bind_a_flow_to_a_run(people, domain, commit):
     """Otherwise anyone could approve a run with a flow of their own."""
+    setting(allow_self_validation=True)
     version = build(domain, {"stages": [user_stage(people["ann"])]})
     instance, flow = start(version, commit)
     client = APIClient()
@@ -275,7 +276,7 @@ def test_api_cannot_bind_a_flow_to_a_run(people, domain, commit):
         "/api/validation-flows/",
         {
             "folder": str(domain.pk),
-            "approver": str(people["ann"].pk),
+            "approver": str(people["cat"].pk),
             "workflow_token": str(token.pk),
             "origin": "workflow",
             "lock_on_accept": False,

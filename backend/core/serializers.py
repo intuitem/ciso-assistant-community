@@ -325,9 +325,12 @@ class BaseModelSerializer(serializers.ModelSerializer):
             return
         changed = {ra.pk for ra in data["requirement_assessments"]}
         if isinstance(self.instance, models.Model):
-            changed ^= set(
-                self.instance.requirement_assessments.values_list("pk", flat=True)
+            linked = (
+                self.instance.get_items("requirement_assessments")
+                if isinstance(self.instance, ValidationFlow)
+                else self.instance.requirement_assessments
             )
+            changed ^= set(linked.values_list("pk", flat=True))
         if not changed:
             return
         from core.utils import get_respondent_scoped_folder_ids

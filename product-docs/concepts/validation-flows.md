@@ -94,7 +94,7 @@ Separation of duties applies by default:
 - One person cannot approve two stages of the same request, unless **Allow the same approver on several stages** is on in the [general settings](../configuration/settings/general.md).
 - A requester cannot be named as approver, or approve their own request as a member of an approver team, unless **Allow self-validation** is on.
 
-Only the requester can edit a request. An administrator can change its approvers, and a request's only approver can hand it over to someone else. Once someone has decided, the linked objects and the request notes can no longer change, unless changes were requested.
+A request cannot be edited from the interface: drop it and send a new one. Through the API, the requester can edit it, an administrator can change its approvers, and a request's only approver can hand it over to someone else. Once someone has decided, the linked objects and the request notes can no longer change, unless changes were requested.
 
 An approver needs access to every linked object to approve. The form warns you when someone you pick does not have it. They can still reject the request or ask for changes.
 

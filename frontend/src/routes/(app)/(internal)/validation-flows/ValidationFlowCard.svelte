@@ -52,7 +52,8 @@
 	function personName(user: any): string {
 		if (!user) return '--';
 		const name = [user.first_name, user.last_name].filter(Boolean).join(' ');
-		return name || user.email;
+		// Empty when the reader may not see that user.
+		return name || user.email || '--';
 	}
 
 	function runAction(action: ValidationFlowAction) {

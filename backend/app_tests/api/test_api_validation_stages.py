@@ -258,6 +258,19 @@ def test_content_locks_once_someone_decided(people, domain):
     assert list(flow.get_items("applied_controls")) == [other]
 
 
+def test_linked_requirement_assessments_can_be_edited(people, domain):
+    flow = create(people, domain, ("any", people["ann"]))
+    res = api(people["requester"]).patch(
+        f"{URL}{flow.id}/", {"requirement_assessments": []}, format="json"
+    )
+    assert res.status_code == 200
+
+
+def test_check_approvers_refuses_a_body_that_is_not_an_object(people):
+    res = api(people["requester"]).post(f"{URL}check-approvers/", [], format="json")
+    assert res.status_code == 400
+
+
 def test_queues_and_approver_filter_follow_the_stages(people, domain):
     team = Team.objects.create(name="Queue", folder=domain, leader=people["bob"])
     flow = create(people, domain, ("any", people["ann"]), ("any", team))
