@@ -4260,6 +4260,36 @@ class RequestApprovalAction(BaseAction):
         return ApprovalRequest(config, instance)
 
 
+def _fallback_problem(stages, reuse):
+    """What stops a run that names nobody, so asks every fallback. Same steps as
+    _Approvers.stages. `stages` are `(mode, {approver: who can decide for it})`."""
+    earlier, signatures = set(), []
+    for order, (mode, asked) in enumerate(stages, start=1):
+        left = {a: people for a, people in asked.items() if reuse or a not in earlier}
+        if not left:
+            return (
+                "action_approval_duplicate_approver",
+                f"Stage {order}: when the fallbacks are asked, everyone here already "
+                "decides an earlier stage",
+            )
+        groups = list(left.values())
+        if mode == "all" and not enough_people(groups):
+            return (
+                "action_approval_not_enough_people",
+                f"Stage {order}: every approver must approve, but there are not enough "
+                "different people when the fallback is asked",
+            )
+        earlier |= {a for a in left if isinstance(a, User)}
+        signatures += groups if mode == "all" else [set().union(*groups)]
+    if not reuse and not enough_people(signatures):
+        return (
+            "action_approval_not_enough_people",
+            "When the fallbacks are asked, there are not enough different people for "
+            "every stage",
+        )
+    return None
+
+
 def validate_request_approval_config(node):
     from global_settings.utils import general_setting_is_enabled
 
@@ -4302,6 +4332,7 @@ def validate_request_approval_config(node):
     reuse = general_setting_is_enabled("allow_same_validation_approver")
     earlier = set()
     signatures = []
+    resolved = []
     for order, stage in enumerate(stages, start=1):
         approvers = stage.get("approvers") if isinstance(stage, dict) else None
         if not isinstance(approvers, list) or not approvers:
@@ -4317,7 +4348,7 @@ def validate_request_approval_config(node):
                 )
             )
         named, groups = [], []
-        fallbacks = {}
+        asked = {}
         open_ended = False
         for entry in approvers:
             from_run = isinstance(entry, dict) and entry.get("from")
@@ -4362,8 +4393,7 @@ def validate_request_approval_config(node):
             if not from_run:
                 named.append(approver)
                 groups.append(people)
-            else:
-                fallbacks[approver] = people
+            asked[approver] = people
             if not people:
                 errors.append(
                     (
@@ -4388,32 +4418,7 @@ def validate_request_approval_config(node):
                     "enough different people to do so",
                 )
             )
-        elif fallbacks and not errors and not reuse:
-            # The run drops whoever an earlier stage names: when it names nobody
-            # itself, the fallbacks left have to be enough.
-            left = {
-                approver: people
-                for approver, people in [*zip(named, groups), *fallbacks.items()]
-                if approver not in earlier
-            }
-            asked = list(left.values())
-            if stage.get("mode") != "all":
-                asked = [set().union(*asked)]
-            if not left:
-                errors.append(
-                    (
-                        "action_approval_duplicate_approver",
-                        f"Stage {order}: the fallback already decides an earlier stage",
-                    )
-                )
-            elif enough_people(signatures) and not enough_people([*signatures, *asked]):
-                errors.append(
-                    (
-                        "action_approval_not_enough_people",
-                        f"Stage {order}: when the fallback is asked, there are not "
-                        "enough different people for every stage",
-                    )
-                )
+        resolved.append((stage.get("mode"), asked))
         earlier |= users
         if stage.get("mode") == "all":
             signatures += groups
@@ -4428,6 +4433,8 @@ def validate_request_approval_config(node):
                 "different people",
             )
         )
+    if not errors and (problem := _fallback_problem(resolved, reuse)):
+        errors.append(problem)
 
     objects = config.get("objects") or []
     if not isinstance(objects, list) or not all(

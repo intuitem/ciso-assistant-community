@@ -1330,3 +1330,64 @@ def test_publish_checks_the_fallback_against_earlier_stages(people, domain):
     assert codes(user_stage(ann), ann, cat, mode="all") == []
     setting(allow_same_validation_approver=True)
     assert codes(user_stage(ann), ann) == codes(by_team, ann) == []
+
+
+def test_publish_replays_the_run_that_asks_every_fallback(people, domain, commit):
+    """What publishes must run when the values are empty, and the reverse."""
+    ann, bob = people["ann"], people["bob"]
+    solo = Team.objects.create(name="Solo", folder=domain, leader=ann)
+    duo = Team.objects.create(name="Duo", folder=domain, leader=ann)
+    duo.members.add(bob)
+
+    def fixed(who):
+        return {"team" if isinstance(who, Team) else "user": str(who.pk)}
+
+    def source(who):
+        return {"from": "{{who}}", "fallback": fixed(who)}
+
+    def stage(*approvers, mode="any"):
+        return {"mode": mode, "approvers": list(approvers)}
+
+    cases = [
+        # (stages, may run without reuse, may run with reuse)
+        ([stage(source(ann)), stage(fixed(ann))], False, True),
+        ([stage(source(ann)), stage(source(ann))], False, True),
+        ([stage(source(ann)), stage(fixed(ann), fixed(bob))], True, True),
+        ([stage(source(solo)), stage(fixed(ann))], False, True),
+        ([stage(source(duo)), stage(fixed(ann))], True, True),
+        ([stage(fixed(ann), source(solo), mode="all")], False, False),
+        ([stage(fixed(ann), source(duo), mode="all")], True, True),
+        ([stage(source(ann), source(solo), mode="all")], False, False),
+    ]
+    for reuse in (False, True):
+        setting(allow_same_validation_approver=reuse)
+        for number, (stages, *runs) in enumerate(cases):
+            version = build(domain, {"stages": stages}, publish=False)
+            assert (validate_graph(version) == []) is runs[reuse], (number, reuse)
+            version.publish(publisher_user())
+            _instance, flow = start(version, commit)
+            assert (flow is not None) is runs[reuse], (number, reuse)
+
+
+@pytest.mark.parametrize("reuse", [False, True])
+@pytest.mark.parametrize("run_first", [False, True])
+def test_fallback_when_the_team_named_has_nobody_else(
+    people, domain, commit, reuse, run_first
+):
+    """Every approver must approve: the team's only member is already asked."""
+    ann, cat = people["ann"], people["cat"]
+    setting(allow_same_validation_approver=reuse)
+    Team.objects.create(name="Solo", folder=domain, leader=ann)
+    approvers = [
+        {"user": str(ann.pk)},
+        {"from": "{{payload.who}}", "fallback": {"user": str(cat.pk)}},
+    ]
+    if run_first:
+        approvers.reverse()
+    version = build(domain, {"stages": [{"mode": "all", "approvers": approvers}]})
+    _instance, flow = start(version, commit, payload={"who": "Solo"})
+    rows = flow.stages.get().approvers.all()
+    assert {row.user for row in rows} == {ann, cat}
+    # The same person named twice still signs once.
+    _instance, flow = start(version, commit, payload={"who": ann.email})
+    assert flow.stages.get().approvers.get().user == ann

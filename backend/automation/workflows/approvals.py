@@ -167,14 +167,14 @@ class _Approvers:
         ]
 
     def _can_approve(self, approver, signatures) -> bool:
-        """Can someone sign for `approver`, and the earlier stages still find theirs?"""
-        if self.reuse or not signatures:
+        """Can someone sign for `approver`, and the other signatures find theirs?"""
+        if not signatures:
             return bool(self._people(approver, 1, self._can_sign))
         able = self._people(approver, len(signatures) + 1, self._can_sign)
         if not able:
             return False
         before = self._signers(signatures, self._can_sign)
-        # Earlier stages that nobody could complete anyway do not rule anyone out.
+        # Signatures that nobody could complete anyway do not rule anyone out.
         return enough_people([*before, able]) or not enough_people(before)
 
     def _find(self, model, value):
@@ -201,9 +201,11 @@ class _Approvers:
             )
         return approver
 
-    def _from_run(self, spec, earlier, signatures):
+    def _from_run(self, spec, earlier, signatures, beside):
         """The users and teams a run value names: ids, emails, team names, or the
-        actors an object lists as its owners. The fallback, if none could approve."""
+        actors an object lists as its owners. The fallback, if none could approve.
+        `beside` are the approvers who must approve the same stage too."""
+        before = [] if self.reuse else signatures
         raw = render(spec["from"], self.context)
         value = json_loads_or_none(raw) if isinstance(raw, str) else raw
         if isinstance(value, dict):
@@ -221,20 +223,20 @@ class _Approvers:
             for a in found
             if a is not None
             and (self.reuse or a not in earlier)
-            and self._can_approve(a, signatures)
+            and self._can_approve(a, [*before, *([b] for b in beside if b != a)])
         ]
         return usable or [self._fixed(spec["fallback"])]
 
     def stages(self, specs) -> list[dict]:
         stages, earlier, signatures = [], set(), []
         for order, spec in enumerate(specs, start=1):
-            approvers = []
+            every = spec.get("mode") == "all"
+            # The fixed ones first: the others are chosen around them.
+            approvers = [self._fixed(e) for e in spec["approvers"] if not e.get("from")]
             for entry in spec["approvers"]:
-                approvers += (
-                    self._from_run(entry, earlier, signatures)
-                    if entry.get("from")
-                    else [self._fixed(entry)]
-                )
+                if entry.get("from"):
+                    beside = approvers if every else []
+                    approvers += self._from_run(entry, earlier, signatures, beside)
             # Run data can name someone already asked: nobody decides two stages
             # unless the setting allows it.
             approvers = [
@@ -246,17 +248,13 @@ class _Approvers:
                     f"request_approval: everyone asked at stage {order} already "
                     "decides an earlier one"
                 )
-            if spec.get("mode") == "all" and not enough_people(
-                [self._people(a) for a in approvers]
-            ):
+            if every and not enough_people([self._people(a) for a in approvers]):
                 raise FatalActionError(
                     f"request_approval: every approver of stage {order} must approve, "
                     "but there are not enough different people to do so"
                 )
             earlier |= {a for a in approvers if isinstance(a, User)}
-            signatures += (
-                [[a] for a in approvers] if spec.get("mode") == "all" else [approvers]
-            )
+            signatures += [[a] for a in approvers] if every else [approvers]
             stages.append(
                 {
                     "name": name,
