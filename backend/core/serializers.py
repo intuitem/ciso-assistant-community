@@ -8679,6 +8679,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             raise serializers.ValidationError("validationStageRequired")
         reuse_allowed = general_setting_is_enabled("allow_same_validation_approver")
         seen = set()
+        signatures = []
         for stage in stages:
             users = [a["user"] for a in stage["approvers"] if a.get("user")]
             teams = [a["team"] for a in stage["approvers"] if a.get("team")]
@@ -8695,14 +8696,18 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                     raise PermissionDenied({"stages": "validationApproverNotVisible"})
             if any(not team.get_users() for team in teams):
                 raise serializers.ValidationError("validationEmptyTeam")
-            if stage.get("mode") == ValidationStage.Mode.ALL and not enough_people(
-                [{user.pk} for user in users]
-                + [
-                    {user.pk for user in team.get_users()} - self._barred_requester()
-                    for team in teams
-                ]
-            ):
-                raise serializers.ValidationError("validationNotEnoughApprovers")
+            groups = [{user.pk} for user in users] + [
+                {user.pk for user in team.get_users()} - self._barred_requester()
+                for team in teams
+            ]
+            if stage.get("mode") == ValidationStage.Mode.ALL:
+                if not enough_people(groups):
+                    raise serializers.ValidationError("validationNotEnoughApprovers")
+                signatures += groups
+            else:
+                signatures.append(set().union(*groups))
+        if len(stages) > 1 and not reuse_allowed and not enough_people(signatures):
+            raise serializers.ValidationError("validationNotEnoughPeopleForStages")
         return stages
 
     @property
@@ -8933,6 +8938,8 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 validated_data["status"] = self._apply_transition(
                     instance, new_status, rows
                 )
+                if stage and new_status == ValidationFlow.Status.SUBMITTED:
+                    stage = instance.stages.get(order=stage.order)
 
             updated_instance = super().update(instance, validated_data)
             self._set_items(updated_instance, items)
@@ -9040,7 +9047,7 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
             )
             return flow.record_decision(flow.current_stage, rows, self._user, decision)
         if new_status == ValidationFlow.Status.SUBMITTED:
-            flow.restart_stages()
+            flow.start_new_round()
         elif new_status == ValidationFlow.Status.DROPPED:
             flow.close_stage(ValidationStage.Status.SKIPPED)
         return new_status

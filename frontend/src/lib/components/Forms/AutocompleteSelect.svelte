@@ -418,11 +418,13 @@
 			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
 
-		// `is_approver` narrows who can be picked, not who already is: a stored
-		// approver who lost the role stays until someone removes them.
-		const lookupBase = (effectiveLazy ? autocompleteBase() : optionsEndpoint)
-			.replace(/([?&])is_approver=true(&|$)/, '$1')
-			.replace(/[?&]$/, '');
+		// These narrow who can be picked, not who already is: a stored approver who
+		// lost the role, or is the current user, stays until someone removes them.
+		const [path, query = ''] = (effectiveLazy ? autocompleteBase() : optionsEndpoint).split('?');
+		const lookupParams = query
+			.split('&')
+			.filter((param) => param && !['is_approver=true', 'exclude_current=true'].includes(param));
+		const lookupBase = [path, ...(lookupParams.length ? [lookupParams.join('&')] : [])].join('?');
 		// Chunked and paged: the id list can exceed both the URL length budget
 		// and the server page size, and a truncated hydration would sync a
 		// truncated selection back into the form value (silent data loss).

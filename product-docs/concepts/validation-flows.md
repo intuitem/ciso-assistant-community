@@ -85,13 +85,13 @@ Each stage names its **Approvers** (users with an approver role), its **Approver
 - **One approver is enough** — the first decision settles the stage.
 - **Every approver must approve** — the stage waits for all of them. Each approver counts for a different person: someone who is named and also belongs to an approver team answers once, and another member answers for the team. A stage without enough different people is refused.
 
-In both cases, one rejection rejects the whole request, and one request for changes sends it back to the requester. Resubmitting restarts at the first stage; earlier approvals stay in the **Events history**.
+In both cases, one rejection rejects the whole request, and one request for changes sends it back to the requester. Resubmitting restarts at the first stage; earlier approvals stay in the **Events history**. An answer sent from a page opened before the resubmission is refused.
 
 Any member of a team, its leader or a deputy can decide for it. The request records who did, so approval stays traceable to a person.
 
 Separation of duties applies by default:
 
-- One person cannot approve two stages of the same request, unless **Allow the same approver on several stages** is on in the [general settings](../configuration/settings/general.md).
+- One person cannot approve two stages of the same request, unless **Allow the same approver on several stages** is on in the [general settings](../configuration/settings/general.md). Stages that together do not have enough different people are refused.
 - A requester cannot be named as approver, or approve their own request as a member of an approver team, unless **Allow self-validation** is on.
 
 A request cannot be edited from the interface: drop it and send a new one. Through the API, the requester can edit it, an administrator can change its approvers, and a request's only approver can hand it over to someone else. Once someone has decided, the linked objects and the request notes can no longer change, unless changes were requested.

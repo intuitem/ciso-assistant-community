@@ -465,6 +465,31 @@ def test_stage_without_enough_different_people_is_refused(people, domain):
     assert ask("all").status_code == 201
 
 
+def test_stages_that_only_one_person_can_approve_are_refused(people, domain):
+    """Ann alone could answer both stages, and nobody approves twice."""
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    body = {
+        "folder": str(domain.id),
+        "stages": [
+            {"approvers": [{"user": str(people["ann"].id)}]},
+            {"approvers": [{"team": str(team.id)}]},
+        ],
+    }
+    client = api(people["requester"])
+
+    res = client.post(URL, body, format="json")
+    assert res.status_code == 400
+    assert "validationNotEnoughPeopleForStages" in str(res.json())
+    # The requester cannot approve, so does not count.
+    team.members.add(people["requester"])
+    assert client.post(URL, body, format="json").status_code == 400
+    team.members.add(people["bob"])
+    assert client.post(URL, body, format="json").status_code == 201
+    team.members.clear()
+    setting(allow_same_validation_approver=True)
+    assert client.post(URL, body, format="json").status_code == 201
+
+
 def test_stages_edited_without_a_mode(people, domain):
     """PATCH does not fill the default mode in."""
     flow = create(people, domain, ("any", people["ann"]))
@@ -514,6 +539,35 @@ def test_answer_meant_for_an_earlier_stage_is_refused(people, domain):
     second = str(flow.current_stage.pk)
     res = act(people["ann"], flow, "accepted", stage=second)
     assert res.json()["status"] == "accepted"
+
+
+def test_answer_to_the_version_before_a_revision_is_refused(people, domain):
+    team = Team.objects.create(name="Board", folder=domain, leader=people["ann"])
+    team.members.add(people["cat"])
+    flow = create(people, domain, ("any", people["bob"]), ("all", team))
+    # An approver whose account was deleted still counts as a missing signature.
+    StageApprover.objects.create(stage=flow.stages.last())
+    act(people["bob"], flow, "accepted")
+    seen = str(flow.current_stage.pk)
+    act(people["cat"], flow, "change_requested", stage=seen)
+    requester = api(people["requester"])
+    url = f"{URL}{flow.id}/"
+    requester.patch(url, {"request_notes": "Revised"}, format="json")
+    assert act(people["requester"], flow, "submitted").status_code == 200
+    act(people["bob"], flow, "accepted")
+
+    # Ann's page still shows the first version of the same stage.
+    res = act(people["ann"], flow, "accepted", stage=seen)
+    assert res.status_code == 400 and "validationStageMoved" in str(res.json())
+    assert flow.stages.last().approvers.count() == 2
+    assert list(
+        flow.events.order_by("created_at").values_list("event_type", "stage__order")
+    ) == [
+        ("approved", 1),
+        ("change_requested", 2),
+        ("submitted", 2),
+        ("approved", 1),
+    ]
 
 
 def test_same_approver_setting_is_a_boolean(people):

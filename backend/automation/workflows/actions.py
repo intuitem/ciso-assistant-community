@@ -4296,6 +4296,7 @@ def validate_request_approval_config(node):
         return [("action_approval_no_stage", "An approval needs at least one stage")]
     reuse = general_setting_is_enabled("allow_same_validation_approver")
     earlier = set()
+    signatures = []
     for order, stage in enumerate(stages, start=1):
         approvers = stage.get("approvers") if isinstance(stage, dict) else None
         if not isinstance(approvers, list) or not approvers:
@@ -4311,9 +4312,11 @@ def validate_request_approval_config(node):
                 )
             )
         named, groups = [], []
+        open_ended = False
         for entry in approvers:
             from_run = isinstance(entry, dict) and entry.get("from")
             if from_run:
+                open_ended = True
                 if not _is_templated(entry["from"]):
                     errors.append(
                         (
@@ -4377,6 +4380,19 @@ def validate_request_approval_config(node):
                 )
             )
         earlier |= users
+        if stage.get("mode") == "all":
+            signatures += groups
+        elif not open_ended:
+            signatures.append(set().union(*groups))
+
+    if not errors and not reuse and not enough_people(signatures):
+        errors.append(
+            (
+                "action_approval_not_enough_people",
+                "Nobody can approve two stages, and these stages do not have enough "
+                "different people",
+            )
+        )
 
     objects = config.get("objects") or []
     if not isinstance(objects, list) or not all(

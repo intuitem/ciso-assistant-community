@@ -6,12 +6,13 @@ the run through the exit matching the decision.
 """
 
 from datetime import timedelta
+from itertools import islice
 
 from django.db import transaction
 from django.utils import timezone
 
 from core.models import Actor, FlowEvent, Team, ValidationFlow, enough_people
-from iam.models import User
+from iam.models import RoleAssignment, User
 
 from .actions import (
     UUID_RE,
@@ -92,11 +93,12 @@ def _dicts(value) -> list[dict]:
 class _Approvers:
     """Turns the step's approvers into users and teams who can really decide."""
 
-    def __init__(self, instance, folder):
+    def __init__(self, instance, folder, links):
         from global_settings.utils import general_setting_is_enabled
 
         self.instance = instance
         self.folder = folder
+        self.links = links
         self.context = _render_context(instance)
         self.reuse = general_setting_is_enabled("allow_same_validation_approver")
         self.self_approval = general_setting_is_enabled("allow_self_validation")
@@ -114,11 +116,31 @@ class _Approvers:
     def _users(approver):
         return approver.get_users() if isinstance(approver, Team) else [approver]
 
-    def _people(self, approver) -> set:
-        return {user.pk for user in self._users(approver) if self._can_decide(user)}
+    def _people(self, approver, limit=None) -> set:
+        able = filter(self._can_decide, self._users(approver))
+        return {user.pk for user in islice(able, limit)}
 
     def _usable(self, approver) -> bool:
         return any(self._can_decide(user) for user in self._users(approver))
+
+    def _sees_objects(self, user) -> bool:
+        for name, rows in self.links.items():
+            model = ValidationFlow.item_model(name)
+            pks = {row.pk for row in rows}
+            seen = model.objects.filter(
+                pk__in=RoleAssignment.get_viewable_object_ids(user, model)
+            ).filter(pk__in=pks)
+            if seen.count() < len(pks):
+                return False
+        return True
+
+    def _can_approve(self, approver, earlier) -> bool:
+        return any(
+            (self.reuse or user not in earlier)
+            and self._can_decide(user)
+            and self._sees_objects(user)
+            for user in self._users(approver)
+        )
 
     def _find(self, model, value):
         try:
@@ -144,9 +166,9 @@ class _Approvers:
             )
         return approver
 
-    def _from_run(self, spec):
+    def _from_run(self, spec, earlier):
         """The users and teams a run value names: ids, emails, team names, or the
-        actors an object lists as its owners."""
+        actors an object lists as its owners. The fallback, if none could approve."""
         raw = render(spec["from"], self.context)
         value = json_loads_or_none(raw) if isinstance(raw, str) else raw
         if isinstance(value, dict):
@@ -159,16 +181,18 @@ class _Approvers:
                 if (row := self._find(model, item)) is not None:
                     found.append(row.user or row.team if model is Actor else row)
                     break
-        usable = [a for a in found if a is not None and self._usable(a)]
+        usable = [a for a in found if a is not None and self._can_approve(a, earlier)]
         return usable or [self._fixed(spec["fallback"])]
 
     def stages(self, specs) -> list[dict]:
-        stages, earlier = [], set()
+        stages, earlier, signatures = [], set(), []
         for order, spec in enumerate(specs, start=1):
             approvers = []
             for entry in spec["approvers"]:
                 approvers += (
-                    self._from_run(entry) if entry.get("from") else [self._fixed(entry)]
+                    self._from_run(entry, earlier)
+                    if entry.get("from")
+                    else [self._fixed(entry)]
                 )
             # Run data can name someone already asked: nobody decides two stages
             # unless the setting allows it.
@@ -189,6 +213,9 @@ class _Approvers:
                     "but there are not enough different people to do so"
                 )
             earlier |= {a for a in approvers if isinstance(a, User)}
+            signatures += (
+                [[a] for a in approvers] if spec.get("mode") == "all" else [approvers]
+            )
             stages.append(
                 {
                     "name": name,
@@ -198,6 +225,22 @@ class _Approvers:
                         for a in approvers
                     ],
                 }
+            )
+        # As many people as there are signatures always leaves one free: no need to
+        # check every member of a large team.
+        if (
+            len(stages) > 1
+            and not self.reuse
+            and not enough_people(
+                [
+                    set().union(*(self._people(a, len(signatures)) for a in group))
+                    for group in signatures
+                ]
+            )
+        ):
+            raise FatalActionError(
+                "request_approval: nobody can approve two stages, and these stages do "
+                "not have enough different people"
             )
         return stages
 
@@ -219,7 +262,6 @@ class ApprovalRequest(DeferredTask):
         context = _render_context(instance)
         folder = _creation_folder(instance)
         _authorize_creation_folder(ValidationFlow, folder, instance)
-        stages = _Approvers(instance, folder).stages(config["stages"])
         days = config.get("deadline_days")
         message = str(render(config.get("message") or "", context))
 
@@ -234,6 +276,7 @@ class ApprovalRequest(DeferredTask):
                     item["type"],
                 )
             )
+        stages = _Approvers(instance, folder, links).stages(config["stages"])
 
         flow = ValidationFlow.objects.create(
             folder=folder,

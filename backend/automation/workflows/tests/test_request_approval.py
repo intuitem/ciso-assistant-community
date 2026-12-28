@@ -1016,3 +1016,59 @@ def test_a_large_team_is_checked_until_someone_can_decide(
     _, flow = start(version, commit)
     assert flow is not None
     assert len(checked & set(people.values())) == 1
+
+
+def test_stages_need_enough_different_people(people, domain, commit):
+    """Ann alone could answer both stages, and nobody approves twice."""
+    team = Team.objects.create(name="Solo", folder=domain, leader=people["ann"])
+    stages = [user_stage(people["ann"]), {"approvers": [{"team": str(team.pk)}]}]
+    version = build(domain, {"stages": stages}, publish=False)
+    assert [e["code"] for e in validate_graph(version)] == [
+        "action_approval_not_enough_people"
+    ]
+    team.members.add(people["bob"])
+    assert validate_graph(version) == []
+    version.publish(publisher_user())
+    # The team shrank since the workflow was published.
+    team.members.clear()
+    instance, flow = start(version, commit)
+    instance.refresh_from_db()
+    assert (instance.status, flow) == ("failed", None)
+
+    setting(allow_same_validation_approver=True)
+    assert validate_graph(version) == []
+    assert start(version, commit)[1] is not None
+
+
+@pytest.mark.parametrize("why", ["earlier_stage", "hidden_object"])
+def test_fallback_when_the_person_named_cannot_approve(people, domain, commit, why):
+    named, stages, objects = people["ann"], [user_stage(people["ann"])], []
+    if why == "hidden_object":
+        # May decide in the domain, but does not see what is below it.
+        named = User.objects.create_user("limited@approvals.test")
+        RoleAssignment.objects.create(
+            user=named,
+            role=Role.objects.get(name=RoleCodename.DOMAIN_MANAGER.value),
+            folder=Folder.get_root_folder(),
+            is_recursive=False,
+        ).perimeter_folders.add(domain)
+        below = Folder.objects.create(
+            parent_folder=domain,
+            name="Below",
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        hidden = AppliedControl.objects.create(name="Hidden", folder=below)
+        stages = []
+        objects = [{"type": "applied_controls", "id": str(hidden.pk)}]
+    source = {"from": "{{who}}", "fallback": {"user": str(people["bob"].pk)}}
+    version = build(
+        domain,
+        {"stages": [*stages, {"approvers": [source]}], "objects": objects},
+        publish=False,
+    )
+    version.publish(publisher_user())
+    instance = engine.create_instance(version, initial_variables={"who": named.email})
+    with commit():
+        engine.run_instance(instance)
+    flow = ValidationFlow.objects.get()
+    assert [row.user for row in flow.stages.last().approvers.all()] == [people["bob"]]

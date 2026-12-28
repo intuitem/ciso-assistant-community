@@ -14614,6 +14614,25 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         self.stages.update(status=ValidationStage.Status.PENDING)
         self._activate(self.stages.first())
 
+    def start_new_round(self) -> None:
+        """Restart a revised request on new stage rows, so that an answer given to the
+        previous version no longer matches. The events follow their stage."""
+        for old in list(self.stages.all()):
+            seats = list(old.approvers.all())
+            events = list(
+                FlowEvent.objects.filter(stage=old).values_list("pk", flat=True)
+            )
+            old.delete()
+            stage = ValidationStage.objects.create(
+                validation_flow=self, order=old.order, name=old.name, mode=old.mode
+            )
+            for seat in seats:
+                StageApprover.objects.create(
+                    stage=stage, user=seat.user, team=seat.team
+                )
+            FlowEvent.objects.filter(pk__in=events).update(stage=stage)
+        self.restart_stages()
+
     def _activate(self, stage) -> None:
         stage.status = ValidationStage.Status.ACTIVE
         stage.save(update_fields=["status", "updated_at"])
