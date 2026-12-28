@@ -523,7 +523,7 @@ Asks people for a decision and holds the run until they answer. In the palette, 
 |---|---|
 | Message to the approvers *expr* | What needs a decision, and why |
 | Stages | Decided in order. Each names **Approvers**, **Approver teams**, or both. With several, choose **One approver is enough** or **Every approver must approve**, which needs a different person for each |
-| Also ask someone named by the run | Adds an approver read from the run, for example `{{nodes.<ref>.object.owner}}`. **If the value is empty, ask** is required: that user or team is asked when nobody is named, when the person named cannot decide or view the objects, or when they are already named on an earlier stage |
+| Also ask someone named by the run | Adds an approver read from the run, for example `{{nodes.<ref>.object.owner}}`. **If the value is empty, ask** is required: that user or team is asked when nobody is named, when the person named cannot decide or view the objects, or when an earlier stage already needs them |
 | Objects to approve *expr* | A type and an id per object. Approvers must be able to view them to approve |
 | Days to answer | Covers the whole request, all stages included. Empty means no deadline |
 | Lock the approved assessments | Off by default. Locks the linked assessments once approved, as a manual validation does |

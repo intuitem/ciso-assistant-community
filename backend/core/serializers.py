@@ -8694,12 +8694,17 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
                 new = {obj.pk for obj in chosen} - kept - {self._user.pk}
                 if new and new - set(self._viewable_ids(model)):
                     raise PermissionDenied({"stages": "validationApproverNotVisible"})
-            if any(not team.get_users() for team in teams):
-                raise serializers.ValidationError("validationEmptyTeam")
-            groups = [{user.pk} for user in users] + [
-                {user.pk for user in team.get_users()} - self._barred_requester()
+            members = [
+                {user.pk for user in team.get_users() if user.is_active}
                 for team in teams
             ]
+            if not all(members):
+                raise serializers.ValidationError("validationEmptyTeam")
+            groups = [{user.pk} if user.is_active else set() for user in users] + [
+                people - self._barred_requester() for people in members
+            ]
+            if not any(groups):
+                raise serializers.ValidationError("validationNobodyCanApprove")
             if stage.get("mode") == ValidationStage.Mode.ALL:
                 if not enough_people(groups):
                     raise serializers.ValidationError("validationNotEnoughApprovers")
@@ -8738,6 +8743,12 @@ class ValidationFlowWriteSerializer(BaseModelSerializer):
 
     def validate_approver(self, value):
         self._refuse_requester([value])
+        if (
+            value
+            and not value.is_active
+            and value.pk not in self._current_approver_ids()
+        ):
+            raise serializers.ValidationError("validationNobodyCanApprove")
         return value
 
     @staticmethod

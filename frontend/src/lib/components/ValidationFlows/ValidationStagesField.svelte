@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { m } from '#paraglide/messages.js';
+	import { onMount } from 'svelte';
 	import type { SuperForm } from 'sveltekit-superforms';
+	import type { CacheLock } from '#lib/utils/types.js';
 	import {
 		VALIDATION_FLOW_MODEL_URLS,
 		type ValidationStageInput
@@ -9,9 +11,11 @@
 
 	interface Props {
 		form: SuperForm<any>;
+		cacheLock?: CacheLock;
+		cachedValue?: ValidationStageInput[];
 	}
 
-	let { form }: Props = $props();
+	let { form, cacheLock, cachedValue = $bindable() }: Props = $props();
 	const { form: formData, errors } = form;
 
 	const emptyStage = (): ValidationStageInput => ({ name: '', mode: 'any', approvers: [] });
@@ -23,6 +27,17 @@
 
 	const setStages = (next: ValidationStageInput[]) =>
 		formData.update((data: any) => ({ ...data, stages: next }));
+
+	$effect(() => {
+		cachedValue = stages;
+	});
+
+	onMount(async () => {
+		const cached: ValidationStageInput[] | undefined = await cacheLock?.promise;
+		if (!cached?.length) return;
+		keys = cached.map(() => crypto.randomUUID());
+		setStages($state.snapshot(cached));
+	});
 
 	function add() {
 		keys = [...keys, crypto.randomUUID()];
@@ -50,10 +65,9 @@
 
 	$effect(() => {
 		const body = checkBody;
-		if (!body) {
-			withoutAccess = [];
-			return;
-		}
+		// The last answer was about other approvers or objects.
+		withoutAccess = [];
+		if (!body) return;
 		const controller = new AbortController();
 		const timer = setTimeout(async () => {
 			try {

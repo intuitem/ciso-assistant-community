@@ -59,7 +59,11 @@
 	}
 </script>
 
-<ValidationStagesField {form} />
+<ValidationStagesField
+	{form}
+	cacheLock={cacheLocks['stages']}
+	bind:cachedValue={formDataCache['stages']}
+/>
 {#if object?.id}
 	<div class="space-y-2">
 		<span class="text-sm font-medium text-surface-700-300">{m.requestNotes()}</span>

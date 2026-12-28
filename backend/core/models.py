@@ -10,7 +10,7 @@ import operator
 from datetime import date, datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from functools import reduce
-from itertools import islice
+from itertools import chain, islice
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
@@ -14727,6 +14727,97 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
     def approval_blocked_reason(self, user, stage, hidden_ids: set) -> str | None:
         """Why `user`, an approver of `stage`, cannot approve. Rejecting and asking for
         changes stay possible."""
+        if reason := self._barred_reason(user, stage, hidden_ids):
+            return reason
+        if self._needed_later(user, stage):
+            return "validationNeededAtLaterStage"
+        return None
+
+    def _needed_later(self, user, stage) -> bool:
+        """Would `user` approving `stage` leave a later stage without anyone?"""
+        from global_settings.utils import general_setting_is_enabled
+
+        # From the prefetch cache first: lists ask this for every row.
+        later = [
+            row
+            for each in self.stages.all()
+            if each.order > stage.order
+            for row in each.approvers.all()
+        ]
+        mine = StageApprover.objects.filter(StageApprover.seats_of(user))
+        if (
+            not any(row.user_id == user.pk for row in later)
+            and not (
+                any(row.team_id for row in later)
+                and mine.filter(pk__in=[row.pk for row in later]).exists()
+            )
+        ) or general_setting_is_enabled("allow_same_validation_approver"):
+            return False
+        left = self.signatures_left(stage)
+        signing = (
+            mine.filter(
+                stage=stage, decision=StageApprover.Decision.PENDING
+            ).values_list("pk", flat=True)
+            if stage.mode == ValidationStage.Mode.ALL
+            else [stage.pk]
+        )
+        # When nobody could complete the request anyway, there is nothing to protect.
+        return enough_people(list(left.values())) and not any(
+            enough_people_after(left, key, user) for key in signing
+        )
+
+    def signatures_left(self, stage) -> dict:
+        """Who can still sign: one group of user ids per signature missing from
+        `stage` and, unless one person may sign several, from the next stages."""
+        from global_settings.utils import general_setting_is_enabled
+
+        stages = [stage]
+        if not general_setting_is_enabled("allow_same_validation_approver"):
+            stages += self.stages.filter(order__gt=stage.order)
+        missing = {}
+        for each in stages:
+            rows = list(
+                each.approvers.filter(
+                    decision=StageApprover.Decision.PENDING
+                ).select_related("user", "team")
+            )
+            if each.mode == ValidationStage.Mode.ALL:
+                missing |= {row.pk: [row] for row in rows}
+            else:
+                missing[each.pk] = rows
+        answered = set(
+            stage.approvers.filter(decided_by__isnull=False).values_list(
+                "decided_by", flat=True
+            )
+        )
+        verdicts = {}
+
+        def able(person) -> bool:
+            if person.pk not in verdicts:
+                verdicts[person.pk] = person.pk not in answered and self.can_approve(
+                    person, stage
+                )
+            return verdicts[person.pk]
+
+        # As many people as there are signatures always leaves one free: no need to
+        # check every member of a large team.
+        return {
+            key: {
+                person.pk
+                for person in islice(
+                    filter(
+                        able,
+                        dict.fromkeys(
+                            chain.from_iterable(row.get_users() for row in rows)
+                        ),
+                    ),
+                    len(missing),
+                )
+            }
+            for key, rows in missing.items()
+        }
+
+    def _barred_reason(self, user, stage, hidden_ids: set) -> str | None:
         from global_settings.utils import general_setting_is_enabled
 
         if any(
@@ -14766,7 +14857,7 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
         hidden = self.hidden_item_ids(
             [self], lambda model: RoleAssignment.get_viewable_object_ids(user, model)
         )
-        return self.approval_blocked_reason(user, stage, hidden) is None
+        return self._barred_reason(user, stage, hidden) is None
 
     @property
     def current_approvers(self) -> list[str]:
@@ -14822,6 +14913,13 @@ def delete_validation_flow_items(sender, instance, **kwargs):
         content_type=ContentType.objects.get_for_model(sender),
         object_id=instance.pk,
     ).delete()
+
+
+def enough_people_after(groups: dict, key, user) -> bool:
+    """Is there still someone for each other group once `user` has signed `key`?"""
+    return enough_people(
+        [people - {user.pk} for other, people in groups.items() if other != key]
+    )
 
 
 def enough_people(groups) -> bool:
@@ -14884,41 +14982,16 @@ class ValidationStage(AbstractBaseModel):
         seats = sorted(rows, key=lambda row: row.user_id != user.pk)
         if len(seats) == 1 or seats[0].user_id == user.pk:
             return seats[0]
-        pending = list(
-            self.approvers.filter(
-                decision=StageApprover.Decision.PENDING
-            ).select_related("user", "team")
-        )
-        used = {
-            user.pk,
-            *self.approvers.filter(decided_by__isnull=False).values_list(
-                "decided_by", flat=True
-            ),
-        }
-        verdicts = {}
-
-        def able(person) -> bool:
-            if person.pk not in verdicts:
-                verdicts[person.pk] = (
-                    person.pk not in used
-                    and self.validation_flow.can_approve(person, self)
-                )
-            return verdicts[person.pk]
-
-        # As many people as there are seats always leaves one free: no need to check
-        # every member of a large team.
-        people = {
-            row.pk: {
-                person.pk
-                for person in islice(filter(able, row.get_users()), len(pending))
-            }
-            for row in pending
-        }
+        left = self.validation_flow.signatures_left(self)
+        own = set(self.approvers.values_list("pk", flat=True))
+        this_stage = {key: people for key, people in left.items() if key in own}
+        # This stage alone, when the next ones cannot be completed anyway.
         return next(
             (
                 seat
+                for groups in (left, this_stage)
                 for seat in seats
-                if enough_people([ids for pk, ids in people.items() if pk != seat.pk])
+                if enough_people_after(groups, seat.pk, user)
             ),
             seats[0],
         )

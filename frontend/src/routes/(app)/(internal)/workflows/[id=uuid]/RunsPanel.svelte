@@ -54,8 +54,12 @@
 			body: m.stopWaitingRunConfirm(),
 			response: async (confirmed: boolean) => {
 				if (!confirmed) return;
-				const res = await postOps(workflowId, 'stop-run', { token: waiting(run).token });
-				stopFailed = res.ok ? null : run.id;
+				try {
+					const res = await postOps(workflowId, 'stop-run', { token: waiting(run).token });
+					stopFailed = res.ok ? null : run.id;
+				} catch {
+					stopFailed = run.id;
+				}
 				await refresh();
 			}
 		});

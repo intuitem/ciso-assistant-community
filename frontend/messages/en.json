@@ -8920,6 +8920,8 @@
 	"validationApproverOnSeveralStages": "The same approver cannot be on several stages",
 	"validationApproverNotVisible": "You do not have access to one of these approvers",
 	"validationEmptyTeam": "This team has no member who could decide",
+	"validationNeededAtLaterStage": "A later stage needs your approval, and nobody can approve two stages. Leave this one to another approver",
+	"validationNobodyCanApprove": "Nobody on this stage can approve this request",
 	"validationNotEnoughApprovers": "Every approver must approve, so each one needs a different person: this stage does not have enough",
 	"validationNotEnoughPeopleForStages": "Nobody can approve two stages, and these stages do not have enough different people",
 	"validationStageMoved": "This validation changed after you opened it. Reload the page before deciding",

@@ -4279,8 +4279,13 @@ def validate_request_approval_config(node):
             (User, entry["user"]) if entry.get("user") else (Team, entry["team"])
         )
         value = str(value)
-        lookup = Q(pk=value) if UUID_RE.match(value) else _identifier_q(model, value)
-        return model.objects.filter(lookup).first()
+        # The scopes of _rows_for, which refuses a name shared by several.
+        if UUID_RE.match(value):
+            lookup, folders = Q(pk=value), accessible_folder_ids(scope)
+        else:
+            lookup, folders = _identifier_q(model, value), _name_scope_folder_ids(scope)
+        found = model.objects.filter(lookup, folder_id__in=folders)[:2]
+        return found[0] if len(found) == 1 else None
 
     def deciders(approver):
         users = approver.get_users() if isinstance(approver, Team) else [approver]
@@ -4347,7 +4352,8 @@ def validate_request_approval_config(node):
                 errors.append(
                     (
                         "action_approval_unknown_approver",
-                        f"Stage {order}: an approver no longer exists",
+                        f"Stage {order}: an approver does not exist, is outside this "
+                        "workflow's scope, or has the same name as another",
                     )
                 )
                 continue

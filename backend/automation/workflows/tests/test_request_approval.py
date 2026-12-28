@@ -1040,9 +1040,12 @@ def test_stages_need_enough_different_people(people, domain, commit):
     assert start(version, commit)[1] is not None
 
 
-@pytest.mark.parametrize("why", ["earlier_stage", "hidden_object"])
+@pytest.mark.parametrize("why", ["earlier_stage", "earlier_team", "hidden_object"])
 def test_fallback_when_the_person_named_cannot_approve(people, domain, commit, why):
     named, stages, objects = people["ann"], [user_stage(people["ann"])], []
+    if why == "earlier_team":
+        team = Team.objects.create(name="Solo", folder=domain, leader=named)
+        stages = [{"approvers": [{"team": str(team.pk)}]}]
     if why == "hidden_object":
         # May decide in the domain, but does not see what is below it.
         named = User.objects.create_user("limited@approvals.test")
@@ -1072,3 +1075,28 @@ def test_fallback_when_the_person_named_cannot_approve(people, domain, commit, w
         engine.run_instance(instance)
     flow = ValidationFlow.objects.get()
     assert [row.user for row in flow.stages.last().approvers.all()] == [people["bob"]]
+
+
+def test_publish_finds_approvers_as_the_run_does(people, domain):
+    """A name shared by several, or known only elsewhere, fails every run."""
+    other = Folder.objects.create(
+        parent_folder=Folder.get_root_folder(),
+        name="Other",
+        content_type=Folder.ContentType.DOMAIN,
+    )
+    team = Team.objects.create(name="Board", folder=other, leader=people["ann"])
+
+    def codes(value):
+        stages = [{"approvers": [{"team": value}]}]
+        version = build(domain, {"stages": stages}, publish=False)
+        return [e["code"] for e in validate_graph(version)]
+
+    unknown = ["action_approval_unknown_approver"]
+    assert codes("Board") == codes(str(team.pk)) == unknown
+    Team.objects.create(name="Board", folder=domain, leader=people["ann"])
+    assert codes("board") == []
+    sub = Folder.objects.create(
+        parent_folder=domain, name="Sub", content_type=Folder.ContentType.DOMAIN
+    )
+    Team.objects.create(name="Board", folder=sub, leader=people["bob"])
+    assert codes("Board") == unknown

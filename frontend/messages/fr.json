@@ -8929,6 +8929,8 @@
 	"validationApproverOnSeveralStages": "Le même approbateur ne peut pas figurer à plusieurs étapes",
 	"validationApproverNotVisible": "Vous n'avez pas accès à l'un de ces approbateurs",
 	"validationEmptyTeam": "Cette équipe n'a aucun membre pour décider",
+	"validationNeededAtLaterStage": "Une étape suivante a besoin de votre approbation, et personne ne peut approuver deux étapes. Laissez celle-ci à un autre approbateur",
+	"validationNobodyCanApprove": "Personne à cette étape ne peut approuver cette demande",
 	"validationNotEnoughApprovers": "Chaque approbateur doit approuver, il faut donc une personne différente pour chacun : cette étape n'en a pas assez",
 	"validationNotEnoughPeopleForStages": "Personne ne peut approuver deux étapes, et ces étapes ne réunissent pas assez de personnes différentes",
 	"validationStageMoved": "Cette validation a changé depuis que vous l'avez ouverte. Rechargez la page avant de statuer",

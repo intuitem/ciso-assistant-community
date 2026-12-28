@@ -134,12 +134,24 @@ class _Approvers:
                 return False
         return True
 
-    def _can_approve(self, approver, earlier) -> bool:
-        return any(
-            (self.reuse or user not in earlier)
-            and self._can_decide(user)
-            and self._sees_objects(user)
+    def _signers(self, signatures) -> list[set]:
+        """Who can give each signature. One person more than there are signatures always
+        leaves one free: no need to check every member of a large team."""
+        limit = len(signatures) + 1
+        return [
+            set().union(*(self._people(approver, limit) for approver in group))
+            for group in signatures
+        ]
+
+    def _can_approve(self, approver, signatures) -> bool:
+        """Can someone sign for `approver`, and the earlier stages still find theirs?"""
+        able = {
+            user.pk
             for user in self._users(approver)
+            if self._can_decide(user) and self._sees_objects(user)
+        }
+        return bool(able) and (
+            self.reuse or enough_people([*self._signers(signatures), able])
         )
 
     def _find(self, model, value):
@@ -166,7 +178,7 @@ class _Approvers:
             )
         return approver
 
-    def _from_run(self, spec, earlier):
+    def _from_run(self, spec, earlier, signatures):
         """The users and teams a run value names: ids, emails, team names, or the
         actors an object lists as its owners. The fallback, if none could approve."""
         raw = render(spec["from"], self.context)
@@ -181,7 +193,13 @@ class _Approvers:
                 if (row := self._find(model, item)) is not None:
                     found.append(row.user or row.team if model is Actor else row)
                     break
-        usable = [a for a in found if a is not None and self._can_approve(a, earlier)]
+        usable = [
+            a
+            for a in found
+            if a is not None
+            and (self.reuse or a not in earlier)
+            and self._can_approve(a, signatures)
+        ]
         return usable or [self._fixed(spec["fallback"])]
 
     def stages(self, specs) -> list[dict]:
@@ -190,7 +208,7 @@ class _Approvers:
             approvers = []
             for entry in spec["approvers"]:
                 approvers += (
-                    self._from_run(entry, earlier)
+                    self._from_run(entry, earlier, signatures)
                     if entry.get("from")
                     else [self._fixed(entry)]
                 )
@@ -226,17 +244,10 @@ class _Approvers:
                     ],
                 }
             )
-        # As many people as there are signatures always leaves one free: no need to
-        # check every member of a large team.
         if (
             len(stages) > 1
             and not self.reuse
-            and not enough_people(
-                [
-                    set().union(*(self._people(a, len(signatures)) for a in group))
-                    for group in signatures
-                ]
-            )
+            and not enough_people(self._signers(signatures))
         ):
             raise FatalActionError(
                 "request_approval: nobody can approve two stages, and these stages do "

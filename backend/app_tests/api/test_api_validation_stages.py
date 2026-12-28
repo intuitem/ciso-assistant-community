@@ -490,6 +490,88 @@ def test_stages_that_only_one_person_can_approve_are_refused(people, domain):
     assert client.post(URL, body, format="json").status_code == 201
 
 
+def test_approver_a_later_stage_needs_leaves_this_one_to_others(people, domain):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    flow = create(people, domain, ("any", team), ("any", people["ann"]))
+    res = act(people["ann"], flow, "accepted")
+    assert res.status_code == 403
+    assert "validationNeededAtLaterStage" in str(res.json())
+    detail = api(people["ann"]).get(f"{URL}{flow.id}/").json()
+    assert detail["can_decide"]
+    assert detail["approval_blocked_reason"] == "validationNeededAtLaterStage"
+
+    assert act(people["bob"], flow, "accepted").json()["status"] == "submitted"
+    assert act(people["ann"], flow, "accepted").json()["status"] == "accepted"
+
+
+def test_needed_later_only_bars_an_approval_that_would_block(people, domain):
+    team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"])
+    stages = (("any", team), ("any", people["ann"]))
+    assert (
+        act(people["ann"], create(people, domain, *stages), "rejected").status_code
+        == 200
+    )
+    setting(allow_same_validation_approver=True)
+    assert (
+        act(people["ann"], create(people, domain, *stages), "accepted").status_code
+        == 200
+    )
+    setting(allow_same_validation_approver=False)
+    # Bob can answer either stage: nobody is indispensable.
+    assert (
+        act(
+            people["ann"],
+            create(people, domain, ("any", team), ("any", team)),
+            "accepted",
+        ).status_code
+        == 200
+    )
+    # Bob left: blocking Ann would not help the second stage.
+    flow = create(people, domain, *stages)
+    team.members.clear()
+    assert act(people["ann"], flow, "accepted").status_code == 200
+
+
+def test_seat_taken_leaves_enough_people_for_the_next_stage(people, domain):
+    """Cat is in both teams of stage 1. Ann must keep stage 2, so Cat answers for the
+    team that only Ann could answer for otherwise."""
+    with_bob = Team.objects.create(name="Bob's", folder=domain, leader=people["bob"])
+    with_ann = Team.objects.create(name="Ann's", folder=domain, leader=people["ann"])
+    for team in (with_bob, with_ann):
+        team.members.add(people["cat"])
+    flow = create(people, domain, ("all", with_bob, with_ann), ("any", people["ann"]))
+    assert act(people["cat"], flow, "accepted").json()["status"] == "submitted"
+    assert act(people["bob"], flow, "accepted").json()["status"] == "submitted"
+    assert act(people["ann"], flow, "accepted").json()["status"] == "accepted"
+
+
+def test_deactivated_accounts_do_not_count_as_approvers(people, domain):
+    team = Team.objects.create(name="Left", folder=domain, leader=people["ann"])
+    User.objects.filter(pk=people["ann"].pk).update(is_active=False)
+    client = api(people["requester"])
+
+    def ask(**approver):
+        body = {"folder": str(domain.id), **approver}
+        return client.post(URL, body, format="json")
+
+    ann, by_team = {"user": str(people["ann"].id)}, {"team": str(team.id)}
+    res = ask(stages=[{"approvers": [by_team]}])
+    assert res.status_code == 400 and "validationEmptyTeam" in str(res.json())
+    for alone in (
+        {"stages": [{"approvers": [ann]}]},
+        {"approver": str(people["ann"].id)},
+    ):
+        res = ask(**alone)
+        assert res.status_code == 400
+        assert "validationNobodyCanApprove" in str(res.json())
+    team.members.add(people["bob"])
+    assert ask(stages=[{"approvers": [by_team]}]).status_code == 201
+    stage = {"mode": "all", "approvers": [ann, by_team]}
+    assert ask(stages=[stage]).status_code == 400
+
+
 def test_stages_edited_without_a_mode(people, domain):
     """PATCH does not fill the default mode in."""
     flow = create(people, domain, ("any", people["ann"]))
