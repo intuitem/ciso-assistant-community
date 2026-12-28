@@ -1,0 +1,11 @@
+subject: "${portal_name}: belgelere erişiminiz"
+body: |
+  Merhaba,
+
+  ${portal_name} üzerinden talep ettiğiniz belgeler aşağıdadır:
+
+  ${document_links}
+
+  Bu bağlantılar kişiseldir ve ${expiry_date} tarihine kadar geçerlidir.
+
+  Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.

@@ -65,7 +65,7 @@
 	"iamGroups": "Grup IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Grup IAM digunakan untuk menugaskan peran kepada pengguna",
 	"globalFolderMustKeepIamGroupsEnabled": "Folder global harus tetap mengaktifkan grup IAM.",
-	"cannotDisableIamGroupsAssignedUsers": "Grup IAM tidak dapat dinonaktifkan selama masih ditugaskan ke pengguna.",
+	"cannotDisableIamGroupsAssignedUsers": "Grup IAM tidak dapat dinonaktifkan selama salah satunya masih digunakan.",
 	"addPerimeter": "Tambahkan lingkup",
 	"addUser": "Tambahkan pengguna",
 	"addPolicy": "Tambahkan kebijakan",
@@ -2492,5 +2492,9 @@
 		}
 	],
 	"domainTreeMatchCount": "{count} dari {total} domain cocok",
-	"domainDetailIncludeSubdomains": "Sertakan subdomain"
+	"domainDetailIncludeSubdomains": "Sertakan subdomain",
+	"accepted": "Diterima",
+	"approved": "Disetujui",
+	"change_requested": "Perubahan diminta",
+	"validated": "Divalidasi"
 }

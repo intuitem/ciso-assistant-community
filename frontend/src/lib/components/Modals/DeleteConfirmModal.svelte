@@ -40,6 +40,8 @@
 
 	type Bucket = {
 		count: number;
+		// Blockers counted but not named: the user may not see them.
+		hidden_count?: number;
 		grouped_objects: CascadeGroup[];
 		related_objects?: CascadeObject[];
 		message?: string;
@@ -96,6 +98,11 @@
 					<div class="max-h-64 overflow-y-auto space-y-1">
 						<CascadeGroupList groups={cascadeInfo.blocked.grouped_objects} idPrefix="blk" />
 					</div>
+					{#if (cascadeInfo.blocked.hidden_count ?? 0) > 0}
+						<div class="text-sm text-surface-600-400 mt-2">
+							{m.cascadeBlockedHidden({ count: cascadeInfo.blocked.hidden_count ?? 0 })}
+						</div>
+					{/if}
 				</div>
 			{/if}
 

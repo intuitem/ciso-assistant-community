@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Andmesubjekti taotluste tähtaeg saabub ${days_remaining} päeva pärast (${request_count})"
+body: |
+  Tere!
+
+  Järgmiste andmesubjekti taotluste tähtaeg saabub ${days_remaining} päeva pärast:
+
+  ${request_list}
+
+  GDPR artikli 12 lõige 3 nõuab vastamist ühe kuu jooksul pärast taotluse kättesaamist. [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

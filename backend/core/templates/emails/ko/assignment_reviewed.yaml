@@ -1,0 +1,13 @@
+subject: "CISO Assistant: '${assessment_name}'에 대한 담당 업무가 검토되었습니다: ${decision}"
+body: |
+  안녕하세요,
+
+  다음 감사에 대한 담당 업무가 검토되었습니다:
+
+  - 감사: ${assessment_name}
+  - 결정: ${decision}
+  ${reviewer_observation}
+
+  자세한 내용은 CISO Assistant 포털에 로그인하여 확인하세요: [CISO Assistant로 이동](${ciso_assistant_url}/auditee-dashboard)
+
+  감사합니다.

@@ -1,0 +1,11 @@
+subject: "${portal_name}: Twój dostęp do dokumentów"
+body: |
+  Dzień dobry,
+
+  Oto dokumenty, o które poprosiłeś w ${portal_name}:
+
+  ${document_links}
+
+  Te linki są osobiste i działają do ${expiry_date}.
+
+  Jeśli to nie Ty złożyłeś to żądanie, możesz zignorować tę wiadomość.

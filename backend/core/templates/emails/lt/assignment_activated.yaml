@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Jūsų užduotis '${assessment_name}' pradėta"
+body: |
+  Sveiki,
+
+  Jūsų užduotis šiame audite pradėta ir laukia jūsų indėlio:
+
+  - Auditas: ${assessment_name}
+  - Sistema: ${framework_name}
+  - Terminas: ${due_date}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad pradėtumėte vertinimą: [Eiti į CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Ačiū.

@@ -1,0 +1,16 @@
+subject: "CISO Assistant: '${assessment_name}'의 검토자로 추가되었습니다"
+body: |
+  안녕하세요,
+
+  다음 감사의 검토자로 추가되었습니다:
+
+  - 이름: ${assessment_name}
+  - 설명: ${assessment_description}
+  - 프레임워크: ${framework_name}
+  - 상태: ${assessment_status}
+  - 마감일: ${assessment_due_date}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 이 감사를 검토하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

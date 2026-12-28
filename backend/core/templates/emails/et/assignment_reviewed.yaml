@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Teie ülesanne auditis '${assessment_name}' on üle vaadatud: ${decision}"
+body: |
+  Tere!
+
+  Teie ülesanne järgmises auditis on üle vaadatud:
+
+  - Audit: ${assessment_name}
+  - Otsus: ${decision}
+  ${reviewer_observation}
+
+  Lisateabe saamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Täname!

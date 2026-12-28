@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Tõend aegub ${days_remaining} päeva pärast"
+body: |
+  Tere!
+
+  Järgmised tõendid aeguvad ${days_remaining} päeva pärast (kokku ${evidence_count}):
+
+  ${evidence_list}
+
+  Nende tõendite läbivaatamiseks ja uuendamiseks logige palun sisse oma CISO Assistanti portaali: [Ava CISO Assistant](${ciso_assistant_url})
+
+  Täname!

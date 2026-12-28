@@ -70,7 +70,7 @@
 	"iamGroups": "Ομάδες IAM",
 	"whenEnabledIamGroupsAreCreatedAutomatically": "Οι ομάδες IAM χρησιμοποιούνται για την ανάθεση ρόλων σε χρήστες",
 	"globalFolderMustKeepIamGroupsEnabled": "Ο καθολικός φάκελος πρέπει να διατηρεί τις ομάδες IAM ενεργές.",
-	"cannotDisableIamGroupsAssignedUsers": "Δεν μπορείτε να απενεργοποιήσετε τις ομάδες IAM όσο είναι ανατεθειμένες σε χρήστες.",
+	"cannotDisableIamGroupsAssignedUsers": "Δεν μπορείτε να απενεργοποιήσετε τις ομάδες IAM όσο κάποια από αυτές χρησιμοποιείται.",
 	"addPerimeter": "Προσθήκη ορίου",
 	"addUser": "Προσθήκη χρήστη",
 	"addPolicy": "Προσθήκη πολιτικής",
@@ -1318,7 +1318,7 @@
 	"activityOne": "Βήμα 1",
 	"activityTwo": "Βήμα 2",
 	"activityThree": "Βήμα 3",
-	"ebiosRmStudy": "Μελέτη Ebios RM",
+	"ebiosRmStudy": "Μελέτη Ebios RM",
 	"qualifications": "Κατηγορίες επιπτώσεων",
 	"impacts": "Επιπτώσεις",
 	"ebiosRmStudies": "Μελέτες Ebios RM",
@@ -2927,5 +2927,8 @@
 			}
 		}
 	],
-	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων"
+	"domainDetailIncludeSubdomains": "Συμπερίληψη υποτομέων",
+	"accepted": "Αποδεκτό",
+	"change_requested": "Ζητήθηκε αλλαγή",
+	"validated": "Επικυρωμένο"
 }

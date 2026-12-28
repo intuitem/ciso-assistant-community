@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Вас призначено на «${assessment_name}»"
+body: |
+  Вітаємо,
+
+  Вас призначено автором наведеного нижче аудиту:
+
+  - Назва: ${assessment_name}
+  - Опис: ${assessment_description}
+  - Фреймворк: ${framework_name}
+  - Статус: ${assessment_status}
+  - Дата виконання: ${assessment_due_date}
+  - Домен: ${folder_name}
+
+  Увійдіть до порталу CISO Assistant, щоб переглянути цей аудит та керувати ним: [Перейти до CISO Assistant](${ciso_assistant_url})
+
+  Дякуємо.
