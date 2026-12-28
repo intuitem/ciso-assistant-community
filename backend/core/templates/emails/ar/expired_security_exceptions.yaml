@@ -1,0 +1,11 @@
+subject: "CISO Assistant: استثناء أمني منتهي الصلاحية منذ ${expired_since} يوم"
+body: |
+  مرحبًا،
+
+  عدد الاستثناءات الأمنية المنتهية الصلاحية منذ ${expired_since} يوم: ${exception_count}
+
+  ${exception_list}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة هذه الاستثناءات الأمنية وتحديثها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

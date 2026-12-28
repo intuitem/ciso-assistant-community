@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Il tuo incarico su '${assessment_name}' è iniziato"
+body: |
+  Salve,
+
+  Il tuo incarico sul seguente audit è iniziato ed è pronto per il tuo contributo:
+
+  - Audit: ${assessment_name}
+  - Framework: ${framework_name}
+  - Data di scadenza: ${due_date}
+
+  Accedi al tuo portale CISO Assistant per iniziare la tua valutazione: [Vai a CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Grazie.

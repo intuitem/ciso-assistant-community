@@ -1,0 +1,11 @@
+subject: "CISO Assistant: åtkomstförfrågningar väntar på '${portal_name}'"
+body: |
+  Hej,
+
+  En besökare i förtroendecentret '${portal_name}' har begärt ett dokument som kräver ditt godkännande.
+
+  Logga in på CISO Assistant för att godkänna eller avslå begäran: [Öppna åtkomstförfrågningarna](${ciso_assistant_url}/portal-editor/requests)
+
+  Du får högst ett e-postmeddelande per dag för detta förtroendecenter.
+
+  Tack.

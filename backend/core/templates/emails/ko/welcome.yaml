@@ -1,0 +1,23 @@
+subject: "CISO Assistant에 오신 것을 환영합니다!"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  ## CISO Assistant에 오신 것을 환영합니다!
+
+  **올인원 GRC 관리 플랫폼**
+
+  CISO Assistant에 대한 접근 권한이 부여되었습니다. 시작하려면 아래 링크를 사용하여 비밀번호를 설정하세요:
+
+  [내 비밀번호 설정](${set_password_url})
+
+  링크에 문제가 있는 경우 다음 URL을 복사하여 브라우저에 붙여넣으세요:
+  ${set_password_url}
+
+  이 링크는 한 번만 사용할 수 있습니다. 링크가 만료된 경우 [내 인스턴스](${ciso_assistant_url})로 이동하여 비밀번호 재설정을 요청하세요.
+
+  본인 또는 소속 조직에서 요청하지 않으셨다면 이 이메일을 무시하셔도 됩니다.
+
+  CISO Assistant에 대해 자세히 알아보려면 [여기](https://intuitem.com/)를 참조하세요.
+
+  감사합니다.
+  CISO Assistant 팀

@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Vaš zadatak za '${assessment_name}': ${decision}"
+body: |
+  Pozdrav,
+
+  Vaš zadatak na sljedećoj reviziji je pregledan:
+
+  - Revizija: ${assessment_name}
+  - Odluka: ${decision}
+  ${reviewer_observation}
+
+  Prijavite se na svoj CISO Assistant portal za više detalja: [Idi na CISO Assistant](${ciso_assistant_url}/auditee-dashboard)
+
+  Hvala.

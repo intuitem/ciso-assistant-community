@@ -1,0 +1,19 @@
+subject: "CISO Assistant: A exceção de segurança '${exception_name}' agora tem o status: ${new_status}"
+body: |
+  Olá,
+
+  O status da seguinte exceção de segurança mudou:
+
+  - Nome: ${exception_name}
+  - ID de referência: ${exception_ref_id}
+  - Novo status: ${new_status}
+  - Atualizado por: ${actor_name}
+  - Domínio: ${folder_name}
+
+  Observação:
+
+  ${exception_observation}
+
+  Acesse seu portal CISO Assistant para visualizar esta exceção de segurança: [Ver esta exceção de segurança](${exception_url})
+
+  Obrigado.

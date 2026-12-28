@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Jums priskirtas klausimynas"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Jūsų visapusė GRC valdymo platforma**
+
+  Sveiki,
+
+  Jums priskirtas klausimynas. Norėdami tęsti, spustelėkite žemiau:
+
+  [Eiti į klausimyną](${questionnaire_url})
+
+  Jei kyla problemų su nuoroda, nukopijuokite ir įklijuokite šį URL į naršyklę:
+  ${questionnaire_url}
+
+  Pagarbiai,
+  CISO Assistant komanda

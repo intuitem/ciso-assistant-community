@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Τεκμήριο '${evidence_name}': ${decision}"
+body: |
+  Γεια σας,
+
+  Ένα τεκμήριο που σας ανήκει έχει αξιολογηθεί:
+
+  - Όνομα: ${evidence_name}
+  - Κατάσταση: ${decision}
+  - Αξιολογήθηκε από: ${actor_name}
+  - Τομέας: ${folder_name}
+
+  Συνδεθείτε στην πύλη CISO Assistant για να το δείτε: [Μετάβαση στο CISO Assistant](${ciso_assistant_url})
+
+  Ευχαριστούμε.
