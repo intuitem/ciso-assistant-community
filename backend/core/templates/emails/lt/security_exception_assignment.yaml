@@ -1,0 +1,24 @@
+subject: "CISO Assistant: Jums priskirta saugumo išimtis '${exception_name}'"
+body: |
+  Sveiki,
+
+  Jums priskirta ši saugumo išimtis:
+
+  - Pavadinimas: ${exception_name}
+  - Nuorodos ID: ${exception_ref_id}
+  - Svarba: ${exception_severity}
+  - Būsena: ${exception_status}
+  - Galiojimo pabaigos data: ${expiration_date}
+  - Domenas: ${folder_name}
+
+  Aprašymas:
+
+  ${exception_description}
+
+  Pastaba:
+
+  ${exception_observation}
+
+  Prisijunkite prie savo CISO Assistant portalo, kad peržiūrėtumėte ir valdytumėte šią saugumo išimtį: [Peržiūrėti šią saugumo išimtį](${exception_url})
+
+  Ačiū.

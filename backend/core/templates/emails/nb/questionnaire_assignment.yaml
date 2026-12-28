@@ -1,0 +1,17 @@
+subject: "CISO Assistant: Et spørreskjema er tildelt deg"
+body: |
+  <img src="https://intuitem.com/ciso-assistant.png" alt="CISO Assistant" width="200">
+
+  **Din alt-i-ett GRC-plattform**
+
+  Hei,
+
+  Du er tildelt et spørreskjema. Klikk nedenfor for å fortsette:
+
+  [Gå til spørreskjemaet](${questionnaire_url})
+
+  Hvis du har problemer med lenken, kopier og lim inn følgende URL i nettleseren din:
+  ${questionnaire_url}
+
+  Med vennlig hilsen,
+  CISO Assistant-teamet

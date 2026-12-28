@@ -1,0 +1,13 @@
+subject: "CISO Assistant: Size atandı: ${object_type} '${object_name}'"
+body: |
+  Merhaba,
+
+  Aşağıdaki öğeye atandınız:
+
+  - Tür: ${object_type}
+  - Ad: ${object_name}
+  - Alan: ${folder_name}
+
+  Görüntülemek için CISO Assistant portalınızda oturum açın: [Bu öğeyi görüntüle](${object_url})
+
+  Teşekkür ederiz.

@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Du har tilldelats '${incident_name}'"
+body: |
+  Hej,
+
+  Du har tilldelats följande incident:
+
+  - Namn: ${incident_name}
+  - Referens-ID: ${incident_ref_id}
+  - Allvarlighetsgrad: ${incident_severity}
+  - Status: ${incident_status}
+  - Domän: ${folder_name}
+
+  Logga in på din CISO Assistant-portal för att visa och hantera denna incident: [Gå till CISO Assistant](${ciso_assistant_url})
+
+  Tack.

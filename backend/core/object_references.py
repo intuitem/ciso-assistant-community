@@ -18,6 +18,7 @@ REFERENCEABLE = {
         "label": "name",
         "folder": "provider_entity__folder",
     },
+    "project": {"model": "pmbok.Project", "label": "name"},
     "processing": {"model": "privacy.Processing", "label": "name"},
 }
 
@@ -42,14 +43,20 @@ def config_for(question):
     return key, entry, bool(config.get("multiple"))
 
 
-def _queryset(entry, folder, user=None):
-    """Bounded by the folder chain and by what the caller may already view."""
+def _queryset(question, entry, folder, user=None, subject=None):
+    """What the caller may view, wherever it lives, plus `folder`'s own objects.
+    `folder` and its parents only without a caller; the subject's own when the
+    picks join it (`config.subject_field`)."""
     from iam.models import RoleAssignment
 
     model = apps.get_model(entry["model"])
     path = entry.get("folder", "folder")
-    ancestors = [folder] + list(folder.get_parent_folders())
-    qs = model.objects.filter(**{f"{path}__in": ancestors})
+    qs = model.objects.all()
+    joins_subject = question.config.get("subject_field")
+    if user is None or joins_subject:
+        base = (joins_subject and getattr(subject, "folder", None)) or folder
+        ancestors = [base] + list(base.get_parent_folders())
+        qs = qs.filter(**{f"{path}__in": ancestors})
     if path != "folder":
         qs = qs.select_related(path)
     if user is None:
@@ -62,7 +69,7 @@ def options_for(question, folder, search="", limit=50, user=None, subject=None):
     """`config.subject_field` names the subject's relation holding objects of this
     model (a processing's `associated_controls`): those come first, flagged."""
     key, entry, _multiple = config_for(question)
-    qs = _queryset(entry, folder, user)
+    qs = _queryset(question, entry, folder, user, subject)
     label_field = entry["label"]
     if search:
         qs = qs.filter(**{f"{label_field}__icontains": search})
@@ -94,7 +101,7 @@ def _row(obj, entry):
     }
 
 
-def validate_ids(question, folder, ids, user=None):
+def validate_ids(question, folder, ids, user=None, subject=None):
     """Reject ids the caller could not have been offered."""
     key, entry, multiple = config_for(question)
     if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids):
@@ -118,7 +125,7 @@ def validate_ids(question, folder, ids, user=None):
         return []
     found = set(
         str(pk)
-        for pk in _queryset(entry, folder, user)
+        for pk in _queryset(question, entry, folder, user, subject)
         .filter(id__in=ids)
         .values_list("id", flat=True)
     )
@@ -130,12 +137,15 @@ def validate_ids(question, folder, ids, user=None):
     return ids
 
 
-def labels_for(question, folder, ids, user=None):
+def labels_for(question, folder, ids, user=None, subject=None):
     """Ids back to labels, scoped like the options: an out-of-reach id stops resolving."""
     if not ids:
         return []
     _key, entry, _multiple = config_for(question)
-    by_id = {str(o.id): o for o in _queryset(entry, folder, user).filter(id__in=ids)}
+    by_id = {
+        str(o.id): o
+        for o in _queryset(question, entry, folder, user, subject).filter(id__in=ids)
+    }
     return [
         _row(by_id[i], entry) if i in by_id else {"id": i, "label": i, "folder": None}
         for i in ids

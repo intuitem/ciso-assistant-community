@@ -30,7 +30,7 @@ Once you've retrieved the **Client ID**, the **Client Secret** and the **Issuer 
 <div align="left" data-full-width="false"><figure><img src="../../.gitbook/assets/image (8).png" alt="" width="375"><figcaption></figcaption></figure></div>
 
 {% hint style="warning" %}
-<mark style="color:orange;">Be aware that the user needs to be created on CISO Assistant to be authenticated with SSO.</mark>
+<mark style="color:orange;">By default, a user needs an existing account in CISO Assistant to log in with SSO.</mark> To create accounts automatically at the first SSO login, enable [Auto-provisioning (JIT)](README.md#auto-provisioning-jit).
 {% endhint %}
 
 {% hint style="info" %}

@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.utils.formats import date_format
 
 import magic
@@ -59,6 +59,7 @@ from core.models import (
     CustomWordTemplate,
     FindingsAssessment,
     RiskAssessment,
+    RiskScenario,
     SecurityException,
     RequirementAssessment,
     Answer,
@@ -81,7 +82,12 @@ from .template_registry import (
     WORD_TEMPLATE_REGISTRY,
     DOC_HTML_TEMPLATE_REGISTRY,
 )
-from .license import effective_expiration, get_editors, seat_limit_reachable
+from .license import (
+    effective_expiration,
+    get_editors,
+    nominal_expiration,
+    seat_limit_reachable,
+)
 
 from auditlog.models import LogEntry
 
@@ -279,11 +285,26 @@ class LicenseStatusView(APIView):
             )
 
         now = datetime.now()
+        nominal = nominal_expiration(expiration_date)
         effective = effective_expiration(expiration_date)
 
         if effective > now:
-            days_left = (effective - now).days
-            return Response({"status": "active", "days_left": days_left})
+            # Past the expiration date, writes stay allowed until `effective`
+            in_grace_period = nominal <= now
+            # The countdown runs to the expiration date until it is reached, so
+            # the renewal warning shows ahead of it, then to the end of the
+            # grace period.
+            deadline = effective if in_grace_period else nominal
+            response = {
+                "status": "active",
+                "days_left": (deadline - now).days,
+                "in_grace_period": in_grace_period,
+            }
+            if in_grace_period:
+                # Last day on which writes are allowed
+                last_day = (effective - timedelta(microseconds=1)).date()
+                response["grace_period_end"] = last_day.isoformat()
+            return Response(response)
         else:
             days_expired = (now - effective).days
             return Response({"status": "expired", "days_expired": days_expired})
@@ -423,32 +444,22 @@ class RoleViewSet(BaseModelViewSet):
             if ug_ids:
                 UserGroup.objects.filter(id__in=ug_ids).update(name=role.name)
 
+    @staticmethod
+    def _groups_removed_with(role):
+        """The generated groups that only this role is assigned to."""
+        assigned = RoleAssignment.objects.filter(user_group__isnull=False)
+        return UserGroup.objects.filter(
+            builtin=True, pk__in=assigned.filter(role=role).values("user_group")
+        ).exclude(pk__in=assigned.exclude(role=role).values("user_group"))
+
+    def cascade_blockers(self, instance):
+        return UserGroup.configured_with(self._groups_removed_with(instance))
+
     def perform_destroy(self, instance):
-        """
-        Delete only user groups tied to this role’s assignments, atomically.
-        """
         with transaction.atomic():
-            ras_qs = RoleAssignment.objects.select_related("user_group").filter(
-                role=instance
-            )
-            ug_ids = list(
-                ras_qs.exclude(user_group__isnull=True).values_list(
-                    "user_group_id", flat=True
-                )
-            )
-            # Remove this role's assignments first
-            ras_qs.delete()
-            if ug_ids:
-                # Delete only non-builtin groups that are now orphaned (no remaining RAs)
-                orphan_ug_ids = list(
-                    UserGroup.objects.filter(id__in=ug_ids, builtin=True)
-                    .annotate(ra_count=models.Count("roleassignment"))
-                    .filter(ra_count=0)
-                    .values_list("id", flat=True)
-                )
-                if orphan_ug_ids:
-                    UserGroup.objects.filter(id__in=orphan_ug_ids).delete()
+            ug_ids = UserGroup.lock_before_removal(self._groups_removed_with(instance))
             super().perform_destroy(instance)
+            UserGroup.objects.filter(id__in=ug_ids).delete()
 
 
 class PermissionViewSet(BaseModelViewSet):
@@ -1580,6 +1591,18 @@ class TimelineEntriesView(APIView):
         # Applied controls: bar (start_date + eta) or milestone (eta only)
         ac_ids = accessible_ids(AppliedControl)
         ac_owners = owner_ids_map(AppliedControl, "owner", ac_ids)
+        # Viewable risk scenarios each control is an existing or additional
+        # measure of, for the page's scenario filter.
+        rs_ids = accessible_ids(RiskScenario)
+        ac_scenarios: dict = {}
+        for through in (
+            RiskScenario.applied_controls.through,
+            RiskScenario.existing_applied_controls.through,
+        ):
+            for control_id, scenario_id in through.objects.filter(
+                appliedcontrol_id__in=ac_ids, riskscenario_id__in=rs_ids
+            ).values_list("appliedcontrol_id", "riskscenario_id"):
+                ac_scenarios.setdefault(control_id, set()).add(scenario_id)
         for row in (
             AppliedControl.objects.filter(id__in=ac_ids)
             .order_by("created_at")
@@ -1595,6 +1618,7 @@ class TimelineEntriesView(APIView):
                     "eta": row["eta"],
                     "progress_field": row["progress_field"],
                     "owners": ac_owners.get(row["id"], []),
+                    "risk_scenarios": sorted(ac_scenarios.get(row["id"], ()), key=str),
                 }
             )
 

@@ -1,0 +1,14 @@
+subject: "CISO Assistant: Ny valideringsanmodning kræver din godkendelse"
+body: |
+  Hej,
+
+  En ny valideringsanmodning er blevet tildelt dig til godkendelse:
+
+  - Reference: ${validation_ref_id}
+  - Anmoder: ${requester_name}
+  - Valideringsfrist: ${validation_deadline}
+  - Domæne: ${folder_name}
+
+  Gennemgå og handl venligst på denne valideringsanmodning: [Se valideringsforløbet](${validation_url})
+
+  Tak.

@@ -84,8 +84,13 @@ class SSOSettingsViewSet(BaseModelViewSet):
         force_sso = serializer.validated_data.get("force_sso", False)
 
         if is_enabled and force_sso:
-            users = list(User.objects.filter(keep_local_login=False))
+            users = [
+                user
+                for user in User.objects.filter(keep_local_login=False)
+                if user.has_usable_password()
+            ]
             for user in users:
+                # Only usable ones: a new unusable hash revokes the user's OAuth tokens
                 user.set_unusable_password()
             User.objects.bulk_update(users, ["password"])
 

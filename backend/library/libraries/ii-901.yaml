@@ -19,13 +19,13 @@ description: "La pr\xE9sente instruction d\xE9finit les objectifs et les r\xE8gl
   \ des syst\xE8mes d'information (ANSSI).\n\nSources :\nhttps://cyber.gouv.fr/reglementation/cybersecurite-systemes-dinformation/protection-information-sensible-diffusion-restreinte/instruction-interministerielle-n901/\n\
   https://www.legifrance.gouv.fr/circulaire/id/39217"
 copyright: SGDSN / ANSSI
-version: 1
-publication_date: 2026-05-22
+version: 2
+publication_date: 2026-12-08
 provider: ANSSI
 packager: intuitem
 objects:
-  framework:
-    urn: urn:intuitem:risk:framework:ii-901_integral
+  frameworks:
+  - urn: urn:intuitem:risk:framework:ii-901_integral
     ref_id: II-901
     name: "II n\xB0 901/SGDSN/ANSSI - Instruction interminist\xE9rielle n\xB0 901\
       \ relative \xE0 la protection des syst\xE8mes d'information sensibles"
@@ -43,18 +43,43 @@ objects:
       \ nationale de la s\xE9curit\xE9 des syst\xE8mes d'information (ANSSI).\n\n\
       Sources :\nhttps://cyber.gouv.fr/reglementation/cybersecurite-systemes-dinformation/protection-information-sensible-diffusion-restreinte/instruction-interministerielle-n901/\n\
       https://www.legifrance.gouv.fr/circulaire/id/39217"
+    implementation_groups_definition:
+    - ref_id: sens
+      name: "SI sensible (entit\xE9 hors PSSIE)"
+      description: "Entit\xE9 publique ou priv\xE9e, hors administrations de l'\xC9\
+        tat, qui met en \u0153uvre un syst\xE8me d'information sensible : titre II\
+        \ et annexe 1 (article 4.1)."
+    - ref_id: dr
+      name: "SI Diffusion Restreinte (entit\xE9 hors PSSIE)"
+      description: "Entit\xE9 publique ou priv\xE9e, hors administrations de l'\xC9\
+        tat, qui met en \u0153uvre un syst\xE8me d'information Diffusion Restreinte\
+        \ : titres II et III et annexe 1 (article 4.2)."
+    - ref_id: etat-dr
+      name: "SI Diffusion Restreinte (administration de l'\xC9tat)"
+      description: "Administration de l'\xC9tat qui met en \u0153uvre un syst\xE8\
+        me d'information Diffusion Restreinte : titre III, en compl\xE9ment de la\
+        \ PSSIE (article 4.2). Le respect de la PSSIE vaut conformit\xE9 au titre\
+        \ II (article 4.1)."
     requirement_nodes:
     - urn: urn:intuitem:risk:req_node:ii-901_integral:titre-i
       assessable: false
       depth: 1
       ref_id: Titre I
       name: "D\xE9finition et p\xE9rim\xE8tre"
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-1er
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-i
       ref_id: Article 1er
       name: "D\xE9finitions"
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-1er:1
       assessable: false
       depth: 3
@@ -75,12 +100,20 @@ objects:
         \ niveau de classification mais une mention de protection qui signale \xE0\
         \ l'utilisateur la discr\xE9tion dont il doit faire preuve dans la manipulation\
         \ des informations couvertes par cette mention."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-2
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-i
       ref_id: Article 2
       name: Champ d'application
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:a2.1
       assessable: false
       depth: 3
@@ -111,6 +144,10 @@ objects:
         \ d'\xEAtre d\xE9tourn\xE9s \xE0 des fins de terrorisme ou de prolif\xE9ration\
         \ d'armes de destruction massive et de leurs vecteurs constituent des syst\xE8\
         mes d'information Diffusion Restreinte."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:a2.2
       assessable: false
       depth: 3
@@ -129,6 +166,10 @@ objects:
         \ mentionn\xE9s dans l'ordonnance n\xB0 2005-1516 du 8 d\xE9cembre 2005 relative\
         \ aux \xE9changes \xE9lectroniques entre les usagers et les autorit\xE9s administratives\
         \ et entre les autorit\xE9s administratives."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:a2.3
       assessable: false
       depth: 3
@@ -141,12 +182,20 @@ objects:
         rale interminist\xE9rielle n\xB0 1300/SGDSN/PSE/PSD du 30 novembre 2011 sur\
         \ la protection du secret de la d\xE9fense nationale, notamment son titre\
         \ V."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-3
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-i
       ref_id: Article 3
       name: "Principes strat\xE9giques appliqu\xE9s"
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-3:1
       assessable: false
       depth: 3
@@ -166,12 +215,20 @@ objects:
         s \xE0 cet effet;\n* recourir \xE0 des produits de s\xE9curit\xE9 agr\xE9\xE9\
         s, qualifi\xE9s ou, \xE0 d\xE9faut, certifi\xE9s et \xE0 des prestataires\
         \ de services de confiance qualifi\xE9s par l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-4
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-i
       ref_id: Article 4
       name: "Application des r\xE8gles"
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:a4.1
       assessable: false
       depth: 3
@@ -190,6 +247,10 @@ objects:
         \ politique de s\xE9curit\xE9."
       annotation: "<sup>7</sup> La PSSIE a \xE9t\xE9 approuv\xE9e par une circulaire\
         \ du Premier ministre sign\xE9e le 17 juillet 2014."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:a4.2
       assessable: false
       depth: 3
@@ -202,33 +263,52 @@ objects:
         \ priv\xE9es qui mettent en \u0153uvre des syst\xE8mes d'information Diffusion\
         \ Restreinte appliquent les r\xE8gles pr\xE9vues aux titres II et III ainsi\
         \ qu'\xE0 l'annexe 1."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       assessable: false
       depth: 1
       ref_id: Titre II
       name: "Protection des syst\xE8mes d'information sensibles"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 5
       name: "D\xE9termination de la sensibilit\xE9 des informations"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-5
       description: "Chaque entit\xE9 mettant en \u0153uvre un syst\xE8me d'information\
         \ sensible :"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1:1
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1
       description: identifie l'information sensible qu'elle traite ;
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1:2
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1
       description: marque cette information par les moyens de son choix ;
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1:3
       assessable: true
       depth: 4
@@ -237,11 +317,17 @@ objects:
         \ \xE0 des niveaux en mati\xE8re de disponibilit\xE9, d'int\xE9grit\xE9 et\
         \ de confidentialit\xE9 des informations de son syst\xE8me d'information sensible\
         \ ;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1:4
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:1
       description: "applique des mesures de protection adapt\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-5:2
       assessable: true
       depth: 3
@@ -251,17 +337,26 @@ objects:
         \ par l'entit\xE9 \xE9mettrice afin qu'elles soient prot\xE9g\xE9es en cons\xE9\
         quence par l'entit\xE9 destinataire en termes de disponibilit\xE9, d'int\xE9\
         grit\xE9 et de confidentialit\xE9, pendant et apr\xE8s leur transit."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-6
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 6
       name: "Gouvernance de la protection des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-6:1
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-6
       description: "Chaque entit\xE9 :"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-6:1:1
       assessable: true
       depth: 4
@@ -270,35 +365,53 @@ objects:
         \ (PSSI), valid\xE9e au plus haut niveau de l'entit\xE9 et couvrant tous les\
         \ aspects, techniques ou non, de la s\xE9curit\xE9 (communication, ressources\
         \ humaines et financi\xE8res, aspects juridiques, etc.) ;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-6:1:2
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-6:1
       description: "organise la gouvernance et attribue les responsabilit\xE9s en\
         \ mati\xE8re de s\xE9curit\xE9 des syst\xE8mes d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-7
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 7
       name: "Ma\xEEtrise des risques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-7
       description: "La PSSI de l'entit\xE9 r\xE9sulte d'une analyse des risques men\xE9\
         e:"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1:1
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1
       description: pour tous les risques, pas seulement techniques, qu'ils soient
         d'origine humaine ou non ;
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1:2
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1
       description: "pour chacun des syst\xE8mes d'information de l'entit\xE9 ;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-7:1:3
       assessable: true
       depth: 4
@@ -306,12 +419,18 @@ objects:
       description: "en appr\xE9ciant l'impact qu'une menace sur un composant du syst\xE8\
         me pourrait avoir sur les missions de l'entit\xE9, son image, son patrimoine\
         \ ou la s\xE9curit\xE9 des biens et des personnes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-8
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 8
       name: "Homologation des syst\xE8mes d'information sensibles"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-8:1
       assessable: true
       depth: 3
@@ -320,6 +439,9 @@ objects:
         \ homologation de s\xE9curit\xE9 avant sa mise en service. Dans le dossier\
         \ d'homologation figurent notamment les risques r\xE9siduels, c'est-\xE0-dire\
         \ ceux qui ne sont pas couverts par des mesures de protection."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-8:2
       assessable: true
       depth: 3
@@ -329,6 +451,9 @@ objects:
         rente \xE0 la d\xE9cision d'homologation. Elle accepte notamment les risques\
         \ r\xE9siduels. Elle est en principe l'autorit\xE9 qui emploie le syst\xE8\
         me."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-8:3
       assessable: true
       depth: 3
@@ -336,12 +461,18 @@ objects:
       description: "En pronon\xE7ant sa d\xE9cision d'homologation, l'autorit\xE9\
         \ d'homologation d\xE9clare que le syst\xE8me d'information est conforme aux\
         \ r\xE8gles pr\xE9vues par la pr\xE9sente instruction."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 9
       name: "Protection des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:1
       assessable: true
       depth: 3
@@ -350,6 +481,9 @@ objects:
         mes d'information dont elle est responsable. Cette cartographie est tenue\
         \ \xE0 jour. Elle est n\xE9cessaire \xE0 l'entit\xE9 pour assurer la protection\
         \ de ses syst\xE8mes d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:2
       assessable: true
       depth: 3
@@ -357,6 +491,9 @@ objects:
       description: "L'entit\xE9 prot\xE8ge ses syst\xE8mes d'information contre les\
         \ menaces identifi\xE9es pendant toute leur dur\xE9e de vie. La protection\
         \ repose sur plusieurs volets :"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:2:1
       assessable: true
       depth: 4
@@ -367,6 +504,9 @@ objects:
         es. Elle permet \xE9galement d'\xE9viter et de d\xE9tecter les incidents physiques\
         \ tels les d\xE9fauts d'alimentation, les d\xE9fauts de climatisation, les\
         \ incendies et les d\xE9g\xE2ts des eaux ;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:2:2
       assessable: true
       depth: 4
@@ -375,24 +515,36 @@ objects:
         \ malveillantes et accidentelles mais surtout de prot\xE9ger les r\xE9seaux,\
         \ les \xE9quipements, les donn\xE9es et leurs supports, les acc\xE8s logiques\
         \ ainsi que l'administration des syst\xE8mes;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:2:3
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:2
       description: "organisationnel : elle est mise en \u0153uvre selon des processus\
         \ explicitement d\xE9finis dans la PSSI de l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-9:3
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-9
       description: "En cas d'\xE9l\xE9vation du niveau de la menace, l'entit\xE9 renforce\
         \ les mesures de vigilance et de protection de ses syst\xE8mes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-10
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 10
       name: "Gestion des incidents de s\xE9curit\xE9 des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-10:1
       assessable: true
       depth: 3
@@ -402,6 +554,9 @@ objects:
         \ des syst\xE8mes d'information (SSI) dans ses proc\xE9dures de gestion de\
         \ crise et dans ses exercices p\xE9riodiques. Pour \xEAtre en mesure d'agir\
         \ pour r\xE9duire l'impact des attaques et des incidents, elle se dote :"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-10:1:1
       assessable: true
       depth: 4
@@ -409,24 +564,36 @@ objects:
       description: "d'une capacit\xE9 de d\xE9tection, d'analyse, de qualification\
         \ et de r\xE9action, afin notamment d'assurer la continuit\xE9 de ses missions\
         \ ;"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-10:1:2
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-10:1
       description: "d'un dispositif de gestion des incidents afin de d\xE9tecter et\
         \ d'analyser les attaques et de r\xE9agir face \xE0 des \xE9v\xE9nements anormaux."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-10:2
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-10
       description: "Des retours d'exp\xE9rience de traitement des incidents sont pr\xE9\
         vus apr\xE8s chaque \xE9v\xE9nement."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-11
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 11
       name: "\xC9valuation du niveau de s\xE9curit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-11:1
       assessable: true
       depth: 3
@@ -437,12 +604,18 @@ objects:
         \ et techniques de s\xE9curit\xE9 des syst\xE8mes d'information. Cette \xE9\
         valuation permet de r\xE9duire l'impact des attaques et des incidents et d'assurer\
         \ la continuit\xE9 de service de l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-12
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-ii
       ref_id: Article 12
       name: "Relations avec les autorit\xE9s de l'\xC9tat"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-12:1
       assessable: true
       depth: 3
@@ -453,17 +626,26 @@ objects:
         \ que l'ANSSI ou les minist\xE8res de tutelle pour assurer la s\xE9curit\xE9\
         \ de ses syst\xE8mes d'information. Elle r\xE9pond, en cas de crise, aux sollicitations\
         \ de ces autorit\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       assessable: false
       depth: 1
       ref_id: Titre III
       name: "Protection des syst\xE8mes d'information Diffusion Restreinte"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-13
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 13
       name: "Homologation des syst\xE8mes d'information Diffusion Restreinte"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-13:1
       assessable: true
       depth: 3
@@ -473,12 +655,18 @@ objects:
         \ pr\xE9voit en particulier la mani\xE8re dont est contr\xF4l\xE9e et ma\xEE\
         tris\xE9e la destruction du syst\xE8me lui-m\xEAme ou d'autres supports ayant\
         \ contenu des informations portant la mention Diffusion Restreinte."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-14
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 14
       name: Traitement des informations portant la mention Diffusion Restreinte
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-14:1
       assessable: true
       depth: 3
@@ -487,6 +675,9 @@ objects:
         \ et financiers, l'entit\xE9 choisit, conform\xE9ment aux dispositions du\
         \ pr\xE9sent article et de l'annexe 2, la classe du r\xE9seau sur lequel sont\
         \ trait\xE9es les informations portant la mention Diffusion Restreinte."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-14:2
       assessable: true
       depth: 3
@@ -494,6 +685,9 @@ objects:
       description: "Le traitement en clair des informations portant la mention Diffusion\
         \ Restreinte, notamment leur stockage et leur diffusion, s'effectue sur des\
         \ r\xE9seaux de classe 1 ou 2."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-14:3
       assessable: true
       depth: 3
@@ -502,6 +696,9 @@ objects:
         . En effet, toute connexion \xE0 un r\xE9seau public constitue en elle-m\xEA\
         me une vuln\xE9rabilit\xE9 qui peut facilement conduire \xE0 la compromission\
         \ d'informations."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-14:4
       assessable: true
       depth: 3
@@ -511,12 +708,18 @@ objects:
         \ d\xE8s lors qu'elles transitent ou sont stock\xE9es en dehors d'une zone\
         \ physiquement prot\xE9g\xE9e dans les conditions pr\xE9vues \xE0 l'article\
         \ 15."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 15
       name: Protection physique des locaux
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1
       assessable: true
       depth: 3
@@ -527,29 +730,44 @@ objects:
         ration ou la d\xE9t\xE9rioration d'une information portant la mention Diffusion\
         \ Restreinte et de recueillir des informations pour r\xE9soudre des incidents\
         \ informatiques en :"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1:1
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1
       description: "d\xE9fendant par une barri\xE8re p\xE9rim\xE9trique physique les\
         \ limites de la zone \xE0 prot\xE9ger ;"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1:2
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1
       description: "dissuadant l'acc\xE8s non autoris\xE9 par toute mesure physique\
         \ appropri\xE9e ;"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1:3
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1
       description: "contr\xF4lant l'acc\xE8s des locaux de fa\xE7on \xE9lectronique,\
         \ \xE9lectrom\xE9canique ou humaine ;"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1:4
       assessable: true
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1
       description: "conservant la tra\xE7abilit\xE9 des acc\xE8s ;"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-15:1:5
       assessable: true
       depth: 4
@@ -557,12 +775,18 @@ objects:
       description: "prot\xE9geant des intrusions par un syst\xE8me de d\xE9tection\
         \ (ce syst\xE8me peut remplacer une barri\xE8re p\xE9rim\xE9trique ou la compl\xE9\
         ter pour renforcer le niveau de s\xE9curit\xE9)."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-16
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 16
       name: Externalisation
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-16:1
       assessable: true
       depth: 3
@@ -576,18 +800,27 @@ objects:
         \ partir du territoire national."
       annotation: "<sup>8</sup> Guide de l'ANSSI \xAB Ma\xEEtriser les risques de\
         \ l'infog\xE9rance - Externalisation des syst\xE8mes d'information \xBB, http://www.ssi.gouv.fr/infogerance."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-16:2
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-16
       description: "Il est recommand\xE9 \xE0 toute entit\xE9 de choisir des prestataires\
         \ de services de confiance qualifi\xE9s par l'ANSSI."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-17
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 17
       name: "Utilisation en milieu non ma\xEEtris\xE9"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-17:1
       assessable: true
       depth: 3
@@ -597,6 +830,9 @@ objects:
         \ t\xE9l\xE9phones, etc.) sont chiffr\xE9es par des moyens agr\xE9\xE9s par\
         \ l'ANSSI, afin de limiter le risque de divulgation en cas de perte ou de\
         \ vol."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-17:2
       assessable: true
       depth: 3
@@ -607,12 +843,18 @@ objects:
         cran, surveillance continuelle du poste nomade lui-m\xEAme, des alentours,\
         \ des supports portant la mention Diffusion Restreinte ou des \xE9quipements\
         \ qui les utilisent)."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-17:3
       assessable: true
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:article-17
       description: "La connexion d'\xE9quipements personnels \xE0 un syst\xE8me d'informations\
         \ Diffusion Restreinte est proscrite."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-17:4
       assessable: true
       depth: 3
@@ -623,12 +865,18 @@ objects:
         \ informations, sauf si l'homologation du syst\xE8me d'information auquel\
         \ le dispositif nomade appartient le permet et si les r\xE8gles pr\xE9vues\
         \ par la pr\xE9sente instruction sont respect\xE9es."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-18
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 18
       name: Supports audiovisuels
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-18:1
       assessable: true
       depth: 3
@@ -638,6 +886,9 @@ objects:
         rifie que les participants ont besoin d'en conna\xEEtre. Il s'assure \xE9\
         galement que les syst\xE8mes d'information utilis\xE9s sont homologu\xE9s\
         \ pour traiter des informations portant la mention Diffusion Restreinte."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-18:2
       assessable: true
       depth: 3
@@ -645,12 +896,18 @@ objects:
       description: "\xC0 cette occasion, les \xE9ventuelles captations photographiques,\
         \ vid\xE9o ou audio des informations font l'objet d'une attention particuli\xE8\
         re. Le cas \xE9ch\xE9ant, ces captations sont interdites."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-19
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iii
       ref_id: Article 19
       name: "Autorisations de d\xE9rogation"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-19:1
       assessable: true
       depth: 3
@@ -663,17 +920,28 @@ objects:
         \ du minist\xE8re dont rel\xE8ve l'entit\xE9 qui met en \u0153uvre le syst\xE8\
         me d'information. Les autorisations de d\xE9rogation, accompagn\xE9es de leur\
         \ motivation, sont communiqu\xE9es \xE0 l'ANSSI."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iv
       assessable: false
       depth: 1
       ref_id: Titre IV
       name: Dispositions transitoires et finales
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-20
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iv
       ref_id: Article 20
       name: Dispositions transitoires
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-20:1
       assessable: false
       depth: 3
@@ -685,12 +953,20 @@ objects:
         \ instruction ou dans les six mois suivant cette date. Durant ce d\xE9lai,\
         \ les entit\xE9s \xE9tablissent et tiennent \xE0 la disposition de l'ANSSI\
         \ la liste des manquements aux r\xE8gles pr\xE9vues par la pr\xE9sente instruction."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-21
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:titre-iv
       ref_id: Article 21
       name: Abrogation
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:article-21:1
       assessable: false
       depth: 3
@@ -700,6 +976,10 @@ objects:
         \ des informations sensibles non classifi\xE9es de d\xE9fense et la recommandation\
         \ n\xB0 600/DISSI/SCSSI de mars 1993 pour la protection des informations sensibles\
         \ ne relevant pas du secret de d\xE9fense."
+      implementation_groups:
+      - sens
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       assessable: false
       depth: 1
@@ -708,11 +988,17 @@ objects:
         \ de la PSSIE"
       annotation: "<sup>9</sup> Ces r\xE8gles sont adapt\xE9es de la politique de\
         \ s\xE9curit\xE9 des syst\xE8mes d'information de l'\xC9tat."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:1
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: Politique, organisation, gouvernance
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       assessable: false
       depth: 3
@@ -720,12 +1006,18 @@ objects:
       ref_id: Objectif 1
       name: "Mettre en place une organisation ad\xE9quate, garantissant la prise en\
         \ compte pr\xE9ventive et r\xE9active de la s\xE9curit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.1'
       name: Organisation SSI
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-ssi
       assessable: true
       depth: 5
@@ -738,12 +1030,18 @@ objects:
         \ avec les autorit\xE9s externes ainsi que les modalit\xE9s d'application\
         \ des mesures de protection. Des proc\xE9dures d'application des mesures sont\
         \ \xE9crites et port\xE9es \xE0 la connaissance de tous."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.2
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.2'
       name: Acteurs SSI
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-act-ssi
       assessable: true
       depth: 5
@@ -752,12 +1050,18 @@ objects:
       name: Identification des acteurs de la SSI
       description: "L'organisation de la SSI s'appuie sur des acteurs clairement identifi\xE9\
         s, responsables de la mise en application g\xE9n\xE9rale de la PSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.3'
       name: "Responsabilit\xE9s internes"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-rssi
       assessable: true
       depth: 5
@@ -772,6 +1076,9 @@ objects:
         \ mesures d'application de la PSSI par la direction de l'entit\xE9 et veille\
         \ \xE0 leur application. Des d\xE9nominations alternatives des fonctions mentionn\xE9\
         es ci-dessus peuvent \xEAtre utilis\xE9es si n\xE9cessaire."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-resp
       assessable: true
       depth: 5
@@ -782,12 +1089,18 @@ objects:
         \ entit\xE9 et au niveau local des responsabilit\xE9s et r\xF4les en mati\xE8\
         re de SSI. Cette note sera, le plus souvent, propos\xE9e par le RSSI et valid\xE9\
         e par la direction de l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.4
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.4'
       name: "Responsabilit\xE9s vis-\xE0-vis des tiers"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-tiers
       assessable: true
       depth: 5
@@ -797,12 +1110,18 @@ objects:
       description: "Le RSSI coordonne les actions permettant l'int\xE9gration des\
         \ clauses li\xE9es \xE0 la SSI dans tout contrat ou convention impliquant\
         \ un acc\xE8s par des tiers \xE0 des informations ou \xE0 des ressources informatiques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.5
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.5'
       name: PSSI
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-pil-pssi
       assessable: true
       depth: 5
@@ -813,12 +1132,18 @@ objects:
         \ Une structure de pilotage de la PSSI est d\xE9finie. Cette structure est\
         \ charg\xE9e de sa mise en place, de son \xE9volution, de son suivi et de\
         \ son contr\xF4le."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:1.6
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-1
       ref_id: '1.6'
       name: "Application des mesures de s\xE9curit\xE9 au sein de l'entit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-app-instr
       assessable: true
       depth: 5
@@ -828,6 +1153,9 @@ objects:
       description: "Le RSSI planifie les actions d'application de la PSSI. Il rend\
         \ compte r\xE9guli\xE8rement de l'application des mesures de s\xE9curit\xE9\
         \ aupr\xE8s de la direction de l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:org-app-docs
       assessable: true
       depth: 5
@@ -837,23 +1165,35 @@ objects:
       description: "Le RSSI \xE9tablit et tient \xE0 jour les documents, approuv\xE9\
         s par la direction de l'entit\xE9, permettant l'application des mesures de\
         \ la PSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:2
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: Ressources humaines
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-2
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:2
       ref_id: Objectif 2
       name: Faire des personnes les maillons forts des SI.
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:2.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-2
       ref_id: '2.1'
       name: Utilisateurs
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-ssi
       assessable: true
       depth: 5
@@ -868,12 +1208,18 @@ objects:
         e au r\xE8glement int\xE9rieur de l'entit\xE9. Le personnel non permanent\
         \ (stagiaires, int\xE9rimaires, prestataires) est inform\xE9 de ses devoirs\
         \ dans le cadre de son usage des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:2.2
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-2
       ref_id: '2.2'
       name: Personnel permanent
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-motiv
       assessable: true
       depth: 5
@@ -888,6 +1234,9 @@ objects:
         \ des SI doivent \xEAtre r\xE9guli\xE8rement sensibilis\xE9s aux devoirs li\xE9\
         s \xE0 leur fonction et doivent veiller \xE0 respecter ces exigences dans\
         \ le cadre de leurs activit\xE9s quotidiennes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-conf
       assessable: true
       depth: 5
@@ -898,6 +1247,9 @@ objects:
         \ le faire avec une attention particuli\xE8re, dans le respect des textes\
         \ en vigueur. Les sanctions \xE9ventuelles s'appliquant aux cas de n\xE9gligence\
         \ ou de malveillance leur sont rappel\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-util
       assessable: true
       depth: 5
@@ -908,12 +1260,18 @@ objects:
         \ des exigences de s\xE9curit\xE9 le concernant. Il doit \xEAtre form\xE9\
         \ \xE0 l'utilisation des outils de travail conform\xE9ment aux r\xE8gles de\
         \ la SSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:2.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-2
       ref_id: '2.3'
       name: Mouvement de personnel
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-mouv
       assessable: true
       depth: 5
@@ -927,12 +1285,18 @@ objects:
         \ pour les partenaires et les prestataires externes ;\n* la gestion du contr\xF4\
         le d'acc\xE8s aux locaux ;\n* la gestion des \xE9quipements mobiles ;\n* la\
         \ gestion du contr\xF4le des habilitations."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:2.4
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-2
       ref_id: '2.4'
       name: Personnel non permanent
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:rh-nperm
       assessable: true
       depth: 5
@@ -945,17 +1309,26 @@ objects:
         \ si n\xE9cessaire. Pour tout personnel non permanent, un tutorat par un agent\
         \ permanent est mis en place, afin de l'informer de ces r\xE8gles et d'en\
         \ contr\xF4ler l'application."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:3
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: Gestion des biens
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-3
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:3
       ref_id: Objectif 3
       name: "Tenir \xE0 jour une cartographie d\xE9taill\xE9e et compl\xE8te des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:gdb-invent
       assessable: true
       depth: 4
@@ -971,6 +1344,9 @@ objects:
         es de configuration, maintenue \xE0 jour et tenue \xE0 disposition du RSSI.\n\
         L'historique des attributions des biens inventori\xE9s doit \xEAtre conserv\xE9\
         \ dans le respect de la r\xE9glementation en vigueur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:gdb-carto
       assessable: true
       depth: 4
@@ -983,12 +1359,18 @@ objects:
         \ de s\xE9curit\xE9 attendu. Cette cartographie est maintenue \xE0 jour et\
         \ tenue \xE0 disposition du RSSI et de l'ANSSI en cas de besoin de coordination\
         \ op\xE9rationnelle."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-4
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:3
       ref_id: Objectif 4
       name: "Qualifier l'information de fa\xE7on \xE0 adapter les mesures de protection."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:gdb-qualif-sensi
       assessable: true
       depth: 4
@@ -998,6 +1380,9 @@ objects:
       description: "La sensibilit\xE9 de toute information doit \xEAtre \xE9valu\xE9\
         e. Le marquage syst\xE9matique des documents, en fonction du niveau de sensibilit\xE9\
         , est fortement recommand\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:gdb-prot-is
       assessable: true
       depth: 4
@@ -1008,11 +1393,17 @@ objects:
         \ \xE0 manipuler dans le cadre de ses fonctions, selon leur sensibilit\xE9\
         \ et tout au long de leur cycle de vie, depuis leur cr\xE9ation jusqu'\xE0\
         \ leur \xE9ventuelle destruction."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:4
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "Int\xE9gration de la SSI dans le cycle de vie des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-5
       assessable: false
       depth: 3
@@ -1020,12 +1411,18 @@ objects:
       ref_id: Objectif 5
       name: "Appr\xE9cier, traiter, et communiquer sur les risques relatifs \xE0 la\
         \ s\xE9curit\xE9 des syst\xE8mes d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:5.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-5
       ref_id: '5.1'
       name: "Gestion des risques et homologation de s\xE9curit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-homolog-ssi
       assessable: true
       depth: 5
@@ -1041,6 +1438,9 @@ objects:
         \ est prise le cas \xE9ch\xE9ant apr\xE8s avis d'une commission d'homologation.\
         \ Cette d\xE9cision s'appuie sur une analyse de risques adapt\xE9e aux enjeux\
         \ du syst\xE8me consid\xE9r\xE9 et pr\xE9cise les conditions d'emploi."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-6
       assessable: false
       depth: 3
@@ -1048,12 +1448,18 @@ objects:
       ref_id: Objectif 6
       name: "G\xE9rer dynamiquement les mesures de protection, tout au long de la\
         \ vie du SI"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:6.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-6
       ref_id: '6.1'
       name: "Maintien en condition de s\xE9curit\xE9 des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-ssi
       assessable: true
       depth: 5
@@ -1064,6 +1470,9 @@ objects:
         \ en compte dans toutes les phases des projets informatiques, sous le contr\xF4\
         le de l'autorit\xE9 d'homologation, de la conception et de la sp\xE9cification\
         \ du syst\xE8me jusqu'\xE0 son retrait du service."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-quot-ssi
       assessable: true
       depth: 5
@@ -1075,6 +1484,9 @@ objects:
         \ d\xE9finissent les actes \xE9l\xE9mentaires du maintien en condition de\
         \ s\xE9curit\xE9 lors des phases de conception, d'\xE9volution ou de retrait\
         \ d'un syst\xE8me."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-tdb
       assessable: true
       depth: 5
@@ -1091,6 +1503,9 @@ objects:
         \ permet de contr\xF4ler la r\xE9alisation d'objectifs op\xE9rationnels, d'am\xE9\
         liorer la qualit\xE9 de\nservice et de d\xE9tecter au plus t\xF4t les retards\
         \ dans la r\xE9alisation de certains objectifs de s\xE9curit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-7
       assessable: false
       depth: 3
@@ -1099,12 +1514,18 @@ objects:
       name: "Utiliser des produits et des services dont la s\xE9curit\xE9 est \xE9\
         valu\xE9e et attest\xE9e selon des proc\xE9dures reconnues par l'ANSSI, afin\
         \ de renforcer la protection des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:7.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-7
       ref_id: '7.1'
       name: "Produits de s\xE9curit\xE9 et services de confiance labellis\xE9s"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-aq-psl
       assessable: true
       depth: 5
@@ -1114,6 +1535,9 @@ objects:
       description: "Lorsqu'ils sont disponibles, des produits de s\xE9curit\xE9 ou\
         \ des services de confiance labellis\xE9s (agr\xE9\xE9s, qualifi\xE9s ou certifi\xE9\
         s) par l'ANSSI doivent \xEAtre utilis\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-8
       assessable: false
       depth: 3
@@ -1121,12 +1545,18 @@ objects:
       ref_id: Objectif 8
       name: "Veiller aux exigences de s\xE9curit\xE9 lorsqu'il est fait appel \xE0\
         \ une prestation par des tiers."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:8.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-8
       ref_id: '8.1'
       name: Gestion des prestataires
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-pres-cs
       assessable: true
       depth: 5
@@ -1136,6 +1566,9 @@ objects:
       description: "Toute prestation dans le domaine des SI est encadr\xE9e par des\
         \ clauses de s\xE9curit\xE9. Ces clauses sp\xE9cifient les mesures SSI que\
         \ le prestataire doit respecter dans le cadre de ses activit\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-pres-cntrl
       assessable: true
       depth: 5
@@ -1150,6 +1583,9 @@ objects:
         \ en amont des projets, la conformit\xE9 des r\xE9ponses apport\xE9es par\
         \ le sous-traitant en phase de recette et le niveau de s\xE9curit\xE9 global\
         \ obtenu en phase de production."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-rex-ar
       assessable: true
       depth: 5
@@ -1161,6 +1597,9 @@ objects:
         \ s\xE9curit\xE9 et d\xE9finir des mesures adapt\xE9es. L'ensemble des objectifs\
         \ de s\xE9curit\xE9 ainsi d\xE9termin\xE9s permet de d\xE9finir une cible\
         \ de s\xE9curit\xE9 servant de cadre au contrat \xE9tabli avec le prestataire."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-rex-hb
       assessable: true
       depth: 5
@@ -1170,6 +1609,9 @@ objects:
       description: "L'h\xE9bergement des donn\xE9es sensibles de l'administration\
         \ sur le territoire national est obligatoire, sauf d\xE9rogation d\xFBment\
         \ motiv\xE9e et pr\xE9cis\xE9e dans la d\xE9cision d'homologation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:int-rex-hs
       assessable: true
       depth: 5
@@ -1181,11 +1623,17 @@ objects:
         \ prises pour assurer le maintien en condition de s\xE9curit\xE9 des syst\xE8\
         mes et permettre une gestion de crise efficace (conditions d'acc\xE8s aux\
         \ journaux, mise en place d'astreintes, etc.)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:5
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "S\xE9curit\xE9 physique"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-9
       assessable: false
       depth: 3
@@ -1193,6 +1641,9 @@ objects:
       ref_id: Objectif 9
       name: "Inscrire la s\xE9curisation physique des SI dans la s\xE9curisation physique\
         \ des locaux et dans les processus associ\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-zones
       assessable: true
       depth: 4
@@ -1204,12 +1655,18 @@ objects:
         \ de la SSI et les services charg\xE9s de l'immobilier, de la s\xE9curit\xE9\
         \ et des moyens g\xE9n\xE9raux. Pour chaque zone de s\xE9curit\xE9, des crit\xE8\
         res pr\xE9cis d'autorisation d'acc\xE8s sont \xE9tablis."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:9.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-9
       ref_id: '9.1'
       name: "R\xE8gles de s\xE9curit\xE9 s'appliquant aux zones d'accueil du public"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-publ
       assessable: true
       depth: 5
@@ -1219,6 +1676,9 @@ objects:
       description: "Tout acc\xE8s au r\xE9seau install\xE9 dans une zone d'accueil\
         \ du public doit \xEAtre filtr\xE9 ou isol\xE9 du reste du r\xE9seau informatique\
         \ de l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-sens
       assessable: true
       depth: 5
@@ -1230,6 +1690,9 @@ objects:
         \ il doit rester ponctuel et exceptionnel. Des mesures particuli\xE8res sont\
         \ alors adopt\xE9es, notamment en mati\xE8re de protection audiovisuelle ainsi\
         \ qu'en mati\xE8re de protection des informations stock\xE9es sur les supports."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:9.2
       assessable: false
       depth: 4
@@ -1237,6 +1700,9 @@ objects:
       ref_id: '9.2'
       name: "R\xE8gles de s\xE9curit\xE9 compl\xE9mentaires s'appliquant aux locaux\
         \ techniques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-tech
       assessable: true
       depth: 5
@@ -1246,6 +1712,9 @@ objects:
       description: "L'acc\xE8s aux locaux techniques abritant des \xE9quipements d'alimentation\
         \ et de distribution d'\xE9nergie ou des \xE9quipements de r\xE9seau et de\
         \ t\xE9l\xE9phonie doit \xEAtre physiquement prot\xE9g\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-telecom
       assessable: true
       depth: 5
@@ -1257,6 +1726,9 @@ objects:
         \ compl\xE9ment, les panneaux de raccordements et les salles des c\xE2bles\
         \ doivent \xEAtre plac\xE9s en dehors des zones d'accueil du public et leur\
         \ acc\xE8s doit \xEAtre contr\xF4l\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ctrl
       assessable: true
       depth: 5
@@ -1267,6 +1739,9 @@ objects:
         \ des contr\xF4les anti-pi\xE9geages r\xE9guliers, effectu\xE9s par du personnel\
         \ form\xE9. Il peut \xEAtre fait appel \xE0 des services sp\xE9cialis\xE9\
         s pour les op\xE9rations dites de \xAB d\xE9poussi\xE9rage \xBB."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-10
       assessable: false
       depth: 3
@@ -1275,12 +1750,18 @@ objects:
       name: "Proportionner les protections physiques des centres informatiques aux\
         \ enjeux li\xE9s \xE0 la concentration des moyens et donn\xE9es abrit\xE9\
         s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:10.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-10
       ref_id: '10.1'
       name: "R\xE8gles g\xE9n\xE9rales"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-loc
       assessable: true
       depth: 5
@@ -1292,6 +1773,9 @@ objects:
         \ charg\xE9s de l'immobilier, de la s\xE9curit\xE9 et des moyens g\xE9n\xE9\
         raux. Des r\xE8gles doivent fixer les conditions d'acc\xE8s \xE0 ces diff\xE9\
         rentes zones."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-heberg
       assessable: true
       depth: 5
@@ -1302,6 +1786,9 @@ objects:
         \ centre informatique, une convention de service, d\xE9finissant les responsabilit\xE9\
         s mutuelles en mati\xE8re de s\xE9curit\xE9, doit \xEAtre \xE9tablie entre\
         \ ce tiers et l'entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:10.2
       assessable: false
       depth: 4
@@ -1309,6 +1796,9 @@ objects:
       ref_id: '10.2'
       name: "R\xE8gles de s\xE9curit\xE9 compl\xE9mentaires s'appliquant aux zones\
         \ internes et restreintes"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-ctrlacc
       assessable: true
       depth: 5
@@ -1322,6 +1812,9 @@ objects:
         \ doit s'appuyer sur des produits de s\xE9curit\xE9 labellis\xE9s, lorsqu'ils\
         \ sont disponibles, et \xEAtre maintenu en condition de s\xE9curit\xE9 de\
         \ fa\xE7on rigoureuse."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-moyens
       assessable: true
       depth: 5
@@ -1336,6 +1829,9 @@ objects:
         \ (entretien ou r\xE9paration des b\xE2timents ou des \xE9quipements non informatiques,\
         \ nettoyage, visiteurs) acc\xE8de \xE0 ces zones sous surveillance permanente\
         \ et syst\xE9matique."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-trace
       assessable: true
       depth: 5
@@ -1346,6 +1842,9 @@ objects:
         \ zones restreintes doit \xEAtre mise en place. Ces traces sont conserv\xE9\
         es un an, dans le respect de la r\xE9glementation prot\xE9geant les donn\xE9\
         es personnelles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:10.3
       assessable: false
       depth: 4
@@ -1353,6 +1852,9 @@ objects:
       ref_id: '10.3'
       name: "R\xE8gles de s\xE9curit\xE9 compl\xE9mentaires s'appliquant aux salles\
         \ informatiques et aux locaux techniques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-energie
       assessable: true
       depth: 5
@@ -1363,6 +1865,9 @@ objects:
         \ aux r\xE8gles de l'art, de fa\xE7on \xE0 se pr\xE9munir contre les atteintes\
         \ \xE0 la s\xE9curit\xE9 des personnes et des \xE9quipements li\xE9es \xE0\
         \ un d\xE9faut \xE9lectrique."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-clim
       assessable: true
       depth: 5
@@ -1375,6 +1880,9 @@ objects:
         labor\xE9es et v\xE9rifi\xE9es annuellement. Ces dispositions visent \xE0\
         \ pr\xE9venir toute surchauffe des \xE9quipements, pouvant engendrer une perte\
         \ du service voire une d\xE9t\xE9rioration du mat\xE9riel."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-inc
       assessable: true
       depth: 5
@@ -1386,6 +1894,9 @@ objects:
         finies et r\xE9guli\xE8rement test\xE9es. Les salles techniques doivent \xEA\
         tre propres. Aucun carton, papier ou autre mati\xE8re inflammable ne doit\
         \ \xEAtre entrepos\xE9 dans ces locaux."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-ci-eau
       assessable: true
       depth: 5
@@ -1395,6 +1906,9 @@ objects:
       description: "Une \xE9tude sur les risques dus aux voies d'eau doit \xEAtre\
         \ r\xE9alis\xE9e. Cette \xE9tude doit notamment prendre en compte le risque\
         \ de fuite sur un collecteur d'eau douce."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-11
       assessable: false
       depth: 3
@@ -1421,6 +1935,9 @@ objects:
         \ s\xE9curit\xE9 contre les incendies (INC), regroupant l'ensemble des moyens\
         \ informatiques mis en \u0153uvre pour d\xE9tecter, informer, intervenir ou\
         \ \xE9vacuer tout ou partie du site en cas d'incendie."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:phy-si-sur
       assessable: true
       depth: 4
@@ -1436,11 +1953,17 @@ objects:
         \ norme ISO 27001, assure le maintien en condition de s\xE9curit\xE9. L'emploi\
         \ de produits de s\xE9curit\xE9 labellis\xE9s, quand ils existent, est fortement\
         \ recommand\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:6
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "S\xE9curit\xE9 des r\xE9seaux"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-12
       assessable: false
       depth: 3
@@ -1448,12 +1971,18 @@ objects:
       ref_id: Objectif 12
       name: "Utiliser les infrastructures ma\xEEtris\xE9es de l'entit\xE9, en respectant\
         \ les r\xE8gles de s\xE9curit\xE9 qui leur sont attach\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:12.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-12
       ref_id: '12.1'
       name: "S\xE9curit\xE9 des r\xE9seaux internes"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-maitrise
       assessable: true
       depth: 5
@@ -1463,6 +1992,9 @@ objects:
       description: "Seuls les \xE9quipements g\xE9r\xE9s et configur\xE9s par les\
         \ \xE9quipes informatiques habilit\xE9es peuvent \xEAtre connect\xE9s au r\xE9\
         seau local d'une entit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-interco
       assessable: true
       depth: 5
@@ -1473,6 +2005,9 @@ objects:
         \ et un r\xE9seau externe (r\xE9seau d'un tiers, Internet, etc.) doit \xEA\
         tre r\xE9alis\xE9e via les infrastructures ma\xEEtris\xE9es de l'entit\xE9\
         ."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-entsor
       assessable: true
       depth: 5
@@ -1482,6 +2017,9 @@ objects:
       description: "Dans l'optique de r\xE9duire les possibilit\xE9s offertes \xE0\
         \ un attaquant, les connexions des machines du r\xE9seau interne vers l'ext\xE9\
         rieur doivent \xEAtre filtr\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-prot
       assessable: true
       depth: 5
@@ -1492,6 +2030,9 @@ objects:
         \ des passerelles ma\xEEtris\xE9es de l'entit\xE9. D\xE8s lors que des informations\
         \ sensibles doivent transiter sur des r\xE9seaux non ma\xEEtris\xE9s, il convient\
         \ de les prot\xE9ger sp\xE9cifiquement par un chiffrement adapt\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-13
       assessable: false
       depth: 3
@@ -1499,12 +2040,18 @@ objects:
       ref_id: Objectif 13
       name: "Ma\xEEtriser les interconnexions de r\xE9seaux locaux. Configurer de\
         \ mani\xE8re ad\xE9quate les \xE9quipements de r\xE9seau actifs."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:13.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-13
       ref_id: '13.1'
       name: "S\xE9curit\xE9 des r\xE9seaux locaux"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-clois
       assessable: true
       depth: 5
@@ -1515,6 +2062,9 @@ objects:
       description: "Par analogie avec le cloisonnement physique d'un b\xE2timent,\
         \ le syst\xE8me d'information doit \xEAtre segment\xE9 selon des zones pr\xE9\
         sentant chacune un niveau de s\xE9curit\xE9 homog\xE8ne."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-intercogeo
       assessable: true
       depth: 5
@@ -1525,6 +2075,9 @@ objects:
         \ n'est possible que si la proximit\xE9 g\xE9ographique le justifie et sous\
         \ r\xE9serve de la mise en place de connexions sp\xE9cifiques et de passerelles\
         \ s\xE9curis\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-ress
       assessable: true
       depth: 5
@@ -1535,6 +2088,9 @@ objects:
         s externes, des mesures de cloisonnement des ressources informatiques doivent\
         \ \xEAtre mises en place. Les mesures prises doivent \xEAtre valid\xE9es par\
         \ l'autorit\xE9 d'homologation si elles ne sont pas physiques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-14
       assessable: false
       depth: 3
@@ -1542,12 +2098,18 @@ objects:
       ref_id: Objectif 14
       name: "Ne pas porter atteinte \xE0 la s\xE9curit\xE9 du SI par le d\xE9ploiement\
         \ d'acc\xE8s non supervis\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:14.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-14
       ref_id: '14.1'
       name: "Acc\xE8s sp\xE9cifiques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-internet-specifique
       assessable: true
       depth: 5
@@ -1559,6 +2121,9 @@ objects:
         \ que sur d\xE9rogation d\xFBment justifi\xE9e et sur des machines isol\xE9\
         es physiquement et s\xE9par\xE9es du r\xE9seau de l'entit\xE9, apr\xE8s validation\
         \ pr\xE9alable de l'autorit\xE9 d'homologation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-15
       assessable: false
       depth: 3
@@ -1566,12 +2131,18 @@ objects:
       ref_id: Objectif 15
       name: "Ma\xEEtriser le d\xE9ploiement, la configuration et l'usage des r\xE9\
         seaux sans fil."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:15.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-15
       ref_id: '15.1'
       name: "S\xE9curit\xE9 des r\xE9seaux sans fil"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-ssfil
       assessable: true
       depth: 5
@@ -1587,6 +2158,9 @@ objects:
         \ la voie radio. \xC0 d\xE9faut de mise en \u0153uvre de mesures sp\xE9cifiques,\
         \ le d\xE9ploiement de r\xE9seaux sans fil sur des SI manipulant des donn\xE9\
         es sensibles est proscrit."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-16
       assessable: false
       depth: 3
@@ -1594,12 +2168,18 @@ objects:
       ref_id: Objectif 16
       name: "Configurer les m\xE9canismes de commutation et de routage pour se prot\xE9\
         ger des attaques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:16.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-16
       ref_id: '16.1'
       name: "S\xE9curisation des m\xE9canismes de commutation et de routage"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-couchbas
       assessable: true
       depth: 5
@@ -1611,6 +2191,9 @@ objects:
         \ des protocoles de couches basses, de fa\xE7on \xE0 se pr\xE9munir des attaques\
         \ usuelles par saturation ou empoisonnement de cache. Cela concerne, par exemple,\
         \ le protocole ARP."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-routdyn
       assessable: true
       depth: 5
@@ -1621,6 +2204,9 @@ objects:
         cessaire, celle-ci doit s'accompagner de la mise en place d'une surveillance\
         \ des annonces de routage et de proc\xE9dures permettant de r\xE9agir rapidement\
         \ en cas d'incidents."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-routdyn-igp
       assessable: true
       depth: 5
@@ -1632,6 +2218,9 @@ objects:
         \ la topologie du r\xE9seau et d\xE9sactiv\xE9 sur le reste des interfaces.\
         \ La configuration du protocole de routage dynamique doit syst\xE9matiquement\
         \ s'accompagner d'un mot de passe de type MESSAGE- DIGEST-KEY."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-routdyn-egp
       assessable: true
       depth: 5
@@ -1641,6 +2230,9 @@ objects:
       description: "Lors de la mise en place d'une session EGP avec un pair ext\xE9\
         rieur sur un m\xE9dia partag\xE9, cette session doit s'accompagner d'un mot\
         \ de passe de type MESSAGE-DIGEST-KEY."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-secret
       assessable: true
       depth: 5
@@ -1652,6 +2244,9 @@ objects:
         \ modifi\xE9s, de m\xEAme que les certificats. Les dispositions n\xE9cessaires\
         \ doivent \xEAtre prises aupr\xE8s des fournisseurs de fa\xE7on \xE0 pouvoir\
         \ modifier les certificats install\xE9s par d\xE9faut."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-durci
       assessable: true
       depth: 5
@@ -1663,6 +2258,9 @@ objects:
         \ le changement des mots de passe et des certificats, la d\xE9sactivation\
         \ des interfaces et des services inutiles ainsi que la mise en place de m\xE9\
         canismes de protection du plan de contr\xF4le."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-17
       assessable: false
       depth: 3
@@ -1670,12 +2268,18 @@ objects:
       ref_id: Objectif 17
       name: "Tenir \xE0 jour une cartographie d\xE9taill\xE9e et compl\xE8te des r\xE9\
         seaux et des interconnexions."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:17.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-17
       ref_id: '17.1'
       name: "Cartographie de r\xE9seau"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:res-carto
       assessable: true
       depth: 5
@@ -1688,11 +2292,17 @@ objects:
         \ SI. Les documents d'architecture sont sensibles et font l'objet d'une protection\
         \ adapt\xE9e. La cartographie du r\xE9seau s'ins\xE8re dans la cartographie\
         \ globale des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:7
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "Architecture des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-18
       assessable: false
       depth: 3
@@ -1700,12 +2310,18 @@ objects:
       ref_id: Objectif 18
       name: "Appliquer les principes de d\xE9fense en profondeur \xE0 l'architecture\
         \ mat\xE9rielle et logicielle des centres informatiques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:18.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-18
       ref_id: '18.1'
       name: Architecture des centres informatiques
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:archi-heberg
       assessable: true
       depth: 5
@@ -1721,6 +2337,9 @@ objects:
         bergement, de machines virtuelles ou physiques d\xE9di\xE9es, de r\xE9seaux\
         \ locaux virtuels (VLAN) appropri\xE9s, d'un filtrage strict des flux applicatifs\
         \ et d'administration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:archi-stockci
       assessable: true
       depth: 5
@@ -1729,6 +2348,9 @@ objects:
       name: Architecture de stockage et de sauvegarde
       description: "Le r\xE9seau de stockage et de sauvegarde pour les besoins des\
         \ centres informatiques repose sur une architecture consacr\xE9e."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:archi-pass
       assessable: true
       depth: 5
@@ -1737,11 +2359,17 @@ objects:
       name: Passerelle Internet
       description: "Les interconnexions Internet passent obligatoirement par les passerelles\
         \ nationales homologu\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:8
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "Exploitation des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-19
       assessable: false
       depth: 3
@@ -1749,12 +2377,18 @@ objects:
       ref_id: Objectif 19
       name: "D\xE9finir et mettre en \u0153uvre des mesures de protection renforc\xE9\
         es pour les informations sensibles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:19.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-19
       ref_id: '19.1'
       name: Protection des informations sensibles
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-prot-inf
       assessable: true
       depth: 5
@@ -1767,6 +2401,9 @@ objects:
         \ et d'int\xE9grit\xE9. A d\xE9faut d'utilisation d'un r\xE9seau homologu\xE9\
         , ces informations doivent \xEAtre chiffr\xE9es \xE0 l'aide d'un moyen de\
         \ chiffrement labellis\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-20
       assessable: false
       depth: 3
@@ -1774,12 +2411,18 @@ objects:
       ref_id: Objectif 20
       name: "Durcir les configurations des ressources informatiques et surveiller\
         \ les interventions op\xE9r\xE9es sur celles-ci."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:20.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-20
       ref_id: '20.1'
       name: "S\xE9curit\xE9 des ressources informatiques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-trac
       assessable: true
       depth: 5
@@ -1790,6 +2433,9 @@ objects:
         \ de l'entit\xE9 doivent \xEAtre trac\xE9es par le service informatique. Les\
         \ traces doivent \xEAtre accessibles au correspondant local de la SSI durant\
         \ au moins un an."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-config
       assessable: true
       depth: 5
@@ -1800,6 +2446,9 @@ objects:
         \ l'objet d'un durcissement. Les configurations et les mises \xE0 jour sont\
         \ effectu\xE9es dans le strict respect des guides ou des proc\xE9dures en\
         \ vigueur dans l'entit\xE9 ou, \xE0 d\xE9faut, en vigueur au niveau central."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-doc-config
       assessable: true
       depth: 5
@@ -1808,6 +2457,9 @@ objects:
       name: Documentation des configurations
       description: "La configuration standard des ressources informatiques doit \xEA\
         tre document\xE9e et mise \xE0 jour \xE0 chaque changement notable."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-21
       assessable: false
       depth: 3
@@ -1815,12 +2467,18 @@ objects:
       ref_id: Objectif 21
       name: "Authentifier les usagers et contr\xF4ler leurs acc\xE8s aux ressources\
         \ des SI en fonction d'une politique explicite d'autorisations."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:21.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-21
       ref_id: '21.1'
       name: "Contr\xF4le des acc\xE8s logiques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-id-auth
       assessable: true
       depth: 5
@@ -1834,6 +2492,9 @@ objects:
         \ puce doit \xEAtre privil\xE9gi\xE9. Le contr\xF4le d'acc\xE8s doit \xEA\
         tre g\xE9r\xE9 et s'appuyer sur un processus formalis\xE9 coh\xE9rent avec\
         \ la gestion des ressources humaines."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-droits
       assessable: true
       depth: 5
@@ -1848,6 +2509,9 @@ objects:
         n\xE9fice de l'acc\xE8s) et moindre privil\xE8ge (chaque utilisateur acc\xE8\
         de aux ressources avec le minimum de privil\xE8ges lui permettant de conduire\
         \ les actions explicitement autoris\xE9es pour lui)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-profils
       assessable: true
       depth: 5
@@ -1857,12 +2521,18 @@ objects:
       description: "Les applications manipulant des donn\xE9es sensibles doivent permettre\
         \ une gestion fine par profils d'acc\xE8s. Les principes du besoin d'en conna\xEE\
         tre et du moindre privil\xE8ge s'appliquent."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:21.2
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-21
       ref_id: '21.2'
       name: Processus d'autorisation
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-proc-auth
       assessable: true
       depth: 5
@@ -1873,6 +2543,9 @@ objects:
         \ ressource des SI, qu'elle soit locale ou nationale, doit s'inscrire dans\
         \ le cadre d'un processus d'autorisation formalis\xE9, qui s'appuie sur le\
         \ processus d'arriv\xE9e et de d\xE9part du personnel."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-revue-auth
       assessable: true
       depth: 5
@@ -1882,12 +2555,18 @@ objects:
       description: "Une revue des autorisations d'acc\xE8s doit \xEAtre r\xE9alis\xE9\
         e annuellement sous le contr\xF4le du RSSI, le cas \xE9ch\xE9ant avec l'appui\
         \ du correspondant local de la SSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:21.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-21
       ref_id: '21.3'
       name: Gestion des authentifiants
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-conf-auth
       assessable: true
       depth: 5
@@ -1897,6 +2576,9 @@ objects:
       description: "Les informations d'authentification (mots de passe d'acc\xE8s\
         \ aux SI, cl\xE9s priv\xE9es li\xE9es aux certificats \xE9lectroniques, etc.)\
         \ doivent \xEAtre consid\xE9r\xE9es comme des donn\xE9es sensibles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-gest-pass
       assessable: true
       depth: 5
@@ -1906,6 +2588,9 @@ objects:
       description: "Les utilisateurs ne doivent pas stocker leurs mots de passe en\
         \ clair, par exemple dans un fichier, sur leur poste de travail. Les mots\
         \ de passe ne doivent pas transiter en clair sur les r\xE9seaux."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-init-pass
       assessable: true
       depth: 5
@@ -1916,6 +2601,9 @@ objects:
         \ de passe initial al\xE9atoire unique. Si les circonstances l'imposent, un\
         \ mot de passe plus simple mais \xE0 usage unique peut \xEAtre envisag\xE9\
         ."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-pol-pass
       assessable: true
       depth: 5
@@ -1924,6 +2612,9 @@ objects:
       name: Politiques de mots de passe
       description: "Les r\xE8gles de gestion et de protection des mots de passe suivent\
         \ les recommandations de l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-certifs
       assessable: true
       depth: 5
@@ -1934,6 +2625,9 @@ objects:
         \ 2005-1516 du 8 d\xE9cembre 2005 appliquent les r\xE8gles du\nr\xE9f\xE9\
         rentiel g\xE9n\xE9ral de s\xE9curit\xE9 pour les certificats \xE9lectroniques.\
         \ Les autres entit\xE9s s'inspirent de ces r\xE8gles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-qual-pass
       assessable: true
       depth: 5
@@ -1945,12 +2639,18 @@ objects:
         \ relative \xE0 l'usage de caract\xE8res sp\xE9ciaux, doivent \xEAtre mis\
         \ en place. A d\xE9faut, un contr\xF4le p\xE9riodique des param\xE8tres techniques\
         \ relatifs aux mots de passe doit \xEAtre r\xE9alis\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:21.4
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-21
       ref_id: '21.4'
       name: Gestion des authentifiants d'administration
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-seq-admin
       assessable: true
       depth: 5
@@ -1968,6 +2668,9 @@ objects:
         \ \xE0 puce, n'ont, par d\xE9faut, pas besoin de faire l'objet d'op\xE9rations\
         \ de s\xE9questre de la part d'autres personnes que l'administrateur authentifi\xE9\
         \ lui-m\xEAme."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-pol-admin
       assessable: true
       depth: 5
@@ -1976,6 +2679,9 @@ objects:
       name: Politique des mots de passe des administrateurs
       description: "Chaque administrateur doit disposer d'un mot de passe propre et\
         \ destin\xE9 \xE0 l'administration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dep-admin
       assessable: true
       depth: 5
@@ -1989,6 +2695,9 @@ objects:
         \ par exemple les mots de passe des comptes fonctionnels, des comptes g\xE9\
         n\xE9riques ou des comptes de service utilis\xE9s dans le cadre des fonctions\
         \ de l'administrateur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       assessable: false
       depth: 3
@@ -1997,12 +2706,18 @@ objects:
       name: "Fournir aux administrateurs les outils n\xE9cessaires \xE0 l'exercice\
         \ des t\xE2ches de SSI et configurer ces outils de mani\xE8re s\xE9curis\xE9\
         e."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.1'
       name: "Administration des syst\xE8mes"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-restr-droits
       assessable: true
       depth: 5
@@ -2011,6 +2726,9 @@ objects:
       name: Restnctlon des droits
       description: "Sauf exception d\xFBment motiv\xE9e et valid\xE9e par le RSSI,\
         \ les utilisateurs n'ont pas de droits d'administration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-prot-admin
       assessable: true
       depth: 5
@@ -2020,6 +2738,9 @@ objects:
       description: "L'acc\xE8s aux outils et aux interfaces d'administration doit\
         \ \xEAtre strictement limit\xE9 aux personnes habilit\xE9es, selon une proc\xE9\
         dure formelle d'autorisation d'acc\xE8s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-habilit-admin
       assessable: true
       depth: 5
@@ -2030,6 +2751,9 @@ objects:
         dure valid\xE9e par l'autorit\xE9 d'homologation. Le nombre de personnes habilit\xE9\
         es pour des op\xE9rations d'administration doit \xEAtre connu et valid\xE9\
         \ par l'autorit\xE9 d'homologation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-gest-admin
       assessable: true
       depth: 5
@@ -2038,6 +2762,9 @@ objects:
       name: Gestion des actions d'administration
       description: "Les op\xE9rations d'administration doivent \xEAtre trac\xE9es\
         \ de mani\xE8re \xE0 pouvoir imputer individuellement les actions d'administration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-sec-fluxadmin
       assessable: true
       depth: 5
@@ -2050,6 +2777,9 @@ objects:
         \ moins un r\xE9seau logiquement s\xE9par\xE9 de celui des utilisateurs, doit\
         \ \xEAtre utilis\xE9. Les postes d'administrateur doivent \xEAtre d\xE9di\xE9\
         s et ne doivent pas pouvoir acc\xE9der \xE0 Internet."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-central
       assessable: true
       depth: 5
@@ -2060,6 +2790,9 @@ objects:
         \ de serveurs ou d'\xE9quipements en r\xE9seau, les administrateurs doivent\
         \ utiliser des outils centralis\xE9s, permettant l'automatisation de traitements\
         \ quotidiens et offrant une vue globale et pertinente sur le syst\xE8me d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-sec-dist
       assessable: true
       depth: 5
@@ -2071,6 +2804,9 @@ objects:
         quipe locale charg\xE9e des SI, sur les ressources informatiques de leur p\xE9\
         rim\xE8tre. Des mesures de s\xE9curit\xE9 sp\xE9cifiques doivent \xEAtre d\xE9\
         finies et respect\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.2
       assessable: false
       depth: 4
@@ -2081,6 +2817,9 @@ objects:
         \ g\xE9n\xE9ral, \xE0 savoir un regroupement d'\xE9quipements. Il s'agirait\
         \ par exemple, dans une architecture Microsoft, du regroupement de machines\
         \ partageant des informations d'annuaires."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-pol
       assessable: true
       depth: 5
@@ -2089,6 +2828,9 @@ objects:
       name: "D\xE9finir une politique de gestion des comptes du domaine"
       description: "Une politique explicite de gestion des comptes du domaine doit\
         \ \xEAtre \xE9tablie."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-pass
       assessable: true
       depth: 5
@@ -2099,12 +2841,18 @@ objects:
         ue de fa\xE7on \xE0 prot\xE9ger contre les attaques par essais successifs\
         \ de mots de passe. Une complexit\xE9 minimale dans le choix des mots de passe\
         \ doit \xEAtre impos\xE9e aux utilisateurs."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.3'
       name: Gestion des comptes
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-nomenclat
       assessable: true
       depth: 5
@@ -2115,6 +2863,9 @@ objects:
         e, afin de pouvoir distinguer selon leur usage les comptes d'utilisateur standard,\
         \ les comptes d'administration (domaine, serveurs, postes de travail) et les\
         \ comptes de service."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-restadmin
       assessable: true
       depth: 5
@@ -2127,6 +2878,9 @@ objects:
         \ cas. Les op\xE9rations les plus courantes doivent \xEAtre effectu\xE9es\
         \ avec des comptes du domaine membres des groupes locaux d'administration\
         \ des ordinateurs ou ayant une d\xE9l\xE9gation d'administration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-serv
       assessable: true
       depth: 5
@@ -2138,6 +2892,9 @@ objects:
         \ ne permet pas d'\xEAtre en mesure de changer ces mots de passe, par exemple\
         \ en urgence. Il est ainsi n\xE9cessaire de veiller \xE0 pouvoir ma\xEEtriser\
         \ leur utilisation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-limitserv
       assessable: true
       depth: 5
@@ -2146,6 +2903,9 @@ objects:
       name: Limiter les droits des comptes de service
       description: "Les comptes de service doivent faire l'objet d'une restriction\
         \ des droits, en suivant le principe du moindre privil\xE8ge."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-obsolet
       assessable: true
       depth: 5
@@ -2155,6 +2915,9 @@ objects:
       description: "Il est n\xE9cessaire de d\xE9sactiver imm\xE9diatement, voire\
         \ de supprimer, les comptes obsol\xE8tes,\nque ce soient des comptes d'utilisateur\
         \ (administrateur, service ou utilisateur standard) ou des comptes de machine."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-dom-adminloc
       assessable: true
       depth: 5
@@ -2165,12 +2928,18 @@ objects:
         \ d'utilisateur local d'une machine \xE0 une autre, il faut soit utiliser\
         \ des mots de passe diff\xE9rents pour les comptes locaux d'administration,\
         \ soit interdire la connexion \xE0 distance via ces comptes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.4
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.4'
       name: Envoi en maintenance et mise au rebut
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-maint-ext
       assessable: true
       depth: 5
@@ -2183,6 +2952,9 @@ objects:
         \ labellis\xE9s. L'effacement des donn\xE9es sensibles doit s'appuyer sur\
         \ des produits de s\xE9curit\xE9 labellis\xE9s ou respecter des proc\xE9dures\
         \ \xE9tablies en concertation avec l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-mis-reb
       assessable: true
       depth: 5
@@ -2195,12 +2967,18 @@ objects:
         re s\xE9curis\xE9e. L'effacement des donn\xE9es sensibles doit s'appuyer sur\
         \ des produits de s\xE9curit\xE9 labellis\xE9s ou respecter des proc\xE9dures\
         \ \xE9tablies en concertation avec l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.5
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.5'
       name: Lutte contre les codes malveillants
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-prot-malv
       assessable: true
       depth: 5
@@ -2213,6 +2991,9 @@ objects:
         \ de l'entit\xE9. Ces logiciels de protection doivent \xEAtre distincts pour\
         \ ces trois cat\xE9gories au moins et le d\xE9pouillement de leurs journaux\
         \ doit \xEAtre corr\xE9l\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ges-antivir
       assessable: true
       depth: 5
@@ -2223,6 +3004,9 @@ objects:
         \ \xEAtre envoy\xE9s \xE0 un serveur national pour analyse statistique et\
         \ gestion des probl\xE8mes a posteriori (exemples : serveur constamment infect\xE9\
         , virus d\xE9tect\xE9 et non \xE9radiqu\xE9 par l'antivirus, etc.)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-maj-antivir
       assessable: true
       depth: 5
@@ -2232,6 +3016,9 @@ objects:
       description: "Les mises \xE0 jour des bases antivirales et des moteurs d'antivirus\
         \ doivent \xEAtre d\xE9ploy\xE9es automatiquement sur les serveurs et les\
         \ postes de travail par un dispositif prescrit par les services centraux."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-navig
       assessable: true
       depth: 5
@@ -2243,12 +3030,18 @@ objects:
         \ un acc\xE8s Internet ou Intranet doit \xEAtre configur\xE9 de mani\xE8re\
         \ s\xE9curis\xE9e (d\xE9sactivation des services inutiles, nettoyage du magasin\
         \ de certificats, etc.)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.6
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.6'
       name: "Mise \xE0 jour des syst\xE8mes et des logiciels"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-pol-cor
       assessable: true
       depth: 5
@@ -2261,6 +3054,9 @@ objects:
         curit\xE9. Un processus de gestion des correctifs propre \xE0 chaque syst\xE8\
         me ou applicatif doit \xEAtre d\xE9fini et adapt\xE9 aux contraintes et au\
         \ niveau d'exposition du syst\xE8me."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-cor-sec
       assessable: true
       depth: 5
@@ -2271,6 +3067,9 @@ objects:
         \ locales doivent \xEAtre d\xE9ploy\xE9s par l'\xE9quipe locale charg\xE9\
         e des SI en s'appuyant sur les pr\xE9conisations et les outils propos\xE9\
         s par les services centraux."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-obsolet
       assessable: true
       depth: 5
@@ -2281,6 +3080,9 @@ objects:
         \ doit l'\xEAtre dans une version pour laquelle\nl'\xE9diteur assure le support\
         \ et le tient \xE0 jour. En cas de d\xE9faillance du support, il convient\
         \ d'en \xE9tudier l'impact et de prendre les mesures adapt\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-isol
       assessable: true
       depth: 5
@@ -2295,12 +3097,18 @@ objects:
         \ d'authentification, qui ne doivent pas \xEAtre communs avec le reste du\
         \ SI, et au niveau des applications (aucune ressource ne doit \xEAtre partag\xE9\
         e avec le reste du SI)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:22.7
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-22
       ref_id: '22.7'
       name: Journalisation
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-jour-sur
       assessable: true
       depth: 5
@@ -2310,6 +3118,9 @@ objects:
       description: "Chaque syst\xE8me doit disposer de dispositifs de \xAB journalisation\
         \ \xBB permettant de conserver une trace des \xE9v\xE9nements de s\xE9curit\xE9\
         . Ces traces doivent \xEAtre conserv\xE9es de mani\xE8re s\xFBre."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-pol-jour
       assessable: true
       depth: 5
@@ -2324,6 +3135,9 @@ objects:
         \ en grande partie de la capacit\xE9 de ses exploitants et de ses administrateurs\
         \ \xE0 d\xE9tecter les erreurs, les dysfonctionnements et les tentatives d'acc\xE8\
         s illicites survenant sur les \xE9l\xE9ments qui le composent."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-cons-jour
       assessable: true
       depth: 5
@@ -2334,6 +3148,9 @@ objects:
         tre conserv\xE9s pendant douze mois glissants, hors contraintes l\xE9gales\
         \ et r\xE9glementaires particuli\xE8res imposant des dur\xE9es de conservation\
         \ sp\xE9cifiques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-23
       assessable: false
       depth: 3
@@ -2341,12 +3158,18 @@ objects:
       ref_id: Objectif 23
       name: "D\xE9fendre les SI n\xE9cessite une vigilance de tous et des actions\
         \ permanentes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:23.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-23
       ref_id: '23.1'
       name: "D\xE9fense des syst\xE8mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ges-dyn
       assessable: true
       depth: 5
@@ -2357,12 +3180,18 @@ objects:
         \ l'analyse des journaux, \xE0 la surveillance des comportements anormaux\
         \ au sein du syst\xE8me d'information et \xE0 la surveillance des flux d'entr\xE9\
         e et de sortie du syst\xE8me d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:23.2
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-23
       ref_id: '23.2'
       name: "Gestion des mat\xE9riels informatiques fournis \xE0 l'utilisateur"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-mait-mat
       assessable: true
       depth: 5
@@ -2376,6 +3205,9 @@ objects:
         , qu'il s'agisse d'ordiphones, d'\xE9quipements informatiques nomades et fixes\
         \ ou de supports de stockage amovibles, sur des \xE9quipements et des r\xE9\
         seaux professionnels est interdite."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-prot-vol
       assessable: true
       depth: 5
@@ -2389,6 +3221,9 @@ objects:
         \ de chiffrer les donn\xE9es contenues sur ces supports. Les supports contenant\
         \ des donn\xE9es sensibles doivent \xEAtre stock\xE9s dans des meubles fermant\
         \ \xE0 clef."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-declar-vol
       assessable: true
       depth: 5
@@ -2397,6 +3232,9 @@ objects:
       name: "D\xE9clarer les pertes et vols"
       description: "Toute perte ou vol d'une ressource d'un syst\xE8me d'information\
         \ doit \xEAtre d\xE9clar\xE9e au RSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-reaffect
       assessable: true
       depth: 5
@@ -2408,12 +3246,18 @@ objects:
         \ utilisateurs doit \xEAtre mise en place et valid\xE9e par le RSSI. Elle\
         \ doit d\xE9finir les conditions de recours \xE0 un effacement des donn\xE9\
         es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:23.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-23
       ref_id: '23.3'
       name: Nomadisme
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-nomad-sens
       assessable: true
       depth: 5
@@ -2424,6 +3268,9 @@ objects:
       description: "L'autorit\xE9 d'homologation du SI valide les usages possibles\
         \ des \xE9quipements nomades vis-\xE0-vis du traitement des informations sensibles\
         \ ; les usages non explicitement autoris\xE9s sont interdits."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-acc-dist
       assessable: true
       depth: 5
@@ -2435,6 +3282,9 @@ objects:
         \ du r\xE9f\xE9rentiel g\xE9n\xE9ral de s\xE9curit\xE9 pour l'authentification\
         \ des utilisateurs distants. Les autres entit\xE9s s'inspirent de ces r\xE8\
         gles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:23.4
       assessable: false
       depth: 4
@@ -2442,6 +3292,9 @@ objects:
       ref_id: '23.4'
       name: "S\xE9curisation des imprimantes et des copieurs multifonctions manipulant\
         \ des informations sensibles"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-imp-sens
       assessable: true
       depth: 5
@@ -2452,6 +3305,9 @@ objects:
         es selon une proc\xE9dure d\xE9finie pr\xE9alablement, garantissant un contr\xF4\
         le par l'utilisateur, du d\xE9clenchement de l'impression jusqu'\xE0 la r\xE9\
         cup\xE9ration du support imprim\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-imp-2
       assessable: true
       depth: 5
@@ -2461,6 +3317,9 @@ objects:
       description: "Les imprimantes et les copieurs multifonctions sont des ressources\
         \ informatiques \xE0 part enti\xE8re qui doivent \xEAtre g\xE9r\xE9es en tant\
         \ que telles. Elles ne doivent pas pouvoir communiquer avec l'ext\xE9rieur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-24
       assessable: false
       depth: 3
@@ -2469,6 +3328,9 @@ objects:
       name: "Exploiter de mani\xE8re s\xE9curis\xE9e les centres informatiques en\
         \ s'appuyant sur des proc\xE9dures adapt\xE9es et sur la ma\xEEtrise des outils\
         \ de supervision."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:24.1
       assessable: false
       depth: 4
@@ -2478,6 +3340,9 @@ objects:
       description: "Les r\xE8gles suivantes sont pr\xE9sent\xE9es selon le mod\xE8\
         le qui structure l'architecture des applications selon trois tiers (pr\xE9\
         sentation - application- donn\xE9es)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-os
       assessable: true
       depth: 5
@@ -2489,6 +3354,9 @@ objects:
         \ Seuls les services et les applications n\xE9cessaires sont install\xE9s,\
         \ de fa\xE7on \xE0 r\xE9duire la surface d'attaque. Une attention particuli\xE8\
         re doit \xEAtre apport\xE9e aux comptes administrateurs."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-ltp
       assessable: true
       depth: 5
@@ -2498,6 +3366,9 @@ objects:
       description: "La mise en \u0153uvre d'une configuration renforc\xE9e est obligatoire\
         \ sur les logiciels d\xE9ploy\xE9s pour le tiers pr\xE9sentation (exemples:\
         \ serveur Web, Reverse Proxy)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-lta
       assessable: true
       depth: 5
@@ -2507,6 +3378,9 @@ objects:
       description: "Des r\xE8gles de d\xE9veloppement et de configuration s\xE9curis\xE9\
         s des logiciels en tiers application doivent \xEAtre fix\xE9es et appliqu\xE9\
         es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-ltd
       assessable: true
       depth: 5
@@ -2516,6 +3390,9 @@ objects:
       description: "Des r\xE8gles tr\xE8s strictes (restrictions d'acc\xE8s, interdictions\
         \ de connexions, gestion des privil\xE8ges) s'appliquent aux logiciels en\
         \ tiers donn\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-protfic
       assessable: true
       depth: 5
@@ -2524,6 +3401,9 @@ objects:
       name: "Passerelle d'\xE9change de fichiers"
       description: "Les \xE9changes de fichiers entre applications doivent privil\xE9\
         gier les protocoles s\xE9curis\xE9s (SSLITLS, FTPS, etc.)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-messtech
       assessable: true
       depth: 5
@@ -2535,6 +3415,9 @@ objects:
         \ \xEAtre d\xE9ploy\xE9e en zone de \xAB back-office \xBB du centre informatique.\
         \ Cette messagerie technique ne doit \xEAtre en aucun cas utilis\xE9e directement\
         \ par un utilisateur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-filt
       assessable: true
       depth: 5
@@ -2544,6 +3427,9 @@ objects:
       description: "De fa\xE7on \xE0 garantir un niveau de s\xE9curit\xE9 satisfaisant\
         \ face aux attaques informatiques, des m\xE9canismes de filtrage et de cloisonnement\
         \ doivent \xEAtre mis en \u0153uvre."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-admin
       assessable: true
       depth: 5
@@ -2557,6 +3443,9 @@ objects:
         \ L'attribution des droits d'administration doit respecter cette diff\xE9\
         renciation. Les deux types de flux d'administration doivent \xEAtre dans la\
         \ mesure du possible cloisonn\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-dns
       assessable: true
       depth: 5
@@ -2566,6 +3455,9 @@ objects:
       description: "Dans le cas du d\xE9ploiement d'un serveur de noms de domaines\
         \ pour les besoins techniques internes au centre informatique, on utilisera\
         \ les extensions s\xE9curis\xE9es DNSSEC."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-effac
       assessable: true
       depth: 5
@@ -2576,6 +3468,9 @@ objects:
         \ un autre usage, par exemple la r\xE9attribution d'une machine ou d'un serveur,\
         \ ne sont autoris\xE9s qu'apr\xE8s une op\xE9ration d'effacement s\xE9curis\xE9\
         \ des donn\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-destr
       assessable: true
       depth: 5
@@ -2585,6 +3480,9 @@ objects:
       description: "La fin de vie d'un support ou d'un mat\xE9riel embarquant un support\
         \ de stockage (imprimante, routeur, commutateur, etc.) doit s'accompagner\
         \ d'une op\xE9ration de destruction avant remise au constructeur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-trac
       assessable: true
       depth: 5
@@ -2595,6 +3493,9 @@ objects:
         \ ainsi qu'une tra\xE7abilit\xE9 pertinente des \xE9v\xE9nements techniques\
         \ et de s\xE9curit\xE9, les centres d'exploitation emploient une r\xE9f\xE9\
         rence de temps commune (service NTP, Network Time Protocol)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-supervis
       assessable: true
       depth: 5
@@ -2604,6 +3505,9 @@ objects:
       description: "Un cloisonnement entre les flux de supervision (remont\xE9e d'informations)\
         \ et les flux d'administration (commandes, mises \xE0 jour) doit \xEAtre mis\
         \ en place."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-amoy
       assessable: true
       depth: 5
@@ -2614,6 +3518,9 @@ objects:
         \ traitement adapt\xE9, plus particuli\xE8rement lorsque ces supports ont\
         \ \xE9t\xE9 utilis\xE9s pour m\xE9moriser des informations sensibles ou lorsqu'ils\
         \ sont utilis\xE9s pour des op\xE9rations d'exploitation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-accres
       assessable: true
       depth: 5
@@ -2624,6 +3531,9 @@ objects:
         s aux r\xE9seaux, l'attribution des adresses IP, le filtrage des informations\
         \ et l'usage de dispositifs sp\xE9cifiques (machines virtuelles, cartes d'administration\
         \ \xE0 distance, etc.) font l'objet de proc\xE9dures s\xE9curis\xE9es."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:exp-ci-audit
       assessable: true
       depth: 5
@@ -2632,11 +3542,17 @@ objects:
       name: "Audit et contr\xF4le"
       description: "Le RSSI pilote des audits r\xE9guliers du syst\xE8me d'information\
         \ relevant de sa responsabilit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:9
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "S\xE9curit\xE9 du poste de travail"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       assessable: false
       depth: 3
@@ -2644,12 +3560,18 @@ objects:
       ref_id: Objectif 25
       name: "Durcir les configurations des postes de travail en prot\xE9geant les\
         \ utilisateurs."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.1'
       name: "Mise \xE0 disposition du poste"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-gest
       assessable: true
       depth: 5
@@ -2658,6 +3580,9 @@ objects:
       name: Fourniture et gestion des postes de travail
       description: "Les postes de travail utilis\xE9s dans le cadre professionnel\
         \ sont fournis et g\xE9r\xE9s par l'\xE9quipe Locale charg\xE9e des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-config
       assessable: true
       depth: 5
@@ -2667,12 +3592,18 @@ objects:
       description: "Une proc\xE9dure formalis\xE9e de configuration des postes de\
         \ travail est \xE9tablie par chaque entit\xE9, conform\xE9ment aux recommandations\
         \ de l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.2
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.2'
       name: "S\xE9curit\xE9 physique des postes de travail"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-verouil-fixe
       assessable: true
       depth: 5
@@ -2683,6 +3614,9 @@ objects:
         \ donc susceptible d'\xEAtre facilement emport\xE9e, elle doit \xEAtre prot\xE9\
         g\xE9e contre le vol par un syst\xE8me d'attache, par exemple par un c\xE2\
         ble antivol."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-verouil-port
       assessable: true
       depth: 5
@@ -2692,12 +3626,18 @@ objects:
       description: "Un c\xE2ble physique de s\xE9curit\xE9 doit \xEAtre fourni avec\
         \ chaque poste portable. Les utilisateurs doivent \xEAtre sensibilis\xE9s\
         \ \xE0 son utilisation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.3'
       name: "R\xE9affectation du poste et r\xE9cup\xE9ration d'informations"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-reaffect
       assessable: true
       depth: 5
@@ -2707,12 +3647,18 @@ objects:
       description: "Une proc\xE9dure de SSI d\xE9finit les r\xE8gles concernant le\
         \ traitement \xE0 appliquer aux informations ayant \xE9t\xE9 stock\xE9es ou\
         \ manipul\xE9es sur les postes r\xE9affect\xE9s."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.4
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.4'
       name: "Gestion des privil\xE8ges sur les postes de travail"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-privil
       assessable: true
       depth: 5
@@ -2723,6 +3669,9 @@ objects:
         \ de travail doit suivre le principe du moindre privil\xE8ge : chaque utilisateur\
         \ ne doit disposer que des privil\xE8ges n\xE9cessaires \xE0 la conduite des\
         \ actions relevant de sa mission."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-priv
       assessable: true
       depth: 5
@@ -2731,6 +3680,9 @@ objects:
       name: "Utilisation des privil\xE8ges d'acc\xE8s des administrateurs"
       description: "Les privil\xE8ges d'acc\xE8s des administrateurs doivent \xEA\
         tre utilis\xE9s uniquement pour les actions d'administration le n\xE9cessitant."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-adm-local
       assessable: true
       depth: 5
@@ -2740,12 +3692,18 @@ objects:
       description: "L'acc\xE8s au compte de l'administrateur local sur les postes\
         \ de travail doit \xEAtre strictement limit\xE9 aux \xE9quipes en charge de\
         \ l'exploitation et du support sur ces postes de travail."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.5
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.5'
       name: Protection des informations
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-stock
       assessable: true
       depth: 5
@@ -2756,6 +3714,9 @@ objects:
         \ utilisateurs doivent \xEAtre stock\xE9es sur des espaces en r\xE9seau, eux-m\xEA\
         mes sauvegard\xE9s selon les exigences des entit\xE9s et en accord avec les\
         \ r\xE8gles de s\xE9curit\xE9 en vigueur."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-sauv-loc
       assessable: true
       depth: 5
@@ -2765,6 +3726,9 @@ objects:
       description: "Dans le cas o\xF9 des donn\xE9es doivent \xEAtre stock\xE9es localement\
         \ sur le poste de travail, des moyens de synchronisation ou de sauvegarde\
         \ doivent \xEAtre fournis aux utilisateurs."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-part-fic
       assessable: true
       depth: 5
@@ -2773,6 +3737,9 @@ objects:
       name: Partage de fichiers
       description: "Le partage de r\xE9pertoires ou de donn\xE9es h\xE9berg\xE9es\
         \ localement sur les postes de travail n'est pas autoris\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-suppr-part
       assessable: true
       depth: 5
@@ -2783,6 +3750,9 @@ objects:
         \ de pr\xEAt, par exemple) doivent \xEAtre supprim\xE9es entre deux utilisations,\
         \ d\xE8s lors que les utilisateurs ne disposent pas du m\xEAme besoin d'en\
         \ conna\xEEtre."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-chiff-sens
       assessable: true
       depth: 5
@@ -2793,6 +3763,9 @@ objects:
         \ disposition des utilisateurs et des administrateurs afin de chiffrer les\
         \ donn\xE9es sensibles stock\xE9es sur les postes de travail, les serveurs,\
         \ les espaces de travail ou les supports amovibles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-amoy
       assessable: true
       depth: 5
@@ -2802,12 +3775,18 @@ objects:
       description: "Les supports de stockage amovibles (cl\xE9s USB et disque durs\
         \ externes, notamment) doivent \xEAtre fournis aux utilisateurs par l'\xE9\
         quipe locale charg\xE9e des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:25.6
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-25
       ref_id: '25.6'
       name: Nomadisme
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-access
       assessable: true
       depth: 5
@@ -2817,6 +3796,9 @@ objects:
       description: "Les acc\xE8s \xE0 distance aux SI de l'entit\xE9 (acc\xE8s dits\
         \ \xAB nomades \xBB) doivent intervenir via des r\xE9seaux priv\xE9s virtuels\
         \ (VPN) de confiance conformes aux recommandations de l'ANSSI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-parefeu
       assessable: true
       depth: 5
@@ -2825,6 +3807,9 @@ objects:
       name: Pare-feu local
       description: "Un pare-feu local conforme aux recommandations de l'ANSSI doit\
         \ \xEAtre install\xE9 sur les postes nomades."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-stock
       assessable: true
       depth: 5
@@ -2835,6 +3820,9 @@ objects:
         \ doit \xEAtre limit\xE9 au strict n\xE9cessaire. Les informations sensibles\
         \ doivent \xEAtre obligatoirement chiffr\xE9es par un moyen de chiffrement\
         \ labellis\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-filt
       assessable: true
       depth: 5
@@ -2845,6 +3833,9 @@ objects:
         \ un filtre de confidentialit\xE9 doit \xEAtre fourni et \xEAtre positionn\xE9\
         \ sur l'\xE9cran d\xE8s lors que le poste est utilis\xE9 en dehors de l'entit\xE9\
         ."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-connex
       assessable: true
       depth: 5
@@ -2853,6 +3844,9 @@ objects:
       name: Configuration des interfaces de connexion sans fil
       description: La configuration des interfaces de connexion sans fil doit interdire
         les usages dangereux de ces interfaces.
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-nomad-desactiv
       assessable: true
       depth: 5
@@ -2864,6 +3858,9 @@ objects:
         tris\xE9s et d'\xE9viter les intrusions via ces interfaces, doivent \xEAtre\
         \ d\xE9finies et appliqu\xE9es. Les interfaces sans fil ne doivent \xEAtre\
         \ activ\xE9es qu'en cas de besoin."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-26
       assessable: false
       depth: 3
@@ -2871,12 +3868,18 @@ objects:
       ref_id: Objectif 26
       name: "Param\xE9trer les imprimantes et les copieurs multifonctions afin de\
         \ diminuer leur surface d'attaque."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:26.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-26
       ref_id: '26.1'
       name: "S\xE9curisation des imprimantes et des copieurs multifonctions"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-mul-durciss
       assessable: true
       depth: 5
@@ -2890,6 +3893,9 @@ objects:
         \ suppression des services inutiles, chiffrement des donn\xE9es sur le disque\
         \ dur lorsque cette fonctionnalit\xE9 est disponible, configuration de r\xE9\
         seau statique."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-mul-secnum
       assessable: true
       depth: 5
@@ -2902,6 +3908,9 @@ objects:
         \ \xEAtre appliqu\xE9es : envoi de documents uniquement \xE0 destination d'une\
         \ adresse de messagerie interne \xE0 l'entit\xE9, envoi \xE0 une seule adresse\
         \ de messagerie."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-27
       assessable: false
       depth: 3
@@ -2909,12 +3918,18 @@ objects:
       ref_id: Objectif 27
       name: "S\xE9curiser la t\xE9l\xE9phonie pour prot\xE9ger les utilisateurs contre\
         \ des attaques malveillantes."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:27.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-27
       ref_id: '27.1'
       name: "S\xE9curisation de la t\xE9l\xE9phonie"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-tel-minim
       assessable: true
       depth: 5
@@ -2930,6 +3945,9 @@ objects:
         \ d'appel dirig\xE9, etc.) doivent faire l'objet d'une attention particuli\xE8\
         re. Une revue de la programmation t\xE9l\xE9phonique doit \xEAtre organis\xE9\
         e p\xE9riodiquement."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-tel-codes
       assessable: true
       depth: 5
@@ -2939,6 +3957,9 @@ objects:
       description: "Il est n\xE9cessaire de sensibiliser les utilisateurs au besoin\
         \ de modifier le code d'acc\xE8s de leur t\xE9l\xE9phone et de leur messagerie\
         \ vocale."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-tel-dect
       assessable: true
       depth: 5
@@ -2950,6 +3971,9 @@ objects:
         \ d'authentification et de chiffrement que propose ce protocole sont activ\xE9\
         s. Il est recommand\xE9 d'attribuer des postes t\xE9l\xE9phoniques filaires\
         \ aux utilisateurs dont les \xE9changes sont les plus sensibles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-28
       assessable: false
       depth: 3
@@ -2957,12 +3981,18 @@ objects:
       ref_id: Objectif 28
       name: "Contr\xF4ler r\xE9guli\xE8rement la conformit\xE9 des param\xE9trages\
         \ de s\xE9curit\xE9 appliqu\xE9s aux postes de travail."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:28.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-28
       ref_id: '28.1'
       name: "Contr\xF4les de conformit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pdt-conf-verif
       assessable: true
       depth: 5
@@ -2973,6 +4003,9 @@ objects:
         \ des \xE9l\xE9ments de configuration des postes de travail doit \xEAtre mis\
         \ en place, afin d'\xE9viter une d\xE9rive dans le temps de ces \xE9l\xE9\
         ments de configuration."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-29
       assessable: false
       depth: 3
@@ -2980,12 +4013,18 @@ objects:
       ref_id: Objectif 29
       name: "Reconna\xEEtre la s\xE9curit\xE9 comme une fonction essentielle et la\
         \ prendre en compte d\xE8s la conception des projets."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:29.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-29
       ref_id: '29.1'
       name: "D\xE9veloppement des syst\xE8mes"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-integr-secloc
       assessable: true
       depth: 5
@@ -2998,6 +4037,9 @@ objects:
         \ Le service \xE0 l'origine du projet se porte garant de l'application du\
         \ r\xE9f\xE9rentiel g\xE9n\xE9ral de s\xE9curit\xE9 et de l'application d'une\
         \ d\xE9marche d'homologation du syst\xE8me."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-sous-trait
       assessable: true
       depth: 5
@@ -3021,6 +4063,9 @@ objects:
         s introduites durant le d\xE9veloppement et port\xE9es \xE0 sa connaissance,\
         \ en incluant automatiquement les corrections des autres occurrences des m\xEA\
         mes erreurs de programmation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-30
       assessable: false
       depth: 3
@@ -3028,12 +4073,18 @@ objects:
       ref_id: Objectif 30
       name: "Mener les d\xE9veloppements des logiciels selon une m\xE9thodologie de\
         \ s\xE9curisation du code produit."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:30.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-30
       ref_id: '30.1'
       name: "D\xE9veloppements des logiciels et s\xE9curit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-fuites
       assessable: true
       depth: 5
@@ -3045,6 +4096,9 @@ objects:
         \ vuln\xE9rabilit\xE9s. Il est imp\xE9ratif de limiter fortement la diffusion\
         \ d'informations au sujet des produits utilis\xE9s, m\xEAme si cette pr\xE9\
         caution ne constitue pas une protection en tant que telle."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-log-adher
       assessable: true
       depth: 5
@@ -3061,6 +4115,9 @@ objects:
         \ En plus du maintien en condition de s\xE9curit\xE9 propre \xE0 l'application,\
         \ il est donc n\xE9cessaire de pouvoir faire \xE9voluer son environnement\
         \ pour garantir sa s\xE9curit\xE9 dans la dur\xE9e."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-log-crit
       assessable: true
       depth: 5
@@ -3071,6 +4128,9 @@ objects:
         \ de conception de l'architecture applicative, le niveau de s\xE9curit\xE9\
         \ d'une application d\xE9pend fortement des modalit\xE9s pratiques suivies\
         \ lors de sa phase de d\xE9veloppement."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-log-cycle
       assessable: true
       depth: 5
@@ -3081,6 +4141,9 @@ objects:
         \ \xE9tapes du projet, depuis l'expression des besoins jusqu'\xE0 la maintenance\
         \ applicative, en passant par la r\xE9daction du cahier des charges et les\
         \ phases de recette."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-log-web
       assessable: true
       depth: 5
@@ -3095,6 +4158,9 @@ objects:
         \ pratique \xE0 l'usage des d\xE9veloppeurs. Ce sont des r\xE8gles d'ordre\
         \ g\xE9n\xE9rique ou pouvant \xEAtre sp\xE9cifiques \xE0 un langage (PHP,\
         \ ASP, NET, etc.)."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-log-pass
       assessable: true
       depth: 5
@@ -3106,6 +4172,9 @@ objects:
         \ il est important de mettre en \u0153uvre des mesures permettant de se pr\xE9\
         munir contre les attaques document\xE9es : attaques par dictionnaire, attaques\
         \ par tables dites \xAB arc-en-ciel \xBB, attaques par force brute, etc."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-31
       assessable: false
       depth: 3
@@ -3113,12 +4182,18 @@ objects:
       ref_id: Objectif 31
       name: "Accompagner le d\xE9veloppement s\xE9curis\xE9 d'applications \xE0 risques\
         \ par des contre-mesures minimisant l'impact d'attaques nouvelles."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:31.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-31
       ref_id: '31.1'
       name: "Applications \xE0 risques"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:dev-filt-appl
       assessable: true
       depth: 5
@@ -3128,11 +4203,17 @@ objects:
         \ les applications \xE0 risque"
       description: "Devant les applications \xE0 risques, il est recommand\xE9 de\
         \ faire usage d'une solution tierce de filtrage applicatif."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:10
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: Traitement des incidents
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-32
       assessable: false
       depth: 3
@@ -3141,12 +4222,18 @@ objects:
       name: "Partager l'information (alertes, incidents) dans le respect des r\xE8\
         gles de prudence et mutualiser les op\xE9rations de remise en \xE9tat, de\
         \ fa\xE7on \xE0 lutter efficacement contre les attaques."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:32.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-32
       ref_id: '32.1'
       name: "Cha\xEEnes op\xE9rationnelles"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:ti-ops-ssi
       assessable: true
       depth: 5
@@ -3158,6 +4245,9 @@ objects:
         \ organis\xE9e \xE0 l'\xE9chelon de l'entit\xE9. Les situations d'urgences\
         \ peuvent faire appel \xE0 des mesures d\xE9finies pr\xE9alablement dans le\
         \ cadre de plans."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:32.2
       assessable: false
       depth: 4
@@ -3165,6 +4255,9 @@ objects:
       ref_id: '32.2'
       name: "Traitement des alertes de s\xE9curit\xE9 \xE9mises par les instances\
         \ nationales (ANSSI)"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:ti-mob
       assessable: true
       depth: 5
@@ -3174,12 +4267,18 @@ objects:
       description: "En cas d'alerte de s\xE9curit\xE9 identifi\xE9e au niveau national,\
         \ les RSSI de chaque entit\xE9 s'assurent de la bonne application des exigences\
         \ formul\xE9es par les instances nationales, dans les meilleurs d\xE9lais."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:32.3
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-32
       ref_id: '32.3'
       name: "Remont\xE9e des incidents de s\xE9curit\xE9 rencontr\xE9s"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:ti-qual-trait
       assessable: true
       depth: 5
@@ -3189,6 +4288,9 @@ objects:
       description: "La cha\xEEne fonctionnelle de la SSI est inform\xE9e par la cha\xEE\
         ne op\xE9rationnelle de tout incident de s\xE9curit\xE9 et contribue si n\xE9\
         cessaire \xE0 la qualification de l'incident et au pilotage de son traitement."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:ti-inc-rem
       assessable: true
       depth: 5
@@ -3214,23 +4316,35 @@ objects:
         t\xE9 de la source, du dommage, du moyen, de la finalit\xE9) rend n\xE9cessaire\
         \ les \xE9changes d'informations, m\xEAme sur des \xAB signaux faibles \xBB\
         , ainsi que la coordination continue des actions."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:11
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "Continuit\xE9 d'activit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-33
       assessable: false
       depth: 3
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:11
       ref_id: Objectif 33
       name: "Se doter de plans de continuit\xE9 d'activit\xE9 et les tester."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:33.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-33
       ref_id: '33.1'
       name: "Gestion de la continuit\xE9 d'activit\xE9 des SI"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-minis
       assessable: true
       depth: 5
@@ -3240,6 +4354,9 @@ objects:
       description: "Chaque entit\xE9 d\xE9finit un plan de continuit\xE9 d'activit\xE9\
         \ des SI permettant d'assurer, en cas de sinistre, la continuit\xE9 d'activit\xE9\
         \ des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:33.2
       assessable: false
       depth: 4
@@ -3247,6 +4364,9 @@ objects:
       ref_id: '33.2'
       name: "D\xE9finition du plan de continuit\xE9 d'activit\xE9 des syst\xE8mes\
         \ d'information d'une entit\xE9"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-local
       assessable: true
       depth: 5
@@ -3258,6 +4378,9 @@ objects:
         \ d\xE9finit la structure et les objectifs du plan de continuit\xE9 d'activit\xE9\
         \ des syst\xE8mes d'information permettant d'assurer effectivement, en cas\
         \ de sinistre, la continuit\xE9 de l'activit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:33.3
       assessable: false
       depth: 4
@@ -3265,6 +4388,9 @@ objects:
       ref_id: '33.3'
       name: "Mise en \u0153uvre du plan local de continuit\xE9 d'activit\xE9 des syst\xE8\
         mes d'information"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-suivilocal
       assessable: true
       depth: 5
@@ -3275,6 +4401,9 @@ objects:
       description: "Le RSSI d'une entit\xE9 s'assure de la bonne mise en \u0153uvre\
         \ des dispositions pr\xE9vues dans le plan de continuit\xE9 d'activit\xE9\
         \ des syst\xE8mes d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-proc
       assessable: true
       depth: 5
@@ -3286,6 +4415,9 @@ objects:
         \ techniques et les proc\xE9dures op\xE9rationnelles contribuant \xE0 la continuit\xE9\
         \ des SI. Elles en assurent la supervision quotidienne et la maintenance dans\
         \ le temps."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-sauve
       assessable: true
       depth: 5
@@ -3294,6 +4426,9 @@ objects:
       name: "Protection de la disponibilit\xE9 des sauvegardes"
       description: "Les donn\xE9es sauvegard\xE9es ne doivent pas \xEAtre soumises\
         \ aux m\xEAmes risques de sinistres que les donn\xE9es en cours d'exploitation."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-prot
       assessable: true
       depth: 5
@@ -3302,6 +4437,9 @@ objects:
       name: "Protection de la confidentialit\xE9 des sauvegardes"
       description: "Les sauvegardes doivent \xEAtre trait\xE9es de mani\xE8re \xE0\
         \ garantir leur confidentialit\xE9 et leur int\xE9grit\xE9."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:33.4
       assessable: false
       depth: 4
@@ -3309,6 +4447,9 @@ objects:
       ref_id: '33.4'
       name: "Maintien en conditions op\xE9rationnelles du plan local de continuit\xE9\
         \ d'activit\xE9 des SI"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-exerc
       assessable: true
       depth: 5
@@ -3318,6 +4459,9 @@ objects:
         \ syst\xE8mes d'information"
       description: "Le RSSI d'une entit\xE9 organise des exercices r\xE9guliers, afin\
         \ de tester le plan local de continuit\xE9 d'activit\xE9 des syst\xE8mes d'information."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:pca-misajour
       assessable: true
       depth: 5
@@ -3327,11 +4471,17 @@ objects:
         mes d'information"
       description: "Le RSSI d'une entit\xE9 assure la tenue \xE0 jour du plan local\
         \ de continuit\xE9 d'activit\xE9 des SI."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1:12
       assessable: false
       depth: 2
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-1
       name: "Conformit\xE9, audit, inspection, contr\xF4le"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-34
       assessable: false
       depth: 3
@@ -3340,12 +4490,18 @@ objects:
       name: "Effectuer des contr\xF4les (audits, inspections) et des exercices r\xE9\
         guliers de fa\xE7on \xE0 mesurer les progr\xE8s accomplis et corriger les\
         \ manquements."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:34.1
       assessable: false
       depth: 4
       parent_urn: urn:intuitem:risk:req_node:ii-901_integral:objectif-34
       ref_id: '34.1'
       name: "Contr\xF4les"
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:contr-ssi
       assessable: true
       depth: 5
@@ -3357,11 +4513,17 @@ objects:
         \ des actions locales d'\xE9valuation de la conformit\xE9 \xE0 la PSSI et\
         \ contribuent \xE0 la consolidation, dans un bilan annuel, de l'\xE9tat d'avancement\
         \ de sa mise en \u0153uvre."
+      implementation_groups:
+      - sens
+      - dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-2
       assessable: false
       depth: 1
       ref_id: Annexe 2
       name: "Diff\xE9rentes classes de r\xE9seau"
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-2:1
       assessable: false
       depth: 2
@@ -3369,6 +4531,9 @@ objects:
       description: "Un r\xE9seau de classe 0 est un r\xE9seau public (Internet, etc.)\
         \ ou un r\xE9seau connect\xE9 \xE0 un r\xE9seau public qui ne respecte pas\
         \ les exigences de la classe 1 ci-dessous."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-2:2
       assessable: false
       depth: 2
@@ -3392,6 +4557,9 @@ objects:
         <sup>12</sup> L'interconnexion est autoris\xE9e y compris via un r\xE9seau\
         \ de classe 0 d\xE8s lors que des \xE9quipements de chiffrement agr\xE9\xE9\
         s par l'ANSSI sont utilis\xE9s en coupure (voir article 14)."
+      implementation_groups:
+      - dr
+      - etat-dr
     - urn: urn:intuitem:risk:req_node:ii-901_integral:annexe-2:3
       assessable: false
       depth: 2
@@ -3417,3 +4585,6 @@ objects:
         <sup>14</sup> L'interconnexion est autoris\xE9e y compris via un r\xE9seau\
         \ de classe 0 d\xE8s lors que des \xE9quipements de chiffrement agr\xE9\xE9\
         s par l'ANSSI sont utilis\xE9s en coupure (voir article 14)."
+      implementation_groups:
+      - dr
+      - etat-dr

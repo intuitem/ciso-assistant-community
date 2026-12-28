@@ -1,0 +1,11 @@
+subject: "CISO Assistant: ${days_remaining} gün içinde süresi dolacak kontroller"
+body: |
+  Merhaba,
+
+  ${days_remaining} gün içinde süresi dolacak ${control_count} kontrolünüz var:
+
+  ${control_list}
+
+  Bu kontrolleri incelemek ve tamamlamak için lütfen CISO Assistant portalınızda oturum açın: [CISO Assistant'a git](${ciso_assistant_url})
+
+  Teşekkür ederiz.

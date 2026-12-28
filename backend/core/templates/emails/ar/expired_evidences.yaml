@@ -1,0 +1,11 @@
+subject: "CISO Assistant: دليل منتهي الصلاحية منذ ${expired_since} يوم"
+body: |
+  مرحبًا،
+
+  عدد الأدلة المنتهية الصلاحية منذ ${expired_since} يوم: ${evidence_count}
+
+  ${evidence_list}
+
+  يُرجى تسجيل الدخول إلى بوابة CISO Assistant لمراجعة هذه الأدلة وتحديثها: [الانتقال إلى CISO Assistant](${ciso_assistant_url})
+
+  شكرًا لك.

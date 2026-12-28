@@ -12,6 +12,6 @@
 	<div
 		class="flex min-h-screen items-center justify-center bg-linear-to-br from-surface-100-900 to-surface-200-800"
 	>
-		<p class="text-surface-500">{m.noPrimaryPortal()}</p>
+		<p class="text-surface-600-400">{m.noPrimaryPortal()}</p>
 	</div>
 {/if}

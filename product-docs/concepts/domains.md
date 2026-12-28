@@ -21,6 +21,14 @@ When a parent-child relationship is in place, two things follow:
 
 The root is reserved for global, cross-organisation objects (built-in catalogues, the global library) — your own domains always live one level under it, even when no other hierarchy is in place.
 
+## Browsing the hierarchy
+
+The domain list has a **List / Tree** switch. The tree shows each domain under its parent, with a search box, the number of objects you can see in each domain and how many more sit below it. The count covers perimeters, assets, applied controls (policies included), evidences, audits, risk assessments, risk scenarios, findings binders and entities; other object types are not counted. The chosen view is remembered in your browser.
+
+A parent domain you cannot read is shown greyed, by name only, so the domains you can read stay in their place.
+
+A domain's own page lists its direct sub-domains in the **Domains** tab. Tick **Include sub-domains** to make every object tab list the objects of the whole sub-tree instead of the domain alone; a **Domain** column then tells where each object lives. The **Users** tab is not affected.
+
 ## Organisational-only domains — the "Create IAM groups" flag
 
 Not every domain needs to be an IAM boundary. Sometimes you want a domain purely as an **organisational container** — a folder in the tree to group related work — without the platform spinning up the per-role user groups that come with a "real" scoping domain.
@@ -33,6 +41,8 @@ The **Create IAM groups** checkbox on the domain form controls this:
 Turn the flag off when you want sub-domains that are just structure — for example, breaking a "Subsidiary" domain into a "2025 audits" / "2026 audits" tree purely for organisation, without giving each year its own IAM surface. The setting is shown by the on-form help text: _"IAM groups are used to assign roles to users."_
 
 The flag is **not a one-way choice**. You can flip it on a domain at any time — turning it on later provisions the per-role user groups, turning it off later removes them. So a domain you initially created as a pure folder can later become a real IAM scope (or vice versa) without recreating it or moving its content.
+
+Turning it off is refused while one of the domain's groups is in use: it has a member, is assigned to a team, is given by an IdP group, is the audience of a portal or a quick form, or is listed as an SSO default group. To switch it off at once on every domain whose groups are all unused, use **Clean unused groups** on the user groups page (see [User groups](../configuration/organization/user-groups.md#cleaning-unused-groups)).
 
 ## Restructuring the tree
 

@@ -372,10 +372,11 @@ THREE_ROWS = {
 }
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db
+@pytest.mark.usefixtures("autocommit_hooks")
 class TestCyfunImportTransaction:
-    """With real commits: the import runs in one transaction, so the outcome
-    rules are evaluated once, and a failing row rolls back alone."""
+    """Commit hooks run as on a real commit: the import runs in one transaction,
+    so the outcome rules are evaluated once, and a failing row rolls back alone."""
 
     _post = TestCyfunEndpoint._post
 

@@ -63,7 +63,11 @@ export const load: PageServerLoad = async (event) => {
 	const personalAccessTokenCreateForm = await superValidate(zod(AuthTokenCreateSchema));
 	const personalAccessTokenDeleteForm = await superValidate(zod(z.object({ id: z.string() })));
 	const patUser = await event.locals.getUser();
-	const patAllowed = patUser != null && !patUser.is_third_party;
+	const isFirstParty = patUser != null && !patUser.is_third_party;
+	const patAllowed = isFirstParty && patUser.can_use_pat !== false;
+	// Turned off by an administrator: said on the page, unlike for third parties,
+	// who never had the section.
+	const patBlocked = isFirstParty && !patAllowed;
 	let personalAccessTokens = [];
 
 	if (patAllowed) {
@@ -83,10 +87,10 @@ export const load: PageServerLoad = async (event) => {
 		.catch(() => null);
 
 	// Third parties get the same narrow nav whatever the flags say, so there is
-	// nothing for them to personalise — same reasoning as `patAllowed`.
+	// nothing for them to personalise.
 	// Null on failure rather than throwing: the modules section just doesn't
 	// render, instead of taking the whole settings page down.
-	const moduleVisibility = patAllowed
+	const moduleVisibility = isFirstParty
 		? await event
 				.fetch(`${BASE_API_URL}/settings/feature-flags/effective/`)
 				.then((res) => (res.ok ? res.json() : null))
@@ -103,6 +107,7 @@ export const load: PageServerLoad = async (event) => {
 		webauthnCreationOptions,
 		registerWebAuthnForm,
 		patAllowed,
+		patBlocked,
 		personalAccessTokens,
 		personalAccessTokenCreateForm,
 		personalAccessTokenDeleteForm,

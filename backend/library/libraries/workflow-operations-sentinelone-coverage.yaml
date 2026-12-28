@@ -9,7 +9,7 @@ description: 'Reads three numbers from SentinelOne every morning and records eac
   example https://your-tenant.sentinelone.net); add an API token of a read-only service user as the
   s1_api_token secret.'
 copyright: © intuitem
-version: 2
+version: 3
 publication_date: 2026-10-07
 provider: intuitem
 packager: intuitem
@@ -20,6 +20,10 @@ translations:
       Liest jeden Morgen drei Werte aus SentinelOne und erfasst sie jeweils als Kennzahlenmessung: installierte Agenten, Agenten mit veralteter Version und noch nicht behobene Bedrohungen (unresolved oder in progress). Nach dem Import: drei numerische Kennzahlen anlegen und ihre IDs in metric_agents, metric_outdated_agents und metric_open_threats eintragen. console_url auf Ihre Verwaltungskonsole setzen (z. B. https://your-tenant.sentinelone.net) und ein API-Token eines Dienstbenutzers mit ausschließlich Leserechten als Secret s1_api_token hinterlegen.
 
       Hinweis zur Übersetzung: KI-gestützte maschinelle Übersetzung mit anschließender sprachlicher und fachlicher Prüfung durch den KI-Assistenten. Keine offizielle Übersetzung von intuitem oder der genannten Behörden; keine unabhängige menschliche Prüfung.
+  hu:
+    name: SentinelOne – végpontlefedettségi metrikák
+    description: |-
+      Minden reggel kiolvas három számot a SentinelOne-ból, és mindegyiket metrikamintaként rögzíti: a telepített ügynökök, az elavult verziót futtató ügynökök és a még nem megoldott (megoldatlan vagy folyamatban lévő) fenyegetések számát. Importálás után: hozzon létre három (numerikus) metrikapéldányt, és azonosítóikat adja meg a metric_agents, a metric_outdated_agents és a metric_open_threats változóban; a console_url változóba írja a felügyeleti konzolja címét (például https://your-tenant.sentinelone.net); egy csak olvasási jogú szolgáltatásfiók API-tokenjét adja meg s1_api_token titokként.
 objects:
   workflows:
   - urn: urn:intuitem:risk:library:workflow-operations-sentinelone-coverage:workflow:sentinelone-coverage

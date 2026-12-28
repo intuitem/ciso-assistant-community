@@ -26,6 +26,15 @@
 		return memoizedRequirementAssessments.get(audit);
 	}
 
+	// A field hidden by an audit's field visibility is absent from its payload
+	function isFieldShown(domain: any, field: 'result' | 'status'): boolean {
+		return domain.perimeters.some((perimeter: any) =>
+			perimeter.compliance_assessments.some(
+				(audit: any) => findRequirementAssessment(audit.id)?.[field]
+			)
+		);
+	}
+
 	// Store only the current indices instead of duplicating the entire data structure
 	let currentIndices = $derived(data.metrics.map((domain) => domain.perimeters.map(() => 0)));
 
@@ -84,44 +93,48 @@
 							<span class="font-bold text-lg text-surface-800-200">{domain.name}</span>
 
 							<!-- Compliance section -->
-							<div>
-								<div class="flex items-center space-x-2 text-sm">
-									<p class="text-surface-600-400">{m.compliantRequirementsSemiColon()}</p>
-									<span class="font-bold text-green-500">
-										{domain.compliance_result.compliance_percentage}%
-									</span>
-									<span class="text-sm ml-2 text-surface-600-400">
-										({domain.compliance_result.compliant_count} / {domain.compliance_result
-											.total_count})
-									</span>
+							{#if isFieldShown(domain, 'result')}
+								<div>
+									<div class="flex items-center space-x-2 text-sm">
+										<p class="text-surface-600-400">{m.compliantRequirementsSemiColon()}</p>
+										<span class="font-bold text-green-500">
+											{domain.compliance_result.compliance_percentage}%
+										</span>
+										<span class="text-sm ml-2 text-surface-600-400">
+											({domain.compliance_result.compliant_count} / {domain.compliance_result
+												.total_count})
+										</span>
+									</div>
+									<div class="h-2 bg-surface-200-800 rounded-full mt-2">
+										<div
+											class="h-full bg-green-500 rounded-full"
+											style="width: {domain.compliance_result.compliance_percentage}%;"
+										></div>
+									</div>
 								</div>
-								<div class="h-2 bg-surface-200-800 rounded-full mt-2">
-									<div
-										class="h-full bg-green-500 rounded-full"
-										style="width: {domain.compliance_result.compliance_percentage}%;"
-									></div>
-								</div>
-							</div>
+							{/if}
 
 							<!-- Progress section -->
-							<div>
-								<div class="flex items-center space-x-2 text-sm">
-									<p class="text-surface-600-400">{m.requirementsProgressionSemiColon()}</p>
-									<span class="font-bold text-blue-500">
-										{domain.assessment_progress.assessment_completion_rate}%
-									</span>
-									<span class="text-sm ml-2 text-surface-600-400">
-										({domain.assessment_progress.assessed_count} / {domain.assessment_progress
-											.total_count})
-									</span>
+							{#if isFieldShown(domain, 'status')}
+								<div>
+									<div class="flex items-center space-x-2 text-sm">
+										<p class="text-surface-600-400">{m.requirementsProgressionSemiColon()}</p>
+										<span class="font-bold text-blue-500">
+											{domain.assessment_progress.assessment_completion_rate}%
+										</span>
+										<span class="text-sm ml-2 text-surface-600-400">
+											({domain.assessment_progress.assessed_count} / {domain.assessment_progress
+												.total_count})
+										</span>
+									</div>
+									<div class="h-2 bg-surface-200-800 rounded-full mt-2">
+										<div
+											class="h-full bg-blue-500 rounded-full"
+											style="width: {domain.assessment_progress.assessment_completion_rate}%;"
+										></div>
+									</div>
 								</div>
-								<div class="h-2 bg-surface-200-800 rounded-full mt-2">
-									<div
-										class="h-full bg-blue-500 rounded-full"
-										style="width: {domain.assessment_progress.assessment_completion_rate}%;"
-									></div>
-								</div>
-							</div>
+							{/if}
 						</div>
 						<Accordion.ItemIndicator
 							class="transition-transform duration-200 data-[state=open]:rotate-0 data-[state=closed]:-rotate-90"
@@ -205,22 +218,26 @@
 													background-color: {complianceResultColorMap[requirementAssessment.result] + '10'};"
 											>
 												<div class="flex flex-row space-x-2">
-													<span
-														class="badge h-fit whitespace-nowrap w-fit"
-														style={getBadgeStyle(
-															complianceStatusColorMap[requirementAssessment.status]
-														)}
-													>
-														{safeTranslate(requirementAssessment.status)}
-													</span>
-													<span
-														class="badge h-fit whitespace-nowrap w-fit"
-														style={getBadgeStyle(
-															complianceResultColorMap[requirementAssessment.result]
-														)}
-													>
-														{safeTranslate(requirementAssessment.result)}
-													</span>
+													{#if requirementAssessment.status}
+														<span
+															class="badge h-fit whitespace-nowrap w-fit"
+															style={getBadgeStyle(
+																complianceStatusColorMap[requirementAssessment.status]
+															)}
+														>
+															{safeTranslate(requirementAssessment.status)}
+														</span>
+													{/if}
+													{#if requirementAssessment.result}
+														<span
+															class="badge h-fit whitespace-nowrap w-fit"
+															style={getBadgeStyle(
+																complianceResultColorMap[requirementAssessment.result]
+															)}
+														>
+															{safeTranslate(requirementAssessment.result)}
+														</span>
+													{/if}
 												</div>
 
 												{#if requirementAssessment.is_scored}

@@ -29,6 +29,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -66,8 +67,10 @@ from .views import (
     LoadFileView,
     ModelType,
     PerimeterRecordConsumer,
+    ThreatRecordConsumer,
     get_accessible_folders_map,
     is_excel_file,
+    percent_cells,
 )
 
 logger = structlog.get_logger(__name__)
@@ -117,6 +120,7 @@ ALIAS_SOURCES = {
     ModelType.APPLIED_CONTROL: AppliedControlRecordConsumer,
     ModelType.EVIDENCE: EvidenceRecordConsumer,
     ModelType.PERIMETER: PerimeterRecordConsumer,
+    ModelType.THREAT: ThreatRecordConsumer,
 }
 
 # Columns an importer reads that its template leaves out. Not in the downloadable
@@ -156,6 +160,7 @@ VIRTUAL_TEMPLATES: dict[ModelType, dict[str, list[str]]] = {
             "applied_controls",
             "answers",
             "assessable",
+            "perimeter",
         ]
     },
 }
@@ -177,6 +182,7 @@ COLUMN_FIELDS = {
     "compliance_result": "result",
     "requirement_progress": "status",
     "observations": "observation",
+    "progress": "progress_field",
 }
 
 HEADER_SCAN_ROWS = 20
@@ -317,6 +323,7 @@ class SourceSheet:
     name: str
     raw: pd.DataFrame  # header=None, every cell as read
     header_row: int = 0  # 0-based index into raw
+    file: io.BytesIO | None = None  # the workbook, for cell formats raw has lost
 
     @property
     def headers(self) -> list[str]:
@@ -345,11 +352,19 @@ class SourceSheet:
 
 def read_source(file: io.BytesIO) -> list[SourceSheet]:
     if is_excel_file(file):
-        sheets = pd.read_excel(file, sheet_name=None, header=None, dtype=object)
-        return [SourceSheet(str(name), df) for name, df in sheets.items()]
+        sheets = pd.read_excel(
+            file,
+            sheet_name=None,
+            header=None,
+            dtype=object,
+            keep_default_na=False,
+            na_values=[""],
+        )
+        return [SourceSheet(str(name), df, file=file) for name, df in sheets.items()]
     # Every line as cells, header included: a title line above the table is
     # found like on a sheet, and "007" or "1.10" stay text.
     text = file.read().decode("utf-8-sig", errors="replace")
+    text = ILLEGAL_CHARACTERS_RE.sub("", text)
     try:
         sep = csv.Sniffer().sniff(text[:8192], delimiters=",;\t|").delimiter
     except csv.Error:
@@ -360,16 +375,13 @@ def read_source(file: io.BytesIO) -> list[SourceSheet]:
 
 
 def detect_header_row(raw: pd.DataFrame) -> int:
-    """The row among the first ones holding the most text cells; title banners
-    above a table hold one or two."""
-    best, best_count = 0, 0
-    for index in range(min(HEADER_SCAN_ROWS, len(raw))):
-        count = sum(
-            isinstance(v, str) and v.strip() != "" for v in raw.iloc[index].tolist()
-        )
-        if count > best_count:
-            best, best_count = index, count
-    return best
+    """The first row holding about as many text cells as the fullest one; title
+    banners above a table hold one or two, data rows may have an unnamed column."""
+    counts = [
+        sum(isinstance(v, str) and v.strip() != "" for v in raw.iloc[index].tolist())
+        for index in range(min(HEADER_SCAN_ROWS, len(raw)))
+    ]
+    return next((i for i, n in enumerate(counts) if n >= 0.9 * max(counts)), 0)
 
 
 # ─── Files recognised whole ──────────────────────────────────────────────────
@@ -1212,6 +1224,13 @@ def apply_sheet(source: SourceSheet, mapping: SheetMapping) -> pd.DataFrame:
                 v if pd.isna(v) else translate.get(_cell_key(v), v)
             )
         )
+        if key == "progress" and source.file is not None:
+            position = source.headers.index(header)
+            percents = percent_cells(source.file, source.name, position)
+            for row in percents.keys() & set(frame.index):
+                # A translated value is final: only the others are percentages.
+                if _cell_key(frame.loc[row, header]) not in translate:
+                    out.loc[row, key] = percents[row]
     return out
 
 
@@ -1243,6 +1262,31 @@ def _task_occurrences(summary: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             )
     dropped = ["last_done", "next_occurrence", "next_occurrence_status"]
     return summary.drop(columns=dropped, errors="ignore"), occurrences
+
+
+LABELLED_SCORE = re.compile(r"\s*(\d+)\s*[-–—:]\s*[^\W\d].*", re.DOTALL)
+
+
+def _read_scores(frame: pd.DataFrame) -> pd.DataFrame:
+    """Scores spelled with their level ("4 - Managed"), N/A as a result."""
+    unscored = pd.Series(False, index=frame.index)
+    for column in {"score", "implementation_score", "documentation_score"} & set(frame):
+        frame[column] = frame[column].map(
+            lambda v: int(m[1]) if (m := LABELLED_SCORE.fullmatch(str(v))) else v
+        )
+        not_applicable = frame[column].map(normalize).isin(["n_a", "na"])
+        frame.loc[not_applicable, column] = None
+        if column != "documentation_score":
+            unscored |= not_applicable
+    for column in {"score", "implementation_score"} & set(frame):
+        unscored &= frame[column].isin([None, ""]) | frame[column].isna()
+    if unscored.any():
+        if "compliance_result" not in frame:
+            frame["compliance_result"] = None
+        frame["compliance_result"] = frame["compliance_result"].astype(object)
+        blank = frame["compliance_result"].isna()
+        frame.loc[unscored & blank, "compliance_result"] = "not_applicable"
+    return frame
 
 
 def _merge_occurrences(history: pd.DataFrame, generated: pd.DataFrame) -> pd.DataFrame:
@@ -1283,6 +1327,8 @@ def build_workbook(sources: list[SourceSheet], step: ImportStep) -> io.BytesIO:
         for target in _template_headers(step.model_type):
             if target in frames:
                 frame = pd.concat(frames[target], ignore_index=True)
+                if step.model_type == ModelType.COMPLIANCE_ASSESSMENT:
+                    frame = _read_scores(frame)
                 if step.model_type == ModelType.TASK_TEMPLATE:
                     frame, occurrences = _task_occurrences(frame)
                 frame.to_excel(writer, sheet_name=target, index=False)
@@ -1316,6 +1362,9 @@ def _stopped(results) -> bool:
     )
 
 
+AUDIT_TARGETS = ("target_id", "campaign_id", "entity_id")
+
+
 def run_steps(
     request,
     steps: list[ImportStep],
@@ -1343,6 +1392,8 @@ def run_steps(
                     framework_id=options.get("framework_id") or None,
                     matrix_id=options.get("matrix_id") or None,
                     target_id=options.get("target_id") or None,
+                    campaign_id=options.get("campaign_id") or None,
+                    entity_id=options.get("entity_id") or None,
                     on_conflict=options.get("on_conflict") or ConflictMode.STOP,
                     container_name=options.get("container_name") or None,
                 ),
@@ -1499,6 +1550,13 @@ class MappedImportView(APIView):
         try:
             steps = parse_steps(_json_field(request, "mapping", None))
             defaults = _json_field(request, "options", {})
+            for step in steps:
+                options = {**defaults, **step.options}
+                if (
+                    step.model_type == ModelType.COMPLIANCE_ASSESSMENT
+                    and sum(bool(options.get(key)) for key in AUDIT_TARGETS) > 1
+                ):
+                    raise ValueError("InvalidMapping: several audit targets")
             try:
                 used = [UUID(str(i)) for i in defaults.get("saved_mapping_ids") or []]
             except ValueError as e:

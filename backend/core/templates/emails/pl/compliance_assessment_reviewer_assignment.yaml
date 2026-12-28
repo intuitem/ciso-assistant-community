@@ -1,0 +1,16 @@
+subject: "CISO Assistant: Dodano Cię jako recenzenta '${assessment_name}'"
+body: |
+  Dzień dobry,
+
+  Dodano Cię jako recenzenta do następującego audytu:
+
+  - Nazwa: ${assessment_name}
+  - Opis: ${assessment_description}
+  - Standard: ${framework_name}
+  - Status: ${assessment_status}
+  - Termin: ${assessment_due_date}
+  - Domena: ${folder_name}
+
+  Zaloguj się do portalu CISO Assistant, aby przejrzeć ten audyt: [Przejdź do CISO Assistant](${ciso_assistant_url})
+
+  Dziękujemy.

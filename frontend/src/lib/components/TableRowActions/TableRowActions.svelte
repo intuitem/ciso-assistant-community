@@ -181,11 +181,6 @@
 						promptModalConfirmDelete(row.meta[identifierField], row);
 						stopPropagation(e);
 					}}
-					onkeydown={(e) => {
-						if (e.key === 'Tab') return;
-						modalConfirmDelete(row.meta.id, row);
-						stopPropagation(e);
-					}}
 					class="cursor-pointer hover:text-primary-500"
 					aria-label={m.delete()}
 					data-testid="tablerow-delete-button"><i class="fa-solid fa-trash"></i></button
@@ -194,11 +189,6 @@
 				<button
 					onclick={(e) => {
 						modalConfirmDelete(row.meta[identifierField], row);
-						stopPropagation(e);
-					}}
-					onkeydown={(e) => {
-						if (e.key === 'Tab') return;
-						modalConfirmDelete(row.meta.id, row);
 						stopPropagation(e);
 					}}
 					class="cursor-pointer hover:text-primary-500"

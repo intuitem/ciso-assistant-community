@@ -1,0 +1,11 @@
+subject: "CISO Assistant: Zadaci s rokom za ${days_remaining} d."
+body: |
+  Pozdrav,
+
+  Broj zadataka s rokom za ${days_remaining} d.: ${task_count}
+
+  ${task_list}
+
+  Prijavite se na svoj CISO Assistant portal kako biste pregledali i dovršili ove zadatke: [Idi na CISO Assistant](${ciso_assistant_url})
+
+  Hvala.

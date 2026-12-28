@@ -1,0 +1,15 @@
+subject: "CISO Assistant: Boli ste priradený k '${incident_name}'"
+body: |
+  Dobrý deň,
+
+  Boli ste priradený k nasledujúcemu incidentu:
+
+  - Názov: ${incident_name}
+  - Referenčné ID: ${incident_ref_id}
+  - Závažnosť: ${incident_severity}
+  - Stav: ${incident_status}
+  - Doména: ${folder_name}
+
+  Prihláste sa do portálu CISO Assistant a zobrazte si tento incident a spravujte ho: [Prejsť do CISO Assistant](${ciso_assistant_url})
+
+  Ďakujeme.

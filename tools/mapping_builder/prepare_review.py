@@ -5,6 +5,7 @@ Generates Excel and HTML formats for human review.
 """
 
 import argparse
+import html
 import pandas as pd
 from pathlib import Path
 from openpyxl.styles import Alignment
@@ -13,28 +14,34 @@ from openpyxl.styles import Alignment
 def favor_equals_filter(df: pd.DataFrame) -> pd.DataFrame:
     """
     Filter DataFrame to favor equal relationships.
-    For each source_ref_id, keep only 'equal' relationships if they exist,
+    For each source item, keep only 'equal' relationships if they exist,
     otherwise keep all relationships for that source.
     """
-    filtered_rows = []
+    # ref_id is optional and can repeat within a framework, so identify the
+    # source item by its URN. A row without one (an older mapping file, or a
+    # blank value) falls back to its source_ref_id. A row with neither cannot
+    # be tied to a source item and is kept as it is.
+    ref_id = df["source_ref_id"]
+    urn = df.get("source_urn", pd.Series(index=df.index, dtype=object))
+    has_urn = urn.notna()
+    key = urn.where(has_urn, ref_id)
+    known = key.notna()
 
-    for source_id in df["source_ref_id"].unique():
-        source_matches = df[df["source_ref_id"] == source_id]
-        equal_matches = source_matches[source_matches["relationship"] == "equal"]
+    is_equal = df["relationship"] == "equal"
+    has_equal = (
+        is_equal[known]
+        .groupby([has_urn[known], key[known]])
+        .transform("any")
+        .reindex(df.index, fill_value=False)
+    )
 
-        if len(equal_matches) > 0:
-            # Has equal matches, keep only those
-            filtered_rows.append(equal_matches)
-        else:
-            # No equal matches, keep all matches for this source
-            filtered_rows.append(source_matches)
-
-    return pd.concat(filtered_rows, ignore_index=True)
+    return df[is_equal | ~has_equal].reset_index(drop=True)
 
 
 def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = False):
     """Create Excel file for mapping review."""
-    df = pd.read_csv(input_csv)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_csv, dtype={"source_ref_id": str, "target_ref_id": str})
 
     if favor_equals:
         original_count = len(df)
@@ -73,13 +80,17 @@ def create_excel_review(input_csv: str, output_excel: str, favor_equals: bool = 
         for row in worksheet.iter_rows():
             for cell in row:
                 cell.alignment = wrap_alignment
+                # Library text that starts with "=" is text, not a formula
+                if cell.data_type == "f":
+                    cell.data_type = "s"
 
     print(f"Excel review file created: {output_excel}")
 
 
 def create_html_review(input_csv: str, output_html: str, favor_equals: bool = False):
     """Create standalone HTML file for mapping review."""
-    df = pd.read_csv(input_csv)
+    # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+    df = pd.read_csv(input_csv, dtype={"source_ref_id": str, "target_ref_id": str})
 
     if favor_equals:
         original_count = len(df)
@@ -365,11 +376,14 @@ def create_html_review(input_csv: str, output_html: str, favor_equals: bool = Fa
     # Build table rows
     rows = []
     for idx, row in df.iterrows():
-        relationship_class = row["relationship"].replace("_", "")
+        # Everything below comes from the library files, so escape it before
+        # it goes into the page.
+        relationship = html.escape(str(row["relationship"]))
+        relationship_class = relationship.replace("_", "")
 
         # Format descriptions: split on pipe and make content after pipe bold
         def format_description(text):
-            text = str(text)
+            text = html.escape(str(text))
             if " | " in text:
                 parts = text.split(" | ", 1)
                 return f"{parts[0]}<br><strong>{parts[1]}</strong>"
@@ -379,10 +393,10 @@ def create_html_review(input_csv: str, output_html: str, favor_equals: bool = Fa
         target_desc = format_description(row["target_full_sentence"])
 
         rows.append(f"""                <tr>
-                    <td class="ref-id">{row["source_ref_id"]}</td>
+                    <td class="ref-id">{html.escape(str(row["source_ref_id"]))}</td>
                     <td class="description">{source_desc}</td>
-                    <td><span class="relationship {relationship_class}">{row["relationship"]}</span></td>
-                    <td class="ref-id">{row["target_ref_id"]}</td>
+                    <td><span class="relationship {relationship_class}">{relationship}</span></td>
+                    <td class="ref-id">{html.escape(str(row["target_ref_id"]))}</td>
                     <td class="description">{target_desc}</td>
                     <td class="checkbox-cell"><input type="checkbox" id="review_{idx}"></td>
                 </tr>""")

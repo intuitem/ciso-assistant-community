@@ -1,0 +1,14 @@
+subject: "CISO Assistant: 문서 '${document_name}'이(가) 검토를 기다리고 있습니다"
+body: |
+  안녕하세요,
+
+  ${actor_name}님이 다음 문서의 개정본을 검토 요청으로 제출했습니다:
+
+  - 문서: ${document_name}
+  - 버전: ${version_number}
+  - 변경 요약: ${change_summary}
+  - 도메인: ${folder_name}
+
+  CISO Assistant 포털에 로그인하여 승인하거나 변경을 요청하세요: [CISO Assistant로 이동](${ciso_assistant_url})
+
+  감사합니다.

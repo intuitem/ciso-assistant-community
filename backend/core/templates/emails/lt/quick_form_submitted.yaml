@@ -1,0 +1,12 @@
+subject: "CISO Assistant: Greitoji forma '${response_name}' pateikta"
+body: |
+  Sveiki,
+
+  Pateiktas greitosios formos atsakymas, kurį recenzuojate:
+
+  - Atsakymas: ${response_name}
+  - Forma: ${quick_form_name}
+
+  Prisijunkite prie CISO Assistant, kad jį peržiūrėtumėte: [Atidaryti atsakymą](${ciso_assistant_url}/quick-form-responses/${response_id})
+
+  Ačiū.
