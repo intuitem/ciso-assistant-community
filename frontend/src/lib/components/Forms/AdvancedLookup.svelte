@@ -17,6 +17,7 @@
 	 * it, handed back on "Apply".
 	 */
 	import { setContext } from 'svelte';
+	import { get } from 'svelte/store';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import { defaults, superForm } from 'sveltekit-superforms';
@@ -39,6 +40,7 @@
 		type ColumnWidthState
 	} from '#lib/utils/column-resize.js';
 	import { tableColumnWidths } from '#lib/utils/stores.js';
+	import { isBelowMd } from '#lib/utils/viewport.js';
 	import { getLocale } from '#paraglide/runtime.js';
 	import { m } from '#paraglide/messages.js';
 
@@ -51,7 +53,7 @@
 		selected: LookupOption[];
 		/** Whether the field holds several objects, or one. */
 		multiple: boolean;
-		/** Whether a single-select may be left empty. */
+		/** Whether the field may be left empty. */
 		clearable: boolean;
 		/** Turns a list row into the option the field stores; undefined for a row that cannot be picked. */
 		toOption: (row: Record<string, any>) => LookupOption | undefined;
@@ -159,7 +161,7 @@
 
 	const draft = new SvelteMap<string, LookupOption>(selected.map((o) => [String(o.value), o]));
 	let view = $state<'all' | 'selection'>('all');
-	let showFilters = $state(filterFields.length > 0);
+	let showFilters = $state(filterFields.length > 0 && !get(isBelowMd));
 	let rows = $state<Record<string, any>[]>([]);
 	let count = $state(0);
 	let offset = $state(0);
@@ -379,6 +381,7 @@
 	// the filters), and into the top layer: above any modal the form may sit in.
 	// Set while an Escape is spent on a filter dropdown or on the search box.
 	let escapeSpent = false;
+	let pressedBackdrop = false;
 
 	// Escape closes what is innermost first: an open filter dropdown, then a
 	// search text, and only then the lookup with its draft. Listened to in the
@@ -433,8 +436,10 @@
 			// Escape closes this dialog only, not the modal the form may sit in.
 			if (e.key === 'Escape') e.stopPropagation();
 		}}
+		onmousedown={(e) => (pressedBackdrop = e.target === e.currentTarget)}
 		onclick={(e) => {
-			if (e.target === e.currentTarget) onClose();
+			// Selecting text and releasing outside also clicks the dialog itself.
+			if (pressedBackdrop && e.target === e.currentTarget) onClose();
 		}}
 		class="m-auto h-[min(880px,92vh)] max-h-none w-[min(1320px,96vw)] max-w-none flex-col overflow-hidden rounded-xl bg-surface-50-950 p-0 text-inherit shadow-xl backdrop:bg-black/40 open:flex"
 	>
@@ -453,7 +458,7 @@
 			</button>
 		</header>
 
-		<div class="flex items-center gap-2 border-b border-surface-200-800 px-5 py-3">
+		<div class="flex items-center gap-2 border-b border-surface-200-800 px-5 py-3 max-md:flex-wrap">
 			{#if filterFields.length > 0}
 				<button
 					type="button"
@@ -469,7 +474,7 @@
 					{#if filterCount}<span class="ml-1 text-sm">{filterCount}</span>{/if}
 				</button>
 			{/if}
-			<div class="relative flex-1">
+			<div class="relative flex-1 max-md:order-last max-md:basis-full">
 				<i
 					class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-surface-400"
 				></i>
@@ -521,7 +526,7 @@
 			{#if filterFields.length > 0}
 				<!-- Kept mounted while collapsed, so the widgets keep what they hold. -->
 				<aside
-					class="w-72 shrink-0 overflow-y-auto border-r border-surface-200-800 p-3"
+					class="w-72 shrink-0 overflow-y-auto border-r border-surface-200-800 p-3 max-md:w-full"
 					hidden={!showFilters || view !== 'all'}
 				>
 					<SuperForm _form={filterForm} validators={zod(z.object({}))} useFocusTrap={false}>
@@ -560,7 +565,9 @@
 				</aside>
 			{/if}
 
-			<div class="min-w-0 flex-1 overflow-auto">
+			<div
+				class="min-w-0 flex-1 overflow-auto {showFilters && view === 'all' ? 'max-md:hidden' : ''}"
+			>
 				{#if view === 'selection'}
 					{#if selection.length === 0}
 						<div class="flex h-full items-center justify-center text-sm text-surface-500">
@@ -590,7 +597,7 @@
 					<!-- Fixed layout: the columns share the width and truncate, so nothing scrolls
 					     sideways. Once resized by hand, each has its width and the table their sum. -->
 					<table
-						class="table-fixed text-sm {columnWidths ? '' : 'w-full'}"
+						class="table-fixed text-sm {columnWidths ? '' : 'w-full max-md:min-w-3xl'}"
 						style:width={columnWidths ? `${tableWidth(columnWidths, widthColumns)}px` : undefined}
 						style:min-width={columnWidths ? '100%' : undefined}
 						data-testid="advanced-lookup-table"
@@ -705,7 +712,7 @@
 		</div>
 
 		<footer
-			class="flex items-center justify-between gap-3 border-t border-surface-200-800 px-5 py-3 text-sm"
+			class="flex items-center justify-between gap-3 border-t border-surface-200-800 px-5 py-3 text-sm max-md:flex-wrap"
 		>
 			<span class="flex items-center gap-3 text-surface-600-400">
 				{#if view === 'all'}
@@ -754,8 +761,9 @@
 				</button>
 				<button
 					type="button"
-					class="btn cursor-pointer preset-filled-primary-500"
+					class="btn enabled:cursor-pointer preset-filled-primary-500"
 					data-testid="advanced-lookup-apply"
+					disabled={!clearable && draft.size === 0}
 					onclick={() => onApply([...draft.values()])}
 				>
 					{m.apply()}{multiple ? ` (${draft.size})` : ''}

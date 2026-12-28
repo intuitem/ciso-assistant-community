@@ -57,7 +57,9 @@ export function resetColumnWidth(
 	column: string
 ): ColumnWidthState | undefined {
 	if (!state) return undefined;
-	const widths = { ...state.widths, [column]: state.base[column] ?? COLUMN_WIDTH.fallback };
+	const widths = { ...state.widths };
+	if (column in state.base) widths[column] = state.base[column];
+	else delete widths[column];
 	const untouched = Object.keys(widths).every((key) => widths[key] === state.base[key]);
 	return untouched ? undefined : { ...state, widths };
 }

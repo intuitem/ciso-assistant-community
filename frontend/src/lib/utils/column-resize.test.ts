@@ -63,6 +63,14 @@ describe('column resize', () => {
 		expect(resetColumnWidth(undefined, 'name')).toBeUndefined();
 	});
 
+	it('keeps no width for a reset column that was never measured', () => {
+		const state = setColumnWidth(beginColumnResize(undefined, measured), 'name', 500);
+		const reset = resetColumnWidth(state, 'added_later');
+
+		expect(reset).toEqual(state);
+		expect(resetColumnWidth(reset, 'name')).toBeUndefined();
+	});
+
 	it('gives a column that was never measured a fallback width', () => {
 		const state = beginColumnResize(undefined, measured);
 

@@ -348,6 +348,7 @@ export const DOCUMENT_SOURCE_FILTER: ListViewFilterConfig = {
 export const LABELS_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		optionsEndpoint: 'filtering-labels',
 		label: 'filtering_labels',
 		optionsLabelField: 'label',
@@ -891,6 +892,7 @@ export const STATE_FILTER: ListViewFilterConfig = {
 export const APPROVER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'approver',
 		optionsEndpoint: 'users?is_approver=true',
 		optionsLabelField: 'email',
@@ -901,6 +903,7 @@ export const APPROVER_FILTER: ListViewFilterConfig = {
 export const REQUESTER_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'requester',
 		optionsEndpoint: 'users',
 		optionsLabelField: 'email',
@@ -999,6 +1002,7 @@ export const THREAT_FILTER: ListViewFilterConfig = {
 export const LIBRARY_FILTER: ListViewFilterConfig = {
 	component: AutocompleteSelect,
 	props: {
+		lazy: true,
 		label: 'library',
 		optionsEndpoint: 'loaded-libraries',
 		multiple: true

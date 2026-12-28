@@ -4911,6 +4911,7 @@ class FilteringLabelViewSet(ExportMixin, BaseModelViewSet):
     model = FilteringLabel
     filterset_class = FilteringLabelFilterSet
     search_fields = ["label"]
+    autocomplete_fields = ["label"]
     ordering = ["label"]
 
     export_config = {

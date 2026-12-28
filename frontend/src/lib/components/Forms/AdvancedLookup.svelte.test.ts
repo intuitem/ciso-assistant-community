@@ -222,6 +222,33 @@ describe('AdvancedLookup on a multi-select', () => {
 		expect(lookup.onApply).not.toHaveBeenCalled();
 	});
 
+	it('closes on a backdrop click, not on a text selection released outside', async () => {
+		stubListEndpoint();
+		const { dialog, onClose } = open();
+		const search = dialog.querySelector('input[type="search"]') as Element;
+
+		await fireEvent.mouseDown(search);
+		await fireEvent.click(dialog);
+		expect(onClose).not.toHaveBeenCalled();
+
+		await fireEvent.mouseDown(dialog);
+		await fireEvent.click(dialog);
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not apply an empty selection on a required field', async () => {
+		stubListEndpoint();
+		const lookup = open({ clearable: false, selected: [{ value: 'w1', label: 'Widget 01' }] });
+		await fireEvent.click(await lookup.listed('Widget 01'));
+
+		const apply = lookup.dialog.querySelector('[data-testid="advanced-lookup-apply"]');
+		expect(apply).toHaveProperty('disabled', true);
+
+		await fireEvent.click(await lookup.listed('Widget 02'));
+		await lookup.apply();
+		expect(lookup.applied()).toEqual(['w2']);
+	});
+
 	it('does not list a row the field cannot hold', async () => {
 		stubListEndpoint();
 		const lookup = open({
