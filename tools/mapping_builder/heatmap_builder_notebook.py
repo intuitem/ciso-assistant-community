@@ -149,8 +149,12 @@ def _(file_upload, pd):
     import io
 
     if file_upload.value is not None:
-        # Read the uploaded CSV - wrap bytes in BytesIO
-        df_raw = pd.read_csv(io.BytesIO(file_upload.contents()))
+        # Read the uploaded CSV - wrap bytes in BytesIO.
+        # Read requirement IDs as text. Left to pandas, "5.10" becomes 5.1.
+        df_raw = pd.read_csv(
+            io.BytesIO(file_upload.contents()),
+            dtype={"source_ref_id": str, "target_ref_id": str},
+        )
 
         # Verify required columns exist
         required_cols = ["source_ref_id", "target_ref_id", "score"]

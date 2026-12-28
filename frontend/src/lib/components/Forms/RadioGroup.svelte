@@ -7,6 +7,8 @@
 		classes?: string;
 		colorMap?: { [key: string]: string };
 		label?: string;
+		/** Accessible name of the group when it has no `label` of its own. */
+		ariaLabel?: string;
 		helpText?: string;
 		form?: SuperForm<Record<string, any>>;
 		disabled?: boolean;
@@ -24,6 +26,7 @@
 		classes = '',
 		colorMap = {},
 		label,
+		ariaLabel = label,
 		helpText,
 		form,
 		disabled = false,
@@ -80,6 +83,15 @@
 	let disabledClasses = $derived(disabled ? 'opacity-50 cursor-not-allowed' : '');
 	let labeledOptions = $derived(possibleOptions.filter((option) => option[labelKey]));
 	let radioInputs: { [key: string]: HTMLInputElement } = {};
+
+	// The browser moves the focus to the radio button when its label is clicked. The
+	// next arrow key would then change the choice instead of reaching the page.
+	function chooseWithoutFocus(event: MouseEvent & { currentTarget: HTMLLabelElement }) {
+		const input = event.currentTarget.control;
+		if (!input || event.target === input) return;
+		event.preventDefault();
+		input.click();
+	}
 </script>
 
 <div class="control overflow-x-clip grow">
@@ -94,17 +106,26 @@
 		</div>
 	{/if}
 	<div
+		role="radiogroup"
+		aria-label={ariaLabel}
 		class="p-1 inline-flex gap-1 grow flex-wrap items-center bg-surface-200-800 border border-surface-400-600 rounded-md {classes} {disabledClasses}"
 	>
 		{#each labeledOptions as option}
 			{@const color = colorMap[option.id] ?? 'preset-filled-primary-500'}
-			<label class="flex-auto rounded-lg {option[key] === internalValue ? color : ''}">
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+			<label
+				onclick={chooseWithoutFocus}
+				class="flex-auto rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-primary-600-400 {option[
+					key
+				] === internalValue
+					? color
+					: ''}"
+			>
 				<div class="text-base text-center cursor-pointer px-4 py-1 hover:preset-tonal h-full">
 					<div class="h-0 w-0 overflow-hidden">
 						<input
 							type="radio"
 							name={field}
-							class="invisible"
 							id={option.id}
 							bind:this={radioInputs[option[key]]}
 							onchange={(e) => {

@@ -78,7 +78,11 @@ def quick_form_response_context(response, user=None) -> dict:
             continue
         try:
             references[ans.question.urn] = labels_for(
-                ans.question, response.folder, ans.value or [], user=user
+                ans.question,
+                response.folder,
+                ans.value or [],
+                user=user,
+                subject=response.subject,
             )
         except ReferenceError_:
             references[ans.question.urn] = []

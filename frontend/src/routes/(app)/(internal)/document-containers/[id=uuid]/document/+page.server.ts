@@ -84,6 +84,7 @@ export const load: PageServerLoad = async (event) => {
 	}
 
 	return {
+		title: container.name,
 		container,
 		document,
 		revisions,
