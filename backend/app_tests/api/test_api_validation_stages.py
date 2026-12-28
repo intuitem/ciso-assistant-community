@@ -387,6 +387,51 @@ def test_approving_for_the_team_that_leaves_the_others_someone(people, domain):
     assert act(people["bob"], flow, "accepted").json()["status"] == "accepted"
 
 
+@pytest.mark.parametrize("why", ["requester", "no_role", "inactive", "hidden_object"])
+def test_the_seat_left_goes_to_someone_who_can_approve(people, domain, why):
+    """Bob is in both teams. He must answer for the one nobody else can."""
+    other = people["requester"]
+    if why != "requester":
+        other = User.objects.create_user("other@stages.test")
+        if why == "inactive":
+            RoleAssignment.objects.create(
+                user=other,
+                role=Role.objects.get(name=RoleCodename.DOMAIN_MANAGER.value),
+                folder=Folder.get_root_folder(),
+                is_recursive=True,
+            ).perimeter_folders.add(domain)
+            User.objects.filter(pk=other.pk).update(is_active=False)
+    cat_team = Team.objects.create(name="Cat's", folder=domain, leader=people["cat"])
+    stuck = Team.objects.create(name="Stuck", folder=domain, leader=other)
+    for team in (cat_team, stuck):
+        team.members.add(people["bob"])
+    flow = create(people, domain, ("all", cat_team, stuck))
+    if why == "hidden_object":
+        # May decide in the flow's domain, but not see what is approved.
+        elsewhere = Folder.objects.create(
+            parent_folder=Folder.get_root_folder(),
+            name="Elsewhere",
+            content_type=Folder.ContentType.DOMAIN,
+        )
+        role = Role.objects.get(name=RoleCodename.DOMAIN_MANAGER.value)
+        for user, folders in (
+            (other, [domain]),
+            (people["bob"], [elsewhere]),
+            (people["cat"], [elsewhere]),
+        ):
+            RoleAssignment.objects.create(
+                user=user,
+                role=role,
+                folder=Folder.get_root_folder(),
+                is_recursive=True,
+            ).perimeter_folders.add(*folders)
+        asset = Asset.objects.create(name="Hidden", folder=elsewhere)
+        flow.set_items("assets", [asset])
+
+    assert act(people["bob"], flow, "accepted").json()["status"] == "submitted"
+    assert act(people["cat"], flow, "accepted").json()["status"] == "accepted"
+
+
 def test_one_rejection_still_closes_a_stage_with_a_shared_member(people, domain):
     team = Team.objects.create(name="Team", folder=domain, leader=people["ann"])
     team.members.add(people["bob"])

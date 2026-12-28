@@ -994,3 +994,25 @@ def test_rollback_is_refused_while_a_run_waits(people, domain, commit):
         check(apps, None)
     decide(people["ann"], flow, "accepted", commit)
     check(apps, None)
+
+
+def test_a_large_team_is_checked_until_someone_can_decide(
+    people, domain, commit, monkeypatch
+):
+    from automation.workflows import authz
+
+    team = Team.objects.create(name="Crowd", folder=domain, leader=people["ann"])
+    team.members.add(people["bob"], people["cat"])
+    version = build(domain, {"stages": [{"approvers": [{"team": str(team.pk)}]}]})
+    checked = set()
+    real = authz.can
+
+    def can(user, codename, folder):
+        if codename == "change_validationflow":
+            checked.add(user)
+        return real(user, codename, folder)
+
+    monkeypatch.setattr(authz, "can", can)
+    _, flow = start(version, commit)
+    assert flow is not None
+    assert len(checked & set(people.values())) == 1

@@ -5,6 +5,7 @@
 		validationFlowModelLabels
 	} from '#lib/utils/validationFlows.js';
 	import { m } from '#paraglide/messages.js';
+	import { setContext } from 'svelte';
 	import ObjectPicker from './ObjectPicker.svelte';
 
 	interface Props {
@@ -14,6 +15,9 @@
 	}
 
 	let { config = $bindable(), onChange }: Props = $props();
+
+	// Opening a step must not remove an approver its author cannot see.
+	setContext('formKeepsHiddenLinks', true);
 
 	// Imported steps can leave these out.
 	config.objects ??= [];

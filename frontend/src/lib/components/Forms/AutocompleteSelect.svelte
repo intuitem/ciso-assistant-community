@@ -418,7 +418,11 @@
 			.filter((id) => !known.has(id));
 		if (ids.length === 0) return;
 
-		const lazyBase = effectiveLazy ? autocompleteBase() : undefined;
+		// `is_approver` narrows who can be picked, not who already is: a stored
+		// approver who lost the role stays until someone removes them.
+		const lookupBase = (effectiveLazy ? autocompleteBase() : optionsEndpoint)
+			.replace(/([?&])is_approver=true(&|$)/, '$1')
+			.replace(/[?&]$/, '');
 		// Chunked and paged: the id list can exceed both the URL length budget
 		// and the server page size, and a truncated hydration would sync a
 		// truncated selection back into the form value (silent data loss).
@@ -427,7 +431,7 @@
 		const isActors = optionsEndpoint.split('?')[0].replace(/\/autocomplete$/, '') === 'actors';
 		const data = await fetchAllByIds(
 			cachedFetch,
-			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lazyBase),
+			buildEndpoint(isActors ? { include_inactive: 'true' } : undefined, lookupBase),
 			ids
 		);
 		if (data.length > 0) {

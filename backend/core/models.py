@@ -10,6 +10,7 @@ import operator
 from datetime import date, datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from functools import reduce
+from itertools import islice
 
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from pathlib import Path
@@ -14730,6 +14731,24 @@ class ValidationFlow(AbstractBaseModel, FolderMixin, FilteringLabelMixin):
             return "validationAlreadyApprovedEarlierStage"
         return None
 
+    def can_approve(self, user, stage) -> bool:
+        """Would `user`'s approval of `stage` be accepted?"""
+        from django.contrib.auth.models import Permission
+
+        from iam.models import RoleAssignment
+
+        if not user.is_active or not all(
+            RoleAssignment.is_access_allowed(user=user, perm=perm, folder=self.folder)
+            for perm in Permission.objects.filter(
+                codename__in=("view_validationflow", "change_validationflow")
+            )
+        ):
+            return False
+        hidden = self.hidden_item_ids(
+            [self], lambda model: RoleAssignment.get_viewable_object_ids(user, model)
+        )
+        return self.approval_blocked_reason(user, stage, hidden) is None
+
     @property
     def current_approvers(self) -> list[str]:
         """Who decides the active stage, or decided last. Reads the prefetch cache."""
@@ -14842,7 +14861,10 @@ class ValidationStage(AbstractBaseModel):
 
     def seat_for(self, user, rows):
         """The one row `user` approves when everyone must: their own, else a team that
-        leaves the others enough people."""
+        leaves the others enough people who can approve."""
+        seats = sorted(rows, key=lambda row: row.user_id != user.pk)
+        if len(seats) == 1 or seats[0].user_id == user.pk:
+            return seats[0]
         pending = list(
             self.approvers.filter(
                 decision=StageApprover.Decision.PENDING
@@ -14854,10 +14876,25 @@ class ValidationStage(AbstractBaseModel):
                 "decided_by", flat=True
             ),
         }
-        people = {row.pk: row.get_user_ids() - used for row in pending}
-        seats = sorted(rows, key=lambda row: row.user_id != user.pk)
-        if seats[0].user_id == user.pk:
-            return seats[0]
+        verdicts = {}
+
+        def able(person) -> bool:
+            if person.pk not in verdicts:
+                verdicts[person.pk] = (
+                    person.pk not in used
+                    and self.validation_flow.can_approve(person, self)
+                )
+            return verdicts[person.pk]
+
+        # As many people as there are seats always leaves one free: no need to check
+        # every member of a large team.
+        people = {
+            row.pk: {
+                person.pk
+                for person in islice(filter(able, row.get_users()), len(pending))
+            }
+            for row in pending
+        }
         return next(
             (
                 seat
@@ -14917,10 +14954,10 @@ class StageApprover(AbstractBaseModel):
         ).values("pk")
         return Q(user=user) | Q(team__in=teams)
 
-    def get_user_ids(self) -> set:
+    def get_users(self):
         if self.team:
-            return set(self.team.get_users().values_list("pk", flat=True))
-        return {self.user_id} if self.user_id else set()
+            return self.team.get_users()
+        return [self.user] if self.user else []
 
     def get_emails(self) -> list[str]:
         if self.team:

@@ -110,12 +110,15 @@ class _Approvers:
             authz.can(user, codename, self.folder) for codename in DECIDE_PERMISSIONS
         )
 
+    @staticmethod
+    def _users(approver):
+        return approver.get_users() if isinstance(approver, Team) else [approver]
+
     def _people(self, approver) -> set:
-        users = approver.get_users() if isinstance(approver, Team) else [approver]
-        return {user.pk for user in users if self._can_decide(user)}
+        return {user.pk for user in self._users(approver) if self._can_decide(user)}
 
     def _usable(self, approver) -> bool:
-        return bool(self._people(approver))
+        return any(self._can_decide(user) for user in self._users(approver))
 
     def _find(self, model, value):
         try:
